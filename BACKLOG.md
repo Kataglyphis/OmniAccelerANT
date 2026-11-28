@@ -199,6 +199,13 @@ what the owner's goal still lacks.
      Open: the deciding reports with the image's own bundles from hub `ort-web-parity.yml` (amd64).
   3. OxidANT: `crates/vision_core_web`, `vision_core` as wasm with the COCO names, a wasm32 clippy gate, the
      contract cases in node. Check: every case bit for bit equal to native.
+     Done 2026-11-24: OxidANT ebee710, and 33ba88e for its rustdoc anchors. `scripts/linux/vision-core-web.sh`
+     builds the module for wasm32 in release and replays `inference-v1.json` in node against the native report,
+     bit for bit: the tensor cases, RGB, RGBA and BGR frames, the decode cases, ten refusals (every kind but the
+     size overflows, whose bound differs between wasm32 and a 64-bit host) and the class names. It runs as the
+     gating CI step *vision_core on wasm32 against native* (action `vision-web`) after `fmt-clippy`, which
+     lints `vision_core` and the wrapper for wasm32 too. Both are green on OxidANT develop (186a26a, run
+     46072858253). The pin here carries the crate since 22c1342.
   4. Hub and here: the OxidANT pin (*Move the OxidANT pin to develop*, then at least the wasm module); the
      ORT-Web loader in hub `shared/web/`; here the `InferenceBackend` stub and web part, the worker binding,
      capability detection and the provenance panel, under dart2js and dart2wasm. Check: unit tests and a Chrome

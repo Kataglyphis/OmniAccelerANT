@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-28 — browser port step 3 recorded: vision_core as wasm in OxidANT
+
+- Step 3 landed in OxidANT on 2026-11-24 (ebee710, 33ba88e) and the pin here took it in 22c1342, but the BACKLOG
+  step stayed open. It now names the work: `crates/vision_core_web`, `scripts/linux/vision-core-web.sh` with
+  ModelANT's contract in node bit for bit against native, the gating CI step and the wasm32 clippy in
+  `fmt-clippy`. `browser-port.md` § *Pre- and postprocessing* links OxidANT's test page for that check.
+
 ### 2026-11-28 — the Images page detects on the visitor's own camera
 
 - Browser port step 7. The Images page has a camera view: it opens the browser camera, lists the cameras,

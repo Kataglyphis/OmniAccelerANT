@@ -121,6 +121,8 @@ frame with its row stride, decodes the model's rows with the class count, and na
 labels never need the Rust core. A refusal throws a typed JS error. Its exports:
 [OxidANT docs/crates.md](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/crates.md). The contract
 cases of ModelANT's `inference-v1.json` run on wasm32 in node and match the native results bit for bit.
+OxidANT's gating `vision-web` CI step checks that, and its `fmt-clippy` step lints both crates for wasm32:
+[OxidANT docs/testing.md](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/testing.md#vision_core-in-the-browser).
 
 DEIM-D-FINE-N takes `images` [1, 3, 640, 640], RGB, values 0 to 1, stretched. It returns `output0`
 [1, 300, 6] as `xyxy_score_class`, with no NMS.
