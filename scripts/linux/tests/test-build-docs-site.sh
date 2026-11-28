@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page, and docs.yml isolates and live-checks it.
+# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page with its model mirrored, and docs.yml isolates and live-checks it.
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -34,5 +34,12 @@ t_case "docs.yml builds through it, has the hub isolate app/ and check it live a
 t_assert_ok grep -qx '      command: bash scripts/linux/build-docs-site.sh' "${repo}/.github/workflows/docs.yml"
 t_assert_ok grep -qx '      isolated-apps: app' "${repo}/.github/workflows/docs.yml"
 t_assert_ok grep -qx '      live-url: https://kataglyphisinferenceengine.jonasheinle.de' "${repo}/.github/workflows/docs.yml"
+
+t_case "the native app's locked detector is mirrored into the copied app, before anything after the copy can list it"
+t_assert_ok grep -qx 'MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"' "${script}"
+copied="$(grep -nx 'cp -R build/web "${APP_DIR}"' "${script}" | cut -d: -f1)"
+mirrored="$(grep -n 'mirror-app-models.py)" --out "${APP_DIR}"' "${script}" | cut -d: -f1)"
+t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
+t_assert_ok grep -qx $'\t--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx' "${script}"
 
 t_summary

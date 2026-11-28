@@ -5,6 +5,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-28 — the showcase's model is mirrored to /app/models/ and checked live by its bytes
+
+- `build-docs-site.sh` runs the hub's `mirror-app-models.py` right after it copies the app into `doc/api/app`:
+  DEIM-D-FINE-N and its LICENSE and NOTICE from OxidANT's `models.lock` land at `/app/models/<sha256>/<file>`,
+  with `/app/models/manifest.json` for the still-image page (browser port step 6). It runs before anything that
+  lists the app's files, so the web license inventory sees the models. The mirror fetches through the hub's
+  `fetch-data-lock.py` and refuses bytes that differ from the lock or a model without its license texts.
+- The hub's `live-check` job after each publish finds that manifest in the published tree and downloads each
+  mirrored file, comparing its SHA-256, so a page the host serves in a model's place fails the run.
+  `browser-port.md` § *Models* and *Hosting* and the BACKLOG's step 6 say so; the browser's own fetch and hash
+  check stay with steps 4 and 5.
+
 ### 2026-11-28 — the remote panel names ObservANT's read_origins
 
 - OxidANT 06f0f63 gave ObservANT `read_origins`, origins that may read status, visits and pictures without

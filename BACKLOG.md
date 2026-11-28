@@ -209,8 +209,14 @@ what the owner's goal still lacks.
      check. Check: `curl -sI` on `/app/` and the live check.
      Done 2026-11-24: the hub template with its suite, `isolated-apps` in `build-docs.yml`, the live check's
      `--isolated`, `build-docs-site.sh` with the app at `/app/` and no STUN server, the README's link and picture.
-     Open: the model mirror with its web manifest (it needs a model the browser runs, step 5), and the live check
-     run after each publish in CI rather than by hand.
+     Done 2026-11-25: the hub's `live-check` job runs `check-live-site.js` on `/app/` after each publish.
+     Done 2026-11-28: `build-docs-site.sh` runs the hub's `mirror-app-models.py` after copying the app, before the
+     web license inventory. It mirrors DEIM-D-FINE-N with its LICENSE and NOTICE from OxidANT's `models.lock` to
+     `/app/models/<sha256>/`, with `models/manifest.json`
+     ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#mirroring-an-apps-models)).
+     The live check downloads each mirrored file and compares its SHA-256, so a page served in a model's place
+     fails it. Open: the browser's fetch and hash check of the manifest's files (steps 4 and 5), and ORT Web
+     under `/app/ort/` in the site build (step 1's open run).
   7. Here: the webcam: `getUserMedia`, the camera list, frames to the worker, the overlay, fps and ms. Check: a
      Chrome test with a fake camera, a hand protocol on a real GPU.
   8. Here: the web part of the license inventory, texts in English and German. Check: the licenses page lists

@@ -10,6 +10,7 @@ source "${_docs_site_dir}/lib/web-app-build.sh"
 
 SITE_DIR="doc/api"
 APP_DIR="${SITE_DIR}/app"
+MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"
 WEBRTC_SETTINGS="assets/settings/webrtc_settings.json"
 
 # hosted_webrtc_settings <file>: the settings without STUN servers; the public app asks no third party for a visitor's address.
@@ -51,6 +52,9 @@ fi
 
 rm -rf "${APP_DIR}"
 cp -R build/web "${APP_DIR}"
+# The still-image page's detector, the one the native app runs; before anything that lists the app's files.
+python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${APP_DIR}" \
+	--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx
 echo "[Info] The web app is in ${APP_DIR}, served at /app/"
 
 # Last: the licences page lists every file /app/ ships, so anything staged into the app goes above this line.

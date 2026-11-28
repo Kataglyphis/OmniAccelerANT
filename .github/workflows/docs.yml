@@ -20,7 +20,7 @@ jobs:
       command: bash scripts/linux/build-docs-site.sh
       site-dir: doc/api
       isolated-apps: app
-      # After each publish the hub checks /app/ live: isolation headers, a clean boot, every published file.
+      # After each publish the hub checks /app/ live: headers, a clean boot, every published file, the models' bytes.
       live-url: https://kataglyphisinferenceengine.jonasheinle.de
       link-allow: docs/site-links.allow
     secrets:

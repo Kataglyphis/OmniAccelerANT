@@ -54,7 +54,7 @@ proxy worker does not work with the WebGPU provider.
 | A browser harness for ORT Web in headless Chrome, with detector parity | hub |
 | The isolated-app `.htaccess` template and its test | hub |
 | Header asserts in the live check | hub |
-| The model mirror from the locks, with a web manifest | hub script, called here |
+| The model mirror from the locks, with a web manifest | hub `linux/scripts/lib/mirror-app-models.py`, called by `build-docs-site.sh` |
 | `vision_core` as wasm, the COCO names, later the tokenizer and generation loop | OxidANT |
 | The Dart backend, the worker binding, the pages, the provenance panel, translations, the web license part, the `/app/` build | here |
 
@@ -90,9 +90,14 @@ DEIM-D-FINE-N takes `images` [1, 3, 640, 640], RGB, values 0 to 1, stretched. It
 
 ### Models
 
-The locks are the source of truth. GitHub release downloads send no CORS header, so the site build fetches
-each model with the hub's `fetch-data-lock.py` and mirrors it to the site's own origin. It writes a web
-manifest with file, SHA-256, size and license files.
+The locks are the source of truth. GitHub release downloads send no CORS header, so the models come from the
+site's own origin. `build-docs-site.sh` names each model the app loads. The hub's `mirror-app-models.py` fetches
+it with its LICENSE and NOTICE through `fetch-data-lock.py` and puts each file at `/app/models/<sha256>/<file>`.
+It runs right after the app is copied into the site, before the web license inventory, so the inventory lists the
+model's texts. Its web manifest, `/app/models/manifest.json`, lists file, SHA-256, size, license
+texts, lock row and ModelANT release:
+[hub docs-sites.md § The web manifest](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#the-web-manifest).
+Today it holds DEIM-D-FINE-N from OxidANT's `models.lock`.
 
 In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then cache it by hash. The hash
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
@@ -199,10 +204,11 @@ It publishes on every push to develop or main after a green pipeline. The docs s
 picture or a short video.
 
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
-into `doc/api/app`. `docs.yml` passes `isolated-apps: app`, so the hub's stager copies the template into
-`app/.htaccess` before the link gate. It also passes `live-url`, so the hub's `live-check` job runs
-`check-live-site.js <site>/app/ --isolated` after each publish: the isolation headers, a boot without console
-errors, and every published file answered with 200. By hand in the CI image:
+into `doc/api/app` and mirrors its models into `doc/api/app/models/`. `docs.yml` passes `isolated-apps: app`,
+so the hub's stager copies the template into `app/.htaccess` before the link gate. It also passes `live-url`, so
+the hub's `live-check` job runs `check-live-site.js <site>/app/ --isolated` after each publish: the isolation
+headers, a boot without console errors, every published file answered with 200, and each mirrored model's bytes
+by SHA-256. By hand in the CI image:
 `node third_party/ANTfrastructure/linux/scripts/check-live-site.js <site>/app/ --isolated`, and
 `curl -sI` on `/app/` and on `/app/main.dart.wasm`.
 
