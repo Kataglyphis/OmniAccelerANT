@@ -55,6 +55,8 @@ cp -R build/web "${APP_DIR}"
 # The still-image page's detector, the one the native app runs; before anything that lists the app's files.
 python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${APP_DIR}" \
 	--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx
+# The image's ORT Web builds under app/ort/, where the inference worker's loader reads ort/manifest.json.
+python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${APP_DIR}"
 echo "[Info] The web app is in ${APP_DIR}, served at /app/"
 
 # Last: the licences page lists every file /app/ ships, so anything staged into the app goes above this line.

@@ -7,6 +7,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -48,6 +49,7 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
     showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
     showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
     children: <Widget>[
+      const ImageDetectionLink(),
       Padding(
         padding: const EdgeInsets.all(16),
         child: Center(

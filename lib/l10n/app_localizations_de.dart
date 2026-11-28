@@ -56,6 +56,185 @@ class AppLocalizationsDe extends AppLocalizations {
   String get renderingPlayground => 'Rendering Spielwiese';
 
   @override
+  String get imageDetectionOpen =>
+      'Objekte in einem Bild erkennen, in diesem Browser';
+
+  @override
+  String get imageDetectionTitle => 'Bilderkennung';
+
+  @override
+  String get imageDetectionHint =>
+      'Wähle ein Bild oder lege es auf der Seite ab. Es bleibt in diesem Browser: Das Modell läuft hier.';
+
+  @override
+  String get imageDetectionPick => 'Bild wählen';
+
+  @override
+  String get imageDetectionDetecting => 'Erkennung läuft …';
+
+  @override
+  String get inferenceModel => 'Modell';
+
+  @override
+  String get inferenceNodes => 'Knoten auf dem Provider';
+
+  @override
+  String get inferenceErrorModelMissing =>
+      'das Modell ist hier nicht veröffentlicht';
+
+  @override
+  String get inferenceErrorModelHash =>
+      'das Modell weicht von seiner veröffentlichten SHA-256 ab';
+
+  @override
+  String imageDetectionNothing(double threshold) {
+    return 'Nichts ab $threshold gefunden.';
+  }
+
+  @override
+  String imageDetectionSummary(int count, int ms, String provider) {
+    return '$count gefunden in $ms ms auf der $provider';
+  }
+
+  @override
+  String inferenceNodesOnProvider(int onProvider, int nodes) {
+    return '$onProvider von $nodes';
+  }
+
+  @override
+  String get inferenceProvenanceTitle => 'Lokale Inferenz';
+
+  @override
+  String get inferenceBuild => 'ONNX-Runtime-Build';
+
+  @override
+  String get inferenceOrtVersion => 'ONNX Runtime';
+
+  @override
+  String get inferenceProvider => 'Läuft auf';
+
+  @override
+  String get inferenceProviderGpu => 'GPU (WebGPU)';
+
+  @override
+  String get inferenceProviderCpu => 'CPU (WebAssembly)';
+
+  @override
+  String get inferenceReason => 'Warum dieser Build';
+
+  @override
+  String get inferenceReasonJspiWebgpu =>
+      'WebGPU hat einen Adapter geliefert, und der Browser kann WebAssembly JSPI.';
+
+  @override
+  String get inferenceReasonNoJspi =>
+      'WebGPU hat einen Adapter geliefert, aber dem Browser fehlt WebAssembly JSPI.';
+
+  @override
+  String get inferenceReasonNoSecureContext =>
+      'CPU: Die Seite ist kein sicherer Kontext (HTTPS), daher fehlt WebGPU.';
+
+  @override
+  String get inferenceReasonNoWebgpu => 'CPU: Dieser Browser hat kein WebGPU.';
+
+  @override
+  String get inferenceReasonNoAdapter =>
+      'CPU: WebGPU hat keinen GPU-Adapter gefunden.';
+
+  @override
+  String get inferenceReasonAdapterError =>
+      'CPU: Die Anfrage nach einem GPU-Adapter ist gescheitert.';
+
+  @override
+  String get inferenceReasonAdapterTimeout =>
+      'CPU: Der GPU-Adapter hat nicht rechtzeitig geantwortet.';
+
+  @override
+  String get inferenceReasonRequested =>
+      'Dieser Build wurde ausdrücklich gewählt.';
+
+  @override
+  String get inferenceAdapter => 'GPU-Adapter';
+
+  @override
+  String get inferenceAdapterNone => 'keiner';
+
+  @override
+  String get inferenceSecureContext => 'Sicherer Kontext';
+
+  @override
+  String get inferenceIsolated => 'Cross-Origin-isoliert';
+
+  @override
+  String get inferenceThreads => 'Threads';
+
+  @override
+  String get inferenceVerified => 'Dateien geprüft (SHA-256)';
+
+  @override
+  String get inferenceNotLoaded => 'noch nicht geladen';
+
+  @override
+  String get inferenceYes => 'ja';
+
+  @override
+  String get inferenceNo => 'nein';
+
+  @override
+  String get inferencePlanning => 'Dieser Browser wird geprüft …';
+
+  @override
+  String get inferenceErrorUnverifiable =>
+      'ihre Dateien lassen sich ohne sicheren Kontext nicht prüfen';
+
+  @override
+  String get inferenceErrorHashMismatch =>
+      'eine Datei weicht von ihrer veröffentlichten SHA-256 ab';
+
+  @override
+  String get inferenceErrorFetch => 'eine Datei ließ sich nicht herunterladen';
+
+  @override
+  String get inferenceErrorNotStaged =>
+      'diese Seite veröffentlicht keinen ONNX-Runtime-Build für diesen Browser';
+
+  @override
+  String get inferenceErrorWorker => 'der Inferenz-Worker ist nicht gestartet';
+
+  @override
+  String get inferenceErrorTimeout =>
+      'der Inferenz-Worker hat nicht rechtzeitig geantwortet';
+
+  @override
+  String get inferenceErrorNotWeb =>
+      'sie läuft in der Browser-Version dieser App';
+
+  @override
+  String inferenceReasonUnknown(String code) {
+    return 'Grund: $code';
+  }
+
+  @override
+  String inferenceThreadsNotIsolated(int count) {
+    return '$count (die Seite ist nicht Cross-Origin-isoliert)';
+  }
+
+  @override
+  String inferenceAdapterSoftware(String label) {
+    return '$label (Software)';
+  }
+
+  @override
+  String inferenceUnavailable(String reason) {
+    return 'Lokale Inferenz ist nicht verfügbar: $reason';
+  }
+
+  @override
+  String inferenceErrorOther(String code, String message) {
+    return '$code: $message';
+  }
+
+  @override
   String get follow => 'Hier geht\'s weiter';
 
   @override

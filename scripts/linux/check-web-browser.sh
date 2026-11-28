@@ -36,7 +36,7 @@ fi
 rail="$(bash "$SCRIPT_DIR/app-page-routes.sh")"
 routes=(/)
 while IFS= read -r route; do routes+=("/#${route}"); done <<<"$rail"
-routes+=(/#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
+routes+=(/#/imageDetection /#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
   /#/copyright /#/openSourceLicenses /#/errorPage /#/blockEntries)
 while IFS= read -r route; do routes+=("/#${route}"); done < <(
   python3 -c 'import json; print("\n".join(item["routingName"] for item in json.load(open("assets/settings/blog_settings.json"))))'

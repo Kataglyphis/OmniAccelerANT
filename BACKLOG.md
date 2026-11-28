@@ -203,7 +203,20 @@ what the owner's goal still lacks.
      ORT-Web loader in hub `shared/web/`; here the `InferenceBackend` stub and web part, the worker binding,
      capability detection and the provenance panel, under dart2js and dart2wasm. Check: unit tests and a Chrome
      test showing each fallback reason.
+     Done 2026-11-28: the OxidANT pin 02f7c97 already holds `vision_core_web`, so the pin did not move for it. Hub
+     `shared/web/javascript/ort-web-loader.mjs` with `ort-web-loader-check.js` and its suites
+     ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#loading-ort-web-in-an-app)).
+     Here `lib/src/inference/`, `web/inference/inference_worker.mjs`, the Images page with the provenance panel
+     (`/imageDetection`, linked from the AI page), and ORT Web staged into `/app/ort/` by `build-docs-site.sh`.
+     `test-web-inference-fallbacks.sh` shows each fallback reason in Chrome; with ORT 1.31.1 the worker chose and
+     loaded as planned in all six conditions. The Dart tests pass under DDC and dart2wasm in Chrome.
   5. Here: the still-image page. Check: two cats at 0.4 or more, and parity with the CPU reference in Chrome.
+     Written 2026-11-28, not yet run: the Images page detects in a picked or dropped image in the inference
+     worker, with OxidANT's `vision_core_web` built into `web/vision/` and the model from the hub mirror's
+     `models/manifest.json`, checked by SHA-256. `test-web-image-detection.sh` checks two cats at 0.4 or more on
+     CPU and JSPI and compares them with the hub's `compare_detector_parity.py`; the web lane runs it on amd64.
+     Open: its first run, which no host here has done yet, and the model mirror in `docs.yml` (hub `app-models`,
+     step 6).
   6. Hub and here: hosting. The hub's isolated-app htaccess template with its test, the model mirror with a web
      manifest, the app in the docs job at `/app/`, the start page's link and picture, header asserts in the live
      check. Check: `curl -sI` on `/app/` and the live check.

@@ -133,6 +133,8 @@ docs/build/*
 
 # Fetched and checked: bash third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh .
 web/sqlite3.wasm
+# Built by omni_web_app_build from OxidANT's vision_core_web.
+web/vision/
 
 # A test that aborts a child on purpose leaves these where it ran; one was committed by accident.
 core.[0-9]*

@@ -183,6 +183,300 @@ abstract class AppLocalizations {
   /// **'Rendering Playground'**
   String get renderingPlayground;
 
+  /// No description provided for @imageDetectionOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect objects in an image, in this browser'**
+  String get imageDetectionOpen;
+
+  /// No description provided for @imageDetectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Image detection'**
+  String get imageDetectionTitle;
+
+  /// No description provided for @imageDetectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an image or drop one on the page. It stays in this browser: the model runs here.'**
+  String get imageDetectionHint;
+
+  /// No description provided for @imageDetectionPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick an image'**
+  String get imageDetectionPick;
+
+  /// No description provided for @imageDetectionDetecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting…'**
+  String get imageDetectionDetecting;
+
+  /// No description provided for @inferenceModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get inferenceModel;
+
+  /// No description provided for @inferenceNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'Nodes on the provider'**
+  String get inferenceNodes;
+
+  /// No description provided for @inferenceErrorModelMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'the model is not published here'**
+  String get inferenceErrorModelMissing;
+
+  /// No description provided for @inferenceErrorModelHash.
+  ///
+  /// In en, this message translates to:
+  /// **'the model differs from its published SHA-256'**
+  String get inferenceErrorModelHash;
+
+  /// No description provided for @imageDetectionNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found at {threshold} or more.'**
+  String imageDetectionNothing(double threshold);
+
+  /// No description provided for @imageDetectionSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found in {ms} ms on the {provider}'**
+  String imageDetectionSummary(int count, int ms, String provider);
+
+  /// No description provided for @inferenceNodesOnProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'{onProvider} of {nodes}'**
+  String inferenceNodesOnProvider(int onProvider, int nodes);
+
+  /// Heading of the panel that says which ONNX Runtime build runs in this browser and why
+  ///
+  /// In en, this message translates to:
+  /// **'Local inference'**
+  String get inferenceProvenanceTitle;
+
+  /// No description provided for @inferenceBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'ONNX Runtime build'**
+  String get inferenceBuild;
+
+  /// No description provided for @inferenceOrtVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'ONNX Runtime'**
+  String get inferenceOrtVersion;
+
+  /// No description provided for @inferenceProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on'**
+  String get inferenceProvider;
+
+  /// No description provided for @inferenceProviderGpu.
+  ///
+  /// In en, this message translates to:
+  /// **'GPU (WebGPU)'**
+  String get inferenceProviderGpu;
+
+  /// No description provided for @inferenceProviderCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU (WebAssembly)'**
+  String get inferenceProviderCpu;
+
+  /// No description provided for @inferenceReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Why this build'**
+  String get inferenceReason;
+
+  /// No description provided for @inferenceReasonJspiWebgpu.
+  ///
+  /// In en, this message translates to:
+  /// **'WebGPU answered with an adapter, and the browser has WebAssembly JSPI.'**
+  String get inferenceReasonJspiWebgpu;
+
+  /// No description provided for @inferenceReasonNoJspi.
+  ///
+  /// In en, this message translates to:
+  /// **'WebGPU answered with an adapter, but the browser lacks WebAssembly JSPI.'**
+  String get inferenceReasonNoJspi;
+
+  /// No description provided for @inferenceReasonNoSecureContext.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU: the page is not a secure context (HTTPS), so it has no WebGPU.'**
+  String get inferenceReasonNoSecureContext;
+
+  /// No description provided for @inferenceReasonNoWebgpu.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU: this browser has no WebGPU.'**
+  String get inferenceReasonNoWebgpu;
+
+  /// No description provided for @inferenceReasonNoAdapter.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU: WebGPU found no GPU adapter.'**
+  String get inferenceReasonNoAdapter;
+
+  /// No description provided for @inferenceReasonAdapterError.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU: the GPU adapter request failed.'**
+  String get inferenceReasonAdapterError;
+
+  /// No description provided for @inferenceReasonAdapterTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU: the GPU adapter did not answer in time.'**
+  String get inferenceReasonAdapterTimeout;
+
+  /// No description provided for @inferenceReasonRequested.
+  ///
+  /// In en, this message translates to:
+  /// **'This build was asked for.'**
+  String get inferenceReasonRequested;
+
+  /// No description provided for @inferenceAdapter.
+  ///
+  /// In en, this message translates to:
+  /// **'GPU adapter'**
+  String get inferenceAdapter;
+
+  /// No description provided for @inferenceAdapterNone.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get inferenceAdapterNone;
+
+  /// No description provided for @inferenceSecureContext.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure context'**
+  String get inferenceSecureContext;
+
+  /// No description provided for @inferenceIsolated.
+  ///
+  /// In en, this message translates to:
+  /// **'Cross-origin isolated'**
+  String get inferenceIsolated;
+
+  /// No description provided for @inferenceThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Threads'**
+  String get inferenceThreads;
+
+  /// No description provided for @inferenceVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Files checked (SHA-256)'**
+  String get inferenceVerified;
+
+  /// No description provided for @inferenceNotLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'not loaded yet'**
+  String get inferenceNotLoaded;
+
+  /// No description provided for @inferenceYes.
+  ///
+  /// In en, this message translates to:
+  /// **'yes'**
+  String get inferenceYes;
+
+  /// No description provided for @inferenceNo.
+  ///
+  /// In en, this message translates to:
+  /// **'no'**
+  String get inferenceNo;
+
+  /// No description provided for @inferencePlanning.
+  ///
+  /// In en, this message translates to:
+  /// **'Probing this browser…'**
+  String get inferencePlanning;
+
+  /// No description provided for @inferenceErrorUnverifiable.
+  ///
+  /// In en, this message translates to:
+  /// **'its files cannot be checked without a secure context'**
+  String get inferenceErrorUnverifiable;
+
+  /// No description provided for @inferenceErrorHashMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'a file differs from its published SHA-256'**
+  String get inferenceErrorHashMismatch;
+
+  /// No description provided for @inferenceErrorFetch.
+  ///
+  /// In en, this message translates to:
+  /// **'a file could not be downloaded'**
+  String get inferenceErrorFetch;
+
+  /// No description provided for @inferenceErrorNotStaged.
+  ///
+  /// In en, this message translates to:
+  /// **'this site publishes no ONNX Runtime build for this browser'**
+  String get inferenceErrorNotStaged;
+
+  /// No description provided for @inferenceErrorWorker.
+  ///
+  /// In en, this message translates to:
+  /// **'the inference worker did not start'**
+  String get inferenceErrorWorker;
+
+  /// No description provided for @inferenceErrorTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'the inference worker did not answer in time'**
+  String get inferenceErrorTimeout;
+
+  /// No description provided for @inferenceErrorNotWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'it runs in the browser version of this app'**
+  String get inferenceErrorNotWeb;
+
+  /// A reason code this app version does not know
+  ///
+  /// In en, this message translates to:
+  /// **'Reason: {code}'**
+  String inferenceReasonUnknown(String code);
+
+  /// No description provided for @inferenceThreadsNotIsolated.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} (the page is not cross-origin isolated)'**
+  String inferenceThreadsNotIsolated(int count);
+
+  /// A software GPU adapter such as SwiftShader
+  ///
+  /// In en, this message translates to:
+  /// **'{label} (software)'**
+  String inferenceAdapterSoftware(String label);
+
+  /// No description provided for @inferenceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Local inference is unavailable: {reason}'**
+  String inferenceUnavailable(String reason);
+
+  /// A refusal this app version has no text for
+  ///
+  /// In en, this message translates to:
+  /// **'{code}: {message}'**
+  String inferenceErrorOther(String code, String message);
+
   /// No description provided for @follow.
   ///
   /// In en, this message translates to:

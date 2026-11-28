@@ -5,6 +5,30 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-28 — the browser app detects in a still image on the ORT Web build it can run, and says why
+
+- The Images page (`/imageDetection`, linked from the AI page) takes a picked or dropped image to the new module
+  worker `web/inference/inference_worker.mjs`. It decodes the file to RGBA, preprocesses with OxidANT's
+  `vision_core_web` (`web/vision/`, which `omni_web_app_build` now builds with OxidANT's contract check), runs
+  DEIM-D-FINE-N and decodes the boxes and COCO labels there, so only results come back. The page draws them with
+  their scores and the ms per image. The rail keeps six entries: a seventh overflowed the phone's bottom bar.
+- The worker runs the hub's loader (`web/javascript/ort-web-loader.mjs`, shared asset `web-ort-loader-mjs`): JSPI
+  with JSPI and a WebGPU adapter, Asyncify with the adapter alone, the CPU build otherwise. It checks the ORT files
+  and the model (`models/manifest.json`, the hub mirror's format) by SHA-256 before ORT sees them. The panel shows
+  the build and its hash, the ORT version, GPU or CPU, the reason in English or German, the adapter (SwiftShader
+  marked software), isolation, threads, whether the files matched, the model's release and SHA-256 and the nodes on
+  the provider. Opening the page plans only: nothing of the build is fetched before the first image.
+- `lib/src/inference/` holds the interface, a native stub that refuses with `not-web`, and the web part, which
+  talks to the worker in JSON strings so dart2js and dart2wasm pass the same values. `build-docs-site.sh` stages
+  the image's ORT Web builds into `/app/ort/`.
+- Proven on the Pi: the panel, the page and the parsing in the VM; the web binding against real module workers in
+  Chrome under DDC and dart2wasm (step 4's files; step 5's additions are not run yet). The step 4 worker in Chrome
+  157 with ORT 1.31.1 (arm64 wasm, npm bundles) chose and loaded JSPI, Asyncify (JSPI hidden), CPU for no adapter
+  and for no WebGPU, JSPI on one thread without isolation, and refused `unverifiable` on an insecure origin; the
+  same in `test-web-inference-fallbacks.sh` against the hub check's stand-in ORT. Not run yet: the vision module
+  build from this repo, `test-web-image-detection.sh` (two cats on CPU and JSPI, compared by the hub's
+  comparator), the whole Dart suite after step 5, the lint gates and the web lane.
+
 ### 2026-11-28 — the showcase's model is mirrored to /app/models/ and checked live by its bytes
 
 - `build-docs-site.sh` runs the hub's `mirror-app-models.py` right after it copies the app into `doc/api/app`:

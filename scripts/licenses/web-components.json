@@ -15,6 +15,8 @@
     "icons/*",
     "css/*",
     "javascript/*.js",
+    "javascript/ort-web-loader.mjs",
+    "inference/inference_worker.mjs",
     "flutter_bootstrap.js",
     "assets/assets/**",
     "assets/web-licenses/**"

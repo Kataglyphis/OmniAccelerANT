@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page with its model mirrored, and docs.yml isolates and live-checks it.
+# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page with ORT Web staged and its model mirrored beside it, and docs.yml isolates and live-checks it.
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -24,6 +24,10 @@ t_assert_ok grep -qx 'omni_web_app_build --base-href /app/ --dart-define=OMNI_ST
 t_assert_ok grep -qx 'APP_DIR="${SITE_DIR}/app"' "${script}"
 t_assert_ok grep -q '^trap .*cp "${settings_backup}" "${WEBRTC_SETTINGS}"' "${script}"
 t_assert_ok grep -q 'names ${built_stun} STUN server(s)' "${script}"
+
+t_case "the image's ORT Web builds are staged into the app, after the app is copied there"
+t_assert_ok grep -qx 'python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${APP_DIR}"' "${script}"
+t_assert_eq "1" "$(sed -n '/^cp -R build\/web "${APP_DIR}"$/,$p' "${script}" | grep -c 'stage-ort-web.py')"
 
 t_case "the web license inventory is the site build's last step, and the web build writes one too"
 t_assert_eq 'python3 -I scripts/licenses/web-license-inventory.py --write --app "${APP_DIR}"' \

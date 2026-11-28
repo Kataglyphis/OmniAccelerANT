@@ -101,7 +101,8 @@ class Fixture:
                     "assets/FontManifest.json", "assets/assets/settings/app_settings.json",
                     "assets/packages/cupertino_icons/assets/CupertinoIcons.ttf", "pkg/oxidant.js",
                     "pkg/oxidant_bg.wasm", "sqlite3.wasm", "vision/kataglyphis_vision_core_web_bg.wasm",
-                    "vision/kataglyphis_vision_core_web.js", "javascript/webrtc/gstwebrtc-api-3.0.0.esm.js"):
+                    "vision/kataglyphis_vision_core_web.js", "javascript/webrtc/gstwebrtc-api-3.0.0.esm.js",
+                    "javascript/ort-web-loader.mjs", "inference/inference_worker.mjs"):
             self.put(rel, f"bytes of {rel}")
         self.put("flutter.js.map", json.dumps({"version": 3, "sources": ["src/entrypoint_loader.js"]}))
         self.put(".last_build_id", BUILD_ID + "\n")
@@ -174,6 +175,7 @@ class WebLicenseInventoryTest(unittest.TestCase):
         self.assertEqual("2.13.0", by_id["dart:async"]["version"])
         engine = by_id["flutter-web-engine"]
         self.assertIn("flutter.js.map", engine["files"])
+        self.assertLessEqual({"javascript/ort-web-loader.mjs", "inference/inference_worker.mjs"}, set(by_id["omni-accelerant"]["files"]))
         self.assertEqual(["icu", "skia"], [text["title"] for text in engine["texts"]])
         self.assertEqual(["harfbuzz", "icu", "skia"], engine["includes"])
         cargo = by_id["cargo:wasm-bindgen@0.2.100"]

@@ -45,6 +45,34 @@ Flutter UI (Dart)
 The worker keeps inference off the UI thread. The bridge's detector calls are synchronous, and ORT's own
 proxy worker does not work with the WebGPU provider.
 
+### The backend and the worker
+
+- `lib/src/inference/inference_backend.dart` holds the interface, `plan()`, `load()` and `dispose()`, and the
+  parsed provenance. `inference_backend_stub.dart` answers natively with the refusal `not-web`;
+  `inference_backend_web.dart` starts `web/inference/inference_worker.mjs` as a module worker. The Images page
+  imports them behind `if (dart.library.js_interop)`.
+- Dart and the worker exchange JSON strings, so dart2js and dart2wasm pass the same plain values. A step is
+  `{"id", "op": "plan" | "load"}`; the answer is `{"id", "ok", "provenance", "error": {"code", "message"}}`.
+  The hub's loader check speaks the same protocol (`--worker`).
+- The worker imports the hub's loader from `web/javascript/ort-web-loader.mjs`, a copy the `shared-config` gate
+  holds to the hub's file (row `web-ort-loader-mjs`). Its base is its own parent directory, so the app's `ort/`
+  sits beside `inference/`. `plan` reads only `ort/manifest.json`; `load` fetches and checks the build once per
+  worker, and a failed load may be retried.
+- A worker whose script or import fails answers `worker-failed`, a step without an answer in five minutes
+  `timeout`. The next step after `worker-failed` starts a new worker.
+- Each answer goes to the console as `omni-inference <JSON>`, for the hand protocol.
+- `detect` carries the image file beside the JSON, as `{request, image}` with the bytes as an `ArrayBuffer`
+  (copied, not transferred: under dart2js the page's `Uint8List` shares that buffer and still shows the image).
+  The worker decodes the file with `createImageBitmap` (no premultiplied alpha, no colour conversion) and an
+  `OffscreenCanvas` to RGBA, then runs OxidANT's `vision_core_web` from `web/vision/`: `Preprocessor(640, 640,
+  'stretch')`, ORT, `decode` with the 80 classes, `classNames()` for the labels. It answers with the boxes in the
+  image's pixels, the ms of each step, and the provenance with `model` and the session's node placements.
+- The model comes from `models/manifest.json` beside `ort/`, the hub mirror's web manifest. The worker checks the
+  size and SHA-256 with `crypto.subtle` before ORT sees the bytes, and keeps them in Cache Storage under their
+  path, which holds the hash. A missing model answers `model-missing`, other bytes `model-hash-mismatch`.
+- `omni_web_app_build` builds `web/vision/` with OxidANT's `scripts/linux/vision-core-web.sh`, which also checks
+  ModelANT's contract on the wasm module in node against the native results.
+
 ### Where each piece lives
 
 | Piece | Repo |
@@ -115,6 +143,14 @@ The panel shows:
 
 ORT puts nodes it cannot run on the CPU without a word, so the requested provider proves nothing. The hub's
 `verify_ort_profile.py` checks the profile; it needs a WebGPU entry first.
+
+The Images page (`/imageDetection`, linked from the AI page; a seventh rail entry overflows the bottom bar on a phone)
+shows the panel from the plan before anything is downloaded: the build and its hash, the ORT version, GPU or CPU,
+the reason in words, the adapter (marked software for SwiftShader), secure context, isolation, the threads (one,
+with the reason, without isolation) and whether the files matched their SHA-256. The first picked or dropped
+image fetches and checks the build and the model; then the panel adds the loaded bundle's version, the model's
+name, release and SHA-256, and the nodes on the build's provider out of all, from the loader's `createSession`.
+A refusal reads "Local inference is unavailable: ..." in English or German.
 
 ### Flutter web
 
@@ -245,6 +281,18 @@ stays unchanged.
   The CPU path runs with `--disable-gpu`.
 - **Fallback and refusal paths**, each with its own test: a page without COOP and COEP, no WebGPU, no JSPI,
   the camera refused, a wrong hash, storage full, no Web Serial.
+- **The build choice**: `scripts/linux/tests/test-web-inference-fallbacks.sh` runs the worker with the synced
+  loader in the image's Chrome under each condition of the hub's `ort-web-loader-check.js` (`--fake-ort`, so no
+  ORT bundle is needed): `jspi`, `asyncify` (JSPI hidden), `no-adapter` (`--disable-gpu`), `no-webgpu`
+  (`navigator.gpu` hidden), `insecure` (the plan says `no-secure-context`, the load refuses `unverifiable`) and
+  `not-isolated` (one thread). The web lane runs it after the Dart checks, and runs the three inference test files
+  again with `flutter test --platform chrome --wasm`, since Chrome gets dart2wasm and Firefox and Safari dart2js.
+- **Still images**: `scripts/linux/tests/test-web-image-detection.sh [app dir]` stages the image's ORT Web builds
+  beside the built app, mirrors the model with the lock's license texts, and asks the worker to detect in
+  `two_cats.jpg` through the hub check's `--worker --image`, once on the CPU build and once on JSPI on
+  SwiftShader's WebGPU. Each must find two cats at 0.4 or more, and the hub's `compare_detector_parity.py` must
+  match JSPI against CPU. The web lane runs it on amd64 after the build; on arm64 the image has no bundles and it
+  says SKIP.
 - **GPU proof**: a hand protocol on the owner's Windows, macOS or Intel Linux machine. It reads the adapter
   info and runs repeatedly.
 - **Browsers**: Chromium on desktop and Android with WebGPU. Safari and Firefox with WebGPU where they have

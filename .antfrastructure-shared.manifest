@@ -26,3 +26,5 @@ web-loading-css
 web-cookies-js
 web-utils-js
 web-init-js
+# The ORT Web loader the inference worker imports (shared/web/README.md).
+web-ort-loader-mjs
