@@ -42,6 +42,9 @@ class OmniScreenConfigurations extends ScreenConfigurations
   @override
   List<StatefulBranchInfoProvider> getDataPagesConfig() {
     // The Images page is off the rail, so it is routed with the data pages.
-    return [BlockOverviewPageConfig(), const SimplePageConfig(imageDetectionRoute)];
+    return [
+      BlockOverviewPageConfig(),
+      const SimplePageConfig(imageDetectionRoute),
+    ];
   }
 }
