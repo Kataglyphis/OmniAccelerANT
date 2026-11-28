@@ -269,6 +269,17 @@ what the owner's goal still lacks.
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
   12. Here and hub: the browser matrix, open gaps and the build, test and deploy commands in the docs. Check:
       the docs gates.
+  13. Here: the hosted app as a PWA that installs and runs offline everywhere a browser runs (owner,
+      2026-11-28). Static hosting stays: the host only has to set COOP/COEP, as the hub's isolated-app
+      `.htaccess` does. Flutter's manifest and service worker exist; the service worker must cache `ort/`
+      and `models/` (hash paths, so cached for good) and the app must say when it is offline. Add a page for
+      browsers that cannot start it (no WebAssembly or no module workers) and for in-app browsers without a
+      camera, which says to open it in Safari or Chrome. Check: in Chrome, WebKit and Firefox (Playwright,
+      step 12) the app installs, a reload with the network off still detects in an image, and an old-browser
+      stand-in gets the hint page instead of a white page.
+  14. Hub and here, optional: the inference core as an npm package for other web apps: the worker, the hub's
+      loader, `vision_core_web` and the model manifest with its license texts, without Flutter. Check: a
+      plain Vite page installs it and detects two cats in Chrome.
   Done when the hosted app has tested browser equivalents for the inventoried functions and runs its local AI
   on the visitor's device with the family's own web builds; browser support, remaining gaps and reproducible
   build, test and deployment commands are documented; recurring functionality lives in versioned scripts in
