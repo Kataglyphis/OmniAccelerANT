@@ -1550,6 +1550,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{address} answered, but not as an ObservANT camera.'**
   String observantNotObservant(String address);
+
+  /// No description provided for @cameraDetectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your camera'**
+  String get cameraDetectionTitle;
+
+  /// No description provided for @cameraDetectionStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect on my camera'**
+  String get cameraDetectionStart;
+
+  /// No description provided for @cameraDetectionStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the camera'**
+  String get cameraDetectionStop;
+
+  /// No description provided for @cameraDetectionRate.
+  ///
+  /// In en, this message translates to:
+  /// **'{fps} fps · {ms} ms per frame · {count} found'**
+  String cameraDetectionRate(String fps, int ms, int count);
+
+  /// No description provided for @cameraRefusedInsecure.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera needs a secure page (https or localhost).'**
+  String get cameraRefusedInsecure;
+
+  /// No description provided for @cameraRefusedUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This build has no browser camera.'**
+  String get cameraRefusedUnsupported;
+
+  /// No description provided for @cameraRefusedDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera was refused. Allow it for this page in the browser\'s site settings.'**
+  String get cameraRefusedDenied;
+
+  /// No description provided for @cameraRefusedNoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera is attached, or the chosen one is gone.'**
+  String get cameraRefusedNoCamera;
+
+  /// No description provided for @cameraRefusedInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Another program holds the camera.'**
+  String get cameraRefusedInUse;
+
+  /// No description provided for @cameraRefusedOverconstrained.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera cannot give the asked size.'**
+  String get cameraRefusedOverconstrained;
+
+  /// No description provided for @cameraRefusedOther.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not start: {message}'**
+  String cameraRefusedOther(String message);
 }
 
 class _AppLocalizationsDelegate

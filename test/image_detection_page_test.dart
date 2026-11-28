@@ -17,6 +17,9 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
 import 'support/detect_reply.dart';
+
+import 'package:omni_accelerant/src/camera/local_camera_api.dart';
+
 import 'support/loader_provenance.dart';
 
 /// A backend whose answers the test hands out one by one.
@@ -43,6 +46,12 @@ class _FakeBackend implements InferenceBackend {
     images.add((image, threshold));
     return _next('detect');
   }
+
+  @override
+  Future<InferenceProbe> detectFrame(
+    CameraFrame frame, {
+    double threshold = 0.4,
+  }) => _next('detectFrame');
 
   @override
   void dispose() {}

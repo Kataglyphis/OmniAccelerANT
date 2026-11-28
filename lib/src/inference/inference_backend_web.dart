@@ -6,6 +6,8 @@ import 'dart:typed_data';
 
 import 'package:web/web.dart' as web;
 
+import 'package:omni_accelerant/src/camera/local_camera_api.dart';
+import 'package:omni_accelerant/src/camera/local_camera_web.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
 /// Makes the module worker; a test hands in one of its own.
@@ -46,6 +48,22 @@ class WebInferenceBackend implements InferenceBackend {
       _ask('detect', image: image, threshold: threshold);
 
   @override
+  Future<InferenceProbe> detectFrame(
+    CameraFrame frame, {
+    double threshold = 0.4,
+  }) {
+    if (frame is! WebCameraFrame) {
+      return Future.value(
+        const InferenceProbe.refused(
+          'no-frame',
+          'a browser frame comes from the browser camera',
+        ),
+      );
+    }
+    return _ask('detectFrame', frame: frame.bitmap, threshold: threshold);
+  }
+
+  @override
   void dispose() {
     _worker?.terminate();
     _worker = null;
@@ -71,6 +89,7 @@ class WebInferenceBackend implements InferenceBackend {
   Future<InferenceProbe> _ask(
     String op, {
     Uint8List? image,
+    JSObject? frame,
     double? threshold,
   }) async {
     final web.Worker worker;
@@ -83,7 +102,13 @@ class WebInferenceBackend implements InferenceBackend {
     final answer = Completer<InferenceProbe>();
     _pending[id] = answer;
     final request = jsonEncode({'id': id, 'op': op, 'threshold': ?threshold});
-    if (image == null) {
+    if (frame != null) {
+      // Transferred, not copied: the worker reads it once and closes it, so video memory is freed per frame.
+      final carried = JSObject()
+        ..setProperty('request'.toJS, request.toJS)
+        ..setProperty('frame'.toJS, frame);
+      worker.postMessage(carried, [frame].toJS);
+    } else if (image == null) {
       worker.postMessage(request.toJS);
     } else {
       // A copy of its own, not transferred: the page still shows the image from these bytes.

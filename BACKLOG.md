@@ -232,6 +232,11 @@ what the owner's goal still lacks.
      under `/app/ort/` in the site build (step 1's open run).
   7. Here: the webcam: `getUserMedia`, the camera list, frames to the worker, the overlay, fps and ms. Check: a
      Chrome test with a fake camera, a hand protocol on a real GPU.
+     Written 2026-11-28: `lib/src/camera/`, the worker's `detectFrame` with a transferred `ImageBitmap`, and the
+     camera view on the Images page ([architecture](docs/source/browser-port.md#the-backend-and-the-worker)).
+     `check-web-camera.sh` runs the camera suite in Chrome with its fake camera and again with none; the web
+     lane runs it. Open: frames through the real worker and ORT, which only the amd64 lane's ORT bundles can
+     run, and the hand protocol on a real GPU.
   8. Here: the web part of the license inventory, texts in English and German. Check: the licenses page lists
      exactly what `/app/` ships.
      Done 2026-11-28: `scripts/licenses/web-license-inventory.py` writes `assets/web-licenses/` into the built app

@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
 /// The native side: browser inference does not exist here, and the webcam page detects through the Rust core.
@@ -22,6 +23,12 @@ class _NativeInferenceBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detect(
     Uint8List image, {
+    double threshold = 0.4,
+  }) async => _refusal;
+
+  @override
+  Future<InferenceProbe> detectFrame(
+    CameraFrame frame, {
     double threshold = 0.4,
   }) async => _refusal;
 

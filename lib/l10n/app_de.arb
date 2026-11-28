@@ -240,5 +240,16 @@
   "observantUnreachableLocalNetwork": "Falls Chrome nach dem Zugriff auf das lokale Netzwerk gefragt hat und die Frage geschlossen wurde, erneut prüfen und Zulassen wählen.",
   "observantTimedOut": "{address} hat nicht innerhalb von {seconds} s geantwortet.",
   "observantRefusedStatus": "{address} lehnte mit HTTP {status} ab: {reason}",
-  "observantNotObservant": "{address} hat geantwortet, aber nicht als ObservANT-Kamera."
+  "observantNotObservant": "{address} hat geantwortet, aber nicht als ObservANT-Kamera.",
+  "cameraDetectionTitle": "Deine Kamera",
+  "cameraDetectionStart": "Auf meiner Kamera erkennen",
+  "cameraDetectionStop": "Kamera stoppen",
+  "cameraDetectionRate": "{fps} fps · {ms} ms pro Bild · {count} gefunden",
+  "cameraRefusedInsecure": "Die Kamera braucht eine sichere Seite (https oder localhost).",
+  "cameraRefusedUnsupported": "Dieser Build hat keine Browser-Kamera.",
+  "cameraRefusedDenied": "Die Kamera wurde abgelehnt. Erlaube sie dieser Seite in den Website-Einstellungen des Browsers.",
+  "cameraRefusedNoCamera": "Keine Kamera angeschlossen, oder die gewählte ist weg.",
+  "cameraRefusedInUse": "Ein anderes Programm nutzt die Kamera.",
+  "cameraRefusedOverconstrained": "Die Kamera kann die verlangte Größe nicht liefern.",
+  "cameraRefusedOther": "Die Kamera startete nicht: {message}"
 }

@@ -22,17 +22,24 @@ class DetectionView extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           Image.memory(image, fit: BoxFit.fill, gaplessPlayback: true),
-          CustomPaint(
-            key: const Key('detection-boxes'),
-            painter: _BoxesPainter(
-              result,
-              Theme.of(context).colorScheme.primary,
-            ),
-          ),
+          DetectionBoxes(result: result),
         ],
       ),
     );
   }
+}
+
+/// The boxes and labels of [result], scaled to whatever they are laid over: an image or the camera's video.
+class DetectionBoxes extends StatelessWidget {
+  const DetectionBoxes({super.key, required this.result});
+
+  final ImageDetection result;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    key: const Key('detection-boxes'),
+    painter: _BoxesPainter(result, Theme.of(context).colorScheme.primary),
+  );
 }
 
 class _BoxesPainter extends CustomPainter {

@@ -5,6 +5,17 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-28 — the Images page detects on the visitor's own camera
+
+- Browser port step 7. The Images page has a camera view: it opens the browser camera, lists the cameras,
+  sends one frame at a time to the inference worker and draws the boxes over the video, with fps and ms.
+- The worker's new `detectFrame` step takes a transferred `ImageBitmap` and runs the same steps as `detect`.
+  `detect` and `detectFrame` share one function from the pixels on.
+- A refused camera names its reason in English and German: no secure page, refused, no camera, in use,
+  overconstrained, or the browser's own message.
+- Tests: `camera_detection_view_test.dart` (the loop, the refusals, stop) and a Chrome case proving the frame
+  is transferred, not copied. `check-web-camera.sh` now runs in the web lane.
+
 ### 2026-11-28 — the browser app detects in a still image on the ORT Web build it can run, and says why
 
 - The Images page (`/imageDetection`, linked from the AI page) takes a picked or dropped image to the new module

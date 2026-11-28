@@ -73,9 +73,8 @@ async function makeDetector(build) {
   return { loaded, session, vision, names: vision.classNames(), pre: new vision.Preprocessor(INPUT, INPUT, 'stretch') };
 }
 
-// The image file's pixels as RGBA, unpremultiplied and without colour conversion, as a plain decoder gives them.
-async function decodeImage(image) {
-  const bitmap = await createImageBitmap(new Blob([image]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+// A bitmap's pixels as RGBA; the bitmap is closed, since a camera frame holds video memory until then.
+function bitmapPixels(bitmap) {
   const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
   const context = canvas.getContext('2d', { willReadFrequently: true });
   context.drawImage(bitmap, 0, 0);
@@ -83,14 +82,18 @@ async function decodeImage(image) {
   return context.getImageData(0, 0, canvas.width, canvas.height);
 }
 
-async function detect(message, image) {
-  if (!(image instanceof ArrayBuffer)) throw refuse('no-image', 'a detect step carries the image file as an ArrayBuffer');
+// The image file's pixels, unpremultiplied and without colour conversion, as a plain decoder gives them.
+async function decodeImage(image) {
+  return bitmapPixels(await createImageBitmap(new Blob([image]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+}
+
+async function detectPixels(message, readPixels) {
   detector = detector || makeDetector(message.build ?? null);
   detector.catch(() => { detector = null; });
   const { loaded, session, vision, names, pre } = await detector;
   const ms = {};
   let at = performance.now();
-  const pixels = await decodeImage(image);
+  const pixels = await readPixels();
   ms.decode = performance.now() - at;
   at = performance.now();
   const mapping = pre.run(new Uint8Array(pixels.data.buffer), 'RGBA', pixels.width, pixels.height, 0, 0);
@@ -120,14 +123,22 @@ const OPS = {
     if (message.build && message.build !== loaded.provenance.build) throw refuse('already-loaded', `build ${loaded.provenance.build} is loaded already`);
     return { provenance: loaded.provenance };
   },
-  detect,
+  async detect(message, carried) {
+    if (!(carried.image instanceof ArrayBuffer)) throw refuse('no-image', 'a detect step carries the image file as an ArrayBuffer');
+    return detectPixels(message, () => decodeImage(carried.image));
+  },
+  // A camera frame, transferred as an ImageBitmap the page grabbed from the playing video.
+  async detectFrame(message, carried) {
+    if (!(carried.frame instanceof ImageBitmap)) throw refuse('no-frame', 'a detectFrame step carries the frame as an ImageBitmap');
+    return detectPixels(message, async () => bitmapPixels(carried.frame));
+  },
 };
 
 function refusal(error) {
   return { code: (error && (error.code || error.name)) || 'error', message: String((error && error.message) || error) };
 }
 
-// A step is a JSON string, or { request: <JSON string>, image: <ArrayBuffer> } when it carries an image.
+// A step is a JSON string, or { request: <JSON string>, image: <ArrayBuffer> } or { request, frame: <ImageBitmap> }.
 self.onmessage = async (event) => {
   let message = {};
   try {
@@ -135,7 +146,7 @@ self.onmessage = async (event) => {
     message = JSON.parse(carried.request);
     const op = OPS[message.op];
     if (!op) throw refuse('unknown-op', `no operation ${message.op}`);
-    self.postMessage(JSON.stringify({ id: message.id, ok: true, ...(await op(message, carried.image)) }));
+    self.postMessage(JSON.stringify({ id: message.id, ok: true, ...(await op(message, carried)) }));
   } catch (error) {
     self.postMessage(JSON.stringify({ id: message.id ?? null, ok: false, error: refusal(error), provenance: (error && error.provenance) || null }));
   }

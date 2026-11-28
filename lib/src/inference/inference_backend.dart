@@ -1,3 +1,5 @@
+import 'package:omni_accelerant/src/camera/local_camera_api.dart';
+
 import 'dart:typed_data';
 
 /// Why the hub's ORT Web loader chose its build: the codes of `REASONS` in `ort-web-loader.mjs`.
@@ -362,6 +364,12 @@ abstract interface class InferenceBackend {
 
   /// Detects in [image], an image file's bytes; boxes under [threshold] are left out.
   Future<InferenceProbe> detect(Uint8List image, {double threshold = 0.4});
+
+  /// Detects in [frame] from `LocalCamera.grab`; the backend takes it over and frees it.
+  Future<InferenceProbe> detectFrame(
+    CameraFrame frame, {
+    double threshold = 0.4,
+  });
 
   /// Ends the worker.
   void dispose();

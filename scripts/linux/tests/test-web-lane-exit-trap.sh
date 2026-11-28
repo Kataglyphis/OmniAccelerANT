@@ -55,6 +55,7 @@ cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-ci-options.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-check-web-browser.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-inference-fallbacks.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-image-detection.sh"
+cp "${work}/bin/sccache" "${sandbox}/scripts/linux/check-web-camera.sh"
 # The smoke server is a sleep that ends on its own, so a missed kill cannot outlive the suite by long.
 real_python="$(command -v python3 || echo false)"
 printf '#!/usr/bin/env bash\n[ "$1 $2" != "-m http.server" ] || { echo "$$" > %q/server.pid; exec sleep 60; }\nexec %q "$@"\n' \

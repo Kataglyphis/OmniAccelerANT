@@ -7,7 +7,14 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:web/web.dart' as web;
 
+import 'package:omni_accelerant/src/camera/local_camera_api.dart';
+import 'package:omni_accelerant/src/camera/local_camera_web.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_web.dart';
+
+/// A frame from another platform's camera, which the browser backend cannot read.
+class _OtherFrame extends CameraFrame {
+  const _OtherFrame() : super(1, 1);
+}
 
 /// A real module worker running [script], from a Blob URL, so the binding meets a browser's Worker.
 web.Worker Function() _worker(String script) => () {
@@ -148,6 +155,38 @@ onmessage = (event) => {
       [3, 30, 'detect', 0.42],
     );
     expect(image, [42, 1, 2], reason: 'the page still shows the image it sent');
+  });
+
+  test('detectFrame transfers the camera frame to the worker, and a foreign frame is refused', () async {
+    final backend = WebInferenceBackend(
+      createWorker: _worker('''
+onmessage = (event) => {
+  const m = JSON.parse(event.data.request);
+  const f = event.data.frame;
+  postMessage(JSON.stringify({ id: m.id, ok: true, provenance: { build: 'cpu' }, width: f.width, height: f.height,
+    ms: { run: 1 }, detections: [{ box: [0, 0, 1, 1], score: 0.5, class: 0, label: m.op + ':' + (f instanceof ImageBitmap) }] }));
+};
+'''),
+    );
+    addTearDown(backend.dispose);
+    final canvas = web.OffscreenCanvas(64, 48)..getContext('2d');
+    final bitmap = canvas.transferToImageBitmap();
+    final probe = await backend.detectFrame(
+      WebCameraFrame(bitmap),
+      threshold: 0.3,
+    );
+    final d = probe.detection!;
+    expect(
+      [d.width, d.height, d.detections.single.label],
+      [64, 48, 'detectFrame:true'],
+    );
+    expect(
+      bitmap.width,
+      0,
+      reason: 'transferred, not copied: the page no longer holds the frame',
+    );
+    final foreign = await backend.detectFrame(const _OtherFrame());
+    expect(foreign.errorCode, 'no-frame');
   });
 
   test('dispose ends what still waits', () async {

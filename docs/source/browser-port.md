@@ -70,6 +70,15 @@ proxy worker does not work with the WebGPU provider.
 - The model comes from `models/manifest.json` beside `ort/`, the hub mirror's web manifest. The worker checks the
   size and SHA-256 with `crypto.subtle` before ORT sees the bytes, and keeps them in Cache Storage under their
   path, which holds the hash. A missing model answers `model-missing`, other bytes `model-hash-mismatch`.
+- `detectFrame` carries a camera frame as `{request, frame}`, the frame an `ImageBitmap` that is transferred.
+  The worker draws it to RGBA, closes it, and then runs the same steps as `detect`. A frame of the wrong type
+  answers `no-frame` before any model is loaded.
+- The camera lives in `lib/src/camera/`. `local_camera_web.dart` calls `getUserMedia`, lists the video inputs,
+  shows its `<video>` as a platform view, and grabs a `WebCameraFrame` (an `ImageBitmap`) from the video.
+  A refusal maps to a `CameraRefusal`, and the page has its own text for each one.
+- The Images page's camera view (`camera_detection_view.dart`) sends the next frame only after the last answer.
+  So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
+  the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
 - `omni_web_app_build` builds `web/vision/` with OxidANT's `scripts/linux/vision-core-web.sh`, which also checks
   ModelANT's contract on the wasm module in node against the native results.
 

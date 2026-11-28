@@ -905,4 +905,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String observantNotObservant(String address) {
     return '$address answered, but not as an ObservANT camera.';
   }
+
+  @override
+  String get cameraDetectionTitle => 'Your camera';
+
+  @override
+  String get cameraDetectionStart => 'Detect on my camera';
+
+  @override
+  String get cameraDetectionStop => 'Stop the camera';
+
+  @override
+  String cameraDetectionRate(String fps, int ms, int count) {
+    return '$fps fps · $ms ms per frame · $count found';
+  }
+
+  @override
+  String get cameraRefusedInsecure =>
+      'The camera needs a secure page (https or localhost).';
+
+  @override
+  String get cameraRefusedUnsupported => 'This build has no browser camera.';
+
+  @override
+  String get cameraRefusedDenied =>
+      'The camera was refused. Allow it for this page in the browser\'s site settings.';
+
+  @override
+  String get cameraRefusedNoCamera =>
+      'No camera is attached, or the chosen one is gone.';
+
+  @override
+  String get cameraRefusedInUse => 'Another program holds the camera.';
+
+  @override
+  String get cameraRefusedOverconstrained =>
+      'The camera cannot give the asked size.';
+
+  @override
+  String cameraRefusedOther(String message) {
+    return 'The camera did not start: $message';
+  }
 }

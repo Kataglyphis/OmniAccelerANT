@@ -57,6 +57,9 @@ flutter test --platform chrome --wasm test/inference_backend_web_test.dart test/
   test/image_detection_page_test.dart
 bash scripts/linux/tests/test-web-inference-fallbacks.sh
 
+echo "=== The browser camera in Chrome: its fake camera, then no camera and no grant ==="
+bash scripts/linux/check-web-camera.sh
+
 omni_web_app_build
 
 echo "=== Smoke test: the build served, the shared web shell in place ==="

@@ -551,5 +551,18 @@
   "observantRefusedStatus": "{address} refused with HTTP {status}: {reason}",
   "@observantRefusedStatus": {"description": "Notice when ObservANT answered with an error status; reason is its own English text.", "placeholders": {"address": {"type": "String"}, "status": {"type": "String"}, "reason": {"type": "String"}}},
   "observantNotObservant": "{address} answered, but not as an ObservANT camera.",
-  "@observantNotObservant": {"description": "Notice when the answer is no ObservANT /healthz.", "placeholders": {"address": {"type": "String"}}}
+  "@observantNotObservant": {"description": "Notice when the answer is no ObservANT /healthz.", "placeholders": {"address": {"type": "String"}}},
+  "cameraDetectionTitle": "Your camera",
+  "cameraDetectionStart": "Detect on my camera",
+  "cameraDetectionStop": "Stop the camera",
+  "cameraDetectionRate": "{fps} fps · {ms} ms per frame · {count} found",
+  "@cameraDetectionRate": {"placeholders": {"fps": {"type": "String"}, "ms": {"type": "int"}, "count": {"type": "int"}}},
+  "cameraRefusedInsecure": "The camera needs a secure page (https or localhost).",
+  "cameraRefusedUnsupported": "This build has no browser camera.",
+  "cameraRefusedDenied": "The camera was refused. Allow it for this page in the browser's site settings.",
+  "cameraRefusedNoCamera": "No camera is attached, or the chosen one is gone.",
+  "cameraRefusedInUse": "Another program holds the camera.",
+  "cameraRefusedOverconstrained": "The camera cannot give the asked size.",
+  "cameraRefusedOther": "The camera did not start: {message}",
+  "@cameraRefusedOther": {"placeholders": {"message": {"type": "String"}}}
 }
