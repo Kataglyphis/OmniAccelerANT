@@ -254,6 +254,38 @@ class WebLicenseInventoryTest(unittest.TestCase):
         self.fixture.put_manifest("models", manifest)
         self.assert_fails(inventory.write, "model deim: no license text shipped beside it")
 
+    def add_genai(self) -> dict:
+        """A GenAI directory as the hub's mirror unpacks it: its files below the archive's sha256, no archive shipped."""
+        archive = "a" * 64
+        files = []
+        for name in ("genai_config.json", "model.onnx", "model.onnx.data", "tokenizer.json"):
+            data = f"bytes of {name}\n".encode()
+            path = f"models/{archive}/chat-web/{name}"
+            self.fixture.put(path, data)
+            files.append({"file": name, "path": path, "sha256": sha256(data), "size": len(data)})
+        texts = [self.fixture.mirrored(name) for name in ("chat_web.LICENSE", "chat_web.NOTICE")]
+        manifest = self.fixture.manifest("models")
+        manifest["models"].append({"name": "chat_web", "kind": "genai", "file": "chat-web.tar.xz", "directory": "chat-web",
+                                   "sha256": archive, "size": 99, "files": files, "licenses": texts,
+                                   "release": {"repository": "Kataglyphis/ModelANT", "tag": "chat_web-v1"}})
+        self.fixture.put_manifest("models", manifest)
+        return manifest
+
+    def test_a_genai_model_lists_its_unpacked_files_and_texts(self) -> None:
+        manifest = self.add_genai()
+        by_id = {component["id"]: component for component in self.write_ok()["components"]}
+        model = by_id["model:chat_web"]
+        self.assertEqual(["chat_web.LICENSE", "chat_web.NOTICE"], [text["title"] for text in model["texts"]])
+        entry = manifest["models"][-1]
+        self.assertEqual(sorted([*(f["path"] for f in entry["files"]), *(t["path"] for t in entry["licenses"]),
+                                 "models/manifest.json"]), model["files"])
+        self.assertEqual("chat_web-v1", model["version"])
+
+    def test_a_genai_file_listed_but_not_shipped_fails(self) -> None:
+        manifest = self.add_genai()
+        (self.fixture.app / manifest["models"][-1]["files"][2]["path"]).unlink()
+        self.assert_fails(inventory.write, "model.onnx.data is listed in its manifest but not shipped")
+
     def test_model_bytes_that_differ_from_the_manifest_fail(self) -> None:
         self.fixture.put(self.fixture.manifest("models")["models"][0]["licenses"][1]["path"], "edited notice")
         self.assert_fails(inventory.write, "deim.NOTICE differs from its manifest's size or sha256")

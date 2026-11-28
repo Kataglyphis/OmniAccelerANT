@@ -946,4 +946,78 @@ class AppLocalizationsEn extends AppLocalizations {
   String cameraRefusedOther(String message) {
     return 'The camera did not start: $message';
   }
+
+  @override
+  String get aiAdvanced => 'Advanced';
+
+  @override
+  String get aiTopK => 'Top-k (0 keeps every token)';
+
+  @override
+  String get aiTopP => 'Top-p';
+
+  @override
+  String get aiBrowserBackend => 'Runs on';
+
+  @override
+  String get aiBrowserBackendAuto =>
+      'Automatic: WebGPU on a real GPU, otherwise the CPU';
+
+  @override
+  String get aiBrowserBackendWebgpu => 'WebGPU';
+
+  @override
+  String get aiBrowserBackendCpu => 'CPU (WebAssembly)';
+
+  @override
+  String get aiBrowserTitle => 'Local model in this browser';
+
+  @override
+  String get aiBrowserEnglishOnly =>
+      'This small model answers in English only. It runs on your device: nothing you type leaves the browser.';
+
+  @override
+  String aiBrowserSize(String name, int megabytes) {
+    return '$name: $megabytes MB to download once, then kept in the browser\'s cache.';
+  }
+
+  @override
+  String aiBrowserLoad(int megabytes) {
+    return 'Load model ($megabytes MB)';
+  }
+
+  @override
+  String aiBrowserLoading(int done, int total) {
+    return 'Downloading and checking: $done of $total MB';
+  }
+
+  @override
+  String aiBrowserRunsOn(String backend) {
+    return 'Runs on $backend';
+  }
+
+  @override
+  String aiBrowserLoaded(String backend) {
+    return 'Model loaded and checked by SHA-256; runs on $backend';
+  }
+
+  @override
+  String aiBrowserLowMemory(String gigabytes) {
+    return 'This device reports $gigabytes GB of memory; the model may make the tab slow or crash it.';
+  }
+
+  @override
+  String get aiBrowserLowMemoryIos =>
+      'iOS closes tabs that use much memory; the model may make this tab reload.';
+
+  @override
+  String aiBrowserFailed(String detail) {
+    return 'The browser model is unavailable: $detail';
+  }
+
+  @override
+  String get aiBrowserLoadFirst => 'Load the model before you send a message.';
+
+  @override
+  String get aiBrowserExamples => 'Try one:';
 }

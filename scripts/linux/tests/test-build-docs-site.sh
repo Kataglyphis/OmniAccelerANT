@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page with ORT Web staged and its model mirrored beside it, and docs.yml isolates and live-checks it.
+# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page with ORT Web staged and its models mirrored beside it, and docs.yml isolates and live-checks it.
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -44,6 +44,11 @@ t_assert_ok grep -qx 'MODELS_LOCK="third_party/OxidANT/resources/models/models.l
 copied="$(grep -nx 'cp -R build/web "${APP_DIR}"' "${script}" | cut -d: -f1)"
 mirrored="$(grep -n 'mirror-app-models.py)" --out "${APP_DIR}"' "${script}" | cut -d: -f1)"
 t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
-t_assert_ok grep -qx $'\t--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx' "${script}"
+t_assert_ok grep -qx $'\t--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx \\\\' "${script}"
+
+t_case "the playground's browser model is mirrored in the same call, unpacked from its own lock with its release's texts"
+t_assert_ok grep -qx 'TEXT_MODELS_LOCK="scripts/web/text-models.lock"' "${script}"
+t_assert_ok grep -qx $'\t--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web' "${script}"
+t_assert_eq 3 "$(grep -c 'smollm2_135m_instruct_web-v1/' "${repo}/scripts/web/text-models.lock")" "the archive, its LICENSE and its NOTICE from one ModelANT release"
 
 t_summary

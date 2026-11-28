@@ -5,6 +5,22 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-28 — the AI Playground runs SmolLM2 in the browser (browser port step 11, slice 3)
+
+- On the web the playground's *Local* source is the default: ModelANT's int8 web export of SmolLM2, mirrored to
+  `/app/models/` from `scripts/web/text-models.lock` with the hub mirror's new `--genai`. The page shows the
+  141 MB download, the build it would run on and an English-only notice, and loads only on *Load model*; each file
+  is checked by SHA-256 and kept in Cache Storage. iOS or under 4 GB of `navigator.deviceMemory` warns.
+- The inference worker gains `planText`, `loadText` (with progress), `generate` (one message per token, then
+  `done` with `stop_reason`) and `cancel`, on the hub's `ort-web-generate.mjs` (shared asset
+  `web-ort-generate-mjs`) and OxidANT's `kataglyphis_text_web`, built into `web/text/` by `omni_web_app_build`.
+  WebGPU only on a real adapter, else the CPU build; *Advanced* holds temperature, top-k, top-p, seed, length and
+  the backend. A JSON schema is refused visibly.
+- The hub pin moves to 4de62003 (the mirror's `--genai`) and the OxidANT pin to 3fbb6a38; the native
+  inventory lists `kataglyphis_text_web`'s 91 wasm32 crates; the web inventory knows the module and a `genai` model's files.
+- Tests: `test/browser_text_test.dart`, `test/text_engine_web_test.dart` (Chrome, also dart2wasm) and
+  `scripts/linux/tests/test-web-text-generation.sh` in the web lane.
+
 ### 2026-11-28 — browser port step 3 recorded: vision_core as wasm in OxidANT
 
 - Step 3 landed in OxidANT on 2026-11-24 (ebee710, 33ba88e) and the pin here took it in 22c1342, but the BACKLOG

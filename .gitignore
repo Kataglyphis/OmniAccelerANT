@@ -135,6 +135,8 @@ docs/build/*
 web/sqlite3.wasm
 # Built by omni_web_app_build from OxidANT's vision_core_web.
 web/vision/
+# Built by omni_web_app_build from OxidANT's text_web.
+web/text/
 
 # A test that aborts a child on purpose leaves these where it ran; one was committed by accident.
 core.[0-9]*

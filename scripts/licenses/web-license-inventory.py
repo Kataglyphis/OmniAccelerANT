@@ -380,8 +380,11 @@ class Inventory:
     def model_component(self, manifest: dict[str, Any], manifest_path: str) -> None:
         """One component per model the hub's mirror-app-models.py wrote, with its license texts required."""
         for model in manifest["models"]:
-            files = [model["path"]]
-            self.listed_file(model["path"], model)
+            # A GenAI directory ships its unpacked files, never the archive the manifest names.
+            served = model["files"] if model.get("kind") == "genai" else [model]
+            files = [entry["path"] for entry in served]
+            for entry in served:
+                self.listed_file(entry["path"], entry)
             texts = []
             for text in model["licenses"]:
                 files.append(text["path"])

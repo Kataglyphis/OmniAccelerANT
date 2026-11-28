@@ -957,4 +957,79 @@ class AppLocalizationsDe extends AppLocalizations {
   String cameraRefusedOther(String message) {
     return 'Die Kamera startete nicht: $message';
   }
+
+  @override
+  String get aiAdvanced => 'Erweitert';
+
+  @override
+  String get aiTopK => 'Top-k (0 behält jedes Token)';
+
+  @override
+  String get aiTopP => 'Top-p';
+
+  @override
+  String get aiBrowserBackend => 'Läuft auf';
+
+  @override
+  String get aiBrowserBackendAuto =>
+      'Automatisch: WebGPU auf einer echten GPU, sonst die CPU';
+
+  @override
+  String get aiBrowserBackendWebgpu => 'WebGPU';
+
+  @override
+  String get aiBrowserBackendCpu => 'CPU (WebAssembly)';
+
+  @override
+  String get aiBrowserTitle => 'Lokales Modell in diesem Browser';
+
+  @override
+  String get aiBrowserEnglishOnly =>
+      'Dieses kleine Modell antwortet nur auf Englisch. Es läuft auf Ihrem Gerät: nichts, was Sie eingeben, verlässt den Browser.';
+
+  @override
+  String aiBrowserSize(String name, int megabytes) {
+    return '$name: einmal $megabytes MB laden, danach im Cache des Browsers.';
+  }
+
+  @override
+  String aiBrowserLoad(int megabytes) {
+    return 'Modell laden ($megabytes MB)';
+  }
+
+  @override
+  String aiBrowserLoading(int done, int total) {
+    return 'Laden und prüfen: $done von $total MB';
+  }
+
+  @override
+  String aiBrowserRunsOn(String backend) {
+    return 'Läuft auf $backend';
+  }
+
+  @override
+  String aiBrowserLoaded(String backend) {
+    return 'Modell geladen und per SHA-256 geprüft; läuft auf $backend';
+  }
+
+  @override
+  String aiBrowserLowMemory(String gigabytes) {
+    return 'Dieses Gerät meldet $gigabytes GB Speicher; das Modell kann den Tab verlangsamen oder abstürzen lassen.';
+  }
+
+  @override
+  String get aiBrowserLowMemoryIos =>
+      'iOS schließt Tabs, die viel Speicher brauchen; das Modell kann diesen Tab neu laden lassen.';
+
+  @override
+  String aiBrowserFailed(String detail) {
+    return 'Das Browser-Modell ist nicht verfügbar: $detail';
+  }
+
+  @override
+  String get aiBrowserLoadFirst =>
+      'Laden Sie das Modell, bevor Sie eine Nachricht senden.';
+
+  @override
+  String get aiBrowserExamples => 'Zum Ausprobieren:';
 }

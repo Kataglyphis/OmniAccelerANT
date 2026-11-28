@@ -20,6 +20,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
@@ -50,6 +51,9 @@ class _FakeClient implements TextClient {
 
   @override
   bool get localAvailable => local;
+
+  @override
+  BrowserTextModel? get browser => null;
 
   @override
   Stream<TextEvent> generate(
@@ -172,6 +176,9 @@ Future<void> _openSettings(
   );
   await tester.tap(find.text('Model and settings'));
   await tester.pumpAndSettle();
+  // The sampling knobs sit under a collapsed Advanced.
+  await tester.tap(find.text('Advanced'));
+  await tester.pumpAndSettle();
 }
 
 Finder _field(String label) => find.widgetWithText(TextFormField, label);
@@ -282,7 +289,7 @@ void main() {
   });
 
   test('the bridge client hands the settings to the Rust core', () async {
-    const client = DefaultTextClient();
+    final client = DefaultTextClient();
     expect(client.localAvailable, isTrue);
     const settings = PlaygroundSettings(
       kind: PlaygroundSourceKind.local,
@@ -414,7 +421,7 @@ void main() {
     await tester.enterText(_field('System prompt'), 'Answer in German.');
     await tester.enterText(_field('Maximum new tokens'), '64');
     await tester.enterText(_field('Maximum new tokens'), 'many');
-    await tester.drag(find.byType(Slider), const Offset(200, 0));
+    await tester.drag(find.byType(Slider).first, const Offset(200, 0));
     await tester.pump();
     final s = playground.settings;
     expect(

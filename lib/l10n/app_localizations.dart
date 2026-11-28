@@ -1616,6 +1616,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The camera did not start: {message}'**
   String cameraRefusedOther(String message);
+
+  /// No description provided for @aiAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get aiAdvanced;
+
+  /// No description provided for @aiTopK.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-k (0 keeps every token)'**
+  String get aiTopK;
+
+  /// No description provided for @aiTopP.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-p'**
+  String get aiTopP;
+
+  /// No description provided for @aiBrowserBackend.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on'**
+  String get aiBrowserBackend;
+
+  /// No description provided for @aiBrowserBackendAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic: WebGPU on a real GPU, otherwise the CPU'**
+  String get aiBrowserBackendAuto;
+
+  /// No description provided for @aiBrowserBackendWebgpu.
+  ///
+  /// In en, this message translates to:
+  /// **'WebGPU'**
+  String get aiBrowserBackendWebgpu;
+
+  /// No description provided for @aiBrowserBackendCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'CPU (WebAssembly)'**
+  String get aiBrowserBackendCpu;
+
+  /// No description provided for @aiBrowserTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Local model in this browser'**
+  String get aiBrowserTitle;
+
+  /// No description provided for @aiBrowserEnglishOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'This small model answers in English only. It runs on your device: nothing you type leaves the browser.'**
+  String get aiBrowserEnglishOnly;
+
+  /// No description provided for @aiBrowserSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {megabytes} MB to download once, then kept in the browser\'s cache.'**
+  String aiBrowserSize(String name, int megabytes);
+
+  /// No description provided for @aiBrowserLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load model ({megabytes} MB)'**
+  String aiBrowserLoad(int megabytes);
+
+  /// No description provided for @aiBrowserLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading and checking: {done} of {total} MB'**
+  String aiBrowserLoading(int done, int total);
+
+  /// No description provided for @aiBrowserRunsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on {backend}'**
+  String aiBrowserRunsOn(String backend);
+
+  /// No description provided for @aiBrowserLoaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Model loaded and checked by SHA-256; runs on {backend}'**
+  String aiBrowserLoaded(String backend);
+
+  /// No description provided for @aiBrowserLowMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'This device reports {gigabytes} GB of memory; the model may make the tab slow or crash it.'**
+  String aiBrowserLowMemory(String gigabytes);
+
+  /// No description provided for @aiBrowserLowMemoryIos.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS closes tabs that use much memory; the model may make this tab reload.'**
+  String get aiBrowserLowMemoryIos;
+
+  /// No description provided for @aiBrowserFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The browser model is unavailable: {detail}'**
+  String aiBrowserFailed(String detail);
+
+  /// No description provided for @aiBrowserLoadFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Load the model before you send a message.'**
+  String get aiBrowserLoadFirst;
+
+  /// No description provided for @aiBrowserExamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Try one:'**
+  String get aiBrowserExamples;
 }
 
 class _AppLocalizationsDelegate

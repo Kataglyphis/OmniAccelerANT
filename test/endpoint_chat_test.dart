@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/endpoint_chat.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/endpoint_reply.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/endpoint_request.dart';
@@ -86,6 +87,9 @@ class _WebClient implements TextClient {
 
   @override
   bool get localAvailable => false;
+
+  @override
+  BrowserTextModel? get browser => null;
 
   @override
   Stream<TextEvent> generate(

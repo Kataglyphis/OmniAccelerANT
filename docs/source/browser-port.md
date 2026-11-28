@@ -17,7 +17,7 @@ that an ObservANT camera drew into its WebRTC picture.
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
-| Text AI: AI Playground | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | An endpoint only; *Local* is off, and OxidANT's wasm stub answers `LibraryUnavailable` | A generation loop of its own on the hub's ORT Web; the endpoint stays an explicit remote choice | High: see [Text AI](#text-ai) |
+| Text AI: AI Playground | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
 | Text AI on ObservANT (`/ask`, `/summary`) | None | Works | Stays a remote mode | Low |
 | ESP32 device | Linux and Windows over Rust `serialport` | None: the page says the web has no serial port | Web Serial with the `no_std` protocol crate, and the link from a detection to the board | Medium: USB serial only in desktop Chromium |
 | Storage | Files | The playground uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
@@ -80,7 +80,19 @@ proxy worker does not work with the WebGPU provider.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
 - `omni_web_app_build` builds `web/vision/` with OxidANT's `scripts/linux/vision-core-web.sh`, which also checks
-  ModelANT's contract on the wasm module in node against the native results.
+  ModelANT's contract on the wasm module in node against the native results. It builds `web/text/` the same way with
+  OxidANT's `scripts/linux/text-web.sh`, which checks the tokenizer's prompt ids against native and GenAI.
+- The text steps: `planText` reads only the two manifests and answers the model's name, its download size, the
+  build it would get and the device's memory (`navigator.deviceMemory`, iOS). `loadText` fetches every file of the
+  manifest's first `genai` entry, checks each SHA-256, keeps them in Cache Storage, renders the chat template with
+  OxidANT's `ChatTokenizer` and opens the session with `model.onnx.data` as external data. It sends
+  `{id, done: false, progress: {bytes, total}}` on the way. `generate` `{id, op, messages, options}` streams
+  `{id, token, text, done: false}` per token and ends with `{id, ok, done: true, provenance, ms, stop_reason}` and the
+  token counts. `cancel` `{target}` ends that generate after its current token, with `stop_reason: cancelled`.
+- The text model picks its build itself: WebGPU only when a real adapter answers, the CPU build otherwise, and a
+  software adapter such as SwiftShader counts as none. *Advanced* may ask for WebGPU or the CPU. The playground's
+  text engine (`lib/src/inference/text_engine*.dart`) starts a worker of its own, so a new choice gets a new
+  worker and the Images page keeps its build.
 
 ### Where each piece lives
 
@@ -136,7 +148,10 @@ It runs right after the app is copied into the site, before the web license inve
 model's texts. Its web manifest, `/app/models/manifest.json`, lists file, SHA-256, size, license
 texts, lock row and ModelANT release:
 [hub docs-sites.md § The web manifest](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#the-web-manifest).
-Today it holds DEIM-D-FINE-N from OxidANT's `models.lock`.
+Today it holds DEIM-D-FINE-N from OxidANT's `models.lock` and, with `--genai`, ModelANT's int8 web export of
+SmolLM2 from `scripts/web/text-models.lock` (the release's archive, LICENSE and NOTICE). The mirror unpacks the
+archive under `models/<archive sha256>/smollm2_135m_instruct-web/`, file by file; the browser fetches 141 MB of
+files, not the 89 MB archive.
 
 In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then cache it by hash. The hash
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
@@ -177,21 +192,22 @@ A refusal reads "Local inference is unavailable: ..." in English or German.
 
 ### Text AI
 
-Text AI comes after image detection, hosting and the webcam.
+The AI Playground's *Local* source runs SmolLM2-135M-Instruct in the browser on the web build. It is the web's
+default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
+length and the backend sit under a collapsed *Advanced*.
 
-- There is no GenAI web build. The browser gets a generation loop of its own on the hub's ORT Web, in OxidANT:
-  a tokenizer from `tokenizer.json`, the chat template, a KV cache (`past_key_values.*` in, `present.*` out),
-  greedy decoding first and stop tokens.
-- That is a second local engine, so the hub's language-AI plan changes first: its local-engine row and its
-  web row.
-- SmolLM2 needs com.microsoft ops: `MatMulNBits`, `GroupQueryAttention`, `GatherBlockQuantized` and
-  `SkipSimplifiedLayerNormalization`. Its weights sit in an external `model.onnx.data`.
-- The site build unpacks the archive with `fetch-data-lock.py --extract`. Its LICENSE and NOTICE are in
-  ModelANT's `models/smollm2_135m_instruct/`, but the lock has no entries for them yet.
-- A JSON schema is refused with a visible message. llguidance is pure Rust and could join the wasm module
-  later.
-- Test on the hub's tiny model first, then SmolLM2. Exact token ids on ORT's wasm CPU provider are a
-  hypothesis; `must_contain` is the fallback rule.
+- The page plans on sight and loads on click: it shows the model's download size, the build it would run on, a
+  notice that the small model answers in English, and English example prompts once it is loaded. Under 4 GB of
+  `navigator.deviceMemory`, or on iOS, it warns and still offers the load.
+- A conversation keeps its history; the template sees every turn. *New conversation* clears it, the stop button
+  cancels the running answer, and the answer streams token by token.
+- The worker runs the hub's `ort-web-generate.mjs` (shared asset `web-ort-generate-mjs`): KV cache, greedy decoding
+  at temperature 0, seeded sampling above it, the end tokens and stop strings. The prompt ids come from OxidANT's
+  `kataglyphis_text_web`: HF tokenizers and the model's own chat template through minijinja.
+- A JSON schema is refused visibly: the loop answers `json_schema_unsupported`, and the page says the model build
+  cannot keep to a schema. llguidance is pure Rust and could join the wasm module later.
+- The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
+  has not run yet.
 
 ### Remote modes
 
@@ -304,6 +320,14 @@ stays unchanged.
   SwiftShader's WebGPU. Each must find two cats at 0.4 or more, and the hub's `compare_detector_parity.py` must
   match JSPI against CPU. The web lane runs it on amd64 after the build; on arm64 the image has no bundles and it
   says SKIP.
+- **Text AI**: `scripts/linux/tests/test-web-text-generation.sh [app dir]` stages ORT Web beside the built app,
+  packs the hub's tiny GenAI model as ModelANT packs SmolLM2 and mirrors it with the hub's `--genai`. Then
+  `web-text-worker.js` drives the app's worker in Chrome. No model file may be fetched before `loadText`. The load
+  reports progress, a chat round streams the fixture's tokens, a second turn sees the first, a cancel ends early,
+  a schema is refused and a new worker loads from Cache Storage. It runs once on the CPU and once with SwiftShader's
+  software adapter, where the text model must still pick the CPU build. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
+  real lock instead and wants `Paris`. Off amd64, `ORT_WEB_JS_DIR` may name the npm package's JS of the image's
+  ORT version. The Dart side: `test/browser_text_test.dart` and, in Chrome, `test/text_engine_web_test.dart`.
 - **GPU proof**: a hand protocol on the owner's Windows, macOS or Intel Linux machine. It reads the adapter
   info and runs repeatedly.
 - **Browsers**: Chromium on desktop and Android with WebGPU. Safari and Firefox with WebGPU where they have

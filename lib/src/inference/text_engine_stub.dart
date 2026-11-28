@@ -1,0 +1,39 @@
+import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/rust/api/text.dart';
+
+/// The native side: the playground's local model runs through OxidANT's bridge there, never ORT Web.
+TextEngine createTextEngine() => const _NativeTextEngine();
+
+class _NativeTextEngine implements TextEngine {
+  const _NativeTextEngine();
+
+  static const TextEngineReply _refusal = TextEngineReply.refused(
+    notWebCode,
+    'ORT Web runs in the browser build only',
+  );
+
+  @override
+  Future<TextEngineReply> plan(BrowserTextBackend backend) async => _refusal;
+
+  @override
+  Future<TextEngineReply> load(
+    BrowserTextBackend backend,
+    void Function(int bytes, int total) onProgress,
+  ) async => _refusal;
+
+  @override
+  Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) =>
+      Stream<TextEvent>.value(
+        textEventOf({
+          'ok': false,
+          'error': {'code': notWebCode, 'message': _refusal.errorMessage},
+        })!,
+      );
+
+  @override
+  void cancel() {}
+
+  @override
+  void dispose() {}
+}

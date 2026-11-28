@@ -13,6 +13,18 @@ omni_vision_core_web() {
   rm -rf "$pkg"
 }
 
+# omni_text_web <dir>: OxidANT's chat tokenizer as wasm with its JS glue, checked by OxidANT's script against native and GenAI.
+omni_text_web() {
+  local pkg
+  echo "=== The browser's tokenizer: OxidANT's text_web into $1 ==="
+  pkg="$(mktemp -d)"
+  # OxidANT's script finds its own root and hub only without this repo's.
+  env -u KATAGLYPHIS_REPO_ROOT -u ANTFRASTRUCTURE_DIR bash third_party/OxidANT/scripts/linux/text-web.sh "$pkg" || return 1
+  rm -rf "$1" && mkdir -p "$1" || return 1
+  cp "$pkg/kataglyphis_text_web.js" "$pkg/kataglyphis_text_web_bg.wasm" "$1/" || return 1
+  rm -rf "$pkg"
+}
+
 # omni_web_app_build [flutter build web args...]: the wasm core into web/pkg, the app into build/web, then its fallback fonts.
 omni_web_app_build() {
   local web_nightly artefact
@@ -36,6 +48,7 @@ omni_web_app_build() {
     return 1
   flutter config --enable-web || return 1
   omni_vision_core_web web/vision || return 1
+  omni_text_web web/text || return 1
 
   echo "=== Build Web App ==="
   flutter_rust_bridge_codegen build-web \
@@ -48,7 +61,7 @@ omni_web_app_build() {
     --dest build/web/fallback-fonts || return 1
 
   # Missing wasm artefacts do not fail the build; the page hangs at boot, so assert them here.
-  for artefact in pkg/oxidant.js pkg/oxidant_bg.wasm main.dart.wasm sqlite3.wasm vision/kataglyphis_vision_core_web_bg.wasm; do
+  for artefact in pkg/oxidant.js pkg/oxidant_bg.wasm main.dart.wasm sqlite3.wasm vision/kataglyphis_vision_core_web_bg.wasm text/kataglyphis_text_web_bg.wasm; do
     if [[ ! -s "build/web/${artefact}" ]]; then
       echo "Error: build/web/${artefact} is missing or empty after a successful build." >&2
       echo "       The page would load and then hang. Check the" >&2

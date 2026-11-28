@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/endpoint_request.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
@@ -41,6 +42,9 @@ const PlaygroundSettings _custom = PlaygroundSettings(
 class _NoClient implements TextClient {
   @override
   bool get localAvailable => true;
+
+  @override
+  BrowserTextModel? get browser => null;
 
   @override
   Stream<TextEvent> generate(
@@ -234,6 +238,8 @@ void main() {
       ),
     );
     await tester.tap(find.text('Model and settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Advanced'));
     await tester.pumpAndSettle();
     Finder field(String label) => find.widgetWithText(TextFormField, label);
     await tester.enterText(

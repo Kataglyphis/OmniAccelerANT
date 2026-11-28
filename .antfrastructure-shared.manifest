@@ -28,3 +28,5 @@ web-utils-js
 web-init-js
 # The ORT Web loader the inference worker imports (shared/web/README.md).
 web-ort-loader-mjs
+# The generation loop the inference worker imports for the text AI (hub docs-sites.md § Generating text with ORT Web).
+web-ort-generate-mjs

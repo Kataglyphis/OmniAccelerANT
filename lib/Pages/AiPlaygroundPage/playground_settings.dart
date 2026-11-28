@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// Where the playground's answers come from.
@@ -15,18 +17,40 @@ class PlaygroundSettings {
     this.systemPrompt = '',
     this.maxNewTokens = 256,
     this.temperature = 0.0,
+    this.topP = 1.0,
+    this.topK = 50,
     this.seed,
     this.jsonSchema = '',
     this.stop = const <String>[],
+    this.browserBackend = BrowserTextBackend.auto,
   });
+
+  /// The web build's start: the mirrored model in the browser, sampled as a chat model likes it.
+  const PlaygroundSettings.browser()
+    : this(kind: PlaygroundSourceKind.local, temperature: 0.7, topP: 0.9);
+
+  /// What a first visit starts with on this platform.
+  static PlaygroundSettings get platformDefault =>
+      kIsWeb ? const PlaygroundSettings.browser() : const PlaygroundSettings();
 
   /// Restores what [toJson] wrote; a missing field keeps its default, a mistyped one throws [FormatException].
   factory PlaygroundSettings.fromJson(Map<String, Object?> json) {
-    const d = PlaygroundSettings();
+    final d = platformDefault;
     final kindName = _read<String>(json, 'kind', d.kind.name);
     final kind = PlaygroundSourceKind.values.where((k) => k.name == kindName);
     if (kind.isEmpty) {
       throw FormatException('unknown playground source kind: $kindName');
+    }
+    final backendName = _read<String>(
+      json,
+      'browserBackend',
+      d.browserBackend.name,
+    );
+    final backend = BrowserTextBackend.values.where(
+      (b) => b.name == backendName,
+    );
+    if (backend.isEmpty) {
+      throw FormatException('unknown browser backend: $backendName');
     }
     return PlaygroundSettings(
       kind: kind.single,
@@ -37,12 +61,15 @@ class PlaygroundSettings {
       systemPrompt: _read(json, 'systemPrompt', d.systemPrompt),
       maxNewTokens: _read(json, 'maxNewTokens', d.maxNewTokens),
       temperature: _read<num>(json, 'temperature', d.temperature).toDouble(),
+      topP: _read<num>(json, 'topP', d.topP).toDouble(),
+      topK: _read(json, 'topK', d.topK),
       seed: _read<int?>(json, 'seed', null),
       jsonSchema: _read(json, 'jsonSchema', d.jsonSchema),
       stop: <String>[
         for (final s in _read<List<Object?>>(json, 'stop', const <Object?>[]))
           if (s is String) s else throw FormatException('a stop string is $s'),
       ],
+      browserBackend: backend.single,
     );
   }
 
@@ -64,6 +91,15 @@ class PlaygroundSettings {
   /// 0 decodes greedily.
   final double temperature;
 
+  /// The nucleus: the fewest tokens whose probability reaches it; 1 keeps all.
+  final double topP;
+
+  /// The highest-scoring tokens a draw picks from; 0 keeps the whole vocabulary.
+  final int topK;
+
+  /// Which ORT Web build runs the browser's model.
+  final BrowserTextBackend browserBackend;
+
   /// Repeats a sampled answer; null draws a fresh one each time.
   final int? seed;
 
@@ -83,10 +119,13 @@ class PlaygroundSettings {
     String? systemPrompt,
     int? maxNewTokens,
     double? temperature,
+    double? topP,
+    int? topK,
     int? seed,
     bool clearSeed = false,
     String? jsonSchema,
     List<String>? stop,
+    BrowserTextBackend? browserBackend,
   }) => PlaygroundSettings(
     kind: kind ?? this.kind,
     modelDir: modelDir ?? this.modelDir,
@@ -97,9 +136,12 @@ class PlaygroundSettings {
     systemPrompt: systemPrompt ?? this.systemPrompt,
     maxNewTokens: maxNewTokens ?? this.maxNewTokens,
     temperature: temperature ?? this.temperature,
+    topP: topP ?? this.topP,
+    topK: topK ?? this.topK,
     seed: clearSeed ? null : seed ?? this.seed,
     jsonSchema: jsonSchema ?? this.jsonSchema,
     stop: stop ?? this.stop,
+    browserBackend: browserBackend ?? this.browserBackend,
   );
 
   /// Everything but [apiKey], which stays out of every store.
@@ -112,9 +154,12 @@ class PlaygroundSettings {
     'systemPrompt': systemPrompt,
     'maxNewTokens': maxNewTokens,
     'temperature': temperature,
+    'topP': topP,
+    'topK': topK,
     'seed': seed,
     'jsonSchema': jsonSchema,
     'stop': stop,
+    'browserBackend': browserBackend.name,
   };
 
   /// The bridge's source: the model directory, or the endpoint with its model and key.
@@ -130,8 +175,8 @@ class PlaygroundSettings {
   TextOptions options() => TextOptions(
     maxNewTokens: maxNewTokens,
     temperature: temperature,
-    topP: 1.0,
-    topK: 50,
+    topP: topP,
+    topK: topK,
     seed: seed,
     jsonSchema: jsonSchema.isEmpty ? null : jsonSchema,
     stop: stop,

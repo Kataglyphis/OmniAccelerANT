@@ -1,4 +1,4 @@
-// inference_worker.mjs: the app's local inference off the UI thread; it plans and loads the hub's ORT Web build, detects in still images and answers in JSON. See docs/source/browser-port.md#architecture
+// inference_worker.mjs: the app's local inference off the UI thread; it plans and loads the hub's ORT Web build, detects in still images, chats with a GenAI model and answers in JSON. See docs/source/browser-port.md#architecture
 import { createSession, loadOrtWeb, planOrtWeb } from '../javascript/ort-web-loader.mjs';
 
 // ort/, models/ and vision/ sit beside inference/ in the built app, so the app's own directory is the base.
@@ -27,26 +27,51 @@ function hex(buffer) {
   return Array.from(new Uint8Array(buffer), (b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-// The mirror's manifest entry for the model (hub docs-sites.md § The web manifest).
-async function modelEntry() {
+// The mirror's web manifest (hub docs-sites.md § The web manifest), revalidated on each read.
+async function manifestModels() {
   const url = new URL('models/manifest.json', base).href;
   const response = await fetch(url, { cache: 'no-cache' });
   if (!response.ok) throw refuse('model-missing', `${url}: HTTP ${response.status}`);
   const manifest = await response.json().catch(() => null);
   if (!manifest || manifest.schema_version !== 1 || !Array.isArray(manifest.models)) throw refuse('model-missing', `${url} is not a schema 1 model manifest`);
-  const entry = manifest.models.find((m) => m && m.name === MODEL);
+  return { url, models: manifest.models };
+}
+
+// The mirror's manifest entry for the model.
+async function modelEntry() {
+  const { url, models } = await manifestModels();
+  const entry = models.find((m) => m && m.name === MODEL);
   if (!entry || !/^models\/[0-9a-f]{64}\/[A-Za-z0-9._-]+$/.test(entry.path || '')) throw refuse('model-missing', `no ${MODEL} in ${url}`);
   return entry;
 }
 
+// The body read chunk by chunk, so a large file reports its progress; without a reader it is read whole.
+async function bodyBytes(response, onBytes) {
+  if (!onBytes || !response.body) return response.arrayBuffer();
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    chunks.push(value);
+    size += value.byteLength;
+    onBytes(value.byteLength);
+  }
+  const bytes = new Uint8Array(size);
+  let at = 0;
+  for (const chunk of chunks) { bytes.set(chunk, at); at += chunk.byteLength; }
+  return bytes.buffer;
+}
+
 // The model's bytes, checked by size and SHA-256 before ORT sees them; the path carries the hash, so it is the cache key.
-async function modelBytes(entry) {
+async function modelBytes(entry, onBytes = null) {
   const url = new URL(entry.path, base).href;
   const cache = self.caches ? await self.caches.open('omni-models').catch(() => null) : null;
   const cached = cache ? await cache.match(url) : undefined;
   const response = cached || await fetch(url);
   if (!response.ok) throw refuse('model-missing', `${url}: HTTP ${response.status}`);
-  const bytes = await response.arrayBuffer();
+  const bytes = await bodyBytes(response, onBytes);
   const actual = hex(await crypto.subtle.digest('SHA-256', bytes));
   if (bytes.byteLength !== entry.size || actual !== entry.sha256) {
     if (cached) await cache.delete(url);
@@ -114,6 +139,110 @@ async function detectPixels(message, readPixels) {
   return { provenance: loaded.provenance, width: pixels.width, height: pixels.height, detections, ms };
 }
 
+// The text AI: one GenAI model directory from the manifest, ChatTokenizer for the prompt and the decode, the hub's loop.
+let text = null;
+const running = new Map();
+const GENAI_PATH = /^models\/[0-9a-f]{64}\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
+
+// The first genai entry, its files checked to lie below its archive's hash as the mirror writes them.
+async function textEntry() {
+  const { url, models } = await manifestModels();
+  const entry = models.find((m) => m && m.kind === 'genai');
+  const files = (entry && Array.isArray(entry.files)) ? entry.files : [];
+  const prefix = entry ? `models/${entry.sha256}/` : '';
+  if (!entry || !files.length || !files.every((f) => GENAI_PATH.test(f.path || '') && f.path.startsWith(prefix))) {
+    throw refuse('model-missing', `no GenAI model directory in ${url}`);
+  }
+  if (!files.some((f) => f.file === 'genai_config.json') || !files.some((f) => f.file === 'tokenizer.json')) {
+    throw refuse('model-missing', `${entry.name} in ${url} lacks genai_config.json or tokenizer.json`);
+  }
+  return entry;
+}
+
+function textSummary(entry) {
+  return { name: entry.name, release: entry.release || null, sha256: entry.sha256, files: entry.files.length,
+    bytes: entry.files.reduce((total, f) => total + f.size, 0) };
+}
+
+// The memory figures the page warns on: navigator.deviceMemory where the browser tells it, and whether this is iOS.
+function deviceInfo() {
+  const nav = self.navigator || {};
+  const ios = /iPad|iPhone|iPod/.test(nav.userAgent || '') || (/Macintosh/.test(nav.userAgent || '') && nav.maxTouchPoints > 1);
+  return { memory_gb: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null, ios };
+}
+
+// auto: WebGPU only when a real adapter answers, since a software one is slower than the CPU build; else the CPU build.
+async function textBuild(backend) {
+  if (backend === 'cpu') return { build: 'cpu', plan: await planOrtWeb({ base, build: 'cpu' }) };
+  const plan = await planOrtWeb({ base, build: null });
+  const caps = plan.provenance.capabilities || {};
+  const real = plan.provenance.provider === 'webgpu' && caps.adapter && !caps.adapter.is_fallback;
+  if (backend === 'webgpu') {
+    if (plan.provenance.provider !== 'webgpu') throw Object.assign(refuse('no-webgpu', `WebGPU is unavailable here: ${plan.provenance.reason_text || plan.provenance.reason}`), { provenance: plan.provenance });
+    return { build: plan.provenance.build, plan };
+  }
+  return real ? { build: plan.provenance.build, plan } : { build: 'cpu', plan: await planOrtWeb({ base, build: 'cpu' }) };
+}
+
+async function textTokenizer(tokenizerBytes, configText, templateText) {
+  const module = await import('../text/kataglyphis_text_web.js');
+  await module.default();
+  // GenAI reads chat_template.jinja first and the tokenizer config's template otherwise.
+  const template = templateText ?? (JSON.parse(configText || '{}').chat_template || '');
+  return new module.ChatTokenizer(tokenizerBytes, template);
+}
+
+async function makeText(message, progress) {
+  const entry = await textEntry();
+  const { build } = await textBuild(message.backend || 'auto');
+  const [loaded, gen] = await Promise.all([load(build), import('../javascript/ort-web-generate.mjs')]);
+  const total = entry.files.reduce((sum, f) => sum + f.size, 0);
+  let done = 0;
+  let cached = true;
+  const bytes = {};
+  for (const f of entry.files) {
+    const got = await modelBytes(f, (n) => { done += n; progress({ bytes: done, total }); });
+    if (got.cached) { done += f.size; progress({ bytes: done, total }); } else cached = false;
+    bytes[f.file] = got.bytes;
+  }
+  const textOf = (name) => (bytes[name] ? new TextDecoder().decode(bytes[name]) : null);
+  const spec = gen.decoderSpec(JSON.parse(textOf('genai_config.json')));
+  if (!bytes[spec.filename]) throw refuse('model-missing', `${entry.name} has no ${spec.filename}`);
+  // Weights beside the graph go to ORT as external data under the name the graph gives them.
+  const externalData = Object.keys(bytes).filter((name) => name.startsWith(`${spec.filename}.`)).map((name) => ({ path: name, data: bytes[name] }));
+  const tokenizer = await textTokenizer(bytes['tokenizer.json'], textOf('tokenizer_config.json'), textOf('chat_template.jinja'));
+  const started = performance.now();
+  const session = await createSession(loaded, bytes[spec.filename], { options: { ...gen.sessionOptions(spec, loaded.provenance.provider), externalData } });
+  loaded.provenance.model = { ...textSummary(entry), cached, session_ms: performance.now() - started };
+  return { loaded, session, spec, tokenizer, gen, entry };
+}
+
+function loadText(message, progress) {
+  if (!text) {
+    text = makeText(message, progress);
+    text.catch(() => { text = null; });
+  }
+  return text;
+}
+
+// One task's pause: ORT's CPU run resolves in microtasks, so without it a cancel message would wait for the whole answer.
+const yieldChannel = new MessageChannel();
+function nextTask() {
+  return new Promise((resolve) => { yieldChannel.port1.onmessage = () => resolve(); yieldChannel.port2.postMessage(0); });
+}
+
+// The session as the loop sees it, each run after a pause in which the worker reads its other messages.
+function yielding(session) {
+  return { inputNames: session.inputNames, outputNames: session.outputNames, run: async (feeds) => { await nextTask(); return session.run(feeds); } };
+}
+
+// The newest text from the ids so far; a cut UTF-8 sequence decodes to U+FFFD, so it waits for the next token.
+function delta(tokenizer, ids, shown) {
+  const all = tokenizer.decode(Uint32Array.from(ids), true);
+  if (all.endsWith('\uFFFD') || !all.startsWith(shown)) return { all: shown, piece: '' };
+  return { all, piece: all.slice(shown.length) };
+}
+
 const OPS = {
   async plan(message) {
     return { provenance: (await planOrtWeb({ base, build: message.build ?? null })).provenance };
@@ -126,6 +255,51 @@ const OPS = {
   async detect(message, carried) {
     if (!(carried.image instanceof ArrayBuffer)) throw refuse('no-image', 'a detect step carries the image file as an ArrayBuffer');
     return detectPixels(message, () => decodeImage(carried.image));
+  },
+  // What the text model costs before anything is fetched: its size, the build it would get and the device's memory.
+  async planText(message) {
+    const [entry, { plan }] = await Promise.all([textEntry(), textBuild(message.backend || 'auto')]);
+    return { provenance: plan.provenance, text: textSummary(entry), device: deviceInfo() };
+  },
+  // Fetches and checks every file, keeps them in Cache Storage and opens the session; progress goes out as it comes.
+  async loadText(message) {
+    const progress = (p) => self.postMessage(JSON.stringify({ id: message.id, done: false, progress: p }));
+    const { loaded, entry } = await loadText(message, progress);
+    return { provenance: loaded.provenance, text: textSummary(entry), device: deviceInfo() };
+  },
+  async generate(message) {
+    if (!text) throw refuse('not-loaded', 'load the text model first');
+    const { loaded, session, spec, tokenizer, gen } = await text;
+    const abort = new AbortController();
+    running.set(message.id, abort);
+    try {
+      const promptIds = Array.from(tokenizer.chatIds(JSON.stringify(message.messages || []), true));
+      const ids = [];
+      let shown = '';
+      const decode = (list) => tokenizer.decode(Uint32Array.from(list), true);
+      const started = performance.now();
+      const result = await gen.generate({ ort: loaded.ort, session: yielding(session), spec, promptIds, options: message.options || {}, signal: abort.signal, decode,
+        onToken: (token) => {
+          ids.push(token);
+          const next = delta(tokenizer, ids, shown);
+          shown = next.all;
+          self.postMessage(JSON.stringify({ id: message.id, done: false, token, text: next.piece }));
+        } });
+      // A stop string cuts the text; the rest of the last piece, or anything held back, goes out before done.
+      const rest = (result.text || '').startsWith(shown) ? result.text.slice(shown.length) : '';
+      if (rest) self.postMessage(JSON.stringify({ id: message.id, done: false, token: null, text: rest }));
+      return { done: true, provenance: loaded.provenance, ms: performance.now() - started, stop_reason: result.finish_reason,
+        prompt_tokens: result.prompt_tokens, completion_tokens: result.completion_tokens,
+        time_to_first_token_ms: result.time_to_first_token_ms, decode_tokens_per_s: result.decode_tokens_per_s, run_ms: result.run_ms };
+    } finally {
+      running.delete(message.id);
+    }
+  },
+  // Ends a running generate after its current token; that generate answers with stop_reason cancelled.
+  async cancel(message) {
+    const abort = running.get(message.target);
+    if (abort) abort.abort();
+    return { cancelled: !!abort };
   },
   // A camera frame, transferred as an ImageBitmap the page grabbed from the playing video.
   async detectFrame(message, carried) {
@@ -148,6 +322,6 @@ self.onmessage = async (event) => {
     if (!op) throw refuse('unknown-op', `no operation ${message.op}`);
     self.postMessage(JSON.stringify({ id: message.id, ok: true, ...(await op(message, carried)) }));
   } catch (error) {
-    self.postMessage(JSON.stringify({ id: message.id ?? null, ok: false, error: refusal(error), provenance: (error && error.provenance) || null }));
+    self.postMessage(JSON.stringify({ id: message.id ?? null, ok: false, done: true, error: refusal(error), provenance: (error && error.provenance) || null }));
   }
 };

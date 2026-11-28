@@ -4,14 +4,16 @@ import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
-/// Chat with a language model: the chain GenAI in this process on Linux and Windows, or any OpenAI-compatible endpoint.
+/// Chat with a language model: the chain GenAI on Linux and Windows, SmolLM2 in the browser on the web, or any OpenAI-compatible endpoint.
 class AiPlaygroundPage extends StatefulWidget {
   const AiPlaygroundPage({
     super.key,
@@ -73,52 +75,83 @@ class AiPlaygroundView extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AnimatedBuilder(
-      animation: controller,
-      builder: (context, _) => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(
-            l10n.aiPlaygroundTitle,
-            style: Theme.of(context).textTheme.headlineSmall,
-          ),
-          ExpansionTile(
-            title: Text(l10n.aiSettings),
-            children: <Widget>[
-              PlaygroundSettingsForm(
-                key: ValueKey<int>(controller.restored),
-                controller: controller,
-              ),
-            ],
-          ),
-          if (controller.failure != null || controller.error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Text(switch (controller.failure) {
-                final TextFailure failure => describeTextFailure(failure, l10n),
-                null => l10n.aiError(controller.error!),
-              }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+      animation: Listenable.merge(<Listenable?>[
+        controller,
+        controller.client.browser,
+      ]),
+      builder: (context, _) {
+        final browser = controller.client.browser;
+        final inBrowser =
+            browser != null &&
+            controller.settings.kind == PlaygroundSourceKind.local;
+        // The browser's model answers only once loaded; until then a message would only fail.
+        final waiting = inBrowser && !browser.loaded;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: <Widget>[
+            Text(
+              l10n.aiPlaygroundTitle,
+              style: Theme.of(context).textTheme.headlineSmall,
             ),
-          SizedBox(
-            height: 520,
-            child: Card(
-              child: ChatPanel(
-                messages: controller.messages,
-                onSend: controller.send,
-                onStop: controller.stop,
+            if (inBrowser)
+              BrowserModelPanel(
+                model: browser,
+                backend: controller.settings.browserBackend,
                 busy: controller.busy,
+                onExample: controller.send,
+              ),
+            ExpansionTile(
+              title: Text(l10n.aiSettings),
+              children: <Widget>[
+                PlaygroundSettingsForm(
+                  key: ValueKey<int>(controller.restored),
+                  controller: controller,
+                ),
+              ],
+            ),
+            if (controller.failure != null || controller.error != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(
+                  switch (controller.failure) {
+                    final TextFailure failure => describeTextFailure(
+                      failure,
+                      l10n,
+                    ),
+                    null => l10n.aiError(controller.error!),
+                  },
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ),
+            if (waiting)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Text(l10n.aiBrowserLoadFirst),
+              ),
+            SizedBox(
+              height: 520,
+              child: Card(
+                child: ChatPanel(
+                  messages: controller.messages,
+                  onSend: (text) => waiting ? null : controller.send(text),
+                  onStop: controller.stop,
+                  busy: controller.busy,
+                ),
               ),
             ),
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton.icon(
-              onPressed: controller.messages.isEmpty ? null : controller.clear,
-              icon: const Icon(Icons.restart_alt),
-              label: Text(l10n.aiClear),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: controller.messages.isEmpty
+                    ? null
+                    : controller.clear,
+                icon: const Icon(Icons.restart_alt),
+                label: Text(l10n.aiClear),
+              ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
@@ -135,6 +168,12 @@ class PlaygroundSettingsForm extends StatelessWidget {
   static int? _seed(String text) {
     final seed = int.tryParse(text);
     return seed != null && seed >= 0 && seed <= 0x7fffffff ? seed : null;
+  }
+
+  /// Top-k is a count of tokens; 0 keeps the whole vocabulary.
+  static int? _topK(String text) {
+    final k = int.tryParse(text);
+    return k != null && k >= 0 ? k : null;
   }
 
   Widget _field(
@@ -163,6 +202,9 @@ class PlaygroundSettingsForm extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final s = controller.settings;
     final local = controller.client.localAvailable;
+    final inBrowser =
+        controller.client.browser != null &&
+        s.kind == PlaygroundSourceKind.local;
     return Padding(
       padding: const EdgeInsets.all(12),
       child: Column(
@@ -188,7 +230,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
               l10n.aiLocalUnavailable,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          if (s.kind == PlaygroundSourceKind.local) ...<Widget>[
+          if (s.kind == PlaygroundSourceKind.local && !inBrowser) ...<Widget>[
             _field(
               l10n.aiModelDir,
               s.modelDir,
@@ -204,7 +246,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
               ],
               onChanged: (v) => _set(s.copyWith(provider: v)),
             ),
-          ] else ...<Widget>[
+          ] else if (!inBrowser) ...<Widget>[
             _field(
               l10n.aiBaseUrl,
               s.baseUrl,
@@ -227,28 +269,68 @@ class PlaygroundSettingsForm extends StatelessWidget {
             s.systemPrompt,
             (v) => _set(s.copyWith(systemPrompt: v)),
           ),
-          _field(
-            l10n.aiMaxTokens,
-            '${s.maxNewTokens}',
-            (v) => _set(
-              s.copyWith(maxNewTokens: int.tryParse(v) ?? s.maxNewTokens),
-            ),
-          ),
-          Text('${l10n.aiTemperature}: ${s.temperature.toStringAsFixed(2)}'),
-          Slider(
-            value: s.temperature,
-            max: 1.5,
-            divisions: 30,
-            onChanged: (v) => _set(s.copyWith(temperature: v)),
-          ),
-          _field(
-            l10n.aiSeed,
-            s.seed?.toString() ?? '',
-            (v) => _set(
-              v.trim().isEmpty
-                  ? s.copyWith(clearSeed: true)
-                  : s.copyWith(seed: _seed(v.trim()) ?? s.seed),
-            ),
+          // Collapsed: the defaults suit a chat, and the knobs are for those who look for them.
+          ExpansionTile(
+            title: Text(l10n.aiAdvanced),
+            children: <Widget>[
+              _field(
+                l10n.aiMaxTokens,
+                '${s.maxNewTokens}',
+                (v) => _set(
+                  s.copyWith(maxNewTokens: int.tryParse(v) ?? s.maxNewTokens),
+                ),
+              ),
+              Text(
+                '${l10n.aiTemperature}: ${s.temperature.toStringAsFixed(2)}',
+              ),
+              Slider(
+                value: s.temperature,
+                max: 1.5,
+                divisions: 30,
+                onChanged: (v) => _set(s.copyWith(temperature: v)),
+              ),
+              _field(
+                l10n.aiTopK,
+                '${s.topK}',
+                (v) => _set(s.copyWith(topK: _topK(v.trim()) ?? s.topK)),
+              ),
+              Text('${l10n.aiTopP}: ${s.topP.toStringAsFixed(2)}'),
+              Slider(
+                value: s.topP,
+                min: 0.05,
+                divisions: 19,
+                onChanged: (v) => _set(s.copyWith(topP: v)),
+              ),
+              _field(
+                l10n.aiSeed,
+                s.seed?.toString() ?? '',
+                (v) => _set(
+                  v.trim().isEmpty
+                      ? s.copyWith(clearSeed: true)
+                      : s.copyWith(seed: _seed(v.trim()) ?? s.seed),
+                ),
+              ),
+              if (inBrowser)
+                DropdownButtonFormField<BrowserTextBackend>(
+                  initialValue: s.browserBackend,
+                  decoration: InputDecoration(labelText: l10n.aiBrowserBackend),
+                  items: <DropdownMenuItem<BrowserTextBackend>>[
+                    DropdownMenuItem(
+                      value: BrowserTextBackend.auto,
+                      child: Text(l10n.aiBrowserBackendAuto),
+                    ),
+                    DropdownMenuItem(
+                      value: BrowserTextBackend.webgpu,
+                      child: Text(l10n.aiBrowserBackendWebgpu),
+                    ),
+                    DropdownMenuItem(
+                      value: BrowserTextBackend.cpu,
+                      child: Text(l10n.aiBrowserBackendCpu),
+                    ),
+                  ],
+                  onChanged: (v) => _set(s.copyWith(browserBackend: v)),
+                ),
+            ],
           ),
           _field(
             l10n.aiJsonSchema,

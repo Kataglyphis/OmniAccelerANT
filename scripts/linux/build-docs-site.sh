@@ -11,6 +11,7 @@ source "${_docs_site_dir}/lib/web-app-build.sh"
 SITE_DIR="doc/api"
 APP_DIR="${SITE_DIR}/app"
 MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"
+TEXT_MODELS_LOCK="scripts/web/text-models.lock"
 WEBRTC_SETTINGS="assets/settings/webrtc_settings.json"
 
 # hosted_webrtc_settings <file>: the settings without STUN servers; the public app asks no third party for a visitor's address.
@@ -52,9 +53,10 @@ fi
 
 rm -rf "${APP_DIR}"
 cp -R build/web "${APP_DIR}"
-# The still-image page's detector, the one the native app runs; before anything that lists the app's files.
+# The Images page's detector and the playground's browser model, unpacked; before anything that lists the app's files.
 python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${APP_DIR}" \
-	--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx
+	--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx \
+	--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web
 # The image's ORT Web builds under app/ort/, where the inference worker's loader reads ort/manifest.json.
 python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${APP_DIR}"
 echo "[Info] The web app is in ${APP_DIR}, served at /app/"

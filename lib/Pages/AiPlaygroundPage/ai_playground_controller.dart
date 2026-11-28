@@ -24,13 +24,17 @@ ChatFigures figuresOf(TextEvent done) => ChatFigures(
 /// One conversation with a language model: its messages, the running answer and the settings it uses.
 class AiPlaygroundController extends ChangeNotifier {
   AiPlaygroundController({TextClient? client, this.store})
-    : client = client ?? const DefaultTextClient();
+    : client = client ?? DefaultTextClient(),
+      _ownsClient = client == null;
 
   final TextClient client;
 
+  /// A client a test hands in keeps its browser model; the default one goes with this controller.
+  final bool _ownsClient;
+
   /// Null keeps the settings for this run only.
   final PlaygroundSettingsStore? store;
-  PlaygroundSettings settings = const PlaygroundSettings();
+  PlaygroundSettings settings = PlaygroundSettings.platformDefault;
   Future<void> _saved = Future<void>.value();
 
   /// Counts restores, so a form built before one rebuilds its fields from the restored values.
@@ -163,6 +167,7 @@ class AiPlaygroundController extends ChangeNotifier {
   void dispose() {
     stop();
     _run?.cancel();
+    if (_ownsClient) client.browser?.dispose();
     super.dispose();
   }
 }

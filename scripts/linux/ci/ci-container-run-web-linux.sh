@@ -54,7 +54,7 @@ run_flutter_common_checks "$STRICT_CHECKS" --extra-package third_party/ANThology
 echo "=== Local inference under dart2wasm, and the worker's fallback reasons in Chrome ==="
 # Firefox and Safari get dart2js, Chrome dart2wasm, so the binding is tested under both.
 flutter test --platform chrome --wasm test/inference_backend_web_test.dart test/inference_provenance_test.dart \
-  test/image_detection_page_test.dart
+  test/image_detection_page_test.dart test/text_engine_web_test.dart
 bash scripts/linux/tests/test-web-inference-fallbacks.sh
 
 echo "=== The browser camera in Chrome: its fake camera, then no camera and no grant ==="
@@ -77,6 +77,9 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
 
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web
+
+echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a refused schema, the cache ==="
+bash scripts/linux/tests/test-web-text-generation.sh build/web
 
 echo "=== Browser smoke: all routes, local assets, no external hosts ==="
 bash scripts/linux/check-web-browser.sh

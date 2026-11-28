@@ -267,6 +267,22 @@ what the owner's goal still lacks.
       refusal in Firefox, a hand test in Chromium.
   11. Hub, OxidANT and here: local text AI on the hub's tiny model, then SmolLM2 (tokenizer, chat template, KV
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
+      Slices 1 and 2 done 2026-11-28: hub `shared/web/javascript/ort-web-generate.mjs` (KV cache, greedy, seeded
+      sampling, stops) with ModelANT's int8 web export `smollm2_135m_instruct_web-v1`; OxidANT 3fbb6a38
+      `kataglyphis_text_web` (`ChatTokenizer` over HF tokenizers and minijinja). Slice 3 written 2026-11-28: the
+      hub mirror's `--genai` unpacks the model directory under `models/<archive sha256>/` (`kind: genai`, `files`),
+      and `check-live-site.js --models` learns `files`. Here the AI Playground's *Local* source runs SmolLM2 in the
+      inference worker on the web (`planText`, `loadText`, `generate`, `cancel`): planned on sight, loaded on click,
+      each file checked by SHA-256 and kept in Cache Storage; chat history, streaming, stop, New conversation; the
+      defaults temperature 0.7, top-p 0.9, 256 tokens with the knobs and the backend under *Advanced*; the English
+      notice and examples; a low-memory warning; a JSON schema refused visibly. The pin here moves to OxidANT
+      3fbb6a38 for it. `test-web-text-generation.sh` passes in Chrome on the Pi with the npm package's JS of ORT
+      1.31.1: the tiny model streams `defg`, a cancel ends after 3 of 32 tokens, the schema is refused and a new
+      worker loads from the cache, on the CPU, on SwiftShader (still the CPU build) and with WebGPU asked for (JSPI);
+      `OMNI_WEB_TEXT_LLM=1` decodes SmolLM2's "The capital of France is Paris." at about 9 tokens/s on the CPU build.
+      Open: the run with the amd64 image's own bundles in the web lane, SmolLM2 on a real GPU's WebGPU (the reduced
+      WebGPU builds may lack `MatMulInteger`), the first upload of the 141 MB model files by the docs job, and the
+      hand protocol in Firefox and Safari.
   12. Here and hub: the browser matrix, open gaps and the build, test and deploy commands in the docs. Check:
       the docs gates.
   13. Here: the hosted app as a PWA that installs and runs offline everywhere a browser runs (owner,
