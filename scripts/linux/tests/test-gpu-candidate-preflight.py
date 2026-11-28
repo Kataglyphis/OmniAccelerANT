@@ -58,7 +58,7 @@ class CandidatePreflightTests(unittest.TestCase):
         self.write(base + "06-packaging/check-ort-provenance.sh", "--library-path")
         self.write(
             base + "06-packaging/ort-package-proof.sh",
-            "ort_package_collect_libraries()\nort_package_verify_notices()",
+            "ort_package_collect_libraries()\nort_package_verify_notices()\nort_wheel_proof_args()\n--require-unstripped",
         )
         self.write(
             base + "06-packaging/elf-closure.sh", "--direct-only --reject-source-root"
@@ -69,7 +69,7 @@ class CandidatePreflightTests(unittest.TestCase):
         )
         self.write(
             base + "06-packaging/verify-ort-appimage-payload.sh",
-            "--require-unstripped ort_assert_no_bundled_host_runtime --nvidia-core",
+            "ort_wheel_proof_args ort_assert_no_bundled_host_runtime --nvidia-core",
         )
         self.write(
             base + "01-core/versions.env",
@@ -239,8 +239,13 @@ class CandidatePreflightTests(unittest.TestCase):
             (packaging + "bundle-loader.sh", "--external-library-path", "--gcc-unwinder"),
             (
                 packaging + "verify-ort-appimage-payload.sh",
-                "--require-unstripped ort_assert_no_bundled_host_runtime",
+                "ort_wheel_proof_args ort_assert_no_bundled_host_runtime",
                 "--nvidia-core",
+            ),
+            (
+                packaging + "ort-package-proof.sh",
+                "ort_package_collect_libraries()\nort_package_verify_notices()\nort_wheel_proof_args()",
+                "--require-unstripped",
             ),
         ):
             with self.subTest(relative=relative):

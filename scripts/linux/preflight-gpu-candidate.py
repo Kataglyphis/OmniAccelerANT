@@ -177,13 +177,15 @@ def validate(root: Path) -> str:
         packaging / "ort-package-proof.sh",
         "ort_package_collect_libraries()",
         "ort_package_verify_notices()",
+        "ort_wheel_proof_args()",
+        "--require-unstripped",
     )
     require_text(packaging / "elf-closure.sh", "--direct-only", "--reject-source-root")
     require_text(packaging / "bundle-loader.sh", "--external-library-path", "--gcc-unwinder")
     require_text(packaging / "stage-ort-wheel-licenses.py", "--require-unstripped")
     require_text(
         packaging / "verify-ort-appimage-payload.sh",
-        "--require-unstripped",
+        "ort_wheel_proof_args",
         "ort_assert_no_bundled_host_runtime",
         "--nvidia-core",
     )
