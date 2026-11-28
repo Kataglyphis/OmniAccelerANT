@@ -103,6 +103,7 @@ class Fixture:
                     "pkg/oxidant_bg.wasm", "sqlite3.wasm", "vision/kataglyphis_vision_core_web_bg.wasm",
                     "vision/kataglyphis_vision_core_web.js", "javascript/webrtc/gstwebrtc-api-3.0.0.esm.js"):
             self.put(rel, f"bytes of {rel}")
+        self.put("flutter.js.map", json.dumps({"version": 3, "sources": ["src/entrypoint_loader.js"]}))
         self.put(".last_build_id", BUILD_ID + "\n")
         self.put(".htaccess", "Header set Cross-Origin-Opener-Policy same-origin\n")
         self.put("assets/NOTICES", NOTICES)
@@ -172,6 +173,7 @@ class WebLicenseInventoryTest(unittest.TestCase):
         self.assertEqual(["flutter"], [text["title"] for text in by_id["dart:flutter_web_plugins"]["texts"]])
         self.assertEqual("2.13.0", by_id["dart:async"]["version"])
         engine = by_id["flutter-web-engine"]
+        self.assertIn("flutter.js.map", engine["files"])
         self.assertEqual(["icu", "skia"], [text["title"] for text in engine["texts"]])
         self.assertEqual(["harfbuzz", "icu", "skia"], engine["includes"])
         cargo = by_id["cargo:wasm-bindgen@0.2.100"]

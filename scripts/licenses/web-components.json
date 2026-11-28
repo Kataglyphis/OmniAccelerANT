@@ -36,6 +36,7 @@
    "files": [
     "canvaskit/**",
     "flutter.js",
+    "flutter.js.map",
     "flutter_bootstrap.js",
     "flutter_service_worker.js",
     "main.dart.js",
