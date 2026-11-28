@@ -74,5 +74,7 @@ void main() {
       );
       expect(await camera.grab(), isNull);
     },
+    // The web build has the browser camera, which local_camera_web_test.dart covers.
+    testOn: 'vm',
   );
 }
