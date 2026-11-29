@@ -52,8 +52,7 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
     if (widget.model.state == BrowserModelState.unplanned) {
       widget.model.backend = widget.backend;
     }
-    // After this frame, since planning notifies the page that is building this panel.
-    // Only the two manifests: the size and the build show before the visitor decides.
+    // After this frame, since planning notifies the page building this panel; it reads only the two manifests.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.model.ensurePlanned();
     });

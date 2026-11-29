@@ -25,20 +25,19 @@ omni_text_web() {
   rm -rf "$pkg"
 }
 
-# omni_web_app_build [flutter build web args...]: the wasm core into web/pkg, the app into build/web, then its fallback fonts.
-omni_web_app_build() {
-  local web_nightly artefact
+# omni_web_toolchain: the image's dated nightly with rust-src and wasm32, and the pinned codegen; sets OMNI_WEB_NIGHTLY.
+omni_web_toolchain() {
   echo "=== Enable flutter web + Rust WASM toolchain ==="
   # The image's dated nightly, the one its hub pin names; the floating channel would download every run.
-  web_nightly="$(sed -n 's/^RUST_NIGHTLY_TOOLCHAIN=//p' third_party/ANTfrastructure/linux/scripts/01-core/versions.env)"
-  [[ -n "$web_nightly" ]] || {
+  OMNI_WEB_NIGHTLY="$(sed -n 's/^RUST_NIGHTLY_TOOLCHAIN=//p' third_party/ANTfrastructure/linux/scripts/01-core/versions.env)"
+  [[ -n "$OMNI_WEB_NIGHTLY" ]] || {
     echo "Error: no RUST_NIGHTLY_TOOLCHAIN in third_party/ANTfrastructure/linux/scripts/01-core/versions.env" >&2
     return 1
   }
   # Guarded anyway: the image installs the components best-effort, and a bare host has none of it.
-  if ! rustup component list --toolchain "$web_nightly" 2>/dev/null | grep -q '^rust-src.*(installed)' ||
-    ! rustup target list --toolchain "$web_nightly" 2>/dev/null | grep -q '^wasm32-unknown-unknown (installed)'; then
-    rustup toolchain install "$web_nightly" --component rust-src --target wasm32-unknown-unknown || return 1
+  if ! rustup component list --toolchain "$OMNI_WEB_NIGHTLY" 2>/dev/null | grep -q '^rust-src.*(installed)' ||
+    ! rustup target list --toolchain "$OMNI_WEB_NIGHTLY" 2>/dev/null | grep -q '^wasm32-unknown-unknown (installed)'; then
+    rustup toolchain install "$OMNI_WEB_NIGHTLY" --component rust-src --target wasm32-unknown-unknown || return 1
   fi
   # Defaulted: a bare host has no CARGO_HOME, and set -u would abort there.
   export PATH="${CARGO_HOME:-$HOME/.cargo}/bin:$PATH"
@@ -46,6 +45,12 @@ omni_web_app_build() {
   command -v flutter_rust_bridge_codegen >/dev/null 2>&1 ||
     cargo install --locked --version "${FLUTTER_RUST_BRIDGE_VERSION:?not set: the image exports it; on a bare host use the version pinned in third_party/OxidANT/Cargo.toml}" flutter_rust_bridge_codegen ||
     return 1
+}
+
+# omni_web_app_build [flutter build web args...]: the wasm core into web/pkg, the app into build/web, then its fallback fonts.
+omni_web_app_build() {
+  local artefact
+  omni_web_toolchain || return 1
   flutter config --enable-web || return 1
   omni_vision_core_web web/vision || return 1
   omni_text_web web/text || return 1
@@ -54,7 +59,7 @@ omni_web_app_build() {
   flutter_rust_bridge_codegen build-web \
     --release \
     --rust-root third_party/OxidANT \
-    --wasm-pack-rustup-toolchain "$web_nightly" || return 1
+    --wasm-pack-rustup-toolchain "$OMNI_WEB_NIGHTLY" || return 1
   # Local CanvasKit, or an offline LAN host renders blank. See docs/source/project-operations.md § The web lane's CanvasKit source
   flutter_build_web --wasm --no-web-resources-cdn "$@" || return 1
   python3 "$(antfrastructure_path linux/scripts/05-frameworks/flutter/fetch-fallback-fonts.py)" \
