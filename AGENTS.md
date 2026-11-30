@@ -98,7 +98,8 @@ defaults to `[0]` and its class picker lists `detectorLabels()` from OxidANT, th
 the class names: never add a Dart copy. Each `DetectionEvent` names its `backend` and
 `executionProvider`; the webcam frame test requires `ort on cpu` from the real core. After the
 launch smoke, the release lane runs `--detect-check` on OxidANT's `two_cats.jpg` (at least two
-class-15 boxes at score 0.4 or more) and on a generated blank frame, which must exit 1.
+class-15 boxes at score 0.4 or more) and on a generated blank frame, which must exit 1. Its
+`--text-check` decodes the hub's tiny GenAI model to `defg` with the bundled GenAI, there and on the clean host.
 Regenerate `lib/src/rust/` with `scripts/linux/generate-frb-bindings.sh` in the same commit as
 any OxidANT pin that changes `src/api`.
 
@@ -744,7 +745,7 @@ that cannot run there; why, lane by lane: [`docs/source/testing.md`](docs/source
 | ObservANT MSI install checks (`Test-ObservANTWindows.ps1`) | | | | | x64 in `web.yml`'s `observant-windows` job, in `:winamd64`; arm64 on `windows-11-arm` after the hub's arch gate (`observant-windows-arm64-test`) |
 | ObservANT MSIX package checks (`Test-ObservANTMsix.ps1`, without `-Install`) | | | | | in `web.yml`'s `observant-windows` jobs, in `:winamd64` and `:winarm64` |
 | The app's MSI and MSIX: installed, started from Program Files and from the app entry without PATH help, removed (`Test-OmniAccelerANTInstallers.ps1`) | | host, after `Package-OmniAccelerANT.ps1` | device, the same | | |
-| `.deb`, AppImage and tarball on a bare `ubuntu-26.04` runner, 20 s under Xvfb (the hub's `clean-host-package-check`) | yes | | | | |
+| `.deb`, AppImage and tarball on a bare `ubuntu-26.04` runner, 20 s under Xvfb, then `--text-check` decodes the tiny GenAI model and `--detect-check` finds two cats (the hub's `clean-host-package-check`) | yes | | | | |
 | Browser inference: the worker binding under dart2wasm and its fallbacks (`test-web-inference-fallbacks.sh`), the fake camera (`check-web-camera.sh`), two cats on the built app (`test-web-image-detection.sh`), the playground's model (`test-web-text-generation.sh`) | | | | | yes, in Chrome, CPU and SwiftShader |
 | GPU candidates, CPU only: image runtime and package proofs (`verify-gpu-candidate.sh`), clean-host `--onnx-check` and AMD's `migraphx` refusal; Windows runner re-proof, `--onnx-check`, MSI and MSIX with the CPU | x64, `linux-gpu-candidates.yml` | `windows-gpu-candidates.yml` | | | |
 

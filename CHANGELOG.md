@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-30 — installed Linux packages decode text and detect on a clean host (TP-W1.4)
+
+- `omni_accelerant --text-check <dir>` decodes the hub's tiny GenAI model greedily on the CPU and exits 0 only for
+  `defg`. The release lane runs it on the bundle (gate `text check`, wiring in `test-text-check.sh`), and the
+  clean-host job runs it and `--detect-check` with every installed `.deb`, AppImage and tarball, from the lane's new
+  `clean-host-fixtures` artifact.
+- Hub b8e936408: a bundle with GenAI no longer fails the ORT wheel licence match.
+
 ### 2026-11-30 — the desktop packages carry the chain GenAI (TP-W2.1)
 
 - Linux bundles `libonnxruntime-genai.so` beside ORT in `bundle/lib`; the x64 and arm64 Windows runners stage

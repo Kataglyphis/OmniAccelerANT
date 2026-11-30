@@ -384,6 +384,22 @@
   "why": "The launch smoke fails when a blank frame passes the detect check."
  },
  {
+  "id": "consumer.omni-text-check-model",
+  "target": "scripts/linux/lib/container-steps.sh",
+  "find": "  if ((rc != 0)); then",
+  "replace": "  if false; then",
+  "test": "bash scripts/linux/tests/test-text-check.sh",
+  "why": "The release lane fails when the bundled GenAI does not decode the tiny model."
+ },
+ {
+  "id": "consumer.omni-text-check-missing",
+  "target": "scripts/linux/lib/container-steps.sh",
+  "find": "  if ((rc != 1)); then",
+  "replace": "  if false; then",
+  "test": "bash scripts/linux/tests/test-text-check.sh",
+  "why": "The release lane fails when a missing model passes the text check."
+ },
+ {
   "id": "consumer.omni-model-name-from-lock",
   "target": "scripts/windows/verify_detector_model.py",
   "find": "stem = model.removesuffix(\".onnx\")",

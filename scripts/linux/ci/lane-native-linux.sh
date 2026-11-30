@@ -102,6 +102,11 @@ if [[ "$BUILD_MODE" == "release" ]]; then
   run_gate "launch smoke, bundled glibc" omni_ci_package_smoke run_bundled_glibc_launch_smoke "${build_dir}/bundle/$(linux_binary_name)"
   run_gate "detect check" omni_ci_package_smoke run_detect_check "${build_dir}/bundle/$(linux_binary_name)" \
     third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg
+  run_gate "text check" omni_ci_package_smoke run_text_check "${build_dir}/bundle/$(linux_binary_name)" \
+    "${REPO_ROOT}/build/text-models/tiny"
+  # The clean-host job runs both checks with each installed package; it has no checkout.
+  mkdir -p "${REPO_ROOT}/out/clean-host-fixtures/tiny" && cp -r "${REPO_ROOT}/build/text-models/tiny/." "${REPO_ROOT}/out/clean-host-fixtures/tiny/" &&
+    cp third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg "${REPO_ROOT}/out/clean-host-fixtures/"
   run_gate "integration test" omni_ci_package_smoke run_integration_test
   # Rust -> knt_push_frame -> texture with a test pattern: CI has no camera, and the push path needs none.
   run_gate "webcam frame test" omni_ci_package_smoke run_integration_test integration_test/webcam_frame_test.dart

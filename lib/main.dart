@@ -23,6 +23,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
+import 'package:omni_accelerant/src/boot/text_self_check.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
@@ -115,6 +116,19 @@ Future<void> main([List<String> args = const <String>[]]) async {
       );
     } catch (error) {
       finishSelfCheck('ONNX model inference failed: $error', 1);
+    }
+  }
+  if (!kIsWeb && args.length == 2 && args.first == '--text-check') {
+    try {
+      await RustLib.init().timeout(const Duration(seconds: 20));
+      final String answer = await runTextCheck(args[1]);
+      finishSelfCheck(
+        'Text check: "$textCheckPrompt" decoded to "$answer", '
+        '"$textCheckAnswer" required.',
+        answer == textCheckAnswer ? 0 : 1,
+      );
+    } catch (error) {
+      finishSelfCheck('Text check failed: $error', 1);
     }
   }
   // The timeout matters: without web/pkg/ frb's loader never completes, and the page would stay on its spinner.

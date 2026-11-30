@@ -127,6 +127,22 @@ run_detect_check() {
   echo "[Info] --detect-check passed on ${photo} and failed on a blank image"
 }
 
+# <exe> <model-dir>: the bundled GenAI decodes the hub's tiny model, and a missing model directory exits 1.
+run_text_check() {
+  local exe="${1:?executable required}" model="${2:?model directory required}" rc=0
+  xvfb-run -a timeout 120 "$exe" --text-check "$model" || rc=$?
+  if ((rc != 0)); then
+    echo "[Error] --text-check ${model} exited ${rc}: the bundled GenAI did not decode defg" >&2
+    return 1
+  fi
+  xvfb-run -a timeout 120 "$exe" --text-check "${model}.missing" || rc=$?
+  if ((rc != 1)); then
+    echo "[Error] --text-check on a missing model exited ${rc}, not 1" >&2
+    return 1
+  fi
+  echo "[Info] --text-check decoded ${model} and failed on a missing one"
+}
+
 # The image's glibc is the bundled one, so the launcher takes the host's path; this forces the bundled loader.
 run_bundled_glibc_launch_smoke() {
   local exe="${1:?executable required}"

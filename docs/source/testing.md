@@ -17,7 +17,7 @@ that table (written after the test audit of 2026-10-15).
 | End-to-end | `scripts/linux/observant/test-observant-package.sh`, `scripts/windows/observant/Test-ObservANTWindows.ps1` | The installed .deb, AppImage, flatpak and MSI start, answer every endpoint, detect, notify, and a real headless Chrome plays at least 200 frames of the stream | `web.yml`'s `observant` jobs; the Windows arm64 MSI on `windows-11-arm` |
 | Browser inference | `test-web-inference-fallbacks.sh`, `check-web-camera.sh`, `test-web-image-detection.sh`, `test-web-text-generation.sh` (`scripts/linux/`, `tests/`) | The worker's fallback reasons, the fake camera, refused cameras, two cats from the built app's worker on the CPU build and SwiftShader's WebGPU, and the playground's model loading, streaming, cancelling and refusing a schema ([browser-port.md § *Tests*](browser-port.md#tests)) | The web lane, in Chrome |
 | GPU candidates | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | The packages carry the chain ORT, its texts and the locked model and run the detector with the CPU; an AMD package refuses `migraphx` without ROCm. Nothing about a GPU: no card, so `gpu-profile` is skipped | On request, and from a `release.yml` dry run, Linux and Windows x64 |
-| Clean host | the `clean-host` job of `linux-x64.yml` and `linux-arm64.yml` (ANTfrastructure's `clean-host-package-check`) | The `.deb` installs with apt on a bare Ubuntu 26.04, every ELF it installs resolves, and the app stays up 20 s under Xvfb from the `.deb`, the AppImage and the unpacked tarball. Inside the image every library exists, so only a bare host shows a missing one: its first run caught the `.deb` lacking `libegl1` (2026-10-16) | Linux x64 and arm64, on the bare runner after the lane |
+| Clean host | the `clean-host` job of `linux-x64.yml` and `linux-arm64.yml` (ANTfrastructure's `clean-host-package-check`) | The `.deb` installs with apt on a bare Ubuntu 26.04, every ELF it installs resolves, and the app stays up 20 s under Xvfb from the `.deb`, the AppImage and the unpacked tarball; then each decodes the lane's tiny GenAI model with `--text-check` and finds the two cats with `--detect-check` (2026-11-30). Inside the image every library exists, so only a bare host shows a missing one: its first run caught the `.deb` lacking `libegl1` (2026-10-16) | Linux x64 and arm64, on the bare runner after the lane |
 | Performance | `integration_test/performance_test.dart`; OxidANT's Criterion benches | The app's frame build times at start, page switches and resizes; what a frame costs before the model, and a whole detection | Linux x64 (Flutter); OxidANT's Linux lanes |
 | Gate suites | `scripts/linux/tests/`, OxidANT's `scripts/linux/tests/`, `scripts/windows/tests/` | The CI gates themselves: each suite plants the failure its gate exists for and expects it to go red | The lanes' code-quality batches, OxidANT's lint workflow, the Pester jobs |
 
@@ -178,6 +178,10 @@ The notes under AGENTS.md's lane table, moved here on 2026-10-15.
   cats in `two_cats.jpg` and must fail on a blank frame; `test-detect-check.sh` holds the gate's
   wiring with a fake app (recipes `consumer.omni-detect-check-*`). The webcam frame test also
   requires the real core's first event to read `ort on cpu`.
+- The `text check` gate runs the packaged app's `--text-check` on the hub's tiny GenAI model, which must decode
+  `defg`, and on a missing model directory, which must exit 1; `test-text-check.sh` holds the wiring (recipes
+  `consumer.omni-text-check-*`). The lane uploads the model and `two_cats.jpg` as `omni-accelerant-linux-<arch>-clean-host-fixtures` for
+  the clean-host job.
 - The web lane runs both Dart suites in Chrome since 2026-10-05 (`--test-platform chrome` to the
   hub's gate); the VM-only files are `@TestOn('vm')` and still run on every native lane. Chrome
   still *compiles* them, so a VM-only test must compile for web too: a plain `int` for a Rust

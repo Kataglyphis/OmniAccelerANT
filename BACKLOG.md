@@ -223,8 +223,10 @@ Owned elsewhere:
   llguidance; arm64's link and device run are open (hub LAI-H2). Depends on TP-W2.1. Done when both Windows lanes
   decode `defg` and answer the schema case (or arm64 names the hub row it waits on).
 - [ ] **TP-W1.4: the clean-host package check decodes text and detects** (S, ★★★). The hub's
-  `clean-host-package-check` starts the installed `.deb`, AppImage and tarball for 20 s; add a GenAI decode of the
-  tiny model and `--detect-check`. Depends on TP-W2.1. Done when a package without GenAI fails it.
+  `clean-host-package-check` starts the installed `.deb`, AppImage and tarball for 20 s; since 2026-11-30 each then
+  runs `--text-check` on the lane's tiny GenAI model and `--detect-check` on `two_cats.jpg` (artifact
+  `omni-accelerant-linux-<arch>-clean-host-fixtures`), and the release lane runs the text check on its bundle. Done
+  when a Linux x64 run is green with them.
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
   <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
   TP-W3.1 carries both results.

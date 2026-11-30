@@ -43,6 +43,13 @@ jobs:
     runs-on: ubuntu-26.04-arm
     timeout-minutes: 20
     steps:
+      # The lane's tiny GenAI model and two_cats.jpg: each installed package decodes the one and detects in the other.
+      - name: Download the clean-host fixtures
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: omni-accelerant-linux-arm64-clean-host-fixtures
+          path: ${{ runner.temp }}/fixtures
+
       # 124 is timeout's: the app was still up after 20 s, as the lane's own launch smoke counts it.
       - name: Install and start the .deb and the AppImage
         uses: Kataglyphis/ANTfrastructure/.github/actions/clean-host-package-check@develop
@@ -50,13 +57,13 @@ jobs:
           artifact: omni-accelerant-linux-arm64-packages
           apt-packages: xvfb libgl1-mesa-dri libegl-mesa0
           deb: '*.deb'
-          deb-command: rc=0; xvfb-run -a timeout 20 omni-accelerant || rc=$?; test "$rc" -eq 124
+          deb-command: rc=0; xvfb-run -a timeout 20 omni-accelerant || rc=$?; test "$rc" -eq 124 && xvfb-run -a timeout 120 omni-accelerant --text-check "$RUNNER_TEMP/fixtures/tiny" && xvfb-run -a timeout 120 omni-accelerant --detect-check "$RUNNER_TEMP/fixtures/two_cats.jpg"
           appimage: '*.AppImage'
-          appimage-command: rc=0; xvfb-run -a timeout 20 "$APPIMAGE" || rc=$?; test "$rc" -eq 124
+          appimage-command: rc=0; xvfb-run -a timeout 20 "$APPIMAGE" || rc=$?; test "$rc" -eq 124 && xvfb-run -a timeout 120 "$APPIMAGE" --text-check "$RUNNER_TEMP/fixtures/tiny" && xvfb-run -a timeout 120 "$APPIMAGE" --detect-check "$RUNNER_TEMP/fixtures/two_cats.jpg"
 
       - name: Unpack and start the tarball
         uses: Kataglyphis/ANTfrastructure/.github/actions/clean-host-package-check@develop
         with:
           artifact: omni-accelerant-linux-arm64-tar
           tarball: '*.tar.gz'
-          tarball-command: rc=0; xvfb-run -a timeout 20 ./omni_accelerant || rc=$?; test "$rc" -eq 124
+          tarball-command: rc=0; xvfb-run -a timeout 20 ./omni_accelerant || rc=$?; test "$rc" -eq 124 && xvfb-run -a timeout 120 ./omni_accelerant --text-check "$RUNNER_TEMP/fixtures/tiny" && xvfb-run -a timeout 120 ./omni_accelerant --detect-check "$RUNNER_TEMP/fixtures/two_cats.jpg"

@@ -144,3 +144,12 @@ jobs:
             out/*.AppImage
             out/*.flatpak
           if-no-files-found: error
+
+      # The tiny GenAI model and two_cats.jpg for the clean-host job's --text-check and --detect-check; only release lanes write them.
+      - name: Upload the clean-host fixtures
+        if: ${{ !cancelled() && inputs.build-mode == 'release' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.app-name }}-linux-${{ inputs.arch }}-clean-host-fixtures
+          path: out/clean-host-fixtures/
+          if-no-files-found: error
