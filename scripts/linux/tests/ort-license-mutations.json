@@ -426,10 +426,18 @@
  {
   "id": "consumer.omni-page-routes-from-the-table",
   "target": "scripts/linux/app-page-routes.sh",
-  "find": "s|^    route: '\\(/[A-Za-z]*\\)',\\$|\\1|p",
-  "replace": "s|^    route: '\\(/[a-z]*\\)',\\$|\\1|p",
+  "find": "s|^    route: '\\(/[A-Za-z]*\\)',\\r\\?\\$|\\1|p",
+  "replace": "s|^    route: '\\(/[a-z]*\\)',\\r\\?\\$|\\1|p",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "The web check must read every rail route, or a camel-case page such as /aiPlayground silently loses coverage."
+ },
+ {
+  "id": "consumer.omni-page-routes-crlf",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "',\\r\\?\\$|\\1|p\"",
+  "replace": "',\\$|\\1|p\"",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A Windows checkout reads lib/app_pages.dart with CRLF endings; the local web lane then found no routes."
  },
  {
   "id": "consumer.omni-web-check-reads-the-table",

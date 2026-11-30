@@ -14,6 +14,9 @@ done
 printf "    route: '/onlyThis',\n" > "$work/table.dart"
 [ "$(bash "$reader" "$work/table.dart")" = /onlyThis ] || { echo 'FAIL: the reader ignores its table' >&2; exit 1; }
 
+printf "    route: '/crlf',\r\n" > "$work/crlf.dart"
+[ "$(bash "$reader" "$work/crlf.dart")" = /crlf ] || { echo 'FAIL: a CRLF table loses its routes' >&2; exit 1; }
+
 : > "$work/empty.dart"
 if bash "$reader" "$work/empty.dart" 2>/dev/null; then
   echo 'FAIL: a table with no routes must fail' >&2
