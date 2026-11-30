@@ -82,8 +82,8 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | anstyle-query | 1.1.5 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | anstyle-wincon | 3.0.11 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | anstyle | 1.0.14 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| anyhow | 1.0.103 | MIT OR Apache-2.0 | llguidance |
 | anyhow | 1.0.104 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
-| anyhow | 1.0.98 | MIT OR Apache-2.0 | llguidance |
 | anymap3 | 1.1.0 | BlueOak-1.0.0 OR MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | arg_enum_proc_macro | 0.3.4 | MIT | kataglyphis_observant, oxidant |
 | arrayvec | 0.7.8 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
@@ -135,7 +135,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | critical-section | 1.2.0 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | crossbeam-deque | 0.8.6 | MIT OR Apache-2.0 | llguidance |
 | crossbeam-deque | 0.8.8 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
-| crossbeam-epoch | 0.9.18 | MIT OR Apache-2.0 | llguidance |
+| crossbeam-epoch | 0.9.20 | MIT OR Apache-2.0 | llguidance |
 | crossbeam-epoch | 0.9.21 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | crossbeam-utils | 0.8.21 | MIT OR Apache-2.0 | llguidance |
 | crossbeam-utils | 0.8.23 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |

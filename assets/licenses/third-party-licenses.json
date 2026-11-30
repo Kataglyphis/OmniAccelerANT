@@ -1520,6 +1520,34 @@
    "name": "anyhow",
    "source": "https://github.com/dtolnay/anyhow",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io anyhow@1.0.103",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io anyhow@1.0.103",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.103"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "anyhow",
+   "source": "https://github.com/dtolnay/anyhow",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -1549,34 +1577,6 @@
     "kataglyphis_observant",
     "oxidant"
    ]
-  },
-  {
-   "ecosystem": "cargo",
-   "license": "MIT OR Apache-2.0",
-   "name": "anyhow",
-   "source": "https://github.com/dtolnay/anyhow",
-   "targets": [
-    "aarch64-pc-windows-msvc",
-    "aarch64-unknown-linux-gnu",
-    "x86_64-pc-windows-msvc",
-    "x86_64-unknown-linux-gnu"
-   ],
-   "texts": [
-    {
-     "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io anyhow@1.0.98",
-     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
-    },
-    {
-     "name": "package/LICENSE-MIT",
-     "provenance": "crates.io anyhow@1.0.98",
-     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
-    }
-   ],
-   "used_by": [
-    "llguidance"
-   ],
-   "version": "1.0.98"
   },
   {
    "ecosystem": "cargo",
@@ -3271,19 +3271,19 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io crossbeam-epoch@0.9.18",
+     "provenance": "crates.io crossbeam-epoch@0.9.20",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io crossbeam-epoch@0.9.18",
+     "provenance": "crates.io crossbeam-epoch@0.9.20",
      "sha256": "5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab"
     }
    ],
    "used_by": [
     "llguidance"
    ],
-   "version": "0.9.18"
+   "version": "0.9.20"
   },
   {
    "ecosystem": "cargo",
@@ -15425,9 +15425,9 @@
  "inputs": {
   "pubspec.lock": "f3f6ddaa2a031c8c5eb6f29445db844ef4c6422723aded603f17d7798ace9eac",
   "scripts/licenses/cargo-policy.json": "be3eeab70a17fe751e73f973544b61b9017ad8034990f33893108ed8fdeaabb0",
-  "scripts/licenses/llguidance/Cargo.lock": "6733f75906632f2fdceff6c7797a5b62a41a028ef7896c93b231df14ec83ee52",
+  "scripts/licenses/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
-  "scripts/licenses/llguidance/parser/Cargo.toml": "703bc72e0383acff850f54ca4852684b057c0d3792d124b14289e35db06390e9",
+  "scripts/licenses/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
   "scripts/licenses/native-components.json": "bbde48967b027c320cc6bd71efe0c7e24047f31dd0422c4d8e1172d5d9486421",
   "third_party/OxidANT/Cargo.lock": "96fddb1c04b583d02a25d9b63946a01441899f51a0fd6bdaec7102c872a88172"

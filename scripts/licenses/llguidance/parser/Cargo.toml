@@ -22,7 +22,7 @@ rayon = { version = "1.10.0", optional = true }
 jsonschema = { version = "0.29.0", default-features = false, optional = true }
 lazy_static = { version = "1.5.0", optional = true }
 
-instant = { version = "0.1.13", optional = true }
+# Vendored change: GenAI enables no `wasm`, so its optional `instant` (RUSTSEC-2024-0384) is dropped from the lock.
 
 [features]
 default = ["lark", "rayon", "referencing", "ahash"]
@@ -30,7 +30,6 @@ logging = []                                                  # this is extensiv
 lark = []                                                     # ~115k (binary)
 jsonschema_validation = ["dep:jsonschema", "dep:lazy_static"] # ~2.5M (binary)
 rayon = ["dep:rayon"]
-wasm = ["dep:instant"]
 referencing = ["dep:referencing"]
 ahash = ["derivre/ahash"]
 

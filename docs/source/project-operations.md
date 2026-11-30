@@ -175,10 +175,12 @@ byte for byte.
   Unspecified workspaces inherit `CARGO_HOME`; missing cached sources make the command fail.
 - **llguidance's crates** come from `scripts/licenses/llguidance/`: its root and member manifests and
   `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `cmake/deps.txt` pins), with GenAI's
-  `remove-ring-ref-in-cargo-lock.patch` applied and the lock pruned by Cargo to that workspace, so only
-  versions upstream locked remain. The root is `parser` (package `llguidance`) with feature `rayon`, as
+  `remove-ring-ref-in-cargo-lock.patch` applied and the lock pruned by Cargo to that workspace. The lock
+  carries the hub's security bumps (anyhow 1.0.103, crossbeam-epoch 0.9.20; hub CON333,
+  `shared/upstream/llguidance/`), as the image's GenAI builds it, and `parser/Cargo.toml` drops the unused
+  `wasm` feature's `instant`. The root is `parser` (package `llguidance`) with feature `rayon`, as
   GenAI's `corrosion_import_crate` builds it, for the four desktop targets; the `src/lib.rs` files are stubs.
-  After a GenAI pin moves, re-vendor these files from the new commit.
+  After a GenAI pin or the hub's pins move, re-vendor these files and re-apply both bumps.
 - **Crates without a license file** take the original text from their upstream repository,
   vendored under `scripts/licenses/texts/cargo/` and pinned in `scripts/licenses/cargo-policy.json`
   with its commit URL and SHA-256. OxidANT's workspace crates point at its `LICENSE`.

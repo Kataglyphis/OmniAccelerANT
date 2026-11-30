@@ -54,7 +54,7 @@ WORKSPACES: list[dict[str, Any]] = [
         "license": None,
     },
     {
-        # GenAI v0.19.0 links llguidance 94fa3912's parser with these features; the lock is upstream's, pruned to GenAI's patched workspace.
+        # GenAI v0.19.0 links llguidance 94fa3912's parser with these features; the lock is upstream's, pruned to GenAI's workspace, with the hub's security bumps.
         "path": "scripts/licenses/llguidance",
         "roots": ["llguidance"],
         "targets": DESKTOP,

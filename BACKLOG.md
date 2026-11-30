@@ -235,11 +235,10 @@ Owned elsewhere:
 - [ ] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
-  a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA, D3D12Core for DirectML, and the texts of the
-  Rust crates llguidance links in. Linux is proven: run 46477723196 decoded `defg` with the bundle and with the
-  `.deb`, AppImage and tarball on a bare Ubuntu 26.04 (TP-W1.4, done), and 46487520327 decoded it with the installed
-  MSI and MSIX on x64 and arm64. Left: CUDA GenAI, D3D12Core, and the llguidance crates' original texts, generated
-  from its pinned Cargo.lock with the inventory's Cargo tooling and checked in CI (owner, 2026-11-30).
+  a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA and D3D12Core for DirectML. Linux is proven:
+  run 46477723196 decoded `defg` with the bundle and with the `.deb`, AppImage and tarball on a bare Ubuntu 26.04
+  (TP-W1.4, done), and 46487520327 decoded it with the installed MSI and MSIX on x64 and arm64. The llguidance crates' original texts are generated from its pinned Cargo.lock
+  (`scripts/licenses/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4).
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check.
