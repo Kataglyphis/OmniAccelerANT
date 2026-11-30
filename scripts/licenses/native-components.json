@@ -126,6 +126,38 @@
    "note": "Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime."
   },
   {
+   "id": "onnxruntime-genai",
+   "name": "ONNX Runtime GenAI, with llguidance linked in",
+   "license": "MIT",
+   "source": "https://github.com/microsoft/onnxruntime-genai",
+   "files": {
+    "linux": [
+     "libonnxruntime-genai.so"
+    ],
+    "windows": [
+     "onnxruntime-genai.dll"
+    ]
+   },
+   "texts": [
+    {
+     "path": "scripts/licenses/texts/native/onnxruntime-genai/LICENSE",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+     "provenance": "LICENSE at d01b2441a72d4e3223415b9b08474c6e65fbc028, the v0.19.0 release commit ANTfrastructure pins as ONNXRUNTIME_GENAI_WINDOWS_SOURCE_COMMIT; read from the forks Liquid4All and amd-mingw, byte-identical, while microsoft/onnxruntime-genai answered 404 (2026-11-30)"
+    },
+    {
+     "path": "scripts/licenses/texts/native/onnxruntime-genai/ThirdPartyNotices.txt",
+     "sha256": "1a9f2942f14951194c1d643ad2df25ed9ed72f97d41d23cc4726cfba7c01eaec",
+     "provenance": "ThirdPartyNotices.txt at the same commit and forks (2026-11-30)"
+    },
+    {
+     "path": "scripts/licenses/texts/native/llguidance/LICENSE",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+     "provenance": "https://github.com/microsoft/llguidance LICENSE at 94fa39128ef184ffeda33845f6d333f332a34b4d, the commit GenAI's cmake/deps.txt pins (2026-11-30)"
+    }
+   ],
+   "note": "GenAI links llguidance statically; the Rust crates llguidance's own Cargo.lock takes in are not listed yet (BACKLOG TP-W2.1)."
+  },
+  {
    "id": "onnxruntime-ep-amdgpu",
    "name": "ONNX Runtime MIGraphX execution provider plugin (AMD)",
    "license": "MIT",

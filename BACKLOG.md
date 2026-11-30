@@ -233,11 +233,12 @@ Owned elsewhere:
 - [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
   `firmware/esp32-s3-eye` app in CI from the image (`scripts/linux/esp32/`). Depends on hub CON309. Done when a push
   that breaks any of the three firmware builds fails the lane.
-- [ ] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Beside the Windows runner,
-  staged after `Copy-ChainOrtBeside` (which deletes every `onnxruntime*.dll` at the destination), and in Linux
-  `bundle/lib`; CUDA GenAI for NVIDIA, D3D12Core for DirectML; licence rows and runner-stamp coverage. Today OxidANT
-  finds GenAI only inside the image. Depends on hub CON310. Done when an installed package decodes the tiny model on
-  a host without the image.
+- [ ] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
+  linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
+  in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
+  a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA, D3D12Core for DirectML, and the texts of the
+  Rust crates llguidance links in. Done when an installed package decodes the tiny model on a host without the
+  image (TP-W1.3, TP-W1.4).
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check.

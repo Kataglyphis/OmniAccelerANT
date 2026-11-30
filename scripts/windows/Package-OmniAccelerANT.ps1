@@ -37,7 +37,9 @@ function Get-GpuPackageFile {
     $files = @('omni_accelerant.exe', 'oxidant.dll', 'kataglyphis_native_inference_plugin.dll', 'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'ort-chain-stamp.json')
     $files += @(& (Join-Path $PSScriptRoot 'Get-DetectorModelFile.ps1') | ForEach-Object { "resources/models/$_" })
     if ($Provider -eq 'cuda') { $files += 'onnxruntime_providers_cuda.dll' }
-    if (Test-Path -LiteralPath (Join-Path $RunnerDir 'DirectML.dll') -PathType Leaf) { $files += 'DirectML.dll' }
+    foreach ($optional in 'DirectML.dll', 'onnxruntime-genai.dll') {
+        if (Test-Path -LiteralPath (Join-Path $RunnerDir $optional) -PathType Leaf) { $files += $optional }
+    }
     return $files
 }
 

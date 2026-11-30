@@ -410,6 +410,10 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
   left AccelerANTgine): the packer copies nothing for it and prints `Kept (already in
   bundle/lib, not copied)` with each file's sha256, so its `N file(s) copied` list never shows
   ORT;
+- **ONNX Runtime GenAI**, the chain's `libonnxruntime-genai.so` with llguidance linked in, staged
+  by the same CMake from `ONNX_GENAI_ROOT` (else `/usr/local/lib/onnxruntime-genai`) after the
+  `/opt/onnxruntime-genai/build/` source path proves it the chain build (2026-11-30). OxidANT loads the
+  chain ORT by path first, so GenAI's own run path to the image's ORT is never used;
 - **the 15 MB detector model** at `data/resources/models/deim_dfine_n_coco.onnx`, with its
   license and notice, fetched and checked from OxidANT's `models.lock`
   ([The detection model](#the-detection-model)): the standard model, bundled by default

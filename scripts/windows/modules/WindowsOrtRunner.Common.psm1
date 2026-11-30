@@ -4,7 +4,7 @@
 
 Set-StrictMode -Version Latest
 
-$script:RunnerOrtFiles = @('onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll')
+$script:RunnerOrtFiles = @('onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll', 'onnxruntime-genai.dll')
 $script:RunnerOrtStampName = 'ort-chain-stamp.json'
 $script:RunnerOrtStampSchema = 'omni-accelerant/ort-runner/3'
 $script:RunnerOrtLicenseNames = @('LICENSE', 'ThirdPartyNotices.txt')

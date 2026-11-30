@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-30 — the desktop packages carry the chain GenAI (TP-W2.1)
+
+- Linux bundles `libonnxruntime-genai.so` beside ORT in `bundle/lib`; the x64 and arm64 Windows runners stage
+  `onnxruntime-genai.dll` after the ORT with the hub's `Copy-ChainGenAiBeside` (hub 3ee2221af), and the runner stamp
+  covers it. Its licence texts and llguidance's are in the third-party inventory.
+- OxidANT a1a95cda loads the verified chain ORT by path before GenAI opens one by bare name.
+
 ### 2026-11-30 — the installed Windows packages run the detector (TP-W1.1)
 
 - `windows-x64.yml` and `windows-arm64.yml` pass `-CheckOnnx -DetectImage two_cats.jpg` to

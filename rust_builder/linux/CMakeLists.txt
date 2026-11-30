@@ -62,6 +62,33 @@ configure_file("${ONNXRUNTIME_REAL}" "${_ort_staged}" COPYONLY)
 list(APPEND oxidant_extra_bundled_libraries "${_ort_staged}")
 message(STATUS "Bundling ONNX Runtime: ${ONNXRUNTIME_REAL}")
 
+# OxidANT dlopens GenAI beside liboxidant.so after loading the chain ORT; llguidance is linked into it.
+if(DEFINED ENV{ONNX_GENAI_ROOT}
+   AND NOT
+       "$ENV{ONNX_GENAI_ROOT}"
+       STREQUAL
+       "")
+  set(GENAI_CHAIN_LIB "$ENV{ONNX_GENAI_ROOT}/lib/libonnxruntime-genai.so")
+else()
+  set(GENAI_CHAIN_LIB "/usr/local/lib/onnxruntime-genai/lib/libonnxruntime-genai.so")
+endif()
+if(NOT EXISTS "${GENAI_CHAIN_LIB}")
+  message(FATAL_ERROR "The chain-built GenAI is not at ${GENAI_CHAIN_LIB}. Build inside the family image.")
+endif()
+file(
+  STRINGS "${GENAI_CHAIN_LIB}" _genai_chain_hit
+  LIMIT_COUNT 1
+  REGEX "/opt/onnxruntime-genai/build/")
+if(NOT _genai_chain_hit)
+  message(
+    FATAL_ERROR
+      "${GENAI_CHAIN_LIB} is not the family's chain-built GenAI (no /opt/onnxruntime-genai/build/ path in it).")
+endif()
+set(_genai_staged "${CMAKE_CURRENT_BINARY_DIR}/libonnxruntime-genai.so")
+configure_file("${GENAI_CHAIN_LIB}" "${_genai_staged}" COPYONLY)
+list(APPEND oxidant_extra_bundled_libraries "${_genai_staged}")
+message(STATUS "Bundling ONNX Runtime GenAI: ${GENAI_CHAIN_LIB}")
+
 # GPU modules are loaded by ORT at runtime and are not visible to the ELF dependency walk.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ort-device.cmake")
 omni_linux_ort_device(_ort_provider "${MANIFEST_ABS}")

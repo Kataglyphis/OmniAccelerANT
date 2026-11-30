@@ -610,6 +610,8 @@ rule 2026-09-23). Never copy an ORT into the runner by hand.
   on every build, after the GStreamer glob (which
   skips ORT-family DLLs). The staging is the hub's `Copy-ChainOrtBeside`
   (`WindowsOrtPayload.Common`, this repo's own code until 2026-09-25).
+  `Copy-ChainGenAiBeside` then adds the chain's `onnxruntime-genai.dll`, which the ORT staging
+  removes as an ORT-family DLL; the runner stamp covers it (2026-11-30).
 - **Proof.** ANTfrastructure's G6 census (`Test-OrtProvenanceTree` in
   `WindowsOrtProvenance.Common`) then proves the whole runner against the image's chain ORT, byte
   for byte, and that every importer finds it beside the exe; the pass is stamped in

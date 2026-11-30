@@ -580,18 +580,18 @@ try {
 
         # Last: the Rust core dlopens onnxruntime.dll from the exe's folder; G6 then proves it with omni_accelerant.exe as host.
         Invoke-BuildStep -Context $context -StepName "Stage Chain ONNX Runtime$stepSuffix" -Critical -Script {
+            $stage = @{ OnnxRoot = "$env:ONNX_ROOT"; Destination = $currentBuildDirFull }
+            $proofArgs = @{ RunnerDir = $currentBuildDirFull }
             if ($OrtProvider -eq 'cuda') {
-                $providerDll = 'onnxruntime_providers_cuda.dll'
-                $null = Copy-ChainOrtBeside -OnnxRoot "$env:ONNX_ROOT" -Destination $currentBuildDirFull -RequiredProvider $providerDll
-                $proof = Invoke-RunnerOrtProof -RunnerDir $currentBuildDirFull -RequiredProvider $providerDll
+                $stage.RequiredProvider = $proofArgs.RequiredProvider = 'onnxruntime_providers_cuda.dll'
             } elseif ($OrtProvider -eq 'directml') {
-                $providerDll = 'onnxruntime_providers_shared.dll'
-                $null = Copy-ChainOrtBeside -OnnxRoot "$env:ONNX_ROOT" -Destination $currentBuildDirFull -RequiredProvider $providerDll
-                $proof = Invoke-RunnerOrtProof -RunnerDir $currentBuildDirFull -RequiredProvider $providerDll -RequireDirectMl
-            } else {
-                $null = Copy-ChainOrtBeside -OnnxRoot "$env:ONNX_ROOT" -Destination $currentBuildDirFull
-                $proof = Invoke-RunnerOrtProof -RunnerDir $currentBuildDirFull
+                $stage.RequiredProvider = $proofArgs.RequiredProvider = 'onnxruntime_providers_shared.dll'
+                $proofArgs.RequireDirectMl = $true
             }
+            $null = Copy-ChainOrtBeside @stage
+            # The text generator dlopens GenAI beside the exe; it must follow ORT, whose staging clears it.
+            $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $currentBuildDirFull
+            $proof = Invoke-RunnerOrtProof @proofArgs
             if ($OrtProvider -eq 'directml' -and -not (Test-Path -LiteralPath (Join-Path $currentBuildDirFull 'DirectML.dll') -PathType Leaf)) {
                 throw 'The selected DirectML runtime was not staged beside the runner.'
             }

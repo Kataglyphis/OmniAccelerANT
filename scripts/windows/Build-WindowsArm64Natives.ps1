@@ -43,6 +43,9 @@ Copy-Item -LiteralPath (Join-Path $cargoTarget 'aarch64-pc-windows-msvc\release\
 $ortDll = Join-Path "$env:ONNX_ROOT" 'bin\onnxruntime.dll'
 if (-not (Test-Path -LiteralPath $ortDll)) { throw "No chain ONNX Runtime at $ortDll (ONNX_ROOT='$env:ONNX_ROOT')." }
 Copy-Item -LiteralPath $ortDll -Destination $runtime
+# The chain layout checks every PE against the target, so arm64 is named before GenAI is staged and G6 runs.
+$env:WINDOWS_TARGET_ARCH = 'arm64'
+$null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $runtime
 $pluginDir = if ($env:GSTREAMER_PLUGIN_DIR) { $env:GSTREAMER_PLUGIN_DIR } else { 'C:\runtime\lib\gstreamer-1.0' }
 $missing = @($GStreamerPlugins | Where-Object { -not (Test-Path -LiteralPath (Join-Path $pluginDir "$_.dll") -PathType Leaf) })
 if ($missing.Count) { throw "GStreamer plugins missing from $pluginDir`: $($missing -join ', ')." }
@@ -53,7 +56,6 @@ $added = @(Copy-PeImportClosure -Path $seeds -SearchDirectory @(Get-ProductDllSe
 Write-Host "arm64 natives in $out`: $($seeds.Count) seed(s), $($added.Count) closure DLL(s) in runtime\"
 
 # G6 needs a host exe, and the app's is built later on the device: an arm64 stub sits where it will; the app job re-proves with the real one.
-$env:WINDOWS_TARGET_ARCH = 'arm64'
 $proofDir = Join-Path $env:TEMP "omni-arm64-g6-$([guid]::NewGuid().ToString('N'))"
 Copy-Item -LiteralPath $runtime -Destination $proofDir -Recurse
 $hostCrate = Join-Path $env:TEMP "omni-arm64-g6-host-$([guid]::NewGuid().ToString('N'))"
