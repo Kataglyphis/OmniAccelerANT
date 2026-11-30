@@ -56,7 +56,7 @@ From the README (2026-10-19). ✔️ done (implemented and tested), 🔶 in prog
 | Area | Category | Feature | Win x64 | Linux x64 | Linux ARM64 | Linux RISC-V | Android |
 | --- | --- | --- | :---: | :---: | :---: | :---: | :---: |
 | Core features | **Camera Streaming** | GStreamer WebRTC Livestream | ✔️ | ✔️ | ✔️ | ✔️ | N/A |
-| | | Local Webcam ONNX Inference (Rust) | ✔️ | 🔶 | 🔶 | ❌ | ❌ |
+| | | Local Webcam ONNX Inference (Rust) | ✔️ | ✔️ | ✔️ | ❌ | ❌ |
 | | **Supported Cameras** | USB Devices | ✔️ | ✔️ | ✔️ | ✔️ | N/A |
 | | | Raspberry Pi Camera | N/A | N/A | ✔️ | N/A | N/A |
 | | | Native Camera API | N/A | N/A | N/A | N/A | ✔️ |
@@ -76,7 +76,7 @@ From the README (2026-10-19). ✔️ done (implemented and tested), 🔶 in prog
 
 On RISC-V only ObservANT builds (its `.deb`, natively on the X100); no lane builds the Flutter
 app for it, so the app-side rows read ❌ there. The Rust camera view runs on Windows and Linux
-only.
+only; on Linux x64 and arm64 a test-pattern frame has crossed it in CI since 2026-10-05.
 
 ### Platform Summary
 

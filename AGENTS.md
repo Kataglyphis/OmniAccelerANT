@@ -34,8 +34,8 @@ yes, ANTfrastructure owns it and ยง 2 links to it. If no, it is written out in ย
 
 ## 1. What this project is
 
-A Flutter/Dart app (`lib/`) for Windows, Linux, Android and web, over a Rust core and a C++
-inference plugin.
+A Flutter/Dart app (`lib/`) for Windows, Linux, Android and web, over a Rust core that runs the
+inference and a C++ plugin that bridges its frames to a Flutter texture (on Android, its GStreamer camera).
 
 | Path | What lives there |
 | --- | --- |
@@ -629,8 +629,9 @@ for; `release.yml` is every push to `main`; `docs.yml` builds and publishes the 
 `code-quality-report.yml` runs `quality-report.sh`; `ort-license-mutations.yml` proves the license and
 ORT recipes; `python-refactor.yml` is an on-demand preview that publishes nothing;
 `renovate-entrypoint.yml` checks the Renovate wrapper and config; `submodule-pins.yml` runs the hub's pin
-suite when a gitlink moves; `retry-disk-refusal.yml` re-runs a job refused for runner disk; `linux-gpu-candidates.yml` and `windows-gpu-candidates.yml` are dispatch-only,
-unverified GPU candidates.
+suite when a gitlink moves; `retry-disk-refusal.yml` re-runs a job refused for runner disk; `linux-gpu-candidates.yml` and `windows-gpu-candidates.yml` build unverified GPU candidates
+(NVIDIA and AMD x64; none for Linux arm64 NVIDIA) on request and from `release.yml`, whose
+`gpu-receipts` job fails every release until each GPU package has a hardware receipt (owner, 2026-11-30).
 
 **Both lanes run the same thing locally and in CI; reproduce locally first, CI is not a
 debugger.** **Run one lane at a time**: every local lane bind-mounts the same checkout and its
@@ -744,6 +745,8 @@ that cannot run there; why, lane by lane: [`docs/source/testing.md`](docs/source
 | ObservANT MSIX package checks (`Test-ObservANTMsix.ps1`, without `-Install`) | | | | | in `web.yml`'s `observant-windows` jobs, in `:winamd64` and `:winarm64` |
 | The app's MSI and MSIX: installed, started from Program Files and from the app entry without PATH help, removed (`Test-OmniAccelerANTInstallers.ps1`) | | host, after `Package-OmniAccelerANT.ps1` | device, the same | | |
 | `.deb`, AppImage and tarball on a bare `ubuntu-26.04` runner, 20 s under Xvfb (the hub's `clean-host-package-check`) | yes | | | | |
+| Browser inference: the worker binding under dart2wasm and its fallbacks (`test-web-inference-fallbacks.sh`), the fake camera (`check-web-camera.sh`), two cats on the built app (`test-web-image-detection.sh`), the playground's model (`test-web-text-generation.sh`) | | | | | yes, in Chrome, CPU and SwiftShader |
+| GPU candidates, CPU only: image runtime and package proofs (`verify-gpu-candidate.sh`), clean-host `--onnx-check` and AMD's `migraphx` refusal; Windows runner re-proof, `--onnx-check`, MSI and MSIX with the CPU | x64, `linux-gpu-candidates.yml` | `windows-gpu-candidates.yml` | | | |
 
 **When the lanes run** is the family's rule (owner, 2026-10-15):
 [`branch-and-release-strategy.md`](third_party/ANTfrastructure/docs/branch-and-release-strategy.md).

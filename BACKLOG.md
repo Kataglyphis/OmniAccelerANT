@@ -104,7 +104,8 @@ what the owner's goal still lacks.
   Chrome for Testing that riscv64 lacks, and a Raspberry Pi 5 cannot emulate the image (16 KiB
   pages, `third_party/OxidANT/docs/ci.md` § *The riscv64 lane*). A 4 KiB-page host could run
   `package-observant.sh` in the riscv64 `:latest` under QEMU, 20 to 30 times slower than the
-  board's 8 min. Blocked on a runner, or on the hub making that QEMU path a lane.
+  board's 8 min. Blocked on a runner, or on the hub making that QEMU path a lane. Owner 2026-11-30 (TP-W1.8): CI
+  builds the riscv64 ObservANT; no riscv64 desktop app is a target.
 - [b] **A cheaper model, or a cheaper picture.** Measured 2026-10-14 at 01:00, one minute
   each, CPU of the service process:
   - the test Pi (Pi 5, imx219, rotate 180, dark): 3 % of a core, no model run;
@@ -155,6 +156,209 @@ what the owner's goal still lacks.
   2fb3ab7, both newer than the pins here, expect a schema answer there. No test here runs a
   schema on Windows (`integration_test/text_generate_test.dart` is Linux-only).
 
+## Open — target parity (owner plan 2026-11-30)
+
+Goal: the same feature IDs (camera C1-C10, agentic LLM A1-A8, frontend F1-F8) on every target, each proven by a
+test or an approved n/a. Milestones: M0 green and honest, M1 CPU parity and a release, M2 EP choice and GPU receipts
+(the gate for v2.3), M3 agentic v1, M4 agentic on the web, M5 the rest of CV and frontend, M6 Hailo and the extra
+accelerators. The owner's decisions of 2026-11-30, which override older wording in the rows below:
+
+- Scope: the desktop and web targets, android-arm64, the ObservANT boards and the ESP32 firmware in CI; no riscv64
+  desktop app.
+- web-client-server is the board's own page first; the hosted `/app/` controls paired boards after M4.
+- Parity: the same feature IDs on every target, the model may differ per target; events (visits, clips, zones,
+  questions) stay ObservANT-only.
+- Releases: none until every GPU package has a hardware receipt; v2.3 waits for M2 (`release.yml`'s `gpu-receipts`).
+- Agent consent: read tools run freely; every action asks first (an approve/deny card).
+- The agent loop is Rust in OxidANT, shared by the app, ObservANT `/ask` and the browser (wasm).
+- Baseline LLM: Qwen3-0.6B (Apache-2.0) for cpu, cuda, dml and web.
+- MCP: neither server nor client for now.
+- GPU proof: a scripted hand run per machine that records a receipt; no self-hosted runners.
+- linux-arm64-nvidia: dropped, no lane and no release; the hub image stays.
+- Hailo: the Pi 5 AI HAT+ 2 (Hailo-10H) is the proof device; x64 Hailo ships opt-in as "Hailo (experimental,
+  unverified)", only when a device is found, never picked by `auto`, and a failing device errors, never falls back.
+- TensorRT beside CUDA. Extra accelerators: Snapdragon X (DirectML and QNN) and MIGraphX on Windows; no OpenVINO,
+  no WebNN.
+- Model delivery: an in-app download from `llm.lock` with progress and SHA-256 on every target; model packages are
+  not required.
+- Windows default EP: `auto`, DirectML when it works, else the CPU; the running EP is shown.
+- Frontend: hide pages a target cannot run; an EP picker users see; the native app as an ObservANT client;
+  developer demos behind a switch.
+- Android: the chain ORT with XNNPACK.
+- Windows GPU installers get a product identity per variant (CPU, NVIDIA, AMD side by side).
+- Endpoint fallback is allowed: local first, a configured OpenAI-compatible endpoint second; the UI names which
+  one answered.
+- The browser's JSON schema refusal is lifted once llguidance runs in the browser.
+
+Owned elsewhere:
+
+- TP-W1.7's image half (espup and ESP-IDF in the image): hub CON309.
+- TP-W2.1's hub half (staging the chain GenAI after the ORT): hub CON310; GenAI's relative run path: hub CON307.
+- TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
+- TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
+  hub `docs/language-ai.md` LAI-M4.
+- TP-W2.4, local text on Android: OxidANT TP-W2.4; GenAI for Android in the image: hub LAI-H6.
+- TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
+- TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
+- TP-W4.1, the device list and `WebcamStreamConfig.device`: OxidANT TP-W4.1.
+- TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
+- TP-W6.1, tool calls in the family text contract: hub CON308.
+- TP-W6.2, TP-W6.3 and TP-W6.8, tool calls, the agent loop and an agentic `/ask`: OxidANT.
+- TP-W6.7, llguidance and tools in the browser: OxidANT TP-W6.7 and hub CON316.
+- TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT
+  TP-W7.2. TP-W7.3's hub half (the libhailort packaging contract, `hailo_pci`): hub CON313. TP-W7.5, Hailo-10H
+  GenAI: hub LAI-H6's spikes.
+- TP-W8.2's image half, Firefox and WebKit for Playwright: hub CON312 (after CON137).
+- TP-W8.5, the ESP32 protocol crate as wasm for Web Serial: OxidANT TP-W8.5; the page is the browser port's step 10.
+- TP-W8.9, receipts for the CPU and JSEP web builds: hub CON306.
+- TP-W11.1's QNN device: OxidANT TP-W11.1. TP-W11.3, MIGraphX on Windows: OxidANT TP-W11.3 and hub CON314.
+
+- [ ] **TP-W0.3: `/app/` publishes only a SHA the browser suites passed** (S, ★★★). Since 2026-11-30 `docs.yml`
+  publishes only after every other push run of its commit is green (hub `build-docs.yml` `await-green`, 089bbd89),
+  and skips a commit the branch moved past. Left: `web.yml`, the only lane with the browser inference suites, runs
+  on request, so a push without `[ci web]` still publishes an app no browser suite ran on; and `main` publishes
+  nothing while `release.yml`'s `gpu-receipts` gate is red (TP-W3.1). Done when a push whose web lane failed or did
+  not run leaves `/app/` as it was. Inference in the live check: hub CON311.
+- [ ] **TP-W1.1: the installed Windows packages run the detector** (S, ★★★). `-CheckOnnx` runs only in
+  `windows-gpu-candidates.yml`. Add it and `--detect-check` (two_cats; a blank frame must exit 1) to the installer
+  steps of `windows-x64.yml` and `windows-arm64.yml` (`Test-OmniAccelerANTInstallers.ps1`). Done when both lanes
+  fail on a package whose detector finds no cats.
+- [ ] **TP-W1.2: a frame through `knt_push_frame` on Windows** (M, ★★★). `hasPushedFrame` in the Windows plugin,
+  the `skip: !Platform.isLinux` dropped from `integration_test/webcam_frame_test.dart`, and the test driven by
+  `Invoke-WindowsIntegrationTest.ps1` on x64 and on the arm64 device. Done when both Windows lanes report `ort on
+  cpu` from a test-pattern frame.
+- [ ] **TP-W1.3: `text_generate_test.dart` on Windows x64 and arm64, with a schema case** (M, ★★★). x64's GenAI has
+  llguidance; arm64's link and device run are open (hub LAI-H2). Depends on TP-W2.1. Done when both Windows lanes
+  decode `defg` and answer the schema case (or arm64 names the hub row it waits on).
+- [ ] **TP-W1.4: the clean-host package check decodes text and detects** (S, ★★★). The hub's
+  `clean-host-package-check` starts the installed `.deb`, AppImage and tarball for 20 s; add a GenAI decode of the
+  tiny model and `--detect-check`. Depends on TP-W2.1. Done when a package without GenAI fails it.
+- [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
+  <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
+  TP-W3.1 carries both results.
+- [ ] **TP-W1.6: a parity manifest** (M, ★★). Target × C/A/F ID → a test ID or an approved n/a, checked by extending
+  `run-lint-gates.sh --agents-drift` (hub lint). Done when a feature ID without a test or an n/a fails the gate.
+- [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
+  `firmware/esp32-s3-eye` app in CI from the image (`scripts/linux/esp32/`). Depends on hub CON309. Done when a push
+  that breaks any of the three firmware builds fails the lane.
+- [ ] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Beside the Windows runner,
+  staged after `Copy-ChainOrtBeside` (which deletes every `onnxruntime*.dll` at the destination), and in Linux
+  `bundle/lib`; CUDA GenAI for NVIDIA, D3D12Core for DirectML; licence rows and runner-stamp coverage. Today OxidANT
+  finds GenAI only inside the image. Depends on hub CON310. Done when an installed package decodes the tiny model on
+  a host without the image.
+- [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
+  target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
+  a byte changed in the file fails the check.
+- [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). `release.yml`'s
+  `gpu-receipts` job refuses every release until this is done. One command per machine runs the parity and profile
+  checks on a downloaded candidate and records a receipt; `release.yml` then promotes a GPU package only through the
+  hub's `resolve-gpu-producer` action and `shared/python/stage_gpu_artifact.py` (hub `docs/gpu-artifact-receipts.md`
+  § *Stage checked bytes for a release*), which match the receipts to the artifact's bytes. Done when a release dry
+  run promotes a receipted package and refuses one without a receipt.
+- [ ] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
+  GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`). Document driver, CUDA, cuDNN and ROCm versions by
+  linking hub `docs/linux-accelerator-images.md`; never bundle CUDA. Done when a GPU package started without the
+  runtime names the missing library and the doc page states the versions (with TP-W10.2).
+- [ ] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). CPU and GPU MSI/MSIX share one identity
+  (project-operations.md:89-91); Linux already names its packages `-nvidia`/`-amd`. Done when the CPU, NVIDIA and AMD
+  installers install side by side and remove cleanly.
+- [ ] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Lists what OxidANT TP-W4.1
+  reports as loadable; the LLM provider list filtered the same way; the remote chip reads ObservANT `/healthz`
+  (`backend`, `execution_provider`). Done when every page shows the running EP and a provider that cannot load is not
+  offered.
+- [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). `Build-Windows.ps1` defaults to `cpu`; `auto` means
+  DirectML when it works, else the CPU, with the running EP shown. Needs DirectML reports on NVIDIA, AMD and
+  Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
+- [ ] **TP-W5.1: a native Images page** (M, ★★★). Over the bridge's `detectRgba` (`lib/src/rust/api/onnx.dart`); the
+  page is web-only today. Done when a widget test and the Linux lane detect two cats in a chosen picture.
+- [ ] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
+  browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
+  Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold.
+- [ ] **TP-W5.3: detection on Android** (L, ★★). The image's Android ORT with XNNPACK (OxidANT TP-W5.3), an appsink
+  tee in the plugin, `DetectionEvent`s into the shared view; the camera is a preview today. Done when the emulator
+  check reports `ort on xnnpack` (or `cpu`) for a test-pattern frame.
+- [ ] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
+  the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
+  Pi 5 shows its camera in the app.
+- [ ] **TP-W5.5: dated real-camera hand runs** (S, ★★). USB on x64 Linux, a Pi 5, the Windows MSI
+  (`mfvideosrc`/`ksvideosrc`) and a Snapdragon; each recorded with date, package and EP. Done when all four are in
+  `docs/source/camera-streaming.md`.
+- [ ] **TP-W5.6: the native app as an ObservANT client** (L, ★★). A `dart:io` `ObservantApi` and a WebRTC receiver
+  (`webrtcsrc` into the knt texture, with OxidANT). Done when the Linux app shows a board's stream and status.
+- [ ] **TP-W5.7: ESP32 on Windows COMx and arm64 hosts; ObservANT forwards to a USB board** (S-M, ★★). Done when a
+  board's LED reacts on a Windows host, an arm64 host and to an ObservANT detection.
+- [ ] **TP-W5.9: GPU ObservANT** (M-L, ★★). The Windows ObservANT already stages DirectML.dll
+  (`Package-ObservANT.ps1` through `Copy-ChainOrtBeside`) and `/healthz` names the EP; on Windows it may need only the
+  selection and a receipt; Linux needs a GPU variant. Depends on TP-W3.1. Done when a receipt shows ObservANT on a GPU.
+- [ ] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). The read tools (detections and per-class counts
+  over a window, webcam status and EP, a still-image detection, ObservANT visits and summary, ESP32 status) run freely;
+  the act tools (camera start/stop, classes, threshold, ESP32 LED, ObservANT settings) ask first. Same names on every
+  target. Depends on OxidANT TP-W6.3 and TP-W6.4, TP-W4.1. Done when a test runs each tool and no act tool runs
+  without an approval.
+- [ ] **TP-W6.5: agent chat widgets in ANThology** (M, ★★★). Owner repo: ANThology (`lib/Widgets/Chat/`). A
+  tool-call card with approve/deny, the steps with Stop, an error per failed tool. Depends on TP-W6.4. Done when
+  ANThology's widget tests cover approve, deny and stop and the AI page uses them.
+- [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). A fake or tiny model emits a fixed tool-call sequence
+  against a mocked registry; plus one real-model run per accelerator. Depends on OxidANT TP-W6.3, TP-W2.1. Done when
+  every lane runs it and a reordered call sequence fails it.
+- [b] **TP-W7.3: Hailo packaging and host contract** (M, ★). libhailort with its licence rows, the `hailo_pci` DKMS
+  and the video group, the flatpak device argument, the Windows driver; the shared contract is hub CON313. Blocked
+  on OxidANT TP-W7.2. Done when a package with a Hailo device found offers "Hailo (experimental, unverified)".
+- [b] **TP-W7.4: ObservANT on Hailo on the Pi 5 AI HAT+ 2** (M, ★). The proof device for Hailo. Blocked on OxidANT
+  TP-W7.2 and the HEF (hub CON315). Done when a board's `/healthz` names Hailo and a receipt matches the CPU's cats.
+- [ ] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). Detector parity and SmolLM2 on WebGPU in Chrome on the
+  owner's GPU (the reduced WebGPU builds may lack `MatMulInteger`). Done when the browser port's hand protocol has a
+  dated result per GPU vendor.
+- [ ] **TP-W8.2: Playwright on Chromium, Firefox and WebKit** (M, ★★). The browser suites in all three, plus a mobile
+  hand check (browser port step 12). Depends on hub CON312. Done when the web lane runs each suite in all three.
+- TP-W8.3, the hosted app as a PWA with a hint page: the browser port's step 13.
+- [ ] **TP-W8.4: storage for the 141 MB model** (S, ★★). `navigator.storage.persist()`, `estimate()` before the
+  download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
+- [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
+  (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
+- [ ] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror
+  and HTTPS on the ObservANT page, or the pages that need them hidden there. Done when the board page shows no dead
+  page.
+- [ ] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
+  packages serve the same web build as `/app/` at that tag.
+- [ ] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes
+  (Images) included; `app_layout_test` per `TargetPlatformVariant` and `check-web-browser.sh` assert each target's
+  page set. Done when no target shows a dead page.
+- [ ] **TP-W9.2: one camera view** (L, ★★). A shared controller, one painter (`DetectionOverlayPainter` and the
+  Images page's `_BoxesPainter` merged), one stats and provenance widget for the local, browser and remote backends;
+  shared widgets go to ANThology. Done when the three backends render through the same widgets.
+- [ ] **TP-W9.3: translate the native pages** (M, ★★). A source test fails on a `Text('…')` literal under
+  `lib/Pages`. Done when the test passes and German shows on every page.
+- [ ] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
+  Stream, AI and Images pages use them.
+- [ ] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
+  test support and this repo), plus a screen-reader summary of the detections. Done when the guideline tests run on
+  every page.
+- [ ] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,
+  one detection-settings model, saved appearance, the OS language by default (with ANThology). Done when theme and
+  language survive a restart.
+- [ ] **TP-W9.7: developer demos behind a switch** (S, ★★). greet, the SQLite check and "GStreamer Controls". Done
+  when a default start shows none of them.
+- [ ] **TP-W10.1: a support-matrix page** (M, ★★★). Target × feature × accelerator, checked against the TP-W1.6
+  manifest; replaces overview.md's platform summary, and the README links it. Done when the docs gate fails a matrix
+  cell the manifest contradicts.
+- TP-W10.2, GPU host versions in the docs: TP-W3.3.
+- [ ] **TP-W10.3: a user install-and-run guide** (S, ★★★). deb, AppImage, MSI and MSIX first start, the MSIX test
+  certificate, the GPU variants. Done when the guide is in `generate-docs.sh`'s page list.
+- [ ] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
+  Hailo section state the owner's decisions.
+- [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model; the contract rows in hub
+  `docs/language-ai.md`. Depends on hub CON308.
+- [ ] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
+  badge for each on-request lane's last run and camera-streaming.md's parts are separate pages in
+  `generate-docs.sh`'s page list.
+- [ ] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
+  TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP.
+- [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load
+  (hub CON191; OxidANT's DNNL row). Done when camera-streaming.md names only what loads.
+- [ ] **TP-W11.6: detector variants per accelerator** (M, ★). fp16 and QDQ int8, each with a contract (ModelANT).
+  Optional by decision.
+
 ## Open — browser/WebAssembly feature parity
 
 - [ ] **Port the existing OmniAccelerANT feature set to browser/WebAssembly with local AI inference** (L, ★★★).
@@ -179,24 +383,11 @@ what the owner's goal still lacks.
     Asyncify, CPU; no STUN server by default on the public site; no tract in the browser; a separate hub
     htaccess template for isolated apps, so jotrockenmitlocken's stays untouched.
   Steps in order, each with its repo and check:
-  1. Hub, coordinated with CON233: stage ORT Web per build (JSPI, Asyncify, CPU) from the amd64 image under
-     `ort/<version>-<build hash>/`, with a manifest of hashes from the image's receipts and ORT's LICENSE and
-     ThirdPartyNotices. Check: the manifest's hashes and file list.
-     Done 2026-11-27: hub `linux/scripts/lib/stage-ort-web.py` with its suite and mutations
-     ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#staging-ort-web-for-an-app)).
-     It refuses a missing build and bytes that differ from the image's receipt. Checked on the arm64 image's
-     files without bundles. Open: the run with the `ort.*.mjs` bundles in the amd64 docs job, with step 6's
-     site build; CPU and JSEP have no image receipt yet (hub CON306).
-  2. Hub: a headless-Chrome harness runs DEIM on `two_cats.jpg` in each build against the native ORT CPU run
-     (`compare_detector_parity.py`), with each provider's share of nodes (`verify_ort_profile.py` gains WebGPU).
-     Check: a parity report per build; it decides which builds ship.
-     Harness 2026-11-28: hub `shared/python/ort_web_parity.py` with `ort-web-detector-parity.js` and its suite
-     ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#detector-parity-of-the-ort-web-builds)).
-     On the Pi 5 with the npm package's JS layer, so deciding nothing: Asyncify and CPU match the native run
-     (worst IoU 0.999999, score difference 0.00003, two cats); JSPI failed once in four runs in a `Conv2dMM`
-     (`No cached or pending pipeline for deferred dispatch`). JSEP cannot run DEIM: its WebGPU MaxPool lacks
-     `ceil_mode`, so it is no fallback. GridSample, GatherElements and TopK run on WebGPU in the reduced builds.
-     Open: the deciding reports with the image's own bundles from hub `ort-web-parity.yml` (amd64).
+  1. Hub: ORT Web staged per build under `ort/<version>-<build hash>/` with a hashed manifest. Done: the docs job
+     stages JSPI, Asyncify and CPU into `/app/ort/` (docs run 46205011951). CPU and JSEP image receipts: hub CON306.
+  2. Hub: detector parity per ORT Web build decides which ship. Done: hub `ort-web-parity.yml` (run 46370982188,
+     the image's own bundles) gives JSPI, Asyncify and CPU the verdict `ship`. JSEP cannot run DEIM (its WebGPU
+     MaxPool lacks `ceil_mode`).
   3. OxidANT: `crates/vision_core_web`, `vision_core` as wasm with the COCO names, a wasm32 clippy gate, the
      contract cases in node. Check: every case bit for bit equal to native.
      Done 2026-11-24: OxidANT ebee710, and 33ba88e for its rustdoc anchors. `scripts/linux/vision-core-web.sh`
@@ -217,45 +408,16 @@ what the owner's goal still lacks.
      (`/imageDetection`, linked from the AI page), and ORT Web staged into `/app/ort/` by `build-docs-site.sh`.
      `test-web-inference-fallbacks.sh` shows each fallback reason in Chrome; with ORT 1.31.1 the worker chose and
      loaded as planned in all six conditions. The Dart tests pass under DDC and dart2wasm in Chrome.
-  5. Here: the still-image page. Check: two cats at 0.4 or more, and parity with the CPU reference in Chrome.
-     Written 2026-11-28, not yet run: the Images page detects in a picked or dropped image in the inference
-     worker, with OxidANT's `vision_core_web` built into `web/vision/` and the model from the hub mirror's
-     `models/manifest.json`, checked by SHA-256. `test-web-image-detection.sh` checks two cats at 0.4 or more on
-     CPU and JSPI and compares them with the hub's `compare_detector_parity.py`; the web lane runs it on amd64.
-     Open: its first run, which no host here has done yet, and the model mirror in `docs.yml` (hub `app-models`,
-     step 6).
-  6. Hub and here: hosting. The hub's isolated-app htaccess template with its test, the model mirror with a web
-     manifest, the app in the docs job at `/app/`, the start page's link and picture, header asserts in the live
-     check. Check: `curl -sI` on `/app/` and the live check.
-     Done 2026-11-24: the hub template with its suite, `isolated-apps` in `build-docs.yml`, the live check's
-     `--isolated`, `build-docs-site.sh` with the app at `/app/` and no STUN server, the README's link and picture.
-     Done 2026-11-25: the hub's `live-check` job runs `check-live-site.js` on `/app/` after each publish.
-     Done 2026-11-28: `build-docs-site.sh` runs the hub's `mirror-app-models.py` after copying the app, before the
-     web license inventory. It mirrors DEIM-D-FINE-N with its LICENSE and NOTICE from OxidANT's `models.lock` to
-     `/app/models/<sha256>/`, with `models/manifest.json`
-     ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#mirroring-an-apps-models)).
-     The live check downloads each mirrored file and compares its SHA-256, so a page served in a model's place
-     fails it. Open: the browser's fetch and hash check of the manifest's files (steps 4 and 5), and ORT Web
-     under `/app/ort/` in the site build (step 1's open run).
-  7. Here: the webcam: `getUserMedia`, the camera list, frames to the worker, the overlay, fps and ms. Check: a
-     Chrome test with a fake camera, a hand protocol on a real GPU.
-     Written 2026-11-28: `lib/src/camera/`, the worker's `detectFrame` with a transferred `ImageBitmap`, and the
-     camera view on the Images page ([architecture](docs/source/browser-port.md#the-backend-and-the-worker)).
-     `check-web-camera.sh` runs the camera suite in Chrome with its fake camera and again with none; the web
-     lane runs it. Open: frames through the real worker and ORT, which only the amd64 lane's ORT bundles can
-     run, and the hand protocol on a real GPU.
-  8. Here: the web part of the license inventory, texts in English and German. Check: the licenses page lists
-     exactly what `/app/` ships.
-     Done 2026-11-28: `scripts/licenses/web-license-inventory.py` writes `assets/web-licenses/` into the built app
-     from the files it ships: Dart packages from the build's depfiles and `NOTICES`, the engine's notices, wasm
-     crates from the native inventory's new `wasm_roots`, ORT Web from `ort/manifest.json`, models from
-     `models/manifest.json`, the rest from `web-components.json`. It fails on a shipped file without an entry and
-     an entry without a file, runs at the end of `omni_web_app_build` and `build-docs-site.sh`, and the licenses
-     route shows it on the web in English and German
-     ([project operations](docs/source/project-operations.md#the-web-builds-license-inventory)).
-     Open: the models reach the page once step 6's mirror call runs in `build-docs-site.sh` above the inventory
-     line; the vision_core_web rule knows only the wasm-bindgen `.js` and `_bg.wasm` names, so step 4 adds any
-     other file it stages; the first run on a fresh build is the docs job's.
+  5. Here: the still-image page. Done: web run 46205011898 finds two cats at 0.4 or more on CPU and JSPI with the
+     image's bundles, and detector parity passes.
+  6. Hub and here: hosting at `/app/` with the model mirror and the live check. Done: docs run 46205011951
+     published ORT Web and both models, and its live check matched 183 files and 11 model files. The publish gate
+     and inference in the live check: TP-W0.3.
+  7. Here: the webcam: `getUserMedia`, the camera list, frames to the worker, the overlay, fps and ms. Frames from
+     Chrome's fake camera through the real worker and ORT pass in web run 46205011898 (3 cats at 0.4 or more).
+     Open: the hand protocol on a real GPU (TP-W8.1).
+  8. Here: the web license inventory in English and German. Done: docs run 46205011951's `/app/` inventory passes
+     with its ORT and model entries (`WEB-LICENSES PASS`, 187 files).
   9. Here: remote modes: an explicit ObservANT address, the mixed-content notice, Chrome's local-network prompt.
      Check: a Chrome test with a fixture.
      Done 2026-11-28: the Stream page's address field (`lib/Pages/StreamPage/remote/`) behind the web
@@ -263,8 +425,8 @@ what the owner's goal still lacks.
      ([browser-port.md](docs/source/browser-port.md#remote-modes)). Open: settings, questions and the live
      picture from another origin, which ObservANT refuses by design (`own_page`); reads from another origin
      need it in ObservANT's `peers`, which also lists it as a camera.
-  10. OxidANT and here, optional: the ESP32 over Web Serial, with a refusal where it is missing. Check: the
-      refusal in Firefox, a hand test in Chromium.
+  10. OxidANT and here: the ESP32 over Web Serial, with a refusal where it is missing (TP-W8.5; the protocol crate
+      as wasm is OxidANT TP-W8.5). Check: the refusal in Firefox, a hand test in Chromium.
   11. Hub, OxidANT and here: local text AI on the hub's tiny model, then SmolLM2 (tokenizer, chat template, KV
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
       Slices 1 and 2 done 2026-11-28: hub `shared/web/javascript/ort-web-generate.mjs` (KV cache, greedy, seeded
@@ -280,13 +442,14 @@ what the owner's goal still lacks.
       1.31.1: the tiny model streams `defg`, a cancel ends after 3 of 32 tokens, the schema is refused and a new
       worker loads from the cache, on the CPU, on SwiftShader (still the CPU build) and with WebGPU asked for (JSPI);
       `OMNI_WEB_TEXT_LLM=1` decodes SmolLM2's "The capital of France is Paris." at about 9 tokens/s on the CPU build.
-      Open: the run with the amd64 image's own bundles in the web lane, SmolLM2 on a real GPU's WebGPU (the reduced
-      WebGPU builds may lack `MatMulInteger`), the first upload of the 141 MB model files by the docs job, and the
+      Web run 46205011898 streams `defg` with the amd64 image's own bundles on the CPU, SwiftShader and forced
+      WebGPU (JSPI); docs run 46205011951 uploaded the SmolLM2 web files and its live check matched their bytes.
+      Open: SmolLM2 on a real GPU's WebGPU (the reduced WebGPU builds may lack `MatMulInteger`, TP-W8.1), and the
       hand protocol in Firefox and Safari.
   12. Here and hub: the browser matrix, open gaps and the build, test and deploy commands in the docs. Check:
       the docs gates.
   13. Here: the hosted app as a PWA that installs and runs offline everywhere a browser runs (owner,
-      2026-11-28). Static hosting stays: the host only has to set COOP/COEP, as the hub's isolated-app
+      2026-11-28; TP-W8.3). Static hosting stays: the host only has to set COOP/COEP, as the hub's isolated-app
       `.htaccess` does. Flutter's manifest and service worker exist; the service worker must cache `ort/`
       and `models/` (hash paths, so cached for good) and the app must say when it is offline. Add a page for
       browsers that cannot start it (no WebAssembly or no module workers) and for in-app browsers without a
@@ -304,22 +467,24 @@ what the owner's goal still lacks.
 ## Open — packaging
 
 
-- [ ] **`--onnx-check` from a real NVIDIA package with the pinned CUDA probe** (S, ★★). The OxidANT (02d1d88) and
-  AccelerANTgine (82597da) pins run one kernel first and name the card
-  (third_party/ANTfrastructure/docs/linux-accelerator-images.md, A card without a CUDA kernel). An older NVIDIA package with
-  those pins' `liboxidant.so`, `libAccelerANTgine.so`, plugin, `libapp.so` and Flutter assets swapped in names the RTX 2080
-  and exits 1 where the unmodified one stops on `cudaErrorNoKernelImageForDevice` (2026-11-04, in the CI image with the
-  host's CUDA libraries). `--onnx-check` does not reach AccelerANTgine's own probe. Done when a real NVIDIA package with
-  those pins, from an owner-dispatched `linux-gpu-candidates.yml` run, names the card the same way.
+- [ ] **`--onnx-check` from a real NVIDIA package with the pinned CUDA probe** (S, ★★). OxidANT since 02d1d88 runs one
+  kernel first and names the card (third_party/ANTfrastructure/docs/linux-accelerator-images.md, A card without a CUDA
+  kernel); the plugin links no inference library since owner D1. On 2026-11-04 an older NVIDIA package with the then
+  pinned libraries and Flutter assets swapped in named the RTX 2080 and exited 1 where the unmodified one
+  stopped on `cudaErrorNoKernelImageForDevice`; sm_75 has been in `CUDA_ARCHITECTURES` since 2026-11-07, so a package
+  built after that should run there instead. Done when a real NVIDIA package from a `linux-gpu-candidates.yml` run
+  runs on the RTX 2080 or names it.
 
 - [ ] **The NVIDIA packages have not run on a GPU they support** (S, ★★★). The Linux and Windows packages are built and
-  passed on the CPU, and hosted runners have no GPU. Done on an RTX 30xx or newer when
-  `compare_detector_parity.py` passes against the CPU and the profile shows the provider; the hub's
-  `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
-  The owner runs this on a machine with an NVIDIA GPU. No release until this and the Linux AMD check are done.
+  passed on the CPU, and hosted runners have no GPU. TP-W3.2. The owner's RTX 2080 qualifies: sm_75 has been in the
+  hub's `CUDA_ARCHITECTURES` since 2026-11-07 (`linux/scripts/01-core/versions.env`); whether the published
+  `:latest-nvidia` the candidates pull carries it is unchecked. Done on that card when `compare_detector_parity.py`
+  passes against the CPU and the profile shows the provider, recorded as a TP-W3.1 receipt for the tar, DEB, AppImage,
+  MSI and MSIX; the hub's `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
+  `release.yml`'s `gpu-receipts` job holds every release until this and the Linux AMD check are done.
 
 - [ ] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
-  for this app. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
+  for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
   `libmigraphx-ep.so` beside the CPU core, and OxidANT a8fa8d5 registers it as `MIGraphX`
   (`docs/source/camera-streaming.md`, Linux GPU build selection). **Off the card, done 2026-11-20:** the
   `linux-gpu-candidates.yml` run 44719507853 with `gpu-tuple: amd-x64` passed all four steps below; on the hosted
@@ -348,7 +513,7 @@ what the owner's goal still lacks.
   `verify-ort-appimage-payload.sh`, which asks for exact wheel bytes; and `GPU_AMD_PLUGIN_MODULE`, the module name
   repeated for the clean-host job.
 
-- [b] **CUDA still loads through the in-tree provider** (S, ★★). Owner, 2026-11-12: only AMD moves now. The hub's
+- [b] **CUDA still loads through the in-tree provider** (S, ★★). TP-W3.6. Owner, 2026-11-12: only AMD moves now. The hub's
   contract says the classic CUDA append is gone on the new NVIDIA image (hub CON256 f), and the published
   `:latest-nvidia` is still the old one. Blocked on that image and on an OxidANT pin that registers the CUDA plugin.
   Then, here: the `cuda` row of `omni_linux_ort_modules` (`rust_builder/linux/ort-device.cmake`),
@@ -391,8 +556,7 @@ name is under `lib/Pages/StreamPage/`.
   the fallback chain in the page's `State` with `setState` (73-125, 191-298). There is no busy guard: two source
   presses overlap, the first one's `play()` then fails with `command_failed`, and its fallback can override the second
   choice (198-244). Each test of it boots the whole app and waits 1 s of real time
-  (`test/support/stream_page_app.dart:25-29`). The macOS row below comes first: it decides how much of the page is
-  left to move. First step: only this pipeline moves into a pure-Dart `PluginPipelineController`, a `ChangeNotifier`
+  (`test/support/stream_page_app.dart:25-29`). First step: only this pipeline moves into a pure-Dart `PluginPipelineController`, a `ChangeNotifier`
   over an `invoke` function with the phases idle, starting, playing, paused and failed, a busy guard and a typed
   problem. The web controller (`stream_controller.dart`) and `RustWebcamView` stay as they are; one status widget
   and its l10n keys for all three can follow. Stays fixed by controller tests with `fake_async` (overlapping
@@ -404,11 +568,13 @@ name is under `lib/Pages/StreamPage/`.
 The owner's decisions of 2026-11-21 on the oxidation review (D1 to D17, all as recommended): this app keeps
 flutter_rust_bridge, drops its AccelerANTgine submodule, and takes new Rust API in one bundled regeneration.
 
-- [ ] **Move the OxidANT pin to develop** (S–M, ★★★). The pin is 33ba88e, OxidANT's roadmap step 4 with
-  `vision_core_web`. It carries the native `error:` fix 2afd994 and fee17c2, which sends a failed text turn and a
-  refused ESP32 connect into the stream. `integration_test/text_generate_test.dart` expects a missing model directory
-  to end the stream with a `failed` event of the kind `modelLoadFailed`. Left: the `[ci windows] [ci arm64] [ci web]
-  [ci android]` run and that test's first green Linux run.
+- [ ] **Move the OxidANT pin to develop** (S–M, ★★★). The pin is 3fbb6a38 (2026-11-28, `kataglyphis_text_web`), and
+  OxidANT develop has moved on. The previous pin 02f7c97 passed Linux x64 (run 46190115352, `text_generate_test.dart`
+  with its `modelLoadFailed` case), Windows x64 and arm64 (46109117274), Android (46132772625) and Linux arm64
+  (46185227638); the Windows arm64 device job (*Cross build (arm64 natives) / run on windows-11-arm*) was skipped in
+  both 46109117274 and 46185227638. On 3fbb6a38 the web lane passed (46205011898) and Linux x64 failed
+  (46205011758). Left: the next move to OxidANT develop, a `[ci all]` run on it, and a Windows arm64 device run
+  that is not skipped.
 
 ## Open — native C++ gates from the BeschleunigerBallett comparison
 

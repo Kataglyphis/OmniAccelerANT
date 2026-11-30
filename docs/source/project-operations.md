@@ -38,9 +38,9 @@ installer script accepts a GPU runner only with the matching explicit `-OrtProvi
 labels its MSI and MSIX as unverified candidates. The GPU opt-ins require an OxidANT pin advertising strict provider
 selection; both GPU variants additionally need ANTfrastructure's selected-provider staging,
 runtime-file resolver and same-wheel verification APIs. The resolver follows the same `bin`/
-`lib` precedence as staging; the current recorded pins do not provide these capabilities.
+`lib` precedence as staging; the recorded pins provide them (run 46072870774 built both runners).
 
-The manually dispatched or reusable Windows GPU candidate workflow uses the registry's x64 NVIDIA and AMD
+The on-request Windows GPU candidate workflow (`[ci gpu-win]`, dispatch, or a `release.yml` dry run) uses the registry's x64 NVIDIA and AMD
 images for CUDA and DirectML respectively; Windows ARM GPU images are excluded. It checks
 the recorded dependency APIs before pulling, validates image DLL architecture and wheel
 provenance, then checks the delivered runner's stamp, native-license coverage and CPU-selected
@@ -51,10 +51,9 @@ The `gpu-vendor` input defaults to `all`; choose `nvidia` or `amd` to build only
 The workflow also requires `--onnx-check` to run the bundled model with ONNX Runtime CPU
 from the runner and both installed executables. It separately starts the MSIX through its
 app entry; its direct executable self-check does not verify inference in that activation
-context. The Windows inference checks have standalone process tests but have not yet run
-on a matching candidate or installed MSIX; the current pins block the workflow. Uploaded
-runner and installers are labelled unverified and are not release
-artifacts; GPU inference still needs hardware testing. DirectML uses the system's adapter
+context. These CPU checks passed on both vendors' runners and installers in run 46072870774.
+Uploaded runner and installers are labelled unverified; a release takes them only with a hardware
+receipt (below). GPU inference still needs hardware testing. DirectML uses the system's adapter
 selection and the AMD image alone does not prove
 that an AMD adapter executed the model.
 
@@ -90,8 +89,8 @@ dependencies, actual GPU execution and real GPU installers still need verificati
 installers share the CPU installer's product identity and install location, so switching
 variants may require uninstalling the existing one.
 
-The manually dispatched or reusable Linux GPU candidate workflow uses the registry NVIDIA images on x64
-and ARM64 and the AMD ROCm image on x64. Each finished TAR, DEB and AppImage must carry
+The on-request Linux GPU candidate workflow (`[ci gpu-lin]`, dispatch, or a `release.yml` dry run) uses the registry
+NVIDIA image and the AMD ROCm image, both on x64. Each finished TAR, DEB and AppImage must carry
 the model and its license and notice at their locked SHA-256 values. Clean-host checks run
 model inference and start each format with CPU selected and model/runtime overrides cleared.
 The inference check also inspects the Linux loader trace and requires the ONNX Runtime
@@ -100,8 +99,9 @@ location; it does not establish GPU execution or physical-device placement.
 An AMD package is then asked for `migraphx` by name, which must fail at the registration of the
 package's own plugin module, and for `auto`, which must run
 ([camera-streaming.md § *Linux GPU build selection*](camera-streaming.md#linux-gpu-build-selection)).
-The `gpu-tuple` input defaults to `all`; choose `nvidia-x64`, `nvidia-arm64`, or `amd-x64`
+The `gpu-tuple` input defaults to `all`; choose `nvidia-x64` or `amd-x64`
 to build and check a single combination independently of the other candidates.
+Linux arm64 NVIDIA has no candidate: no device proves it (owner, 2026-11-30).
 Model files and their directory components must be regular, unlinked package content;
 Windows staging checks the destination for junctions before copying model files.
 The finished DEB's embedded package name and architecture must match the candidate vendor
@@ -127,8 +127,10 @@ archives; concurrent writers can reduce free space between checks. The AppImage 
 after inspection to profile its launcher.
 Both workflows may be called by another workflow, with the same unverified outputs and
 checks as a manual run. Callers needing the private registry credential must pass
-`GHCR_PAT` explicitly or through inherited secrets. Neither workflow is called by the release workflow;
-calling one alone does not verify GPU operator execution or approve an artifact for release.
+`GHCR_PAT` explicitly or through inherited secrets. `release.yml` calls both and collects their
+`omni-accelerant-gpu-*` packages, but its `gpu-receipts` job fails every release until each GPU package
+has a hardware receipt (owner, 2026-11-30): no release before the receipt script (TP-W3.1) can promote
+receipted packages. A green candidate run verifies no GPU operator execution.
 GPU candidate uploads include the workflow run attempt in their names and cannot replace an
 existing upload. Linux clean-host checks download the candidate from that same attempt. If
 only a downstream job is rerun, the required current-attempt upload may not exist; rerun the

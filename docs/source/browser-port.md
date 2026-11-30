@@ -4,16 +4,16 @@ This page plans the browser version of OmniAccelerANT. It lists what the app doe
 equivalent of each function, and how local inference runs in a visitor's browser. The owner's decisions and
 the steps in order are in [BACKLOG.md](../../BACKLOG.md) § *Open — browser/WebAssembly feature parity*.
 
-The app will live at `/app/` on this repo's docs site. It runs its AI on the visitor's device with the
-family's own ONNX Runtime Web builds. Today no model runs in the browser: the web build only shows boxes
-that an ObservANT camera drew into its WebRTC picture.
+The app lives at `/app/` on this repo's docs site. It runs its AI on the visitor's device with the
+family's own ONNX Runtime Web builds: DEIM detection on the Images page and SmolLM2 in the AI Playground
+(since `cdd98ccf`).
 
 ## Inventory
 
 | Function | Native today | Web today | In the browser | Risk |
 | --- | --- | --- | --- | --- |
-| Still-image detection | No page; only the CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | None: each check is behind `!kIsWeb`, and OxidANT's wasm stub refuses | A new page: pick or drop an image, decode it to RGBA, run it in the worker, draw boxes and classes, show WebGPU or CPU, the ms per image and the model's provenance | Medium |
-| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | None: `webcam_inference_available()` is false, and the plugin knows no web platform | `getUserMedia` and `enumerateDevices`, a `<video>` through `platformViewRegistry`, frames to the worker, boxes by `DetectionOverlayPainter`, fps and ms | High: needs a secure context, and threads need isolation |
+| Still-image detection | No page; only the CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
+| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Images page's camera view: `getUserMedia` frames to the worker, boxes over the video, fps and ms. The Stream page's `RustWebcamView` does not run on the web | Done on the Images page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
@@ -328,7 +328,7 @@ stays unchanged.
   software adapter, where the text model must still pick the CPU build. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
   real lock instead and wants `Paris`. Off amd64, `ORT_WEB_JS_DIR` may name the npm package's JS of the image's
   ORT version. The Dart side: `test/browser_text_test.dart` and, in Chrome, `test/text_engine_web_test.dart`.
-- **GPU proof**: a hand protocol on the owner's Windows, macOS or Intel Linux machine. It reads the adapter
+- **GPU proof**: a hand protocol on the owner's Windows or Intel Linux machine. It reads the adapter
   info and runs repeatedly.
 - **Browsers**: Chromium on desktop and Android with WebGPU. Safari and Firefox with WebGPU where they have
   it, the CPU build where not, checked by a hand protocol: the image has only Chrome. JSPI needs Chrome 137,

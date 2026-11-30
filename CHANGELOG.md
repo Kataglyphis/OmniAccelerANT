@@ -5,6 +5,20 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-30 — target parity, milestone 0: no release before GPU receipts, /app/ after a green pipeline
+
+- The owner's target-parity plan is in `BACKLOG.md` § *Open — target parity*, with the decisions of 2026-11-30.
+- `release.yml` gains a `gpu-receipts` job ahead of every lane: a release fails at once until each GPU package has a
+  hardware receipt the release can promote (TP-W3.1). A dry run passes it.
+- Linux arm64 NVIDIA has no candidate any more: no device proves it (owner). `linux-gpu-candidates.yml` offers
+  `nvidia-x64` and `amd-x64`.
+- `docs.yml` publishes the site and `/app/` only after every other push run of the commit is green, and never a
+  commit the branch moved past (the hub's `await-green`).
+- Dart coverage is back over the 96 % floor (96.3 %): `test/native_build_test.dart` covers the native stubs, the
+  camera types and the text client's browser branch.
+- Stale docs fixed: GPU candidates and releases, the browser's local models, Windows' default device and llguidance,
+  the AMD evidence, `/healthz`'s backend fields, the lane tables, and text from before AccelerANTgine left.
+
 ### 2026-11-28 — the AI Playground runs SmolLM2 in the browser (browser port step 11, slice 3)
 
 - On the web the playground's *Local* source is the default: ModelANT's int8 web export of SmolLM2, mirrored to

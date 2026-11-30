@@ -203,7 +203,8 @@ bridge; only detection metadata does.
 > `detectorLabels()`), labels each box with its class name, and shows the event's `backend`
 > and `executionProvider`, for example `ort on cpu`. `KATAGLYPHIS_ORT_DEVICE=xnnpack` or `dnnl`
 > select OxidANT's CPU accelerators; a missing provider fails the start with
-> `ProviderUnavailable` instead of running on the CPU.
+> `ProviderUnavailable` instead of running on the CPU. `dnnl` fails so today: the image lacks
+> `libdnnl.so.3` (hub CON191).
 >
 > **`omni_accelerant --detect-check IMAGE`** decodes the image with the engine's codecs, runs
 > OxidANT's `detect_rgba` with classes `[15]`, and exits 0 only for at least two cats at score
@@ -231,8 +232,9 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 - **Inference:** `ort` (ONNX Runtime) is loaded via `load-dynamic`
   (`ORT_DYLIB_PATH` → next-to-exe → `C:\runtime\lib\onnxruntime-source\bin`),
   refusing any file that is not the image's chain build (AGENTS.md § 4, the ONNX Runtime
-  bullet); the DirectML execution provider on Windows with CPU fallback, and tract when ORT
-  cannot load the model. No crate features: the `rust_builder` CMake → Cargokit passes no
+  bullet); the CPU device by default (`KATAGLYPHIS_ORT_DEVICE`, OxidANT
+  `crates/core/src/config.rs`; `Build-Windows.ps1 -OrtProvider` defaults to `cpu`), DirectML
+  only when asked for, and tract when ORT cannot load the model. No crate features: the `rust_builder` CMake → Cargokit passes no
   `--features`, and the target decides what is compiled in.
 - **Display:** the native plugin (`packages/kataglyphis_native_inference`) exports a
   C ABI (`knt_create_texture` implied via the `create` method, `knt_push_frame`,
@@ -296,8 +298,8 @@ no run path and must stay the image's bytes, so:
 The package scripts use `-nvidia` or `-amd` names and reject Flatpak for these host-runtime
 variants.
 
-**The candidate workflow.** The dispatch-only `Linux GPU candidates (unverified)` workflow
-covers NVIDIA x64 and arm64 and AMD x64. Before it pulls an image, `preflight-gpu-candidate.py`
+**The candidate workflow.** The on-request `Linux GPU candidates (unverified)` workflow
+covers NVIDIA x64 and AMD x64; Linux arm64 NVIDIA has no candidate (owner, 2026-11-30). Before it pulls an image, `preflight-gpu-candidate.py`
 requires the recorded OxidANT pin to register the plugin and the hub pin to carry the plugin
 helpers and the census option. In the image, `check-gpu-image-runtime.sh` proves the core
 against one chain wheel (exact bytes for the NVIDIA prefix; the rocm image strips its CPU core,
@@ -317,8 +319,10 @@ unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's modul
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the
 detector bridge; an explicit `KATAGLYPHIS_ONNX_MODEL` still overrides the packaged model.
 
-**Not proven.** No AMD package of this layout has been built, and none has run with AMD's
-module or on a card (BACKLOG, *The Linux AMD packages have not run with the plugin module*).
+**Not proven.** The earlier in-tree MIGraphX packages passed detector parity on an RX 9070 XT
+on 2026-11-07. Packages of this plugin layout are built (run 46185227638) but have run only off
+the card; only a release bundle ran on it with the plugin (BACKLOG, *The Linux AMD packages have
+not run with the plugin module*).
 The card check is `profile-gpu-packages.sh <dir> amd x64 migraphx`: CPU and GPU detector parity,
 and the hub's `verify_ort_profile.py --device migraphx`, which wants the plugin's operators in
 the profile under the provider name `MIGraphX`.
@@ -567,7 +571,7 @@ Everything it serves is on that one port, plain HTTP:
 | Path | Answers |
 | --- | --- |
 | `/` | the web app; its Stream page plays the camera and shows the cat's status, visits and last arrival |
-| `/healthz` | JSON: `ok`, or `false` with the `problem`; the seconds since the last frame and model run (`frame_age_s`, `model_age_s`); the build (`version`), the browser tabs on the stream (`viewers`), the other ObservANT cameras (`peers`), the privacy filter (`privacy`: `off` or `pixelate`), whether the picture is too dark to detect anything (`dark`: the model then idles, and `ok` stays) and `stats`, sampled every 2 s: `capture_fps`, `model_ms` per run, `model_runs_per_s`, `cpu_percent` of one core, `cores`, `rss_mb`, `load_1m`, `temperature_c` and `uptime_s` (the CPU, memory, load and temperature from `/proc` and `/sys`, so `null` off Linux); the live camera, its `frame` size and rate, `model_runs`, `rotate`, `score`, and under `detection` the watched `in_view`, `last_seen`, `visits`, `last_score`, `recent` visits, the newest `clip`'s arrival and every kept one's (`clips`), and the `boxes` drawn now, as fractions of the picture |
+| `/healthz` | JSON: `ok`, or `false` with the `problem`; the seconds since the last frame and model run (`frame_age_s`, `model_age_s`); the build (`version`), the browser tabs on the stream (`viewers`), the other ObservANT cameras (`peers`), the privacy filter (`privacy`: `off` or `pixelate`), whether the picture is too dark to detect anything (`dark`: the model then idles, and `ok` stays) and `stats`, sampled every 2 s: `capture_fps`, `model_ms` per run, `model_runs_per_s`, `cpu_percent` of one core, `cores`, `rss_mb`, `load_1m`, `temperature_c` and `uptime_s` (the CPU, memory, load and temperature from `/proc` and `/sys`, so `null` off Linux); the live camera, its `frame` size and rate, the engine that runs the model (`backend`, `execution_provider`; `null` without a detector), `model_runs`, `rotate`, `score`, and under `detection` the watched `in_view`, `last_seen`, `visits`, `last_score`, `recent` visits, the newest `clip`'s arrival and every kept one's (`clips`), and the `boxes` drawn now, as fractions of the picture |
 | `/visits` | JSON: every visit of the last 30 days, newest first, as `[arrival, stay in seconds]` (`null` while still in view), and `days`; read by the Stream page's *Visits* panel, which counts them per day and per hour in the viewer's time zone (2026-10-15). Kept in `visits.json` beside `recent`, at most 10 000 visits; a file from before starts from its `recent` |
 | `/snapshot.jpg` | the latest frame, boxes drawn; encoded once per frame however many ask |
 | `/arrival.jpg` | the frame the last arrival was confirmed on; `?t=<arrival time>` that arrival's own, of the last five; `404` until a cat has come, or once that arrival's is dropped |

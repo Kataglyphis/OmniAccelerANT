@@ -12,12 +12,14 @@ and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/
 | --- | --- | --- |
 | Endpoint | every platform | An OpenAI-compatible server by base URL, model and optional API key. The default is `http://127.0.0.1:18200` with `smollm2_135m_instruct-cpu`, OrchestrANT's `orchestrant-serve` on ModelANT's SmolLM2 |
 | Local model | Linux, Windows | A GenAI model directory, run in the app's process on the chain's ONNX Runtime GenAI with the CPU, CUDA or DirectML provider |
+| Local model | web | ModelANT's SmolLM2-135M web export in the browser's inference worker on ORT Web, WebGPU or CPU; the web's default ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
 
 Native builds go through OxidANT's `text_generate`, which streams each piece as it is decoded. The
-web build has no such bridge, so it asks the endpoint for a stream and shows each piece as its bytes
+web build's endpoint source has no such bridge, so it asks the endpoint for a stream and shows each piece as its bytes
 arrive; a server that answers whole instead is shown at once, with a decode rate of 0 and the request's
-whole time as the time to the first token. The local
-option is offered only where `text_local_available` loads the chain GenAI.
+whole time as the time to the first token. The native local
+option is offered only where `text_local_available` loads the chain GenAI, which only the build image
+installs: no app package stages GenAI yet.
 
 ## The web build's endpoint client
 
@@ -85,8 +87,9 @@ empty is left out of the request. A schema that is not a JSON object fails the r
 error. Native builds hand all three to OxidANT's `text_generate`: its endpoint backend sends the
 same three fields, and a local model takes the seed as GenAI's `random_seed`, the schema through
 llguidance and the stop strings itself, ending with finish reason `stop`. A local model without
-llguidance, such as Windows' GenAI, answers a schema with `json_schema is unsupported on this lane`,
-shown above the conversation.
+llguidance answers a schema with `json_schema is unsupported on this lane`, shown above the
+conversation. Windows x64's GenAI has llguidance (hub LAI-H2); arm64's link and device run are open.
+The browser's model refuses every schema.
 
 ## Using it
 
@@ -124,3 +127,8 @@ against the chain GenAI through OxidANT's bridge. The lane writes the hub's tiny
 "What is the capital of France?" must contain `Paris`. A third test points the playground at a
 recording loopback server and checks that the request body carries `seed`, `response_format` and
 `stop`. An unset model directory fails the test rather than skipping it.
+
+The browser's model: `test/browser_text_test.dart` drives the page against a fake engine (plan on
+sight, load on click, streaming, stop, refusals), and `test/text_engine_web_test.dart` runs the worker
+binding in Chrome. The web lane then runs `scripts/linux/tests/test-web-text-generation.sh` on the
+built app: [browser-port.md § *Tests*](browser-port.md#tests).

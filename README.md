@@ -45,22 +45,20 @@ Every package ships the [third-party component list](https://github.com/Kataglyp
 - **GStreamer WebRTC livestreaming** with ready-to-use pipelines for USB and Raspberry Pi cameras.
 - **GStreamer native GTK integration**, for writing Linux AI inference apps.
 - **ESP32-S3-EYE on-device cat detection**, its USB protocol in Rust, shown on the app's Device page.
-- **AI Playground:** chat with a language model through any OpenAI-compatible endpoint, or locally on the chain GenAI on Linux and Windows.
+- **AI Playground:** chat with a language model through any OpenAI-compatible endpoint, or locally on the chain GenAI where it is installed (the build image; no app package carries it yet).
+- **The hosted browser app** runs DEIM detection and SmolLM2 locally on the visitor's device.
 - **flutter_rust_bridge** as the API boundary between the Dart UI and the Rust core.
 - **Retained device sessions:** language, theme and layout changes preserve routed page state.
 - **Containerized builds** in [ANTfrastructure](https://github.com/Kataglyphis/ANTfrastructure)'s images: a local run invokes the script CI invokes; all five Linux entry points and the two bundle checks reuse its CLI value parser.
 
 ## GPU package candidates
 
-The on-demand [Linux](https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/linux-gpu-candidates.yml)
+On request, the [Linux](https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/linux-gpu-candidates.yml)
 and [Windows](https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/windows-gpu-candidates.yml)
-workflows target NVIDIA x64/arm64 and AMD x64 on Linux, and NVIDIA/AMD x64 on Windows. Select one GPU target or build all.
-Open a successful run and download the matching vendor and architecture from its **Artifacts**
-section (sign-in required). These candidates are unverified and separate from releases; the
-current dependency pins block the workflows, and the hosted checks do not prove GPU inference.
-See [project operations](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) for formats and remaining checks,
-and [camera streaming](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md) for host runtime requirements. CPU
-packages remain available through the existing lanes.
+workflows build unverified NVIDIA and AMD x64 packages (none for Linux arm64 NVIDIA); a run's **Artifacts** hold them.
+Their hosted checks run the CPU only. A release takes a GPU package only with a hardware receipt; none exists yet, so no release is cut.
+Formats and checks: [project operations](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md);
+NVIDIA host runtime versions: the hub's [accelerator images](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/linux-accelerator-images.md).
 
 ## Quick start
 
