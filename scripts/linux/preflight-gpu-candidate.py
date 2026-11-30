@@ -20,17 +20,6 @@ GPU_ROWS = {
         "provider": "cuda",
         "ort-lib": "/usr/local/lib/onnxruntime-gpu/lib",
     },
-    "nvidia-arm64": {
-        "vendor": "nvidia",
-        "arch": "arm64",
-        "platform": "linux/arm64",
-        "runner": "ubuntu-26.04-arm",
-        "runner-arch": "ARM64",
-        "gpu-runner": "gpu-nvidia-cuda",
-        "image-tag": "latest-nvidia",
-        "provider": "cuda",
-        "ort-lib": "/usr/local/lib/onnxruntime-gpu/lib",
-    },
     "amd-x64": {
         "vendor": "amd",
         "arch": "x64",
@@ -68,7 +57,7 @@ def gpu_matrix(selection: str) -> dict:
         rows = [GPU_ROWS[selection]]
     else:
         raise ValueError(
-            "unsupported GPU tuple; expected all, nvidia-x64, nvidia-arm64 or amd-x64"
+            "unsupported GPU tuple; expected all, nvidia-x64 or amd-x64"
         )
     return {"include": rows}
 

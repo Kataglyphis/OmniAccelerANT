@@ -6,7 +6,7 @@ on:
       gpu-tuple:
         description: GPU candidate combination to build and check
         type: choice
-        options: [all, nvidia-x64, nvidia-arm64, amd-x64]
+        options: [all, nvidia-x64, amd-x64]
         default: all
       caller-scope:
         description: Lowercase artifact scope; use distinct scopes for calls in one run

@@ -295,14 +295,6 @@ class CandidatePreflightTests(unittest.TestCase):
                     "cuda",
                 ),
                 (
-                    "nvidia",
-                    "arm64",
-                    "linux/arm64",
-                    "ubuntu-26.04-arm",
-                    "latest-nvidia",
-                    "cuda",
-                ),
-                (
                     "amd",
                     "x64",
                     "linux/amd64",
@@ -312,7 +304,7 @@ class CandidatePreflightTests(unittest.TestCase):
                 ),
             },
         )
-        self.assertEqual(len(rows), 3)
+        self.assertEqual(len(rows), 2)
         for part in (
             "needs: preflight",
             "--package-formats tar,deb,appimage",
@@ -325,7 +317,7 @@ class CandidatePreflightTests(unittest.TestCase):
             f"name: unverified-omni-${{{{ matrix.vendor }}}}-linux-${{{{ matrix.arch }}}}-{IDENTITY}-attempt-${{{{ github.run_attempt }}}}\n          overwrite: false",
             text,
         )
-        self.assertIn("options: [all, nvidia-x64, nvidia-arm64, amd-x64]", text)
+        self.assertIn("options: [all, nvidia-x64, amd-x64]", text)
         self.assertEqual(text.count("default: all"), 2)
         self.assertIn("GPU_TUPLE: ${{ inputs.gpu-tuple }}", text)
         self.assertIn('--matrix "$GPU_TUPLE"', text)
@@ -390,13 +382,13 @@ class CandidatePreflightTests(unittest.TestCase):
 
     def test_selector_exposes_only_requested_supported_tuples(self):
         full = GPU_MATRIX("all")["include"]
-        self.assertEqual(len(full), 3)
+        self.assertEqual(len(full), 2)
         selections = [
             ("all", full),
             *[
                 (name, [row])
                 for name, row in zip(
-                    ("nvidia-x64", "nvidia-arm64", "amd-x64"), full, strict=True
+                    ("nvidia-x64", "amd-x64"), full, strict=True
                 )
             ],
         ]
@@ -410,7 +402,7 @@ class CandidatePreflightTests(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(json.loads(result.stdout), {"include": expected_rows})
-        for invalid in ("amd-arm64", "nvidia-x86", "", "all\nname=bad"):
+        for invalid in ("nvidia-arm64", "amd-arm64", "nvidia-x86", "", "all\nname=bad"):
             with self.subTest(selection=invalid):
                 result = subprocess.run(
                     [sys.executable, str(PREFLIGHT), "--matrix", invalid],

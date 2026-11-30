@@ -33,9 +33,22 @@ jobs:
       version-file: pubspec.yaml
       dry-run: ${{ inputs.dry-run == true }}
 
+  # Owner 2026-11-30: no release before every GPU package has a hardware receipt; until TP-W3.1 promotes receipted bytes, none can.
+  gpu-receipts:
+    needs: version
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Require a hardware receipt for every GPU package
+        if: ${{ inputs.dry-run != true }}
+        run: |
+          echo "::error::No GPU package has a hardware receipt the release can promote (BACKLOG.md TP-W3.1, owner 2026-11-30); nothing is tagged."
+          exit 1
+
   # The same lanes on-request.yml calls, plus linux-x64; each grants what its lane's jobs ask for.
   linux-x64:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       actions: write
@@ -43,7 +56,7 @@ jobs:
     secrets: inherit
 
   linux-arm64:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       actions: write
@@ -51,7 +64,7 @@ jobs:
     secrets: inherit
 
   windows-x64:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       security-events: write
@@ -61,14 +74,14 @@ jobs:
     secrets: inherit
 
   windows-arm64:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
     uses: ./.github/workflows/windows-arm64.yml
     secrets: inherit
 
   android:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       actions: write
@@ -76,7 +89,7 @@ jobs:
     secrets: inherit
 
   web:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       actions: write
@@ -84,7 +97,7 @@ jobs:
     secrets: inherit
 
   gpu-lin:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       packages: read
@@ -93,7 +106,7 @@ jobs:
     secrets: inherit
 
   gpu-win:
-    needs: version
+    needs: [version, gpu-receipts]
     permissions:
       contents: read
       packages: read
