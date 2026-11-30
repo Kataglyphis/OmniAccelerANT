@@ -53,10 +53,22 @@ WORKSPACES: list[dict[str, Any]] = [
         "root_targets": {"kataglyphis_vision_core_web": [WASM], "kataglyphis_text_web": [WASM]},
         "license": None,
     },
+    {
+        # GenAI v0.19.0 links llguidance 94fa3912's parser with these features; the lock is upstream's, pruned to GenAI's patched workspace.
+        "path": "scripts/licenses/llguidance",
+        "roots": ["llguidance"],
+        "targets": DESKTOP,
+        "features": ["rayon"],
+        "license": None,
+    },
 ]
 INPUTS = [
     "pubspec.lock",
     "third_party/OxidANT/Cargo.lock",
+    "scripts/licenses/llguidance/Cargo.lock",
+    "scripts/licenses/llguidance/Cargo.toml",
+    "scripts/licenses/llguidance/parser/Cargo.toml",
+    "scripts/licenses/llguidance/toktrie/Cargo.toml",
     "scripts/licenses/native-components.json",
     "scripts/licenses/cargo-policy.json",
 ]
@@ -275,6 +287,7 @@ def stage_workspace(
                     str(POLICY),
                     "--output-dir",
                     str(out),
+                    *(f"--features={value}" for value in spec.get("features", [])),
                 ],
                 check=True,
                 env=env,

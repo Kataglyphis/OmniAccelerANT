@@ -213,6 +213,16 @@
     }
    ]
   },
+  "llguidance@1.2.0": {
+   "files": [
+    {
+     "root": "package",
+     "path": "LICENSE",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+     "provenance": "https://github.com/microsoft/llguidance/blob/94fa39128ef184ffeda33845f6d333f332a34b4d/parser/LICENSE, the commit GenAI v0.19.0's cmake/deps.txt pins"
+    }
+   ]
+  },
   "nom-language@0.1.0": {
    "files": [
     {
@@ -298,6 +308,16 @@
     }
    ]
   },
+  "toktrie@1.2.0": {
+   "files": [
+    {
+     "root": "package",
+     "path": "LICENSE",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+     "provenance": "https://github.com/microsoft/llguidance/blob/94fa39128ef184ffeda33845f6d333f332a34b4d/toktrie/LICENSE, the commit GenAI v0.19.0's cmake/deps.txt pins"
+    }
+   ]
+  },
   "tract-extra@0.23.8": {
    "files": [
     {
@@ -327,6 +347,29 @@
      "path": ".omni-cargo-licenses/tract-transformers@0.23.8/LICENSE-APACHE",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2",
      "provenance": "https://github.com/sonos/tract/blob/9e0cfaa9b3a9251f41f74101801dc2c937b1660a/LICENSE-APACHE (the published crate has no license file)"
+    }
+   ]
+  },
+  "unicode-ident@1.0.18": {
+   "reviewed_expression": "(MIT OR Apache-2.0) AND Unicode-3.0",
+   "files": [
+    {
+     "root": "package",
+     "path": "LICENSE-APACHE",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+     "provenance": "crates.io unicode-ident@1.0.18, reviewed: every listed text ships"
+    },
+    {
+     "root": "package",
+     "path": "LICENSE-MIT",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+     "provenance": "crates.io unicode-ident@1.0.18, reviewed: every listed text ships"
+    },
+    {
+     "root": "package",
+     "path": "LICENSE-UNICODE",
+     "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1",
+     "provenance": "crates.io unicode-ident@1.0.18, reviewed: every listed text ships"
     }
    ]
   },

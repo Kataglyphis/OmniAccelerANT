@@ -148,14 +148,9 @@
      "path": "scripts/licenses/texts/native/onnxruntime-genai/ThirdPartyNotices.txt",
      "sha256": "1a9f2942f14951194c1d643ad2df25ed9ed72f97d41d23cc4726cfba7c01eaec",
      "provenance": "ThirdPartyNotices.txt at the same commit and forks (2026-11-30)"
-    },
-    {
-     "path": "scripts/licenses/texts/native/llguidance/LICENSE",
-     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
-     "provenance": "https://github.com/microsoft/llguidance LICENSE at 94fa39128ef184ffeda33845f6d333f332a34b4d, the commit GenAI's cmake/deps.txt pins (2026-11-30)"
     }
    ],
-   "note": "GenAI links llguidance statically; the Rust crates llguidance's own Cargo.lock takes in are not listed yet (BACKLOG TP-W2.1)."
+   "note": "GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/llguidance/Cargo.lock."
   },
   {
    "id": "onnxruntime-ep-amdgpu",

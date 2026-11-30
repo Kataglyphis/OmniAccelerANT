@@ -158,7 +158,7 @@ not establish coverage of other native dependencies.
 
 [Third-party components](third-party-components.md) lists every component the packages ship:
 native libraries and data (`scripts/licenses/native-components.json`), Rust crates of OxidANT
-for every shipped target, and Dart packages from `pubspec.lock`. Native and
+for every shipped target and those llguidance links into GenAI, and Dart packages from `pubspec.lock`. Native and
 crate license texts ship in every APK, TAR, DEB, AppImage, Flatpak, MSI and MSIX as
 `assets/licenses/third-party-licenses.json` plus its text files, and the app's licenses page shows
 them; Dart package texts stay in Flutter's `NOTICES`. Each package check requires those assets
@@ -173,6 +173,12 @@ byte for byte.
   `--cargo-home` for the workspace that needs a specific cache, for example
   `--cargo-home 'third_party/OxidANT=/absolute/path/to/oxidant-cache'`.
   Unspecified workspaces inherit `CARGO_HOME`; missing cached sources make the command fail.
+- **llguidance's crates** come from `scripts/licenses/llguidance/`: its root and member manifests and
+  `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `cmake/deps.txt` pins), with GenAI's
+  `remove-ring-ref-in-cargo-lock.patch` applied and the lock pruned by Cargo to that workspace, so only
+  versions upstream locked remain. The root is `parser` (package `llguidance`) with feature `rayon`, as
+  GenAI's `corrosion_import_crate` builds it, for the four desktop targets; the `src/lib.rs` files are stubs.
+  After a GenAI pin moves, re-vendor these files from the new commit.
 - **Crates without a license file** take the original text from their upstream repository,
   vendored under `scripts/licenses/texts/cargo/` and pinned in `scripts/licenses/cargo-policy.json`
   with its commit URL and SHA-256. OxidANT's workspace crates point at its `LICENSE`.

@@ -135,7 +135,7 @@
    },
    "license": "MIT",
    "name": "ONNX Runtime GenAI, with llguidance linked in",
-   "note": "GenAI links llguidance statically; the Rust crates llguidance's own Cargo.lock takes in are not listed yet (BACKLOG TP-W2.1).",
+   "note": "GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/llguidance/Cargo.lock.",
    "source": "https://github.com/microsoft/onnxruntime-genai",
    "texts": [
     {
@@ -147,11 +147,6 @@
      "name": "ThirdPartyNotices.txt",
      "provenance": "ThirdPartyNotices.txt at the same commit and forks (2026-11-30)",
      "sha256": "1a9f2942f14951194c1d643ad2df25ed9ed72f97d41d23cc4726cfba7c01eaec"
-    },
-    {
-     "name": "LICENSE",
-     "provenance": "https://github.com/microsoft/llguidance LICENSE at 94fa39128ef184ffeda33845f6d333f332a34b4d, the commit GenAI's cmake/deps.txt pins (2026-11-30)",
-     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
     }
    ]
   },
@@ -1108,7 +1103,11 @@
    "name": "ahash",
    "source": "https://github.com/tkaitchuck/ahash",
    "targets": [
-    "wasm32-unknown-unknown"
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "wasm32-unknown-unknown",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
    ],
    "texts": [
     {
@@ -1123,7 +1122,8 @@
     }
    ],
    "used_by": [
-    "kataglyphis_text_web"
+    "kataglyphis_text_web",
+    "llguidance"
    ],
    "version": "0.8.12",
    "wasm_roots": [
@@ -1549,6 +1549,34 @@
     "kataglyphis_observant",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "anyhow",
+   "source": "https://github.com/dtolnay/anyhow",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io anyhow@1.0.98",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io anyhow@1.0.98",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.98"
   },
   {
    "ecosystem": "cargo",
@@ -2270,6 +2298,29 @@
   },
   {
    "ecosystem": "cargo",
+   "license": "MIT-0",
+   "name": "borrow-or-share",
+   "source": "https://github.com/yescallop/borrow-or-share",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io borrow-or-share@0.2.2",
+     "sha256": "010492e490b92ec85db01daad2a290ea5959f29314a1c4ff25e7a172e223abf9"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.2.2"
+  },
+  {
+   "ecosystem": "cargo",
    "license": "Apache-2.0",
    "name": "borsh-derive",
    "source": "https://github.com/near/borsh-rs",
@@ -2384,6 +2435,39 @@
    "name": "bytemuck",
    "source": "https://github.com/Lokathor/bytemuck",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io bytemuck@1.23.1",
+     "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io bytemuck@1.23.1",
+     "sha256": "9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2"
+    },
+    {
+     "name": "package/LICENSE-ZLIB",
+     "provenance": "crates.io bytemuck@1.23.1",
+     "sha256": "84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.23.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Zlib OR Apache-2.0 OR MIT",
+   "name": "bytemuck",
+   "source": "https://github.com/Lokathor/bytemuck",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -2459,6 +2543,39 @@
     "kataglyphis_observant",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Zlib OR Apache-2.0 OR MIT",
+   "name": "bytemuck_derive",
+   "source": "https://github.com/Lokathor/bytemuck",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io bytemuck_derive@1.9.3",
+     "sha256": "e3ba223bb1423f0aad8c3dfce0fe3148db48926d41e6fbc3afbbf5ff9e1c89cb"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io bytemuck_derive@1.9.3",
+     "sha256": "9df9ba60a11af705f2e451b53762686e615d86f76b169cf075c3237730dbd7e2"
+    },
+    {
+     "name": "package/LICENSE-ZLIB",
+     "provenance": "crates.io bytemuck_derive@1.9.3",
+     "sha256": "84b34dd7608f7fb9b17bd588a6bf392bf7de504e2716f024a77d89f1b145a151"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.9.3"
   },
   {
    "ecosystem": "cargo",
@@ -2579,6 +2696,34 @@
    "wasm_roots": [
     "kataglyphis_text_web"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "cfg-if",
+   "source": "https://github.com/rust-lang/cfg-if",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io cfg-if@1.0.1",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io cfg-if@1.0.1",
+     "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.1"
   },
   {
    "ecosystem": "cargo",
@@ -3053,6 +3198,34 @@
    "name": "crossbeam-deque",
    "source": "https://github.com/crossbeam-rs/crossbeam",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io crossbeam-deque@0.8.6",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io crossbeam-deque@0.8.6",
+     "sha256": "5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.8.6"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "crossbeam-deque",
+   "source": "https://github.com/crossbeam-rs/crossbeam",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -3090,6 +3263,34 @@
    "name": "crossbeam-epoch",
    "source": "https://github.com/crossbeam-rs/crossbeam",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io crossbeam-epoch@0.9.18",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io crossbeam-epoch@0.9.18",
+     "sha256": "5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.9.18"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "crossbeam-epoch",
+   "source": "https://github.com/crossbeam-rs/crossbeam",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -3120,6 +3321,34 @@
     "kataglyphis_observant",
     "kataglyphis_text_web"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "crossbeam-utils",
+   "source": "https://github.com/crossbeam-rs/crossbeam",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io crossbeam-utils@0.8.21",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io crossbeam-utils@0.8.21",
+     "sha256": "5734ed989dfca1f625b40281ee9f4530f91b2411ec01cb748223e7eb87e201ab"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.8.21"
   },
   {
    "ecosystem": "cargo",
@@ -3572,6 +3801,29 @@
   },
   {
    "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "derivre",
+   "source": "https://github.com/microsoft/derivre",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io derivre@0.3.8",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.3.8"
+  },
+  {
+   "ecosystem": "cargo",
    "license": "MIT OR Apache-2.0",
    "name": "digest",
    "source": "https://github.com/RustCrypto/traits",
@@ -3708,6 +3960,34 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "either",
+   "source": "https://github.com/rayon-rs/either",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io either@1.15.0",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io either@1.15.0",
+     "sha256": "7576269ea71f767b99297934c0b2367532690f8c4badc695edf8e04ab6a1e545"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.15.0"
   },
   {
    "ecosystem": "cargo",
@@ -3902,6 +4182,34 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Apache-2.0 OR MIT",
+   "name": "equivalent",
+   "source": "https://github.com/indexmap-rs/equivalent",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io equivalent@1.0.2",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io equivalent@1.0.2",
+     "sha256": "7365cc8878a1d7ce155a58c4ca09c3d7a6be413efa5334a80ea842912b669349"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.2"
   },
   {
    "ecosystem": "cargo",
@@ -4247,6 +4555,29 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "fluent-uri",
+   "source": "https://github.com/yescallop/fluent-uri-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io fluent-uri@0.3.2",
+     "sha256": "9fa38f610a00115dd1f612bdd3559e3b381ea579538b6ff25a5899da250a5fce"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.3.2"
   },
   {
    "ecosystem": "cargo",
@@ -4778,6 +5109,34 @@
     "kataglyphis_observant",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "getrandom",
+   "source": "https://github.com/rust-random/getrandom",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io getrandom@0.3.3",
+     "sha256": "aaff376532ea30a0cd5330b9502ad4a4c8bf769c539c87ffe78819d188a18ebf"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io getrandom@0.3.3",
+     "sha256": "29e9fe5074bd27e0e5d5d110394fbbcd841baee2651a3c4b4560a632702cede4"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.3.3"
   },
   {
    "ecosystem": "cargo",
@@ -5356,6 +5715,34 @@
    "name": "hashbrown",
    "source": "https://github.com/rust-lang/hashbrown",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io hashbrown@0.15.4",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io hashbrown@0.15.4",
+     "sha256": "ff8f68cb076caf8cefe7a6430d4ac086ce6af2ca8ce2c4e5a2004d4552ef52a2"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.15.4"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "hashbrown",
+   "source": "https://github.com/rust-lang/hashbrown",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -5448,6 +5835,7 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "llguidance",
     "oxidant"
    ],
    "version": "0.5.0",
@@ -5844,6 +6232,34 @@
    "name": "indexmap",
    "source": "https://github.com/indexmap-rs/indexmap",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io indexmap@2.10.0",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io indexmap@2.10.0",
+     "sha256": "ecc269ef87fd38a1d98e30bfac9ba964a9dbd9315c3770fed98d4d7cb5882055"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "2.10.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Apache-2.0 OR MIT",
+   "name": "indexmap",
+   "source": "https://github.com/indexmap-rs/indexmap",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -6015,6 +6431,34 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "itoa",
+   "source": "https://github.com/dtolnay/itoa",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io itoa@1.0.15",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io itoa@1.0.15",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.15"
   },
   {
    "ecosystem": "cargo",
@@ -6674,6 +7118,32 @@
    "name": "libc",
    "source": "https://github.com/rust-lang/libc",
    "targets": [
+    "aarch64-unknown-linux-gnu",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io libc@0.2.174",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io libc@0.2.174",
+     "sha256": "a8d47ff51ca256f56a8932dba07660672dbfe3004257ca8de708aac1415937a1"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.2.174"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "libc",
+   "source": "https://github.com/rust-lang/libc",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -6796,6 +7266,57 @@
     "oxidant"
    ],
    "version": "0.12.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "llguidance",
+   "source": "https://github.com/guidance-ai/llguidance",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "https://github.com/microsoft/llguidance/blob/94fa39128ef184ffeda33845f6d333f332a34b4d/parser/LICENSE, the commit GenAI v0.19.0's cmake/deps.txt pins",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.2.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "lock_api",
+   "source": "https://github.com/Amanieu/parking_lot",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io lock_api@0.4.13",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io lock_api@0.4.13",
+     "sha256": "c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.4.13"
   },
   {
    "ecosystem": "cargo",
@@ -7099,6 +7620,34 @@
    "wasm_roots": [
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Unlicense OR MIT",
+   "name": "memchr",
+   "source": "https://github.com/BurntSushi/memchr",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/COPYING",
+     "provenance": "crates.io memchr@2.7.5",
+     "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io memchr@2.7.5",
+     "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "2.7.5"
   },
   {
    "ecosystem": "cargo",
@@ -8032,6 +8581,34 @@
    "name": "once_cell",
    "source": "https://github.com/matklad/once_cell",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io once_cell@1.21.3",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io once_cell@1.21.3",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.21.3"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "once_cell",
+   "source": "https://github.com/matklad/once_cell",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -8223,6 +8800,34 @@
    "name": "parking_lot",
    "source": "https://github.com/Amanieu/parking_lot",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io parking_lot@0.12.4",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io parking_lot@0.12.4",
+     "sha256": "c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.12.4"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "parking_lot",
+   "source": "https://github.com/Amanieu/parking_lot",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -8251,6 +8856,34 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "parking_lot_core",
+   "source": "https://github.com/Amanieu/parking_lot",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io parking_lot_core@0.9.11",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io parking_lot_core@0.9.11",
+     "sha256": "c9a75f18b9ab2927829a208fc6aa2cf4e63b8420887ba29cdb265d6619ae82d5"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.9.11"
   },
   {
    "ecosystem": "cargo",
@@ -8395,6 +9028,34 @@
     "kataglyphis_observant",
     "kataglyphis_text_web"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "percent-encoding",
+   "source": "https://github.com/servo/rust-url/",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io percent-encoding@2.3.1",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io percent-encoding@2.3.1",
+     "sha256": "76e972ac0f4ddb116e86e10100132a783931a596e7b9872eaa31be15cd4d751d"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "2.3.1"
   },
   {
    "ecosystem": "cargo",
@@ -8716,6 +9377,34 @@
   {
    "ecosystem": "cargo",
    "license": "MIT OR Apache-2.0",
+   "name": "proc-macro2",
+   "source": "https://github.com/dtolnay/proc-macro2",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io proc-macro2@1.0.95",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io proc-macro2@1.0.95",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.95"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
    "name": "profiling-procmacros",
    "source": "https://github.com/aclysma/profiling",
    "targets": [
@@ -9007,6 +9696,34 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "quote",
+   "source": "https://github.com/dtolnay/quote",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io quote@1.0.40",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io quote@1.0.40",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.40"
   },
   {
    "ecosystem": "cargo",
@@ -9422,6 +10139,34 @@
    "name": "rayon-core",
    "source": "https://github.com/rayon-rs/rayon",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io rayon-core@1.12.1",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io rayon-core@1.12.1",
+     "sha256": "0621878e61f0d0fda054bcbe02df75192c28bde1ecc8289cbd86aeba2dd72720"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.12.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "rayon-core",
+   "source": "https://github.com/rayon-rs/rayon",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -9452,6 +10197,34 @@
     "kataglyphis_observant",
     "kataglyphis_text_web"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "rayon",
+   "source": "https://github.com/rayon-rs/rayon",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io rayon@1.10.0",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io rayon@1.10.0",
+     "sha256": "0621878e61f0d0fda054bcbe02df75192c28bde1ecc8289cbd86aeba2dd72720"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.10.0"
   },
   {
    "ecosystem": "cargo",
@@ -9519,6 +10292,85 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "ref-cast-impl",
+   "source": "https://github.com/dtolnay/ref-cast",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io ref-cast-impl@1.0.24",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io ref-cast-impl@1.0.24",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.24"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "ref-cast",
+   "source": "https://github.com/dtolnay/ref-cast",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io ref-cast@1.0.24",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io ref-cast@1.0.24",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.24"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "referencing",
+   "source": "https://github.com/Stranger6667/jsonschema",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io referencing@0.29.1",
+     "sha256": "a573f030c2ae7eab837ab7d66440954ae54c5eabe6848c1a1fe9187215f50591"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.29.1"
   },
   {
    "ecosystem": "cargo",
@@ -9595,6 +10447,34 @@
     "kataglyphis_text_web",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "regex-syntax",
+   "source": "https://github.com/rust-lang/regex/tree/master/regex-syntax",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io regex-syntax@0.8.5",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io regex-syntax@0.8.5",
+     "sha256": "6485b8ed310d3f0340bf1ad1f47645069ce4069dcc6bb46c7d5c6faf41de1fdb"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.8.5"
   },
   {
    "ecosystem": "cargo",
@@ -9914,6 +10794,34 @@
    "name": "rustversion",
    "source": "https://github.com/dtolnay/rustversion",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io rustversion@1.0.21",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io rustversion@1.0.21",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.21"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "rustversion",
+   "source": "https://github.com/dtolnay/rustversion",
+   "targets": [
     "wasm32-unknown-unknown"
    ],
    "texts": [
@@ -9937,6 +10845,34 @@
     "kataglyphis_observant",
     "kataglyphis_text_web"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Apache-2.0 OR BSL-1.0",
+   "name": "ryu",
+   "source": "https://github.com/dtolnay/ryu",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io ryu@1.0.20",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-BOOST",
+     "provenance": "crates.io ryu@1.0.20",
+     "sha256": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.20"
   },
   {
    "ecosystem": "cargo",
@@ -10029,12 +10965,41 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "llguidance",
     "oxidant"
    ],
    "version": "1.2.0",
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "serde",
+   "source": "https://github.com/serde-rs/serde",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io serde@1.0.219",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io serde@1.0.219",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.219"
   },
   {
    "ecosystem": "cargo",
@@ -10122,6 +11087,34 @@
    "name": "serde_derive",
    "source": "https://github.com/serde-rs/serde",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io serde_derive@1.0.219",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io serde_derive@1.0.219",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.219"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "serde_derive",
+   "source": "https://github.com/serde-rs/serde",
+   "targets": [
     "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -10155,6 +11148,34 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "serde_json",
+   "source": "https://github.com/serde-rs/json",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io serde_json@1.0.140",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io serde_json@1.0.140",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.140"
   },
   {
    "ecosystem": "cargo",
@@ -10375,6 +11396,34 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "smallvec",
+   "source": "https://github.com/servo/rust-smallvec",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io smallvec@1.15.1",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io smallvec@1.15.1",
+     "sha256": "0b28172679e0009b655da42797c03fd163a3379d5cfa67ba1f1655e974a2a1a9"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.15.1"
   },
   {
    "ecosystem": "cargo",
@@ -10648,6 +11697,52 @@
   },
   {
    "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "strum",
+   "source": "https://github.com/Peternator7/strum",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io strum@0.27.1",
+     "sha256": "8bce3b45e49ecd1461f223b46de133d8f62cd39f745cfdaf81bee554b908bd42"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.27.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "strum_macros",
+   "source": "https://github.com/Peternator7/strum",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io strum_macros@0.27.1",
+     "sha256": "8bce3b45e49ecd1461f223b46de133d8f62cd39f745cfdaf81bee554b908bd42"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.27.1"
+  },
+  {
+   "ecosystem": "cargo",
    "license": "BSD-3-Clause",
    "name": "subtle",
    "source": "https://github.com/dalek-cryptography/subtle",
@@ -10675,6 +11770,34 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "syn",
+   "source": "https://github.com/dtolnay/syn",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io syn@2.0.104",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io syn@2.0.104",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "2.0.104"
   },
   {
    "ecosystem": "cargo",
@@ -11040,6 +12163,29 @@
     "kataglyphis_observant",
     "oxidant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
+   "name": "toktrie",
+   "source": "https://github.com/guidance-ai/llguidance",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "https://github.com/microsoft/llguidance/blob/94fa39128ef184ffeda33845f6d333f332a34b4d/toktrie/LICENSE, the commit GenAI v0.19.0's cmake/deps.txt pins",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.2.0"
   },
   {
    "ecosystem": "cargo",
@@ -11774,6 +12920,39 @@
     "oxidant"
    ],
    "version": "0.1.10"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "(MIT OR Apache-2.0) AND Unicode-3.0",
+   "name": "unicode-ident",
+   "source": "https://github.com/dtolnay/unicode-ident",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io unicode-ident@1.0.18, reviewed: every listed text ships",
+     "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io unicode-ident@1.0.18, reviewed: every listed text ships",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
+    },
+    {
+     "name": "package/LICENSE-UNICODE",
+     "provenance": "crates.io unicode-ident@1.0.18, reviewed: every listed text ships",
+     "sha256": "f7db81051789b729fea528a63ec4c938fdcb93d9d61d97dc8cc2e9df6d47f2a1"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "1.0.18"
   },
   {
    "ecosystem": "cargo",
@@ -12795,6 +13974,7 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "llguidance",
     "oxidant"
    ],
    "version": "0.52.6"
@@ -12875,6 +14055,7 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "llguidance",
     "oxidant"
    ],
    "version": "0.52.6"
@@ -12900,6 +14081,7 @@
     }
    ],
    "used_by": [
+    "llguidance",
     "oxidant"
    ],
    "version": "0.52.6"
@@ -13060,6 +14242,39 @@
     "kataglyphis_observant",
     "kataglyphis_text_web"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "BSD-2-Clause OR Apache-2.0 OR MIT",
+   "name": "zerocopy",
+   "source": "https://github.com/google/zerocopy",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io zerocopy@0.8.26",
+     "sha256": "9d185ac6703c4b0453974c0d85e9eee43e6941009296bb1f5eb0b54e2329e9f3"
+    },
+    {
+     "name": "package/LICENSE-BSD",
+     "provenance": "crates.io zerocopy@0.8.26",
+     "sha256": "83c1763356e822adde0a2cae748d938a73fdc263849ccff6b27776dff213bd32"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io zerocopy@0.8.26",
+     "sha256": "1a2f5c12ddc934d58956aa5dbdd3255fe55fd957633ab7d0d39e4f0daa73f7df"
+    }
+   ],
+   "used_by": [
+    "llguidance"
+   ],
+   "version": "0.8.26"
   },
   {
    "ecosystem": "cargo",
@@ -14209,8 +15424,12 @@
  ],
  "inputs": {
   "pubspec.lock": "f3f6ddaa2a031c8c5eb6f29445db844ef4c6422723aded603f17d7798ace9eac",
-  "scripts/licenses/cargo-policy.json": "57bac31b1aab4f8cb4fc9aa74356b6f7f3b9beae37477c3b40696f6d7145d335",
-  "scripts/licenses/native-components.json": "e222093952e3915b6a12eaf18d7a38d54c6b6bf9c2980391c888f744ad4db17d",
+  "scripts/licenses/cargo-policy.json": "be3eeab70a17fe751e73f973544b61b9017ad8034990f33893108ed8fdeaabb0",
+  "scripts/licenses/llguidance/Cargo.lock": "6733f75906632f2fdceff6c7797a5b62a41a028ef7896c93b231df14ec83ee52",
+  "scripts/licenses/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
+  "scripts/licenses/llguidance/parser/Cargo.toml": "703bc72e0383acff850f54ca4852684b057c0d3792d124b14289e35db06390e9",
+  "scripts/licenses/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
+  "scripts/licenses/native-components.json": "bbde48967b027c320cc6bd71efe0c7e24047f31dd0422c4d8e1172d5d9486421",
   "third_party/OxidANT/Cargo.lock": "96fddb1c04b583d02a25d9b63946a01441899f51a0fd6bdaec7102c872a88172"
  },
  "schema": 1,

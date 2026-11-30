@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the licence inventory lists llguidance's crates (TP-W2.1)
+
+- The 50 Rust crates llguidance 94fa3912 builds into GenAI's library, with their original texts: the generator stages
+  `scripts/licenses/llguidance/`, upstream's manifests and Cargo.lock with GenAI v0.19.0's workspace patch, for the
+  four desktop targets with feature `rayon`, as GenAI's Corrosion build does.
+
 ### 2026-11-30 — the installed Windows packages decode the tiny GenAI model (TP-W1.3, first half)
 
 - `Test-OnnxSelfCheck.ps1 -TextModel` runs `--text-check` with every installed MSI and MSIX on x64 and arm64, and
