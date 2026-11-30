@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-30 — the installed Windows packages run the detector (TP-W1.1)
+
+- `windows-x64.yml` and `windows-arm64.yml` pass `-CheckOnnx -DetectImage two_cats.jpg` to
+  `Test-OmniAccelerANTInstallers.ps1`: the installed MSI and MSIX each run `--onnx-check`, then `--detect-check` must
+  find two confident cats in OxidANT's photo and exit 1 on a blank image, as the Linux lane does.
+- `Test-OnnxSelfCheck.ps1 -DetectImage` runs both on the CPU with only Windows on PATH; the blank frame is the hub's
+  `New-TransparentPng`. `OnnxSelfCheck.Tests.ps1` covers a miss, a phantom box and the lanes' wiring.
+
 ### 2026-11-30 — target parity, milestone 0: no release before GPU receipts, /app/ after a green pipeline
 
 - The owner's target-parity plan is in `BACKLOG.md` § *Open — target parity*, with the decisions of 2026-11-30.

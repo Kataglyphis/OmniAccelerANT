@@ -16,6 +16,9 @@
 .PARAMETER CheckOnnx
     Also run each installed executable's ONNX Runtime CPU model check directly. This is separate from MSIX app-entry
     activation and does not prove GPU execution.
+.PARAMETER DetectImage
+    With -CheckOnnx: a photo with two cats that each installed app's --detect-check must pass, while a blank image
+    must fail it (Test-OnnxSelfCheck.ps1).
 #>
 param(
     [Parameter(Mandatory)][string]$Msi,
@@ -23,7 +26,8 @@ param(
     [Parameter(Mandatory)][ValidateSet('x64', 'arm64')][string]$Arch,
     [string]$Publisher = 'CN=Kataglyphis',
     [ValidateRange(1, 600)][int]$Seconds = 20,
-    [switch]$CheckOnnx
+    [switch]$CheckOnnx,
+    [string]$DetectImage = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -65,7 +69,7 @@ Assert-Test -Name "the installed app starts from Program Files without PATH help
 }
 if ($CheckOnnx) {
     Assert-Test -Name 'the installed MSI runs the bundled model on ONNX Runtime CPU' {
-        & $selfCheck -AppDir $prefix
+        & $selfCheck -AppDir $prefix -DetectImage $DetectImage
         $true
     }
 }
@@ -101,7 +105,7 @@ try {
         }
         if ($CheckOnnx) {
             Assert-Test -Name 'the installed MSIX runs the bundled model on ONNX Runtime CPU' {
-                & $selfCheck -AppDir $installed.InstallLocation
+                & $selfCheck -AppDir $installed.InstallLocation -DetectImage $DetectImage
                 $true
             }
         }

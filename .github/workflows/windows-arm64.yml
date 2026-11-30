@@ -155,7 +155,7 @@ jobs:
         env:
           WINDOWS_TARGET_ARCH: arm64
         run: |
-          & ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi out/omni-accelerant-*-windows-arm64.msi -Msix out/omni-accelerant-*-windows-arm64.msix -Arch arm64
+          & ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi out/omni-accelerant-*-windows-arm64.msi -Msix out/omni-accelerant-*-windows-arm64.msix -Arch arm64 -CheckOnnx -DetectImage third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg
           if ($LASTEXITCODE) { throw "$LASTEXITCODE installer check(s) failed" }
 
       - name: Upload the installers
