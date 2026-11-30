@@ -52,7 +52,7 @@ const List<PluginMethod> kNativeInferenceMethods = <PluginMethod>[
     'hasPushedFrame',
     arguments: 'none',
     result: 'bool',
-    errors: {PluginPlatform.linux: []},
+    errors: {PluginPlatform.linux: [], PluginPlatform.windows: []},
   ),
   PluginMethod(
     'setPipeline',

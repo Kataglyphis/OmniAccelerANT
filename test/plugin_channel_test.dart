@@ -95,6 +95,7 @@ void main() {
     expect(pluginAnswers('setColor', PluginPlatform.windows), isTrue);
     expect(pluginAnswers('setColor', PluginPlatform.linux), isFalse);
     expect(pluginAnswers('hasPushedFrame', PluginPlatform.linux), isTrue);
+    expect(pluginAnswers('hasPushedFrame', PluginPlatform.windows), isTrue);
     expect(pluginAnswers('hasPushedFrame', PluginPlatform.android), isFalse);
     expect(pluginAnswers('setColor', null), isFalse);
     expect(pluginAnswers('noSuchMethod', PluginPlatform.windows), isFalse);
