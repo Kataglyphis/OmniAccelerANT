@@ -17,22 +17,18 @@ if [ ! -f "$ort_source/ort-wasm-simd-threaded.wasm" ]; then
   echo "SKIP: $ort_source has no ORT Web CPU build"
   exit 0
 fi
-src="$ort_source"
-# The image builds the ort.*.mjs bundles on amd64 only; elsewhere ORT_WEB_JS_DIR may name the npm package's JS of the same version.
+# Off amd64 the image has no ort.*.mjs bundles; ORT_WEB_JS_DIR may name the npm package's JS of the same version.
+js=()
 if ! compgen -G "$ort_source/ort.wasm*.mjs" >/dev/null; then
-  if [ -z "${ORT_WEB_JS_DIR:-}" ]; then
-    echo "SKIP: $ort_source has no ort.*.mjs bundles (the image builds them on amd64 only) and no ORT_WEB_JS_DIR"
-    exit 0
-  fi
-  src="$work/ort-source"
-  mkdir -p "$src" && cp "$ort_source"/* "$src/" && cp "$ORT_WEB_JS_DIR"/ort.{jspi,webgpu,wasm}*.mjs "$src/"
+  [ -n "${ORT_WEB_JS_DIR:-}" ] || { echo "SKIP: $ort_source has no ort.*.mjs bundles and no ORT_WEB_JS_DIR"; exit 0; }
+  js=(--js-dir "$ORT_WEB_JS_DIR")
 fi
 for need in inference/inference_worker.mjs javascript/ort-web-generate.mjs text/kataglyphis_text_web_bg.wasm; do
   [ -s "$app/$need" ] || { echo "FAIL: $app/$need is missing: build the app first (omni_web_app_build)" >&2; exit 1; }
 done
 cp -R "$app" "$work/app"
 rm -rf "$work/app/ort" "$work/app/models"
-python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --source "$src" --out "$work/app" >/dev/null
+python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --source "$ort_source" ${js[@]+"${js[@]}"} --out "$work/app" >/dev/null
 
 # The tiny model packed and locked as ModelANT releases SmolLM2, so the hub's mirror writes the tree the site serves.
 mkdir -p "$work/release" "$work/pack"
