@@ -222,11 +222,6 @@ Owned elsewhere:
 - [ ] **TP-W1.3: `text_generate_test.dart` on Windows x64 and arm64, with a schema case** (M, ★★★). x64's GenAI has
   llguidance; arm64's link and device run are open (hub LAI-H2). Depends on TP-W2.1. Done when both Windows lanes
   decode `defg` and answer the schema case (or arm64 names the hub row it waits on).
-- [ ] **TP-W1.4: the clean-host package check decodes text and detects** (S, ★★★). The hub's
-  `clean-host-package-check` starts the installed `.deb`, AppImage and tarball for 20 s; since 2026-11-30 each then
-  runs `--text-check` on the lane's tiny GenAI model and `--detect-check` on `two_cats.jpg` (artifact
-  `omni-accelerant-linux-<arch>-clean-host-fixtures`), and the release lane runs the text check on its bundle. Done
-  when a Linux x64 run is green with them.
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
   <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
   TP-W3.1 carries both results.
@@ -239,8 +234,9 @@ Owned elsewhere:
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
   a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA, D3D12Core for DirectML, and the texts of the
-  Rust crates llguidance links in. Done when an installed package decodes the tiny model on a host without the
-  image (TP-W1.3, TP-W1.4).
+  Rust crates llguidance links in. Linux is proven: run 46477723196 decoded `defg` with the bundle and with the
+  `.deb`, AppImage and tarball on a bare Ubuntu 26.04 (TP-W1.4, done), and 46472789863 staged and stamped GenAI on
+  both Windows lanes. Done when an installed Windows package decodes it too (TP-W1.3).
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check.
