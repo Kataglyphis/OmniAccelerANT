@@ -219,14 +219,6 @@ Owned elsewhere:
   on request, so a push without `[ci web]` still publishes an app no browser suite ran on; and `main` publishes
   nothing while `release.yml`'s `gpu-receipts` gate is red (TP-W3.1). Done when a push whose web lane failed or did
   not run leaves `/app/` as it was. Inference in the live check: hub CON311.
-- [ ] **TP-W1.1: the installed Windows packages run the detector** (S, ★★★). `-CheckOnnx` runs only in
-  `windows-gpu-candidates.yml`. Add it and `--detect-check` (two_cats; a blank frame must exit 1) to the installer
-  steps of `windows-x64.yml` and `windows-arm64.yml` (`Test-OmniAccelerANTInstallers.ps1`). Done when both lanes
-  fail on a package whose detector finds no cats.
-- [ ] **TP-W1.2: a frame through `knt_push_frame` on Windows** (M, ★★★). `hasPushedFrame` in the Windows plugin,
-  the `skip: !Platform.isLinux` dropped from `integration_test/webcam_frame_test.dart`, and the test driven by
-  `Invoke-WindowsIntegrationTest.ps1` on x64 and on the arm64 device. Done when both Windows lanes report `ort on
-  cpu` from a test-pattern frame.
 - [ ] **TP-W1.3: `text_generate_test.dart` on Windows x64 and arm64, with a schema case** (M, ★★★). x64's GenAI has
   llguidance; arm64's link and device run are open (hub LAI-H2). Depends on TP-W2.1. Done when both Windows lanes
   decode `defg` and answer the schema case (or arm64 names the hub row it waits on).
