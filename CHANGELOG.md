@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-11-30 — the installed Windows packages decode the tiny GenAI model (TP-W1.3, first half)
+
+- `Test-OnnxSelfCheck.ps1 -TextModel` runs `--text-check` with every installed MSI and MSIX on x64 and arm64, and
+  a missing model must exit 1. Both lanes write the model with the hub's `tiny-genai-model.py`, which needs only the
+  standard library.
+
 ### 2026-11-30 — installed Linux packages decode text and detect on a clean host (TP-W1.4)
 
 - `omni_accelerant --text-check <dir>` decodes the hub's tiny GenAI model greedily on the CPU and exits 0 only for

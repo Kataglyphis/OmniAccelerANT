@@ -5,14 +5,18 @@
 .DESCRIPTION
     A zero exit proves the self-check completed, not that a GPU executed operators. With -DetectImage the app's
     --detect-check must also find at least two confident cats in that photo and must exit 1 on a blank image.
+    With -TextModel the app's --text-check must decode that model with the bundled GenAI and exit 1 without it.
 .PARAMETER DetectImage
     A photo with two cats, such as OxidANT's crates/inference/tests/fixtures/two_cats.jpg.
+.PARAMETER TextModel
+    The hub's tiny GenAI model directory (linux/scripts/lib/tiny-genai-model.py --out).
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$AppDir,
     [ValidateRange(1, 600)][int]$TimeoutSeconds = 90,
-    [string]$DetectImage = ''
+    [string]$DetectImage = '',
+    [string]$TextModel = ''
 )
 
 . (Join-Path $PSScriptRoot 'Initialize-EntryScript.ps1')
@@ -67,4 +71,13 @@ if ($DetectImage) {
     try { $code = Invoke-AppCheck @('--detect-check', $blank) } finally { Remove-Item -LiteralPath $blank -ErrorAction SilentlyContinue }
     if ($code -ne 1) { throw "--detect-check on a blank image exited $code, not 1." }
     Write-Host "--detect-check passed on $photo and failed on a blank image."
+}
+
+if ($TextModel) {
+    $tiny = (Resolve-Path -LiteralPath $TextModel).Path
+    $code = Invoke-AppCheck @('--text-check', $tiny)
+    if ($code -ne 0) { throw "--text-check $tiny exited ${code}: the bundled GenAI did not decode defg." }
+    $code = Invoke-AppCheck @('--text-check', "$tiny.missing")
+    if ($code -ne 1) { throw "--text-check on a missing model exited $code, not 1." }
+    Write-Host "--text-check decoded $tiny and failed on a missing one."
 }

@@ -173,7 +173,11 @@ jobs:
       - name: Install, start and remove the MSI and the MSIX (x64)
         working-directory: ${{ steps.prep.outputs.workspace }}
         run: |
-          & ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi out/omni-accelerant-*-windows-x64.msi -Msix out/omni-accelerant-*-windows-x64.msix -Arch x64 -CheckOnnx -DetectImage third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg
+          # The hub's tiny GenAI model (standard library only): each installed app must decode it with its bundled GenAI.
+          $tiny = Join-Path $env:RUNNER_TEMP 'tiny-genai-model'
+          python third_party/ANTfrastructure/linux/scripts/lib/tiny-genai-model.py --out $tiny
+          if ($LASTEXITCODE) { throw 'tiny GenAI model generation failed' }
+          & ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi out/omni-accelerant-*-windows-x64.msi -Msix out/omni-accelerant-*-windows-x64.msix -Arch x64 -CheckOnnx -DetectImage third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg -TextModel $tiny
           if ($LASTEXITCODE) { throw "$LASTEXITCODE installer check(s) failed" }
 
       - name: Upload the installers

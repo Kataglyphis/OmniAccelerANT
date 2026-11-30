@@ -220,8 +220,10 @@ Owned elsewhere:
   nothing while `release.yml`'s `gpu-receipts` gate is red (TP-W3.1). Done when a push whose web lane failed or did
   not run leaves `/app/` as it was. Inference in the live check: hub CON311.
 - [ ] **TP-W1.3: `text_generate_test.dart` on Windows x64 and arm64, with a schema case** (M, ★★★). x64's GenAI has
-  llguidance; arm64's link and device run are open (hub LAI-H2). Depends on TP-W2.1. Done when both Windows lanes
-  decode `defg` and answer the schema case (or arm64 names the hub row it waits on).
+  llguidance; arm64's link and device run are open (hub LAI-H2). Since 2026-11-30 every installed MSI and MSIX runs
+  `--text-check` on the tiny model (`Test-OnnxSelfCheck.ps1 -TextModel`); left: the integration test with SmolLM2
+  and the schema case. Done when both Windows lanes decode `defg` and answer the schema case (or arm64 names the hub
+  row it waits on).
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
   <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
   TP-W3.1 carries both results.

@@ -19,6 +19,8 @@
 .PARAMETER DetectImage
     With -CheckOnnx: a photo with two cats that each installed app's --detect-check must pass, while a blank image
     must fail it (Test-OnnxSelfCheck.ps1).
+.PARAMETER TextModel
+    With -CheckOnnx: the hub's tiny GenAI model, which each installed app's --text-check must decode.
 #>
 param(
     [Parameter(Mandatory)][string]$Msi,
@@ -27,7 +29,8 @@ param(
     [string]$Publisher = 'CN=Kataglyphis',
     [ValidateRange(1, 600)][int]$Seconds = 20,
     [switch]$CheckOnnx,
-    [string]$DetectImage = ''
+    [string]$DetectImage = '',
+    [string]$TextModel = ''
 )
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -69,7 +72,7 @@ Assert-Test -Name "the installed app starts from Program Files without PATH help
 }
 if ($CheckOnnx) {
     Assert-Test -Name 'the installed MSI runs the bundled model on ONNX Runtime CPU' {
-        & $selfCheck -AppDir $prefix -DetectImage $DetectImage
+        & $selfCheck -AppDir $prefix -DetectImage $DetectImage -TextModel $TextModel
         $true
     }
 }
@@ -105,7 +108,7 @@ try {
         }
         if ($CheckOnnx) {
             Assert-Test -Name 'the installed MSIX runs the bundled model on ONNX Runtime CPU' {
-                & $selfCheck -AppDir $installed.InstallLocation -DetectImage $DetectImage
+                & $selfCheck -AppDir $installed.InstallLocation -DetectImage $DetectImage -TextModel $TextModel
                 $true
             }
         }

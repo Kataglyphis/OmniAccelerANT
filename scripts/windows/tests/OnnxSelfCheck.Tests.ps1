@@ -27,7 +27,8 @@ class Probe {
     }
     static int Main(string[] args) {
         bool detect = args.Length == 2 && args[0] == "--detect-check";
-        if (!detect && (args.Length != 1 || args[0] != "--onnx-check")) return 2;
+        bool text = args.Length == 2 && args[0] == "--text-check";
+        if (!detect && !text && (args.Length != 1 || args[0] != "--onnx-check")) return 2;
         if (Environment.GetEnvironmentVariable("KATAGLYPHIS_ORT_DEVICE") != "cpu" ||
             Environment.GetEnvironmentVariable("KATAGLYPHIS_ONNX_BACKEND") != "ort") return 3;
         string baseDirectory = Canonical(AppDomain.CurrentDomain.BaseDirectory);
@@ -41,6 +42,12 @@ class Probe {
         string windows = Environment.GetEnvironmentVariable("SystemRoot");
         if (Environment.GetEnvironmentVariable("PATH") != Path.Combine(windows, "System32") + ";" + windows) return 6;
         string mode = Environment.GetEnvironmentVariable("OMNI_FIXTURE_MODE");
+        if (text) {
+            // A missing directory must fail; a mode can make the app fail to decode or pass without a model.
+            if (mode == "nodecode") return 1;
+            if (mode == "anymodel") return 0;
+            return Directory.Exists(args[1]) ? 0 : 1;
+        }
         if (detect) {
             // The photo's name says whether it holds cats; a mode can make the app miss them or see some in a blank.
             if (!File.Exists(args[1])) return 7;
@@ -137,6 +144,22 @@ class Probe {
         $message = try { & $script:check -AppDir $script:dir -DetectImage $photo; '' } catch { $_.Exception.Message }
         $message | Should -Match 'blank image exited 0, not 1'
     }
+    It 'passes --text-check on the model and requires a missing model to fail it' {
+        $tiny = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'tiny') -Force
+        { & $script:check -AppDir $script:dir -TextModel $tiny.FullName } | Should -Not -Throw
+    }
+    It 'rejects an app whose GenAI does not decode the model' {
+        $tiny = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'tiny') -Force
+        $env:OMNI_FIXTURE_MODE = 'nodecode'
+        $message = try { & $script:check -AppDir $script:dir -TextModel $tiny.FullName; '' } catch { $_.Exception.Message }
+        $message | Should -Match 'did not decode defg'
+    }
+    It 'rejects an app that passes --text-check without a model' {
+        $tiny = New-Item -ItemType Directory -Path (Join-Path $TestDrive 'tiny') -Force
+        $env:OMNI_FIXTURE_MODE = 'anymodel'
+        $message = try { & $script:check -AppDir $script:dir -TextModel $tiny.FullName; '' } catch { $_.Exception.Message }
+        $message | Should -Match 'missing model exited 0, not 1'
+    }
     It 'checks the installed MSIX path and records a failed self-check' {
         # The actual installer conditional runs against the fixture, not an installed package.
         $installer = Join-Path $PSScriptRoot '..\Test-OmniAccelerANTInstallers.ps1'
@@ -189,11 +212,11 @@ class Probe {
         $workflow | Should -Match 'Test-OmniAccelerANTInstallers\.ps1[^\r\n]+-CheckOnnx'
         (Get-Content (Join-Path $root 'scripts\windows\Test-OmniAccelerANTInstallers.ps1') -Raw) | Should -Match 'Test-OnnxSelfCheck\.ps1'
     }
-    It 'runs the model and the detect check on the installed CPU packages of both Windows lanes' {
+    It 'runs the model, the detect check and the text check on the installed CPU packages of both Windows lanes' {
         $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
         foreach ($lane in 'windows-x64.yml', 'windows-arm64.yml') {
             $workflow = Get-Content (Join-Path $root ".github\workflows\$lane") -Raw
-            $workflow | Should -Match 'Test-OmniAccelerANTInstallers\.ps1[^\r\n]+-CheckOnnx -DetectImage \S*two_cats\.jpg'
+            $workflow | Should -Match 'Test-OmniAccelerANTInstallers\.ps1[^\r\n]+-CheckOnnx -DetectImage \S*two_cats\.jpg -TextModel \S+'
         }
     }
 }

@@ -176,7 +176,9 @@ The notes under AGENTS.md's lane table, moved here on 2026-10-15.
   integration app per target, so `desktop_test.dart` runs `simple_test.dart` and the frame test in it.
 - The release lane's `detect check` gate follows the launch smoke: the packaged app must find two
   cats in `two_cats.jpg` and must fail on a blank frame; `test-detect-check.sh` holds the gate's
-  wiring with a fake app (recipes `consumer.omni-detect-check-*`). The webcam frame test also
+  wiring with a fake app (recipes `consumer.omni-detect-check-*`). On Windows `Test-OnnxSelfCheck.ps1` runs the
+  same `--detect-check` and, with `-TextModel`, `--text-check` on every installed MSI and MSIX; both lanes write the
+  tiny model with the hub's standard-library generator first. The webcam frame test also
   requires the real core's first event to read `ort on cpu`.
 - The `text check` gate runs the packaged app's `--text-check` on the hub's tiny GenAI model, which must decode
   `defg`, and on a missing model directory, which must exit 1; `test-text-check.sh` holds the wiring (recipes
