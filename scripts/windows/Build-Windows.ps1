@@ -9,7 +9,7 @@ param(
     [string] $RustCrateDir = "third_party\OxidANT",
     [string] $RustDllName = "oxidant.dll",
     [string] $Configurations = "",
-    # Dart entrypoint; empty = lib/main.dart. The integration app sets integration_test/simple_test.dart.
+    # Dart entrypoint; empty = lib/main.dart. The integration app sets integration_test/desktop_test.dart.
     [string] $FlutterTarget = "",
     [string] $CMakeGenerator = "Ninja",
     [string] $CMakeBuildType = "Release",

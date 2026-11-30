@@ -14,7 +14,7 @@
 param(
     [string]$Configuration = 'clangcl-debug',
     [string]$RunnerDir = 'build\windows\x64\runner\x64-ClangCL-Windows-Debug',
-    [string]$FlutterTarget = 'integration_test/simple_test.dart'
+    [string]$FlutterTarget = 'integration_test/desktop_test.dart'
 )
 
 Set-StrictMode -Version Latest

@@ -105,6 +105,19 @@ namespace test {
         EXPECT_EQ(std::memcmp(frame->buffer, pushed, sizeof pushed), 0);
     }
 
+    TEST(KataglyphisTexture, HasPushedFrameTurnsTrueOnTheFirstAcceptedFrame)
+    {
+        KataglyphisTexture texture(2, 2, 0, 0, 255);
+        const std::vector<uint8_t> green(16, 255);
+        EXPECT_FALSE(texture.HasPushedFrame());
+        EXPECT_FALSE(texture.PushFrame(nullptr, 2, 2));
+        EXPECT_FALSE(texture.HasPushedFrame());
+        EXPECT_TRUE(texture.PushFrame(green.data(), 2, 2));
+        EXPECT_TRUE(texture.HasPushedFrame());
+        texture.SetColor(1, 2, 3);
+        EXPECT_TRUE(texture.HasPushedFrame());
+    }
+
     namespace {
 
         // What one call answered: a value, an error code, or that the method is unknown.
@@ -155,6 +168,23 @@ namespace test {
         plugin.HandleMethodCall(MethodCall("create", std::make_unique<EncodableValue>(size)), Recorder(reply));
         EXPECT_EQ(reply.error, "bad_args");
         EXPECT_FALSE(reply.success);
+    }
+
+    TEST(KataglyphisNativeInferencePlugin, HasPushedFrameIsFalseWithoutATexture)
+    {
+        KataglyphisNativeInferencePlugin plugin;
+        bool answered = false;
+        bool pushed = true;
+        plugin.HandleMethodCall(MethodCall("hasPushedFrame", std::make_unique<EncodableValue>()),
+          std::make_unique<MethodResultFunctions<>>(
+            [&](const EncodableValue *value) {
+                answered = true;
+                pushed = std::get<bool>(*value);
+            },
+            nullptr,
+            nullptr));
+        EXPECT_TRUE(answered);
+        EXPECT_FALSE(pushed);
     }
 
     TEST(KataglyphisNativeInferencePlugin, GetPlatformVersion)

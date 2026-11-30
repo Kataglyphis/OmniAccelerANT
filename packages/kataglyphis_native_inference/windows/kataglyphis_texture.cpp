@@ -49,6 +49,7 @@ bool KataglyphisTexture::PushFrame(const uint8_t *rgba, uint32_t width, uint32_t
         }
         std::memcpy(buffer_.get(), rgba, size);
     }
+    has_pushed_.store(true);
     if (texture_registrar_ && texture_id_ >= 0) { texture_registrar_->MarkTextureFrameAvailable(texture_id_); }
     return true;
 }

@@ -7,6 +7,7 @@
 #include <flutter/texture_registrar.h>
 #include <flutter_texture_registrar.h>
 
+#include <atomic>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -27,6 +28,9 @@ class KataglyphisTexture
 
     /// Copies one packed RGBA frame in and marks it available; callable from any thread.
     bool PushFrame(const uint8_t *rgba, uint32_t width, uint32_t height);
+
+    /// Whether PushFrame has accepted a frame; the integration test's proof that a frame crossed the C ABI.
+    bool HasPushedFrame() const { return has_pushed_.load(); }
 
     int64_t texture_id() const { return texture_id_; }
     void set_texture_id(int64_t id) { texture_id_ = id; }
@@ -60,6 +64,7 @@ class KataglyphisTexture
 
     // Guards buffer_/width_/height_ between PushFrame and the raster-thread callback.
     std::mutex frame_mutex_;
+    std::atomic<bool> has_pushed_{ false };
 
     flutter::TextureRegistrar *texture_registrar_;
 

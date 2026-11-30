@@ -2,12 +2,12 @@
 
 <#
 .SYNOPSIS
-  Drives integration_test/simple_test.dart against the clang-cl app the container built with -FlutterTarget.
+  Drives integration_test/desktop_test.dart against the clang-cl app the container built with -FlutterTarget.
 
 .DESCRIPTION
   `flutter test -d windows` would build the app itself with Flutter's MSVC default; every Windows build
   here is clang-cl. The container therefore builds the app with Build-Windows.ps1 -FlutterTarget
-  integration_test/simple_test.dart, and this script only drives it through `flutter drive
+  integration_test/desktop_test.dart, and this script only drives it through `flutter drive
   --use-application-binary`, which builds nothing. Needs a host with a desktop (never the container)
   and the Flutter SDK at the image's version.
 
@@ -20,7 +20,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$AppDir,
-    [string]$Target = 'integration_test/simple_test.dart',
+    [string]$Target = 'integration_test/desktop_test.dart',
     [string]$Driver = 'test_driver/integration_test.dart',
     [string]$FlutterExe = 'flutter'
 )

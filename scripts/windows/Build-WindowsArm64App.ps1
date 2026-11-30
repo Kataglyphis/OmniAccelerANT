@@ -17,7 +17,7 @@ param(
     [string]$InstallDir = '',
     # Release, or Debug without a sanitizer (the plugin takes ASan on x64 only); /MD stays, the x64 lane's Debug flags strip _DEBUG.
     [ValidateSet('Release', 'Debug')][string]$Configuration = 'Release',
-    # Dart entrypoint; empty = lib/main.dart. The integration app sets integration_test/simple_test.dart.
+    # Dart entrypoint; empty = lib/main.dart. The integration app sets integration_test/desktop_test.dart.
     [string]$FlutterTarget = ''
 )
 

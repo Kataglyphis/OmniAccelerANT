@@ -6,15 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
-import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 
-/// A test-pattern frame travels Rust -> knt_push_frame -> the Linux texture; the push path needs no camera.
+import 'support/rust_lib.dart';
+
+/// A test-pattern frame travels Rust -> knt_push_frame -> the native texture; the push path needs no camera.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await RustLib.init();
+    await initRustLibOnce();
   });
 
   testWidgets('a test-pattern frame reaches the native texture', (
@@ -64,9 +65,11 @@ void main() {
     );
     expect(tester.widget<Text>(provider).data, 'ort on cpu');
 
-    await tester.tap(find.text('Stop'));
+    final Finder stop = find.text('Stop');
+    await tester.ensureVisible(stop);
+    await tester.tap(stop);
     await tester.pump();
-  }, skip: !Platform.isLinux);
+  }, skip: !(Platform.isLinux || Platform.isWindows));
 }
 
 /// Pumps until [done] holds; a texture id arrives over a platform channel, so pumpAndSettle cannot wait for it.

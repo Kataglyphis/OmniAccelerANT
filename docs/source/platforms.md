@@ -359,7 +359,7 @@ two more jobs:
 
 - `build-clang-debug` runs `Build-WindowsDebugApps.ps1` in one container (since 2026-10-15): the
   `clangcl-debug` preset (ASan + UBSan), copied to `…-Debug-app`, then the same preset with
-  `-FlutterTarget integration_test/simple_test.dart` on the first build's tree, where a container
+  `-FlutterTarget integration_test/desktop_test.dart` on the first build's tree, where a container
   of its own rebuilt all 520 targets (11:45 of 14.9 min). Both carry Microsoft's ASan runtime
   (`Stage-AsanRuntime.ps1`), as `Start-Windows.ps1` stages it locally. The launch smoke runs the
   `…-Debug-app` copy; `Invoke-WindowsIntegrationTest.ps1` drives the integration twin, which stays

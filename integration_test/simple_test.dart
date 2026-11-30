@@ -1,14 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:omni_accelerant/main.dart';
-import 'package:omni_accelerant/src/rust/frb_generated.dart';
+
+import 'support/rust_lib.dart';
 
 /// The app initializes and mounts with the Rust bridge loaded.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await RustLib.init();
+    await initRustLibOnce();
   });
 
   group('App Initialization', () {

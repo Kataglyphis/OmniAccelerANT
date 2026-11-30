@@ -235,7 +235,7 @@ jobs:
       # The integration app: the same arm64 Debug build, rebuilt with the test as its Dart entrypoint.
       - name: Build the app (integration target)
         run: |
-          pwsh -NoProfile -File scripts\windows\Build-WindowsArm64App.ps1 -Configuration Debug -BuildDir build\windows\arm64-clangcl-debug -FlutterTarget integration_test/simple_test.dart *>&1 | Tee-Object -FilePath flutter-build-debug-integration.log
+          pwsh -NoProfile -File scripts\windows\Build-WindowsArm64App.ps1 -Configuration Debug -BuildDir build\windows\arm64-clangcl-debug -FlutterTarget integration_test/desktop_test.dart *>&1 | Tee-Object -FilePath flutter-build-debug-integration.log
           if ($LASTEXITCODE) { throw "Build-WindowsArm64App.ps1 -FlutterTarget failed (exit $LASTEXITCODE); the whole log is the artifact" }
 
       - name: Upload the integration build log

@@ -53,6 +53,11 @@ namespace {
     {
         const std::string &method = call.method_name();
 
+        if (method == "hasPushedFrame") {
+            result->Success(flutter::EncodableValue(texture != nullptr && texture->HasPushedFrame()));
+            return true;
+        }
+
         if (method == "setColor") {
             if (!texture) {
                 result->Error("no_texture", "No texture created");
