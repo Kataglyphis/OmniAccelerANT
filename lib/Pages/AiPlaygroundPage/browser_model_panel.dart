@@ -106,44 +106,7 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                     ),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
-                ...switch (model.state) {
-                  BrowserModelState.loading => <Widget>[
-                    LinearProgressIndicator(
-                      value: model.total > 0 ? model.bytes / model.total : null,
-                    ),
-                    Text(
-                      l10n.aiBrowserLoading(
-                        (model.bytes / 1000000).round(),
-                        (model.total / 1000000).round(),
-                      ),
-                    ),
-                  ],
-                  BrowserModelState.loaded => <Widget>[
-                    Text(l10n.aiBrowserLoaded(backend)),
-                    Text(l10n.aiBrowserExamples),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 4,
-                      children: <Widget>[
-                        for (final prompt in browserExamplePrompts)
-                          ActionChip(
-                            label: Text(prompt),
-                            onPressed: widget.busy
-                                ? null
-                                : () => widget.onExample(prompt),
-                          ),
-                      ],
-                    ),
-                  ],
-                  _ => <Widget>[
-                    if (backend.isNotEmpty) Text(l10n.aiBrowserRunsOn(backend)),
-                    FilledButton.icon(
-                      onPressed: plan == null ? null : model.load,
-                      icon: const Icon(Icons.download),
-                      label: Text(l10n.aiBrowserLoad(plan?.megabytes ?? 0)),
-                    ),
-                  ],
-                },
+                ..._stateRows(model, plan, backend, l10n),
               ],
             ),
           ),
@@ -151,4 +114,47 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
       },
     );
   }
+
+  /// What the model's state offers: progress while loading, examples once loaded, else the load button.
+  List<Widget> _stateRows(
+    BrowserTextModel model,
+    TextModelPlan? plan,
+    String backend,
+    AppLocalizations l10n,
+  ) => switch (model.state) {
+    BrowserModelState.loading => <Widget>[
+      LinearProgressIndicator(
+        value: model.total > 0 ? model.bytes / model.total : null,
+      ),
+      Text(
+        l10n.aiBrowserLoading(
+          (model.bytes / 1000000).round(),
+          (model.total / 1000000).round(),
+        ),
+      ),
+    ],
+    BrowserModelState.loaded => <Widget>[
+      Text(l10n.aiBrowserLoaded(backend)),
+      Text(l10n.aiBrowserExamples),
+      Wrap(
+        spacing: 8,
+        runSpacing: 4,
+        children: <Widget>[
+          for (final prompt in browserExamplePrompts)
+            ActionChip(
+              label: Text(prompt),
+              onPressed: widget.busy ? null : () => widget.onExample(prompt),
+            ),
+        ],
+      ),
+    ],
+    _ => <Widget>[
+      if (backend.isNotEmpty) Text(l10n.aiBrowserRunsOn(backend)),
+      FilledButton.icon(
+        onPressed: plan == null ? null : model.load,
+        icon: const Icon(Icons.download),
+        label: Text(l10n.aiBrowserLoad(plan?.megabytes ?? 0)),
+      ),
+    ],
+  };
 }

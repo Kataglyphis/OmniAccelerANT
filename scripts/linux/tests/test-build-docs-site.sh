@@ -44,7 +44,7 @@ t_assert_ok grep -qx 'MODELS_LOCK="third_party/OxidANT/resources/models/models.l
 copied="$(grep -nx 'cp -R build/web "${APP_DIR}"' "${script}" | cut -d: -f1)"
 mirrored="$(grep -n 'mirror-app-models.py)" --out "${APP_DIR}"' "${script}" | cut -d: -f1)"
 t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
-t_assert_ok grep -qx $'\t--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx \\\\' "${script}"
+t_assert_ok grep -qxF $'\t--model "${MODELS_LOCK}" "$(locked_model_name "${MODELS_LOCK}")" \\' "${script}"
 
 t_case "the playground's browser model is mirrored in the same call, unpacked from its own lock with its release's texts"
 t_assert_ok grep -qx 'TEXT_MODELS_LOCK="scripts/web/text-models.lock"' "${script}"

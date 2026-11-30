@@ -7,6 +7,8 @@ _docs_site_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${_docs_site_dir}/lib/ci-lane-libs.sh"
 # shellcheck source=scripts/linux/lib/web-app-build.sh
 source "${_docs_site_dir}/lib/web-app-build.sh"
+# shellcheck source=scripts/linux/observant/lib/locked-model.sh
+source "${_docs_site_dir}/observant/lib/locked-model.sh"
 
 SITE_DIR="doc/api"
 APP_DIR="${SITE_DIR}/app"
@@ -55,7 +57,7 @@ rm -rf "${APP_DIR}"
 cp -R build/web "${APP_DIR}"
 # The Images page's detector and the playground's browser model, unpacked; before anything that lists the app's files.
 python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${APP_DIR}" \
-	--model "${MODELS_LOCK}" deim_dfine_n_coco.onnx \
+	--model "${MODELS_LOCK}" "$(locked_model_name "${MODELS_LOCK}")" \
 	--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web
 # The image's ORT Web builds under app/ort/, where the inference worker's loader reads ort/manifest.json.
 python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${APP_DIR}"

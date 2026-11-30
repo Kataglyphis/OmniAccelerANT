@@ -127,6 +127,32 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
     await _run(() => _backend.detect(bytes, threshold: threshold));
   }
 
+  /// The picked image with its boxes, the summary line and one line per box.
+  List<Widget> _result(
+    Uint8List image,
+    ImageDetection detection,
+    InferenceProbe probe,
+    AppLocalizations l10n,
+  ) => <Widget>[
+    DetectionView(image: image, result: detection),
+    const SizedBox(height: 8),
+    Text(
+      key: const Key('detection-summary'),
+      detection.detections.isEmpty
+          ? l10n.imageDetectionNothing(threshold)
+          : l10n.imageDetectionSummary(
+              detection.detections.length,
+              detection.totalMs.round(),
+              probe.provenance!.onGpu
+                  ? l10n.inferenceProviderGpu
+                  : l10n.inferenceProviderCpu,
+            ),
+    ),
+    for (final d in detection.detections)
+      Text('${d.label} · ${(d.score * 100).round()} %'),
+    const SizedBox(height: 12),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -170,25 +196,8 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (image != null && detection != null) ...[
-                    DetectionView(image: image, result: detection),
-                    const SizedBox(height: 8),
-                    Text(
-                      key: const Key('detection-summary'),
-                      detection.detections.isEmpty
-                          ? l10n.imageDetectionNothing(threshold)
-                          : l10n.imageDetectionSummary(
-                              detection.detections.length,
-                              detection.totalMs.round(),
-                              probe!.provenance!.onGpu
-                                  ? l10n.inferenceProviderGpu
-                                  : l10n.inferenceProviderCpu,
-                            ),
-                    ),
-                    for (final d in detection.detections)
-                      Text('${d.label} · ${(d.score * 100).round()} %'),
-                    const SizedBox(height: 12),
-                  ],
+                  if (image != null && detection != null)
+                    ..._result(image, detection, probe!, l10n),
                   Text(
                     l10n.cameraDetectionTitle,
                     style: Theme.of(context).textTheme.titleMedium,

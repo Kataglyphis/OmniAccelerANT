@@ -23,24 +23,10 @@ fi
 cp -R "$app" "$work/app"
 rm -rf "$work/app/ort" "$work/app/models"
 python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --source "$ort_source" --out "$work/app"
-python3 -I "$(antfrastructure_path linux/scripts/lib/fetch-data-lock.py)" --lock "$lock" --dest "$work/fetched" \
-  --only deim_dfine_n_coco.onnx --only deim_dfine_n_coco.LICENSE --only deim_dfine_n_coco.NOTICE
-# The hub mirror's tree and web manifest (docs-sites.md § The web manifest), written here until Omni's hub pin has mirror-app-models.py.
-python3 -I - "$work/fetched" "$work/app" <<'PY'
-import hashlib, json, shutil, sys
-from pathlib import Path
-src, app = Path(sys.argv[1]), Path(sys.argv[2])
-def place(name):
-    data = (src / name).read_bytes()
-    digest = hashlib.sha256(data).hexdigest()
-    (app / "models" / digest).mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src / name, app / "models" / digest / name)
-    return {"file": name, "path": f"models/{digest}/{name}", "sha256": digest, "size": len(data)}
-model = place("deim_dfine_n_coco.onnx")
-model.update(name="deim_dfine_n_coco", release={"repository": "Kataglyphis/ModelANT", "tag": "deim_dfine_n_coco-v2"},
-             licenses=[place("deim_dfine_n_coco.LICENSE"), place("deim_dfine_n_coco.NOTICE")])
-(app / "models" / "manifest.json").write_text(json.dumps({"schema_version": 1, "models": [model]}, indent=2) + "\n")
-PY
+# shellcheck source=scripts/linux/observant/lib/locked-model.sh
+source "$SCRIPT_DIR/../observant/lib/locked-model.sh"
+model="$(locked_model_name "$lock")"
+python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "$work/app" --model "$lock" "$model" >/dev/null
 
 # The camera view's path: the photo as a one-frame video Chrome plays as its camera, grabbed and sent by detectFrame.
 ffmpeg -loglevel error -i "$photo" -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -pix_fmt yuv420p -frames:v 1 "$work/cats.y4m"

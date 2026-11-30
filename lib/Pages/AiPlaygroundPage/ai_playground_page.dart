@@ -71,6 +71,15 @@ class AiPlaygroundView extends StatelessWidget {
 
   final AiPlaygroundController controller;
 
+  /// The last round's failure: a typed one by name, anything else as its message.
+  Widget _failure(BuildContext context, AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 8),
+    child: Text(switch (controller.failure) {
+      final TextFailure failure => describeTextFailure(failure, l10n),
+      null => l10n.aiError(controller.error!),
+    }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -110,19 +119,7 @@ class AiPlaygroundView extends StatelessWidget {
               ],
             ),
             if (controller.failure != null || controller.error != null)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  switch (controller.failure) {
-                    final TextFailure failure => describeTextFailure(
-                      failure,
-                      l10n,
-                    ),
-                    null => l10n.aiError(controller.error!),
-                  },
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ),
+              _failure(context, l10n),
             if (waiting)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -197,6 +194,105 @@ class PlaygroundSettingsForm extends StatelessWidget {
     ),
   );
 
+  /// The local model's directory and provider, or the endpoint's URL, model and key; the browser's model needs neither.
+  List<Widget> _sourceFields(
+    AppLocalizations l10n,
+    PlaygroundSettings s,
+    bool inBrowser,
+  ) => <Widget>[
+    if (s.kind == PlaygroundSourceKind.local && !inBrowser) ...<Widget>[
+      _field(l10n.aiModelDir, s.modelDir, (v) => _set(s.copyWith(modelDir: v))),
+      DropdownButtonFormField<String>(
+        initialValue: s.provider,
+        decoration: InputDecoration(labelText: l10n.aiProvider),
+        items: const <DropdownMenuItem<String>>[
+          DropdownMenuItem(value: 'cpu', child: Text('CPU')),
+          DropdownMenuItem(value: 'cuda', child: Text('CUDA')),
+          DropdownMenuItem(value: 'dml', child: Text('DirectML')),
+        ],
+        onChanged: (v) => _set(s.copyWith(provider: v)),
+      ),
+    ] else if (!inBrowser) ...<Widget>[
+      _field(
+        l10n.aiBaseUrl,
+        s.baseUrl,
+        (v) => _set(s.copyWith(baseUrl: v.trim())),
+      ),
+      _field(l10n.aiModel, s.model, (v) => _set(s.copyWith(model: v.trim()))),
+      _field(
+        l10n.aiApiKey,
+        s.apiKey,
+        (v) => _set(s.copyWith(apiKey: v)),
+        secret: true,
+      ),
+    ],
+  ];
+
+  /// Collapsed: the defaults suit a chat, and the knobs are for those who look for them.
+  Widget _advanced(
+    AppLocalizations l10n,
+    PlaygroundSettings s,
+    bool inBrowser,
+  ) => ExpansionTile(
+    title: Text(l10n.aiAdvanced),
+    children: <Widget>[
+      _field(
+        l10n.aiMaxTokens,
+        '${s.maxNewTokens}',
+        (v) =>
+            _set(s.copyWith(maxNewTokens: int.tryParse(v) ?? s.maxNewTokens)),
+      ),
+      Text('${l10n.aiTemperature}: ${s.temperature.toStringAsFixed(2)}'),
+      Slider(
+        value: s.temperature,
+        max: 1.5,
+        divisions: 30,
+        onChanged: (v) => _set(s.copyWith(temperature: v)),
+      ),
+      _field(
+        l10n.aiTopK,
+        '${s.topK}',
+        (v) => _set(s.copyWith(topK: _topK(v.trim()) ?? s.topK)),
+      ),
+      Text('${l10n.aiTopP}: ${s.topP.toStringAsFixed(2)}'),
+      Slider(
+        value: s.topP,
+        min: 0.05,
+        divisions: 19,
+        onChanged: (v) => _set(s.copyWith(topP: v)),
+      ),
+      _field(
+        l10n.aiSeed,
+        s.seed?.toString() ?? '',
+        (v) => _set(
+          v.trim().isEmpty
+              ? s.copyWith(clearSeed: true)
+              : s.copyWith(seed: _seed(v.trim()) ?? s.seed),
+        ),
+      ),
+      if (inBrowser)
+        DropdownButtonFormField<BrowserTextBackend>(
+          initialValue: s.browserBackend,
+          decoration: InputDecoration(labelText: l10n.aiBrowserBackend),
+          items: <DropdownMenuItem<BrowserTextBackend>>[
+            DropdownMenuItem(
+              value: BrowserTextBackend.auto,
+              child: Text(l10n.aiBrowserBackendAuto),
+            ),
+            DropdownMenuItem(
+              value: BrowserTextBackend.webgpu,
+              child: Text(l10n.aiBrowserBackendWebgpu),
+            ),
+            DropdownMenuItem(
+              value: BrowserTextBackend.cpu,
+              child: Text(l10n.aiBrowserBackendCpu),
+            ),
+          ],
+          onChanged: (v) => _set(s.copyWith(browserBackend: v)),
+        ),
+    ],
+  );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -230,108 +326,13 @@ class PlaygroundSettingsForm extends StatelessWidget {
               l10n.aiLocalUnavailable,
               style: Theme.of(context).textTheme.bodySmall,
             ),
-          if (s.kind == PlaygroundSourceKind.local && !inBrowser) ...<Widget>[
-            _field(
-              l10n.aiModelDir,
-              s.modelDir,
-              (v) => _set(s.copyWith(modelDir: v)),
-            ),
-            DropdownButtonFormField<String>(
-              initialValue: s.provider,
-              decoration: InputDecoration(labelText: l10n.aiProvider),
-              items: const <DropdownMenuItem<String>>[
-                DropdownMenuItem(value: 'cpu', child: Text('CPU')),
-                DropdownMenuItem(value: 'cuda', child: Text('CUDA')),
-                DropdownMenuItem(value: 'dml', child: Text('DirectML')),
-              ],
-              onChanged: (v) => _set(s.copyWith(provider: v)),
-            ),
-          ] else if (!inBrowser) ...<Widget>[
-            _field(
-              l10n.aiBaseUrl,
-              s.baseUrl,
-              (v) => _set(s.copyWith(baseUrl: v.trim())),
-            ),
-            _field(
-              l10n.aiModel,
-              s.model,
-              (v) => _set(s.copyWith(model: v.trim())),
-            ),
-            _field(
-              l10n.aiApiKey,
-              s.apiKey,
-              (v) => _set(s.copyWith(apiKey: v)),
-              secret: true,
-            ),
-          ],
+          ..._sourceFields(l10n, s, inBrowser),
           _field(
             l10n.aiSystemPrompt,
             s.systemPrompt,
             (v) => _set(s.copyWith(systemPrompt: v)),
           ),
-          // Collapsed: the defaults suit a chat, and the knobs are for those who look for them.
-          ExpansionTile(
-            title: Text(l10n.aiAdvanced),
-            children: <Widget>[
-              _field(
-                l10n.aiMaxTokens,
-                '${s.maxNewTokens}',
-                (v) => _set(
-                  s.copyWith(maxNewTokens: int.tryParse(v) ?? s.maxNewTokens),
-                ),
-              ),
-              Text(
-                '${l10n.aiTemperature}: ${s.temperature.toStringAsFixed(2)}',
-              ),
-              Slider(
-                value: s.temperature,
-                max: 1.5,
-                divisions: 30,
-                onChanged: (v) => _set(s.copyWith(temperature: v)),
-              ),
-              _field(
-                l10n.aiTopK,
-                '${s.topK}',
-                (v) => _set(s.copyWith(topK: _topK(v.trim()) ?? s.topK)),
-              ),
-              Text('${l10n.aiTopP}: ${s.topP.toStringAsFixed(2)}'),
-              Slider(
-                value: s.topP,
-                min: 0.05,
-                divisions: 19,
-                onChanged: (v) => _set(s.copyWith(topP: v)),
-              ),
-              _field(
-                l10n.aiSeed,
-                s.seed?.toString() ?? '',
-                (v) => _set(
-                  v.trim().isEmpty
-                      ? s.copyWith(clearSeed: true)
-                      : s.copyWith(seed: _seed(v.trim()) ?? s.seed),
-                ),
-              ),
-              if (inBrowser)
-                DropdownButtonFormField<BrowserTextBackend>(
-                  initialValue: s.browserBackend,
-                  decoration: InputDecoration(labelText: l10n.aiBrowserBackend),
-                  items: <DropdownMenuItem<BrowserTextBackend>>[
-                    DropdownMenuItem(
-                      value: BrowserTextBackend.auto,
-                      child: Text(l10n.aiBrowserBackendAuto),
-                    ),
-                    DropdownMenuItem(
-                      value: BrowserTextBackend.webgpu,
-                      child: Text(l10n.aiBrowserBackendWebgpu),
-                    ),
-                    DropdownMenuItem(
-                      value: BrowserTextBackend.cpu,
-                      child: Text(l10n.aiBrowserBackendCpu),
-                    ),
-                  ],
-                  onChanged: (v) => _set(s.copyWith(browserBackend: v)),
-                ),
-            ],
-          ),
+          _advanced(l10n, s, inBrowser),
           _field(
             l10n.aiJsonSchema,
             s.jsonSchema,
