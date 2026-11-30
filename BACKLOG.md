@@ -237,13 +237,15 @@ Owned elsewhere:
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
   a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA, D3D12Core for DirectML, and the texts of the
   Rust crates llguidance links in. Linux is proven: run 46477723196 decoded `defg` with the bundle and with the
-  `.deb`, AppImage and tarball on a bare Ubuntu 26.04 (TP-W1.4, done), and 46472789863 staged and stamped GenAI on
-  both Windows lanes. Done when an installed Windows package decodes it too (TP-W1.3).
+  `.deb`, AppImage and tarball on a bare Ubuntu 26.04 (TP-W1.4, done), and 46487520327 decoded it with the installed
+  MSI and MSIX on x64 and arm64. Left: CUDA GenAI, D3D12Core, and the llguidance crates' original texts, generated
+  from its pinned Cargo.lock with the inventory's Cargo tooling and checked in CI (owner, 2026-11-30).
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check.
 - [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). `release.yml`'s
-  `gpu-receipts` job refuses every release until this is done. One command per machine runs the parity and profile
+  `gpu-receipts` job refuses every release until this is done. The machines are an RTX 2080 (NVIDIA) and an RX 9070 XT
+  (AMD) (owner, 2026-11-30). One command per machine runs the parity and profile
   checks on a downloaded candidate and records a receipt; `release.yml` then promotes a GPU package only through the
   hub's `resolve-gpu-producer` action and `shared/python/stage_gpu_artifact.py` (hub `docs/gpu-artifact-receipts.md`
   § *Stage checked bytes for a release*), which match the receipts to the artifact's bytes. Done when a release dry
