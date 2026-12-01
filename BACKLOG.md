@@ -461,6 +461,11 @@ Owned elsewhere:
 ## Open — packaging
 
 
+- [ ] **A rerun of only the failed GPU candidate jobs cannot find its producer** (S, ★★). Artifact names carry
+  `github.run_attempt`, but `gh run rerun --failed` keeps a green producer's attempt-1 artifacts while the rerun
+  clean-host job asks for attempt 2 (`windows-gpu-candidates.yml` run 46659120018: "Artifact not found for name:
+  unverified-omni-producer-amd-windows-x64-all-default-attempt-2"). Pass each producer's own attempt to its clean-host
+  job, in both GPU workflows. Done when a failed-only rerun of one clean-host job finds its producer.
 - [ ] **`--onnx-check` from a real NVIDIA package with the pinned CUDA probe** (S, ★★). OxidANT since 02d1d88 runs one
   kernel first and names the card (third_party/ANTfrastructure/docs/linux-accelerator-images.md, A card without a CUDA
   kernel); the plugin links no inference library since owner D1. On 2026-11-04 an older NVIDIA package with the then
