@@ -11,7 +11,7 @@ and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/
 | Source | Platforms | How |
 | --- | --- | --- |
 | Endpoint | every platform | An OpenAI-compatible server by base URL, model and optional API key. The default is `http://127.0.0.1:18200` with `smollm2_135m_instruct-cpu`, OrchestrANT's `orchestrant-serve` on ModelANT's SmolLM2 |
-| Local model | Linux, Windows | A GenAI model directory, run in the app's process on the chain's ONNX Runtime GenAI with the CPU, CUDA or DirectML provider |
+| Local model | Linux, Windows | A model from OxidANT's `llm.lock`, downloaded in the app ([below](#downloading-a-model)), run in the app's process on the chain's ONNX Runtime GenAI with the CPU, CUDA or DirectML provider |
 | Local model | web | ModelANT's SmolLM2-135M web export in the browser's inference worker on ORT Web, WebGPU or CPU; the web's default ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
 
 Native builds go through OxidANT's `text_generate`, which streams each piece as it is decoded. The
@@ -20,6 +20,24 @@ arrive; a server that answers whole instead is shown at once, with a decode rate
 whole time as the time to the first token. The native local
 option is offered only where `text_local_available` loads the chain GenAI, which only the build image
 installs: no app package stages GenAI yet.
+
+## Downloading a model
+
+No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's
+`resources/models/llm.lock`, compiled into the core, with the size a HEAD request reports, and downloads one on
+click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
+[OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).
+
+- Progress streams per MiB; *Cancel download* ends it, and nothing is kept.
+- The archive is checked against the lock's SHA-256 before it is unpacked. A changed byte deletes it and the page
+  says *The download failed its SHA-256 check and was deleted*. Every `TextModelFailureKind` has its sentence in
+  `describeModelFailure`.
+- Unpacking goes through a scratch directory and one rename and refuses entries outside the model's directory.
+- A model unpacked before, by the app or by the hub's `fetch-data-lock.py`, is found by its stamp and used on load.
+  The directory in use is the saved `modelDir`; a message waits until there is one.
+
+The web build has no such list: its *Local* source is the browser model the site mirrors, each file checked by
+SHA-256 in the worker, and a mismatch is worded the same way ([browser-port.md § *Text AI*](browser-port.md#text-ai)).
 
 ## The web build's endpoint client
 
@@ -119,12 +137,17 @@ under the store's directory and finds no trace of it, then restores the rest in 
 as a restart does. It also covers a broken file, a store that cannot write, the default store through
 the mocked support directory, the request body and the three new fields.
 
-`integration_test/text_generate_test.dart` runs on the Linux lanes in the built app, under Xvfb,
-against the chain GenAI through OxidANT's bridge. The lane writes the hub's tiny GenAI model
-(`tiny-genai-model.py`) and fetches SmolLM2-135M through the hub's `fetch-data-lock.py` from
-`third_party/OxidANT/resources/models/llm.lock`, checked by sha256, then passes both directories as
-`--dart-define`s. Greedy decoding of `abc` must give exactly `defg`, and SmolLM2-135M's answer to
-"What is the capital of France?" must contain `Paris`. A third test points the playground at a
+`test/native_model_panel_test.dart` drives the download panel against a mocked core: the catalog with its sizes,
+progress, the model put in use, a failed SHA-256 check, cancel, a model found on load, and a sentence for every
+failure kind.
+
+`integration_test/text_generate_test.dart` runs on the Linux lanes in the built app, under Xvfb, and on both
+Windows lanes (`desktop_test.dart`), against the chain GenAI through OxidANT's bridge. The lane writes the hub's tiny
+GenAI model (`tiny-genai-model.py`) and names a download root (`KATAGLYPHIS_LLM_MODEL_ROOT`). The test packs the
+tiny model as a `.tgz`, serves it from loopback with one byte changed (refused as `hashMismatch`, nothing left) and
+whole (unpacked, decodes `defg`). Then the page's own store downloads SmolLM2-135M from the catalog's GitHub URL,
+and its answer to "What is the capital of France?" must contain `Paris`. Greedy decoding of `abc` must give exactly
+`defg`. A third test points the playground at a
 recording loopback server and checks that the request body carries `seed`, `response_format` and
 `stop`. An unset model directory fails the test rather than skipping it.
 

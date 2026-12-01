@@ -658,9 +658,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Build führt kein lokales Modell aus; die Linux- und Windows-Builds tun es über das ONNX Runtime GenAI der Chain.';
 
   @override
-  String get aiModelDir => 'GenAI-Modellverzeichnis';
-
-  @override
   String get aiProvider => 'Ausführungsanbieter';
 
   @override
@@ -1032,4 +1029,71 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiBrowserExamples => 'Zum Ausprobieren:';
+
+  @override
+  String get aiModelsTitle => 'Sprachmodelle auf diesem Gerät';
+
+  @override
+  String get aiModelsNote =>
+      'Aus dem Release geladen, das OxidANTs Modell-Lock nennt, und vor dem Entpacken per SHA-256 geprüft.';
+
+  @override
+  String aiModelSize(String name, int megabytes) {
+    return '$name: $megabytes MB';
+  }
+
+  @override
+  String aiModelSizeUnknown(String name) {
+    return '$name: Größe noch unbekannt';
+  }
+
+  @override
+  String get aiModelDownload => 'Herunterladen';
+
+  @override
+  String get aiModelUse => 'Verwenden';
+
+  @override
+  String get aiModelInUse => 'In Verwendung';
+
+  @override
+  String get aiModelCancel => 'Download abbrechen';
+
+  @override
+  String aiModelDownloading(int done, String total) {
+    return 'Laden und prüfen: $done von $total MB';
+  }
+
+  @override
+  String get aiModelNone =>
+      'Laden Sie ein Modell herunter, bevor Sie eine Nachricht senden.';
+
+  @override
+  String aiModelFailedHash(String detail) {
+    return 'Der Download hat die SHA-256-Prüfung nicht bestanden und wurde gelöscht: $detail';
+  }
+
+  @override
+  String aiModelFailedNetwork(String detail) {
+    return 'Der Download ist fehlgeschlagen: $detail';
+  }
+
+  @override
+  String aiModelFailedArchive(String detail) {
+    return 'Das Modellarchiv wurde abgelehnt: $detail';
+  }
+
+  @override
+  String aiModelFailedStorage(String detail) {
+    return 'Das Modell konnte nicht gespeichert werden: $detail';
+  }
+
+  @override
+  String get aiModelFailedCancelled =>
+      'Der Download wurde abgebrochen; nichts wurde behalten.';
+
+  @override
+  String aiModelFailedUnsupported(String detail) {
+    return 'Dieser Build kann keine Modelle herunterladen: $detail';
+  }
 }

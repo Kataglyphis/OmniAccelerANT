@@ -2289,6 +2289,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "oxidant"
    ],
    "version": "0.10.4",
@@ -3096,6 +3097,35 @@
    "name": "cpufeatures",
    "source": "https://github.com/RustCrypto/utils",
    "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io cpufeatures@0.2.17",
+     "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io cpufeatures@0.2.17",
+     "sha256": "ae9baa7beea910273c2f384c2a6b721fb7bd02bda3436074a1072e4ee689f985"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.2.17"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "cpufeatures",
+   "source": "https://github.com/RustCrypto/utils",
+   "targets": [
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu"
    ],
@@ -3414,6 +3444,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "oxidant"
    ],
    "version": "0.1.7",
@@ -3849,6 +3880,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "oxidant"
    ],
    "version": "0.10.7",
@@ -5067,6 +5099,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "oxidant"
    ],
    "version": "0.14.7",
@@ -7202,6 +7235,66 @@
    "wasm_roots": [
     "kataglyphis_observant"
    ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "liblzma-sys",
+   "source": "https://github.com/portable-network-archive/liblzma-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "riscv64gc-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io liblzma-sys@0.4.9",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io liblzma-sys@0.4.9",
+     "sha256": "a90e2da47bdc152cfb89e1fb09972143056c417ddbf86122babc83d0a8ad81d1"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.4.9"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "liblzma",
+   "source": "https://github.com/portable-network-archive/liblzma-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "riscv64gc-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io liblzma@0.4.9",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io liblzma@0.4.9",
+     "sha256": "a90e2da47bdc152cfb89e1fb09972143056c417ddbf86122babc83d0a8ad81d1"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.4.9"
   },
   {
    "ecosystem": "cargo",
@@ -9918,6 +10011,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "oxidant"
    ],
    "version": "0.6.4",
@@ -11272,6 +11366,36 @@
     "oxidant"
    ],
    "version": "4.10.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "sha2",
+   "source": "https://github.com/RustCrypto/hashes",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "riscv64gc-unknown-linux-gnu",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE-APACHE",
+     "provenance": "crates.io sha2@0.10.9",
+     "sha256": "a9040321c3712d8fd0b09cf52b17445de04a23a10165049ae187cd39e5c86be5"
+    },
+    {
+     "name": "package/LICENSE-MIT",
+     "provenance": "crates.io sha2@0.10.9",
+     "sha256": "b4eb00df6e2a4d22518fcaa6a2b4646f249b3a3c9814509b22bd2091f1392ff1"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.10.9"
   },
   {
    "ecosystem": "cargo",
@@ -12887,6 +13011,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "oxidant"
    ],
    "version": "1.20.1",
@@ -15430,7 +15555,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "96fddb1c04b583d02a25d9b63946a01441899f51a0fd6bdaec7102c872a88172"
+  "third_party/OxidANT/Cargo.lock": "07e4d28005f61fccc673f842b19049ab4337006ca1c01df479f9d1c52f2f1196"
  },
  "schema": 1,
  "text_files": [

@@ -651,9 +651,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This build runs no local model; Linux and Windows builds do through the chain\'s ONNX Runtime GenAI.';
 
   @override
-  String get aiModelDir => 'GenAI model directory';
-
-  @override
   String get aiProvider => 'Execution provider';
 
   @override
@@ -1020,4 +1017,70 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiBrowserExamples => 'Try one:';
+
+  @override
+  String get aiModelsTitle => 'Language models on this device';
+
+  @override
+  String get aiModelsNote =>
+      'Downloaded from the release OxidANT\'s model lock names and checked by SHA-256 before it is unpacked.';
+
+  @override
+  String aiModelSize(String name, int megabytes) {
+    return '$name: $megabytes MB';
+  }
+
+  @override
+  String aiModelSizeUnknown(String name) {
+    return '$name: size not known yet';
+  }
+
+  @override
+  String get aiModelDownload => 'Download';
+
+  @override
+  String get aiModelUse => 'Use';
+
+  @override
+  String get aiModelInUse => 'In use';
+
+  @override
+  String get aiModelCancel => 'Cancel download';
+
+  @override
+  String aiModelDownloading(int done, String total) {
+    return 'Downloading and checking: $done of $total MB';
+  }
+
+  @override
+  String get aiModelNone => 'Download a model before you send a message.';
+
+  @override
+  String aiModelFailedHash(String detail) {
+    return 'The download failed its SHA-256 check and was deleted: $detail';
+  }
+
+  @override
+  String aiModelFailedNetwork(String detail) {
+    return 'The download failed: $detail';
+  }
+
+  @override
+  String aiModelFailedArchive(String detail) {
+    return 'The model archive was refused: $detail';
+  }
+
+  @override
+  String aiModelFailedStorage(String detail) {
+    return 'The model could not be saved: $detail';
+  }
+
+  @override
+  String get aiModelFailedCancelled =>
+      'The download was cancelled; nothing was kept.';
+
+  @override
+  String aiModelFailedUnsupported(String detail) {
+    return 'This build cannot download models: $detail';
+  }
 }

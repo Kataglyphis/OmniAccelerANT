@@ -111,11 +111,11 @@ if [[ "$BUILD_MODE" == "release" ]]; then
   run_gate "integration test" omni_ci_package_smoke run_integration_test
   # Rust -> knt_push_frame -> texture with a test pattern: CI has no camera, and the push path needs none.
   run_gate "webcam frame test" omni_ci_package_smoke run_integration_test integration_test/webcam_frame_test.dart
-  # The chain GenAI through OxidANT's bridge: the tiny model's exact tokens and SmolLM2-135M's answer.
+  # The chain GenAI through OxidANT's bridge: the tiny model's exact tokens and SmolLM2-135M's answer, downloaded by the app.
   text_models="${REPO_ROOT}/build/text-models"
   run_gate "text generation test" omni_ci_package_smoke run_integration_test integration_test/text_generate_test.dart \
     --dart-define=KATAGLYPHIS_TINY_MODEL_DIR="${text_models}/tiny" \
-    --dart-define=KATAGLYPHIS_LLM_MODEL_DIR="${text_models}/smollm2_135m_instruct-cpu"
+    --dart-define=KATAGLYPHIS_LLM_MODEL_ROOT="${text_models}/downloaded"
   # One arch is enough to track the Dart side, and a profile build costs minutes.
   if [[ "$MATRIX_ARCH" == "x64" ]]; then
     run_gate "frontend performance" omni_ci_package_smoke run_frontend_performance

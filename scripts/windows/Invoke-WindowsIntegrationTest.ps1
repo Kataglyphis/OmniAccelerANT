@@ -17,8 +17,8 @@
 .PARAMETER FlutterExe
   The Flutter launcher; defaults to `flutter` on PATH (the CI step clones the image's version).
 .PARAMETER TextModels
-  A directory for the text test's models: the hub's tiny GenAI model and SmolLM2-135M from OxidANT's llm.lock,
-  written there with the standard-library Python on PATH and named to the app through its environment.
+  A directory for the text test's models: the hub's tiny GenAI model, written with the standard-library Python on
+  PATH, and the root the app downloads SmolLM2-135M into from OxidANT's llm.lock; both named through its environment.
 #>
 [CmdletBinding()]
 param(
@@ -45,11 +45,9 @@ try {
         $null = New-Item -ItemType Directory -Force -Path $TextModels
         & python third_party/ANTfrastructure/linux/scripts/lib/tiny-genai-model.py --out (Join-Path $TextModels 'tiny')
         if ($LASTEXITCODE) { throw "tiny GenAI model generation exited $LASTEXITCODE" }
-        & python third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py --lock third_party/OxidANT/resources/models/llm.lock --dest $TextModels --extract
-        if ($LASTEXITCODE) { throw "fetching OxidANT's llm.lock models exited $LASTEXITCODE" }
         # The app reads these at run time: it is built in the container, where the host's paths do not exist.
         $env:KATAGLYPHIS_TINY_MODEL_DIR = Join-Path $TextModels 'tiny'
-        $env:KATAGLYPHIS_LLM_MODEL_DIR = Join-Path $TextModels 'smollm2_135m_instruct-cpu'
+        $env:KATAGLYPHIS_LLM_MODEL_ROOT = Join-Path $TextModels 'downloaded'
     }
     Write-Host "Driving $Target against $exe"
     & $FlutterExe drive --driver $Driver --target $Target -d windows --use-application-binary $exe

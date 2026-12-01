@@ -10,6 +10,7 @@ import 'api/esp32.dart';
 import 'api/onnx.dart';
 import 'api/simple.dart';
 import 'api/text.dart';
+import 'api/text_models.dart';
 import 'api/webcam.dart';
 
 import 'dart:async';
@@ -60,6 +61,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RustStreamSink<TextEvent> dco_decode_StreamSink_text_event_Sse(dynamic raw);
 
   @protected
+  RustStreamSink<TextModelEvent> dco_decode_StreamSink_text_model_event_Sse(
+    dynamic raw,
+  );
+
+  @protected
   String dco_decode_String(dynamic raw);
 
   @protected
@@ -79,6 +85,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextFinishReason dco_decode_box_autoadd_text_finish_reason(dynamic raw);
+
+  @protected
+  TextModelEntry dco_decode_box_autoadd_text_model_entry(dynamic raw);
+
+  @protected
+  TextModelFailure dco_decode_box_autoadd_text_model_failure(dynamic raw);
 
   @protected
   TextOptions dco_decode_box_autoadd_text_options(dynamic raw);
@@ -162,6 +174,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TextMessage> dco_decode_list_text_message(dynamic raw);
 
   @protected
+  List<TextModelEntry> dco_decode_list_text_model_entry(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
@@ -178,6 +193,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextFinishReason? dco_decode_opt_box_autoadd_text_finish_reason(dynamic raw);
+
+  @protected
+  TextModelFailure? dco_decode_opt_box_autoadd_text_model_failure(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
@@ -205,6 +223,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextMessage dco_decode_text_message(dynamic raw);
+
+  @protected
+  TextModelEntry dco_decode_text_model_entry(dynamic raw);
+
+  @protected
+  TextModelEvent dco_decode_text_model_event(dynamic raw);
+
+  @protected
+  TextModelEventKind dco_decode_text_model_event_kind(dynamic raw);
+
+  @protected
+  TextModelFailure dco_decode_text_model_failure(dynamic raw);
+
+  @protected
+  TextModelFailureKind dco_decode_text_model_failure_kind(dynamic raw);
 
   @protected
   TextOptions dco_decode_text_options(dynamic raw);
@@ -264,6 +297,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<TextModelEvent> sse_decode_StreamSink_text_model_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
@@ -283,6 +321,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextFinishReason sse_decode_box_autoadd_text_finish_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TextModelEntry sse_decode_box_autoadd_text_model_entry(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TextModelFailure sse_decode_box_autoadd_text_model_failure(
     SseDeserializer deserializer,
   );
 
@@ -374,6 +422,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TextMessage> sse_decode_list_text_message(SseDeserializer deserializer);
 
   @protected
+  List<TextModelEntry> sse_decode_list_text_model_entry(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
@@ -392,6 +445,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextFinishReason? sse_decode_opt_box_autoadd_text_finish_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TextModelFailure? sse_decode_opt_box_autoadd_text_model_failure(
     SseDeserializer deserializer,
   );
 
@@ -421,6 +479,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextMessage sse_decode_text_message(SseDeserializer deserializer);
+
+  @protected
+  TextModelEntry sse_decode_text_model_entry(SseDeserializer deserializer);
+
+  @protected
+  TextModelEvent sse_decode_text_model_event(SseDeserializer deserializer);
+
+  @protected
+  TextModelEventKind sse_decode_text_model_event_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TextModelFailure sse_decode_text_model_failure(SseDeserializer deserializer);
+
+  @protected
+  TextModelFailureKind sse_decode_text_model_failure_kind(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TextOptions sse_decode_text_options(SseDeserializer deserializer);
@@ -490,6 +567,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_text_model_event_Sse(
+    RustStreamSink<TextModelEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
@@ -513,6 +596,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_text_finish_reason(
     TextFinishReason self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_text_model_entry(
+    TextModelEntry self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_text_model_failure(
+    TextModelFailure self,
     SseSerializer serializer,
   );
 
@@ -635,6 +730,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_text_model_entry(
+    List<TextModelEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
@@ -655,6 +756,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_text_finish_reason(
     TextFinishReason? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_text_model_failure(
+    TextModelFailure? self,
     SseSerializer serializer,
   );
 
@@ -690,6 +797,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_text_message(TextMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_text_model_entry(
+    TextModelEntry self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_text_model_event(
+    TextModelEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_text_model_event_kind(
+    TextModelEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_text_model_failure(
+    TextModelFailure self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_text_model_failure_kind(
+    TextModelFailureKind self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_text_options(TextOptions self, SseSerializer serializer);

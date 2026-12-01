@@ -1,15 +1,20 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
+import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
-/// The lane writes both: the hub's tiny GenAI model and the SmolLM2-135M directory from OxidANT's llm.lock.
+/// The lane writes the hub's tiny GenAI model and names the root the app downloads OxidANT's llm.lock models into.
 /// Windows builds the app in its container and drives it on the host, so the process environment names them there.
 String _modelDir(String define, String name) =>
     define.isNotEmpty ? define : (Platform.environment[name] ?? '');
@@ -17,10 +22,55 @@ final String _tinyModel = _modelDir(
   const String.fromEnvironment('KATAGLYPHIS_TINY_MODEL_DIR'),
   'KATAGLYPHIS_TINY_MODEL_DIR',
 );
-final String _smolModel = _modelDir(
-  const String.fromEnvironment('KATAGLYPHIS_LLM_MODEL_DIR'),
-  'KATAGLYPHIS_LLM_MODEL_DIR',
+final String _modelRoot = _modelDir(
+  const String.fromEnvironment('KATAGLYPHIS_LLM_MODEL_ROOT'),
+  'KATAGLYPHIS_LLM_MODEL_ROOT',
 );
+
+/// One ustar header and its padded data; the app's archives come from GNU tar, whose plain entries look the same.
+void _tarEntry(
+  BytesBuilder out,
+  String name,
+  List<int> data, {
+  bool dir = false,
+}) {
+  final header = Uint8List(512);
+  void put(int at, String text) => header.setAll(at, ascii.encode(text));
+  String octal(int value, int width) =>
+      '${value.toRadixString(8).padLeft(width - 1, '0')}\u0000';
+  put(0, name);
+  put(100, octal(dir ? 0x1ed : 0x1a4, 8));
+  put(108, octal(0, 8));
+  put(116, octal(0, 8));
+  put(124, octal(data.length, 12));
+  put(136, octal(0, 12));
+  put(148, '        ');
+  put(156, dir ? '5' : '0');
+  put(257, 'ustar\u000000');
+  put(
+    148,
+    '${header.fold<int>(0, (a, b) => a + b).toRadixString(8).padLeft(6, '0')}\u0000 ',
+  );
+  out
+    ..add(header)
+    ..add(data)
+    ..add(Uint8List((512 - data.length % 512) % 512));
+}
+
+/// The directory as `<name>.tgz`, packed as ModelANT packs a release: every file below `<name>/`.
+Uint8List _tgz(String dir, String name) {
+  final out = BytesBuilder();
+  _tarEntry(out, '$name/', const <int>[], dir: true);
+  final root = Directory(dir);
+  for (final file in root.listSync(recursive: true).whereType<File>()) {
+    final relative = file.path
+        .substring(root.path.length + 1)
+        .replaceAll(Platform.pathSeparator, '/');
+    _tarEntry(out, '$name/$relative', file.readAsBytesSync());
+  }
+  out.add(Uint8List(1024));
+  return Uint8List.fromList(gzip.encode(out.takeBytes()));
+}
 
 Future<(String, TextEvent)> _answer(
   String modelDir,
@@ -62,7 +112,7 @@ void main() {
       reason: 'the lane passes it as --dart-define',
     );
     expect(
-      _smolModel,
+      _modelRoot,
       isNotEmpty,
       reason: 'the lane passes it as --dart-define',
     );
@@ -111,16 +161,95 @@ void main() {
         : false,
   );
 
-  test('SmolLM2-135M names Paris as the capital of France', () async {
-    final (text, done) = await _answer(
-      _smolModel,
-      'What is the capital of France?',
-      32,
+  test('a served archive is checked before it is unpacked: a changed byte fails, the right bytes decode defg', () async {
+    final archive = _tgz(_tinyModel, 'tiny_download');
+    final changed = Uint8List.fromList(archive);
+    changed[changed.length ~/ 2] ^= 1;
+    final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+    addTearDown(server.close);
+    server.listen((request) async {
+      final body = request.uri.path == '/changed.tgz' ? changed : archive;
+      request.response.contentLength = body.length;
+      request.response.add(body);
+      await request.response.close();
+    });
+    final root = Directory.systemTemp.createTempSync('omni-download-');
+    addTearDown(() => root.deleteSync(recursive: true));
+    TextModelEntry served(String path) => TextModelEntry(
+      name: 'tiny_download',
+      file: 'tiny_download.tgz',
+      sha256: sha256.convert(archive).toString(),
+      url: 'http://127.0.0.1:${server.port}/$path',
     );
-    debugPrint('SmolLM2-135M answer: $text');
-    expect(text, contains('Paris'));
-    expect(done.finishReason, isNotNull);
+    final refused = await textModelDownload(
+      entry: served('changed.tgz'),
+      root: root.path,
+    ).toList();
+    expect(refused.last.kind, TextModelEventKind.failed);
+    expect(refused.last.failure?.kind, TextModelFailureKind.hashMismatch);
+    expect(
+      root.listSync(),
+      isEmpty,
+      reason: 'nothing of a refused archive stays',
+    );
+    final fetched = await textModelDownload(
+      entry: served('tiny_download.tgz'),
+      root: root.path,
+    ).toList();
+    final done = fetched.last;
+    expect(
+      done.kind,
+      TextModelEventKind.done,
+      reason: '${done.failure?.message}',
+    );
+    expect(
+      fetched[fetched.length - 2].bytes.toInt(),
+      archive.length,
+      reason: 'the last progress event counts every byte',
+    );
+    expect(
+      textModelInstalled(entry: served('tiny_download.tgz'), root: root.path),
+      done.modelDir,
+    );
+    final (text, _) = await _answer(done.modelDir!, 'abc', 4);
+    expect(text, 'defg');
   });
+
+  test(
+    'the playground downloads SmolLM2-135M from the catalog and it names Paris',
+    () async {
+      final models = NativeModelStore(root: () async => _modelRoot);
+      addTearDown(models.dispose);
+      await models.load();
+      final smol = models.catalog.singleWhere(
+        (m) => m.name == 'smollm2_135m_instruct-cpu',
+      );
+      final dir = await models.download(smol);
+      expect(
+        dir,
+        isNotNull,
+        reason: '${models.failure?.message} ${models.error}',
+      );
+      final playground = AiPlaygroundController()
+        ..updateSettings(
+          PlaygroundSettings(
+            kind: PlaygroundSourceKind.local,
+            modelDir: dir!,
+            maxNewTokens: 32,
+          ),
+        );
+      addTearDown(playground.dispose);
+      playground.send('What is the capital of France?');
+      final deadline = DateTime.now().add(const Duration(minutes: 5));
+      while (playground.busy && DateTime.now().isBefore(deadline)) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
+      final answer = playground.messages.last.text;
+      debugPrint('SmolLM2-135M answer: $answer');
+      expect((playground.failure, playground.error), (null, null));
+      expect(answer, contains('Paris'));
+    },
+  );
 
   test(
     'the playground sends seed, response_format and stop to the endpoint',

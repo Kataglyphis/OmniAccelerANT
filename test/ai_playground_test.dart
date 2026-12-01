@@ -436,7 +436,7 @@ void main() {
   });
 
   testWidgets(
-    'where GenAI loads, the local source takes a directory and a provider',
+    'where GenAI loads, the local source takes a provider and no typed directory',
     (tester) async {
       final playground = AiPlaygroundController(
         client: _FakeClient(local: true),
@@ -448,10 +448,7 @@ void main() {
       );
       await tester.tap(find.text('Local model'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        _field('GenAI model directory'),
-        '/models/smollm2',
-      );
+      expect(find.text('GenAI model directory'), findsNothing);
       await tester.tap(find.text('CPU'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('CUDA').last);
@@ -459,7 +456,7 @@ void main() {
       final s = playground.settings;
       expect(
         (s.kind, s.modelDir, s.provider),
-        (PlaygroundSourceKind.local, '/models/smollm2', 'cuda'),
+        (PlaygroundSourceKind.local, '', 'cuda'),
       );
     },
   );

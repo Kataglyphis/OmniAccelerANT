@@ -7,6 +7,7 @@ import 'api/esp32.dart';
 import 'api/onnx.dart';
 import 'api/simple.dart';
 import 'api/text.dart';
+import 'api/text_models.dart';
 import 'api/webcam.dart';
 
 import 'dart:async';
@@ -71,7 +72,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2114642906;
+  int get rustContentHash => -654066662;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -179,6 +180,24 @@ abstract class RustLibApi extends BaseApi {
   });
 
   bool crateApiTextTextLocalAvailable();
+
+  void crateApiTextModelsTextModelCancel();
+
+  List<TextModelEntry> crateApiTextModelsTextModelCatalog();
+
+  Stream<TextModelEvent> crateApiTextModelsTextModelDownload({
+    required TextModelEntry entry,
+    required String root,
+  });
+
+  String? crateApiTextModelsTextModelInstalled({
+    required TextModelEntry entry,
+    required String root,
+  });
+
+  Future<BigInt?> crateApiTextModelsTextModelSize({
+    required TextModelEntry entry,
+  });
 
   bool crateApiWebcamWebcamInferenceAvailable();
 
@@ -985,12 +1004,156 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "text_local_available", argNames: []);
 
   @override
-  bool crateApiWebcamWebcamInferenceAvailable() {
+  void crateApiTextModelsTextModelCancel() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 29)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTextModelsTextModelCancelConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTextModelsTextModelCancelConstMeta =>
+      const TaskConstMeta(debugName: "text_model_cancel", argNames: []);
+
+  @override
+  List<TextModelEntry> crateApiTextModelsTextModelCatalog() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_text_model_entry,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTextModelsTextModelCatalogConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTextModelsTextModelCatalogConstMeta =>
+      const TaskConstMeta(debugName: "text_model_catalog", argNames: []);
+
+  @override
+  Stream<TextModelEvent> crateApiTextModelsTextModelDownload({
+    required TextModelEntry entry,
+    required String root,
+  }) {
+    final sink = RustStreamSink<TextModelEvent>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_box_autoadd_text_model_entry(entry, serializer);
+            sse_encode_String(root, serializer);
+            sse_encode_StreamSink_text_model_event_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 31,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_String,
+          ),
+          constMeta: kCrateApiTextModelsTextModelDownloadConstMeta,
+          argValues: [entry, root, sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiTextModelsTextModelDownloadConstMeta =>
+      const TaskConstMeta(
+        debugName: "text_model_download",
+        argNames: ["entry", "root", "sink"],
+      );
+
+  @override
+  String? crateApiTextModelsTextModelInstalled({
+    required TextModelEntry entry,
+    required String root,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_text_model_entry(entry, serializer);
+          sse_encode_String(root, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiTextModelsTextModelInstalledConstMeta,
+        argValues: [entry, root],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTextModelsTextModelInstalledConstMeta =>
+      const TaskConstMeta(
+        debugName: "text_model_installed",
+        argNames: ["entry", "root"],
+      );
+
+  @override
+  Future<BigInt?> crateApiTextModelsTextModelSize({
+    required TextModelEntry entry,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_text_model_entry(entry, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_u_64,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiTextModelsTextModelSizeConstMeta,
+        argValues: [entry],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiTextModelsTextModelSizeConstMeta =>
+      const TaskConstMeta(debugName: "text_model_size", argNames: ["entry"]);
+
+  @override
+  bool crateApiWebcamWebcamInferenceAvailable() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -1064,6 +1227,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<TextModelEvent> dco_decode_StreamSink_text_model_event_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as String;
@@ -1103,6 +1274,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TextFinishReason dco_decode_box_autoadd_text_finish_reason(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_text_finish_reason(raw);
+  }
+
+  @protected
+  TextModelEntry dco_decode_box_autoadd_text_model_entry(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_text_model_entry(raw);
+  }
+
+  @protected
+  TextModelFailure dco_decode_box_autoadd_text_model_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_text_model_failure(raw);
   }
 
   @protected
@@ -1325,6 +1508,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<TextModelEntry> dco_decode_list_text_model_entry(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_text_model_entry).toList();
+  }
+
+  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
@@ -1358,6 +1547,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TextFinishReason? dco_decode_opt_box_autoadd_text_finish_reason(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_text_finish_reason(raw);
+  }
+
+  @protected
+  TextModelFailure? dco_decode_opt_box_autoadd_text_model_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_text_model_failure(raw);
   }
 
   @protected
@@ -1438,6 +1633,59 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       role: dco_decode_String(arr[0]),
       content: dco_decode_String(arr[1]),
     );
+  }
+
+  @protected
+  TextModelEntry dco_decode_text_model_entry(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return TextModelEntry(
+      name: dco_decode_String(arr[0]),
+      file: dco_decode_String(arr[1]),
+      sha256: dco_decode_String(arr[2]),
+      url: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
+  TextModelEvent dco_decode_text_model_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return TextModelEvent(
+      kind: dco_decode_text_model_event_kind(arr[0]),
+      bytes: dco_decode_u_64(arr[1]),
+      total: dco_decode_opt_box_autoadd_u_64(arr[2]),
+      modelDir: dco_decode_opt_String(arr[3]),
+      failure: dco_decode_opt_box_autoadd_text_model_failure(arr[4]),
+    );
+  }
+
+  @protected
+  TextModelEventKind dco_decode_text_model_event_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TextModelEventKind.values[raw as int];
+  }
+
+  @protected
+  TextModelFailure dco_decode_text_model_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return TextModelFailure(
+      kind: dco_decode_text_model_failure_kind(arr[0]),
+      message: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  TextModelFailureKind dco_decode_text_model_failure_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return TextModelFailureKind.values[raw as int];
   }
 
   @protected
@@ -1586,6 +1834,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<TextModelEvent> sse_decode_StreamSink_text_model_event_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -1630,6 +1886,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_text_finish_reason(deserializer));
+  }
+
+  @protected
+  TextModelEntry sse_decode_box_autoadd_text_model_entry(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_text_model_entry(deserializer));
+  }
+
+  @protected
+  TextModelFailure sse_decode_box_autoadd_text_model_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_text_model_failure(deserializer));
   }
 
   @protected
@@ -1922,6 +2194,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<TextModelEntry> sse_decode_list_text_model_entry(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <TextModelEntry>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_text_model_entry(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -1986,6 +2272,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_text_finish_reason(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  TextModelFailure? sse_decode_opt_box_autoadd_text_model_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_text_model_failure(deserializer));
     } else {
       return null;
     }
@@ -2093,6 +2392,66 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_role = sse_decode_String(deserializer);
     var var_content = sse_decode_String(deserializer);
     return TextMessage(role: var_role, content: var_content);
+  }
+
+  @protected
+  TextModelEntry sse_decode_text_model_entry(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_file = sse_decode_String(deserializer);
+    var var_sha256 = sse_decode_String(deserializer);
+    var var_url = sse_decode_String(deserializer);
+    return TextModelEntry(
+      name: var_name,
+      file: var_file,
+      sha256: var_sha256,
+      url: var_url,
+    );
+  }
+
+  @protected
+  TextModelEvent sse_decode_text_model_event(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_text_model_event_kind(deserializer);
+    var var_bytes = sse_decode_u_64(deserializer);
+    var var_total = sse_decode_opt_box_autoadd_u_64(deserializer);
+    var var_modelDir = sse_decode_opt_String(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_text_model_failure(
+      deserializer,
+    );
+    return TextModelEvent(
+      kind: var_kind,
+      bytes: var_bytes,
+      total: var_total,
+      modelDir: var_modelDir,
+      failure: var_failure,
+    );
+  }
+
+  @protected
+  TextModelEventKind sse_decode_text_model_event_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TextModelEventKind.values[inner];
+  }
+
+  @protected
+  TextModelFailure sse_decode_text_model_failure(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_text_model_failure_kind(deserializer);
+    var var_message = sse_decode_String(deserializer);
+    return TextModelFailure(kind: var_kind, message: var_message);
+  }
+
+  @protected
+  TextModelFailureKind sse_decode_text_model_failure_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return TextModelFailureKind.values[inner];
   }
 
   @protected
@@ -2288,6 +2647,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_text_model_event_Sse(
+    RustStreamSink<TextModelEvent> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_text_model_event,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
@@ -2333,6 +2709,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_text_finish_reason(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_text_model_entry(
+    TextModelEntry self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_text_model_entry(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_text_model_failure(
+    TextModelFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_text_model_failure(self, serializer);
   }
 
   @protected
@@ -2594,6 +2988,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_text_model_entry(
+    List<TextModelEntry> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_text_model_entry(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -2656,6 +3062,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_text_finish_reason(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_text_model_failure(
+    TextModelFailure? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_text_model_failure(self, serializer);
     }
   }
 
@@ -2746,6 +3165,59 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.role, serializer);
     sse_encode_String(self.content, serializer);
+  }
+
+  @protected
+  void sse_encode_text_model_entry(
+    TextModelEntry self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.file, serializer);
+    sse_encode_String(self.sha256, serializer);
+    sse_encode_String(self.url, serializer);
+  }
+
+  @protected
+  void sse_encode_text_model_event(
+    TextModelEvent self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_text_model_event_kind(self.kind, serializer);
+    sse_encode_u_64(self.bytes, serializer);
+    sse_encode_opt_box_autoadd_u_64(self.total, serializer);
+    sse_encode_opt_String(self.modelDir, serializer);
+    sse_encode_opt_box_autoadd_text_model_failure(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_text_model_event_kind(
+    TextModelEventKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_text_model_failure(
+    TextModelFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_text_model_failure_kind(self.kind, serializer);
+    sse_encode_String(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_text_model_failure_kind(
+    TextModelFailureKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
   }
 
   @protected

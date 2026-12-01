@@ -2,9 +2,12 @@ import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
@@ -38,9 +41,13 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
       (AiPlaygroundController(store: defaultPlaygroundSettingsStore())
         ..restore());
 
+  /// Natively the lock's models; the web loads its own in the browser's worker.
+  late final NativeModelStore? _models = kIsWeb ? null : NativeModelStore();
+
   @override
   void dispose() {
     if (widget.controller == null) _controller.dispose();
+    _models?.dispose();
     super.dispose();
   }
 
@@ -57,7 +64,7 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
-            child: AiPlaygroundView(controller: _controller),
+            child: AiPlaygroundView(controller: _controller, models: _models),
           ),
         ),
       ),
@@ -67,9 +74,12 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
 
 /// The settings above the conversation; [AiPlaygroundPage] puts it in the app's page frame.
 class AiPlaygroundView extends StatelessWidget {
-  const AiPlaygroundView({super.key, required this.controller});
+  const AiPlaygroundView({super.key, required this.controller, this.models});
 
   final AiPlaygroundController controller;
+
+  /// The downloadable models a native local source runs; null on the web and where no test hands one in.
+  final NativeModelStore? models;
 
   /// The last round's failure: a typed one by name, anything else as its message.
   Widget _failure(BuildContext context, AppLocalizations l10n) => Padding(
@@ -87,14 +97,23 @@ class AiPlaygroundView extends StatelessWidget {
       animation: Listenable.merge(<Listenable?>[
         controller,
         controller.client.browser,
+        models,
       ]),
       builder: (context, _) {
         final browser = controller.client.browser;
         final inBrowser =
             browser != null &&
             controller.settings.kind == PlaygroundSourceKind.local;
-        // The browser's model answers only once loaded; until then a message would only fail.
-        final waiting = inBrowser && !browser.loaded;
+        final store = models;
+        final onDevice =
+            store != null &&
+            browser == null &&
+            controller.settings.kind == PlaygroundSourceKind.local &&
+            // Last: it asks the core, which the endpoint source never needs.
+            controller.client.localAvailable;
+        final noModel = onDevice && controller.settings.modelDir.isEmpty;
+        // Either local model answers only once it is there; until then a message would only fail.
+        final waiting = (inBrowser && !browser.loaded) || noModel;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -108,6 +127,14 @@ class AiPlaygroundView extends StatelessWidget {
                 backend: controller.settings.browserBackend,
                 busy: controller.busy,
                 onExample: controller.send,
+              ),
+            if (store != null && onDevice)
+              NativeModelPanel(
+                store: store,
+                selected: controller.settings.modelDir,
+                onUse: (dir) => controller.updateSettings(
+                  controller.settings.copyWith(modelDir: dir),
+                ),
               ),
             ExpansionTile(
               title: Text(l10n.aiSettings),
@@ -123,7 +150,9 @@ class AiPlaygroundView extends StatelessWidget {
             if (waiting)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(l10n.aiBrowserLoadFirst),
+                child: Text(
+                  noModel ? l10n.aiModelNone : l10n.aiBrowserLoadFirst,
+                ),
               ),
             SizedBox(
               height: 520,
@@ -194,14 +223,13 @@ class PlaygroundSettingsForm extends StatelessWidget {
     ),
   );
 
-  /// The local model's directory and provider, or the endpoint's URL, model and key; the browser's model needs neither.
+  /// The local model's provider (its model comes from the download panel), or the endpoint's URL, model and key.
   List<Widget> _sourceFields(
     AppLocalizations l10n,
     PlaygroundSettings s,
     bool inBrowser,
   ) => <Widget>[
     if (s.kind == PlaygroundSourceKind.local && !inBrowser) ...<Widget>[
-      _field(l10n.aiModelDir, s.modelDir, (v) => _set(s.copyWith(modelDir: v))),
       DropdownButtonFormField<String>(
         initialValue: s.provider,
         decoration: InputDecoration(labelText: l10n.aiProvider),

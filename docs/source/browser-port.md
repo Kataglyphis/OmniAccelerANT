@@ -325,7 +325,8 @@ stays unchanged.
   `web-text-worker.js` drives the app's worker in Chrome. No model file may be fetched before `loadText`. The load
   reports progress, a chat round streams the fixture's tokens, a second turn sees the first, a cancel ends early,
   a schema is refused and a new worker loads from Cache Storage. It runs once on the CPU and once with SwiftShader's
-  software adapter, where the text model must still pick the CPU build. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
+  software adapter, where the text model must still pick the CPU build. A last run serves the mirror with one byte
+  of `genai_config.json` changed, and the load must fail as `model-hash-mismatch`. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
   real lock instead and wants `Paris`. Off amd64, `ORT_WEB_JS_DIR` may name the npm package's JS of the image's
   ORT version. The Dart side: `test/browser_text_test.dart` and, in Chrome, `test/text_engine_web_test.dart`.
 - **GPU proof**: a hand protocol on the owner's Windows or Intel Linux machine. It reads the adapter

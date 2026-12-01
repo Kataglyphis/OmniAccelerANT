@@ -111,14 +111,10 @@ The **AI** page answers from one of two sources:
 - **Endpoint:** an OpenAI-compatible server. The default is `http://127.0.0.1:18200` with the model
   `smollm2_135m_instruct-cpu`; enter another server's base URL (without `/v1`), model and API key. The
   key is never saved.
-- **Local model** (Linux, Windows): a GenAI model directory, run inside the app. The packages ship the
-  runtime but no language model. Download ModelANT's
-  [`smollm2_135m_instruct-cpu.tar.xz`](https://github.com/Kataglyphis/ModelANT/releases/download/smollm2_135m_instruct-v1/smollm2_135m_instruct-cpu.tar.xz),
-  check its SHA-256 against `b3853a1cd5c0af0d604fdae0b3d495a2f3d4ec7ab0653704b4e6b896d5a27f8f`
-  (OxidANT's `resources/models/llm.lock`), unpack it and enter the folder that holds
-  `genai_config.json` as **GenAI model directory**. Keep **Execution provider** on CPU: the packaged
-  GenAI is proven on the CPU only. An in-app download from that lock replaces this step (BACKLOG
-  TP-W2.2).
+- **Local model** (Linux, Windows): a language model run inside the app. The packages ship the runtime but no
+  model: pick one under **Language models on this device** and press **Download**. The app fetches it from the
+  release OxidANT's `resources/models/llm.lock` names, checks its SHA-256 before unpacking and keeps it in its
+  support directory. Keep **Execution provider** on CPU: the packaged GenAI is proven on the CPU only.
 
 Details: [AI Playground](ai-playground.md).
 

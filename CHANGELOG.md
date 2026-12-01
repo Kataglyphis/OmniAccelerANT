@@ -5,6 +5,17 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the AI page downloads its language model (TP-W2.2)
+
+- On Linux and Windows the local source lists OxidANT's `llm.lock` models with their sizes and downloads one into the
+  support directory, with progress and cancel; the archive is checked by SHA-256 before it is unpacked, and a
+  failed check deletes it and says so. The typed *GenAI model directory* field is gone (F5). OxidANT a16bbcc5
+  (`kataglyphis_text::download`, `text_model_*` bridge functions), bindings regenerated.
+- The text integration test serves the tiny model as an archive, refuses it with a changed byte and decodes it
+  whole, and lets the app download SmolLM2-135M from the catalog; the Linux and Windows lanes no longer fetch it.
+- The web build words a failed SHA-256 check of its browser model the same way, and `test-web-text-generation.sh`
+  refuses a mirror with a changed byte.
+
 ### 2026-12-01 — a user install-and-run guide (TP-W10.3)
 
 - `docs/source/install.md`: each release file and where it installs, first start of the .deb, AppImage, flatpak,

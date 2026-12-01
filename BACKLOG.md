@@ -237,7 +237,12 @@ Owned elsewhere:
   (`scripts/licenses/vendor/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4).
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
-  a byte changed in the file fails the check.
+  a byte changed in the file fails the check. Since 2026-12-01 the native page downloads the lock's models (OxidANT
+  a16bbcc5, `native_model_panel.dart`), the typed field is gone, and `text_generate_test.dart` refuses a served archive
+  with a changed byte, decodes the whole one, and downloads SmolLM2 through the page's store; the web refuses a
+  mirror with a changed byte (`test-web-text-generation.sh`, local run green). In the image the Linux test passed 7 of 7,
+  SmolLM2 downloaded from its GitHub release and answering `Paris`. Left: the Linux and both Windows lanes' runs of
+  that test, and the browser's SmolLM2 load on the lane (`OMNI_WEB_TEXT_LLM=1`).
 - [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). Since 2026-12-01 the code is
   in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
   file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,

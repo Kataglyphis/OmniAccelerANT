@@ -1173,12 +1173,6 @@ abstract class AppLocalizations {
   /// **'This build runs no local model; Linux and Windows builds do through the chain\'s ONNX Runtime GenAI.'**
   String get aiLocalUnavailable;
 
-  /// No description provided for @aiModelDir.
-  ///
-  /// In en, this message translates to:
-  /// **'GenAI model directory'**
-  String get aiModelDir;
-
   /// No description provided for @aiProvider.
   ///
   /// In en, this message translates to:
@@ -1730,6 +1724,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try one:'**
   String get aiBrowserExamples;
+
+  /// No description provided for @aiModelsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Language models on this device'**
+  String get aiModelsTitle;
+
+  /// No description provided for @aiModelsNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded from the release OxidANT\'s model lock names and checked by SHA-256 before it is unpacked.'**
+  String get aiModelsNote;
+
+  /// No description provided for @aiModelSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {megabytes} MB'**
+  String aiModelSize(String name, int megabytes);
+
+  /// No description provided for @aiModelSizeUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: size not known yet'**
+  String aiModelSizeUnknown(String name);
+
+  /// No description provided for @aiModelDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get aiModelDownload;
+
+  /// No description provided for @aiModelUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use'**
+  String get aiModelUse;
+
+  /// No description provided for @aiModelInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'In use'**
+  String get aiModelInUse;
+
+  /// No description provided for @aiModelCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel download'**
+  String get aiModelCancel;
+
+  /// No description provided for @aiModelDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading and checking: {done} of {total} MB'**
+  String aiModelDownloading(int done, String total);
+
+  /// No description provided for @aiModelNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Download a model before you send a message.'**
+  String get aiModelNone;
+
+  /// No description provided for @aiModelFailedHash.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed its SHA-256 check and was deleted: {detail}'**
+  String aiModelFailedHash(String detail);
+
+  /// No description provided for @aiModelFailedNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed: {detail}'**
+  String aiModelFailedNetwork(String detail);
+
+  /// No description provided for @aiModelFailedArchive.
+  ///
+  /// In en, this message translates to:
+  /// **'The model archive was refused: {detail}'**
+  String aiModelFailedArchive(String detail);
+
+  /// No description provided for @aiModelFailedStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The model could not be saved: {detail}'**
+  String aiModelFailedStorage(String detail);
+
+  /// No description provided for @aiModelFailedCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The download was cancelled; nothing was kept.'**
+  String get aiModelFailedCancelled;
+
+  /// No description provided for @aiModelFailedUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This build cannot download models: {detail}'**
+  String aiModelFailedUnsupported(String detail);
 }
 
 class _AppLocalizationsDelegate

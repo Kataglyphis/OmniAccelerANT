@@ -101,9 +101,12 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                   ),
                 if (model.errorCode != null)
                   Text(
-                    l10n.aiBrowserFailed(
-                      '${model.errorCode}: ${model.errorMessage}',
-                    ),
+                    // The native download words a failed SHA-256 check the same way.
+                    model.errorCode == 'model-hash-mismatch'
+                        ? l10n.aiModelFailedHash('${model.errorMessage}')
+                        : l10n.aiBrowserFailed(
+                            '${model.errorCode}: ${model.errorMessage}',
+                          ),
                     style: TextStyle(color: theme.colorScheme.error),
                   ),
                 ..._stateRows(model, plan, backend, l10n),

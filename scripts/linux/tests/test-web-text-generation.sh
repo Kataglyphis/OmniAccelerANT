@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The playground's browser model in Chrome through the app's worker: the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a refused schema, a cached reload; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
+# The playground's browser model in Chrome through the app's worker: the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a refused schema, a cached reload, a changed byte refused by its SHA-256; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -90,4 +90,17 @@ for run in "${runs[@]}"; do
     process.exit(bad.length ? 1 : 0);
   ' "$work/$run.json" "$run" "$want_name" "$budget" "$expect" || failed=1
 done
+
+# One changed byte in a served model file fails its SHA-256 check before ORT sees it, as the native download does.
+cp -R "$work/app" "$work/changed"
+victim="$(find "$work/changed/models" -name genai_config.json | head -n 1)"
+python3 -I -c 'import sys; p = sys.argv[1]; b = bytearray(open(p, "rb").read()); b[len(b) // 2] ^= 1; open(p, "wb").write(b)' "$victim"
+node "$SCRIPT_DIR/web-text-worker.js" "$work/changed" "$work/changed.json" --backend cpu --prompt "$prompt" --budget "$budget"
+node -e '
+  const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const code = r.load && r.load.error && r.load.error.code;
+  if (r.load && !r.load.ok && code === "model-hash-mismatch") { console.log(`changed byte: refused, ${r.load.error.message}`); process.exit(0); }
+  console.error(`FAIL changed byte: load ${JSON.stringify(r.load || r.error)}`);
+  process.exit(1);
+' "$work/changed.json" || failed=1
 exit "$failed"
