@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — a user install-and-run guide (TP-W10.3)
+
+- `docs/source/install.md`: each release file and where it installs, first start of the .deb, AppImage, flatpak,
+  tarball, MSI and MSIX, the MSIX's per-build test certificate, `--onnx-check`, the camera, the AI page's model and the
+  GPU variants (opt-in, unverified until receipts, one Windows identity until TP-W3.8). In `generate-docs.sh`'s page list.
+
 ### 2026-12-01 — the licence inventory lists llguidance's crates (TP-W2.1)
 
 - The 50 Rust crates llguidance 94fa3912 builds into GenAI's library, with their original texts: the generator stages

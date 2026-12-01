@@ -332,8 +332,6 @@ Owned elsewhere:
   manifest; replaces overview.md's platform summary, and the README links it. Done when the docs gate fails a matrix
   cell the manifest contradicts.
 - TP-W10.2, GPU host versions in the docs: TP-W3.3.
-- [ ] **TP-W10.3: a user install-and-run guide** (S, ★★★). deb, AppImage, MSI and MSIX first start, the MSIX test
-  certificate, the GPU variants. Done when the guide is in `generate-docs.sh`'s page list.
 - [ ] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
   Hailo section state the owner's decisions.
 - [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model; the contract rows in hub

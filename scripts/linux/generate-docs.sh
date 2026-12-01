@@ -35,6 +35,7 @@ DARTDOC_BUILD_GUIDES=(
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/README.md|docs-readme|Docs README"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/overview.md|overview|Overview"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/getting-started.md|getting-started|Getting Started"
+	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/install.md|install|Install and Run"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/platforms.md|platforms|Platforms"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/camera-streaming.md|camera-streaming|Camera Streaming"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/ai-playground.md|ai-playground|AI Playground"

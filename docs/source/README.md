@@ -14,6 +14,7 @@
 |-------|-------------|
 | [Overview](overview.md) | ObservANT, targets, the repository's structure and design goals, feature status per platform, literature. |
 | [Getting Started](getting-started.md) | Prerequisites, clone, the lanes CI runs, run commands. |
+| [Install and Run](install.md) | Installing a release's .deb, AppImage, flatpak, tarball, MSI or MSIX, the MSIX test certificate, the camera, the AI page's model, the GPU variants. |
 | [Platforms](platforms.md) | Container, Windows, Raspberry Pi and Web builds. |
 | [Camera Streaming](camera-streaming.md) | The installable ObservANT (packages, endpoints, arrival picture and video, [Home Assistant](camera-streaming.md#home-assistant) notifications and statistics, its tests), the Rust webcam inference, the GStreamer WebRTC pipelines. |
 | [Browser Port](browser-port.md) | The planned browser app at `/app/` of this site: the inventory of functions, local inference on ONNX Runtime Web, hosting, tests. |
