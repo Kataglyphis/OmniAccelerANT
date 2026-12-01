@@ -104,6 +104,8 @@ if ($gpuFiles.Count -gt 0) {
     & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $repoRoot -RunnerDir $AppDir -VerifyOnly
     Assert-PackageOrtProviderSet -Path "$base.msix" -Expected $gpuFiles -Label 'MSIX'
     Assert-WindowsInstallerCandidate -RunnerDir $AppDir -Provider $OrtProvider -Arch $Arch
+    # wix build leaves its debug database beside the MSI; a candidate holds only MSI, MSIX and test certificate.
+    Get-ChildItem -LiteralPath $outRoot -Filter '*.wixpdb' -File | Remove-Item -Force
     Move-Item -LiteralPath $outRoot -Destination $gpuDestination
     Write-Host "Unverified GPU installer candidate: $gpuDestination"
 }

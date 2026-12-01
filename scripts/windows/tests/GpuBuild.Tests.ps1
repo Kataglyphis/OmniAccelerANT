@@ -81,6 +81,8 @@ Describe 'Windows GPU preflight' {
         $publish = 'Move-Item -LiteralPath $outRoot -Destination $gpuDestination'
         Test-TextBefore -Text $packager -First 'Assert-PackageBinary -Path "$base.msi"' -Later 'Assert-PackageBinary -Path "$base.msix"' | Should -Be $true
         Test-TextBefore -Text $packager -First 'Assert-PackageBinary -Path "$base.msix"' -Later $publish | Should -Be $true
+        # The hub's resolver accepts only MSI, MSIX and the test certificate, so wix's debug database must not ship.
+        Test-TextBefore -Text $packager -First "Get-ChildItem -LiteralPath `$outRoot -Filter '*.wixpdb' -File | Remove-Item -Force" -Later $publish | Should -Be $true
         $packager.Contains('unverified-omni-windows-x64-$vendor-installers') | Should -Be $true
         $packager.Contains('.pending-omni-$vendor-') | Should -Be $true
     }
