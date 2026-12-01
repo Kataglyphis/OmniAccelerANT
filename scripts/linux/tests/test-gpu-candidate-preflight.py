@@ -168,9 +168,14 @@ class CandidatePreflightTests(unittest.TestCase):
             profile.index("preflight-profile-packages.py download"),
             profile.index("Download immutable candidate archive"),
         )
+        script = (ROOT / "scripts/linux/gpu-receipt-profile.sh").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("scripts/linux/gpu-receipt-profile.sh", profile)
+        self.assertIn("inputs.self-hosted-gpu", profile)
         self.assertLess(
-            profile.index("preflight-profile-packages.py stage"),
-            profile.index("prepare_gpu_artifact.py"),
+            script.index("preflight-profile-packages.py\" stage"),
+            script.index("prepare_gpu_artifact.py"),
         )
         self.assertIn(
             f"name: unverified-omni-metadata-${{{{ matrix.vendor }}}}-linux-${{{{ matrix.arch }}}}-{IDENTITY}-attempt-${{{{ github.run_attempt }}}}",
@@ -180,9 +185,9 @@ class CandidatePreflightTests(unittest.TestCase):
             "artifact-ids: ${{ steps.metadata.outputs.artifact_id }}", profile
         )
         self.assertIn("skip-decompress: true", profile)
-        self.assertIn("prepare_gpu_artifact.py", profile)
-        self.assertIn("--check before-check", profile)
-        self.assertIn("--check gpu-model-inference", profile)
+        self.assertIn("prepare_gpu_artifact.py", script)
+        self.assertIn("--check before-check", script)
+        self.assertIn("--check gpu-model-inference", script)
         self.assertIn("steps.profile_upload.outputs.artifact-digest", profile)
         self.assertIn("GPU_PROFILE_RECEIPT_SHA256", profile)
         for fragment in (
@@ -198,13 +203,12 @@ class CandidatePreflightTests(unittest.TestCase):
             clean.index("Check immutable packages"),
             clean.index("Upload clean-host receipt"),
         )
-        self.assertIn("--check clean-host-inference", profile)
+        self.assertIn("--check clean-host-inference", script)
         self.assertLess(
-            profile.index("--check clean-host-inference"),
-            profile.index("profile-gpu-packages.sh"),
+            script.index("--check clean-host-inference"),
+            script.index("profile-gpu-packages.sh"),
         )
         self.assertIn("digest-mismatch: error", profile)
-        self.assertIn("profile-gpu-packages.sh", profile)
         self.assertNotIn("inputs.caller-scope", profile)
 
     def test_old_or_partial_pins_fail_closed(self):

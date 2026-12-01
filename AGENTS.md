@@ -633,7 +633,8 @@ ORT recipes; `python-refactor.yml` is an on-demand preview that publishes nothin
 `renovate-entrypoint.yml` checks the Renovate wrapper and config; `submodule-pins.yml` runs the hub's pin
 suite when a gitlink moves; `retry-disk-refusal.yml` re-runs a job refused for runner disk; `linux-gpu-candidates.yml` and `windows-gpu-candidates.yml` build unverified GPU candidates
 (NVIDIA and AMD x64; none for Linux arm64 NVIDIA) on request and from `release.yml`, whose
-`gpu-receipts` job fails every release until each GPU package has a hardware receipt (owner, 2026-11-30).
+`gpu-promote` releases a GPU package only with the hand receipt `gpu-receipt.yml` filed for it (owner, 2026-11-30;
+project-operations.md § *GPU receipts*).
 
 **Both lanes run the same thing locally and in CI; reproduce locally first, CI is not a
 debugger.** **Run one lane at a time**: every local lane bind-mounts the same checkout and its

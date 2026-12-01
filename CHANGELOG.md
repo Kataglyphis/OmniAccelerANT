@@ -19,6 +19,19 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The support matrix page replaces overview.md's feature table and platform summary; the README links it. TP-W1.9
   collects the cells no other row closes.
 
+### 2026-12-01 — GPU receipts are hand runs, and a release promotes only receipted bytes (TP-W3.1)
+
+- `scripts/linux/gpu-hand-receipt.sh RUN nvidia|amd` and `scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor
+  nvidia|amd` download a run's GPU candidate by artifact ID, profile it on the GPU against the CPU and file a
+  `gpu-model-inference` receipt through the new `gpu-receipt.yml`. No self-hosted runner: the `gpu-profile` jobs run only
+  with `self-hosted-gpu`.
+- With `verify-gpu` both candidate workflows upload a producer receipt; Windows gains a clean-host job (the hub's
+  `windows-clean-gpu-check`). Neither uploads `omni-accelerant-gpu-*` any more.
+- `release.yml` drops the `gpu-receipts` gate for `gpu-promote` (environment `gpu-receipts`): the hub's
+  `resolve-gpu-producer` and `stage-gpu-artifact` stage a GPU package only when its clean-host and hand receipts name
+  its bytes. `test-gpu-receipt-promotion.py` dry-runs that with fake packages.
+- Runbook: `docs/source/project-operations.md` § *GPU receipts*.
+
 ### 2026-12-01 — the licence inventory lists llguidance's crates (TP-W2.1)
 
 - The 50 Rust crates llguidance 94fa3912 builds into GenAI's library, with their original texts: the generator stages

@@ -33,22 +33,9 @@ jobs:
       version-file: pubspec.yaml
       dry-run: ${{ inputs.dry-run == true }}
 
-  # Owner 2026-11-30: no release before every GPU package has a hardware receipt; until TP-W3.1 promotes receipted bytes, none can.
-  gpu-receipts:
-    needs: version
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions: {}
-    steps:
-      - name: Require a hardware receipt for every GPU package
-        if: ${{ inputs.dry-run != true }}
-        run: |
-          echo "::error::No GPU package has a hardware receipt the release can promote (BACKLOG.md TP-W3.1, owner 2026-11-30); nothing is tagged."
-          exit 1
-
   # The same lanes on-request.yml calls, plus linux-x64; each grants what its lane's jobs ask for.
   linux-x64:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       actions: write
@@ -56,7 +43,7 @@ jobs:
     secrets: inherit
 
   linux-arm64:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       actions: write
@@ -64,7 +51,7 @@ jobs:
     secrets: inherit
 
   windows-x64:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       security-events: write
@@ -74,14 +61,14 @@ jobs:
     secrets: inherit
 
   windows-arm64:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
     uses: ./.github/workflows/windows-arm64.yml
     secrets: inherit
 
   android:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       actions: write
@@ -89,7 +76,7 @@ jobs:
     secrets: inherit
 
   web:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       actions: write
@@ -97,26 +84,169 @@ jobs:
     secrets: inherit
 
   gpu-lin:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       packages: read
       actions: write
     uses: ./.github/workflows/linux-gpu-candidates.yml
+    with:
+      verify-gpu: true
     secrets: inherit
 
   gpu-win:
-    needs: [version, gpu-receipts]
+    needs: version
     permissions:
       contents: read
       packages: read
       actions: write
     uses: ./.github/workflows/windows-gpu-candidates.yml
+    with:
+      verify-gpu: true
     secrets: inherit
+
+  # Owner 2026-11-30: a GPU package ships only with a hand-run receipt; the gpu-receipts environment waits until all are filed.
+  gpu-promote:
+    name: Promote receipted ${{ matrix.platform }} ${{ matrix.vendor }} x64 packages
+    needs: [gpu-lin, gpu-win]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    environment: gpu-receipts
+    permissions:
+      contents: read
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            vendor: nvidia
+            layout: ''
+            max-bytes: '42949672960'
+          - platform: linux
+            vendor: amd
+            layout: ''
+            max-bytes: '42949672960'
+          - platform: windows
+            vendor: nvidia
+            layout: installers
+            max-bytes: '4294967296'
+          - platform: windows
+            vendor: amd
+            layout: installers
+            max-bytes: '4294967296'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out the pinned hub's receipt actions
+        run: git submodule update --init --depth 1 third_party/ANTfrastructure
+      - name: Name this attempt's uploads
+        id: names
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          VENDOR: ${{ matrix.vendor }}
+        run: |
+          set -euo pipefail
+          id="all-default-attempt-$GITHUB_RUN_ATTEMPT"
+          if [[ "$PLATFORM" == linux ]]; then candidate="unverified-omni-$VENDOR-linux-x64-$id"; else candidate="unverified-omni-windows-x64-$VENDOR-installers-$id"; fi
+          {
+            printf 'candidate=%s\n' "$candidate"
+            printf 'producer=unverified-omni-producer-%s-%s-x64-%s\n' "$VENDOR" "$PLATFORM" "$id"
+            printf 'clean=unverified-omni-clean-host-%s-%s-x64-%s\n' "$VENDOR" "$PLATFORM" "$id"
+            printf 'hand=gpu-hand-receipt-%s-%s-%s-%s-x64\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$PLATFORM" "$VENDOR"
+          } >> "$GITHUB_OUTPUT"
+      - name: Download the producer receipt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ steps.names.outputs.producer }}
+          path: ${{ runner.temp }}/producer
+          digest-mismatch: error
+      - name: Resolve the candidate against its producer receipt
+        id: producer
+        uses: ./third_party/ANTfrastructure/.github/actions/resolve-gpu-producer
+        with:
+          artifact-name: ${{ steps.names.outputs.candidate }}
+          receipt: ${{ runner.temp }}/producer/producer-receipt.json
+          gpu-platform: ${{ matrix.platform }}
+          package-layout: ${{ matrix.layout }}
+          gpu-vendor: ${{ matrix.vendor }}
+          gpu-arch: x64
+      - name: Download the candidate archive by ID
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.producer.outputs.artifact-id }}
+          path: ${{ runner.temp }}/archive
+          skip-decompress: true
+          digest-mismatch: error
+      - name: Download the clean-host receipt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: ${{ steps.names.outputs.clean }}
+          path: ${{ runner.temp }}/clean
+          digest-mismatch: error
+      - name: Find the filed hand receipt
+        id: hand
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          HAND_NAME: ${{ steps.names.outputs.hand }}
+        with:
+          script: |
+            const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
+              ...context.repo, workflow_id: 'gpu-receipt.yml', event: 'workflow_dispatch', status: 'success', per_page: 100
+            });
+            for (const run of runs.sort((a, b) => b.id - a.id)) {
+              if (run.path !== '.github/workflows/gpu-receipt.yml' || run.repository.full_name !== `${context.repo.owner}/${context.repo.repo}`) continue;
+              const {data} = await github.rest.actions.listWorkflowRunArtifacts({...context.repo, run_id: run.id, name: process.env.HAND_NAME});
+              const found = data.artifacts.filter(item => item.name === process.env.HAND_NAME && item.expired === false);
+              if (found.length === 1) {
+                core.setOutput('run-id', String(run.id));
+                core.setOutput('artifact-id', String(found[0].id));
+                return;
+              }
+            }
+            core.setFailed(`No hand receipt ${process.env.HAND_NAME} was filed for run ${context.runId}; this run cannot promote that package. Approve a release run only after every machine filed its receipt (docs/source/project-operations.md, GPU receipts).`);
+      - name: Download the hand receipt
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ steps.hand.outputs.artifact-id }}
+          run-id: ${{ steps.hand.outputs.run-id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/hand
+          digest-mismatch: error
+      - name: Name the raw archive
+        id: archive
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          archives=("$RUNNER_TEMP/archive"/*)
+          [[ ${#archives[@]} -eq 1 && -f "${archives[0]}" && ! -L "${archives[0]}" ]] || { echo 'Expected one raw archive' >&2; exit 1; }
+          printf 'path=%s\n' "${archives[0]}" >> "$GITHUB_OUTPUT"
+      - name: Stage only bytes both receipts name
+        uses: ./third_party/ANTfrastructure/.github/actions/stage-gpu-artifact
+        with:
+          archive: ${{ steps.archive.outputs.path }}
+          clean-receipt: ${{ runner.temp }}/clean/omni-clean-receipt.json
+          gpu-receipt: ${{ runner.temp }}/hand/receipt.json
+          output: ${{ runner.temp }}/staged
+          artifact-id: ${{ steps.producer.outputs.artifact-id }}
+          artifact-digest: ${{ steps.producer.outputs.artifact-digest }}
+          artifact-files: ${{ steps.producer.outputs.artifact-files }}
+          gpu-vendor: ${{ matrix.vendor }}
+          gpu-platform: ${{ matrix.platform }}
+          gpu-arch: x64
+          max-uncompressed-bytes: ${{ matrix.max-bytes }}
+          max-compression-ratio: '1000'
+      # The only omni-accelerant-gpu-* upload: what the release job collects.
+      - name: Upload the promoted packages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: omni-accelerant-gpu-${{ matrix.vendor }}-${{ matrix.platform }}-x64
+          path: ${{ runner.temp }}/staged/*
+          overwrite: false
+          if-no-files-found: error
 
   # needs: every lane, so one red or cancelled lane means no tag and no release.
   release:
-    needs: [linux-x64, linux-arm64, windows-x64, windows-arm64, android, web, gpu-lin, gpu-win]
+    needs: [linux-x64, linux-arm64, windows-x64, windows-arm64, android, web, gpu-promote]
     permissions:
       contents: write
     uses: Kataglyphis/ANTfrastructure/.github/workflows/release-publish.yml@develop

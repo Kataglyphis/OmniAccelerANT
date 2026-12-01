@@ -57,7 +57,10 @@ receipt (below). GPU inference still needs hardware testing. DirectML uses the s
 selection and the AMD image alone does not prove
 that an AMD adapter executed the model.
 
-With `verify-gpu` enabled, a trusted self-hosted Windows x64 GPU runner selects the
+With `verify-gpu` enabled, the candidate also uploads a producer receipt and a fresh runner installs
+both installers with the CPU through the hub's `windows-clean-gpu-check`, which writes the clean-host
+receipt ([§ *GPU receipts*](#gpu-receipts)). With `self-hosted-gpu` as well, a trusted self-hosted
+Windows x64 GPU runner (none exists) selects the
 current attempt's installer artifact by name and ID, checks its reported ZIP size and
 digest, then profiles the MSI and MSIX payloads separately. It checks the packaged
 ONNX Runtime on CPU and the selected GPU provider, compares detector output, and saves
@@ -108,7 +111,9 @@ The finished DEB's embedded package name and architecture must match the candida
 and target; a matching filename alone is not sufficient.
 These candidates are unverified: GPU inference still needs testing on matching hardware.
 The workflow checks the recorded dependency capabilities before pulling images.
-With `verify-gpu` enabled, a matching self-hosted Linux runner profiles the packaged
+With `verify-gpu` enabled, the candidate also uploads a producer receipt and clean-host writes its
+receipt ([§ *GPU receipts*](#gpu-receipts)). With `self-hosted-gpu` as well, a matching self-hosted
+Linux runner (none exists) runs `gpu-receipt-profile.sh`, which profiles the packaged
 detector on CPU and the selected GPU provider for the TAR, extracted DEB payload and
 AppImage. It checks provider execution, detector parity and the packaged runtime's loader
 trace, and records receipts tied to the candidate upload and run attempt. The evidence
@@ -127,10 +132,9 @@ archives; concurrent writers can reduce free space between checks. The AppImage 
 after inspection to profile its launcher.
 Both workflows may be called by another workflow, with the same unverified outputs and
 checks as a manual run. Callers needing the private registry credential must pass
-`GHCR_PAT` explicitly or through inherited secrets. `release.yml` calls both and collects their
-`omni-accelerant-gpu-*` packages, but its `gpu-receipts` job fails every release until each GPU package
-has a hardware receipt (owner, 2026-11-30): no release before the receipt script (TP-W3.1) can promote
-receipted packages. A green candidate run verifies no GPU operator execution.
+`GHCR_PAT` explicitly or through inherited secrets. `release.yml` calls both with `verify-gpu` and
+releases a GPU package only through `gpu-promote` ([§ *GPU receipts*](#gpu-receipts)). A green
+candidate run verifies no GPU operator execution.
 GPU candidate uploads include the workflow run attempt in their names and cannot replace an
 existing upload. Linux clean-host checks download the candidate from that same attempt. If
 only a downstream job is rerun, the required current-attempt upload may not exist; rerun the
@@ -598,6 +602,51 @@ together (AGENTS.md § 4) beside the CHANGELOG section, commit with `[ci all]`, 
 round with `gh workflow run release.yml --ref develop -f dry-run=true`, which lists the release's
 files with their checksums in the run's summary. The owner then fast-forwards `main`
 (`git push origin <sha>:main`), as for 2.1.0 (2026-10-15, `3b4344c`).
+
+### GPU receipts
+
+A GPU package ships only with a hardware receipt, and receipts are hand runs on the owner's machines;
+no self-hosted runner exists (owner, 2026-11-30). `release.yml` builds the GPU candidates with
+`verify-gpu`, which adds a producer receipt and a clean-host CPU receipt to each upload, and holds
+`gpu-promote` in the `gpu-receipts` environment. Approve it only after all four receipts are filed. Per
+tuple it resolves the candidate with the hub's `resolve-gpu-producer`, takes the newest filed receipt
+(`gpu-receipt.yml`'s `gpu-hand-receipt-RUN-ATTEMPT-TUPLE` upload) and stages the packages with
+`stage_gpu_artifact.py`, which refuses bytes either receipt does not name
+([hub § *Stage checked bytes for a release*](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#stage-checked-bytes-for-a-release)).
+A missing receipt fails that tuple and the release. The run cannot be retried: a rerun changes the
+attempt every receipt names, so start a new release run and redo the hand runs.
+
+Once, the environment with the owner as its reviewer (without one the promotion runs at once and fails):
+
+```bash
+gh api -X PUT repos/Kataglyphis/OmniAccelerANT/environments/gpu-receipts --input - <<EOF
+{"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}]}
+EOF
+```
+
+Per release run `RUN`, on each machine, in a checkout at the run's commit
+(`git checkout --detach <sha>; git submodule update --init --checkout third_party/ANTfrastructure third_party/OxidANT`)
+with `gh auth login` done:
+
+| Machine | OS | Command |
+| --- | --- | --- |
+| RTX 2080 | Linux, native | `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia` |
+| RTX 2080 | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia` |
+| RX 9070 XT (the dev PC) | Linux, native (dual boot) | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
+| RX 9070 XT (the dev PC) | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N` |
+
+Each command downloads the candidate by artifact ID and checks its digest and the clean-host receipt,
+runs the packaged detector on the CPU and the GPU in every format (tar, DEB and AppImage through
+`profile-gpu-packages.sh`; the MSI and MSIX payloads through `profile_gpu_installers.py`), requires
+parity and a provider profile, rechecks the bytes, writes the receipt and files it through
+`gpu-receipt.yml` (`--no-submit`/`-NoSubmit` keeps it local). The evidence stays in the work
+directory it prints. Linux hosts need the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`,
+`xvfb-run` and the `render` and `video` groups, never WSL
+([hub § *On Linux*](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)); a cold
+AMD compile takes about six minutes per format. `N` is the RX 9070 XT's DXGI adapter index
+(`third_party/ANTfrastructure/windows/scripts/diagnostics/verify-dxgi-adapter.py`).
+`scripts/linux/tests/test-gpu-receipt-promotion.py`, in the native lane, dry-runs this path with fake
+packages: receipted ones stage; a missing, foreign or stale receipt and a changed archive are refused.
 
 ## Dependency upgrades, in detail
 

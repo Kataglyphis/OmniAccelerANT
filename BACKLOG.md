@@ -238,13 +238,17 @@ Owned elsewhere:
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check.
-- [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). `release.yml`'s
-  `gpu-receipts` job refuses every release until this is done. The machines are an RTX 2080 (NVIDIA) and an RX 9070 XT
-  (AMD) (owner, 2026-11-30). One command per machine runs the parity and profile
-  checks on a downloaded candidate and records a receipt; `release.yml` then promotes a GPU package only through the
-  hub's `resolve-gpu-producer` action and `shared/python/stage_gpu_artifact.py` (hub `docs/gpu-artifact-receipts.md`
-  § *Stage checked bytes for a release*), which match the receipts to the artifact's bytes. Done when a release dry
-  run promotes a receipted package and refuses one without a receipt.
+- [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). Since 2026-12-01 the code is
+  in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
+  file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,
+  stages a package only through the hub's `resolve-gpu-producer` and `stage_gpu_artifact.py`; `test-gpu-receipt-promotion.py`
+  dry-runs it with fake receipts (project-operations.md § *GPU receipts*). Left: the owner's hand runs. Once, the
+  environment's reviewer (the `gh api -X PUT …/environments/gpu-receipts` command in that section); then, for a
+  release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,
+  RTX 2080 Windows `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia`, RX 9070 XT Linux
+  `bash scripts/linux/gpu-hand-receipt.sh RUN amd`, RX 9070 XT Windows `pwsh -File
+  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`. Done
+  when a release dry run promotes a receipted package and refuses one without a receipt.
 - [ ] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
   GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`). Document driver, CUDA, cuDNN and ROCm versions by
   linking hub `docs/linux-accelerator-images.md`; never bundle CUDA. Done when a GPU package started without the
@@ -466,7 +470,7 @@ Owned elsewhere:
   `:latest-nvidia` the candidates pull carries it is unchecked. Done on that card when `compare_detector_parity.py`
   passes against the CPU and the profile shows the provider, recorded as a TP-W3.1 receipt for the tar, DEB, AppImage,
   MSI and MSIX; the hub's `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
-  `release.yml`'s `gpu-receipts` job holds every release until this and the Linux AMD check are done.
+  `release.yml`'s `gpu-promote` holds every release until this and the Linux AMD check are done.
 
 - [ ] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
   for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
