@@ -20,6 +20,7 @@
 | [Browser Port](source/browser-port.md) | The planned browser app at `/app/` of this site: the inventory of functions, local inference on ONNX Runtime Web, hosting, tests. |
 | [ESP32-S3 Companion & Camera](source/esp32.md) | The Rust companion firmware, the ESP32-S3-EYE camera with on-device cat detection, the Device page. |
 | [Testing](source/testing.md) | What each kind of test proves, what the app's Dart suite checks, the known gaps. |
+| [What CI Runs](source/ci-lanes.md) | Every workflow, when it runs, and what turns it red. |
 | [Readmes](source/readmes.md) | Links to the relevant README entry points. |
 | [Project Operations](source/project-operations.md) | Build/test/doc workflows, release notes, contribution flow. |
 | [Upgrade Guide](source/upgrade-guide.md) | Dependency and bridge upgrades. |

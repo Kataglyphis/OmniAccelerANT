@@ -562,6 +562,15 @@ The rules are in AGENTS.md § 4; the measurements that produced them are here.
 
 Moved here from AGENTS.md on 2026-10-15, which keeps the rule and links this detail.
 
+### The Android GStreamer SDK comes from the image
+
+The SDK sits at `/opt/android/gstreamer` as a flat prefix: `gst-android/ndk-build`, `include/` and
+`lib/`. The hub's `linux/Dockerfile.package` sets `ENV GSTREAMER_ROOT_ANDROID=/opt/android/gstreamer`.
+The plugin accepts both the per-ABI and the flat layout, so the path alone is enough. Without the
+variable, the native plugin's `CMakeLists.txt` stops the Android lane at configure time with
+`GSTREAMER_ROOT_ANDROID must be set`. That error means the image lost its `ENV`. Fix the image; never
+bring back a probe that exports the variable here.
+
 ### Android SDK components pinned to the image
 
 **Every Android SDK component must be pinned to what the image ships.** `/opt/android-sdk` is

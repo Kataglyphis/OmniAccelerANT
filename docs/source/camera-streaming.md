@@ -502,7 +502,7 @@ target machine. Both gates run in `lane-native-linux.sh` after `flutter build li
 and that its verdict decides, runs in the same lane's code-quality batch before the build.
 Its synthetic ELF records and the GStreamer element test's gst-inspect output now come from
 ANTfrastructure's shared fixtures; the local tests still set DT_STRSZ and Name-field variants
-that exercise their bundle-specific failure paths.
+that exercise their bundle-specific failure paths. Keep those variants, and keep the fixture import fatal.
 
 The system allowlist is the GTK desktop stack the `.deb`'s `Depends` stand for; GStreamer, ONNX
 Runtime and the camera stack are deliberately not in it, they are the bundle's job. So the

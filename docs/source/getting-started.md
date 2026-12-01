@@ -169,7 +169,10 @@ usbipd attach --wsl --busid 1-1.2
 
 Then in WSL, `sudo modprobe uvcvideo` makes it `/dev/video0` (`lsusb` shows it). WebRTC to a
 browser also needs `networkingMode=mirrored` in `%USERPROFILE%\.wslconfig`; both are gone after a
-WSL restart ([AGENTS.md § 4](../../AGENTS.md#4-pitfalls-specific-to-this-project)).
+WSL restart ([AGENTS.md § 4](../../AGENTS.md#4-pitfalls-specific-to-this-project)). NAT mode drops the UDP
+media while the port mapping looks fine. A `nerdctl pull` of a Docker Hub image can fail on credential
+lookup (`A specified logon session does not exist`). Pull from inside the VM with an empty
+`DOCKER_CONFIG`.
 
 ## Next Steps
 

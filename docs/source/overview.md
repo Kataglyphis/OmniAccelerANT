@@ -33,7 +33,7 @@ OmniAccelerANT is a Flutter frontend over native Rust/C++ inference and GStreame
 Live webcam inference runs in Rust. Until 2026-11 the desktop plugins carried an `add` method,
 a Flutter → MethodChannel → AccelerANTgine integration demo: the About page called `add(3, 4)` and
 displayed `7`. The owner retired it (decision D1): Linux dropped it on 2026-11-21, Windows x64 and
-arm64 on 2026-11-23, and no plugin answers `add` now. The channel's methods, per platform, are the
+arm64 on 2026-11-23, and no plugin answers `add` now. `test/plugin_channel_test.dart` holds that. The channel's methods, per platform, are the
 table `kNativeInferenceMethods` in the plugin package.
 
 The Linux bundle of 2026-10-19 contained a 590,793-byte `libAccelerANTgine.so` and a

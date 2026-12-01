@@ -98,7 +98,7 @@ jobs:
           path: ${{ steps.prep.outputs.workspace }}\.ci-cache
           key: compiler-cache-x64-windows-${{ github.run_id }}-${{ github.run_attempt }}
 
-      # Absolute under the short-path clone, never relative - AGENTS.md § 5.
+      # Absolute under the short-path clone, never relative - docs/source/ci-lanes.md.
       - name: Upload release artifacts
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

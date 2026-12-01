@@ -43,6 +43,7 @@ DARTDOC_BUILD_GUIDES=(
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/browser-port.md|browser-port|Browser Port"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/esp32.md|esp32|ESP32-S3 Companion & Camera"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/testing.md|testing|Testing"
+	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/ci-lanes.md|ci-lanes|What CI Runs"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/readmes.md|readmes|Readmes"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/project-operations.md|project-operations|Project Operations"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/upgrade-guide.md|upgrade-guide|Upgrade Guide"
