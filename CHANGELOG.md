@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — a native Images page on Linux and Windows (TP-W5.1)
+
+- `/imageDetection` on the desktop is `NativeImageDetectionPage`: a typed image path, decoded by the engine and
+  detected by the bridge's `detectRgba` with every class, boxes at 0.4 or more, class names in German too. Android
+  hides the AI page's link; its APK has no model.
+- `integration_test/image_detection_test.dart` opens the page in the real app and finds two cats in OxidANT's
+  `two_cats.jpg`: the Linux lane under Xvfb, both Windows lanes through `desktop_test.dart`.
+
 ### 2026-12-01 — the AI page downloads its language model (TP-W2.2)
 
 - On Linux and Windows the local source lists OxidANT's `llm.lock` models with their sizes and downloads one into the

@@ -111,6 +111,9 @@ if [[ "$BUILD_MODE" == "release" ]]; then
   run_gate "integration test" omni_ci_package_smoke run_integration_test
   # Rust -> knt_push_frame -> texture with a test pattern: CI has no camera, and the push path needs none.
   run_gate "webcam frame test" omni_ci_package_smoke run_integration_test integration_test/webcam_frame_test.dart
+  # The native Images page: OxidANT's photo typed in, two cats back through detectRgba.
+  run_gate "image detection test" omni_ci_package_smoke run_integration_test integration_test/image_detection_test.dart \
+    --dart-define=KATAGLYPHIS_DETECT_IMAGE="${REPO_ROOT}/third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg"
   # The chain GenAI through OxidANT's bridge: the tiny model's exact tokens and SmolLM2-135M's answer, downloaded by the app.
   text_models="${REPO_ROOT}/build/text-models"
   run_gate "text generation test" omni_ci_package_smoke run_integration_test integration_test/text_generate_test.dart \

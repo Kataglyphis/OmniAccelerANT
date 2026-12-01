@@ -59,6 +59,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'Detect objects in an image, in this browser';
 
   @override
+  String get imageDetectionOpenNative =>
+      'Detect objects in an image, on this computer';
+
+  @override
+  String get imageDetectionNativeHint =>
+      'Enter the path of an image file. It stays on this computer: the Rust core detects here.';
+
+  @override
+  String get imageDetectionPathLabel => 'Image file';
+
+  @override
+  String get imageDetectionDetect => 'Detect';
+
+  @override
+  String imageDetectionNativeSummary(int count, int ms) {
+    return '$count found in $ms ms by the Rust core';
+  }
+
+  @override
+  String imageDetectionUnreadable(String path) {
+    return 'Cannot read $path';
+  }
+
+  @override
+  String imageDetectionFailed(String message) {
+    return 'Detection failed: $message';
+  }
+
+  @override
   String get imageDetectionTitle => 'Image detection';
 
   @override

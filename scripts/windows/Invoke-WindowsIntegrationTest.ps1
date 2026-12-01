@@ -49,6 +49,8 @@ try {
         $env:KATAGLYPHIS_TINY_MODEL_DIR = Join-Path $TextModels 'tiny'
         $env:KATAGLYPHIS_LLM_MODEL_ROOT = Join-Path $TextModels 'downloaded'
     }
+    # The Images test's photo, by its host path for the same reason.
+    $env:KATAGLYPHIS_DETECT_IMAGE = Join-Path $repoRoot 'third_party\OxidANT\crates\inference\tests\fixtures\two_cats.jpg'
     Write-Host "Driving $Target against $exe"
     & $FlutterExe drive --driver $Driver --target $Target -d windows --use-application-binary $exe
     if ($LASTEXITCODE) { throw "flutter drive exited $LASTEXITCODE" }

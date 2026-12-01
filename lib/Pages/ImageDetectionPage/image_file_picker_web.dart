@@ -49,3 +49,6 @@ void Function() listenForDroppedImages(void Function(Uint8List bytes) onImage) {
     web.window.removeEventListener('drop', drop);
   };
 }
+
+/// The browser has no file paths; its page picks through [pickImageFile].
+Future<Uint8List?> readImagePath(String path) async => null;

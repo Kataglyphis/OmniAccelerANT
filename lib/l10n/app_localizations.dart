@@ -189,6 +189,48 @@ abstract class AppLocalizations {
   /// **'Detect objects in an image, in this browser'**
   String get imageDetectionOpen;
 
+  /// No description provided for @imageDetectionOpenNative.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect objects in an image, on this computer'**
+  String get imageDetectionOpenNative;
+
+  /// No description provided for @imageDetectionNativeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the path of an image file. It stays on this computer: the Rust core detects here.'**
+  String get imageDetectionNativeHint;
+
+  /// No description provided for @imageDetectionPathLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Image file'**
+  String get imageDetectionPathLabel;
+
+  /// No description provided for @imageDetectionDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Detect'**
+  String get imageDetectionDetect;
+
+  /// No description provided for @imageDetectionNativeSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found in {ms} ms by the Rust core'**
+  String imageDetectionNativeSummary(int count, int ms);
+
+  /// No description provided for @imageDetectionUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot read {path}'**
+  String imageDetectionUnreadable(String path);
+
+  /// No description provided for @imageDetectionFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection failed: {message}'**
+  String imageDetectionFailed(String message);
+
   /// No description provided for @imageDetectionTitle.
   ///
   /// In en, this message translates to:

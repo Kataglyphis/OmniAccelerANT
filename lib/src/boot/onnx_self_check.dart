@@ -18,7 +18,8 @@ int countConfidentCats(Uint8List rgba, int width, int height) => detectRgba(
   classes: Int64List.fromList(<int>[_catClass]),
 ).where((box) => box.score >= detectCheckScore).length;
 
-Future<(Uint8List, int, int)> _decodedRgba(Uint8List encoded) async {
+/// Decodes an encoded image with the engine's codecs into straight RGBA and its size.
+Future<(Uint8List, int, int)> decodeRgba(Uint8List encoded) async {
   final ui.Codec codec = await ui.instantiateImageCodec(encoded);
   final ui.Image image = (await codec.getNextFrame()).image;
   final ByteData? rgba = await image.toByteData(
@@ -34,13 +35,13 @@ Future<(Uint8List, int, int)> _decodedRgba(Uint8List encoded) async {
 
 /// Decodes an encoded image with the engine's codecs and counts its confident cats.
 Future<int> runDetectCheck(Uint8List encoded) async {
-  final (Uint8List rgba, int width, int height) = await _decodedRgba(encoded);
+  final (Uint8List rgba, int width, int height) = await decodeRgba(encoded);
   return countConfidentCats(rgba, width, height);
 }
 
 /// The detector's warm p50 and p95 on an encoded image, as the JSON line `quality-report.sh --perf-host` reads.
 Future<String> runDetectLatency(Uint8List encoded, int runs) async {
-  final (Uint8List rgba, int width, int height) = await _decodedRgba(encoded);
+  final (Uint8List rgba, int width, int height) = await decodeRgba(encoded);
   return detectorLatencyJson(
     rgba: rgba,
     width: width,

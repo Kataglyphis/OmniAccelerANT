@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,26 +19,39 @@ import 'package:omni_accelerant/src/camera/local_camera.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
+import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 
 /// The Images page's route: off the rail, which has no room for a seventh entry on a phone.
 const String imageDetectionRoute = '/imageDetection';
 
-/// The way to the Images page from the AI page, where the hosted app opens.
+/// Whether this target runs the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
+bool imageDetectionAvailable() =>
+    kIsWeb ||
+    defaultTargetPlatform == TargetPlatform.linux ||
+    defaultTargetPlatform == TargetPlatform.windows;
+
+/// The way to the Images page from the AI page, where the hosted app opens; absent where the page cannot run.
 class ImageDetectionLink extends StatelessWidget {
   const ImageDetectionLink({super.key});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-    child: Align(
-      child: OutlinedButton.icon(
-        key: const Key('image-detection-link'),
-        onPressed: () => context.go(imageDetectionRoute),
-        icon: const Icon(Icons.image_search),
-        label: Text(AppLocalizations.of(context)!.imageDetectionOpen),
-      ),
-    ),
-  );
+  Widget build(BuildContext context) => !imageDetectionAvailable()
+      ? const SizedBox.shrink()
+      : Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+          child: Align(
+            child: OutlinedButton.icon(
+              key: const Key('image-detection-link'),
+              onPressed: () => context.go(imageDetectionRoute),
+              icon: const Icon(Icons.image_search),
+              label: Text(
+                kIsWeb
+                    ? AppLocalizations.of(context)!.imageDetectionOpen
+                    : AppLocalizations.of(context)!.imageDetectionOpenNative,
+              ),
+            ),
+          ),
+        );
 }
 
 /// Still-image detection in the browser: pick or drop an image, see its boxes, the ms and which ORT Web build ran.
@@ -72,8 +87,7 @@ class ImageDetectionPage extends StatefulWidget {
 }
 
 class _ImageDetectionPageState extends State<ImageDetectionPage> {
-  /// The score a box needs to be shown.
-  static const double threshold = 0.4;
+  static const double threshold = imageDetectionThreshold;
 
   late final InferenceBackend _backend;
   late final bool _ownsBackend;

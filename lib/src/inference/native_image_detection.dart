@@ -1,0 +1,50 @@
+import 'dart:typed_data' show Uint8List;
+
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
+    show Int64List;
+import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
+import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
+import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectRgba;
+
+/// The score a box needs to be shown on the Images page, natively and in the browser.
+const double imageDetectionThreshold = 0.4;
+
+/// Decodes [encoded] and detects every class in it through the bridge's `detectRgba`; boxes under [threshold] are left out.
+Future<ImageDetection> detectImageNatively(
+  Uint8List encoded, {
+  double threshold = imageDetectionThreshold,
+}) async {
+  final Stopwatch watch = Stopwatch()..start();
+  final (Uint8List rgba, int width, int height) = await decodeRgba(encoded);
+  final double decodeMs = watch.elapsedMicroseconds / 1000;
+  watch.reset();
+  final boxes = detectRgba(
+    rgba: rgba,
+    width: width,
+    height: height,
+    classes: Int64List(0),
+  );
+  final double runMs = watch.elapsedMicroseconds / 1000;
+  final List<String> labels = detectorClassNames();
+  return ImageDetection(
+    width: width,
+    height: height,
+    detections: <Detection>[
+      for (final box in boxes)
+        if (box.score >= threshold)
+          Detection(
+            x1: box.x1,
+            y1: box.y1,
+            x2: box.x2,
+            y2: box.y2,
+            score: box.score,
+            classId: box.classId.toInt(),
+            label: box.classId.toInt() < labels.length
+                ? labels[box.classId.toInt()]
+                : '${box.classId}',
+          ),
+    ],
+    ms: <String, double>{'decode': decodeMs, 'run': runMs},
+  );
+}

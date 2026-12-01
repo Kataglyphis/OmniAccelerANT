@@ -10,6 +10,7 @@ import 'package:anthology/Routing/router_creater.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
 
 /// All OmniAccelerANT routes, each paired with its [StatefulBranchInfoProvider]; the footer, blog and error pages come from ANThology's helpers.
@@ -79,10 +80,16 @@ class OmniRoutes extends RoutesCreator {
           appAttributes: appAttributes,
           blogDependentAppAttributes: blogDependentAppAttributes,
         ),
-        ImageDetectionPage(
-          footer: getFooter(appAttributes),
-          appAttributes: appAttributes,
-        ),
+        if (kIsWeb)
+          ImageDetectionPage(
+            footer: getFooter(appAttributes),
+            appAttributes: appAttributes,
+          )
+        else
+          NativeImageDetectionPage(
+            footer: getFooter(appAttributes),
+            appAttributes: appAttributes,
+          ),
       ], screens.getDataPagesConfig()),
       ...errorPagesWithConfigs(appAttributes),
     ];
