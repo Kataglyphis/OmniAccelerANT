@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the Windows Dart format gate fits cmd.exe's command line
+
+- `Build-Windows.ps1` passes the tracked `.dart` files to `dart format` in batches under 7000 characters
+  (`Split-CommandLineBatch`): `dart` is `dart.bat`, and at 183 files the single call passed cmd.exe's 8191-character
+  limit (`The command line is too long.`, hub issue #462). `DartFormatBatch.Tests.ps1` covers the split and the wiring.
+
 ### 2026-12-01 — the native Images page opens a file dialog
 
 - `NativeImageDetectionPage` takes its picture from the system's file-open dialog through ANThology's

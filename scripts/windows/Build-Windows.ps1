@@ -84,6 +84,25 @@ function Get-EffectivePreset {
     return $Preset
 }
 
+# dart is dart.bat, and cmd.exe refuses a command line over 8191 characters.
+function Split-CommandLineBatch {
+    param([string[]] $Item, [int] $MaxLength = 7000)
+    $batches = [Collections.Generic.List[object]]::new()
+    $batch = [Collections.Generic.List[string]]::new()
+    $length = 0
+    foreach ($entry in $Item) {
+        if ($batch.Count -gt 0 -and $length + $entry.Length + 3 -gt $MaxLength) {
+            $batches.Add($batch.ToArray())
+            $batch.Clear()
+            $length = 0
+        }
+        $batch.Add($entry)
+        $length += $entry.Length + 3
+    }
+    if ($batch.Count -gt 0) { $batches.Add($batch.ToArray()) }
+    return $batches.ToArray()
+}
+
 $workspace = Resolve-WorkspacePath -Path $WorkspaceDir
 
 Assert-WindowsGpuPackagingMode -Provider $OrtProvider -SkipMsixPackaging:$SkipMsixPackaging
@@ -242,7 +261,16 @@ try {
             try {
                 $dartFiles = @(Get-ProjectDartFiles -WorkspacePath $workspace)
                 if ($dartFiles.Count -eq 0) { throw "Get-ProjectDartFiles found no tracked .dart files." }
-                Invoke-BuildExternal -Context $context -File "dart" -Parameters (@("format", "--output=none", "--set-exit-if-changed") + $dartFiles)
+                $unformatted = 0
+                foreach ($batch in @(Split-CommandLineBatch -Item $dartFiles)) {
+                    try {
+                        Invoke-BuildExternal -Context $context -File "dart" -Parameters (@("format", "--output=none", "--set-exit-if-changed") + $batch)
+                    } catch {
+                        $unformatted++
+                        Write-BuildLog -Context $context -Message "dart format: $($_.Exception.Message)"
+                    }
+                }
+                if ($unformatted -gt 0) { throw "dart format failed in $unformatted batch(es) of the $($dartFiles.Count) tracked files; see the CMD lines above." }
             } finally {
                 Pop-Location
             }
