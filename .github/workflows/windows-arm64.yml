@@ -250,11 +250,27 @@ jobs:
           path: flutter-build-debug-integration.log
           if-no-files-found: error
 
+      # The text test's models come from two standard-library scripts; `python` is otherwise only the Store alias.
+      - name: Read the pinned Python (text models)
+        id: python-text
+        shell: pwsh
+        run: |
+          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
+          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
+
+      - name: Python for the text models
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
+        with:
+          python-version: ${{ steps.python-text.outputs.version }}
+          architecture: x64
+
       # flutter test -d windows would build with MSVC; drive the clang-cl app the build above made instead.
       - name: Integration test (arm64)
         run: >-
           & ./scripts/windows/Invoke-WindowsIntegrationTest.ps1
           -AppDir $env:APP_DIR
+          -TextModels (Join-Path $env:RUNNER_TEMP 'text-models')
 
   # The x64 lane's Pester suite on the arm64 pwsh; byte fixtures, so it needs neither the natives nor a build.
   ort-runner-suite:

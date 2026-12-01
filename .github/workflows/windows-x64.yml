@@ -255,12 +255,27 @@ jobs:
         run: |
           & third_party\ANTfrastructure\windows\scripts\host\Install-PinnedFlutter.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'flutter')
 
+      # The text test's models come from two standard-library scripts; `python` is otherwise only the Store alias.
+      - name: Read the pinned Python (text models)
+        id: python-text
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: |
+          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
+          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
+
+      - name: Python for the text models
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
+        with:
+          python-version: ${{ steps.python-text.outputs.version }}
+
       # flutter test -d windows would build with MSVC; drive the clang-cl app the container built instead.
       - name: Integration test (x64)
         working-directory: ${{ steps.prep.outputs.workspace }}
         run: >-
           & ./scripts/windows/Invoke-WindowsIntegrationTest.ps1
           -AppDir $env:BUILD_DIR_DEBUG
+          -TextModels (Join-Path $env:RUNNER_TEMP 'text-models')
 
       - name: Upload build log
         if: always()

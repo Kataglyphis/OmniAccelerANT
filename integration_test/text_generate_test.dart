@@ -10,14 +10,24 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
 /// The lane writes both: the hub's tiny GenAI model and the SmolLM2-135M directory from OxidANT's llm.lock.
-const String _tinyModel = String.fromEnvironment('KATAGLYPHIS_TINY_MODEL_DIR');
-const String _smolModel = String.fromEnvironment('KATAGLYPHIS_LLM_MODEL_DIR');
+/// Windows builds the app in its container and drives it on the host, so the process environment names them there.
+String _modelDir(String define, String name) =>
+    define.isNotEmpty ? define : (Platform.environment[name] ?? '');
+final String _tinyModel = _modelDir(
+  const String.fromEnvironment('KATAGLYPHIS_TINY_MODEL_DIR'),
+  'KATAGLYPHIS_TINY_MODEL_DIR',
+);
+final String _smolModel = _modelDir(
+  const String.fromEnvironment('KATAGLYPHIS_LLM_MODEL_DIR'),
+  'KATAGLYPHIS_LLM_MODEL_DIR',
+);
 
 Future<(String, TextEvent)> _answer(
   String modelDir,
   String prompt,
-  int maxNewTokens,
-) async {
+  int maxNewTokens, {
+  String? jsonSchema,
+}) async {
   final events = await textGenerate(
     source: TextSource(modelDir: modelDir, provider: 'cpu'),
     messages: <TextMessage>[TextMessage(role: 'user', content: prompt)],
@@ -26,6 +36,7 @@ Future<(String, TextEvent)> _answer(
       temperature: 0,
       topP: 1,
       topK: 50,
+      jsonSchema: jsonSchema,
       stop: const <String>[],
     ),
   ).toList();
@@ -81,6 +92,24 @@ void main() {
       startsWith('the model directory could not be loaded'),
     );
   });
+
+  // The hub fixture's schema case: the one legal answer is 7, a token the model alone never predicts.
+  test(
+    'the tiny model answers a schema whose one legal answer it never predicts',
+    () async {
+      final (text, done) = await _answer(
+        _tinyModel,
+        'abc',
+        8,
+        jsonSchema: '{"enum":[7]}',
+      );
+      debugPrint('tiny model schema answer: $text');
+      expect((text, done.finishReason), ('7', TextFinishReason.stop));
+    },
+    skip: Platform.isWindows && _isArm64Windows()
+        ? 'llguidance is not linked on Windows arm64 yet (hub LAI-H2)'
+        : false,
+  );
 
   test('SmolLM2-135M names Paris as the capital of France', () async {
     final (text, done) = await _answer(
@@ -146,3 +175,8 @@ void main() {
     },
   );
 }
+
+/// PROCESSOR_ARCHITECTURE names the process, which flutter drive starts natively on a windows-11-arm runner.
+bool _isArm64Windows() =>
+    (Platform.environment['PROCESSOR_ARCHITECTURE'] ?? '').toUpperCase() ==
+    'ARM64';
