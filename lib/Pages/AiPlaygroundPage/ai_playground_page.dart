@@ -4,6 +4,7 @@ import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
@@ -44,10 +45,16 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
   /// Natively the lock's models; the web loads its own in the browser's worker.
   late final NativeModelStore? _models = kIsWeb ? null : NativeModelStore();
 
+  // The web build has no agent loop through the bridge yet (TP-W6.7).
+  late final AgentModeController? _agent = kIsWeb
+      ? null
+      : AgentModeController();
+
   @override
   void dispose() {
     if (widget.controller == null) _controller.dispose();
     _models?.dispose();
+    _agent?.dispose();
     super.dispose();
   }
 
@@ -64,7 +71,11 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 900),
-            child: AiPlaygroundView(controller: _controller, models: _models),
+            child: AiPlaygroundView(
+              controller: _controller,
+              models: _models,
+              agent: _agent,
+            ),
           ),
         ),
       ),
@@ -74,9 +85,17 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
 
 /// The settings above the conversation; [AiPlaygroundPage] puts it in the app's page frame.
 class AiPlaygroundView extends StatelessWidget {
-  const AiPlaygroundView({super.key, required this.controller, this.models});
+  const AiPlaygroundView({
+    super.key,
+    required this.controller,
+    this.models,
+    this.agent,
+  });
 
   final AiPlaygroundController controller;
+
+  /// The agent mode; null where this build runs no agent loop.
+  final AgentModeController? agent;
 
   /// The downloadable models a native local source runs; null on the web and where no test hands one in.
   final NativeModelStore? models;
@@ -98,6 +117,7 @@ class AiPlaygroundView extends StatelessWidget {
         controller,
         controller.client.browser,
         models,
+        agent,
       ]),
       builder: (context, _) {
         final browser = controller.client.browser;
@@ -111,7 +131,15 @@ class AiPlaygroundView extends StatelessWidget {
             controller.settings.kind == PlaygroundSourceKind.local &&
             // Last: it asks the core, which the endpoint source never needs.
             controller.client.localAvailable;
-        final noModel = onDevice && controller.settings.modelDir.isEmpty;
+        final agentMode = agent?.shown ?? false;
+        // The agent takes its model from the panel's downloads whatever the chat's source is.
+        final agentModels =
+            agentMode &&
+            store != null &&
+            browser == null &&
+            controller.client.localAvailable;
+        final noModel =
+            !agentMode && onDevice && controller.settings.modelDir.isEmpty;
         // Either local model answers only once it is there; until then a message would only fail.
         final waiting = (inBrowser && !browser.loaded) || noModel;
         return Column(
@@ -121,14 +149,27 @@ class AiPlaygroundView extends StatelessWidget {
               l10n.aiPlaygroundTitle,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
-            if (inBrowser)
+            if (agent case final AgentModeController agent)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: SegmentedButton<bool>(
+                  key: const ValueKey<String>('aiMode'),
+                  segments: <ButtonSegment<bool>>[
+                    ButtonSegment(value: false, label: Text(l10n.aiModeChat)),
+                    ButtonSegment(value: true, label: Text(l10n.aiModeAgent)),
+                  ],
+                  selected: <bool>{agentMode},
+                  onSelectionChanged: (modes) => agent.show(modes.first),
+                ),
+              ),
+            if (inBrowser && !agentMode)
               BrowserModelPanel(
                 model: browser,
                 backend: controller.settings.browserBackend,
                 busy: controller.busy,
                 onExample: controller.send,
               ),
-            if (store != null && onDevice)
+            if (store != null && (onDevice || agentModels))
               NativeModelPanel(
                 store: store,
                 selected: controller.settings.modelDir,
@@ -154,27 +195,39 @@ class AiPlaygroundView extends StatelessWidget {
                   noModel ? l10n.aiModelNone : l10n.aiBrowserLoadFirst,
                 ),
               ),
-            SizedBox(
-              height: 520,
-              child: Card(
-                child: ChatPanel(
-                  messages: controller.messages,
-                  onSend: (text) => waiting ? null : controller.send(text),
-                  onStop: controller.stop,
-                  busy: controller.busy,
+            if (agent case final AgentModeController agent when agentMode)
+              AgentPanel(
+                controller: agent,
+                settings: controller.settings,
+                source: agentSource(
+                  controller.settings,
+                  store,
+                  localAvailable: agentModels,
+                ),
+              )
+            else ...<Widget>[
+              SizedBox(
+                height: 520,
+                child: Card(
+                  child: ChatPanel(
+                    messages: controller.messages,
+                    onSend: (text) => waiting ? null : controller.send(text),
+                    onStop: controller.stop,
+                    busy: controller.busy,
+                  ),
                 ),
               ),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: controller.messages.isEmpty
-                    ? null
-                    : controller.clear,
-                icon: const Icon(Icons.restart_alt),
-                label: Text(l10n.aiClear),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: controller.messages.isEmpty
+                      ? null
+                      : controller.clear,
+                  icon: const Icon(Icons.restart_alt),
+                  label: Text(l10n.aiClear),
+                ),
               ),
-            ),
+            ],
           ],
         );
       },

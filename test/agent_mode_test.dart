@@ -1,0 +1,489 @@
+// The agent mode against a fake bridge: event mapping, the act gate, the acts' checks and which model answers.
+@TestOn('vm')
+library;
+
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:anthology/Widgets/Chat/agent_event.dart';
+import 'package:anthology/l10n/anthology_localizations.dart';
+import 'package:anthology/material_compatibility.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
+import 'package:omni_accelerant/src/rust/api/text.dart';
+import 'package:omni_accelerant/src/rust/api/text_models.dart';
+
+/// Records every call in order; a test feeds the loop's events.
+class _FakeBridge implements AgentBridge {
+  final List<String> log = <String>[];
+  final StreamController<AgentEventItem> events =
+      StreamController<AgentEventItem>();
+  List<TextTool> tools = const <TextTool>[];
+  TextSource? source;
+
+  @override
+  Stream<AgentEventItem> run({
+    required TextSource source,
+    required List<TextMessage> messages,
+    required List<TextTool> tools,
+    required AgentRunOptions options,
+  }) {
+    this.source = source;
+    this.tools = tools;
+    log.add('run');
+    return events.stream;
+  }
+
+  @override
+  void approve(String callId) => log.add('approve $callId');
+
+  @override
+  void deny(String callId, String? reason) => log.add('deny $callId');
+
+  @override
+  void cancel() => log.add('cancel');
+
+  @override
+  void toolResult(String callId, {required bool ok, required String content}) =>
+      log.add('result $callId $ok $content');
+}
+
+class _FakeHost implements AgentActHost {
+  _FakeHost({this.webcamAvailable = true, this.esp32Available = false});
+
+  @override
+  final bool webcamAvailable;
+  @override
+  final bool esp32Available;
+  final List<String> did = <String>[];
+
+  @override
+  int get classCount => 80;
+
+  @override
+  TextTool get clearDetectionHistoryTool => const TextTool(
+    name: 'clear_detection_history',
+    description: 'Forgets the history.',
+    parameters:
+        '{"type":"object","properties":{},"additionalProperties":false}',
+    acts: true,
+  );
+
+  @override
+  bool cameraRunning = false;
+
+  @override
+  void startCamera() => did.add('start');
+
+  @override
+  void stopCamera() => did.add('stop');
+
+  @override
+  void setClasses(List<int> ids) => did.add('classes $ids');
+
+  @override
+  void setThreshold(double threshold) => did.add('threshold $threshold');
+
+  @override
+  void clearDetectionHistory() => did.add('clear');
+
+  @override
+  void setLed(int red, int green, int blue, int blinkMs) =>
+      did.add('led $red $green $blue $blinkMs');
+}
+
+/// A chat backend that is never asked: the agent tab does not use it.
+class _NoChat implements TextClient {
+  @override
+  bool get localAvailable => false;
+
+  @override
+  BrowserTextModel? get browser => null;
+
+  @override
+  Stream<TextEvent> generate(PlaygroundSettings s, List<TextMessage> m) =>
+      throw StateError('the chat was asked');
+
+  @override
+  void cancel() {}
+}
+
+Widget _app(Widget child) => MaterialApp(
+  builder: anthologyMaterialBuilder,
+  localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+    AppLocalizations.delegate,
+    ...anthologyLocalizationsDelegates,
+    AnthologyLocalizations.delegate,
+  ],
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: Scaffold(body: SingleChildScrollView(child: child)),
+);
+
+AgentEventItem _item(
+  AgentEventKind kind, {
+  String? callId,
+  String? name,
+  String? arguments,
+  bool needsApproval = false,
+  String? text,
+  String? finish,
+}) => AgentEventItem(
+  kind: kind,
+  callId: callId,
+  name: name,
+  argumentsJson: arguments,
+  needsApproval: needsApproval,
+  text: text,
+  finish: finish,
+);
+
+final AgentRunOptions _options = AgentRunOptions(
+  maxSteps: 8,
+  maxTokens: 2048,
+  maxMillis: BigInt.from(30000),
+  toolTimeoutMillis: BigInt.from(5000),
+  generation: const TextOptions(
+    maxNewTokens: 8,
+    temperature: 0,
+    topP: 1,
+    topK: 50,
+    stop: <String>[],
+    tools: <TextTool>[],
+    toolChoice: TextToolChoice.auto,
+  ),
+);
+
+BridgeAgentSession _session(_FakeBridge bridge, _FakeHost host) =>
+    BridgeAgentSession(
+      acts: agentActs(host),
+      source: const TextSource(provider: 'cpu', baseUrl: 'http://x'),
+      messages: const <TextMessage>[
+        TextMessage(role: 'user', content: 'hi', toolCalls: <TextToolCall>[]),
+      ],
+      options: _options,
+      bridge: bridge,
+    );
+
+void main() {
+  test('every flat event maps to its kind; a missing field is refused', () {
+    final step = agentEventOf(
+      AgentEventItem(
+        kind: AgentEventKind.step,
+        needsApproval: false,
+        stepIndex: 1,
+        stepsLeft: 6,
+        tokensLeft: 900,
+        millisLeft: BigInt.from(4000),
+      ),
+    );
+    expect(step, isA<AgentStep>());
+    expect(((step as AgentStep).index, step.budgetLeft.millis), (1, 4000));
+    final call = agentEventOf(
+      _item(
+        AgentEventKind.toolCall,
+        callId: 'c',
+        name: 'stop_camera',
+        arguments: '{}',
+        needsApproval: true,
+      ),
+    );
+    expect((call as AgentToolCall).needsApproval, isTrue);
+    expect(
+      agentEventOf(_item(AgentEventKind.done, finish: 'budget')),
+      isA<AgentDone>().having((d) => d.finish, 'finish', AgentFinish.budget),
+    );
+    expect(
+      () => agentEventOf(_item(AgentEventKind.piece)),
+      throwsFormatException,
+    );
+    expect(
+      () => agentEventOf(_item(AgentEventKind.done, finish: 'later')),
+      throwsFormatException,
+    );
+  });
+
+  test('the acts keep their names on every target; a target that cannot run one hides it', () {
+    final desktop = agentActs(_FakeHost(esp32Available: true));
+    final none = agentActs(_FakeHost(webcamAvailable: false));
+    expect(desktop.map((a) => a.name), none.map((a) => a.name));
+    expect(desktop.map((a) => a.name), <String>[
+      'start_camera',
+      'stop_camera',
+      'set_detection_classes',
+      'set_detection_threshold',
+      'clear_detection_history',
+      'set_esp32_led',
+    ]);
+    expect(none.where((a) => a.available), isEmpty);
+    final bridge = _FakeBridge();
+    _session(bridge, _FakeHost());
+    expect(bridge.tools.map((t) => t.name), isNot(contains('set_esp32_led')));
+    expect(
+      bridge.tools,
+      everyElement(isA<TextTool>().having((t) => t.acts, 'acts', true)),
+    );
+    for (final tool in bridge.tools) {
+      expect(jsonDecode(tool.parameters), isA<Map<String, Object?>>());
+    }
+  });
+
+  test('an act runs only after approve, before its result goes back', () async {
+    final bridge = _FakeBridge();
+    final host = _FakeHost();
+    final session = _session(bridge, host);
+    final seen = <AgentEvent>[];
+    session.events.listen(seen.add);
+    bridge.events
+      ..add(
+        _item(
+          AgentEventKind.toolCall,
+          callId: 'a1',
+          name: 'set_detection_threshold',
+          arguments: '{"threshold":0.4}',
+          needsApproval: true,
+        ),
+      )
+      ..add(_item(AgentEventKind.approvalNeeded, callId: 'a1'));
+    await pumpEventQueue();
+    expect(host.did, isEmpty, reason: 'nothing runs while the user decides');
+    await session.approve('a1');
+    expect(host.did, <String>['threshold 0.4']);
+    expect(bridge.log, <String>[
+      'run',
+      'approve a1',
+      'result a1 true {"threshold":0.4}',
+    ]);
+    expect(session.ran, <String>['set_detection_threshold']);
+    expect(seen.whereType<AgentApprovalNeeded>().single.callId, 'a1');
+  });
+
+  test('each act, once approved, does what its name says', () async {
+    final bridge = _FakeBridge();
+    final host = _FakeHost(esp32Available: true);
+    final session = _session(bridge, host);
+    session.events.listen((_) {});
+    const calls = <String, String>{
+      'start_camera': '{}',
+      'stop_camera': '{}',
+      'set_detection_classes': '{"class_ids":[15,16]}',
+      'set_detection_threshold': '{"threshold":0.5}',
+      'clear_detection_history': '{}',
+      'set_esp32_led': '{"red":255,"green":0,"blue":0}',
+    };
+    for (final MapEntry(key: name, value: arguments) in calls.entries) {
+      bridge.events.add(
+        _item(
+          AgentEventKind.toolCall,
+          callId: name,
+          name: name,
+          arguments: arguments,
+          needsApproval: true,
+        ),
+      );
+    }
+    await pumpEventQueue();
+    expect(session.offered, calls.keys);
+    for (final name in calls.keys) {
+      await session.approve(name);
+    }
+    expect(host.did, <String>[
+      'start',
+      'stop',
+      'classes [15, 16]',
+      'threshold 0.5',
+      'clear',
+      'led 255 0 0 0',
+    ]);
+    expect(session.ran, calls.keys);
+  });
+
+  test('a denied act never runs; bad arguments come back as the error the model reads', () async {
+    final bridge = _FakeBridge();
+    final host = _FakeHost();
+    final session = _session(bridge, host);
+    session.events.listen((_) {});
+    bridge.events
+      ..add(
+        _item(
+          AgentEventKind.toolCall,
+          callId: 'd',
+          name: 'clear_detection_history',
+          arguments: '{}',
+          needsApproval: true,
+        ),
+      )
+      ..add(
+        _item(
+          AgentEventKind.toolCall,
+          callId: 'b',
+          name: 'set_detection_classes',
+          arguments: '{"class_ids":[80]}',
+          needsApproval: true,
+        ),
+      );
+    await pumpEventQueue();
+    await session.deny('d');
+    await session.approve('b');
+    await session.stop();
+    expect(host.did, isEmpty);
+    expect(bridge.log, <String>[
+      'run',
+      'deny d',
+      'approve b',
+      'result b false 80 is no class id from 0 to 79',
+      'cancel',
+    ]);
+  });
+
+  test('the local Qwen3-0.6B answers once unpacked, DirectML first; else the endpoint', () {
+    const settings = PlaygroundSettings(
+      baseUrl: 'http://127.0.0.1:18200',
+      model: 'qwen',
+    );
+    final models = NativeModelStore(root: () async => '/m');
+    addTearDown(models.dispose);
+    models.catalog = const <TextModelEntry>[
+      TextModelEntry(
+        name: 'qwen3_0_6b-cpu',
+        file: 'q-cpu',
+        sha256: '',
+        url: '',
+      ),
+      TextModelEntry(
+        name: 'qwen3_0_6b-dml',
+        file: 'q-dml',
+        sha256: '',
+        url: '',
+      ),
+    ];
+    var picked = agentSource(settings, models, localAvailable: true);
+    expect(
+      (picked.localModel, picked.source.baseUrl),
+      (null, settings.baseUrl),
+    );
+    models.installed['q-cpu'] = '/m/cpu';
+    picked = agentSource(settings, models, localAvailable: true);
+    expect(
+      (picked.localModel, picked.source.modelDir, picked.source.provider),
+      ('qwen3_0_6b-cpu', '/m/cpu', 'cpu'),
+    );
+    models.installed['q-dml'] = '/m/dml';
+    picked = agentSource(settings, models, localAvailable: true);
+    expect(
+      (picked.localModel, picked.source.provider),
+      ('qwen3_0_6b-dml', 'dml'),
+    );
+    picked = agentSource(settings, models, localAvailable: false);
+    expect(picked.localModel, isNull);
+  });
+
+  testWidgets(
+    'the panel names the endpoint that answered and shows Approve on an act',
+    (tester) async {
+      final bridge = _FakeBridge();
+      final agent = AgentModeController(
+        actHost: _FakeHost(),
+        bridge: bridge,
+        defaults: () => _options,
+      );
+      addTearDown(agent.dispose);
+      const settings = PlaygroundSettings(baseUrl: 'http://e', model: 'm');
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: anthologyMaterialBuilder,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...anthologyLocalizationsDelegates,
+            AnthologyLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              child: AgentPanel(
+                controller: agent,
+                settings: settings,
+                source: agentSource(settings, null, localAvailable: false),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('agentPrompt')),
+        'lower the threshold',
+      );
+      await tester.tap(find.byKey(const ValueKey<String>('agentRun')));
+      await tester.pump();
+      expect(bridge.source?.baseUrl, 'http://e');
+      expect(
+        find.text('Answered by the endpoint http://e (m)'),
+        findsOneWidget,
+      );
+      bridge.events
+        ..add(
+          _item(
+            AgentEventKind.toolCall,
+            callId: 'a',
+            name: 'stop_camera',
+            arguments: '{}',
+            needsApproval: true,
+          ),
+        )
+        ..add(_item(AgentEventKind.approvalNeeded, callId: 'a'));
+      await tester.pump();
+      await tester.pump();
+      final approve = find.text('Approve');
+      expect(approve, findsOneWidget);
+      await tester.tap(approve);
+      await tester.pump();
+      expect(
+        bridge.log,
+        containsAllInOrder(<String>[
+          'approve a',
+          'result a true {"stopped":false}',
+        ]),
+      );
+      await bridge.events.close();
+      await tester.pump();
+      expect(agent.running, isFalse);
+    },
+  );
+
+  testWidgets('the page switches from the chat to the agent tab', (
+    tester,
+  ) async {
+    final playground = AiPlaygroundController(client: _NoChat());
+    addTearDown(playground.dispose);
+    final agent = AgentModeController(
+      actHost: _FakeHost(),
+      bridge: _FakeBridge(),
+      defaults: () => _options,
+    );
+    addTearDown(agent.dispose);
+    await tester.pumpWidget(
+      _app(AiPlaygroundView(controller: playground, agent: agent)),
+    );
+    expect(find.byKey(const ValueKey<String>('agentPrompt')), findsNothing);
+    await tester.tap(find.text('Agent'));
+    await tester.pump();
+    expect(agent.shown, isTrue);
+    expect(find.byKey(const ValueKey<String>('agentPrompt')), findsOneWidget);
+    expect(
+      find.text(
+        'the endpoint http://127.0.0.1:18200 (smollm2_135m_instruct-cpu)',
+      ),
+      findsOneWidget,
+    );
+  });
+}

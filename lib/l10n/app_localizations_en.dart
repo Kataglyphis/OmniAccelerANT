@@ -1104,4 +1104,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiModelFailedUnsupported(String detail) {
     return 'This build cannot download models: $detail';
   }
+
+  @override
+  String get aiModeChat => 'Chat';
+
+  @override
+  String get aiModeAgent => 'Agent';
+
+  @override
+  String get aiAgentNote =>
+      'The agent reads the camera, detection and board status freely; it asks before every change.';
+
+  @override
+  String get aiAgentPrompt => 'Ask the agent';
+
+  @override
+  String get aiAgentRun => 'Run';
+
+  @override
+  String aiAgentLocal(String name) {
+    return 'Qwen3-0.6B on this device ($name)';
+  }
+
+  @override
+  String aiAgentEndpoint(String url, String model) {
+    return 'the endpoint $url ($model)';
+  }
+
+  @override
+  String aiAgentAnsweredBy(String source) {
+    return 'Answered by $source';
+  }
 }

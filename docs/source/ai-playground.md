@@ -117,6 +117,26 @@ finished answer the page shows the token count, the time to the first token and 
 failure, such as an unreachable endpoint or a missing model, appears above the conversation.
 "New conversation" clears it.
 
+## Agent mode
+
+Natively the page has a Chat and an Agent tab. The agent is OxidANT's Rust loop (`agent_run`), which
+answers its read tools itself: `detection_history`, `webcam_status`, `image_detection_status` and
+`esp32_status`. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent_acts.dart`):
+
+| Act | Runs where |
+| --- | --- |
+| `start_camera`, `stop_camera` | Linux, Windows: the Stream page's session, or one without a texture when the page is closed |
+| `set_detection_classes`, `set_detection_threshold` | Linux, Windows; a running camera restarts with them |
+| `clear_detection_history` | Linux, Windows; OxidANT's `clear_detection_history` |
+| `set_esp32_led` | where `esp32Available` |
+
+Every target has the same names; one that cannot run an act does not offer it. An act runs only after
+Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservANT's settings are no
+act: only the web build reaches an ObservANT, and it has no agent loop yet (TP-W6.7).
+
+The run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
+Windows), otherwise the configured endpoint. The panel names which one answered.
+
 ## Tests
 
 `test/ai_playground_test.dart` drives the controller and the view with a fake backend: streaming,
@@ -136,6 +156,14 @@ them, and a body read as it arrives. No test talks to a real server.
 under the store's directory and finds no trace of it, then restores the rest in a second controller,
 as a restart does. It also covers a broken file, a store that cannot write, the default store through
 the mocked support directory, the request body and the three new fields.
+
+`test/agent_mode_test.dart` maps every bridge event, runs an approved act before its result, never a denied one,
+refuses bad arguments, picks the model and drives the panel to Approve.
+`integration_test/agent_test.dart` runs OxidANT's loop in the built app (Linux under Xvfb, both Windows lanes in
+`desktop_test.dart`): a scripted loopback endpoint calls `webcam_status`, `set_detection_threshold` and
+`clear_detection_history` in that order; the read is answered in Rust, the first act approved and applied, the
+second denied and never run, and each turn sends the results before it. A reordered script fails it. The tiny model,
+forced to `webcam_status`, calls it each step until the step budget ends the run.
 
 `test/native_model_panel_test.dart` drives the download panel against a mocked core: the catalog with its sizes,
 progress, the model put in use, a failed SHA-256 check, cancel, a model found on load, and a sentence for every

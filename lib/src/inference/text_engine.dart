@@ -148,12 +148,17 @@ TextEvent? textEventOf(Map<String, Object?> reply) {
   if (reply['done'] == false) {
     final text = reply['text'];
     return text is String && text.isNotEmpty
-        ? TextEvent(kind: TextEventKind.piece, text: text)
+        ? TextEvent(
+            toolCalls: const <TextToolCall>[],
+            kind: TextEventKind.piece,
+            text: text,
+          )
         : null;
   }
   if (reply['ok'] != true) {
     final error = _map(reply, 'error');
     return TextEvent(
+      toolCalls: const <TextToolCall>[],
       kind: TextEventKind.failed,
       failure: TextFailure(
         kind: textFailureKindOf('${error['code'] ?? ''}'),
@@ -162,6 +167,7 @@ TextEvent? textEventOf(Map<String, Object?> reply) {
     );
   }
   return TextEvent(
+    toolCalls: const <TextToolCall>[],
     kind: TextEventKind.done,
     finishReason: _finish(reply['stop_reason']),
     promptTokens: _int(reply, 'prompt_tokens'),

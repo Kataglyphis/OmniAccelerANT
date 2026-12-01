@@ -183,7 +183,9 @@ void main() {
   });
 
   test('the request body carries seed, schema and stop only when set', () {
-    const messages = <TextMessage>[TextMessage(role: 'user', content: 'hi')];
+    const messages = <TextMessage>[
+      TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'hi'),
+    ];
     final plain = chatCompletionBody(const PlaygroundSettings(), messages);
     expect(plain.keys, <String>[
       'model',

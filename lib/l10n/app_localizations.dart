@@ -1850,6 +1850,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This build cannot download models: {detail}'**
   String aiModelFailedUnsupported(String detail);
+
+  /// No description provided for @aiModeChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat'**
+  String get aiModeChat;
+
+  /// No description provided for @aiModeAgent.
+  ///
+  /// In en, this message translates to:
+  /// **'Agent'**
+  String get aiModeAgent;
+
+  /// No description provided for @aiAgentNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent reads the camera, detection and board status freely; it asks before every change.'**
+  String get aiAgentNote;
+
+  /// No description provided for @aiAgentPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask the agent'**
+  String get aiAgentPrompt;
+
+  /// No description provided for @aiAgentRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run'**
+  String get aiAgentRun;
+
+  /// No description provided for @aiAgentLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Qwen3-0.6B on this device ({name})'**
+  String aiAgentLocal(String name);
+
+  /// No description provided for @aiAgentEndpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'the endpoint {url} ({model})'**
+  String aiAgentEndpoint(String url, String model);
+
+  /// No description provided for @aiAgentAnsweredBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by {source}'**
+  String aiAgentAnsweredBy(String source);
 }
 
 class _AppLocalizationsDelegate

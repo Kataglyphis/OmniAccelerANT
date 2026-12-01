@@ -22,6 +22,8 @@ class _Frame extends CameraFrame {
 }
 
 const TextOptions _options = TextOptions(
+  tools: <TextTool>[],
+  toolChoice: TextToolChoice.auto,
   maxNewTokens: 8,
   temperature: 0,
   topP: 1,
@@ -30,7 +32,7 @@ const TextOptions _options = TextOptions(
 );
 
 const List<TextMessage> _hello = <TextMessage>[
-  TextMessage(role: 'user', content: 'hi'),
+  TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'hi'),
 ];
 
 void main() {

@@ -11,9 +11,15 @@ Future<String> runTextCheck(String modelDir) async {
   await for (final TextEvent event in textGenerate(
     source: TextSource(modelDir: modelDir, provider: 'cpu'),
     messages: const <TextMessage>[
-      TextMessage(role: 'user', content: textCheckPrompt),
+      TextMessage(
+        toolCalls: <TextToolCall>[],
+        role: 'user',
+        content: textCheckPrompt,
+      ),
     ],
     options: const TextOptions(
+      tools: <TextTool>[],
+      toolChoice: TextToolChoice.auto,
       maxNewTokens: textCheckTokens,
       temperature: 0,
       topP: 1,

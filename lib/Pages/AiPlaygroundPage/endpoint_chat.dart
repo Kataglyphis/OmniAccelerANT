@@ -136,6 +136,7 @@ class _Answer {
     final end = _now();
     final first = _first ?? end;
     return TextEvent(
+      toolCalls: const <TextToolCall>[],
       kind: TextEventKind.done,
       // A server's other reasons, such as content_filter, end the answer as stop does.
       finishReason: _finish == 'length'
@@ -190,18 +191,27 @@ class EndpointChat {
       await for (final line in await _lines(reply)) {
         final text = answer.line(line);
         if (text.isNotEmpty) {
-          yield TextEvent(kind: TextEventKind.piece, text: text);
+          yield TextEvent(
+            toolCalls: const <TextToolCall>[],
+            kind: TextEventKind.piece,
+            text: text,
+          );
         }
         if (answer.ended) break;
       }
       final rest = answer.end();
       if (rest.isNotEmpty) {
-        yield TextEvent(kind: TextEventKind.piece, text: rest);
+        yield TextEvent(
+          toolCalls: const <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: rest,
+        );
       }
       yield answer.done();
     } on Object catch (failure) {
       if (!run.cancelled) throw _failure(failure, settings, answered: answered);
       yield const TextEvent(
+        toolCalls: <TextToolCall>[],
         kind: TextEventKind.done,
         finishReason: TextFinishReason.cancelled,
       );

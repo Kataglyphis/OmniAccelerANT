@@ -53,11 +53,13 @@ class _StreamingClient implements TextClient {
       await Future<void>.delayed(interval);
       final end = start + 4 < _answer.length ? start + 4 : _answer.length;
       yield TextEvent(
+        toolCalls: const <TextToolCall>[],
         kind: TextEventKind.piece,
         text: _answer.substring(start, end),
       );
     }
     yield const TextEvent(
+      toolCalls: <TextToolCall>[],
       kind: TextEventKind.done,
       finishReason: TextFinishReason.stop,
     );

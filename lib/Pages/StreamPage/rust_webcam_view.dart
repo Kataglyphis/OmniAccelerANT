@@ -6,6 +6,7 @@ import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 // PlatformInt64Util: i64 is `int` natively and `BigInt` on web — AGENTS.md § 4.
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
@@ -36,24 +37,26 @@ class RustWebcamView extends StatefulWidget {
   final int width;
   final int height;
 
-  /// Class ids the stream reports at start; the class picker replaces them.
-  final List<int> classes;
-
   /// A running session without an event for this long says so instead of showing its last numbers.
   static const Duration stallAfter = Duration(seconds: 5);
+
+  /// Shared with the agent's acts; tests hand in their own.
+  final WebcamControl? control;
 
   const RustWebcamView({
     super.key,
     this.width = 1280,
     this.height = 720,
-    this.classes = const <int>[0],
+    this.control,
   });
 
   @override
   State<RustWebcamView> createState() => _RustWebcamViewState();
 }
 
-class _RustWebcamViewState extends State<RustWebcamView> {
+class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
+  late final WebcamControl _control = widget.control ?? WebcamControl.instance;
+
   int? _textureId;
   String? _error;
   bool _running = false;
@@ -65,7 +68,8 @@ class _RustWebcamViewState extends State<RustWebcamView> {
   bool _stalled = false;
   int _events = 0;
 
-  late List<int> _classes = widget.classes;
+  // The class ids the stream reports; the picker and the agent's act replace them.
+  late List<int> _classes = _control.classes;
   List<String> _labels = const [];
 
   bool _useTestSource = true;
@@ -75,11 +79,35 @@ class _RustWebcamViewState extends State<RustWebcamView> {
 
   final TextEditingController _modelPathController = TextEditingController();
   // OxidANT's default, hub CON235's 0.25, so the slider starts where the camera service does.
-  late double _scoreThreshold = defaultScoreThreshold();
+  late double _scoreThreshold = _control.scoreThreshold;
+
+  @override
+  bool get running => _running;
+
+  @override
+  void start() {
+    if (mounted) _start();
+  }
+
+  @override
+  void stop() {
+    if (mounted) _stop();
+  }
+
+  @override
+  void applySettings() {
+    if (!mounted) return;
+    setState(() {
+      _scoreThreshold = _control.scoreThreshold;
+      _classes = _control.classes;
+    });
+    if (_running) _start();
+  }
 
   @override
   void initState() {
     super.initState();
+    _control.attach(this);
     _createTexture();
     try {
       _labels = detectorLabels();
@@ -217,6 +245,7 @@ class _RustWebcamViewState extends State<RustWebcamView> {
   @override
   void dispose() {
     // No setState from here: the element is already defunct, so _stop's rebuild failed an assertion.
+    _control.detach(this);
     _release();
     _live.dispose();
     _modelPathController.dispose();
@@ -318,7 +347,9 @@ class _RustWebcamViewState extends State<RustWebcamView> {
       onChanged: _running
           ? null
           : (int? id) {
-              if (id != null) setState(() => _classes = <int>[id]);
+              if (id == null) return;
+              setState(() => _classes = <int>[id]);
+              _control.remember(classes: _classes);
             },
     );
   }
@@ -396,7 +427,10 @@ class _RustWebcamViewState extends State<RustWebcamView> {
                 max: 0.95,
                 divisions: 18,
                 label: _scoreThreshold.toStringAsFixed(2),
-                onChanged: (v) => setState(() => _scoreThreshold = v),
+                onChanged: (v) {
+                  setState(() => _scoreThreshold = v);
+                  _control.remember(scoreThreshold: v);
+                },
               ),
             ),
           ],

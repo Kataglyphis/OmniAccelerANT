@@ -63,7 +63,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | Noto Color Emoji and Noto Sans Symbols 2 | OFL-1.1 | https://github.com/notofonts | Web fallback fonts; the OFL text ships as assets/licenses/noto-fallback-fonts-OFL.txt and is on the app's licenses page. |
 | DEIM-D-FINE-N COCO detection model | Apache-2.0 | https://github.com/Kataglyphis/ModelANT | Data, not code: the model's own LICENSE and NOTICE ship beside its .onnx file in every package that bundles it. |
 
-## Rust crates (424)
+## Rust crates (425)
 
 | Crate | Version | License | Used by |
 | --- | --- | --- | --- |
@@ -74,7 +74,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | aligned-vec | 0.6.4 | MIT | kataglyphis_observant, oxidant |
 | aligned | 0.4.3 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | allo-isolate | 0.1.27 |  | oxidant |
-| allocator-api2 | 0.2.21 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| allocator-api2 | 0.2.21 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | android_log-sys | 0.3.2 | MIT OR Apache-2.0 | oxidant |
 | android_logger | 0.15.1 | MIT OR Apache-2.0 | oxidant |
 | anstream | 1.0.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
@@ -167,7 +167,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | equator-macro | 0.4.2 | MIT | kataglyphis_observant, oxidant |
 | equator | 0.4.2 | MIT | kataglyphis_observant, oxidant |
 | equivalent | 1.0.2 | Apache-2.0 OR MIT | llguidance |
-| equivalent | 1.0.3 | Apache-2.0 OR MIT | kataglyphis_observant, oxidant |
+| equivalent | 1.0.3 | Apache-2.0 OR MIT | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | erased-serde | 0.4.11 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | errno | 0.3.14 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | esaxx-rs | 0.1.10 | Apache-2.0 | kataglyphis_text_web |
@@ -182,7 +182,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | flutter_rust_bridge | 2.13.0 | MIT | oxidant |
 | flutter_rust_bridge_macros | 2.13.0 | MIT | oxidant |
 | fnv | 1.0.7 | Apache-2.0 / MIT | kataglyphis_text_web |
-| foldhash | 0.2.0 | Zlib | kataglyphis_observant, oxidant |
+| foldhash | 0.2.0 | Zlib | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | futures-channel | 0.3.34 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | futures-core | 0.3.34 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | futures-executor | 0.3.34 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
@@ -215,7 +215,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | half | 2.7.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | hashbrown | 0.15.4 | MIT OR Apache-2.0 | llguidance |
 | hashbrown | 0.16.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
-| hashbrown | 0.17.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| hashbrown | 0.17.1 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | heck | 0.5.0 | MIT OR Apache-2.0 | kataglyphis_observant, llguidance, oxidant |
 | hex | 0.4.3 | MIT OR Apache-2.0 | oxidant |
 | http-body-util | 0.1.5 | MIT | kataglyphis_observant |
@@ -230,7 +230,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | image | 0.25.10 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | imgref | 1.12.3 | CC0-1.0 OR Apache-2.0 | kataglyphis_observant, oxidant |
 | indexmap | 2.10.0 | Apache-2.0 OR MIT | llguidance |
-| indexmap | 2.14.2 | Apache-2.0 OR MIT | kataglyphis_observant, oxidant |
+| indexmap | 2.14.2 | Apache-2.0 OR MIT | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | inventory | 0.3.25 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | is_terminal_polyfill | 1.70.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | itertools | 0.14.0 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
@@ -279,6 +279,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | memchr | 2.8.3 | Unlicense OR MIT | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | memmap2 | 0.9.12 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | memo-map | 0.3.4 | Apache-2.0 | kataglyphis_text_web |
+| minijinja-contrib | 2.24.0 | Apache-2.0 | kataglyphis_text_web |
 | minijinja | 2.24.0 | Apache-2.0 | kataglyphis_text_web |
 | minimal-lexical | 0.2.1 | MIT/Apache-2.0 | kataglyphis_text_web |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | kataglyphis_observant, oxidant |

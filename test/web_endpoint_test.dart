@@ -45,9 +45,10 @@ class _Body {
 
 const PlaygroundSettings _settings = PlaygroundSettings();
 const List<TextMessage> _hi = <TextMessage>[
-  TextMessage(role: 'user', content: 'How often?'),
+  TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'How often?'),
 ];
 const TextEvent _cancelled = TextEvent(
+  toolCalls: <TextToolCall>[],
   kind: TextEventKind.done,
   finishReason: TextFinishReason.cancelled,
 );
@@ -80,7 +81,11 @@ void main() {
         .toList();
     expect(
       events.first,
-      const TextEvent(kind: TextEventKind.piece, text: 'Twice.'),
+      const TextEvent(
+        toolCalls: <TextToolCall>[],
+        kind: TextEventKind.piece,
+        text: 'Twice.',
+      ),
     );
     expect(
       (events.last.finishReason, events.last.completionTokens),
@@ -200,7 +205,11 @@ void main() {
         ..send(line.sublist(cut));
       await _until(() => events.isNotEmpty);
       expect(events, <TextEvent>[
-        const TextEvent(kind: TextEventKind.piece, text: 'été'),
+        const TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: 'été',
+        ),
       ]);
       web_endpoint.cancel();
       await ended.timeout(_soon);

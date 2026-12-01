@@ -620,5 +620,16 @@
   "@aiModelFailedStorage": {"placeholders": {"detail": {"type": "String"}}},
   "aiModelFailedCancelled": "The download was cancelled; nothing was kept.",
   "aiModelFailedUnsupported": "This build cannot download models: {detail}",
-  "@aiModelFailedUnsupported": {"placeholders": {"detail": {"type": "String"}}}
+  "@aiModelFailedUnsupported": {"placeholders": {"detail": {"type": "String"}}},
+  "aiModeChat": "Chat",
+  "aiModeAgent": "Agent",
+  "aiAgentNote": "The agent reads the camera, detection and board status freely; it asks before every change.",
+  "aiAgentPrompt": "Ask the agent",
+  "aiAgentRun": "Run",
+  "aiAgentLocal": "Qwen3-0.6B on this device ({name})",
+  "@aiAgentLocal": {"placeholders": {"name": {"type": "String"}}},
+  "aiAgentEndpoint": "the endpoint {url} ({model})",
+  "@aiAgentEndpoint": {"placeholders": {"url": {"type": "String"}, "model": {"type": "String"}}},
+  "aiAgentAnsweredBy": "Answered by {source}",
+  "@aiAgentAnsweredBy": {"placeholders": {"source": {"type": "String"}}}
 }

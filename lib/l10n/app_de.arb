@@ -290,5 +290,13 @@
   "aiModelFailedArchive": "Das Modellarchiv wurde abgelehnt: {detail}",
   "aiModelFailedStorage": "Das Modell konnte nicht gespeichert werden: {detail}",
   "aiModelFailedCancelled": "Der Download wurde abgebrochen; nichts wurde behalten.",
-  "aiModelFailedUnsupported": "Dieser Build kann keine Modelle herunterladen: {detail}"
+  "aiModelFailedUnsupported": "Dieser Build kann keine Modelle herunterladen: {detail}",
+  "aiModeChat": "Chat",
+  "aiModeAgent": "Agent",
+  "aiAgentNote": "Der Agent liest Kamera-, Erkennungs- und Board-Status frei; vor jeder Änderung fragt er.",
+  "aiAgentPrompt": "Frag den Agenten",
+  "aiAgentRun": "Ausführen",
+  "aiAgentLocal": "Qwen3-0.6B auf diesem Gerät ({name})",
+  "aiAgentEndpoint": "der Endpunkt {url} ({model})",
+  "aiAgentAnsweredBy": "Geantwortet hat {source}"
 }

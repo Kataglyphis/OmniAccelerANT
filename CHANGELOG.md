@@ -5,6 +5,19 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the AI page's agent mode, with Approve before every act
+
+- OxidANT at cbff6047 (the agent loop, its Rust read tools, each generation's time budget, Qwen3-0.6B in
+  `llm.lock`) and ANThology at c4851eed (the agent run widgets); `lib/src/rust/` regenerated.
+- The AI page gets an Agent tab on Linux, Windows and Android. Dart registers the acts (`start_camera`,
+  `stop_camera`, `set_detection_classes`, `set_detection_threshold`, `clear_detection_history`,
+  `set_esp32_led`); a target that cannot run one does not offer it. An act runs only after Approve in
+  `AgentRunView`. The run uses a downloaded Qwen3-0.6B, else the endpoint, and names which one answered
+  ([ai-playground.md](docs/source/ai-playground.md#agent-mode)).
+- `WebcamControl` shares the threshold, classes and session between the Stream page and the acts.
+- `integration_test/agent_test.dart` runs on the Linux lanes and in `desktop_test.dart`: a scripted endpoint's
+  read, approved act and denied act in order, and the tiny model's forced read. A reordered script fails it.
+
 ### 2026-12-01 — Qwen3-0.6B in the browser
 
 - `scripts/web/text-models.lock` locks ModelANT's `qwen3_0_6b-v1` (the int4 cpu export, its LICENSE and NOTICE), and

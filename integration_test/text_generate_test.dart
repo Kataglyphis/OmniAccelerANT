@@ -14,6 +14,8 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
+import 'support/platform.dart';
+
 /// The lane writes the hub's tiny GenAI model and names the root the app downloads OxidANT's llm.lock models into.
 /// Windows builds the app in its container and drives it on the host, so the process environment names them there.
 String _modelDir(String define, String name) =>
@@ -80,8 +82,16 @@ Future<(String, TextEvent)> _answer(
 }) async {
   final events = await textGenerate(
     source: TextSource(modelDir: modelDir, provider: 'cpu'),
-    messages: <TextMessage>[TextMessage(role: 'user', content: prompt)],
+    messages: <TextMessage>[
+      TextMessage(
+        toolCalls: const <TextToolCall>[],
+        role: 'user',
+        content: prompt,
+      ),
+    ],
     options: TextOptions(
+      tools: const <TextTool>[],
+      toolChoice: TextToolChoice.auto,
       maxNewTokens: maxNewTokens,
       temperature: 0,
       topP: 1,
@@ -156,7 +166,7 @@ void main() {
       debugPrint('tiny model schema answer: $text');
       expect((text, done.finishReason), ('7', TextFinishReason.stop));
     },
-    skip: Platform.isWindows && _isArm64Windows()
+    skip: isArm64Windows()
         ? 'llguidance is not linked on Windows arm64 yet (hub LAI-H2)'
         : false,
   );
@@ -304,8 +314,3 @@ void main() {
     },
   );
 }
-
-/// PROCESSOR_ARCHITECTURE names the process, which flutter drive starts natively on a windows-11-arm runner.
-bool _isArm64Windows() =>
-    (Platform.environment['PROCESSOR_ARCHITECTURE'] ?? '').toUpperCase() ==
-    'ARM64';

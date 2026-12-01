@@ -1,17 +1,17 @@
 # Support Matrix
 
 What each target and accelerator can do, feature by feature. The table is rendered from
-[`docs/parity.toml`](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/parity.toml), which names the
-test behind every `yes` and `part` and the `BACKLOG.md` row behind every `part` and `no`. The lint gates
-(`run-lint-gates.sh --agents-drift`) fail a cell without a test, an approved n/a or an open row, and a table cell
-here that the manifest contradicts. After a manifest change:
+[`docs/parity.toml`](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/parity.toml). It names the
+test behind every `yes` and `part`, and the `BACKLOG.md` row behind every `part` and `no`. The lint gates
+(`run-lint-gates.sh --agents-drift`) fail a cell without a test, an approved n/a or an open row. They also fail a
+table cell here that the manifest contradicts. After a manifest change:
 
 ```bash
 python3 third_party/ANTfrastructure/linux/scripts/parity_manifest.py --root . --write
 ```
 
 The feature IDs are the owner's target-parity plan of 2026-11-30: camera (C), agentic LLM (A) and frontend (F).
-A GPU column claims only what ran with its own accelerator; until the hardware receipts (TP-W3.1) and the GPU steps
+A GPU column claims only what ran with its own accelerator. Until the hardware receipts (TP-W3.1) and the GPU steps
 (TP-W1.5) land, its runtime cells read `no`. Widget tests run on the Dart VM and count for every desktop variant.
 
 <!-- parity-matrix:begin -->
@@ -31,18 +31,18 @@ A GPU column claims only what ran with its own accelerator; until the hardware r
 | C10 Events | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | yes | n/a |
 | A1 Chat | yes | no | no | yes | yes | yes | no | no | yes | no | part |
 | A2 Structured output | yes | no | no | no | yes | yes | no | no | no | no | no |
-| A3 Tool calling | no | no | no | no | no | no | no | no | no | no | no |
-| A4 Agent loop | no | no | no | no | no | no | no | no | no | no | no |
-| A5 One tool set | no | no | no | no | no | no | no | no | no | no | no |
+| A3 Tool calling | yes | no | no | yes | yes | yes | no | no | no | no | no |
+| A4 Agent loop | yes | no | no | yes | yes | yes | no | no | no | no | no |
+| A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
 | A6 Tool-calling model | no | no | no | no | no | no | no | no | no | no | no |
 | A7 Model delivery | part | no | no | part | part | part | no | no | part | no | no |
-| A8 Agent safety | no | no | no | no | no | no | no | no | no | no | no |
+| A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
 | F1 Navigation by capability | part | part | part | part | part | part | part | part | part | no | part |
 | F2 One camera page | no | no | no | no | no | no | no | no | no | no | no |
 | F3 Translated, saved appearance | no | no | no | no | no | no | no | no | no | no | no |
 | F4 EP and model chip | no | no | no | no | no | no | no | no | part | no | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
-| F6 Agent UI | no | no | no | no | no | no | no | no | no | no | no |
+| F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
 | F7 Shared status widgets | no | no | no | no | no | no | no | no | no | no | no |
 | F8 Accessibility | no | no | no | no | no | no | no | no | no | no | no |
 
@@ -63,13 +63,11 @@ The rows that close the `part` and `no` cells:
 - **TP-W5.4**: C1 on Linux arm64
 - **TP-W5.7**: C9 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, ObservANT board page
 - **TP-W5.9**: C6 on ObservANT board page
-- **TP-W6.2**: A3 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD
-- **TP-W6.3**: A4 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/
-- **TP-W6.4**: A5 on every target; A8 on every target
-- **TP-W6.5**: F6 on every target
+- **TP-W6.4**: A5 on Web /app/, ObservANT board page, Android arm64; A8 on Web /app/, ObservANT board page, Android arm64; F6 on Web /app/, ObservANT board page, Android arm64
 - **TP-W6.6**: A6 on every target
-- **TP-W6.7**: A2 on Web /app/; A3 on Web /app/
+- **TP-W6.7**: A2 on Web /app/; A3 on Web /app/; A4 on Web /app/
 - **TP-W6.8**: A1 on ObservANT board page; A3 on ObservANT board page; A4 on ObservANT board page
+- **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/
 - **TP-W8.7**: C8 on ObservANT board page; A1 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page; F1 on ObservANT board page
 - **TP-W9.1**: F1 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, Android arm64

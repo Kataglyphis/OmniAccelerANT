@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `event`, `failed`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `event`, `failed`, `text_request`, `with_text_backend`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 TextOptions textDefaultOptions() =>
     RustLib.instance.api.crateApiTextTextDefaultOptions();
@@ -49,6 +49,9 @@ class TextEvent {
 
   /// Characters of reasoning the answer leaves out.
   final int? thinkingChars;
+
+  /// The calls of a `done` that ended in calls.
+  final List<TextToolCall> toolCalls;
   final TextFailure? failure;
 
   const TextEvent({
@@ -60,6 +63,7 @@ class TextEvent {
     this.timeToFirstTokenMs,
     this.decodeTokensPerSecond,
     this.thinkingChars,
+    required this.toolCalls,
     this.failure,
   });
 
@@ -73,6 +77,7 @@ class TextEvent {
       timeToFirstTokenMs.hashCode ^
       decodeTokensPerSecond.hashCode ^
       thinkingChars.hashCode ^
+      toolCalls.hashCode ^
       failure.hashCode;
 
   @override
@@ -88,6 +93,7 @@ class TextEvent {
           timeToFirstTokenMs == other.timeToFirstTokenMs &&
           decodeTokensPerSecond == other.decodeTokensPerSecond &&
           thinkingChars == other.thinkingChars &&
+          toolCalls == other.toolCalls &&
           failure == other.failure;
 }
 
@@ -142,17 +148,39 @@ enum TextFailureKind {
 }
 
 /// Why the answer ended, as `kataglyphis_text::FinishReason`.
-enum TextFinishReason { stop, length, cancelled }
+enum TextFinishReason {
+  stop,
+  length,
+  cancelled,
+
+  /// The reply ended in calls, which the `done` event carries.
+  toolCalls,
+}
 
 class TextMessage {
   /// `system`, `user`, `assistant` or `tool`.
   final String role;
   final String content;
 
-  const TextMessage({required this.role, required this.content});
+  /// The calls an assistant turn made.
+  final List<TextToolCall> toolCalls;
+
+  /// The call a `tool` turn answers.
+  final String? toolCallId;
+
+  const TextMessage({
+    required this.role,
+    required this.content,
+    required this.toolCalls,
+    this.toolCallId,
+  });
 
   @override
-  int get hashCode => role.hashCode ^ content.hashCode;
+  int get hashCode =>
+      role.hashCode ^
+      content.hashCode ^
+      toolCalls.hashCode ^
+      toolCallId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -160,7 +188,9 @@ class TextMessage {
       other is TextMessage &&
           runtimeType == other.runtimeType &&
           role == other.role &&
-          content == other.content;
+          content == other.content &&
+          toolCalls == other.toolCalls &&
+          toolCallId == other.toolCallId;
 }
 
 class TextOptions {
@@ -179,6 +209,11 @@ class TextOptions {
 
   /// Generation ends before the first of these strings, which the answer leaves out.
   final List<String> stop;
+  final List<TextTool> tools;
+  final TextToolChoice toolChoice;
+
+  /// The tool a `Function` choice names.
+  final String? toolChoiceName;
 
   const TextOptions({
     required this.maxNewTokens,
@@ -188,6 +223,9 @@ class TextOptions {
     this.seed,
     this.jsonSchema,
     required this.stop,
+    required this.tools,
+    required this.toolChoice,
+    this.toolChoiceName,
   });
 
   @override
@@ -198,7 +236,10 @@ class TextOptions {
       topK.hashCode ^
       seed.hashCode ^
       jsonSchema.hashCode ^
-      stop.hashCode;
+      stop.hashCode ^
+      tools.hashCode ^
+      toolChoice.hashCode ^
+      toolChoiceName.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -211,7 +252,10 @@ class TextOptions {
           topK == other.topK &&
           seed == other.seed &&
           jsonSchema == other.jsonSchema &&
-          stop == other.stop;
+          stop == other.stop &&
+          tools == other.tools &&
+          toolChoice == other.toolChoice &&
+          toolChoiceName == other.toolChoiceName;
 }
 
 /// Where the answer comes from: `model_dir` runs the chain's GenAI in process (Linux and Windows); without it the
@@ -264,3 +308,65 @@ class TextSource {
           model == other.model &&
           apiKey == other.apiKey;
 }
+
+/// A function the model may call (hub CON308): `parameters` is its JSON Schema text, `acts` the consent flag.
+class TextTool {
+  final String name;
+  final String description;
+  final String parameters;
+
+  /// True for a tool that changes something, which runs only once the user approved it.
+  final bool acts;
+
+  const TextTool({
+    required this.name,
+    required this.description,
+    required this.parameters,
+    required this.acts,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^
+      description.hashCode ^
+      parameters.hashCode ^
+      acts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TextTool &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          description == other.description &&
+          parameters == other.parameters &&
+          acts == other.acts;
+}
+
+/// One call a reply made; `arguments` is the model's JSON text.
+class TextToolCall {
+  final String id;
+  final String name;
+  final String arguments;
+
+  const TextToolCall({
+    required this.id,
+    required this.name,
+    required this.arguments,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ arguments.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TextToolCall &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          arguments == other.arguments;
+}
+
+/// OpenAI's `tool_choice`; `Function` names its tool in [`TextOptions::tool_choice_name`].
+enum TextToolChoice { auto, none, required_, function }

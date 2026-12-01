@@ -1288,11 +1288,13 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "0.2.21",
    "wasm_roots": [
-    "kataglyphis_observant"
+    "kataglyphis_observant",
+    "kataglyphis_text_web"
    ]
   },
   {
@@ -4273,11 +4275,13 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "1.0.3",
    "wasm_roots": [
-    "kataglyphis_observant"
+    "kataglyphis_observant",
+    "kataglyphis_text_web"
    ]
   },
   {
@@ -4722,11 +4726,13 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "0.2.0",
    "wasm_roots": [
-    "kataglyphis_observant"
+    "kataglyphis_observant",
+    "kataglyphis_text_web"
    ]
   },
   {
@@ -5835,11 +5841,13 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "0.17.1",
    "wasm_roots": [
-    "kataglyphis_observant"
+    "kataglyphis_observant",
+    "kataglyphis_text_web"
    ]
   },
   {
@@ -6317,11 +6325,13 @@
    ],
    "used_by": [
     "kataglyphis_observant",
+    "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "2.14.2",
    "wasm_roots": [
-    "kataglyphis_observant"
+    "kataglyphis_observant",
+    "kataglyphis_text_web"
    ]
   },
   {
@@ -7848,6 +7858,29 @@
     "kataglyphis_text_web"
    ],
    "version": "0.3.4",
+   "wasm_roots": [
+    "kataglyphis_text_web"
+   ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "Apache-2.0",
+   "name": "minijinja-contrib",
+   "source": "https://github.com/mitsuhiko/minijinja",
+   "targets": [
+    "wasm32-unknown-unknown"
+   ],
+   "texts": [
+    {
+     "name": "package/LICENSE",
+     "provenance": "crates.io minijinja-contrib@2.24.0",
+     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_text_web"
+   ],
+   "version": "2.24.0",
    "wasm_roots": [
     "kataglyphis_text_web"
    ]
@@ -15639,7 +15672,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "07e4d28005f61fccc673f842b19049ab4337006ca1c01df479f9d1c52f2f1196"
+  "third_party/OxidANT/Cargo.lock": "71c87d8e89e9d6fc433c25944b982f7781052cec7ff92f853043fa0abf3de35d"
  },
  "schema": 1,
  "text_files": [

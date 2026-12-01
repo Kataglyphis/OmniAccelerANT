@@ -7,7 +7,25 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `from`
+// These functions are ignored because they are not marked as `pub`: `history_of`, `status_of`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `fmt`, `from`
+
+/// The agent's read tool over the webcam: counts over the last `window_ms` and up to `max_recent` of its latest boxes.
+Future<DetectionHistory> detectionHistory({
+  required BigInt windowMs,
+  required int maxRecent,
+}) => RustLib.instance.api.crateApiWebcamDetectionHistory(
+  windowMs: windowMs,
+  maxRecent: maxRecent,
+);
+
+/// Forgets the detection history; the host runs it for the agent's `clear_detection_history` act, once approved.
+void clearDetectionHistory() =>
+    RustLib.instance.api.crateApiWebcamClearDetectionHistory();
+
+/// Whether the webcam runs, on which engine and how fast; never waits for a start that loads its model.
+WebcamStatus webcamStatus() =>
+    RustLib.instance.api.crateApiWebcamWebcamStatus();
 
 /// The score a detection needs unless the caller sets one (hub CON235), where a threshold slider starts.
 double defaultScoreThreshold() =>
@@ -46,6 +64,35 @@ class CameraDesc {
           runtimeType == other.runtimeType &&
           index == other.index &&
           name == other.name;
+}
+
+/// One class over a [`DetectionHistory`] window.
+class ClassCount {
+  final PlatformInt64 classId;
+
+  /// Detections of the class summed over every frame in the window.
+  final BigInt detections;
+
+  /// The most the class had in one frame.
+  final int peak;
+
+  const ClassCount({
+    required this.classId,
+    required this.detections,
+    required this.peak,
+  });
+
+  @override
+  int get hashCode => classId.hashCode ^ detections.hashCode ^ peak.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ClassCount &&
+          runtimeType == other.runtimeType &&
+          classId == other.classId &&
+          detections == other.detections &&
+          peak == other.peak;
 }
 
 /// A detection in source-frame pixels; a field-accessible mirror of the opaque core `Detection`.
@@ -133,6 +180,139 @@ class DetectionEvent {
           ptsMs == other.ptsMs &&
           inferenceMs == other.inferenceMs &&
           fps == other.fps;
+}
+
+/// What the webcam saw over a window ending now, across sessions since the app started.
+class DetectionHistory {
+  /// The window asked for, cut to the hour the history keeps.
+  final BigInt windowMs;
+
+  /// Inferred frames in the window, those without a detection too.
+  final BigInt frames;
+
+  /// By class id; counts have one-second resolution, so a window takes every second it overlaps.
+  final List<ClassCount> counts;
+
+  /// Newest first, at most the 256 latest boxes.
+  final List<TimedDetection> recent;
+
+  /// The newest frame's engine; `None` when the window holds no frame.
+  final String? backend;
+  final String? executionProvider;
+
+  const DetectionHistory({
+    required this.windowMs,
+    required this.frames,
+    required this.counts,
+    required this.recent,
+    this.backend,
+    this.executionProvider,
+  });
+
+  @override
+  int get hashCode =>
+      windowMs.hashCode ^
+      frames.hashCode ^
+      counts.hashCode ^
+      recent.hashCode ^
+      backend.hashCode ^
+      executionProvider.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DetectionHistory &&
+          runtimeType == other.runtimeType &&
+          windowMs == other.windowMs &&
+          frames == other.frames &&
+          counts == other.counts &&
+          recent == other.recent &&
+          backend == other.backend &&
+          executionProvider == other.executionProvider;
+}
+
+class TimedDetection {
+  final DetectionBox detection;
+
+  /// Wall-clock time of the frame, milliseconds since the Unix epoch.
+  final BigInt unixMs;
+  final BigInt frameSequence;
+  final String backend;
+  final String executionProvider;
+
+  const TimedDetection({
+    required this.detection,
+    required this.unixMs,
+    required this.frameSequence,
+    required this.backend,
+    required this.executionProvider,
+  });
+
+  @override
+  int get hashCode =>
+      detection.hashCode ^
+      unixMs.hashCode ^
+      frameSequence.hashCode ^
+      backend.hashCode ^
+      executionProvider.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TimedDetection &&
+          runtimeType == other.runtimeType &&
+          detection == other.detection &&
+          unixMs == other.unixMs &&
+          frameSequence == other.frameSequence &&
+          backend == other.backend &&
+          executionProvider == other.executionProvider;
+}
+
+/// The webcam session as the agent's `webcam_status` reads it.
+class WebcamStatus {
+  /// `running`, `starting` (a start or stop holds the session) or `stopped`; always `stopped` without the pipeline.
+  final String state;
+
+  /// The running session's `ort` or `tract`.
+  final String? backend;
+  final String? executionProvider;
+  final double? fps;
+
+  /// The latest inferred frame; `None` before the first.
+  final BigInt? frameSequence;
+
+  /// Its wall-clock time, milliseconds since the Unix epoch.
+  final BigInt? lastFrameUnixMs;
+
+  const WebcamStatus({
+    required this.state,
+    this.backend,
+    this.executionProvider,
+    this.fps,
+    this.frameSequence,
+    this.lastFrameUnixMs,
+  });
+
+  @override
+  int get hashCode =>
+      state.hashCode ^
+      backend.hashCode ^
+      executionProvider.hashCode ^
+      fps.hashCode ^
+      frameSequence.hashCode ^
+      lastFrameUnixMs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WebcamStatus &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          backend == other.backend &&
+          executionProvider == other.executionProvider &&
+          fps == other.fps &&
+          frameSequence == other.frameSequence &&
+          lastFrameUnixMs == other.lastFrameUnixMs;
 }
 
 class WebcamStreamConfig {

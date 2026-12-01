@@ -49,13 +49,17 @@ onmessage = async (event) => {
 ''';
 
 const _options = TextOptions(
+  tools: <TextTool>[],
+  toolChoice: TextToolChoice.auto,
   maxNewTokens: 4,
   temperature: 0,
   topP: 1,
   topK: 50,
   stop: <String>[],
 );
-const _messages = <TextMessage>[TextMessage(role: 'user', content: 'abc')];
+const _messages = <TextMessage>[
+  TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'abc'),
+];
 
 void main() {
   test('plan and load answer with the model and the build; the load reports its progress first', () async {
@@ -110,6 +114,8 @@ void main() {
     final engine = WebTextEngine(createWorker: _worker(_fake));
     addTearDown(engine.dispose);
     const schema = TextOptions(
+      tools: <TextTool>[],
+      toolChoice: TextToolChoice.auto,
       maxNewTokens: 4,
       temperature: 0,
       topP: 1,

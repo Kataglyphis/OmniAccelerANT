@@ -32,6 +32,7 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
 const TextEvent _done = TextEvent(
+  toolCalls: <TextToolCall>[],
   kind: TextEventKind.done,
   finishReason: TextFinishReason.stop,
   promptTokens: 9,
@@ -70,7 +71,13 @@ class _FakeClient implements TextClient {
 
   void answer(List<String> pieces, [TextEvent done = _done]) {
     for (final piece in pieces) {
-      running!.add(TextEvent(kind: TextEventKind.piece, text: piece));
+      running!.add(
+        TextEvent(
+          toolCalls: const <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: piece,
+        ),
+      );
     }
     running!
       ..add(done)
@@ -238,6 +245,7 @@ void main() {
       client.answer(
         <String>['x'],
         const TextEvent(
+          toolCalls: <TextToolCall>[],
           kind: TextEventKind.done,
           finishReason: TextFinishReason.cancelled,
         ),
@@ -269,7 +277,13 @@ void main() {
       message: 'no model in /models/x',
     );
     client.running!
-      ..add(const TextEvent(kind: TextEventKind.failed, failure: failure))
+      ..add(
+        const TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.failed,
+          failure: failure,
+        ),
+      )
       ..close();
     await pumpEventQueue();
     expect((playground.failure, playground.error), (failure, null));
@@ -298,7 +312,11 @@ void main() {
       maxNewTokens: 64,
     );
     await client.generate(settings, <TextMessage>[
-      const TextMessage(role: 'user', content: 'hi'),
+      const TextMessage(
+        toolCalls: <TextToolCall>[],
+        role: 'user',
+        content: 'hi',
+      ),
     ]).toList();
     expect(
       (rust.source!.modelDir, rust.source!.provider, rust.source!.baseUrl),
@@ -500,6 +518,7 @@ void main() {
     client.running!
       ..add(
         const TextEvent(
+          toolCalls: <TextToolCall>[],
           kind: TextEventKind.failed,
           failure: TextFailure(
             kind: TextFailureKind.noAnswer,

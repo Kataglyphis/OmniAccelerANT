@@ -3,7 +3,7 @@ AGENTS.md | avg-sentence | 15.0
 AGENTS.md | long-share | 2.8
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 3.8
-AGENTS.md | words | 2997
+AGENTS.md | words | 2995
 README.md | avg-sentence | 13.3
 README.md | long-share | 2.9
 README.md | ids-per-k | 0.0
@@ -12,10 +12,10 @@ assets/documents/README.md | avg-sentence | 7.9
 assets/documents/README.md | long-share | 0.0
 assets/documents/README.md | ids-per-k | 0.0
 assets/documents/README.md | bold-per-k | 5.0
-docs/source/ai-playground.md | avg-sentence | 20.1
-docs/source/ai-playground.md | long-share | 16.5
-docs/source/ai-playground.md | ids-per-k | 1.3
-docs/source/ai-playground.md | bold-per-k | 3.8
+docs/source/ai-playground.md | avg-sentence | 19.9
+docs/source/ai-playground.md | long-share | 15.4
+docs/source/ai-playground.md | ids-per-k | 1.1
+docs/source/ai-playground.md | bold-per-k | 3.3
 docs/source/browser-port.md | avg-sentence | 16.5
 docs/source/browser-port.md | long-share | 7.5
 docs/source/browser-port.md | ids-per-k | 0.0
@@ -48,10 +48,10 @@ docs/source/project-operations.md | avg-sentence | 20.8
 docs/source/project-operations.md | long-share | 16.0
 docs/source/project-operations.md | ids-per-k | 5.8
 docs/source/project-operations.md | bold-per-k | 6.6
-docs/source/support-matrix.md | avg-sentence | 18.0
-docs/source/support-matrix.md | long-share | 11.6
+docs/source/support-matrix.md | avg-sentence | 17.6
+docs/source/support-matrix.md | long-share | 11.4
 docs/source/support-matrix.md | ids-per-k | 3.0
-docs/source/support-matrix.md | bold-per-k | 33.0
+docs/source/support-matrix.md | bold-per-k | 31.0
 docs/source/testing.md | avg-sentence | 24.9
 docs/source/testing.md | long-share | 28.3
 docs/source/testing.md | ids-per-k | 9.6

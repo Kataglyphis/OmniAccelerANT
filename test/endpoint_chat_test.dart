@@ -104,10 +104,11 @@ class _WebClient implements TextClient {
 const PlaygroundSettings _settings = PlaygroundSettings();
 const String _base = 'http://127.0.0.1:18200';
 const List<TextMessage> _hi = <TextMessage>[
-  TextMessage(role: 'user', content: 'How often?'),
+  TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'How often?'),
 ];
 const Duration _short = Duration(milliseconds: 40);
 const TextEvent _cancelled = TextEvent(
+  toolCalls: <TextToolCall>[],
   kind: TextEventKind.done,
   finishReason: TextFinishReason.cancelled,
 );
@@ -152,8 +153,11 @@ String _whole(
     },
 });
 
-TextEvent _piece(String text) =>
-    TextEvent(kind: TextEventKind.piece, text: text);
+TextEvent _piece(String text) => TextEvent(
+  toolCalls: const <TextToolCall>[],
+  kind: TextEventKind.piece,
+  text: text,
+);
 
 /// What an answer's stream gave: its events, and the failure that ended it.
 Future<(List<TextEvent>, Object?)> _collect(Stream<TextEvent> answer) async {
@@ -268,6 +272,7 @@ void main() {
         expect(events, <TextEvent>[
           _piece('Twice.'),
           const TextEvent(
+            toolCalls: <TextToolCall>[],
             kind: TextEventKind.done,
             finishReason: TextFinishReason.stop,
             promptTokens: 9,
@@ -351,6 +356,7 @@ void main() {
           _piece('Twi'),
           _piece('ce.'),
           const TextEvent(
+            toolCalls: <TextToolCall>[],
             kind: TextEventKind.done,
             finishReason: TextFinishReason.stop,
             promptTokens: 9,

@@ -17,7 +17,10 @@ ChatFigures figuresOf(TextEvent done) => ChatFigures(
   finish: switch (done.finishReason) {
     TextFinishReason.length => ChatFinish.length,
     TextFinishReason.cancelled => ChatFinish.cancelled,
-    TextFinishReason.stop || null => ChatFinish.stop,
+    // The plain chat offers no tools, so a call ends the answer as stop does.
+    TextFinishReason.stop ||
+    TextFinishReason.toolCalls ||
+    null => ChatFinish.stop,
   },
 );
 
@@ -88,10 +91,22 @@ class AiPlaygroundController extends ChangeNotifier {
     if (busy) return;
     final history = <TextMessage>[
       if (settings.systemPrompt.isNotEmpty)
-        TextMessage(role: 'system', content: settings.systemPrompt),
+        TextMessage(
+          toolCalls: const <TextToolCall>[],
+          role: 'system',
+          content: settings.systemPrompt,
+        ),
       for (final m in _messages)
-        TextMessage(role: m.role.name, content: m.text),
-      TextMessage(role: 'user', content: text),
+        TextMessage(
+          toolCalls: const <TextToolCall>[],
+          role: m.role.name,
+          content: m.text,
+        ),
+      TextMessage(
+        toolCalls: const <TextToolCall>[],
+        role: 'user',
+        content: text,
+      ),
     ];
     _messages
       ..add(ChatEntry(role: ChatRole.user, text: text))

@@ -33,9 +33,18 @@ void main() {
     'decodes the tiny model greedily on the CPU and joins the pieces',
     () async {
       api.events = const <TextEvent>[
-        TextEvent(kind: TextEventKind.piece, text: 'de'),
-        TextEvent(kind: TextEventKind.piece, text: 'fg'),
         TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: 'de',
+        ),
+        TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: 'fg',
+        ),
+        TextEvent(
+          toolCalls: <TextToolCall>[],
           kind: TextEventKind.done,
           finishReason: TextFinishReason.length,
         ),
@@ -56,6 +65,7 @@ void main() {
   test('a failed turn throws with its kind and message', () async {
     api.events = const <TextEvent>[
       TextEvent(
+        toolCalls: <TextToolCall>[],
         kind: TextEventKind.failed,
         failure: TextFailure(
           kind: TextFailureKind.modelLoadFailed,

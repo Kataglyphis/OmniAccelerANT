@@ -173,6 +173,8 @@ class PlaygroundSettings {
         );
 
   TextOptions options() => TextOptions(
+    tools: const <TextTool>[],
+    toolChoice: TextToolChoice.auto,
     maxNewTokens: maxNewTokens,
     temperature: temperature,
     topP: topP,

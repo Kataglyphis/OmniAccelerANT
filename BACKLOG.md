@@ -203,7 +203,7 @@ Owned elsewhere:
 - TP-W4.1, the device list and `WebcamStreamConfig.device`: OxidANT TP-W4.1.
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308.
-- TP-W6.2, TP-W6.3 and TP-W6.8, tool calls, the agent loop and an agentic `/ask`: OxidANT.
+- TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin.
 - TP-W6.7, llguidance and tools in the browser: OxidANT TP-W6.7 and hub CON316.
 - TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT
   TP-W7.2. TP-W7.3's hub half (the libhailort packaging contract, `hailo_pci`): hub CON313. TP-W7.5, Hailo-10H
@@ -289,21 +289,16 @@ Owned elsewhere:
 - [ ] **TP-W5.9: GPU ObservANT** (M-L, ★★). The Windows ObservANT already stages DirectML.dll
   (`Package-ObservANT.ps1` through `Copy-ChainOrtBeside`) and `/healthz` names the EP; on Windows it may need only the
   selection and a receipt; Linux needs a GPU variant. Depends on TP-W3.1. Done when a receipt shows ObservANT on a GPU.
-- [ ] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). The read tools (detections and per-class counts
-  over a window, webcam status and EP, a still-image detection, ObservANT visits and summary, ESP32 status) run freely;
-  the act tools (camera start/stop, classes, threshold, ESP32 LED, ObservANT settings) ask first. Same names on every
-  target. Depends on OxidANT TP-W6.3 and TP-W6.4, TP-W4.1. Done when a test runs each tool and no act tool runs
-  without an approval.
-- [ ] **TP-W6.5: agent chat widgets in ANThology** (M, ★★★). Owner repo: ANThology (`lib/Widgets/Chat/`). A
-  tool-call card with approve/deny, the steps with Stop, an error per failed tool. Depends on TP-W6.4. Done when
-  ANThology's widget tests cover approve, deny and stop and the AI page uses them.
-- [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). A fake or tiny model emits a fixed tool-call sequence
-  against a mocked registry; plus one real-model run per accelerator. Depends on OxidANT TP-W6.3, TP-W2.1. Done when
-  every lane runs it and a reordered call sequence fails it.
+- [ ] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). Linux and Windows have it (2026-12-01):
+  OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`). Left:
+  ObservANT's visits and summary as read tools (TP-W6.8), its settings as an act once a native app reaches an
+  ObservANT, and Android's acts. Done when those run in a test and none acts without an approval.
+- [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). `integration_test/agent_test.dart` runs on the Linux
+  lanes and in `desktop_test.dart` on both Windows lanes; a reordered call script fails it (2026-12-01, in the
+  image). Left: one Qwen3-0.6B run per accelerator, and the web lane once TP-W6.7 runs the loop in the browser.
 - [ ] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The site mirrors `qwen3_0_6b` and the
-  worker loads it by `model` with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image). Left: an
-  OxidANT pin with `kataglyphis_text_web`'s pycompat and tools (OxidANT 2026-12-01), without which Qwen3's template
-  fails in the app, and the Dart picker passing `model`. Done when the hosted playground answers with Qwen3.
+  worker loads it by `model` with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image). The OxidANT
+  pin carries `kataglyphis_text_web`'s pycompat and tools since dd419cb6. Left: the Dart picker passing `model`. Done when the hosted playground answers with Qwen3.
 - [b] **TP-W7.3: Hailo packaging and host contract** (M, ★). libhailort with its licence rows, the `hailo_pci` DKMS
   and the video group, the flatpak device argument, the Windows driver; the shared contract is hub CON313. Blocked
   on OxidANT TP-W7.2. Done when a package with a Hailo device found offers "Hailo (experimental, unverified)".

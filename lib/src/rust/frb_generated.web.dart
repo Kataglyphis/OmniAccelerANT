@@ -6,6 +6,7 @@
 // Static analysis wrongly picks the IO variant, thus ignore this
 // ignore_for_file: argument_type_not_assignable
 
+import 'api/agent.dart';
 import 'api/esp32.dart';
 import 'api/onnx.dart';
 import 'api/simple.dart';
@@ -48,6 +49,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<AgentEventItem> dco_decode_StreamSink_agent_event_item_Sse(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<DetectionEvent> dco_decode_StreamSink_detection_event_Sse(
     dynamic raw,
   );
@@ -69,10 +75,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String dco_decode_String(dynamic raw);
 
   @protected
+  AgentEventItem dco_decode_agent_event_item(dynamic raw);
+
+  @protected
+  AgentEventKind dco_decode_agent_event_kind(dynamic raw);
+
+  @protected
+  AgentRunOptions dco_decode_agent_run_options(dynamic raw);
+
+  @protected
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  AgentRunOptions dco_decode_box_autoadd_agent_run_options(dynamic raw);
+
+  @protected
   bool dco_decode_box_autoadd_bool(dynamic raw);
+
+  @protected
+  double dco_decode_box_autoadd_f_32(dynamic raw);
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
@@ -114,10 +135,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CameraDesc dco_decode_camera_desc(dynamic raw);
 
   @protected
+  ClassCount dco_decode_class_count(dynamic raw);
+
+  @protected
   DetectionBox dco_decode_detection_box(dynamic raw);
 
   @protected
   DetectionEvent dco_decode_detection_event(dynamic raw);
+
+  @protected
+  DetectionHistory dco_decode_detection_history(dynamic raw);
 
   @protected
   Esp32Device dco_decode_esp_32_device(dynamic raw);
@@ -150,6 +177,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CameraDesc> dco_decode_list_camera_desc(dynamic raw);
 
   @protected
+  List<ClassCount> dco_decode_list_class_count(dynamic raw);
+
+  @protected
   List<DetectionBox> dco_decode_list_detection_box(dynamic raw);
 
   @protected
@@ -177,10 +207,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TextModelEntry> dco_decode_list_text_model_entry(dynamic raw);
 
   @protected
+  List<TextTool> dco_decode_list_text_tool(dynamic raw);
+
+  @protected
+  List<TextToolCall> dco_decode_list_text_tool_call(dynamic raw);
+
+  @protected
+  List<TimedDetection> dco_decode_list_timed_detection(dynamic raw);
+
+  @protected
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
   bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
+
+  @protected
+  double? dco_decode_opt_box_autoadd_f_32(dynamic raw);
 
   @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
@@ -246,6 +288,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TextSource dco_decode_text_source(dynamic raw);
 
   @protected
+  TextTool dco_decode_text_tool(dynamic raw);
+
+  @protected
+  TextToolCall dco_decode_text_tool_call(dynamic raw);
+
+  @protected
+  TextToolChoice dco_decode_text_tool_choice(dynamic raw);
+
+  @protected
+  TimedDetection dco_decode_timed_detection(dynamic raw);
+
+  @protected
   int dco_decode_u_16(dynamic raw);
 
   @protected
@@ -264,6 +318,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  WebcamStatus dco_decode_webcam_status(dynamic raw);
+
+  @protected
   WebcamStreamConfig dco_decode_webcam_stream_config(dynamic raw);
 
   @protected
@@ -278,6 +335,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   Detection
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<AgentEventItem> sse_decode_StreamSink_agent_event_item_Sse(
     SseDeserializer deserializer,
   );
 
@@ -305,10 +367,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String sse_decode_String(SseDeserializer deserializer);
 
   @protected
+  AgentEventItem sse_decode_agent_event_item(SseDeserializer deserializer);
+
+  @protected
+  AgentEventKind sse_decode_agent_event_kind(SseDeserializer deserializer);
+
+  @protected
+  AgentRunOptions sse_decode_agent_run_options(SseDeserializer deserializer);
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  AgentRunOptions sse_decode_box_autoadd_agent_run_options(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_box_autoadd_f_32(SseDeserializer deserializer);
 
   @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
@@ -358,10 +437,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CameraDesc sse_decode_camera_desc(SseDeserializer deserializer);
 
   @protected
+  ClassCount sse_decode_class_count(SseDeserializer deserializer);
+
+  @protected
   DetectionBox sse_decode_detection_box(SseDeserializer deserializer);
 
   @protected
   DetectionEvent sse_decode_detection_event(SseDeserializer deserializer);
+
+  @protected
+  DetectionHistory sse_decode_detection_history(SseDeserializer deserializer);
 
   @protected
   Esp32Device sse_decode_esp_32_device(SseDeserializer deserializer);
@@ -392,6 +477,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CameraDesc> sse_decode_list_camera_desc(SseDeserializer deserializer);
+
+  @protected
+  List<ClassCount> sse_decode_list_class_count(SseDeserializer deserializer);
 
   @protected
   List<DetectionBox> sse_decode_list_detection_box(
@@ -427,10 +515,26 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<TextTool> sse_decode_list_text_tool(SseDeserializer deserializer);
+
+  @protected
+  List<TextToolCall> sse_decode_list_text_tool_call(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<TimedDetection> sse_decode_list_timed_detection(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
   bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
+  double? sse_decode_opt_box_autoadd_f_32(SseDeserializer deserializer);
 
   @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
@@ -506,6 +610,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   TextSource sse_decode_text_source(SseDeserializer deserializer);
 
   @protected
+  TextTool sse_decode_text_tool(SseDeserializer deserializer);
+
+  @protected
+  TextToolCall sse_decode_text_tool_call(SseDeserializer deserializer);
+
+  @protected
+  TextToolChoice sse_decode_text_tool_choice(SseDeserializer deserializer);
+
+  @protected
+  TimedDetection sse_decode_timed_detection(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_16(SseDeserializer deserializer);
 
   @protected
@@ -522,6 +638,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
+
+  @protected
+  WebcamStatus sse_decode_webcam_status(SseDeserializer deserializer);
 
   @protected
   WebcamStreamConfig sse_decode_webcam_stream_config(
@@ -545,6 +664,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     Detection self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_agent_event_item_Sse(
+    RustStreamSink<AgentEventItem> self,
     SseSerializer serializer,
   );
 
@@ -576,10 +701,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_String(String self, SseSerializer serializer);
 
   @protected
+  void sse_encode_agent_event_item(
+    AgentEventItem self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_agent_event_kind(
+    AgentEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_agent_run_options(
+    AgentRunOptions self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_agent_run_options(
+    AgentRunOptions self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_f_32(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
@@ -642,11 +794,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_camera_desc(CameraDesc self, SseSerializer serializer);
 
   @protected
+  void sse_encode_class_count(ClassCount self, SseSerializer serializer);
+
+  @protected
   void sse_encode_detection_box(DetectionBox self, SseSerializer serializer);
 
   @protected
   void sse_encode_detection_event(
     DetectionEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_detection_history(
+    DetectionHistory self,
     SseSerializer serializer,
   );
 
@@ -681,6 +842,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_camera_desc(
     List<CameraDesc> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_class_count(
+    List<ClassCount> self,
     SseSerializer serializer,
   );
 
@@ -736,10 +903,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_text_tool(List<TextTool> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_text_tool_call(
+    List<TextToolCall> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_timed_detection(
+    List<TimedDetection> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_f_32(double? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_f_64(double? self, SseSerializer serializer);
@@ -835,6 +1020,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_text_source(TextSource self, SseSerializer serializer);
 
   @protected
+  void sse_encode_text_tool(TextTool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_text_tool_call(TextToolCall self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_text_tool_choice(
+    TextToolChoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_timed_detection(
+    TimedDetection self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_u_16(int self, SseSerializer serializer);
 
   @protected
@@ -851,6 +1054,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_webcam_status(WebcamStatus self, SseSerializer serializer);
 
   @protected
   void sse_encode_webcam_stream_config(
