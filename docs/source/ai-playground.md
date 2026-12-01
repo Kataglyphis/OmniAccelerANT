@@ -119,13 +119,13 @@ failure, such as an unreachable endpoint or a missing model, appears above the c
 
 ## Agent mode
 
-Natively the page has a Chat and an Agent tab. The agent is OxidANT's Rust loop (`agent_run`), which
-answers its read tools itself: `detection_history`, `webcam_status`, `image_detection_status` and
+On Linux and Windows the page has a Chat and an Agent tab. Android hides the Agent tab until it runs text
+locally (TP-W2.4). The agent is OxidANT's Rust loop (`agent_run`), which answers its read tools itself: `detection_history`, `webcam_status`, `image_detection_status` and
 `esp32_status`. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent_acts.dart`):
 
 | Act | Runs where |
 | --- | --- |
-| `start_camera`, `stop_camera` | Linux, Windows: the Stream page's session, or one without a texture when the page is closed |
+| `start_camera`, `stop_camera` | Linux, Windows, on the open Stream page; else `start_camera` is refused |
 | `set_detection_classes`, `set_detection_threshold` | Linux, Windows; a running camera restarts with them |
 | `clear_detection_history` | Linux, Windows; OxidANT's `clear_detection_history` |
 | `set_esp32_led` | where `esp32Available` |

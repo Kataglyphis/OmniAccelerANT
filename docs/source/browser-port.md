@@ -151,7 +151,8 @@ texts, lock row and ModelANT release:
 Today it holds DEIM-D-FINE-N from OxidANT's `models.lock` and, with `--genai`, ModelANT's int8 web export of
 SmolLM2 from `scripts/web/text-models.lock` (the release's archive, LICENSE and NOTICE). The mirror unpacks the
 archive under `models/<archive sha256>/smollm2_135m_instruct-web/`, file by file; the browser fetches 141 MB of
-files, not the 89 MB archive. Qwen3-0.6B's int4 cpu export follows from the same lock: 405 MB of files.
+files, not the 89 MB archive. The same lock holds Qwen3-0.6B's int4 cpu export for the tests. The site mirrors it
+once the model picker lands (TP-W6.10).
 
 In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then cache it by hash. The hash
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
@@ -214,8 +215,9 @@ length and the backend sit under a collapsed *Advanced*.
   has not run yet.
 - Qwen3-0.6B is the second text model, for tool calls. Its int4 `MatMulNBits` export runs on the CPU build: all 485
   nodes on the CPU. On a Ryzen 9 9950X it decodes at 4 to 5 tokens/s; native GenAI does 64. Its Paris ids equal
-  ModelANT's. The tool case's call is the same, but its ids part from native's at token 85 of 116. A `tools` list
-  goes through the model's own template.
+  ModelANT's. The tool case's call is the same, but its ids part from native's at token 85 of 116. So the browser
+  test checks the call (`get_weather` for Paris), never token ids. A `tools` list goes through the model's own
+  template.
 
 ### Remote modes
 

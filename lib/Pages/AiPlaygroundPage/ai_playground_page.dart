@@ -2,7 +2,8 @@ import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
@@ -16,6 +17,10 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.da
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
+
+/// Whether the AI page offers its Agent tab: the web has no agent loop yet (TP-W6.7), Android no local text (TP-W2.4).
+bool agentTabOffered({required bool web, required TargetPlatform platform}) =>
+    !web && platform != TargetPlatform.android;
 
 /// Chat with a language model: the chain GenAI on Linux and Windows, SmolLM2 in the browser on the web, or any OpenAI-compatible endpoint.
 class AiPlaygroundPage extends StatefulWidget {
@@ -45,10 +50,10 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
   /// Natively the lock's models; the web loads its own in the browser's worker.
   late final NativeModelStore? _models = kIsWeb ? null : NativeModelStore();
 
-  // The web build has no agent loop through the bridge yet (TP-W6.7).
-  late final AgentModeController? _agent = kIsWeb
-      ? null
-      : AgentModeController();
+  late final AgentModeController? _agent =
+      agentTabOffered(web: kIsWeb, platform: defaultTargetPlatform)
+      ? AgentModeController()
+      : null;
 
   @override
   void dispose() {

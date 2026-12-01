@@ -86,7 +86,7 @@ for run in "${runs[@]}"; do
     check(!r.schema.ok && r.schema.error.code === "json_schema_unsupported", `schema: ${JSON.stringify(r.schema.error)}`);
     check(r.reload.ok && r.reload.provenance.model.cached === true, "the reload fetched again instead of Cache Storage");
     check(!r.requests.slice(at("reloading")).some(model), "a model file was fetched on the reload");
-    // The tool round: the template got the tools, so the reply is one call of get_weather for the city asked about.
+    // The tool round wants the call get_weather(Paris), never token ids: the ORT Web wasm parts from native at token 85.
     if (r.tool) {
       const reply = r.tool.parts.map((p) => p.text).join("");
       const call = /<tool_call>\s*(\{[\s\S]*?\})\s*<\/tool_call>/.exec(reply);

@@ -464,6 +464,6 @@ F2 = { gap = "TP-W9.2" }
 F3 = { gap = ["TP-W9.3", "TP-W9.6"] }
 F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
-F6 = { gap = "TP-W6.4" }
+F6 = { gap = "TP-W2.4" }
 F7 = { gap = "TP-W9.4" }
 F8 = { gap = "TP-W9.5" }

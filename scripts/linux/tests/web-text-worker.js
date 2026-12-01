@@ -44,6 +44,7 @@ function chat(o) {
       if (part.token !== null && !out.cancelSent) { out.cancelSent = true; worker.postMessage(JSON.stringify({ id: 9999, op: 'cancel', target: id })); }
     });
     out.schema = await ask({ op: 'generate', messages, options: { ...greedy, json_schema: '{"type":"object"}' } });
+    // Checked by its call, never by token ids: ORT Web's wasm parts from native at token 85 (test-web-text-generation.sh).
     if (o.toolCity) {
       const tools = [{ type: 'function', function: { name: 'get_weather', description: 'Get the current weather in a city.',
         parameters: { type: 'object', properties: { city: { type: 'string', description: "The city's name" } }, required: ['city'] } } }];

@@ -62,6 +62,9 @@ abstract interface class AgentActHost {
 
   bool get cameraRunning;
 
+  /// Only the shown Stream page runs a session: [startCamera] needs it.
+  bool get streamPageOpen;
+
   void startCamera();
 
   void stopCamera();
@@ -98,6 +101,9 @@ class LiveAgentActHost implements AgentActHost {
 
   @override
   bool get cameraRunning => webcam.running;
+
+  @override
+  bool get streamPageOpen => webcam.pageOpen;
 
   @override
   void startCamera() => webcam.start();
@@ -146,10 +152,15 @@ List<AgentAct> agentActs(AgentActHost host) {
   return <AgentAct>[
     AgentAct(
       name: 'start_camera',
-      description: 'Starts webcam detection; detection_history and webcam_status then report it.',
+      description: 'Starts webcam detection on the open Stream page; detection_history and webcam_status then report it.',
       parameters: _noArguments,
       available: webcam,
       run: (_) {
+        if (!host.streamPageOpen) {
+          throw const AgentActError(
+            'the Stream page must be open to start the camera',
+          );
+        }
         host.startCamera();
         return <String, Object?>{'started': true};
       },

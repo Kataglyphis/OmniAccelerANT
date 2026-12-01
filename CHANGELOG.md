@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the agent's camera needs the Stream page; Android's Agent tab waits; Qwen3 off the site
+
+- `start_camera` answers a tool error unless the Stream page is open; `WebcamControl` no longer runs a session without
+  a texture.
+- The Agent tab is hidden on Android until local text runs there (TP-W2.4).
+- `build-docs-site.sh` no longer mirrors Qwen3-0.6B; its lock rows stay for `OMNI_WEB_TEXT_LLM=qwen3` until the model
+  picker lands (TP-W6.10). The browser tool round checks the `get_weather` call, never token ids.
+
 ### 2026-12-01 — the AI page's agent mode, with Approve before every act
 
 - OxidANT at cbff6047 (the agent loop, its Rust read tools, each generation's time budget, Qwen3-0.6B in

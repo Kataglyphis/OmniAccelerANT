@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
@@ -97,6 +98,7 @@ List<int> _ids(Int64List classes) => <int>[for (final c in classes) c.toInt()];
 Future<List<MethodCall>> _pump(
   WidgetTester tester, {
   int? textureId = 9,
+  WebcamControl? control,
 }) async {
   final List<MethodCall> calls = <MethodCall>[];
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_plugin, (
@@ -118,10 +120,10 @@ Future<List<MethodCall>> _pump(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    const MaterialApp(
+    MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: RustWebcamView(width: 640, height: 480),
+          child: RustWebcamView(width: 640, height: 480, control: control),
         ),
       ),
     ),
@@ -416,6 +418,43 @@ void main() {
     expect(find.text('No texture yet — cannot start'), findsOneWidget);
     expect(rust.started, isEmpty);
   });
+
+  testWidgets(
+    'the shared control starts, retunes and stops the open page, and is closed with it',
+    (WidgetTester tester) async {
+      final control = WebcamControl();
+      expect(control.start, throwsStateError, reason: 'no page, no session');
+      await _pump(tester, control: control);
+      expect(control.pageOpen, isTrue);
+      control.start();
+      await tester.pump();
+      expect(
+        (control.running, rust.started.single.scoreThreshold),
+        (true, 0.25),
+      );
+      control
+        ..setThreshold(0.5)
+        ..setClasses(<int>[15]);
+      await tester.pump();
+      expect(rust.started.map((c) => c.scoreThreshold), <double>[
+        0.25,
+        0.5,
+        0.5,
+      ]);
+      expect(_ids(rust.started.last.classes), <int>[15]);
+      control.stop();
+      await tester.pump();
+      expect(control.running, isFalse);
+      await tester.pumpWidget(const SizedBox());
+      expect(control.pageOpen, isFalse);
+      control.setThreshold(0.3);
+      expect(
+        rust.started,
+        hasLength(3),
+        reason: 'a closed page starts nothing',
+      );
+    },
+  );
 
   testWidgets('leaving the page stops the core', (WidgetTester tester) async {
     await _pump(tester);

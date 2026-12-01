@@ -84,6 +84,9 @@ class _FakeHost implements AgentActHost {
   bool cameraRunning = false;
 
   @override
+  bool streamPageOpen = true;
+
+  @override
   void startCamera() => did.add('start');
 
   @override
@@ -346,6 +349,30 @@ void main() {
     ]);
   });
 
+  test('start_camera without the Stream page answers a tool error and starts nothing', () async {
+    final bridge = _FakeBridge();
+    final host = _FakeHost()..streamPageOpen = false;
+    final session = _session(bridge, host);
+    session.events.listen((_) {});
+    bridge.events.add(
+      _item(
+        AgentEventKind.toolCall,
+        callId: 's',
+        name: 'start_camera',
+        arguments: '{}',
+        needsApproval: true,
+      ),
+    );
+    await pumpEventQueue();
+    await session.approve('s');
+    expect(host.did, isEmpty);
+    expect(bridge.log, <String>[
+      'run',
+      'approve s',
+      'result s false the Stream page must be open to start the camera',
+    ]);
+  });
+
   test('the local Qwen3-0.6B answers once unpacked, DirectML first; else the endpoint', () {
     const settings = PlaygroundSettings(
       baseUrl: 'http://127.0.0.1:18200',
@@ -459,6 +486,21 @@ void main() {
       expect(agent.running, isFalse);
     },
   );
+
+  test('the Agent tab is offered on Linux and Windows, not on the web or on Android', () {
+    expect(
+      <bool>[
+        for (final platform in <TargetPlatform>[
+          TargetPlatform.linux,
+          TargetPlatform.windows,
+          TargetPlatform.android,
+        ])
+          agentTabOffered(web: false, platform: platform),
+        agentTabOffered(web: true, platform: TargetPlatform.linux),
+      ],
+      <bool>[true, true, false, false],
+    );
+  });
 
   testWidgets('the page switches from the chat to the agent tab', (
     tester,

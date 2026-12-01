@@ -154,42 +154,40 @@ void main() {
     core.starts.clear();
   });
 
-  test('without the Stream page the control runs its own session and restarts it with new settings', () async {
-    final control = WebcamControl()..headlessTestSource = true;
+  test('without the Stream page the control starts nothing and keeps the settings for the page', () {
+    final control = WebcamControl();
     expect((control.scoreThreshold, control.running), (0.25, false));
+    expect(control.pageOpen, isFalse);
     expect(control.classes, <int>[0]);
     var changes = 0;
+    control.addListener(() => changes++);
+    expect(
+      control.start,
+      throwsA(
+        isA<StateError>().having(
+          (e) => e.message,
+          'message',
+          'the Stream page must be open to start the camera',
+        ),
+      ),
+    );
     control
-      ..addListener(() => changes++)
-      ..start();
-    expect(control.running, isTrue);
-    expect(core.starts.single.useTestSource, isTrue);
-    expect(core.starts.single.textureId, 0);
-    control.setThreshold(0.5);
-    control.setClasses(<int>[1]);
-    expect(core.starts.map((c) => c.scoreThreshold), <double>[0.25, 0.5, 0.5]);
-    expect(core.starts.last.classes.toString(), '[1]');
-    expect(core.log, <String>['stop', 'stop']);
-    // A session the core ends on its own is no session any more.
-    await core.session!.close();
-    await pumpEventQueue();
-    expect(control.running, isFalse);
-    control
-      ..start()
+      ..setThreshold(0.5)
+      ..setClasses(<int>[1])
       ..stop();
-    expect(control.running, isFalse);
-    expect(changes, 5);
+    expect(core.starts, isEmpty, reason: 'no session without a texture');
+    expect(core.log, isEmpty);
+    expect((control.scoreThreshold, control.classes.single), (0.5, 1));
+    expect((control.running, changes), (false, 3));
   });
 
   test(
     'with the Stream page shown the control hands every change to its view',
     () {
-      final control = WebcamControl()..start();
+      final control = WebcamControl();
       final host = _Host();
       control.attach(host);
-      expect(core.log, <String>[
-        'stop',
-      ], reason: 'the view takes the camera over');
+      expect(control.pageOpen, isTrue);
       control
         ..remember(scoreThreshold: 0.3, classes: <int>[1])
         ..start()
@@ -202,7 +200,7 @@ void main() {
       control.detach(_Host());
       expect(control.running, isTrue, reason: 'another view leaves this one');
       control.detach(host);
-      expect(control.running, isFalse);
+      expect((control.running, control.pageOpen), (false, false));
     },
   );
 
@@ -210,6 +208,21 @@ void main() {
     final control = WebcamControl();
     final esp32 = _Esp32();
     final host = LiveAgentActHost(webcam: control, esp32: esp32);
+    final start = agentActs(host).singleWhere((a) => a.name == 'start_camera');
+    expect(
+      () => start.run(const <String, Object?>{}),
+      throwsA(
+        isA<AgentActError>().having(
+          (e) => e.toString(),
+          'message',
+          'the Stream page must be open to start the camera',
+        ),
+      ),
+    );
+    expect(core.starts, isEmpty, reason: 'never a texture-less session');
+    final page = _Host();
+    control.attach(page);
+    expect(host.streamPageOpen, isTrue);
     expect(
       (host.webcamAvailable, host.esp32Available, host.classCount),
       (true, true, 2),
@@ -221,10 +234,12 @@ void main() {
       ..clearDetectionHistory()
       ..setLed(1, 2, 3, 4)
       ..startCamera();
+    page.running = true;
     expect(host.cameraRunning, isTrue);
     host.stopCamera();
     expect((control.scoreThreshold, control.classes.single), (0.6, 1));
-    expect(core.log, <String>['clear', 'stop']);
+    expect(page.did, <String>['apply', 'apply', 'start', 'stop']);
+    expect(core.log, <String>['clear']);
     expect(esp32.led, <String>['1 2 3 4']);
     final led = agentActs(host).singleWhere((a) => a.name == 'set_esp32_led');
     esp32.refuse = true;
