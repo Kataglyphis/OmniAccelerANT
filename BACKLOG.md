@@ -269,8 +269,6 @@ Owned elsewhere:
 - [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). `Build-Windows.ps1` defaults to `cpu`; `auto` means
   DirectML when it works, else the CPU, with the running EP shown. Needs DirectML reports on NVIDIA, AMD and
   Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
-- [ ] **TP-W5.1: a native Images page** (M, ★★★). Over the bridge's `detectRgba` (`lib/src/rust/api/onnx.dart`); the
-  page is web-only today. Done when a widget test and the Linux lane detect two cats in a chosen picture.
 - [ ] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
   browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
   Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold.
