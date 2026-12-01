@@ -47,6 +47,7 @@ inference and a C++ plugin that bridges its frames to a Flutter texture (on Andr
 | `firmware/esp32-s3` | Rust firmware for the ESP32-S3 companion — its own crate, `esp` toolchain and `Cargo.lock`, never a workspace member |
 | `firmware/esp32-s3-eye` | ESP32-S3-EYE camera firmware: ESP-IDF/ESP-WHO/ESP-DL (C/C++) plus the Rust USB protocol staticlib, `firmware/esp32-s3-eye/rust_protocol` |
 | `firmware/esp32-s3-probe` | One-boot hardware probe: PSRAM and the OV2640 SCCB scan (XCLK on GPIO15) |
+| `scripts/licenses/vendor/llguidance/parser`, `scripts/licenses/vendor/llguidance/toktrie` | llguidance's manifests at the commit GenAI pins, with the hub's security bumps in their `Cargo.lock`: the licence inventory's input for the crates GenAI links in, never built |
 
 **ESP32-S3 USB companion and camera (2026-10-18).** A board on its native USB port
 (VID:PID `303a:1001`, `/dev/ttyACM0` / `COMx`) is a physical companion. Host side:
