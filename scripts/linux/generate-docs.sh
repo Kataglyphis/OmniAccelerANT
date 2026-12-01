@@ -34,6 +34,7 @@ DARTDOC_BUILD_GUIDES=(
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/INTRODUCTION.md|introduction|Introduction"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/README.md|docs-readme|Docs README"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/overview.md|overview|Overview"
+	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/support-matrix.md|support-matrix|Support Matrix"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/getting-started.md|getting-started|Getting Started"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/install.md|install|Install and Run"
 	"${DARTDOC_BUILD_PROJECT_ROOT}/docs/source/platforms.md|platforms|Platforms"

@@ -50,47 +50,13 @@ preset, image and cache is in `BACKLOG.md`'s done item and the changelog.
 
 ## Feature Status
 
-From the README (2026-10-19). ✔️ done (implemented and tested), 🔶 in progress, ❌ not started
-(planned), N/A not applicable to the platform.
-
-| Area | Category | Feature | Win x64 | Linux x64 | Linux ARM64 | Linux RISC-V | Android |
-| --- | --- | --- | :---: | :---: | :---: | :---: | :---: |
-| Core features | **Camera Streaming** | GStreamer WebRTC Livestream | ✔️ | ✔️ | ✔️ | ✔️ | N/A |
-| | | Local Webcam ONNX Inference (Rust) | ✔️ | ✔️ | ✔️ | ❌ | ❌ |
-| | **Supported Cameras** | USB Devices | ✔️ | ✔️ | ✔️ | ✔️ | N/A |
-| | | Raspberry Pi Camera | N/A | N/A | ✔️ | N/A | N/A |
-| | | Native Camera API | N/A | N/A | N/A | N/A | ✔️ |
-| Infrastructure & build | **Containerization** | Builds in ANTfrastructure `:latest` (linux) / `:winamd64` (windows) images; the Windows arm64 app cross-builds its natives in the hub's `:winarm64` bundle and its Flutter part natively on `windows-11-arm` | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
-| | **Native Integration** | GTK Integration | N/A | ✔️ | ✔️ | ❌ | N/A |
-| | | Win32 API | ✔️ | N/A | N/A | N/A | N/A |
-| | | Android NDK | N/A | N/A | N/A | N/A | ✔️ |
-| | **Bridge Layer** | flutter_rust_bridge | ✔️ | ✔️ | ✔️ | ❌ | ✔️ |
-| | **Compiler** | Clang-CL | ✔️ | N/A | N/A | N/A | N/A |
-| | | GCC/Clang | N/A | ✔️ | ✔️ | ✔️ | ✔️ |
-| Testing & quality assurance | **Unit Testing** | Advanced unit testing | 🔶 | 🔶 | 🔶 | 🔶 | 🔶 |
-| | **Performance** | Advanced performance testing | 🔶 | 🔶 | 🔶 | 🔶 | 🔶 |
-| | **Security** | Advanced fuzz testing | 🔶 | 🔶 | 🔶 | 🔶 | 🔶 |
-| Frontend platforms | **Flutter UI** | Flutter Web Support | ✔️ | ✔️ | ✔️ | ✔️ | ✔️ |
-| | | Flutter Desktop | ✔️ | ✔️ | ✔️ | ❌ | N/A |
-| | | Flutter Mobile | N/A | N/A | N/A | N/A | ✔️ |
-
-On RISC-V only ObservANT builds (its `.deb`, natively on the X100); no lane builds the Flutter
-app for it, so the app-side rows read ❌ there. The Rust camera view runs on Windows and Linux
-only; on Linux x64 and arm64 a test-pattern frame has crossed it in CI since 2026-10-05.
-
-### Platform Summary
-
-| Platform | Architecture | Status | Notes |
-|----------|-------------|:------:|-------|
-| **Windows** | x86-64 | ✔️ | Built with clang-cl, Win32 integration; every release has an MSI, a signed MSIX and a zip |
-| **Windows** | ARM64 | 🔶 | Hybrid lane (`windows-arm64.yml`): natives cross-built in `:winarm64`, the Flutter app built natively on `windows-11-arm`. Every release has an MSI, a signed MSIX and a zip, which install, start and uninstall on that device (since 2.2.0); ObservANT's arm64 MSI installs there and its model finds a cat in a photo. No camera frame has run on arm64 yet |
-| **Linux** | x86-64 | ✔️ | GTK app; every release has a `.deb`, an AppImage, a flatpak and a tarball, which carry their own libraries: the family's own GStreamer and its plugins (never the distro's), and glibc for distros older than the build image |
-| **Linux** | ARM64 | ✔️ | Raspberry Pi 3, 4, 5 and Zero 2 W; the Zero streams without detection, since 512 MB is not enough for the Rust producer, and a Pi 3 detects at about 2 s per look |
-| **Linux** | RISC-V | 🔶 | No CI lane in this repo: the `:latest` image index carries a riscv64 variant, and OxidANT tests its crates under QEMU. The ObservANT `.deb` builds natively on a SpacemiT X100 and runs there with a USB webcam (2026-10-13). |
-| **Android** | ARM64 | 🔶 | Native camera, NDK integration; the app targets `arm64-v8a` only. The image's Android GStreamer/ONNX/OpenCV prebuilts became `arm64-v8a` on 2026-09-11, so the old `incompatible with aarch64linux` link failure is gone, and since CI stopped running CodeQL (2026-09-17) the lane builds the plain APK, native link and the plugin's JVM test included (AGENTS.md § 4). |
+What each target and accelerator can do, feature by feature, with the test or backlog row behind every cell:
+[Support Matrix](support-matrix.md). ObservANT runs on x64 PCs, the Raspberry Pi 3, 4 and 5 and the SpacemiT X100
+(riscv64); no lane builds the Flutter app for riscv64.
 
 ## Where to Continue
 
+- What runs where: [Support Matrix](support-matrix.md)
 - Setup and first run: [Getting Started](getting-started.md)
 - Target-specific builds: [Platform Guides](platforms.md)
 - Streaming and inference pipelines: [Camera Streaming](camera-streaming.md)

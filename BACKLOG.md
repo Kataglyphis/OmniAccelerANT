@@ -222,8 +222,9 @@ Owned elsewhere:
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
   <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
   TP-W3.1 carries both results.
-- [ ] **TP-W1.6: a parity manifest** (M, ★★). Target × C/A/F ID → a test ID or an approved n/a, checked by extending
-  `run-lint-gates.sh --agents-drift` (hub lint). Done when a feature ID without a test or an n/a fails the gate.
+- [ ] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
+  the blank-frame half of C2 on the web build (`test-web-image-detection.sh`) and on the ObservANT package, and C9
+  (the ESP32 reaction) on Android. Done when each is a test or an owner-approved n/a.
 - [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
   `firmware/esp32-s3-eye` app in CI from the image (`scripts/linux/esp32/`). Depends on hub CON309. Done when a push
   that breaks any of the three firmware builds fails the lane.
@@ -328,9 +329,6 @@ Owned elsewhere:
   language survive a restart.
 - [ ] **TP-W9.7: developer demos behind a switch** (S, ★★). greet, the SQLite check and "GStreamer Controls". Done
   when a default start shows none of them.
-- [ ] **TP-W10.1: a support-matrix page** (M, ★★★). Target × feature × accelerator, checked against the TP-W1.6
-  manifest; replaces overview.md's platform summary, and the README links it. Done when the docs gate fails a matrix
-  cell the manifest contradicts.
 - TP-W10.2, GPU host versions in the docs: TP-W3.3.
 - [ ] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
   Hailo section state the owner's decisions.

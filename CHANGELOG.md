@@ -11,6 +11,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   tarball, MSI and MSIX, the MSIX's per-build test certificate, `--onnx-check`, the camera, the AI page's model and the
   GPU variants (opt-in, unverified until receipts, one Windows identity until TP-W3.8). In `generate-docs.sh`'s page list.
 
+### 2026-12-01 — a parity manifest and the support matrix (TP-W1.6, TP-W10.1)
+
+- `docs/parity.toml` maps 11 targets × 26 feature IDs (C1-C10, A1-A8, F1-F8) to a test, a test plus the row for the
+  rest, a backlog row, or an n/a the owner approved. The hub's agents-drift gate fails a missing cell, an untracked
+  test, a gap whose row is closed and a `docs/source/support-matrix.md` cell the manifest contradicts.
+- The support matrix page replaces overview.md's feature table and platform summary; the README links it. TP-W1.9
+  collects the cells no other row closes.
+
 ### 2026-12-01 — the licence inventory lists llguidance's crates (TP-W2.1)
 
 - The 50 Rust crates llguidance 94fa3912 builds into GenAI's library, with their original texts: the generator stages

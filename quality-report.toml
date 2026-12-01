@@ -5,6 +5,11 @@ schema_version = 1
 build_list = "scripts/linux/generate-docs.sh"
 source = "docs/source"
 
+# Target x feature parity: the hub's agents-drift gate checks the manifest and the page rendered from it.
+[parity]
+manifest = "docs/parity.toml"
+matrix = "docs/source/support-matrix.md"
+
 [[output]]
 kind = "latency"
 path = "out/perf/frontend.json"

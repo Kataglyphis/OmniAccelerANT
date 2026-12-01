@@ -77,7 +77,7 @@ ObservANT? A release's package installs it:
 
 | Topic | Read |
 | --- | --- |
-| What it is, its feature status per platform, literature | [docs/source/overview.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/overview.md) |
+| What it is, literature; what runs on which target and accelerator, with the test behind each cell | [docs/source/overview.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/overview.md), [docs/source/support-matrix.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md) |
 | Installing and first start: Linux packages, MSI, MSIX and its test certificate, GPU variants | [docs/source/install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
 | Prerequisites, the lanes, the API docs | [docs/source/getting-started.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md) |
 | Container source selection, Windows and ARM64 bundle checks, Android, Raspberry Pi and web builds | [docs/source/platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md#tar-pipe-inbound-exclusions) |
