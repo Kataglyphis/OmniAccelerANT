@@ -413,7 +413,9 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
 - **ONNX Runtime GenAI**, the chain's `libonnxruntime-genai.so` with llguidance linked in, staged
   by the same CMake from `ONNX_GENAI_ROOT` (else `/usr/local/lib/onnxruntime-genai`) after the
   `/opt/onnxruntime-genai/build/` source path proves it the chain build (2026-11-30). OxidANT loads the
-  chain ORT by path first, so GenAI's own run path to the image's ORT is never used;
+  chain ORT by path first, so GenAI's own run path to the image's ORT is never used. The
+  `:latest-nvidia` GenAI has no `$ORIGIN` and keeps its bytes, so `check-bundle-closure.sh` gives
+  the census of every GPU bundle the launcher's `--library-path lib/glibc:lib`, as for AMD;
 - **the 15 MB detector model** at `data/resources/models/deim_dfine_n_coco.onnx`, with its
   license and notice, fetched and checked from OxidANT's `models.lock`
   ([The detection model](#the-detection-model)): the standard model, bundled by default

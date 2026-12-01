@@ -123,6 +123,30 @@ t_assert_contains "$(_gate "${_amd}")" "an AMD bundle carries the in-tree ONNX R
 rm "${_amd}/lib/libonnxruntime_providers_shared.so"
 t_assert_eq 0 "$(_gate_rc "${_amd}")" "the clean AMD bundle passes again"
 
+t_case "a CUDA bundle: the chain's CUDA GenAI has no \$ORIGIN, so G6 resolves its ORT on the launcher's library path"
+_cuda="$(_bundle cuda)"
+_cuda_ref="${_work}/cuda-ref"
+_elf "${_cuda_ref}/lib/libonnxruntime.so.1" "" "" "${CHAIN_SRC}" OrtGetApiBase
+_elf "${_cuda_ref}/lib/libonnxruntime_providers_cuda.so" 'libcuda.so.1,libstdc++.so.6' '' "${CHAIN_SRC}"
+_elf "${_cuda_ref}/lib/libonnxruntime_providers_shared.so" '' '' "${CHAIN_SRC}"
+cp "${_cuda_ref}/lib/"libonnxruntime* "${_cuda}/lib/"
+cp "${_cuda_ref}/lib/libonnxruntime.so.1" "${_cuda}/lib/libonnxruntime.so"
+_elf "${_cuda}/lib/libstdc++.so.6" '' ''
+# The :latest-nvidia GenAI: RUNPATH /usr/local/lib/onnxruntime-gpu/lib only, and ORT reached by dlopen.
+_elf "${_cuda}/lib/libonnxruntime-genai.so" '' '/usr/local/lib/onnxruntime-gpu/lib' OrtGetApiBase
+_elf "${_cuda}/omni_accelerant.bin" '' ''
+chmod +x "${_cuda}/omni_accelerant.bin"
+mkdir -p "${_cuda}/lib/glibc"
+fixture_gpu_launcher "${_cuda}/omni_accelerant"
+_cuda_gate() { KATAGLYPHIS_ORT_PROVIDER='' bash "${GATE}" --bundle-dir "$1" --ort-reference "${_cuda_ref}/lib" 2>&1; }
+_cuda_gate_rc() { KATAGLYPHIS_ORT_PROVIDER='' t_rc bash "${GATE}" --bundle-dir "$1" --ort-reference "${_cuda_ref}/lib"; }
+t_assert_contains "$(bash "${_census}" --reference "${_cuda_ref}/lib" "${_cuda}" 2>&1)" "UNRESOLVED   /lib/libonnxruntime-genai.so" \
+  "the fixture needs the option: alone the census cannot resolve GenAI's ORT"
+t_assert_eq 0 "$(_cuda_gate_rc "${_cuda}")" "CUDA closure with GenAI"
+t_assert_contains "$(_cuda_gate "${_cuda}")" "(library path lib/glibc:lib)" "the census was told the launcher's path"
+sed -i 's/export LD_LIBRARY_PATH=/export BROKEN_PATH=/' "${_cuda}/omni_accelerant"
+t_assert_eq 1 "$(_cuda_gate_rc "${_cuda}")" "a CUDA launcher without the library path"
+
 if [[ -n "${ORT_TEST_SHARED_HUB:-}" ]]; then
   t_case 'GPU ORT bytes use the verified external-runtime launcher'
   _gpu="$(_bundle gpu)"

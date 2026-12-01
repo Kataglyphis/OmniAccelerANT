@@ -26,7 +26,8 @@ class WindowsParity(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
-        self.base = Path(self.temp.name)
+        # The checker resolves the stage, which expands an 8.3 TEMP such as RUNNER~1.
+        self.base = Path(self.temp.name).resolve()
         self.repo, self.stage = self.base / "repo", self.base / "installed app"
         self.stage.mkdir()
         (self.stage / "omni_accelerant.exe").touch()

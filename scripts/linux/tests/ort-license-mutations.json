@@ -477,7 +477,15 @@
   "find": "  ort_census_args+=(--library-path lib/glibc:lib)",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-check-bundle-closure.sh",
-  "why": "The census must get the launcher's library path, or the unpatched plugin module's ORT import is UNRESOLVED."
+  "why": "The census must get the launcher's library path, or the unpatched plugin module's and the CUDA GenAI's ORT imports are UNRESOLVED."
+ },
+ {
+  "id": "consumer.omni-cuda-census-library-path",
+  "target": "scripts/linux/check-bundle-closure.sh",
+  "find": "if [[ -n \"$GPU_RUNTIME_KIND\" ]]; then\n  ort_census_args+=",
+  "replace": "if [[ \"$GPU_RUNTIME_KIND\" == migraphx ]]; then\n  ort_census_args+=",
+  "test": "bash scripts/linux/tests/test-check-bundle-closure.sh",
+  "why": "A CUDA bundle's GenAI keeps the chain's bytes without $ORIGIN; only the launcher's library path reaches its ORT."
  },
  {
   "id": "consumer.omni-amd-kind-by-plugin-module",

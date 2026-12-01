@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the CUDA candidate's GenAI passes G6, the Windows parity fixture an 8.3 TEMP
+
+- `check-bundle-closure.sh` hands the ORT census `--library-path lib/glibc:lib` for every GPU bundle, not only AMD:
+  `:latest-nvidia`'s `libonnxruntime-genai.so` names only `/usr/local/lib/onnxruntime-gpu/lib`, so the NVIDIA
+  candidate failed `UNRESOLVED /lib/libonnxruntime-genai.so` (run 46609023466). `test-check-bundle-closure.sh` covers it.
+- `test_gpu_detector_parity.py` resolves its temp root, since the checker resolves the stage and the runner's TEMP is
+  `RUNNER~1` (run 46609028255).
+
 ### 2026-12-01 — the Windows Dart format gate fits cmd.exe's command line
 
 - `Build-Windows.ps1` passes the tracked `.dart` files to `dart format` in batches under 7000 characters

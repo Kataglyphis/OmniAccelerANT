@@ -119,8 +119,8 @@ ort_census_args=()
 if [[ -n "$ORT_REFERENCE" ]]; then
   ort_census_args=(--reference "$ORT_REFERENCE")
 fi
-# AMD's module has no run path and stays the image's bytes: the census gets the library path the launcher check above read.
-if [[ "$GPU_RUNTIME_KIND" == migraphx ]]; then
+# GPU bundles keep ORT-family bytes without $ORIGIN (AMD's module, the CUDA GenAI): the census gets the path the launcher check above read.
+if [[ -n "$GPU_RUNTIME_KIND" ]]; then
   ort_census_args+=(--library-path lib/glibc:lib)
 fi
 ort_user_rc=0
