@@ -150,7 +150,7 @@
      "provenance": "ThirdPartyNotices.txt at the same commit and forks (2026-11-30)"
     }
    ],
-   "note": "GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/llguidance/Cargo.lock."
+   "note": "GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/vendor/llguidance/Cargo.lock."
   },
   {
    "id": "onnxruntime-ep-amdgpu",

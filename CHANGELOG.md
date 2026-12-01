@@ -8,7 +8,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-01 — the licence inventory lists llguidance's crates (TP-W2.1)
 
 - The 50 Rust crates llguidance 94fa3912 builds into GenAI's library, with their original texts: the generator stages
-  `scripts/licenses/llguidance/`, upstream's manifests and Cargo.lock with GenAI v0.19.0's workspace patch, for the
+  `scripts/licenses/vendor/llguidance/`, upstream's manifests and Cargo.lock with GenAI v0.19.0's workspace patch, for the
   four desktop targets with feature `rayon`, as GenAI's Corrosion build does.
 - The vendored lock carries hub CON333's bumps, anyhow 1.0.103 (RUSTSEC-2026-0190) and crossbeam-epoch 0.9.20
   (RUSTSEC-2026-0204), and drops `instant`, which only the unused `wasm` feature pulls in (RUSTSEC-2024-0384).

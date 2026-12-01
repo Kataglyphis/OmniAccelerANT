@@ -173,7 +173,7 @@ byte for byte.
   `--cargo-home` for the workspace that needs a specific cache, for example
   `--cargo-home 'third_party/OxidANT=/absolute/path/to/oxidant-cache'`.
   Unspecified workspaces inherit `CARGO_HOME`; missing cached sources make the command fail.
-- **llguidance's crates** come from `scripts/licenses/llguidance/`: its root and member manifests and
+- **llguidance's crates** come from `scripts/licenses/vendor/llguidance/`: its root and member manifests and
   `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `cmake/deps.txt` pins), with GenAI's
   `remove-ring-ref-in-cargo-lock.patch` applied and the lock pruned by Cargo to that workspace. The lock
   carries the hub's security bumps (anyhow 1.0.103, crossbeam-epoch 0.9.20; hub CON333,

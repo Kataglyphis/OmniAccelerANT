@@ -34,10 +34,10 @@ t_case 'a changed lockfile, text, chunk or page fails the drift check'
 printf '\n' >> "$work/tree/third_party/OxidANT/Cargo.lock"
 t_assert_fails check_tree
 fresh_tree
-printf '\n' >> "$work/tree/scripts/licenses/llguidance/Cargo.lock"
+printf '\n' >> "$work/tree/scripts/licenses/vendor/llguidance/Cargo.lock"
 t_assert_fails check_tree
 fresh_tree
-sed -i 's/^rayon = \["dep:rayon"\]/rayon = []/' "$work/tree/scripts/licenses/llguidance/parser/Cargo.toml"
+sed -i 's/^rayon = \["dep:rayon"\]/rayon = []/' "$work/tree/scripts/licenses/vendor/llguidance/parser/Cargo.toml"
 t_assert_fails check_tree
 fresh_tree
 printf 'altered\n' >> "$work/tree/scripts/licenses/texts/native/gstreamer/COPYING"

@@ -239,7 +239,7 @@ Owned elsewhere:
   a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA and D3D12Core for DirectML. Linux is proven:
   run 46477723196 decoded `defg` with the bundle and with the `.deb`, AppImage and tarball on a bare Ubuntu 26.04
   (TP-W1.4, done), and 46487520327 decoded it with the installed MSI and MSIX on x64 and arm64. The llguidance crates' original texts are generated from its pinned Cargo.lock
-  (`scripts/licenses/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4).
+  (`scripts/licenses/vendor/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4).
 - [ ] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check.

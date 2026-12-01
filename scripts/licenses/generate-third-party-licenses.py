@@ -55,7 +55,7 @@ WORKSPACES: list[dict[str, Any]] = [
     },
     {
         # GenAI v0.19.0 links llguidance 94fa3912's parser with these features; the lock is upstream's, pruned to GenAI's workspace, with the hub's security bumps.
-        "path": "scripts/licenses/llguidance",
+        "path": "scripts/licenses/vendor/llguidance",
         "roots": ["llguidance"],
         "targets": DESKTOP,
         "features": ["rayon"],
@@ -65,10 +65,10 @@ WORKSPACES: list[dict[str, Any]] = [
 INPUTS = [
     "pubspec.lock",
     "third_party/OxidANT/Cargo.lock",
-    "scripts/licenses/llguidance/Cargo.lock",
-    "scripts/licenses/llguidance/Cargo.toml",
-    "scripts/licenses/llguidance/parser/Cargo.toml",
-    "scripts/licenses/llguidance/toktrie/Cargo.toml",
+    "scripts/licenses/vendor/llguidance/Cargo.lock",
+    "scripts/licenses/vendor/llguidance/Cargo.toml",
+    "scripts/licenses/vendor/llguidance/parser/Cargo.toml",
+    "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml",
     "scripts/licenses/native-components.json",
     "scripts/licenses/cargo-policy.json",
 ]
