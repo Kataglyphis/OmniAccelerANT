@@ -2,7 +2,6 @@
 """Exercise trusted installer selection and profiling without running an app."""
 # suite-lane-only: 16.5 GiB free in the temp directory, more than a tmpfs /tmp holds
 
-import hashlib
 import importlib.util
 import os
 import shutil
@@ -109,107 +108,6 @@ class ProfileInstallers(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 PROFILE.profile(self.packages, vendor, device, index, ROOT, self.root)
-
-    def test_workflow_profiles_selected_same_run_artifact_only_when_requested(self):
-        workflow = (ROOT / ".github/workflows/windows-gpu-candidates.yml").read_text(
-            encoding="utf-8"
-        )
-        job = workflow.split("\n  gpu-profile:", 1)[1]
-        self.assertIn("!cancelled() && inputs.verify-gpu", job)
-        self.assertIn("needs.candidate.result == 'failure'", job)
-        self.assertIn("needs: [preflight, candidate]", job)
-        self.assertIn(
-            "runs-on: [self-hosted, Windows, X64, '${{ matrix.gpu-runner }}']", job
-        )
-        self.assertIn("attempt-${{ github.run_attempt }}", job)
-        self.assertIn("artifact-ids: ${{ steps.artifact.outputs.id }}", job)
-        self.assertIn("digest-mismatch: error", job)
-        self.assertIn("prepare_gpu_artifact.py", job)
-        self.assertIn("--check before-check", job)
-        self.assertIn("--check gpu-model-inference", job)
-        self.assertNotIn("run: throw", job)
-
-    @unittest.skipUnless(os.name == "nt", "requires Windows PowerShell")
-    def test_actual_workflow_step_checks_candidate_and_detects_mutation(self):
-        workflow = (ROOT / ".github/workflows/windows-gpu-candidates.yml").read_text(
-            encoding="utf-8"
-        )
-        job = workflow.split("      - name: Profile MSI and MSIX payloads\n", 1)[1]
-        block = job.split("        run: |\n", 1)[1].split("\n      - name:", 1)[0]
-        script = self.root / "step.ps1"
-        script.write_text(
-            "\n".join(line[10:] for line in block.splitlines()) + "\n", encoding="utf-8"
-        )
-        shared = self.root / "third_party/ANTfrastructure/shared/python"
-        shared.mkdir(parents=True)
-        source = ROOT / "third_party/ANTfrastructure/shared/python"
-        for name in (
-            "prepare_gpu_artifact.py",
-            "stage_gpu_artifact.py",
-            "gpu_artifact_receipt.py",
-        ):
-            shutil.copyfile(source / name, shared / name)
-        windows = self.root / "scripts/windows"
-        windows.mkdir(parents=True)
-        shutil.copyfile(
-            ROOT / "scripts/windows/profile_gpu_installers.py",
-            windows / "profile_impl.py",
-        )
-        shutil.copyfile(
-            ROOT / "scripts/windows/gpu_process.py", windows / "gpu_process.py"
-        )
-        (windows / "profile_gpu_installers.py").write_text(
-            "import os,pathlib,runpy,sys\n"
-            "if sys.argv[1] == 'plan': runpy.run_path('scripts/windows/profile_impl.py', run_name='__main__')\n"
-            "else:\n"
-            " p=pathlib.Path(sys.argv[2]); e=pathlib.Path(sys.argv[sys.argv.index('--evidence')+1])\n"
-            " (e/'mock-profile.json').write_text('ok')\n"
-            " if os.environ.get('MUTATE'): (p/os.environ['MUTATE']).write_bytes(b'changed')\n",
-            encoding="utf-8",
-        )
-        for mutate in (False, True):
-            with self.subTest(mutate=mutate):
-                scratch = self.root / ("changed" if mutate else "valid")
-                (scratch / "archive").mkdir(parents=True)
-                archive = scratch / "archive/candidate.zip"
-                with zipfile.ZipFile(archive, "w") as output:
-                    for name in self.names:
-                        output.write(self.packages / name, name)
-                env = os.environ | {
-                    "PROFILE_ROOT": str(scratch),
-                    "ARTIFACT_ID": "7",
-                    "ARTIFACT_DIGEST": hashlib.sha256(archive.read_bytes()).hexdigest(),
-                    "GPU_VENDOR": "amd",
-                    "PROVIDER": "directml",
-                    "DIRECTML_INDEX": "2",
-                    "GITHUB_REPOSITORY": "Owner/Repo",
-                    "GITHUB_SHA": "a" * 40,
-                    "GITHUB_RUN_ID": "8",
-                    "GITHUB_RUN_ATTEMPT": "1",
-                }
-                if mutate:
-                    env["MUTATE"] = self.names[0]
-                shell = os.environ.get("OMNI_TEST_PWSH", "powershell.exe")
-                result = subprocess.run(
-                    [
-                        shell,
-                        "-NoProfile",
-                        "-NonInteractive",
-                        "-ExecutionPolicy",
-                        "Bypass",
-                        "-File",
-                        str(script),
-                    ],
-                    cwd=self.root,
-                    env=env,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                self.assertEqual(result.returncode == 0, not mutate, result.stderr)
-                self.assertEqual(
-                    (scratch / "evidence/receipt.json").exists(), not mutate
-                )
 
     @unittest.skipUnless(
         os.name == "nt" and shutil.which("pwsh"),

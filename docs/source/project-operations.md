@@ -59,26 +59,13 @@ that an AMD adapter executed the model.
 
 With `verify-gpu` enabled, the candidate also uploads a producer receipt and a fresh runner installs
 both installers with the CPU through the hub's `windows-clean-gpu-check`, which writes the clean-host
-receipt ([§ *GPU receipts*](#gpu-receipts)). With `self-hosted-gpu` as well, a trusted self-hosted
-Windows x64 GPU runner (none exists) selects the
-current attempt's installer artifact by name and ID, checks its reported ZIP size and
-digest, then profiles the MSI and MSIX payloads separately. It checks the packaged
-ONNX Runtime on CPU and the selected GPU provider, compares detector output, and saves
-per-format evidence and a receipt tied to the artifact. AMD uses the selected DirectML
-adapter index. The MSI is expanded with `msiexec /a`; this is an administrative
-extraction of a trusted same-run package, and MSI custom actions may run. It is not
-proof of the behavior of a normally installed package. Timed-out checks use Windows
-`taskkill /T`; Windows Installer service or custom-action processes may outlive the client,
-and runner cancellation is not covered by that timeout cleanup.
-
-The runner checks for at least 15.5 GiB free plus a 1 GiB cushion before checkout and
-uses the artifact ZIP, MSI File-table and MSIX expanded sizes to check each extraction.
-Each expansion is capped at 4 GiB and scratch is removed between installer formats.
-These checks are operational headroom, not a disk quota: checkout, application output,
-installer actions and concurrent writes can consume space between measurements. The
-hosted CPU installer checks occur before upload, but are not cryptographically bound to
-the uploaded archive. Matching GPU hardware and an independent release evidence consumer
-are still needed; a successful profile does not promote the artifact.
+receipt ([§ *GPU receipts*](#gpu-receipts)). The GPU profile is a hand run on the owner's machine,
+`Invoke-GpuHandReceipt.ps1`; no workflow job profiles on a GPU (owner, 2026-12-01: no self-hosted runners).
+It profiles the MSI and MSIX payloads separately, checks the packaged ONNX Runtime on CPU and the
+selected GPU provider, compares detector output and writes a receipt tied to the artifact. AMD uses the
+DirectML adapter index `-DirectMLIndex` names. The MSI is expanded with `msiexec /a`, so MSI custom
+actions may run; it is not proof of the behavior of a normally installed package. Timed-out checks use
+`taskkill /T`; Windows Installer service or custom-action processes may outlive the client.
 The existing native inventory links Microsoft's DirectML license terms but does not embed an
 original DirectML license text. The GPU images' DirectML source package and installed DLL
 provenance have not yet been established; ANTfrastructure tracks that image work as CON180.
@@ -112,21 +99,20 @@ and target; a matching filename alone is not sufficient.
 These candidates are unverified: GPU inference still needs testing on matching hardware.
 The workflow checks the recorded dependency capabilities before pulling images.
 With `verify-gpu` enabled, the candidate also uploads a producer receipt and clean-host writes its
-receipt ([§ *GPU receipts*](#gpu-receipts)). With `self-hosted-gpu` as well, a matching self-hosted
-Linux runner (none exists) runs `gpu-receipt-profile.sh`, which profiles the packaged
+receipt ([§ *GPU receipts*](#gpu-receipts)). The owner's hand run, `gpu-hand-receipt.sh`, calls
+`gpu-receipt-profile.sh`, which profiles the packaged
 detector on CPU and the selected GPU provider for the TAR, extracted DEB payload and
 AppImage. It checks provider execution, detector parity and the packaged runtime's loader
 trace, and records receipts tied to the candidate upload and run attempt. The evidence
 verifier can independently check those receipts and profile archives when supplied trusted
 artifact identities. These checks do not identify the physical GPU, establish the cached
 person-only bridge or webcam path, or promote the candidates for release.
-The GPU runner needs `unsquashfs` and `dpkg-deb`. Before extracting trusted same-run
+The GPU host needs `unsquashfs` and `dpkg-deb`. Before extracting trusted same-run
 packages, the profile checks their measured expanded sizes, limits each format to 4 GiB,
 and reserves space for the largest stage plus a 1 GiB cushion. It removes TAR and DEB
-scratch after profiling each. Before checkout it checks the workspace and runner-temp free
-space; before downloading it reserves the artifact API's reported size, then reserves the
-ZIP's expanded size before staging. The floor is at least 15.5 GiB; set the repository
-variable `OMNI_PROFILE_DISK_FLOOR_BYTES` to a larger value when needed. These measurements
+scratch after profiling each. Before downloading it reserves the artifact API's reported size,
+then reserves the ZIP's expanded size before staging. The floor is at least 15.5 GiB;
+`PROFILE_DISK_FLOOR_BYTES` raises it. These measurements
 and free-space checks are operational safeguards, not a hard quota or a sandbox for hostile
 archives; concurrent writers can reduce free space between checks. The AppImage is executed
 after inspection to profile its launcher.
@@ -609,20 +595,21 @@ A GPU package ships only with a hardware receipt, and receipts are hand runs on 
 no self-hosted runner exists (owner, 2026-11-30). `release.yml` builds the GPU candidates with
 `verify-gpu`, which adds a producer receipt and a clean-host CPU receipt to each upload, and holds
 `gpu-promote` in the `gpu-receipts` environment. Approve it only after all four receipts are filed. Per
-tuple it resolves the candidate with the hub's `resolve-gpu-producer`, takes the newest filed receipt
-(`gpu-receipt.yml`'s `gpu-hand-receipt-RUN-ATTEMPT-TUPLE` upload) and stages the packages with
+tuple it resolves the candidate with the hub's `resolve-gpu-producer`, takes the newest receipt the owner filed
+(`gpu-receipt.yml`'s `gpu-hand-receipt-RUN-ATTEMPT-TUPLE` upload, below) and stages the packages with
 `stage_gpu_artifact.py`, which refuses bytes either receipt does not name
 ([hub § *Stage checked bytes for a release*](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#stage-checked-bytes-for-a-release)).
 A missing receipt fails that tuple and the release. The run cannot be retried: a rerun changes the
 attempt every receipt names, so start a new release run and redo the hand runs.
 
-Once, the environment with the owner as its reviewer (without one the promotion runs at once and fails):
+The owner is the required reviewer of the `gpu-receipts` environment (set 2026-12-01), so `gpu-promote`
+waits for the owner's approval.
 
-```bash
-gh api -X PUT repos/Kataglyphis/OmniAccelerANT/environments/gpu-receipts --input - <<EOF
-{"reviewers": [{"type": "User", "id": $(gh api user --jq .id)}]}
-EOF
-```
+Only receipts the owner's account filed count (owner, 2026-12-01). Per tuple `gpu-promote` reads each
+`gpu-receipt.yml` run's `actor` and `triggering_actor` from the GitHub API and takes the newest run where
+both are `github.repository_owner`; `pick-gpu-hand-receipt.py` names every other run in the log and ignores
+it, and with no owner receipt the tuple fails. A receipt someone else dispatched, or the owner's rerun of
+one, never promotes.
 
 Per release run `RUN`, on each machine, in a checkout at the run's commit
 (`git checkout --detach <sha>; git submodule update --init --checkout third_party/ANTfrastructure third_party/OxidANT`)
@@ -646,7 +633,8 @@ directory it prints. Linux hosts need the vendor's driver and runtime, `gh`, `py
 AMD compile takes about six minutes per format. `N` is the RX 9070 XT's DXGI adapter index
 (`third_party/ANTfrastructure/windows/scripts/diagnostics/verify-dxgi-adapter.py`).
 `scripts/linux/tests/test-gpu-receipt-promotion.py`, in the native lane, dry-runs this path with fake
-packages: receipted ones stage; a missing, foreign or stale receipt and a changed archive are refused.
+packages: receipted ones stage; a missing, foreign or stale receipt, a receipt run another account
+dispatched or triggered, and a changed archive are refused.
 
 ## Dependency upgrades, in detail
 

@@ -14,8 +14,6 @@ GPU_ROWS = {
         "arch": "x64",
         "platform": "linux/amd64",
         "runner": "ubuntu-26.04",
-        "runner-arch": "X64",
-        "gpu-runner": "gpu-nvidia-cuda",
         "image-tag": "latest-nvidia",
         "provider": "cuda",
         "ort-lib": "/usr/local/lib/onnxruntime-gpu/lib",
@@ -25,8 +23,6 @@ GPU_ROWS = {
         "arch": "x64",
         "platform": "linux/amd64",
         "runner": "ubuntu-26.04",
-        "runner-arch": "X64",
-        "gpu-runner": "gpu-amd-rocm",
         "image-tag": "latest-rocm",
         "provider": "migraphx",
         # The rocm image builds no GPU ONNX Runtime: AMD's plugin module loads into the CPU build.
@@ -38,13 +34,11 @@ WINDOWS_GPU_ROWS = {
         "vendor": "nvidia",
         "tag": "winamd64-nvidia",
         "provider": "cuda",
-        "gpu-runner": "gpu-nvidia-cuda",
     },
     "amd": {
         "vendor": "amd",
         "tag": "winamd64-rocm",
         "provider": "directml",
-        "gpu-runner": "gpu-amd-directml",
     },
 }
 

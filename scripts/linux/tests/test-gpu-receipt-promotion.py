@@ -2,6 +2,7 @@
 """Dry-run release.yml's GPU promotion with fake packages and receipts: a receipted package stages, others are refused."""
 
 import hashlib
+import json
 import os
 import platform
 import re
@@ -16,6 +17,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 SHARED = ROOT / "third_party/ANTfrastructure/shared/python"
 HAND = ROOT / "scripts/linux/check-gpu-hand-receipt.py"
+PICK = ROOT / "scripts/linux/pick-gpu-hand-receipt.py"
 WORKFLOWS = ROOT / ".github/workflows"
 REPOSITORY = "Kataglyphis/OmniAccelerANT"
 SHA = "a" * 40
@@ -215,6 +217,82 @@ class PromotionDryRunTests(unittest.TestCase):
         result = run("bash", script.as_posix(), tampered.as_posix(), "nvidia", arch, "cuda", env=env)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((tampered / "evidence/receipt.json").exists())
+
+
+class OwnerReceiptTests(unittest.TestCase):
+    """gpu-promote counts only a receipt run the repository owner both dispatched and triggered."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def pick(self, runs, owner="Kataglyphis"):
+        path = self.root / "runs.json"
+        path.write_text(json.dumps(runs), encoding="utf-8")
+        output = self.root / "output"
+        output.write_text("", encoding="utf-8")
+        result = run(sys.executable, "-I", PICK, path, "--owner", owner, env=dict(os.environ, GITHUB_OUTPUT=str(output)))
+        return result, output.read_text(encoding="utf-8")
+
+    @staticmethod
+    def filed(run_id, actor, triggering=None):
+        return {"run_id": run_id, "artifact_id": run_id * 10, "actor": actor, "triggering_actor": triggering or actor}
+
+    def test_the_newest_owner_receipt_wins_and_every_other_is_named(self):
+        runs = [
+            self.filed(7, "Kataglyphis"),
+            self.filed(9, "someone-else"),
+            self.filed(8, "kataglyphis"),
+            self.filed(5, "Kataglyphis"),
+        ]
+        result, output = self.pick(runs)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(output, "run-id=8\nartifact-id=80\n")
+        self.assertIn("Ignored run 9: dispatched by someone-else, triggered by someone-else, not Kataglyphis", result.stdout)
+        for older in (7, 5):
+            self.assertIn(f"Ignored run {older}: an older owner receipt", result.stdout)
+
+    def test_a_receipt_from_another_actor_is_refused(self):
+        for label, runs in {
+            "another dispatcher": [self.filed(9, "someone-else")],
+            "the owner rerunning another dispatch": [self.filed(9, "someone-else", "Kataglyphis")],
+            "another actor rerunning the owner's dispatch": [self.filed(9, "Kataglyphis", "someone-else")],
+            "a bot": [self.filed(9, "github-actions[bot]")],
+            "no receipt": [],
+        }.items():
+            with self.subTest(label):
+                result, output = self.pick(runs)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(output, "")
+                self.assertIn("no receipt filed by Kataglyphis", result.stderr)
+        result, _ = self.pick([self.filed(9, "someone-else")])
+        self.assertIn("ignored run 9: dispatched by someone-else", result.stderr)
+
+    def test_malformed_run_lists_are_refused(self):
+        for label, runs in {
+            "a string run id": [dict(self.filed(9, "Kataglyphis"), run_id="9")],
+            "a boolean artifact id": [dict(self.filed(9, "Kataglyphis"), artifact_id=True)],
+            "a missing actor": [{"run_id": 9, "artifact_id": 90, "triggering_actor": "Kataglyphis"}],
+            "a run listed twice": [self.filed(9, "Kataglyphis"), self.filed(9, "Kataglyphis")],
+            "not a list": {"run_id": 9},
+        }.items():
+            with self.subTest(label):
+                result, output = self.pick(runs)
+                self.assertEqual((result.returncode, output), (1, ""))
+        result, _ = self.pick([self.filed(9, "")], owner="")
+        self.assertEqual(result.returncode, 1)
+
+    def test_promotion_reads_the_owner_and_both_actors_from_the_run(self):
+        release = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        promote = release.split("\n  gpu-promote:\n", 1)[1].split("\n  release:\n", 1)[0]
+        self.assertIn("actor: run.actor?.login", promote)
+        self.assertIn("triggering_actor: run.triggering_actor?.login", promote)
+        self.assertIn("OWNER: ${{ github.repository_owner }}", promote)
+        self.assertIn('scripts/linux/pick-gpu-hand-receipt.py "$RUNNER_TEMP/hand-runs.json" --owner "$OWNER"', promote)
+        self.assertLess(promote.index("pick-gpu-hand-receipt.py"), promote.index("Download the hand receipt"))
+        self.assertIn("run-id: ${{ steps.hand.outputs.run-id }}", promote)
+        self.assertIn("artifact-ids: ${{ steps.hand.outputs.artifact-id }}", promote)
 
 
 class WorkflowNamingTests(unittest.TestCase):

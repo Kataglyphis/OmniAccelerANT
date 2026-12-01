@@ -5,6 +5,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — only the owner's GPU receipts count, and no self-hosted GPU jobs (TP-W3.1)
+
+- `gpu-promote` reads each `gpu-receipt.yml` run's `actor` and `triggering_actor` and takes the newest receipt both
+  name as `github.repository_owner`; `pick-gpu-hand-receipt.py` names every other run in the log, and a tuple without
+  an owner receipt fails. `test-gpu-receipt-promotion.py` covers a newer foreign receipt, an owner rerun of a foreign
+  dispatch and malformed run lists.
+- Both candidate workflows lose the `gpu-profile` jobs and the `self-hosted-gpu` input, Windows also
+  `amd-device-index` (owner: no self-hosted runners); the hand commands keep `gpu-receipt-profile.sh` and
+  `Test-GpuPackageProfile.ps1`.
+
 ### 2026-12-01 — a native Images page on Linux and Windows (TP-W5.1)
 
 - `/imageDetection` on the desktop is `NativeImageDetectionPage`: a typed image path, decoded by the engine and

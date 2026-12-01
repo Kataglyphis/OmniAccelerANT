@@ -139,57 +139,22 @@ class CandidatePreflightTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "MIGraphX"):
             VALIDATE_PROFILE(self.root)
 
-    def test_profile_uses_current_attempt_scope_and_selected_tuple(self):
+    def test_no_self_hosted_job_and_the_hand_profile_binds_its_bytes(self):
+        for workflow in (WORKFLOW, WINDOWS_WORKFLOW):
+            text = workflow.read_text(encoding="utf-8")
+            for gone in ("gpu-profile:", "self-hosted", "inputs.amd-device-index"):
+                self.assertNotIn(gone, text)
         text = WORKFLOW.read_text(encoding="utf-8")
-        clean = text.split("\n  clean-host:\n", maxsplit=1)[1].split(
-            "\n  gpu-profile:\n", maxsplit=1
-        )[0]
-        profile = text.split("\n  gpu-profile:\n", maxsplit=1)[1]
-        self.assertIn("needs: [preflight, candidate, clean-host]", profile)
-        self.assertIn("!cancelled() && inputs.verify-gpu", profile)
-        self.assertIn("needs.preflight.result == 'success'", profile)
-        self.assertIn("needs.candidate.result == 'failure'", profile)
-        self.assertIn("needs.clean-host.result == 'failure'", profile)
-        self.assertIn(
-            "matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}", profile
-        )
-        self.assertIn("${{ matrix.runner-arch }}", profile)
-        self.assertIn("${{ matrix.gpu-runner }}", profile)
-        self.assertLess(
-            profile.index("Check GPU runner package inspection tools"),
-            profile.index("Download immutable candidate archive"),
-        )
-        self.assertIn("python3 dpkg-deb unsquashfs", profile)
-        self.assertLess(
-            profile.index("Check GPU runner package inspection tools"),
-            profile.index("actions/checkout@"),
-        )
-        self.assertLess(
-            profile.index("preflight-profile-packages.py download"),
-            profile.index("Download immutable candidate archive"),
-        )
+        clean = text.split("\n  clean-host:\n", maxsplit=1)[1]
         script = (ROOT / "scripts/linux/gpu-receipt-profile.sh").read_text(
             encoding="utf-8"
         )
-        self.assertIn("scripts/linux/gpu-receipt-profile.sh", profile)
-        self.assertIn("inputs.self-hosted-gpu", profile)
         self.assertLess(
             script.index("preflight-profile-packages.py\" stage"),
             script.index("prepare_gpu_artifact.py"),
         )
-        self.assertIn(
-            f"name: unverified-omni-metadata-${{{{ matrix.vendor }}}}-linux-${{{{ matrix.arch }}}}-{IDENTITY}-attempt-${{{{ github.run_attempt }}}}",
-            profile,
-        )
-        self.assertIn(
-            "artifact-ids: ${{ steps.metadata.outputs.artifact_id }}", profile
-        )
-        self.assertIn("skip-decompress: true", profile)
-        self.assertIn("prepare_gpu_artifact.py", script)
         self.assertIn("--check before-check", script)
         self.assertIn("--check gpu-model-inference", script)
-        self.assertIn("steps.profile_upload.outputs.artifact-digest", profile)
-        self.assertIn("GPU_PROFILE_RECEIPT_SHA256", profile)
         for fragment in (
             "scripts/linux/gpu-profile-metadata.py resolve",
             "uses: ./third_party/ANTfrastructure/.github/actions/clean-host-package-check",
@@ -208,8 +173,7 @@ class CandidatePreflightTests(unittest.TestCase):
             script.index("--check clean-host-inference"),
             script.index("profile-gpu-packages.sh"),
         )
-        self.assertIn("digest-mismatch: error", profile)
-        self.assertNotIn("inputs.caller-scope", profile)
+        self.assertIn("digest-mismatch: error", clean)
 
     def test_old_or_partial_pins_fail_closed(self):
         manifest = "third_party/OxidANT/crates/inference/Cargo.toml"
@@ -326,7 +290,7 @@ class CandidatePreflightTests(unittest.TestCase):
         self.assertIn("GPU_TUPLE: ${{ inputs.gpu-tuple }}", text)
         self.assertIn('--matrix "$GPU_TUPLE"', text)
         self.assertEqual(
-            text.count("matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}"), 3
+            text.count("matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}"), 2
         )
         self.assertNotRegex(text, r"(?m)^concurrency:")
         self.assertIn('--scope "$CALLER_SCOPE"', text)
@@ -423,13 +387,11 @@ class CandidatePreflightTests(unittest.TestCase):
                 "vendor": "nvidia",
                 "tag": "winamd64-nvidia",
                 "provider": "cuda",
-                "gpu-runner": "gpu-nvidia-cuda",
             },
             "amd": {
                 "vendor": "amd",
                 "tag": "winamd64-rocm",
                 "provider": "directml",
-                "gpu-runner": "gpu-amd-directml",
             },
         }
         for selection, rows in [

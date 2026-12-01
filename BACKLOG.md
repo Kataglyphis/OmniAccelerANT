@@ -248,8 +248,9 @@ Owned elsewhere:
   in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
   file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,
   stages a package only through the hub's `resolve-gpu-producer` and `stage_gpu_artifact.py`; `test-gpu-receipt-promotion.py`
-  dry-runs it with fake receipts (project-operations.md § *GPU receipts*). Left: the owner's hand runs. Once, the
-  environment's reviewer (the `gh api -X PUT …/environments/gpu-receipts` command in that section); then, for a
+  dry-runs it with fake receipts (project-operations.md § *GPU receipts*). Since 2026-12-01 only a receipt run the
+  owner both dispatched and triggered counts (`pick-gpu-hand-receipt.py`), the owner is the environment's required
+  reviewer, and the self-hosted `gpu-profile` jobs are gone. Left: the owner's hand runs. For a
   release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,
   RTX 2080 Windows `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia`, RX 9070 XT Linux
   `bash scripts/linux/gpu-hand-receipt.sh RUN amd`, RX 9070 XT Windows `pwsh -File

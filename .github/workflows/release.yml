@@ -183,8 +183,7 @@ jobs:
           name: ${{ steps.names.outputs.clean }}
           path: ${{ runner.temp }}/clean
           digest-mismatch: error
-      - name: Find the filed hand receipt
-        id: hand
+      - name: List the filed hand receipts
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
           HAND_NAME: ${{ steps.names.outputs.hand }}
@@ -193,17 +192,25 @@ jobs:
             const runs = await github.paginate(github.rest.actions.listWorkflowRuns, {
               ...context.repo, workflow_id: 'gpu-receipt.yml', event: 'workflow_dispatch', status: 'success', per_page: 100
             });
-            for (const run of runs.sort((a, b) => b.id - a.id)) {
+            const filed = [];
+            for (const run of runs) {
               if (run.path !== '.github/workflows/gpu-receipt.yml' || run.repository.full_name !== `${context.repo.owner}/${context.repo.repo}`) continue;
               const {data} = await github.rest.actions.listWorkflowRunArtifacts({...context.repo, run_id: run.id, name: process.env.HAND_NAME});
               const found = data.artifacts.filter(item => item.name === process.env.HAND_NAME && item.expired === false);
-              if (found.length === 1) {
-                core.setOutput('run-id', String(run.id));
-                core.setOutput('artifact-id', String(found[0].id));
-                return;
-              }
+              if (found.length !== 1) continue;
+              filed.push({run_id: run.id, artifact_id: found[0].id, actor: run.actor?.login ?? '', triggering_actor: run.triggering_actor?.login ?? ''});
             }
-            core.setFailed(`No hand receipt ${process.env.HAND_NAME} was filed for run ${context.runId}; this run cannot promote that package. Approve a release run only after every machine filed its receipt (docs/source/project-operations.md, GPU receipts).`);
+            require('fs').writeFileSync(`${process.env.RUNNER_TEMP}/hand-runs.json`, JSON.stringify(filed));
+      - name: Pick the newest receipt the repository owner filed
+        id: hand
+        env:
+          OWNER: ${{ github.repository_owner }}
+          HAND_NAME: ${{ steps.names.outputs.hand }}
+        run: |
+          python3 -I scripts/linux/pick-gpu-hand-receipt.py "$RUNNER_TEMP/hand-runs.json" --owner "$OWNER" || {
+            echo "::error::No hand receipt $HAND_NAME filed by $OWNER for run $GITHUB_RUN_ID; this run cannot promote that package (docs/source/project-operations.md, GPU receipts)."
+            exit 1
+          }
       - name: Download the hand receipt
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
