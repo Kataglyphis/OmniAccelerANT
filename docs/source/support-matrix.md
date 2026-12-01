@@ -26,7 +26,7 @@ A GPU column claims only what ran with its own accelerator; until the hardware r
 | C5 Provenance | part | no | no | part | part | part | no | no | yes | part | no |
 | C6 EP choice | no | no | no | no | no | no | no | no | part | no | no |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| C8 Still image | no | no | no | no | no | no | no | no | yes | no | no |
+| C8 Still image | yes | no | no | yes | yes | yes | no | no | yes | no | no |
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | no |
 | C10 Events | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | yes | n/a |
 | A1 Chat | yes | no | no | yes | yes | yes | no | no | yes | no | part |
@@ -51,14 +51,13 @@ A GPU column claims only what ran with its own accelerator; until the hardware r
 The rows that close the `part` and `no` cells:
 
 - **LAI-H2**: A2 on Windows arm64
-- **TP-W1.5**: C1 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A1 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A7 on Linux x64 AMD
+- **TP-W1.5**: C1 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C8 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A1 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A7 on Linux x64 AMD
 - **TP-W1.9**: C2 on Web /app/, ObservANT board page; C9 on Android arm64
 - **TP-W2.1**: A7 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA
 - **TP-W2.2**: A7 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/; F5 on every target
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64
 - **TP-W4.2**: C5 on Windows x64, Windows arm64, Linux x64, Linux arm64, ObservANT board page; C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, ObservANT board page; F4 on every target
 - **TP-W4.3**: C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD
-- **TP-W5.1**: C8 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Android arm64
 - **TP-W5.2**: C4 on Web /app/
 - **TP-W5.3**: C1 on Android arm64; C2 on Android arm64; C3 on Android arm64; C4 on Android arm64; C5 on Android arm64; C6 on Android arm64; C7 on Android arm64; C8 on Android arm64
 - **TP-W5.4**: C1 on Linux arm64

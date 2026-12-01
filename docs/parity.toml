@@ -168,7 +168,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider", gap = "TP-W4.2" }
 C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { test = ["integration_test/desktop_test.dart::image.main", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["integration_test/desktop_test.dart::text.main", "test/ai_playground_test.dart"] }
@@ -196,7 +196,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { gap = "TP-W1.5" }
@@ -224,7 +224,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { gap = "TP-W1.5" }
@@ -252,7 +252,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider", gap = "TP-W4.2" }
 C6 = { gap = ["TP-W4.2", "TP-W11.1"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { test = ["integration_test/desktop_test.dart::image.main", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["integration_test/desktop_test.dart::text.main", "test/ai_playground_test.dart"] }
@@ -280,7 +280,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"], gap = "TP-W4.2" }
 C6 = { gap = "TP-W4.2" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { test = ["integration_test/image_detection_test.dart", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["integration_test/text_generate_test.dart", "test/ai_playground_test.dart"] }
@@ -308,7 +308,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"], gap = "TP-W4.2" }
 C6 = { gap = ["TP-W4.2", "TP-W11.1"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { test = ["integration_test/image_detection_test.dart", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["integration_test/text_generate_test.dart", "test/ai_playground_test.dart"] }
@@ -336,7 +336,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = "TP-W4.2" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { gap = "TP-W1.5" }
@@ -364,7 +364,7 @@ C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core"
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = "TP-W4.2" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
-C8 = { gap = "TP-W5.1" }
+C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { gap = "TP-W1.5" }
@@ -448,7 +448,7 @@ C4 = { gap = "TP-W5.3" }
 C5 = { gap = "TP-W5.3" }
 C6 = { gap = "TP-W5.3" }
 C7 = { gap = "TP-W5.3" }
-C8 = { gap = ["TP-W5.1", "TP-W5.3"] }
+C8 = { gap = "TP-W5.3" }
 C9 = { gap = "TP-W1.9" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = "test/endpoint_chat_test.dart", gap = "TP-W2.4" }
