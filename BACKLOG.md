@@ -215,10 +215,11 @@ Owned elsewhere:
 
 - [ ] **TP-W0.3: `/app/` publishes only a SHA the browser suites passed** (S, ★★★). Since 2026-11-30 `docs.yml`
   publishes only after every other push run of its commit is green (hub `build-docs.yml` `await-green`, 089bbd89),
-  and skips a commit the branch moved past. Left: `web.yml`, the only lane with the browser inference suites, runs
-  on request, so a push without `[ci web]` still publishes an app no browser suite ran on; and `main` publishes
-  nothing while `release.yml`'s `gpu-receipts` gate is red (TP-W3.1). Done when a push whose web lane failed or did
-  not run leaves `/app/` as it was. Inference in the live check: hub CON311.
+  and skips a commit the branch moved past. Since 2026-12-01 it also needs a green `web / Flutter web build` at the
+  commit (hub `await-green-jobs`, fadf44e9f) and otherwise withholds the publish. Left: the live proof, a docs run
+  on a push without `[ci web]` whose await-green job ends `withheld` with no publish; and `main` publishes only
+  once `release.yml`, `gpu-promote`'s `gpu-receipts` environment included, completes green within the 300 min
+  wait (TP-W3.1). Inference in the live check: hub CON311.
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
   <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
   TP-W3.1 carries both results.

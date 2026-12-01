@@ -43,6 +43,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   its bytes. `test-gpu-receipt-promotion.py` dry-runs that with fake packages.
 - Runbook: `docs/source/project-operations.md` § *GPU receipts*.
 
+### 2026-12-01 — `/app/` publishes only a commit the browser suites passed (TP-W0.3)
+
+- `docs.yml` passes the hub's new `await-green-jobs: web / Flutter web build`: a push whose web lane failed or did not
+  run (no `[ci web]`) publishes nothing, so the site and `/app/` stay as they were. Hub fadf44e9f.
+
 ### 2026-12-01 — the licence inventory lists llguidance's crates (TP-W2.1)
 
 - The 50 Rust crates llguidance 94fa3912 builds into GenAI's library, with their original texts: the generator stages

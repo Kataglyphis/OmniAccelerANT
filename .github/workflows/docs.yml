@@ -23,6 +23,8 @@ jobs:
       # Owner rule: /app/ publishes after a green pipeline; a [ci all] round runs about four hours.
       await-green: true
       await-green-timeout-minutes: 300
+      # web.yml runs only on request and alone runs the browser suites: without its green build, /app/ stays as it was.
+      await-green-jobs: web / Flutter web build
       # After each publish the hub checks /app/ live: headers, a clean boot, every published file, the models' bytes.
       live-url: https://kataglyphisinferenceengine.jonasheinle.de
       link-allow: docs/site-links.allow

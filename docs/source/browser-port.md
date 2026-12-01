@@ -263,7 +263,9 @@ the permission is granted, the same page connects. The decisions themselves have
 The docs site is Apache, filled over FTP, and allows `.htaccess` with `Header` and `AddType`. The app is
 built and uploaded in this repo's docs job, as BeschleunigerBallett publishes its `/webgpu-demo`
 ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#proving-a-webgpu-page)).
-It publishes on every push to develop or main after a green pipeline. The docs start page links it with a
+It publishes on a push to develop or main once every other run of the commit is green and the web lane's
+`web / Flutter web build`, which runs the browser suites, passed at that commit. A push without `[ci web]` leaves
+the site and `/app/` as they were (hub `await-green-jobs`). The docs start page links it with a
 picture or a short video.
 
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
