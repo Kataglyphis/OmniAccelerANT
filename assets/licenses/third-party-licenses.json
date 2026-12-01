@@ -7258,6 +7258,16 @@
      "name": "package/LICENSE-MIT",
      "provenance": "crates.io liblzma-sys@0.4.9",
      "sha256": "a90e2da47bdc152cfb89e1fb09972143056c417ddbf86122babc83d0a8ad81d1"
+    },
+    {
+     "name": "package/xz/COPYING",
+     "provenance": "liblzma-sys 0.4.9's bundled xz source (crates.io package, xz/COPYING): the static liblzma it builds is xz's 0BSD code, which the crate's own MIT/Apache texts do not cover",
+     "sha256": "616a3ad264ce29b8f1cb97e53037b139d406899ca8d1f799651e17bfa09830b8"
+    },
+    {
+     "name": "package/xz/COPYING.0BSD",
+     "provenance": "liblzma-sys 0.4.9's bundled xz source (crates.io package, xz/COPYING.0BSD): the static liblzma it builds is xz's 0BSD code, which the crate's own MIT/Apache texts do not cover",
+     "sha256": "0b01625d853911cd0e2e088dcfb743261034a091bb379246cb25a14cc4c74bf1"
     }
    ],
    "used_by": [
@@ -15549,7 +15559,7 @@
  ],
  "inputs": {
   "pubspec.lock": "f3f6ddaa2a031c8c5eb6f29445db844ef4c6422723aded603f17d7798ace9eac",
-  "scripts/licenses/cargo-policy.json": "be3eeab70a17fe751e73f973544b61b9017ad8034990f33893108ed8fdeaabb0",
+  "scripts/licenses/cargo-policy.json": "d9eced5d608e846aca628abd56d8b5cae3a60ab4513211f937b290b721b004c8",
   "scripts/licenses/native-components.json": "e9169d7b998e941ff855080b3795dad359db1959a7f2f81f0404d875a5f013ec",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
