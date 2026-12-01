@@ -84,9 +84,9 @@ proxy worker does not work with the WebGPU provider.
   OxidANT's `scripts/linux/text-web.sh`, which checks the tokenizer's prompt ids against native and GenAI.
 - The text steps: `planText` reads only the two manifests and answers the model's name, its download size, the
   build it would get and the device's memory (`navigator.deviceMemory`, iOS). `loadText` fetches every file of the
-  manifest's first `genai` entry, checks each SHA-256, keeps them in Cache Storage, renders the chat template with
+  `genai` entry its `model` names, else the manifest's first, checks each SHA-256, keeps them in Cache Storage, renders the chat template with
   OxidANT's `ChatTokenizer` and opens the session with `model.onnx.data` as external data. It sends
-  `{id, done: false, progress: {bytes, total}}` on the way. `generate` `{id, op, messages, options}` streams
+  `{id, done: false, progress: {bytes, total}}` on the way. `generate` `{id, op, messages, tools, options}` streams
   `{id, token, text, done: false}` per token and ends with `{id, ok, done: true, provenance, ms, stop_reason}` and the
   token counts. `cancel` `{target}` ends that generate after its current token, with `stop_reason: cancelled`.
 - The text model picks its build itself: WebGPU only when a real adapter answers, the CPU build otherwise, and a
@@ -151,7 +151,7 @@ texts, lock row and ModelANT release:
 Today it holds DEIM-D-FINE-N from OxidANT's `models.lock` and, with `--genai`, ModelANT's int8 web export of
 SmolLM2 from `scripts/web/text-models.lock` (the release's archive, LICENSE and NOTICE). The mirror unpacks the
 archive under `models/<archive sha256>/smollm2_135m_instruct-web/`, file by file; the browser fetches 141 MB of
-files, not the 89 MB archive.
+files, not the 89 MB archive. Qwen3-0.6B's int4 cpu export follows from the same lock: 405 MB of files.
 
 In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then cache it by hash. The hash
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
@@ -212,6 +212,10 @@ length and the backend sit under a collapsed *Advanced*.
   cannot keep to a schema. llguidance is pure Rust and could join the wasm module later.
 - The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
   has not run yet.
+- Qwen3-0.6B is the second text model, for tool calls. Its int4 `MatMulNBits` export runs on the CPU build: all 485
+  nodes on the CPU. On a Ryzen 9 9950X it decodes at 4 to 5 tokens/s; native GenAI does 64. Its Paris ids equal
+  ModelANT's. The tool case's call is the same, but its ids part from native's at token 85 of 116. A `tools` list
+  goes through the model's own template.
 
 ### Remote modes
 
@@ -333,7 +337,8 @@ stays unchanged.
   a schema is refused and a new worker loads from Cache Storage. It runs once on the CPU and once with SwiftShader's
   software adapter, where the text model must still pick the CPU build. A last run serves the mirror with one byte
   of `genai_config.json` changed, and the load must fail as `model-hash-mismatch`. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
-  real lock instead and wants `Paris`. Off amd64, `ORT_WEB_JS_DIR` may name the npm package's JS of the image's
+  real lock instead and wants `Paris`. `OMNI_WEB_TEXT_LLM=qwen3` runs Qwen3 by name, wants `Paris` and a
+  `get_weather` call for Paris. Off amd64, `ORT_WEB_JS_DIR` may name the npm package's JS of the image's
   ORT version. The Dart side: `test/browser_text_test.dart` and, in Chrome, `test/text_engine_web_test.dart`.
 - **GPU proof**: a hand protocol on the owner's Windows or Intel Linux machine. It reads the adapter
   info and runs repeatedly.

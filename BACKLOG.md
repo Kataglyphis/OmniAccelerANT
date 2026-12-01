@@ -300,6 +300,10 @@ Owned elsewhere:
 - [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). A fake or tiny model emits a fixed tool-call sequence
   against a mocked registry; plus one real-model run per accelerator. Depends on OxidANT TP-W6.3, TP-W2.1. Done when
   every lane runs it and a reordered call sequence fails it.
+- [ ] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The site mirrors `qwen3_0_6b` and the
+  worker loads it by `model` with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image). Left: an
+  OxidANT pin with `kataglyphis_text_web`'s pycompat and tools (OxidANT 2026-12-01), without which Qwen3's template
+  fails in the app, and the Dart picker passing `model`. Done when the hosted playground answers with Qwen3.
 - [b] **TP-W7.3: Hailo packaging and host contract** (M, ★). libhailort with its licence rows, the `hailo_pci` DKMS
   and the video group, the flatpak device argument, the Windows driver; the shared contract is hub CON313. Blocked
   on OxidANT TP-W7.2. Done when a package with a Hailo device found offers "Hailo (experimental, unverified)".

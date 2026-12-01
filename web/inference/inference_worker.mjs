@@ -141,17 +141,18 @@ async function detectPixels(message, readPixels) {
 
 // The text AI: one GenAI model directory from the manifest, ChatTokenizer for the prompt and the decode, the hub's loop.
 let text = null;
+let textModel = null;
 const running = new Map();
 const GENAI_PATH = /^models\/[0-9a-f]{64}\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
 
-// The first genai entry, its files checked to lie below its archive's hash as the mirror writes them.
-async function textEntry() {
+// The genai entry of that name, or the first one, its files checked to lie below its archive's hash as the mirror writes them.
+async function textEntry(name = null) {
   const { url, models } = await manifestModels();
-  const entry = models.find((m) => m && m.kind === 'genai');
+  const entry = models.find((m) => m && m.kind === 'genai' && (name === null || m.name === name));
   const files = (entry && Array.isArray(entry.files)) ? entry.files : [];
   const prefix = entry ? `models/${entry.sha256}/` : '';
   if (!entry || !files.length || !files.every((f) => GENAI_PATH.test(f.path || '') && f.path.startsWith(prefix))) {
-    throw refuse('model-missing', `no GenAI model directory in ${url}`);
+    throw refuse('model-missing', `no GenAI model directory${name === null ? '' : ` ${name}`} in ${url}`);
   }
   if (!files.some((f) => f.file === 'genai_config.json') || !files.some((f) => f.file === 'tokenizer.json')) {
     throw refuse('model-missing', `${entry.name} in ${url} lacks genai_config.json or tokenizer.json`);
@@ -193,7 +194,7 @@ async function textTokenizer(tokenizerBytes, configText, templateText) {
 }
 
 async function makeText(message, progress) {
-  const entry = await textEntry();
+  const entry = await textEntry(message.model ?? null);
   const { build } = await textBuild(message.backend || 'auto');
   const [loaded, gen] = await Promise.all([load(build), import('../javascript/ort-web-generate.mjs')]);
   const total = entry.files.reduce((sum, f) => sum + f.size, 0);
@@ -217,8 +218,17 @@ async function makeText(message, progress) {
   return { loaded, session, spec, tokenizer, gen, entry };
 }
 
-function loadText(message, progress) {
+// Another model replaces the loaded one once no answer runs on it; the old session's memory goes back first.
+async function loadText(message, progress) {
+  const want = message.model ?? null;
+  if (text && want !== textModel) {
+    if (running.size) throw refuse('busy', 'an answer is running on the loaded text model');
+    const old = text;
+    text = null;
+    await old.then(async (t) => { await t.session.release(); t.tokenizer.free(); }, () => {});
+  }
   if (!text) {
+    textModel = want;
     text = makeText(message, progress);
     text.catch(() => { text = null; });
   }
@@ -258,7 +268,7 @@ const OPS = {
   },
   // What the text model costs before anything is fetched: its size, the build it would get and the device's memory.
   async planText(message) {
-    const [entry, { plan }] = await Promise.all([textEntry(), textBuild(message.backend || 'auto')]);
+    const [entry, { plan }] = await Promise.all([textEntry(message.model ?? null), textBuild(message.backend || 'auto')]);
     return { provenance: plan.provenance, text: textSummary(entry), device: deviceInfo() };
   },
   // Fetches and checks every file, keeps them in Cache Storage and opens the session; progress goes out as it comes.
@@ -273,7 +283,9 @@ const OPS = {
     const abort = new AbortController();
     running.set(message.id, abort);
     try {
-      const promptIds = Array.from(tokenizer.chatIds(JSON.stringify(message.messages || []), true));
+      // OpenAI-style tools go to the model's own chat template; the reply's calls are the caller's to read.
+      const tools = Array.isArray(message.tools) && message.tools.length ? JSON.stringify(message.tools) : undefined;
+      const promptIds = Array.from(tokenizer.chatIds(JSON.stringify(message.messages || []), true, tools));
       const ids = [];
       let shown = '';
       const decode = (list) => tokenizer.decode(Uint32Array.from(list), true);

@@ -1,5 +1,9 @@
-# The browser text AI's model, mirrored into /app/models/ by build-docs-site.sh: ModelANT's int8 web export of SmolLM2 and its texts.
+# The browser text AI's models, mirrored into /app/models/ by build-docs-site.sh, each with its release's texts:
+# ModelANT's int8 web export of SmolLM2, the playground's default, and the int4 cpu export of Qwen3-0.6B, which calls tools.
 # sha256                                                          file                                url
 ea4d8b6816a7326d4f2147fc1f89edec2f548de9ddbfd41e21ff1534e87cc81a  smollm2_135m_instruct-web.tar.xz    https://github.com/Kataglyphis/ModelANT/releases/download/smollm2_135m_instruct_web-v1/smollm2_135m_instruct-web.tar.xz
 cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30  smollm2_135m_instruct_web.LICENSE   https://github.com/Kataglyphis/ModelANT/releases/download/smollm2_135m_instruct_web-v1/smollm2_135m_instruct_web.LICENSE
 2963090f8b795eb8cf7f0a579a4f6b53f7520251c1d0d19dc8d3cb5305761b59  smollm2_135m_instruct_web.NOTICE    https://github.com/Kataglyphis/ModelANT/releases/download/smollm2_135m_instruct_web-v1/smollm2_135m_instruct_web.NOTICE
+3ac33417031e5fdd629f71d24d6ac1e75abb6fe9716191c7b680062bb2027d69  qwen3_0_6b-cpu.tar.xz               https://github.com/Kataglyphis/ModelANT/releases/download/qwen3_0_6b-v1/qwen3_0_6b-cpu.tar.xz
+832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e  qwen3_0_6b.LICENSE                  https://github.com/Kataglyphis/ModelANT/releases/download/qwen3_0_6b-v1/qwen3_0_6b.LICENSE
+9f3e15935994ba4ba24957ae50684826990fbdc1d0b9c349f3125d002d01b23c  qwen3_0_6b.NOTICE                   https://github.com/Kataglyphis/ModelANT/releases/download/qwen3_0_6b-v1/qwen3_0_6b.NOTICE

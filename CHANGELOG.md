@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — Qwen3-0.6B in the browser
+
+- `scripts/web/text-models.lock` locks ModelANT's `qwen3_0_6b-v1` (the int4 cpu export, its LICENSE and NOTICE), and
+  `build-docs-site.sh` mirrors it after SmolLM2, which stays the default. The inference worker picks a text model by
+  `model` and passes `tools` to the template ([browser-port.md](docs/source/browser-port.md#text-ai)).
+- In Chrome on ORT Web's CPU build, Qwen3 answers ModelANT's Paris case with its exact ids and calls `get_weather` for
+  Paris, at 4 to 5 tokens/s on a Ryzen 9 9950X. `OMNI_WEB_TEXT_LLM=qwen3` runs it in `test-web-text-generation.sh`.
+
 ### 2026-12-01 — the CUDA candidate's GenAI passes G6, the Windows parity fixture an 8.3 TEMP
 
 - `check-bundle-closure.sh` hands the ORT census `--library-path lib/glibc:lib` for every GPU bundle, not only AMD:

@@ -46,9 +46,12 @@ mirrored="$(grep -n 'mirror-app-models.py)" --out "${APP_DIR}"' "${script}" | cu
 t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
 t_assert_ok grep -qxF $'\t--model "${MODELS_LOCK}" "$(locked_model_name "${MODELS_LOCK}")" \\' "${script}"
 
-t_case "the playground's browser model is mirrored in the same call, unpacked from its own lock with its release's texts"
+t_case "the playground's browser models are mirrored in the same call, SmolLM2 first, unpacked from their lock with their release's texts"
 t_assert_ok grep -qx 'TEXT_MODELS_LOCK="scripts/web/text-models.lock"' "${script}"
-t_assert_ok grep -qx $'\t--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web' "${script}"
+smollm2="$(grep -nxF $'\t--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web \\' "${script}" | cut -d: -f1)"
+qwen3="$(grep -nxF $'\t--genai "${TEXT_MODELS_LOCK}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b' "${script}" | cut -d: -f1)"
+t_assert_eq "$((${smollm2:-0} + 1))" "${qwen3:-none}" "Qwen3 right after SmolLM2, the worker's default as the manifest's first text model"
 t_assert_eq 3 "$(grep -c 'smollm2_135m_instruct_web-v1/' "${repo}/scripts/web/text-models.lock")" "the archive, its LICENSE and its NOTICE from one ModelANT release"
+t_assert_eq 3 "$(grep -c 'qwen3_0_6b-v1/' "${repo}/scripts/web/text-models.lock")" "Qwen3's archive, LICENSE and NOTICE from one ModelANT release"
 
 t_summary

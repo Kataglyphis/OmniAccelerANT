@@ -40,22 +40,28 @@ printf 'The hub tiny GenAI model\n' > "$work/release/tiny_web.NOTICE"
   awk -v p="file://$work/release/" '{ print $1 "  " $2 "  " p $2 }' > "$work/tiny.lock"
 models=(--genai "$work/tiny.lock" tiny-web.tar.xz tiny_web)
 want_name=tiny_web prompt=abc budget=4 expect=defg
-# Opt-in: the released SmolLM2 from this repo's lock, 89 MB to fetch and slow on the CPU build.
-if [ "${OMNI_WEB_TEXT_LLM:-0}" = 1 ]; then
-  models=(--genai scripts/web/text-models.lock smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web)
-  want_name=smollm2_135m_instruct_web prompt='What is the capital of France?' budget=12 expect=Paris
-fi
+tool=()
+# Opt-in, slow on the CPU build: 1 is SmolLM2 (89 MB), qwen3 is Qwen3-0.6B (320 MB) by name with a tool round.
+case "${OMNI_WEB_TEXT_LLM:-0}" in
+  1)
+    models=(--genai scripts/web/text-models.lock smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web)
+    want_name=smollm2_135m_instruct_web prompt='What is the capital of France?' budget=12 expect=Paris ;;
+  qwen3)
+    models=(--genai scripts/web/text-models.lock qwen3_0_6b-cpu.tar.xz qwen3_0_6b)
+    want_name=qwen3_0_6b prompt='What is the capital of France? Answer in one word. /no_think' budget=8 expect=Paris
+    tool=(--model qwen3_0_6b --tool-city Paris) ;;
+esac
 python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "$work/app" --root / --cache "${OMNI_MODEL_CACHE:-$work/cache}" "${models[@]}" >/dev/null
 
 failed=0
 runs=(cpu software-adapter)
 # Advanced's WebGPU on the software adapter: the tiny model only, since SmolLM2 on SwiftShader takes minutes.
-[ "${OMNI_WEB_TEXT_LLM:-0}" = 1 ] || runs+=(forced-webgpu)
+[ "${OMNI_WEB_TEXT_LLM:-0}" != 0 ] || runs+=(forced-webgpu)
 for run in "${runs[@]}"; do
   gpu=() backend=auto
   [ "$run" != cpu ] && gpu=(--gpu)
   [ "$run" = forced-webgpu ] && backend=webgpu
-  node "$SCRIPT_DIR/web-text-worker.js" "$work/app" "$work/$run.json" "${gpu[@]}" --backend "$backend" --prompt "$prompt" --budget "$budget"
+  node "$SCRIPT_DIR/web-text-worker.js" "$work/app" "$work/$run.json" ${gpu[@]+"${gpu[@]}"} ${tool[@]+"${tool[@]}"} --backend "$backend" --prompt "$prompt" --budget "$budget"
   node -e '
     const fs = require("fs");
     const [file, run, name, budget, expect] = process.argv.slice(1);
@@ -80,6 +86,15 @@ for run in "${runs[@]}"; do
     check(!r.schema.ok && r.schema.error.code === "json_schema_unsupported", `schema: ${JSON.stringify(r.schema.error)}`);
     check(r.reload.ok && r.reload.provenance.model.cached === true, "the reload fetched again instead of Cache Storage");
     check(!r.requests.slice(at("reloading")).some(model), "a model file was fetched on the reload");
+    // The tool round: the template got the tools, so the reply is one call of get_weather for the city asked about.
+    if (r.tool) {
+      const reply = r.tool.parts.map((p) => p.text).join("");
+      const call = /<tool_call>\s*(\{[\s\S]*?\})\s*<\/tool_call>/.exec(reply);
+      const parsed = call ? (() => { try { return JSON.parse(call[1]); } catch { return null; } })() : null;
+      check(r.tool.ok && parsed && parsed.name === "get_weather" && parsed.arguments && parsed.arguments.city === "Paris",
+        `tool round: ${JSON.stringify(reply.slice(-200))}, ${JSON.stringify(r.tool.error)}`);
+      console.log(`${run}: tool round, ${r.tool.prompt_tokens} prompt tokens, ${r.tool.completion_tokens} new, ${r.tool.decode_tokens_per_s ? r.tool.decode_tokens_per_s.toFixed(1) : "?"} tok/s, call ${call ? call[1] : "none"}`);
+    }
     const caps = r.plan.provenance.capabilities || {};
     if (run !== "cpu") check(caps.adapter && caps.adapter.is_fallback, "no software adapter answered, so the case proves nothing");
     const files = r.requests.filter(model).length;

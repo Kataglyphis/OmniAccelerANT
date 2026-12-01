@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-text-worker.js <app dir> <out.json> [--gpu]: the app's inference worker chats in headless Chrome: plan, load, a streamed round, cancel, a refused schema and a cached reload. See docs/source/browser-port.md#tests
+// web-text-worker.js <app dir> <out.json> [--gpu] [--model NAME [--tool-city CITY]]: the app's inference worker chats in headless Chrome: plan, load, a streamed round, cancel, a refused schema, a round with a tool and a cached reload. See docs/source/browser-port.md#tests
 'use strict';
 
 const fs = require('node:fs');
@@ -30,11 +30,13 @@ function chat(o) {
   const mark = (name) => fetch(`/mark/${name}`).then(() => { marks[name] = true; });
   const messages = [{ role: 'user', content: o.prompt }];
   const greedy = { max_new_tokens: o.budget, temperature: 0 };
+  // No name is the manifest's first text model, the playground's default.
+  const model = o.model ? { model: o.model } : {};
   return (async () => {
     const out = {};
-    out.plan = await ask({ op: 'planText', backend: o.backend });
+    out.plan = await ask({ op: 'planText', backend: o.backend, ...model });
     await mark('planned');
-    out.load = await ask({ op: 'loadText', backend: o.backend });
+    out.load = await ask({ op: 'loadText', backend: o.backend, ...model });
     out.round = await ask({ op: 'generate', messages, options: greedy });
     out.second = await ask({ op: 'generate', messages: [...messages, { role: 'assistant', content: out.round.parts.map((p) => p.text).join('') },
       { role: 'user', content: o.prompt }], options: { ...greedy, max_new_tokens: 2 } });
@@ -42,13 +44,19 @@ function chat(o) {
       if (part.token !== null && !out.cancelSent) { out.cancelSent = true; worker.postMessage(JSON.stringify({ id: 9999, op: 'cancel', target: id })); }
     });
     out.schema = await ask({ op: 'generate', messages, options: { ...greedy, json_schema: '{"type":"object"}' } });
+    if (o.toolCity) {
+      const tools = [{ type: 'function', function: { name: 'get_weather', description: 'Get the current weather in a city.',
+        parameters: { type: 'object', properties: { city: { type: 'string', description: "The city's name" } }, required: ['city'] } } }];
+      out.tool = await ask({ op: 'generate', messages: [{ role: 'user', content: `What is the weather in ${o.toolCity} right now?` }], tools,
+        options: { max_new_tokens: 256, temperature: 0 } });
+    }
     worker.terminate();
     // A new worker, as on a later visit: every file comes from Cache Storage.
     await mark('reloading');
     const again = new Worker(o.worker, { type: 'module' });
     out.reload = await new Promise((resolve) => {
       again.onmessage = (m) => { const r = JSON.parse(m.data); if (r.done !== false) resolve(r); };
-      again.postMessage(JSON.stringify({ id: 1, op: 'loadText', backend: o.backend }));
+      again.postMessage(JSON.stringify({ id: 1, op: 'loadText', backend: o.backend, ...model }));
     });
     again.terminate();
     return out;
@@ -57,7 +65,7 @@ function chat(o) {
 
 async function main() {
   const [app, outFile, ...flags] = process.argv.slice(2);
-  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N]\n'); process.exit(2); }
+  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--model NAME] [--tool-city CITY]\n'); process.exit(2); }
   const flag = (name, fallback) => { const i = flags.indexOf(name); return i >= 0 ? flags[i + 1] : fallback; };
   const chrome = findChrome();
   if (!chrome) { process.stderr.write('web-text-worker: no Chrome\n'); process.exit(2); }
@@ -73,7 +81,7 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const logs = [];
   const args = { worker: `${origin}/inference/inference_worker.mjs`, backend: flag('--backend', 'auto'), prompt: flag('--prompt', 'abc'),
-    budget: Number(flag('--budget', '4')) };
+    budget: Number(flag('--budget', '4')), model: flag('--model', ''), toolCity: flag('--tool-city', '') };
   let browser;
   let answer;
   try {
