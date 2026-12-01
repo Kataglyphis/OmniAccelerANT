@@ -1,33 +1,32 @@
 import 'dart:typed_data';
 
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
+import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_file_picker_stub.dart'
-    if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_file_picker_web.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 
-/// Still-image detection in the desktop app: a picture file from this computer through the Rust core's `detectRgba`.
+/// Still-image detection in the desktop app: a picture chosen in the system's file dialog, through the Rust core's `detectRgba`.
 class NativeImageDetectionPage extends StatefulWidget {
   const NativeImageDetectionPage({
     super.key,
     required this.appAttributes,
     required this.footer,
-    this.readImage,
+    this.fileActions,
     this.detect,
   });
 
   final AppAttributes appAttributes;
   final Footer footer;
 
-  /// Injected by widget tests; production reads the file at the typed path.
-  final Future<Uint8List?> Function(String path)? readImage;
+  /// Injected by widget tests; production takes the nearest [FileActionsScope]'s dialog.
+  final FileActions? fileActions;
 
   /// Injected by widget tests; production is [detectImageNatively].
   final Future<ImageDetection> Function(Uint8List image)? detect;
@@ -38,22 +37,15 @@ class NativeImageDetectionPage extends StatefulWidget {
 }
 
 class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
-  final TextEditingController _path = TextEditingController();
   Uint8List? _image;
   ImageDetection? _detection;
   String? _error;
   bool _busy = false;
 
-  @override
-  void dispose() {
-    _path.dispose();
-    super.dispose();
-  }
-
-  Future<void> _detect() async {
-    final path = _path.text.trim();
-    if (_busy || path.isEmpty) return;
+  Future<void> _pickAndDetect() async {
+    if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
+    final actions = widget.fileActions ?? FileActionsScope.of(context);
     setState(() {
       _busy = true;
       _error = null;
@@ -61,22 +53,24 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
     String? error;
     Uint8List? image;
     ImageDetection? detection;
-    final bytes = await (widget.readImage ?? readImagePath)(path);
-    if (bytes == null) {
-      error = l10n.imageDetectionUnreadable(path);
-    } else {
-      try {
-        detection = await (widget.detect ?? detectImageNatively)(bytes);
-        image = bytes;
-      } on Object catch (e) {
-        error = l10n.imageDetectionFailed('$e');
+    try {
+      final picked = await actions.pickFile(
+        label: l10n.imageDetectionFileType,
+        extensions: imageDetectionExtensions,
+        mimeTypes: imageDetectionMimeTypes,
+      );
+      if (picked != null) {
+        detection = await (widget.detect ?? detectImageNatively)(picked.bytes);
+        image = picked.bytes;
       }
+    } on Object catch (e) {
+      error = l10n.imageDetectionFailed('$e');
     }
     if (!mounted) return;
     setState(() {
       _busy = false;
       _error = error;
-      // A failed detection keeps the last picture and its boxes.
+      // A failed detection or a cancelled dialog keeps the last picture and its boxes.
       if (detection != null) {
         _image = image;
         _detection = detection;
@@ -135,26 +129,16 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
                   const SizedBox(height: 8),
                   Text(l10n.imageDetectionNativeHint),
                   const SizedBox(height: 12),
-                  TextField(
-                    key: const Key('detection-path'),
-                    controller: _path,
-                    decoration: InputDecoration(
-                      labelText: l10n.imageDetectionPathLabel,
-                      border: const OutlineInputBorder(),
-                    ),
-                    onSubmitted: (_) => _detect(),
-                  ),
-                  const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FilledButton.icon(
                       key: const Key('detection-pick'),
-                      onPressed: _busy ? null : _detect,
-                      icon: const Icon(Icons.image_search),
+                      onPressed: _busy ? null : _pickAndDetect,
+                      icon: const Icon(Icons.image_outlined),
                       label: Text(
                         _busy
                             ? l10n.imageDetectionDetecting
-                            : l10n.imageDetectionDetect,
+                            : l10n.imageDetectionPick,
                       ),
                     ),
                   ),

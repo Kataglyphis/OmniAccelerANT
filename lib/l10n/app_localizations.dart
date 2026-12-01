@@ -198,32 +198,20 @@ abstract class AppLocalizations {
   /// No description provided for @imageDetectionNativeHint.
   ///
   /// In en, this message translates to:
-  /// **'Enter the path of an image file. It stays on this computer: the Rust core detects here.'**
+  /// **'Choose an image file. It stays on this computer: the Rust core detects here.'**
   String get imageDetectionNativeHint;
 
-  /// No description provided for @imageDetectionPathLabel.
+  /// No description provided for @imageDetectionFileType.
   ///
   /// In en, this message translates to:
-  /// **'Image file'**
-  String get imageDetectionPathLabel;
-
-  /// No description provided for @imageDetectionDetect.
-  ///
-  /// In en, this message translates to:
-  /// **'Detect'**
-  String get imageDetectionDetect;
+  /// **'Images'**
+  String get imageDetectionFileType;
 
   /// No description provided for @imageDetectionNativeSummary.
   ///
   /// In en, this message translates to:
   /// **'{count} found in {ms} ms by the Rust core'**
   String imageDetectionNativeSummary(int count, int ms);
-
-  /// No description provided for @imageDetectionUnreadable.
-  ///
-  /// In en, this message translates to:
-  /// **'Cannot read {path}'**
-  String imageDetectionUnreadable(String path);
 
   /// No description provided for @imageDetectionFailed.
   ///

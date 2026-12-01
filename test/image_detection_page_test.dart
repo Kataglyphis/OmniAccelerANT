@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
@@ -117,10 +118,11 @@ final Uint8List _png = Uint8List.fromList(const [
   0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
 ]);
 
+late FakeFileActions files;
+
 Future<void> _pump(
   WidgetTester tester,
   _FakeBackend backend, {
-  Future<Uint8List?> Function()? pick,
   void Function()? stopDrops,
 }) => pumpImagePage(
   tester,
@@ -128,7 +130,9 @@ Future<void> _pump(
     appAttributes: appAttributes,
     footer: footer,
     backend: backend,
-    pickImage: pick ?? () async => _png,
+    fileActions: files = FakeFileActions(
+      picked: (name: 'two_cats.png', bytes: _png),
+    ),
     listenForDrops: (onImage) {
       dropped = onImage;
       return stopDrops ?? () {};
@@ -163,6 +167,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('detection-pick')));
       await tester.pump();
+      expect(files.picks.single.label, 'Images');
+      expect(files.picks.single.mimeTypes, contains('image/jpeg'));
       expect(backend.calls, ['plan', 'detect']);
       expect(backend.images.single.$1, _png);
       expect(backend.images.single.$2, 0.4);

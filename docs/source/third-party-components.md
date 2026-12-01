@@ -14,7 +14,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | OmniAccelerANT | MIT | https://github.com/Kataglyphis/OmniAccelerANT | android: `libkataglyphis_native_inference.so`; linux: `omni_accelerant`, `omni_accelerant.bin`, `libkataglyphis_native_inference_plugin.so`; windows: `omni_accelerant.exe`, `kataglyphis_native_inference_plugin.dll` |
 | OxidANT | MIT | https://github.com/Kataglyphis/OxidANT | android: `liboxidant.so`; linux: `liboxidant.so`; windows: `oxidant.dll` |
 | Flutter engine and embedders | BSD-3-Clause | https://github.com/flutter/flutter | android: `libflutter.so`, `libapp.so`; linux: `libflutter_linux_gtk.so`, `libapp.so`; windows: `flutter_windows.dll` |
-| Flutter plugins from pub.dev | see the dart ecosystem | https://pub.dev | android: `libdartjni.so`; linux: `liburl_launcher_linux_plugin.so`, `libfile_saver_plugin.so`; windows: `url_launcher_windows_plugin.dll`, `permission_handler_windows_plugin.dll`, `file_saver_plugin.dll` |
+| Flutter plugins from pub.dev | see the dart ecosystem | https://pub.dev | android: `libdartjni.so`; linux: `liburl_launcher_linux_plugin.so`, `libfile_saver_plugin.so`, `libfile_selector_linux_plugin.so`; windows: `url_launcher_windows_plugin.dll`, `permission_handler_windows_plugin.dll`, `file_saver_plugin.dll`, `file_selector_windows_plugin.dll` |
 | ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime | linux: `libonnxruntime.so`, `libonnxruntime.so.*`, `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so`; windows: `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `onnxruntime_providers_cuda.dll` |
 | ONNX Runtime GenAI, with llguidance linked in | MIT | https://github.com/microsoft/onnxruntime-genai | linux: `libonnxruntime-genai.so`; windows: `onnxruntime-genai.dll` |
 | ONNX Runtime MIGraphX execution provider plugin (AMD) | MIT | https://github.com/onnxruntime/onnxruntime-ep-amdgpu | linux: `libmigraphx-ep.so` |
@@ -492,7 +492,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | zune-inflate | 0.2.54 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |
 
-## Dart packages (107)
+## Dart packages (116)
 
 | Package | Version | Source |
 | --- | --- | --- |
@@ -509,6 +509,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | code_assets | 2.1.0 | https://pub.dev |
 | collection | 1.19.1 | https://pub.dev |
 | console | 4.1.0 | https://pub.dev |
+| cross_file | 0.3.5+5 | https://pub.dev |
 | csv | 8.0.0 | https://pub.dev |
 | cupertino_icons | 2.0.0 | https://pub.dev |
 | cupertino_ui | 1.1.7 | https://pub.dev |
@@ -517,6 +518,14 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | ffi | 2.2.0 | https://pub.dev |
 | file | 7.0.1 | https://pub.dev |
 | file_saver | 0.7.0 | https://pub.dev |
+| file_selector | 1.1.0 | https://pub.dev |
+| file_selector_android | 0.5.2+11 | https://pub.dev |
+| file_selector_ios | 0.5.3+7 | https://pub.dev |
+| file_selector_linux | 0.9.4+1 | https://pub.dev |
+| file_selector_macos | 0.9.5+2 | https://pub.dev |
+| file_selector_platform_interface | 2.7.0 | https://pub.dev |
+| file_selector_web | 0.9.5 | https://pub.dev |
+| file_selector_windows | 0.9.3+6 | https://pub.dev |
 | fl_chart | 1.2.0 | https://pub.dev |
 | flutter | 0.0.0 | sdk |
 | flutter_driver | 0.0.0 | sdk |

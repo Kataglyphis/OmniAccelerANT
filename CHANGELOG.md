@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-01 — the native Images page opens a file dialog
+
+- `NativeImageDetectionPage` takes its picture from the system's file-open dialog through ANThology's
+  `FileActions.pickFile` (`file_selector`: GTK on Linux, `IFileOpenDialog` on Windows); the typed path field is gone.
+  The web Images page uses the same call, whose file input moved from `image_file_picker_web.dart` into ANThology;
+  only the drop listener stays here (`image_drop_web.dart`).
+- `image_detection_test.dart` answers the dialog with `anthology_test_support`'s `FakeFileActions` under a
+  `FileActionsScope`, since Xvfb cannot drive a native dialog. ANThology f32e78e.
+
 ### 2026-12-01 — only the owner's GPU receipts count, and no self-hosted GPU jobs (TP-W3.1)
 
 - `gpu-promote` reads each `gpu-receipt.yml` run's `actor` and `triggering_actor` and takes the newest receipt both

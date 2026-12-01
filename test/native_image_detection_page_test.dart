@@ -2,14 +2,14 @@
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
+import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_file_picker_stub.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -57,7 +57,7 @@ class _Detector extends FakeDetectorLabelsApi {
 
 Future<void> _pumpNative(
   WidgetTester tester, {
-  required Future<Uint8List?> Function(String path) read,
+  required FakeFileActions files,
   required Future<ImageDetection> Function(Uint8List image) detect,
   Locale locale = const Locale('en'),
 }) => pumpImagePage(
@@ -65,18 +65,20 @@ Future<void> _pumpNative(
   (appAttributes, footer) => NativeImageDetectionPage(
     appAttributes: appAttributes,
     footer: footer,
-    readImage: read,
+    fileActions: files,
     detect: detect,
   ),
   locale: locale,
 );
 
-Future<void> _choose(WidgetTester tester, String path) async {
-  await tester.enterText(find.byKey(const Key('detection-path')), path);
+Future<void> _choose(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('detection-pick')));
   await tester.pump();
   await tester.pump();
 }
+
+FakeFileActions _picking(Uint8List bytes) =>
+    FakeFileActions(picked: (name: 'two_cats.jpg', bytes: bytes));
 
 void main() {
   final _Detector detector = _Detector();
@@ -104,23 +106,23 @@ void main() {
     final ImageDetection? found = await tester.runAsync(
       () => detectImageNatively(_png),
     );
-    final List<String> read = [];
     final List<Uint8List> detected = [];
+    final files = _picking(_png);
     await _pumpNative(
       tester,
-      read: (path) async {
-        read.add(path);
-        return _png;
-      },
+      files: files,
       detect: (image) async {
         detected.add(image);
         return found!;
       },
     );
-    expect(find.text('Image file'), findsOneWidget);
+    expect(find.text('Pick an image'), findsOneWidget);
 
-    await _choose(tester, ' /photos/two_cats.jpg ');
-    expect(read, ['/photos/two_cats.jpg']);
+    await _choose(tester);
+    final pick = files.picks.single;
+    expect(pick.label, 'Images');
+    expect(pick.extensions, containsAll(['jpg', 'png']));
+    expect(pick.mimeTypes, containsAll(['image/jpeg', 'image/png']));
     expect(detected.single, _png);
     expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
     expect(
@@ -138,11 +140,11 @@ void main() {
     );
     await _pumpNative(
       tester,
-      read: (_) async => _png,
+      files: _picking(_png),
       detect: (_) async => found!,
       locale: const Locale('de'),
     );
-    await _choose(tester, 'two_cats.jpg');
+    await _choose(tester);
     expect(find.text('Katze · 93 %'), findsOneWidget);
   });
 
@@ -151,59 +153,55 @@ void main() {
   ) async {
     await _pumpNative(
       tester,
-      read: (_) async => _png,
+      files: _picking(_png),
       detect: (_) async =>
           const ImageDetection(width: 2, height: 3, detections: [], ms: {}),
     );
-    await _choose(tester, 'empty.png');
+    await _choose(tester);
     expect(find.text('Nothing found at 0.4 or more.'), findsOneWidget);
   });
 
-  testWidgets('an unreadable path and a failed detection say why', (
-    tester,
-  ) async {
-    var fail = false;
-    await _pumpNative(
-      tester,
-      read: (path) async => path == 'missing.jpg' ? null : _png,
-      detect: (_) async {
-        if (fail) throw StateError('no model');
-        return const ImageDetection(
-          width: 2,
-          height: 3,
-          detections: [],
-          ms: {},
-        );
-      },
-    );
-    await tester.tap(find.byKey(const Key('detection-pick')));
-    await tester.pump();
-    expect(find.byKey(const Key('detection-error')), findsNothing);
+  testWidgets(
+    'a cancelled dialog changes nothing, a failed detection says why',
+    (tester) async {
+      var fail = false;
+      final files = FakeFileActions();
+      await _pumpNative(
+        tester,
+        files: files,
+        detect: (_) async {
+          if (fail) throw StateError('no model');
+          return const ImageDetection(
+            width: 2,
+            height: 3,
+            detections: [],
+            ms: {},
+          );
+        },
+      );
+      await _choose(tester);
+      expect(files.picks, hasLength(1));
+      expect(find.byKey(const Key('detection-error')), findsNothing);
+      expect(find.byKey(const Key('detection-summary')), findsNothing);
 
-    await _choose(tester, 'missing.jpg');
-    expect(find.text('Cannot read missing.jpg'), findsOneWidget);
+      files.picked = (name: 'ok.png', bytes: _png);
+      await _choose(tester);
+      expect(find.byKey(const Key('detection-error')), findsNothing);
+      fail = true;
+      await _choose(tester);
+      expect(
+        find.text('Detection failed: Bad state: no model'),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('detection-summary')),
+        findsOneWidget,
+        reason: 'a failed detection keeps the last picture',
+      );
+    },
+  );
 
-    await _choose(tester, 'ok.png');
-    expect(find.byKey(const Key('detection-error')), findsNothing);
-    fail = true;
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Detection failed: Bad state: no model'), findsOneWidget);
-    expect(
-      find.byKey(const Key('detection-summary')),
-      findsOneWidget,
-      reason: 'a failed detection keeps the last picture',
-    );
-  });
-
-  test('a typed path is read from the disk, a missing one is null', () async {
-    final dir = await Directory.systemTemp.createTemp('omni-image');
-    addTearDown(() => dir.delete(recursive: true));
-    final file = File('${dir.path}/a.png')..writeAsBytesSync(_png);
-    expect(await readImagePath(file.path), _png);
-    expect(await readImagePath('${dir.path}/missing.png'), isNull);
-    expect(await pickImageFile(), isNull);
+  test('natively nothing listens for dropped images', () {
     listenForDroppedImages((_) {})();
   });
 

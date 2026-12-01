@@ -10,6 +10,25 @@ import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectRgba;
 /// The score a box needs to be shown on the Images page, natively and in the browser.
 const double imageDetectionThreshold = 0.4;
 
+/// What Flutter's image codec decodes, as the Images pages' file dialogs filter it.
+const List<String> imageDetectionExtensions = <String>[
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'webp',
+  'bmp',
+];
+
+/// The MIME types of [imageDetectionExtensions].
+const List<String> imageDetectionMimeTypes = <String>[
+  'image/jpeg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+  'image/bmp',
+];
+
 /// Decodes [encoded] and detects every class in it through the bridge's `detectRgba`; boxes under [threshold] are left out.
 Future<ImageDetection> detectImageNatively(
   Uint8List encoded, {

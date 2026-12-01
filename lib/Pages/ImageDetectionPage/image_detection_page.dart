@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
+import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart'
@@ -11,8 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_file_picker_stub.dart'
-    if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_file_picker_web.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
+    if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_web.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
@@ -61,7 +62,7 @@ class ImageDetectionPage extends StatefulWidget {
     required this.appAttributes,
     required this.footer,
     this.backend,
-    this.pickImage,
+    this.fileActions,
     this.listenForDrops,
     this.camera,
   });
@@ -72,8 +73,8 @@ class ImageDetectionPage extends StatefulWidget {
   /// Injected by widget tests; production makes the platform's own.
   final InferenceBackend? backend;
 
-  /// Injected by widget tests; production opens the browser's file dialog.
-  final Future<Uint8List?> Function()? pickImage;
+  /// Injected by widget tests; production takes the nearest [FileActionsScope]'s dialog.
+  final FileActions? fileActions;
 
   /// Injected by widget tests; production listens for files dropped on the page.
   final void Function() Function(void Function(Uint8List bytes))?
@@ -131,8 +132,13 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   }
 
   Future<void> _pick() async {
-    final bytes = await (widget.pickImage ?? pickImageFile)();
-    if (bytes != null) await _detect(bytes);
+    final picked = await (widget.fileActions ?? FileActionsScope.of(context))
+        .pickFile(
+          label: AppLocalizations.of(context)!.imageDetectionFileType,
+          extensions: imageDetectionExtensions,
+          mimeTypes: imageDetectionMimeTypes,
+        );
+    if (picked != null) await _detect(picked.bytes);
   }
 
   Future<void> _detect(Uint8List bytes) async {

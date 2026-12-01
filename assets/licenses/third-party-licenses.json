@@ -82,12 +82,14 @@
     ],
     "linux": [
      "liburl_launcher_linux_plugin.so",
-     "libfile_saver_plugin.so"
+     "libfile_saver_plugin.so",
+     "libfile_selector_linux_plugin.so"
     ],
     "windows": [
      "url_launcher_windows_plugin.dll",
      "permission_handler_windows_plugin.dll",
-     "file_saver_plugin.dll"
+     "file_saver_plugin.dll",
+     "file_selector_windows_plugin.dll"
     ]
    },
    "license": "see the dart ecosystem",
@@ -14806,6 +14808,14 @@
   },
   {
    "ecosystem": "dart",
+   "name": "cross_file",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.3.5+5"
+  },
+  {
+   "ecosystem": "dart",
    "name": "csv",
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
@@ -14867,6 +14877,70 @@
    "source": "https://pub.dev",
    "texts": [],
    "version": "0.7.0"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "1.1.0"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_android",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.5.2+11"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_ios",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.5.3+7"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_linux",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.9.4+1"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_macos",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.9.5+2"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_platform_interface",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "2.7.0"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_web",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.9.5"
+  },
+  {
+   "ecosystem": "dart",
+   "name": "file_selector_windows",
+   "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
+   "source": "https://pub.dev",
+   "texts": [],
+   "version": "0.9.3+6"
   },
   {
    "ecosystem": "dart",
@@ -15558,9 +15632,9 @@
   }
  ],
  "inputs": {
-  "pubspec.lock": "f3f6ddaa2a031c8c5eb6f29445db844ef4c6422723aded603f17d7798ace9eac",
+  "pubspec.lock": "3af290ecfa0b0a122fa5335b16c775fa82d595dfa48cebc282310c15f4560b70",
   "scripts/licenses/cargo-policy.json": "d9eced5d608e846aca628abd56d8b5cae3a60ab4513211f937b290b721b004c8",
-  "scripts/licenses/native-components.json": "e9169d7b998e941ff855080b3795dad359db1959a7f2f81f0404d875a5f013ec",
+  "scripts/licenses/native-components.json": "460d5ce03a37a8fe245ee83525dd7378e5474ba7bad7a1af796cd05875a90fef",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",

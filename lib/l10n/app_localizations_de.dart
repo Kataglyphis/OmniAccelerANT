@@ -65,22 +65,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageDetectionNativeHint =>
-      'Gib den Pfad einer Bilddatei ein. Sie bleibt auf diesem Rechner: Der Rust-Kern erkennt hier.';
+      'Wähle eine Bilddatei. Sie bleibt auf diesem Rechner: Der Rust-Kern erkennt hier.';
 
   @override
-  String get imageDetectionPathLabel => 'Bilddatei';
-
-  @override
-  String get imageDetectionDetect => 'Erkennen';
+  String get imageDetectionFileType => 'Bilder';
 
   @override
   String imageDetectionNativeSummary(int count, int ms) {
     return '$count gefunden in $ms ms vom Rust-Kern';
-  }
-
-  @override
-  String imageDetectionUnreadable(String path) {
-    return '$path lässt sich nicht lesen';
   }
 
   @override

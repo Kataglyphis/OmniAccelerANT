@@ -12,7 +12,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 
 | Function | Native today | Web today | In the browser | Risk |
 | --- | --- | --- | --- | --- |
-| Still-image detection | Linux and Windows: the native Images page, a typed file path through the bridge's `detectRgba`; Android: none. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
+| Still-image detection | Linux and Windows: the native Images page, a picture from the system's file dialog through the bridge's `detectRgba`; Android: none. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
 | Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Images page's camera view: `getUserMedia` frames to the worker, boxes over the video, fps and ms. The Stream page's `RustWebcamView` does not run on the web | Done on the Images page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
@@ -21,7 +21,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | Text AI on ObservANT (`/ask`, `/summary`) | None | Works | Stays a remote mode | Low |
 | ESP32 device | Linux and Windows over Rust `serialport` | None: the page says the web has no serial port | Web Serial with the `no_std` protocol crate, and the link from a detection to the board | Medium: USB serial only in desktop Chromium |
 | Storage | Files | The playground uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
-| Files | Paths typed into text fields | Those fields are hidden | File picker, drag and drop, download as a blob | Low |
+| Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
 | Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [project operations](project-operations.md#the-web-builds-license-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
 | Provenance | One line, "backend on provider" | Nothing about local inference | A panel: see [Provenance](#provenance) | Medium |
 | Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads. `stream_page.dart`, `rust_webcam_view.dart` and `device_page.dart` have no `AppLocalizations` yet | Low |
@@ -178,8 +178,8 @@ image fetches and checks the build and the model; then the panel adds the loaded
 name, release and SHA-256, and the nodes on the build's provider out of all, from the loader's `createSession`.
 A refusal reads "Local inference is unavailable: ..." in English or German.
 
-On Linux and Windows the same route is `NativeImageDetectionPage`: a typed image path, decoded by the engine and
-detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android hides the link: its APK has no
+On Linux and Windows the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
+(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows), decoded by the engine and detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android hides the link: its APK has no
 model.
 
 ### Flutter web

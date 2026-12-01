@@ -1,5 +1,7 @@
 import 'dart:io' show Directory, File, Platform;
 
+import 'package:anthology/Media/Files/file_actions.dart';
+import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
@@ -21,7 +23,7 @@ final String _photo = () {
       : '${Directory.current.path}/third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg';
 }();
 
-/// The native Images page in the real app: a typed picture path through the Rust core's detectRgba.
+/// The native Images page in the real app: a picture through the Rust core's detectRgba; the fake answers the dialog Xvfb cannot drive.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -33,7 +35,12 @@ void main() {
     WidgetTester tester,
   ) async {
     expect(File(_photo).existsSync(), isTrue, reason: 'no photo at $_photo');
-    await tester.pumpWidget(const App());
+    final files = FakeFileActions(
+      picked: (name: 'two_cats.jpg', bytes: File(_photo).readAsBytesSync()),
+    );
+    await tester.pumpWidget(
+      FileActionsScope(actions: files, child: const App()),
+    );
     await tester.pumpAndSettle();
 
     GoRouter.of(tester.element(find.byType(Scaffold).first))
@@ -41,7 +48,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(NativeImageDetectionPage), findsOneWidget);
 
-    await tester.enterText(find.byKey(const Key('detection-path')), _photo);
     await tester.tap(find.byKey(const Key('detection-pick')));
     final Finder summary = find.byKey(const Key('detection-summary'));
     final DateTime deadline = DateTime.now().add(const Duration(seconds: 60));
@@ -54,6 +60,7 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 100));
     }
     expect(find.byKey(const Key('detection-error')), findsNothing);
+    expect(files.picks.single.extensions, contains('jpg'));
     debugPrint(tester.widget<Text>(summary).data);
     // The page shows boxes at 0.4 or more, the same bar as --detect-check.
     expect(
