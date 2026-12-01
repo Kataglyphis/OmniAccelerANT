@@ -10,7 +10,6 @@ import subprocess
 import sys
 import tarfile
 import tempfile
-import textwrap
 import unittest
 import zipfile
 from pathlib import Path
@@ -210,65 +209,45 @@ class ProfilePackagePreflightTests(unittest.TestCase):
             MODULE.image_size(Path("x"))
 
 
-@unittest.skipUnless(sys.platform.startswith("linux"), "GNU df guard runs on Linux")
-class RunnerDiskGuardTests(unittest.TestCase):
-    def test_actual_workflow_guard_uses_gnu_df(self):
-        root = SCRIPT.parents[2]
-        workflow = (root / ".github/workflows/linux-gpu-candidates.yml").read_text(
-            encoding="utf-8"
-        )
-        step = workflow.split(
-            "      - name: Check GPU runner package inspection tools\n", 1
-        )[1]
-        step = step.split("      - uses: actions/checkout@", 1)[0]
-        command = textwrap.dedent(step.split("        run: |\n", 1)[1])
-        with tempfile.TemporaryDirectory() as temp:
-            bin_dir = Path(temp)
-            for tool in ("python3", "dpkg-deb", "unsquashfs"):
+HAND_TOOLS = ("gh", "git", "python3", "sha256sum", "dpkg-deb", "unsquashfs")
+
+
+# The self-hosted job's pre-checkout guard left with be5023f8; the hand command now refuses a host before any download.
+@unittest.skipUnless(sys.platform.startswith("linux"), "the hand command runs on Linux")
+class HandCommandToolGuardTests(unittest.TestCase):
+    def run_without(self, missing: str) -> tuple[subprocess.CompletedProcess[str], Path]:
+        temp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, temp, True)
+        bin_dir = temp / "bin"
+        bin_dir.mkdir()
+        calls = temp / "gh-calls"
+        for directory in ("/usr/local/bin", "/usr/bin", "/bin"):
+            for entry in Path(directory).iterdir() if Path(directory).is_dir() else ():
+                target = bin_dir / entry.name
+                if entry.name not in HAND_TOOLS and not target.exists() and os.access(entry, os.X_OK):
+                    target.symlink_to(entry)
+        for tool in HAND_TOOLS:
+            if tool != missing:
                 stub = bin_dir / tool
-                stub.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+                stub.write_text(f'#!/bin/sh\necho "{tool} $*" >> "{calls}"\nexit 0\n', encoding="utf-8")
                 stub.chmod(0o755)
-            env = os.environ.copy()
-            env.update(
-                {
-                    "PATH": str(bin_dir) + os.pathsep + env.get("PATH", ""),
-                    "PROFILE_DISK_FLOOR_BYTES": "16642998272",
-                    "RUNNER_TEMP": str(root),
-                    "GITHUB_WORKSPACE": str(root),
-                }
-            )
-            result = subprocess.run(
-                ["bash", "-c", command],
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            if shutil.disk_usage(root).free >= 16642998272 + 1073741824:
-                self.assertEqual(result.returncode, 0, result.stderr)
-            else:
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("Insufficient free space", result.stderr)
-            env["PROFILE_DISK_FLOOR_BYTES"] = "1"
-            result = subprocess.run(
-                ["bash", "-c", command],
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Disk floor must be at least", result.stderr)
-            env["PROFILE_DISK_FLOOR_BYTES"] = "999999999999999999"
-            result = subprocess.run(
-                ["bash", "-c", command],
-                env=env,
-                capture_output=True,
-                text=True,
-                check=False,
-            )
-            self.assertNotEqual(result.returncode, 0)
-            self.assertIn("Insufficient free space", result.stderr)
+        script = SCRIPT.parent / "gpu-hand-receipt.sh"
+        result = subprocess.run(
+            [str(bin_dir / "bash"), str(script), "123", "nvidia", "--no-submit"],
+            env={"PATH": str(bin_dir), "HOME": str(temp)},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        return result, calls
+
+    def test_each_missing_tool_stops_before_any_download(self):
+        for tool in HAND_TOOLS:
+            with self.subTest(tool=tool):
+                result, calls = self.run_without(tool)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn(f"Required tool missing: {tool}", result.stderr)
+                self.assertFalse(calls.exists() and "gh " in calls.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

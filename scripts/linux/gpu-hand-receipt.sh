@@ -46,7 +46,7 @@ done
 [[ "$selection" =~ ^[a-z0-9-]{1,32}$ && "$scope" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || gpu_die 2 'Invalid --selection or --scope'
 facts=$(gpu_target_facts "$vendor" x64) || exit 2
 read -r _ _ provider <<< "$facts"
-for tool in gh git python3 sha256sum dpkg-deb; do
+for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do
   command -v "$tool" >/dev/null || gpu_die 1 "Required tool missing: $tool"
 done
 repository=${GH_REPO:-Kataglyphis/OmniAccelerANT}
