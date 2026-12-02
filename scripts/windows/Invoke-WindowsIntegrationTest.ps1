@@ -32,6 +32,17 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# The app's test log, not the driver's exit code: a failed setUpAll runs no test, yet `flutter drive` exits 0.
+function Get-FlutterTestFailure {
+    param([AllowEmptyCollection()][string[]]$Line)
+    $text = @($Line) -join "`n"
+    $failed = [regex]::Matches($text, '(?m)^\d+:\d+ \+\d+ -(\d+):')
+    if ($failed.Count -gt 0) { return "the app's test log counts $($failed[$failed.Count - 1].Groups[1].Value) failure(s)" }
+    if ($text -match '(?m)^\d+:\d+ \+\d+(?: ~\d+)?: Some tests failed\.') { return "the app's test log says some tests failed" }
+    if ($text -notmatch '(?m)^\d+:\d+ \+[1-9]\d*(?: ~\d+)?: All tests passed!') { return "the app's test log passed no test" }
+    return ''
+}
+
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $appDirFull = (Resolve-Path -LiteralPath (Join-Path $repoRoot $AppDir)).Path
 $exe = Join-Path $appDirFull 'omni_accelerant.exe'
@@ -52,8 +63,12 @@ try {
     # The Images test's photo, by its host path for the same reason.
     $env:KATAGLYPHIS_DETECT_IMAGE = Join-Path $repoRoot 'third_party\OxidANT\crates\inference\tests\fixtures\two_cats.jpg'
     Write-Host "Driving $Target against $exe"
-    & $FlutterExe drive --driver $Driver --target $Target -d windows --use-application-binary $exe
+    $driveLog = [Collections.Generic.List[string]]::new()
+    & $FlutterExe drive --driver $Driver --target $Target -d windows --use-application-binary $exe 2>&1 |
+        ForEach-Object { $text = "$_"; Write-Host $text; $driveLog.Add($text) }
     if ($LASTEXITCODE) { throw "flutter drive exited $LASTEXITCODE" }
+    $failure = Get-FlutterTestFailure -Line $driveLog
+    if ($failure) { throw "flutter drive exited 0, but $failure" }
 } finally {
     Pop-Location
 }

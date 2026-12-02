@@ -12,7 +12,8 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/main.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
-import 'package:omni_accelerant/src/rust/frb_generated.dart';
+
+import 'support/rust_lib.dart';
 
 /// An answer with what the chat renders as Markdown: a heading, a list, code and a table.
 const String _answer = """
@@ -73,7 +74,7 @@ void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await RustLib.init();
+    await initRustLibOnce();
   });
 
   testWidgets(

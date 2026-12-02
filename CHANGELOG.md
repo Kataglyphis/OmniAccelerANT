@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-02 — the Windows integration test runs its tests, and a failing one fails the step
+
+- `text_generate_test.dart` and `performance_test.dart` init the bridge through `initRustLibOnce`, as the other
+  integration files do. In `desktop_test.dart` the text file's own `RustLib.init` came after an earlier file's, so its
+  setUpAll threw "Should not initialize flutter_rust_bridge twice" and no test ran (runs 46594130152, 46760309640).
+- `Invoke-WindowsIntegrationTest.ps1` reads the app's test log: `flutter drive` exited 0 after that setUpAll failure.
+  A failure count, "Some tests failed." or no passing test now fails the step. `IntegrationTestLog.Tests.ps1` holds the
+  failed run's log and a passing one.
+
 ### 2026-12-02 — the browser's agent loop, llguidance and the Qwen3 picker
 
 - OxidANT at d86529c6 (llguidance and the agent loop in `kataglyphis_text_web`, TP-W6.7) and ANTfrastructure at

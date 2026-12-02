@@ -12,9 +12,9 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
-import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
 import 'support/platform.dart';
+import 'support/rust_lib.dart';
 
 /// The lane writes the hub's tiny GenAI model and names the root the app downloads OxidANT's llm.lock models into.
 /// Windows builds the app in its container and drives it on the host, so the process environment names them there.
@@ -112,7 +112,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
-    await RustLib.init();
+    await initRustLibOnce();
   });
 
   test('the bridge loads the chain GenAI', () {
