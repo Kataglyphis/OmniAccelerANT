@@ -9420,12 +9420,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io pin-project-lite@0.2.17",
+     "provenance": "crates.io pin-project-lite@0.2.19",
      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io pin-project-lite@0.2.17",
+     "provenance": "crates.io pin-project-lite@0.2.19",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
@@ -9435,7 +9435,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "0.2.17",
+   "version": "0.2.19",
    "wasm_roots": [
     "kataglyphis_observant",
     "kataglyphis_text_web",
@@ -15989,7 +15989,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "4662f9d58fb6e889223aa25558dc574d7da17f6d136512e89aad6b3fe218e5a8"
+  "third_party/OxidANT/Cargo.lock": "b68504b9736deeb0493514a057a352d614f2f39ea2377f6345bca456ea1a6eb6"
  },
  "schema": 1,
  "text_files": [

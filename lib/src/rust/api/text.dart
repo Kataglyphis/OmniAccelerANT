@@ -267,7 +267,7 @@ class TextOptions {
 class TextSource {
   final String? modelDir;
 
-  /// `cpu`, `cuda` or `dml`, for `model_dir`.
+  /// `cpu`, `cuda`, `dml` or `migraphx`, for `model_dir`.
   final String provider;
   final String? baseUrl;
 

@@ -326,7 +326,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | pastey | 0.2.3 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | percent-encoding | 2.3.1 | MIT OR Apache-2.0 | llguidance |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
-| pin-project-lite | 0.2.17 | Apache-2.0 OR MIT | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | png | 0.18.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | portable-atomic | 1.15.0 | Apache-2.0 OR MIT | kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | postcard | 1.1.3 | MIT OR Apache-2.0 | oxidant |
