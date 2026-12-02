@@ -63,6 +63,16 @@
     }
    ]
   },
+  "instant@0.1.13": {
+   "files": [
+    {
+     "root": "workspace",
+     "path": "LICENSE",
+     "sha256": "586ec400195558a35f3895d08f8e089f3de6206ab8512fe58d6e4b47fb342e7b",
+     "provenance": "OxidANT's own shim for the unmaintained instant crate (third_party/instant-0.1.13/PATCHED.md), under the OxidANT workspace LICENSE"
+    }
+   ]
+  },
   "kataglyphis_cli@3.0.0": {
    "files": [
     {

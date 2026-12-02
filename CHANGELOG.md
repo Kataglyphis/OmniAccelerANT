@@ -5,6 +5,23 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-02 — the browser's agent loop, llguidance and the Qwen3 picker
+
+- OxidANT at d86529c6 (llguidance and the agent loop in `kataglyphis_text_web`, TP-W6.7) and ANTfrastructure at
+  b0e51e0e8 (CON316: `ort-web-generate.mjs` applies a grammar's token mask); `web/javascript/ort-web-generate.mjs`
+  re-synced. `src/api` is unchanged, so `lib/src/rust/` stays. `assets/licenses/` regenerated for the new wasm
+  crates; OxidANT's `instant` shim takes the workspace licence (`cargo-policy.json`).
+- The inference worker runs each turn through `text_web`'s `WebChat` and OxidANT's `text-web-agent.mjs`, which
+  `omni_text_web` now ships into `web/text/`. A JSON schema or a forced call runs under llguidance; the `done`
+  reply carries `tool_calls`. New steps `agent` and `agentDecide` run the agent loop in the worker.
+- The web build gets the Agent tab on the browser's loaded model, with the same `AgentRunView` and Approve. The
+  read tools answer as on a target without their data; the new act `set_observant_settings` POSTs to the page's
+  ObservANT `/settings` after Approve (TP-W6.4).
+- The browser panel has a model picker, SmolLM2 by default and Qwen3-0.6B; the choice is saved as `browserModel`.
+  `build-docs-site.sh` mirrors Qwen3's lock rows again, after SmolLM2 (TP-W6.10).
+- `test-web-text-generation.sh` wants the tiny model's schema answer `7`, three agent runs (approved, denied, a
+  read tool) and Qwen3's call from the turn's `tool_calls`.
+
 ### 2026-12-01 — the agent's camera needs the Stream page; Android's Agent tab waits; Qwen3 off the site
 
 - `start_camera` answers a tool error unless the Stream page is open; `WebcamControl` no longer runs a session without

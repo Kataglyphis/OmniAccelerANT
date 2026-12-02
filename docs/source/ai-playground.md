@@ -107,7 +107,7 @@ same three fields, and a local model takes the seed as GenAI's `random_seed`, th
 llguidance and the stop strings itself, ending with finish reason `stop`. A local model without
 llguidance answers a schema with `json_schema is unsupported on this lane`, shown above the
 conversation. Windows x64's GenAI has llguidance (hub LAI-H2); arm64's link and device run are open.
-The browser's model refuses every schema.
+In the browser, llguidance runs in OxidANT's `kataglyphis_text_web`.
 
 ## Using it
 
@@ -119,9 +119,11 @@ failure, such as an unreachable endpoint or a missing model, appears above the c
 
 ## Agent mode
 
-On Linux and Windows the page has a Chat and an Agent tab. Android hides the Agent tab until it runs text
-locally (TP-W2.4). The agent is OxidANT's Rust loop (`agent_run`), which answers its read tools itself: `detection_history`, `webcam_status`, `image_detection_status` and
-`esp32_status`. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent_acts.dart`):
+On Linux, Windows and the web the page has a Chat and an Agent tab. Android hides the Agent tab until it runs
+text locally (TP-W2.4). The agent is OxidANT's Rust loop. Natively it is `agent_run`. On the web it is
+`WebAgent` in the inference worker. Its read tools are `detection_history`, `webcam_status`,
+`image_detection_status` and `esp32_status`. Natively Rust answers them. The worker answers each as a target
+without the data. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent_acts.dart`):
 
 | Act | Runs where |
 | --- | --- |
@@ -129,13 +131,14 @@ locally (TP-W2.4). The agent is OxidANT's Rust loop (`agent_run`), which answers
 | `set_detection_classes`, `set_detection_threshold` | Linux, Windows; a running camera restarts with them |
 | `clear_detection_history` | Linux, Windows; OxidANT's `clear_detection_history` |
 | `set_esp32_led` | where `esp32Available` |
+| `set_observant_settings` | the web: `rotate`, `score`, `name` or `classes` to ObservANT's `/settings` |
 
 Every target has the same names; one that cannot run an act does not offer it. An act runs only after
-Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservANT's settings are no
-act: only the web build reaches an ObservANT, and it has no agent loop yet (TP-W6.7).
+Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservANT's refusal is a tool error.
 
-The run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
-Windows), otherwise the configured endpoint. The panel names which one answered.
+Natively the run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
+Windows), otherwise the configured endpoint. On the web it runs on the loaded browser model. The picker offers
+SmolLM2 and Qwen3-0.6B. The panel names which one answered.
 
 ## Tests
 
@@ -158,7 +161,9 @@ as a restart does. It also covers a broken file, a store that cannot write, the 
 the mocked support directory, the request body and the three new fields.
 
 `test/agent_mode_test.dart` maps every bridge event, runs an approved act before its result, never a denied one,
-refuses bad arguments, picks the model and drives the panel to Approve.
+refuses bad arguments, picks the model and drives the panel to Approve. It also checks the ObservANT act.
+`test/browser_text_test.dart` covers the browser bridge and the picker. `test/text_engine_web_test.dart` covers the
+worker's agent steps in Chrome. browser-port.md § Tests runs the loop on the tiny model.
 `integration_test/agent_test.dart` runs OxidANT's loop in the built app (Linux under Xvfb, both Windows lanes in
 `desktop_test.dart`): a scripted loopback endpoint calls `webcam_status`, `set_detection_threshold` and
 `clear_detection_history` in that order; the read is answered in Rust, the first act approved and applied, the

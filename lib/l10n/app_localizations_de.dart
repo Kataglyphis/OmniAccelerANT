@@ -1148,4 +1148,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String aiAgentAnsweredBy(String source) {
     return 'Geantwortet hat $source';
   }
+
+  @override
+  String aiAgentBrowser(String name) {
+    return '$name in diesem Browser';
+  }
+
+  @override
+  String get aiBrowserModelPick => 'Modell';
+
+  @override
+  String get aiBrowserModelTools =>
+      'Qwen3-0.6B ruft Werkzeuge auf und führt den Agenten aus; SmolLM2 ist kleiner und schneller.';
+
+  @override
+  String get aiAgentObservantNote =>
+      'Hier kann der Agent die Einstellungen von ObservANT ändern, nachdem Sie zugestimmt haben.';
 }

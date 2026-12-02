@@ -8,6 +8,7 @@ import 'package:web/web.dart' as web;
 
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/text_engine_web.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// A real module worker running [script], from a Blob URL, so the binding meets a browser's Worker.
@@ -25,6 +26,7 @@ web.Worker Function() _worker(String script) => () {
 /// The inference worker's text protocol in miniature: progress before the load's answer, three pieces, and cancel.
 const String _fake = '''
 let cancelled = false;
+let agentRun = null;
 const send = (m) => postMessage(JSON.stringify(m));
 onmessage = async (event) => {
   const m = JSON.parse(event.data);
@@ -36,6 +38,21 @@ onmessage = async (event) => {
     send({ id: m.id, ok: true, provenance, text, device: { memory_gb: 8, ios: false } });
   }
   if (m.op === 'cancel') { cancelled = true; send({ id: m.id, ok: true, cancelled: true }); }
+  if (m.op === 'agent') {
+    agentRun = m.id;
+    const act = m.tools.find((t) => t.acts);
+    send({ id: m.id, done: false, event: { kind: 'tool_call', call_id: 'c1', name: act.function.name, arguments_json: '{}', needs_approval: true } });
+    send({ id: m.id, done: false, event: { kind: 'approval_needed', call_id: 'c1' } });
+  }
+  if (m.op === 'agentDecide' && m.target === agentRun) {
+    send({ id: m.id, ok: true, decided: true });
+    if (m.decision === 'result') {
+      send({ id: agentRun, done: false, event: { kind: 'tool_result', call_id: m.call_id, ok: m.ok, content_json: m.content } });
+      send({ id: agentRun, done: false, event: { kind: 'done', finish: 'stop' } });
+      send({ id: agentRun, ok: true, done: true });
+    }
+  }
+  if (m.op === 'agent' && m.messages.length === 0) send({ id: m.id, ok: false, done: true, error: { code: 'invalid_options', message: 'no messages' } });
   if (m.op === 'generate') {
     if (m.options.json_schema) { send({ id: m.id, ok: false, done: true, error: { code: 'json_schema_unsupported', message: 'no grammar' } }); return; }
     for (const piece of ['de', 'f', 'g']) {
@@ -125,6 +142,52 @@ void main() {
     );
     final events = await engine.generate(_messages, schema).toList();
     expect(events.single.failure!.kind, TextFailureKind.jsonSchemaUnsupported);
+  });
+
+  test('an agent run streams the loop\'s events and sends each decision to that run', () async {
+    final engine = WebTextEngine(createWorker: _worker(_fake));
+    addTearDown(engine.dispose);
+    final options = AgentRunOptions(
+      maxSteps: 2,
+      maxTokens: 64,
+      maxMillis: BigInt.from(1000),
+      toolTimeoutMillis: BigInt.from(500),
+      generation: _options,
+    );
+    const act = TextTool(
+      name: 'set_observant_settings',
+      description: 'a',
+      parameters: '{}',
+      acts: true,
+    );
+    final events = <AgentEventItem>[];
+    await engine.runAgent(_messages, const <TextTool>[act], options).forEach((
+      e,
+    ) {
+      events.add(e);
+      if (e.kind == AgentEventKind.approvalNeeded) {
+        engine
+          ..decideAgent('approve', e.callId!)
+          ..decideAgent('result', e.callId!, ok: true, content: '{"a":1}');
+      }
+    });
+    expect(events.map((e) => e.kind), <AgentEventKind>[
+      AgentEventKind.toolCall,
+      AgentEventKind.approvalNeeded,
+      AgentEventKind.toolResult,
+      AgentEventKind.done,
+    ]);
+    expect(
+      (events.first.name, events[2].ok, events[2].contentJson),
+      ('set_observant_settings', true, '{"a":1}'),
+    );
+    final refused = await engine.runAgent(
+      const <TextMessage>[],
+      const <TextTool>[act],
+      options,
+    ).toList();
+    expect(refused.last.kind, AgentEventKind.failed);
+    expect(refused.last.failureKind, 'invalid_options');
   });
 
   test('a worker that fails to start fails the running generate instead of hanging', () async {

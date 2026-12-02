@@ -1,5 +1,6 @@
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// The native side: the playground's local model runs through OxidANT's bridge there, never ORT Web.
@@ -14,13 +15,17 @@ class _NativeTextEngine implements TextEngine {
   );
 
   @override
-  Future<TextEngineReply> plan(BrowserTextBackend backend) async => _refusal;
+  Future<TextEngineReply> plan(
+    BrowserTextBackend backend, {
+    String? model,
+  }) async => _refusal;
 
   @override
   Future<TextEngineReply> load(
     BrowserTextBackend backend,
-    void Function(int bytes, int total) onProgress,
-  ) async => _refusal;
+    void Function(int bytes, int total) onProgress, {
+    String? model,
+  }) async => _refusal;
 
   @override
   Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) =>
@@ -33,6 +38,24 @@ class _NativeTextEngine implements TextEngine {
 
   @override
   void cancel() {}
+
+  @override
+  Stream<AgentEventItem> runAgent(
+    List<TextMessage> messages,
+    List<TextTool> tools,
+    AgentRunOptions options,
+  ) => Stream<AgentEventItem>.value(
+    agentFailedItem('library_unavailable', '${_refusal.errorMessage}'),
+  );
+
+  @override
+  void decideAgent(
+    String decision,
+    String callId, {
+    String? reason,
+    bool ok = false,
+    String content = '',
+  }) {}
 
   @override
   void dispose() {}

@@ -1898,6 +1898,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Answered by {source}'**
   String aiAgentAnsweredBy(String source);
+
+  /// No description provided for @aiAgentBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} in this browser'**
+  String aiAgentBrowser(String name);
+
+  /// No description provided for @aiBrowserModelPick.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get aiBrowserModelPick;
+
+  /// No description provided for @aiBrowserModelTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Qwen3-0.6B calls tools and runs the agent; SmolLM2 is smaller and faster.'**
+  String get aiBrowserModelTools;
+
+  /// No description provided for @aiAgentObservantNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Here the agent can change ObservANT\'s settings, after you approve.'**
+  String get aiAgentObservantNote;
 }
 
 class _AppLocalizationsDelegate

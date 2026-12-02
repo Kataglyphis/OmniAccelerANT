@@ -6,8 +6,10 @@ import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
@@ -18,9 +20,9 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
-/// Whether the AI page offers its Agent tab: the web has no agent loop yet (TP-W6.7), Android no local text (TP-W2.4).
+/// Whether the AI page offers its Agent tab: the web runs the loop in its worker, Android has no local text (TP-W2.4).
 bool agentTabOffered({required bool web, required TargetPlatform platform}) =>
-    !web && platform != TargetPlatform.android;
+    web || platform != TargetPlatform.android;
 
 /// Chat with a language model: the chain GenAI on Linux and Windows, SmolLM2 in the browser on the web, or any OpenAI-compatible endpoint.
 class AiPlaygroundPage extends StatefulWidget {
@@ -52,7 +54,12 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
 
   late final AgentModeController? _agent =
       agentTabOffered(web: kIsWeb, platform: defaultTargetPlatform)
-      ? AgentModeController()
+      ? switch (_controller.client.browser) {
+          final BrowserTextModel browser => AgentModeController(
+            bridge: BrowserAgentBridge(browser),
+          ),
+          null => AgentModeController(),
+        }
       : null;
 
   @override
@@ -145,8 +152,10 @@ class AiPlaygroundView extends StatelessWidget {
             controller.client.localAvailable;
         final noModel =
             !agentMode && onDevice && controller.settings.modelDir.isEmpty;
+        // The web's agent always runs on the browser's model, whatever the chat's source is.
+        final browserPanel = browser != null && (inBrowser || agentMode);
         // Either local model answers only once it is there; until then a message would only fail.
-        final waiting = (inBrowser && !browser.loaded) || noModel;
+        final waiting = (browserPanel && !browser.loaded) || noModel;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -167,12 +176,16 @@ class AiPlaygroundView extends StatelessWidget {
                   onSelectionChanged: (modes) => agent.show(modes.first),
                 ),
               ),
-            if (inBrowser && !agentMode)
+            if (browserPanel)
               BrowserModelPanel(
                 model: browser,
                 backend: controller.settings.browserBackend,
-                busy: controller.busy,
-                onExample: controller.send,
+                modelName: controller.settings.browserModel,
+                onModel: (name) => controller.updateSettings(
+                  controller.settings.copyWith(browserModel: name),
+                ),
+                busy: controller.busy || (agent?.running ?? false),
+                onExample: agentMode ? null : controller.send,
               ),
             if (store != null && (onDevice || agentModels))
               NativeModelPanel(
@@ -208,7 +221,9 @@ class AiPlaygroundView extends StatelessWidget {
                   controller.settings,
                   store,
                   localAvailable: agentModels,
+                  browser: browser,
                 ),
+                canRun: browser == null || browser.loaded,
               )
             else ...<Widget>[
               SizedBox(

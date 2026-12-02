@@ -78,7 +78,7 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web
 
-echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a refused schema, the cache ==="
+echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a schema under llguidance, the agent loop, the cache ==="
 bash scripts/linux/tests/test-web-text-generation.sh build/web
 
 echo "=== Browser smoke: all routes, local assets, no external hosts ==="

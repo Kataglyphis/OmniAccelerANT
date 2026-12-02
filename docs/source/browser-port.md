@@ -151,8 +151,7 @@ texts, lock row and ModelANT release:
 Today it holds DEIM-D-FINE-N from OxidANT's `models.lock` and, with `--genai`, ModelANT's int8 web export of
 SmolLM2 from `scripts/web/text-models.lock` (the release's archive, LICENSE and NOTICE). The mirror unpacks the
 archive under `models/<archive sha256>/smollm2_135m_instruct-web/`, file by file; the browser fetches 141 MB of
-files, not the 89 MB archive. The same lock holds Qwen3-0.6B's int4 cpu export for the tests. The site mirrors it
-once the model picker lands (TP-W6.10).
+files, not the 89 MB archive. The site mirrors Qwen3-0.6B's int4 cpu export from the same lock.
 
 In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then cache it by hash. The hash
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
@@ -201,16 +200,17 @@ The AI Playground's *Local* source runs SmolLM2-135M-Instruct in the browser on 
 default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
 length and the backend sit under a collapsed *Advanced*.
 
-- The page plans on sight and loads on click: it shows the model's download size, the build it would run on, a
-  notice that the small model answers in English, and English example prompts once it is loaded. Under 4 GB of
+- A picker offers SmolLM2 (the default) and Qwen3-0.6B. The choice is saved; a load swaps the session.
+- The page plans on sight and loads on click: it shows the model's download size, the build it would run on,
+  SmolLM2's English-only notice, and English example prompts once it is loaded. Under 4 GB of
   `navigator.deviceMemory`, or on iOS, it warns and still offers the load.
 - A conversation keeps its history; the template sees every turn. *New conversation* clears it, the stop button
   cancels the running answer, and the answer streams token by token.
 - The worker runs the hub's `ort-web-generate.mjs` (shared asset `web-ort-generate-mjs`): KV cache, greedy decoding
-  at temperature 0, seeded sampling above it, the end tokens and stop strings. The prompt ids come from OxidANT's
-  `kataglyphis_text_web`: HF tokenizers and the model's own chat template through minijinja.
-- A JSON schema is refused visibly: the loop answers `json_schema_unsupported`, and the page says the model build
-  cannot keep to a schema. llguidance is pure Rust and could join the wasm module later.
+  at temperature 0, seeded sampling above it, the end tokens and stop strings. Each turn goes through OxidANT's
+  `WebChat` (`text/text-web-agent.mjs`): tokenizer, chat template, think split, stops and tool calls.
+- A JSON schema or a forced tool call runs under llguidance. The `done` reply carries the turn's `tool_calls`.
+- The Agent tab runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
 - The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
   has not run yet.
 - Qwen3-0.6B is the second text model, for tool calls. Its int4 `MatMulNBits` export runs on the CPU build: all 485
@@ -336,7 +336,8 @@ stays unchanged.
   packs the hub's tiny GenAI model as ModelANT packs SmolLM2 and mirrors it with the hub's `--genai`. Then
   `web-text-worker.js` drives the app's worker in Chrome. No model file may be fetched before `loadText`. The load
   reports progress, a chat round streams the fixture's tokens, a second turn sees the first, a cancel ends early,
-  a schema is refused and a new worker loads from Cache Storage. It runs once on the CPU and once with SwiftShader's
+  the schema `{"enum":[7]}` answers `7`, and a new worker loads from Cache Storage. Three agent runs follow: an
+  approved act, a denied one, and a read tool answered without an approval. It runs once on the CPU and once with SwiftShader's
   software adapter, where the text model must still pick the CPU build. A last run serves the mirror with one byte
   of `genai_config.json` changed, and the load must fail as `model-hash-mismatch`. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
   real lock instead and wants `Paris`. `OMNI_WEB_TEXT_LLM=qwen3` runs Qwen3 by name, wants `Paris` and a

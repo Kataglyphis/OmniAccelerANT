@@ -5,6 +5,7 @@ import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/text_engine_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/text_engine_web.dart'
     as engine;
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// Where the browser's text model stands; it is fetched only after the visitor asks for it.
@@ -18,6 +19,9 @@ class BrowserTextModel extends ChangeNotifier {
   final TextEngine Function() _createEngine;
   TextEngine? _engine;
   BrowserTextBackend backend = BrowserTextBackend.auto;
+
+  /// The manifest name of the model to plan and load; [browserTextModels] lists the site's.
+  String model = defaultBrowserTextModel;
   BrowserModelState state = BrowserModelState.unplanned;
   TextModelPlan? plan;
   String? errorCode;
@@ -38,7 +42,7 @@ class BrowserTextModel extends ChangeNotifier {
   Future<void> _plan() async {
     state = BrowserModelState.planning;
     _notify();
-    final reply = await _worker.plan(backend);
+    final reply = await _worker.plan(backend, model: model);
     if (state != BrowserModelState.planning) return;
     plan = reply.plan ?? plan;
     _settle(reply, BrowserModelState.planned);
@@ -57,7 +61,7 @@ class BrowserTextModel extends ChangeNotifier {
       bytes = done;
       total = all;
       _notify();
-    });
+    }, model: model);
     plan = reply.plan ?? plan;
     _settle(reply, BrowserModelState.loaded);
   }
@@ -68,6 +72,18 @@ class BrowserTextModel extends ChangeNotifier {
     backend = next;
     _engine?.dispose();
     _engine = null;
+    state = BrowserModelState.unplanned;
+    plan = null;
+    errorCode = null;
+    errorMessage = null;
+    _notify();
+    unawaited(_plan());
+  }
+
+  /// Another model is planned anew; the worker swaps the session once it loads, keeping its ORT build.
+  void setModel(String next) {
+    if (next == model || state == BrowserModelState.loading) return;
+    model = next;
     state = BrowserModelState.unplanned;
     plan = null;
     errorCode = null;
@@ -87,6 +103,31 @@ class BrowserTextModel extends ChangeNotifier {
         );
 
   void cancel() => _engine?.cancel();
+
+  /// OxidANT's agent loop on the loaded model, in the worker.
+  Stream<AgentEventItem> runAgent(
+    List<TextMessage> messages,
+    List<TextTool> tools,
+    AgentRunOptions options,
+  ) => loaded
+      ? _worker.runAgent(messages, tools, options)
+      : Stream<AgentEventItem>.value(
+          agentFailedItem('model_load_failed', 'load the model first'),
+        );
+
+  void decideAgent(
+    String decision,
+    String callId, {
+    String? reason,
+    bool ok = false,
+    String content = '',
+  }) => _engine?.decideAgent(
+    decision,
+    callId,
+    reason: reason,
+    ok: ok,
+    content: content,
+  );
 
   void _settle(TextEngineReply reply, BrowserModelState success) {
     state = reply.ok ? success : BrowserModelState.failed;

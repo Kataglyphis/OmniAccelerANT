@@ -10,7 +10,7 @@ table cell here that the manifest contradicts. After a manifest change:
 python3 third_party/ANTfrastructure/linux/scripts/parity_manifest.py --root . --write
 ```
 
-The feature IDs are the owner's target-parity plan of 2026-11-30: camera (C), agentic LLM (A) and frontend (F).
+The feature IDs follow the owner's target-parity plan of 2026-11-30. C is camera, A agentic LLM, F frontend.
 A GPU column claims only what ran with its own accelerator. Until the hardware receipts (TP-W3.1) and the GPU steps
 (TP-W1.5) land, its runtime cells read `no`. Widget tests run on the Dart VM and count for every desktop variant.
 
@@ -30,19 +30,19 @@ A GPU column claims only what ran with its own accelerator. Until the hardware r
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | no |
 | C10 Events | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | yes | n/a |
 | A1 Chat | yes | no | no | yes | yes | yes | no | no | yes | no | part |
-| A2 Structured output | yes | no | no | no | yes | yes | no | no | no | no | no |
-| A3 Tool calling | yes | no | no | yes | yes | yes | no | no | no | no | no |
-| A4 Agent loop | yes | no | no | yes | yes | yes | no | no | no | no | no |
-| A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
+| A2 Structured output | yes | no | no | no | yes | yes | no | no | yes | no | no |
+| A3 Tool calling | yes | no | no | yes | yes | yes | no | no | yes | no | no |
+| A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | no | no |
+| A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
 | A6 Tool-calling model | no | no | no | no | no | no | no | no | no | no | no |
 | A7 Model delivery | part | no | no | part | part | part | no | no | part | no | no |
-| A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
+| A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
 | F1 Navigation by capability | part | part | part | part | part | part | part | part | part | no | part |
 | F2 One camera page | no | no | no | no | no | no | no | no | no | no | no |
 | F3 Translated, saved appearance | no | no | no | no | no | no | no | no | no | no | no |
 | F4 EP and model chip | no | no | no | no | no | no | no | no | part | no | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
-| F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
+| F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
 | F7 Shared status widgets | no | no | no | no | no | no | no | no | no | no | no |
 | F8 Accessibility | no | no | no | no | no | no | no | no | no | no | no |
 
@@ -63,9 +63,8 @@ The rows that close the `part` and `no` cells:
 - **TP-W5.4**: C1 on Linux arm64
 - **TP-W5.7**: C9 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, ObservANT board page
 - **TP-W5.9**: C6 on ObservANT board page
-- **TP-W6.4**: A5 on Web /app/, ObservANT board page, Android arm64; A8 on Web /app/, ObservANT board page, Android arm64; F6 on Web /app/, ObservANT board page
+- **TP-W6.4**: A5 on ObservANT board page, Android arm64; A8 on ObservANT board page, Android arm64; F6 on ObservANT board page
 - **TP-W6.6**: A6 on every target
-- **TP-W6.7**: A2 on Web /app/; A3 on Web /app/; A4 on Web /app/
 - **TP-W6.8**: A1 on ObservANT board page; A3 on ObservANT board page; A4 on ObservANT board page
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/

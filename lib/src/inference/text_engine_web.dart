@@ -6,6 +6,7 @@ import 'package:web/web.dart' as web;
 
 import 'package:omni_accelerant/src/inference/inference_backend_web.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// The web build's side: a worker of its own, so its ORT build never competes with the Images page's.
@@ -26,17 +27,19 @@ class WebTextEngine implements TextEngine {
   web.Worker? _worker;
   int _nextId = 0;
   int? _generating;
+  int? _agentRun;
 
   @override
-  Future<TextEngineReply> plan(BrowserTextBackend backend) =>
-      _ask({'op': 'planText', 'backend': backend.name});
+  Future<TextEngineReply> plan(BrowserTextBackend backend, {String? model}) =>
+      _ask({'op': 'planText', 'backend': backend.name, 'model': ?model});
 
   @override
   Future<TextEngineReply> load(
     BrowserTextBackend backend,
-    void Function(int bytes, int total) onProgress,
-  ) => _ask(
-    {'op': 'loadText', 'backend': backend.name},
+    void Function(int bytes, int total) onProgress, {
+    String? model,
+  }) => _ask(
+    {'op': 'loadText', 'backend': backend.name, 'model': ?model},
     onProgress: (progress) {
       final bytes = progress['bytes'];
       final total = progress['total'];
@@ -81,11 +84,92 @@ class WebTextEngine implements TextEngine {
 
   @override
   void cancel() {
-    final target = _generating;
+    final target = _generating ?? _agentRun;
     final worker = _worker;
     if (target == null || worker == null) return;
     worker.postMessage(
       jsonEncode({'id': ++_nextId, 'op': 'cancel', 'target': target}).toJS,
+    );
+  }
+
+  @override
+  Stream<AgentEventItem> runAgent(
+    List<TextMessage> messages,
+    List<TextTool> tools,
+    AgentRunOptions options,
+  ) {
+    final events = StreamController<AgentEventItem>();
+    final web.Worker worker;
+    try {
+      worker = _worker ??= _start();
+    } on Object catch (failure) {
+      return Stream<AgentEventItem>.value(
+        agentFailedItem('library_unavailable', '$failure'),
+      );
+    }
+    final id = ++_nextId;
+    _agentRun = id;
+    _listeners[id] = (reply) {
+      final event = reply['event'];
+      if (event is Map) {
+        try {
+          events.add(agentEventItemOf(event.cast<String, Object?>()));
+        } on FormatException catch (e) {
+          events.add(agentFailedItem('bridge', e.message));
+        }
+      }
+      if (reply['done'] == false) return;
+      _listeners.remove(id);
+      if (_agentRun == id) _agentRun = null;
+      // A refused run ends with the worker's error, which the loop never emitted.
+      if (reply['ok'] != true) {
+        final error = reply['error'];
+        final detail = error is Map ? error : const <Object?, Object?>{};
+        events.add(
+          agentFailedItem(
+            '${detail['code'] ?? 'error'}',
+            '${detail['message'] ?? ''}',
+          ),
+        );
+      }
+      unawaited(events.close());
+    };
+    worker.postMessage(
+      jsonEncode({
+        'id': id,
+        'op': 'agent',
+        'messages': [
+          for (final m in messages) {'role': m.role, 'content': m.content},
+        ],
+        'tools': [for (final t in tools) textToolJson(t)],
+        'options': agentOptionsJson(options),
+      }).toJS,
+    );
+    return events.stream;
+  }
+
+  @override
+  void decideAgent(
+    String decision,
+    String callId, {
+    String? reason,
+    bool ok = false,
+    String content = '',
+  }) {
+    final target = _agentRun;
+    final worker = _worker;
+    if (target == null || worker == null) return;
+    worker.postMessage(
+      jsonEncode({
+        'id': ++_nextId,
+        'op': 'agentDecide',
+        'target': target,
+        'decision': decision,
+        'call_id': callId,
+        'reason': ?reason,
+        'ok': ok,
+        'content': content,
+      }).toJS,
     );
   }
 
@@ -172,6 +256,7 @@ class WebTextEngine implements TextEngine {
     final waiting = _listeners.values.toList();
     _listeners.clear();
     _generating = null;
+    _agentRun = null;
     for (final listener in waiting) {
       listener({
         'ok': false,

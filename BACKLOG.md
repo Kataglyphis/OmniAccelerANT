@@ -205,8 +205,6 @@ Owned elsewhere:
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308.
 - TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin.
-- TP-W6.7, llguidance and tools in the browser: OxidANT TP-W6.7 and hub CON316. ObservANT's settings act (TP-W6.4)
-  comes with it.
 - TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT
   TP-W7.2. TP-W7.3's hub half (the libhailort packaging contract, `hailo_pci`): hub CON313. TP-W7.5, Hailo-10H
   GenAI: hub LAI-H6's spikes.
@@ -292,20 +290,26 @@ Owned elsewhere:
   (`Package-ObservANT.ps1` through `Copy-ChainOrtBeside`) and `/healthz` names the EP; on Windows it may need only the
   selection and a receipt; Linux needs a GPU variant. Depends on TP-W3.1. Done when a receipt shows ObservANT on a GPU.
 - [ ] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). Linux and Windows have it (2026-12-01):
-  OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`). Left:
-  ObservANT's visits and summary as read tools (TP-W6.8), its settings as an act, which comes with the browser
-  agent loop (TP-W6.7), and Android's acts, whose Agent tab is hidden until TP-W2.4. `start_camera` is refused
+  OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`); the web has
+  the browser loop with `set_observant_settings` behind Approve (2026-12-02, `test/agent_mode_test.dart`, the web
+  lane's `test-web-text-generation.sh`). Left: ObservANT's visits and summary as read tools (TP-W6.8), and Android's
+  acts, whose Agent tab is hidden until TP-W2.4. `start_camera` is refused
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval.
 - [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). `integration_test/agent_test.dart` runs on the Linux
   lanes and in `desktop_test.dart` on both Windows lanes; a reordered call script fails it (2026-12-01, in the
-  image). Left: one Qwen3-0.6B run per accelerator, and the web lane once TP-W6.7 runs the loop in the browser.
+  image). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
+  read tool (2026-12-02, `test-web-text-generation.sh`). Left: one Qwen3-0.6B run per accelerator.
+- [ ] **TP-W6.11: the web agent on a configured endpoint** (S-M, ★★). The web's Agent tab runs only on the browser's
+  loaded model: OxidANT's bridge has no loop on wasm32, and `text-web-agent.mjs` drives an ORT session. Owner
+  decision: local first, the endpoint second. Needs a JS generate over the endpoint that `agentRun` can call. Done
+  when the web's Agent tab answers through a configured endpoint while no browser model is loaded.
 - [ ] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The worker loads `qwen3_0_6b` by `model`
   with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image); the browser test checks the call, never
   token ids, since ORT Web's wasm parts from native at token 85. The OxidANT pin carries `kataglyphis_text_web`'s
-  pycompat and tools since dd419cb6. Left: the Dart picker passing `model`, then `build-docs-site.sh` mirrors
-  Qwen3's lock rows again (held until then; `test-build-docs-site.sh` fails on a Qwen3 row there). Done when the
-  hosted playground answers with Qwen3.
+  pycompat and tools since dd419cb6. The browser panel's picker passes `model`, and `build-docs-site.sh` mirrors
+  Qwen3 after SmolLM2 (2026-12-02, `test/browser_text_test.dart`, `test-build-docs-site.sh`). Left: the hosted
+  playground answering with Qwen3 after the next site deploy. Done when it does.
 - [b] **TP-W7.3: Hailo packaging and host contract** (M, ★). libhailort with its licence rows, the `hailo_pci` DKMS
   and the video group, the flatpak device argument, the Windows driver; the shared contract is hub CON313. Blocked
   on OxidANT TP-W7.2. Done when a package with a Hailo device found offers "Hailo (experimental, unverified)".

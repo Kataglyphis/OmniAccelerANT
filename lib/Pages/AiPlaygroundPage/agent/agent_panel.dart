@@ -4,6 +4,8 @@ import 'package:anthology/Widgets/Chat/agent_run_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -16,15 +18,24 @@ const List<String> agentLocalModels = <String>[
   'qwen3_0_6b-cpu',
 ];
 
-/// Who answers a run: an unpacked Qwen3-0.6B, or the configured endpoint.
-typedef AgentSource = ({TextSource source, String? localModel});
+/// Who answers a run: an unpacked Qwen3-0.6B, the browser's model, or the configured endpoint.
+typedef AgentSource = ({TextSource source, String? localModel, bool inBrowser});
 
 /// The local model first, when it is unpacked and this build runs one; otherwise the playground's endpoint.
+/// The web build runs the loop in its worker, so there [browser]'s model answers.
 AgentSource agentSource(
   PlaygroundSettings settings,
   NativeModelStore? models, {
   required bool localAvailable,
+  BrowserTextModel? browser,
 }) {
+  if (browser != null) {
+    return (
+      source: const TextSource(provider: 'cpu'),
+      localModel: browser.model,
+      inBrowser: true,
+    );
+  }
   if (localAvailable && models != null) {
     for (final name in agentLocalModels) {
       final entry = models.catalog.where((m) => m.name == name);
@@ -36,12 +47,13 @@ AgentSource agentSource(
             provider: name.endsWith('-dml') ? 'dml' : 'cpu',
           ),
           localModel: name,
+          inBrowser: false,
         );
       }
     }
   }
   final endpoint = settings.copyWith(kind: PlaygroundSourceKind.endpoint);
-  return (source: endpoint.source(), localModel: null);
+  return (source: endpoint.source(), localModel: null, inBrowser: false);
 }
 
 /// One agent run after another: the session the view shows and which model answers it.
@@ -121,9 +133,13 @@ class AgentPanel extends StatefulWidget {
     required this.controller,
     required this.source,
     required this.settings,
+    this.canRun = true,
   });
 
   final AgentModeController controller;
+
+  /// False until the browser's model is loaded.
+  final bool canRun;
 
   /// The model the next run uses.
   final AgentSource source;
@@ -147,6 +163,9 @@ class _AgentPanelState extends State<AgentPanel> {
 
   String _who(AppLocalizations l10n, AgentSource source) =>
       switch (source.localModel) {
+        final String name when source.inBrowser => l10n.aiAgentBrowser(
+          browserModelLabel(name),
+        ),
         final String name => l10n.aiAgentLocal(name),
         null => l10n.aiAgentEndpoint(
           widget.settings.baseUrl,
@@ -168,6 +187,8 @@ class _AgentPanelState extends State<AgentPanel> {
           spacing: 8,
           children: <Widget>[
             Text(l10n.aiAgentNote),
+            if (controller.host.observantAvailable)
+              Text(l10n.aiAgentObservantNote),
             Text(
               _who(l10n, widget.source),
               key: const ValueKey<String>('agentNextSource'),
@@ -186,7 +207,7 @@ class _AgentPanelState extends State<AgentPanel> {
               alignment: Alignment.centerRight,
               child: FilledButton.icon(
                 key: const ValueKey<String>('agentRun'),
-                onPressed: controller.running ? null : _run,
+                onPressed: controller.running || !widget.canRun ? null : _run,
                 icon: const Icon(Icons.play_arrow),
                 label: Text(l10n.aiAgentRun),
               ),

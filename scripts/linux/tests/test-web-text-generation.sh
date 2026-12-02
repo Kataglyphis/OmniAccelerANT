@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The playground's browser model in Chrome through the app's worker: the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a refused schema, a cached reload, a changed byte refused by its SHA-256; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
+# The playground's browser model in Chrome through the app's worker: the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -40,12 +40,12 @@ printf 'The hub tiny GenAI model\n' > "$work/release/tiny_web.NOTICE"
   awk -v p="file://$work/release/" '{ print $1 "  " $2 "  " p $2 }' > "$work/tiny.lock"
 models=(--genai "$work/tiny.lock" tiny-web.tar.xz tiny_web)
 want_name=tiny_web prompt=abc budget=4 expect=defg
-tool=()
+tool=(--agent)
 # Opt-in, slow on the CPU build: 1 is SmolLM2 (89 MB), qwen3 is Qwen3-0.6B (320 MB) by name with a tool round.
 case "${OMNI_WEB_TEXT_LLM:-0}" in
   1)
     models=(--genai scripts/web/text-models.lock smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web)
-    want_name=smollm2_135m_instruct_web prompt='What is the capital of France?' budget=12 expect=Paris ;;
+    want_name=smollm2_135m_instruct_web prompt='What is the capital of France?' budget=12 expect=Paris tool=() ;;
   qwen3)
     models=(--genai scripts/web/text-models.lock qwen3_0_6b-cpu.tar.xz qwen3_0_6b)
     want_name=qwen3_0_6b prompt='What is the capital of France? Answer in one word. /no_think' budget=8 expect=Paris
@@ -83,24 +83,42 @@ for run in "${runs[@]}"; do
     check(text.includes(expect), `round text ${JSON.stringify(text)} lacks ${expect}`);
     check(r.second.ok, `second turn: ${JSON.stringify(r.second.error)}`);
     check(r.cancel.ok && r.cancel.stop_reason === "cancelled" && r.cancel.completion_tokens < Number(budget) * 8, `cancel: ${r.cancel.stop_reason}, ${r.cancel.completion_tokens} tokens`);
-    check(!r.schema.ok && r.schema.error.code === "json_schema_unsupported", `schema: ${JSON.stringify(r.schema.error)}`);
+    const schemaText = r.schema.parts.map((p) => p.text).join("");
+    check(r.schema.ok && schemaText === "7" && r.schema.stop_reason === "stop", `schema: ${JSON.stringify(schemaText)}, ${r.schema.stop_reason}, ${JSON.stringify(r.schema.error)}`);
+    // The tiny model calls pick only under the forced call mask; an act runs after its approval, a read tool at once.
+    if (r.approved) {
+      const kinds = (run) => run.events.map((e) => e.kind);
+      const of = (run, kind) => run.events.find((e) => e.kind === kind) || {};
+      const call = of(r.approved, "tool_call");
+      const order = kinds(r.approved);
+      check(r.approved.ok && call.name === "pick" && call.needs_approval === true && JSON.parse(call.arguments_json || "null")?.n === 7,
+        `approved call: ${JSON.stringify(call)}, ${JSON.stringify(r.approved.error)}`);
+      check(order.indexOf("approval_needed") >= 0 && order.indexOf("approval_needed") < order.indexOf("tool_result"), `approved order: ${order}`);
+      check(of(r.approved, "tool_result").ok === true && of(r.approved, "tool_result").content_json === "{\"picked\":7}", `approved result: ${JSON.stringify(of(r.approved, "tool_result"))}`);
+      check(of(r.approved, "done").finish === "budget", `approved end: ${order}`);
+      check(r.denied.ok && of(r.denied, "tool_result").ok === false, `denied run: ${JSON.stringify(of(r.denied, "tool_result"))}`);
+      const read = of(r.read, "tool_call");
+      const answer = of(r.read, "tool_result");
+      check(r.read.ok && read.name === "webcam_status" && read.needs_approval === false && !kinds(r.read).includes("approval_needed"), `read call: ${kinds(r.read)}`);
+      check(answer.ok === true && JSON.parse(answer.content_json || "{}").available === false, `read answer: ${JSON.stringify(answer)}`);
+    }
     check(r.reload.ok && r.reload.provenance.model.cached === true, "the reload fetched again instead of Cache Storage");
     check(!r.requests.slice(at("reloading")).some(model), "a model file was fetched on the reload");
-    // The tool round wants the call get_weather(Paris), never token ids: the ORT Web wasm parts from native at token 85.
+    // The tool round wants the call get_weather(Paris) as the turn reads it back, never token ids: the ORT Web wasm parts from native at token 85.
     if (r.tool) {
-      const reply = r.tool.parts.map((p) => p.text).join("");
-      const call = /<tool_call>\s*(\{[\s\S]*?\})\s*<\/tool_call>/.exec(reply);
-      const parsed = call ? (() => { try { return JSON.parse(call[1]); } catch { return null; } })() : null;
-      check(r.tool.ok && parsed && parsed.name === "get_weather" && parsed.arguments && parsed.arguments.city === "Paris",
-        `tool round: ${JSON.stringify(reply.slice(-200))}, ${JSON.stringify(r.tool.error)}`);
-      console.log(`${run}: tool round, ${r.tool.prompt_tokens} prompt tokens, ${r.tool.completion_tokens} new, ${r.tool.decode_tokens_per_s ? r.tool.decode_tokens_per_s.toFixed(1) : "?"} tok/s, call ${call ? call[1] : "none"}`);
+      const call = (r.tool.tool_calls || [])[0] || null;
+      const args = call ? (() => { try { return JSON.parse(call.arguments); } catch { return null; } })() : null;
+      check(r.tool.ok && call && call.name === "get_weather" && args && args.city === "Paris",
+        `tool round: ${JSON.stringify(r.tool.tool_calls)}, ${JSON.stringify(r.tool.error)}`);
+      console.log(`${run}: tool round, ${r.tool.prompt_tokens} prompt tokens, ${r.tool.completion_tokens} new, ${r.tool.decode_tokens_per_s ? r.tool.decode_tokens_per_s.toFixed(1) : "?"} tok/s, call ${call ? `${call.name}(${call.arguments})` : "none"}`);
     }
     const caps = r.plan.provenance.capabilities || {};
     if (run !== "cpu") check(caps.adapter && caps.adapter.is_fallback, "no software adapter answered, so the case proves nothing");
     const files = r.requests.filter(model).length;
     console.log(`${run}: ${r.load.provenance.build} (${r.plan.provenance.reason}), ${r.plan.text.files} files, ${files} model fetches,`
       + ` ${pieces.length} streamed tokens ${JSON.stringify(text)}, ${r.round.decode_tokens_per_s ? r.round.decode_tokens_per_s.toFixed(1) : "?"} tok/s,`
-      + ` cancel after ${r.cancel.completion_tokens}, schema ${r.schema.error && r.schema.error.code}, reload cached ${r.reload.provenance && r.reload.provenance.model.cached}`);
+      + ` cancel after ${r.cancel.completion_tokens}, schema ${JSON.stringify(schemaText)}, agent ${r.approved ? r.approved.events.map((e) => e.kind).join(">") : "skipped"},`
+      + ` reload cached ${r.reload.provenance && r.reload.provenance.model.cached}`);
     for (const b of bad) console.error(`FAIL ${run}: ${b}`);
     process.exit(bad.length ? 1 : 0);
   ' "$work/$run.json" "$run" "$want_name" "$budget" "$expect" || failed=1

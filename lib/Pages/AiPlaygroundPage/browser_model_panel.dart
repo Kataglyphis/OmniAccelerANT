@@ -11,6 +11,13 @@ const List<String> browserExamplePrompts = <String>[
   'Explain in two sentences what a neural network is.',
 ];
 
+/// The picker's label for a browser model's manifest name.
+String browserModelLabel(String name) => switch (name) {
+  'smollm2_135m_instruct_web' => 'SmolLM2-135M',
+  'qwen3_0_6b' => 'Qwen3-0.6B',
+  _ => name,
+};
+
 /// The build a provenance names, as the panel shows it: WebGPU with its build, or the CPU build.
 String browserBackendLabel(
   InferenceProvenance? provenance,
@@ -22,14 +29,16 @@ String browserBackendLabel(
       : l10n.aiBrowserBackendCpu;
 }
 
-/// The browser model's notice, size, load button, progress, backend and warnings; nothing loads before the click.
+/// The browser model's picker, notice, size, load button, progress, backend and warnings; nothing loads before the click.
 class BrowserModelPanel extends StatefulWidget {
   const BrowserModelPanel({
     super.key,
     required this.model,
     required this.backend,
-    required this.onExample,
     required this.busy,
+    this.onExample,
+    this.modelName = defaultBrowserTextModel,
+    this.onModel,
   });
 
   final BrowserTextModel model;
@@ -37,9 +46,15 @@ class BrowserModelPanel extends StatefulWidget {
   /// The saved choice; a change after a restore or in Advanced starts the model's own worker anew.
   final BrowserTextBackend backend;
 
-  /// Sends one of [browserExamplePrompts].
-  final ValueChanged<String> onExample;
+  /// Sends one of [browserExamplePrompts]; null shows none, as in the agent mode.
+  final ValueChanged<String>? onExample;
   final bool busy;
+
+  /// The saved choice of [browserTextModels]; a change plans that model, and the load swaps it in.
+  final String modelName;
+
+  /// Saves another pick; null shows no picker.
+  final ValueChanged<String>? onModel;
 
   @override
   State<BrowserModelPanel> createState() => _BrowserModelPanelState();
@@ -51,6 +66,7 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
     super.initState();
     if (widget.model.state == BrowserModelState.unplanned) {
       widget.model.backend = widget.backend;
+      widget.model.model = widget.modelName;
     }
     // After this frame, since planning notifies the page building this panel; it reads only the two manifests.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -64,6 +80,11 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
     if (widget.backend != widget.model.backend) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.model.setBackend(widget.backend);
+      });
+    }
+    if (widget.modelName != widget.model.model) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.model.setModel(widget.modelName);
       });
     }
   }
@@ -87,7 +108,26 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
               spacing: 6,
               children: <Widget>[
                 Text(l10n.aiBrowserTitle, style: theme.textTheme.titleMedium),
-                Text(l10n.aiBrowserEnglishOnly),
+                if (widget.onModel case final ValueChanged<String> pick) ...[
+                  SegmentedButton<String>(
+                    key: const ValueKey<String>('browserModel'),
+                    segments: <ButtonSegment<String>>[
+                      for (final name in browserTextModels)
+                        ButtonSegment<String>(
+                          value: name,
+                          label: Text(browserModelLabel(name)),
+                        ),
+                    ],
+                    selected: <String>{widget.modelName},
+                    onSelectionChanged:
+                        model.state == BrowserModelState.loading || widget.busy
+                        ? null
+                        : (names) => pick(names.first),
+                  ),
+                  Text(l10n.aiBrowserModelTools),
+                ],
+                if (model.model == defaultBrowserTextModel)
+                  Text(l10n.aiBrowserEnglishOnly),
                 if (plan != null)
                   Text(l10n.aiBrowserSize(plan.name, plan.megabytes)),
                 if (plan != null && plan.lowMemory)
@@ -138,18 +178,20 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
     ],
     BrowserModelState.loaded => <Widget>[
       Text(l10n.aiBrowserLoaded(backend)),
-      Text(l10n.aiBrowserExamples),
-      Wrap(
-        spacing: 8,
-        runSpacing: 4,
-        children: <Widget>[
-          for (final prompt in browserExamplePrompts)
-            ActionChip(
-              label: Text(prompt),
-              onPressed: widget.busy ? null : () => widget.onExample(prompt),
-            ),
-        ],
-      ),
+      if (widget.onExample case final ValueChanged<String> send) ...[
+        Text(l10n.aiBrowserExamples),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: <Widget>[
+            for (final prompt in browserExamplePrompts)
+              ActionChip(
+                label: Text(prompt),
+                onPressed: widget.busy ? null : () => send(prompt),
+              ),
+          ],
+        ),
+      ],
     ],
     _ => <Widget>[
       if (backend.isNotEmpty) Text(l10n.aiBrowserRunsOn(backend)),

@@ -1,4 +1,4 @@
-// inference_worker.mjs: the app's local inference off the UI thread; it plans and loads the hub's ORT Web build, detects in still images, chats with a GenAI model and answers in JSON. See docs/source/browser-port.md#architecture
+// inference_worker.mjs: the app's local inference off the UI thread; it plans and loads the hub's ORT Web build, detects in still images, chats with a GenAI model, runs the agent loop and answers in JSON. See docs/source/browser-port.md#architecture
 import { createSession, loadOrtWeb, planOrtWeb } from '../javascript/ort-web-loader.mjs';
 
 // ort/, models/ and vision/ sit beside inference/ in the built app, so the app's own directory is the base.
@@ -139,10 +139,12 @@ async function detectPixels(message, readPixels) {
   return { provenance: loaded.provenance, width: pixels.width, height: pixels.height, detections, ms };
 }
 
-// The text AI: one GenAI model directory from the manifest, ChatTokenizer for the prompt and the decode, the hub's loop.
+// The text AI: one GenAI model directory from the manifest, OxidANT's WebChat (template, llguidance) over the hub's loop.
 let text = null;
 let textModel = null;
+// A running generate's or agent run's abort, by request id.
 const running = new Map();
+const agents = new Map();
 const GENAI_PATH = /^models\/[0-9a-f]{64}\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
 
 // The genai entry of that name, or the first one, its files checked to lie below its archive's hash as the mirror writes them.
@@ -185,12 +187,12 @@ async function textBuild(backend) {
   return real ? { build: plan.provenance.build, plan } : { build: 'cpu', plan: await planOrtWeb({ base, build: 'cpu' }) };
 }
 
-async function textTokenizer(tokenizerBytes, configText, templateText) {
-  const module = await import('../text/kataglyphis_text_web.js');
-  await module.default();
+async function textChat(tokenizerBytes, configText, templateText, genaiConfigText) {
+  const [wasm, agent] = await Promise.all([import('../text/kataglyphis_text_web.js'), import('../text/text-web-agent.mjs')]);
+  await wasm.default();
   // GenAI reads chat_template.jinja first and the tokenizer config's template otherwise.
   const template = templateText ?? (JSON.parse(configText || '{}').chat_template || '');
-  return new module.ChatTokenizer(tokenizerBytes, template);
+  return { wasm, agent, chat: new wasm.WebChat(tokenizerBytes, template, genaiConfigText) };
 }
 
 async function makeText(message, progress) {
@@ -211,11 +213,11 @@ async function makeText(message, progress) {
   if (!bytes[spec.filename]) throw refuse('model-missing', `${entry.name} has no ${spec.filename}`);
   // Weights beside the graph go to ORT as external data under the name the graph gives them.
   const externalData = Object.keys(bytes).filter((name) => name.startsWith(`${spec.filename}.`)).map((name) => ({ path: name, data: bytes[name] }));
-  const tokenizer = await textTokenizer(bytes['tokenizer.json'], textOf('tokenizer_config.json'), textOf('chat_template.jinja'));
+  const { wasm, agent, chat } = await textChat(bytes['tokenizer.json'], textOf('tokenizer_config.json'), textOf('chat_template.jinja'), textOf('genai_config.json'));
   const started = performance.now();
   const session = await createSession(loaded, bytes[spec.filename], { options: { ...gen.sessionOptions(spec, loaded.provenance.provider), externalData } });
   loaded.provenance.model = { ...textSummary(entry), cached, session_ms: performance.now() - started };
-  return { loaded, session, spec, tokenizer, gen, entry };
+  return { loaded, session, spec, chat, wasm, agent, gen, entry };
 }
 
 // Another model replaces the loaded one once no answer runs on it; the old session's memory goes back first.
@@ -225,7 +227,7 @@ async function loadText(message, progress) {
     if (running.size) throw refuse('busy', 'an answer is running on the loaded text model');
     const old = text;
     text = null;
-    await old.then(async (t) => { await t.session.release(); t.tokenizer.free(); }, () => {});
+    await old.then(async (t) => { await t.session.release(); t.chat.free(); }, () => {});
   }
   if (!text) {
     textModel = want;
@@ -246,11 +248,17 @@ function yielding(session) {
   return { inputNames: session.inputNames, outputNames: session.outputNames, run: async (feeds) => { await nextTask(); return session.run(feeds); } };
 }
 
-// The newest text from the ids so far; a cut UTF-8 sequence decodes to U+FFFD, so it waits for the next token.
-function delta(tokenizer, ids, shown) {
-  const all = tokenizer.decode(Uint32Array.from(ids), true);
-  if (all.endsWith('\uFFFD') || !all.startsWith(shown)) return { all: shown, piece: '' };
-  return { all, piece: all.slice(shown.length) };
+// OxidANT's read tools (src/agent_tools.rs), answered as it answers them on a target without their data.
+const READ_UNAVAILABLE = {
+  detection_history: 'this build has no webcam pipeline',
+  webcam_status: 'this build has no webcam pipeline',
+  image_detection_status: 'the web build detects still images in its worker',
+  esp32_status: 'the ESP32 bridge needs a desktop build',
+};
+
+function readTool(call) {
+  const reason = READ_UNAVAILABLE[call.name];
+  return reason === undefined ? undefined : JSON.stringify({ available: false, reason: `not available on this target: ${reason}` });
 }
 
 const OPS = {
@@ -279,35 +287,56 @@ const OPS = {
   },
   async generate(message) {
     if (!text) throw refuse('not-loaded', 'load the text model first');
-    const { loaded, session, spec, tokenizer, gen } = await text;
+    const { loaded, session, spec, chat, agent, gen } = await text;
     const abort = new AbortController();
     running.set(message.id, abort);
     try {
-      // OpenAI-style tools go to the model's own chat template; the reply's calls are the caller's to read.
-      const tools = Array.isArray(message.tools) && message.tools.length ? JSON.stringify(message.tools) : undefined;
-      const promptIds = Array.from(tokenizer.chatIds(JSON.stringify(message.messages || []), true, tools));
-      const ids = [];
-      let shown = '';
-      const decode = (list) => tokenizer.decode(Uint32Array.from(list), true);
+      // OpenAI-style tools go to the model's own chat template; a schema or a forced call runs under llguidance.
+      const tools = Array.isArray(message.tools) && message.tools.length ? message.tools : null;
+      let piece = '';
+      const send = (token) => { self.postMessage(JSON.stringify({ id: message.id, done: false, token, text: piece })); piece = ''; };
+      // Each token goes out with the text it completed, so the page streams and counts tokens.
+      const counted = { generate: (args) => gen.generate({ ...args, onToken: (id) => { args.onToken(id); send(id); } }) };
       const started = performance.now();
-      const result = await gen.generate({ ort: loaded.ort, session: yielding(session), spec, promptIds, options: message.options || {}, signal: abort.signal, decode,
-        onToken: (token) => {
-          ids.push(token);
-          const next = delta(tokenizer, ids, shown);
-          shown = next.all;
-          self.postMessage(JSON.stringify({ id: message.id, done: false, token, text: next.piece }));
-        } });
-      // A stop string cuts the text; the rest of the last piece, or anything held back, goes out before done.
-      const rest = (result.text || '').startsWith(shown) ? result.text.slice(shown.length) : '';
-      if (rest) self.postMessage(JSON.stringify({ id: message.id, done: false, token: null, text: rest }));
-      return { done: true, provenance: loaded.provenance, ms: performance.now() - started, stop_reason: result.finish_reason,
-        prompt_tokens: result.prompt_tokens, completion_tokens: result.completion_tokens,
+      const result = await agent.chatGenerate({ gen: counted, ort: loaded.ort, session: yielding(session), spec, chat, messages: message.messages || [], tools,
+        options: message.options || {}, signal: abort.signal, onText: (t) => { piece += t; } });
+      // What the turn held back until its end, such as a stop string's rest, goes out before done.
+      if (piece) send(null);
+      return { done: true, provenance: loaded.provenance, ms: performance.now() - started, stop_reason: result.finish_reason, tool_calls: result.tool_calls,
+        thinking_chars: result.thinking_chars, prompt_tokens: result.prompt_tokens, completion_tokens: result.completion_tokens,
         time_to_first_token_ms: result.time_to_first_token_ms, decode_tokens_per_s: result.decode_tokens_per_s, run_ms: result.run_ms };
     } finally {
       running.delete(message.id);
     }
   },
-  // Ends a running generate after its current token; that generate answers with stop_reason cancelled.
+  // One agent run: the family's loop in this worker, its events streamed; an act waits for agentDecide from the page.
+  async agent(message) {
+    if (!text) throw refuse('not-loaded', 'load the text model first');
+    const { loaded, session, spec, chat, wasm, agent, gen } = await text;
+    const run = agent.agentRun({ gen, ort: loaded.ort, session: yielding(session), spec, chat, wasm, messages: message.messages || [],
+      tools: message.tools || [], options: message.options || {}, readTool,
+      onEvent: (event) => self.postMessage(JSON.stringify({ id: message.id, done: false, event })) });
+    agents.set(message.id, run);
+    running.set(message.id, { abort: () => run.cancel() });
+    try {
+      await run.done;
+      return { done: true, provenance: loaded.provenance };
+    } finally {
+      agents.delete(message.id);
+      running.delete(message.id);
+    }
+  },
+  // The page's answer to a running agent: approve or deny a call, or an approved act's result.
+  async agentDecide(message) {
+    const run = agents.get(message.target);
+    if (!run) return { decided: false };
+    if (message.decision === 'approve') run.approve(message.call_id);
+    else if (message.decision === 'deny') run.deny(message.call_id, message.reason ?? null);
+    else if (message.decision === 'result') run.toolResult(message.call_id, message.ok === true, String(message.content ?? ''));
+    else throw refuse('invalid-decision', `no agent decision ${message.decision}`);
+    return { decided: true };
+  },
+  // Ends a running generate after its current token (stop_reason cancelled), or an agent run (finish cancelled).
   async cancel(message) {
     const abort = running.get(message.target);
     if (abort) abort.abort();

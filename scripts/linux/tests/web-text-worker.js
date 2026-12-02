@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-text-worker.js <app dir> <out.json> [--gpu] [--model NAME [--tool-city CITY]]: the app's inference worker chats in headless Chrome: plan, load, a streamed round, cancel, a refused schema, a round with a tool and a cached reload. See docs/source/browser-port.md#tests
+// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]]: the app's inference worker chats in headless Chrome: plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
 'use strict';
 
 const fs = require('node:fs');
@@ -43,7 +43,30 @@ function chat(o) {
     out.cancel = await ask({ op: 'generate', messages, options: { max_new_tokens: o.budget * 8, temperature: 0 } }, (part, id) => {
       if (part.token !== null && !out.cancelSent) { out.cancelSent = true; worker.postMessage(JSON.stringify({ id: 9999, op: 'cancel', target: id })); }
     });
-    out.schema = await ask({ op: 'generate', messages, options: { ...greedy, json_schema: '{"type":"object"}' } });
+    // The hub tiny model's schema case: one legal answer, which only a live grammar mask produces.
+    out.schema = await ask({ op: 'generate', messages, options: { ...greedy, max_new_tokens: 8, json_schema: '{"enum":[7]}' } });
+    // The agent loop over the tiny model's forced calls: an approved act, a denied one, and a read tool the worker answers.
+    if (o.agent) {
+      const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+      const pick = { type: 'function', acts: true, function: { name: 'pick', description: 'Pick a number.', parameters: object({ n: { enum: [7] } }, ['n']) } };
+      const status = { type: 'function', acts: false, function: { name: 'webcam_status', description: 'Whether the webcam runs.', parameters: object({}) } };
+      const run = async (tools, choice, decide) => {
+        const events = [];
+        const r = await ask({ op: 'agent', messages, tools, options: { max_steps: 1, generation: { max_new_tokens: 48, tool_choice: choice } } }, (part, id) => {
+          if (!part.event) return;
+          events.push(part.event);
+          if (part.event.kind === 'approval_needed') decide(id, part.event.call_id);
+        });
+        return { ...r, events };
+      };
+      const tell = (step) => worker.postMessage(JSON.stringify({ id: ++next, op: 'agentDecide', ...step }));
+      out.approved = await run([pick], 'required', (target, callId) => {
+        tell({ target, decision: 'approve', call_id: callId });
+        tell({ target, decision: 'result', call_id: callId, ok: true, content: '{"picked":7}' });
+      });
+      out.denied = await run([pick], 'required', (target, callId) => tell({ target, decision: 'deny', call_id: callId, reason: 'not now' }));
+      out.read = await run([status], { type: 'function', function: { name: 'webcam_status' } }, () => {});
+    }
     // Checked by its call, never by token ids: ORT Web's wasm parts from native at token 85 (test-web-text-generation.sh).
     if (o.toolCity) {
       const tools = [{ type: 'function', function: { name: 'get_weather', description: 'Get the current weather in a city.',
@@ -66,7 +89,7 @@ function chat(o) {
 
 async function main() {
   const [app, outFile, ...flags] = process.argv.slice(2);
-  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--model NAME] [--tool-city CITY]\n'); process.exit(2); }
+  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--agent] [--model NAME] [--tool-city CITY]\n'); process.exit(2); }
   const flag = (name, fallback) => { const i = flags.indexOf(name); return i >= 0 ? flags[i + 1] : fallback; };
   const chrome = findChrome();
   if (!chrome) { process.stderr.write('web-text-worker: no Chrome\n'); process.exit(2); }
@@ -82,7 +105,8 @@ async function main() {
   const origin = `http://127.0.0.1:${server.address().port}`;
   const logs = [];
   const args = { worker: `${origin}/inference/inference_worker.mjs`, backend: flag('--backend', 'auto'), prompt: flag('--prompt', 'abc'),
-    budget: Number(flag('--budget', '4')), model: flag('--model', ''), toolCity: flag('--tool-city', '') };
+    budget: Number(flag('--budget', '4')), model: flag('--model', ''), toolCity: flag('--tool-city', ''),
+    agent: flags.includes('--agent') };
   let browser;
   let answer;
   try {

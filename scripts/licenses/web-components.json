@@ -102,12 +102,13 @@
   {
    "id": "text-web",
    "group": "wasm",
-   "name": "OxidANT text_web: the chat tokenizer (WebAssembly)",
+   "name": "OxidANT text_web: the chat turn, llguidance and the agent loop (WebAssembly)",
    "license": "MIT",
    "source": "https://github.com/Kataglyphis/OxidANT/tree/develop/crates/text_web",
    "files": [
     "**/kataglyphis_text_web.js",
-    "**/kataglyphis_text_web_bg.wasm"
+    "**/kataglyphis_text_web_bg.wasm",
+    "**/text-web-agent.mjs"
    ],
    "texts": [
     {

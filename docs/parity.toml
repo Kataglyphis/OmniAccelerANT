@@ -396,19 +396,19 @@ C8 = { test = ["test/image_detection_page_test.dart", "scripts/linux/tests/test-
 C9 = { gap = "TP-W8.5" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["scripts/linux/tests/test-web-text-generation.sh", "test/browser_text_test.dart"] }
-A2 = { gap = "TP-W6.7" }
-A3 = { gap = "TP-W6.7" }
-A4 = { gap = "TP-W6.7" }
-A5 = { gap = "TP-W6.4" }
+A2 = { test = "scripts/linux/tests/test-web-text-generation.sh::a schema answered under llguidance" }
+A3 = { test = "scripts/linux/tests/test-web-text-generation.sh::approved call" }
+A4 = { test = "test/text_engine_web_test.dart::an agent run streams" }
+A5 = { test = "test/browser_text_test.dart::the browser bridge runs" }
 A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/linux/tests/test-web-text-generation.sh", gap = "TP-W2.2" }
-A8 = { gap = "TP-W6.4" }
+A8 = { test = "scripts/linux/tests/test-web-text-generation.sh::denied run" }
 F1 = { test = ["scripts/linux/check-web-browser.sh", "test/app_layout_test.dart"], gap = "TP-W9.1" }
 F2 = { gap = "TP-W9.2" }
 F3 = { gap = ["TP-W9.3", "TP-W9.6"] }
 F4 = { test = "test/inference_provenance_test.dart", gap = "TP-W4.2" }
 F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }
-F6 = { gap = "TP-W6.4" }
+F6 = { test = "test/browser_text_test.dart::the picker offers" }
 F7 = { gap = "TP-W9.4" }
 F8 = { gap = "TP-W9.5" }
 

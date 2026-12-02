@@ -23,6 +23,7 @@ class PlaygroundSettings {
     this.jsonSchema = '',
     this.stop = const <String>[],
     this.browserBackend = BrowserTextBackend.auto,
+    this.browserModel = defaultBrowserTextModel,
   });
 
   /// The web build's start: the mirrored model in the browser, sampled as a chat model likes it.
@@ -52,6 +53,10 @@ class PlaygroundSettings {
     if (backend.isEmpty) {
       throw FormatException('unknown browser backend: $backendName');
     }
+    final browserModel = _read(json, 'browserModel', d.browserModel);
+    if (!browserTextModels.contains(browserModel)) {
+      throw FormatException('unknown browser model: $browserModel');
+    }
     return PlaygroundSettings(
       kind: kind.single,
       modelDir: _read(json, 'modelDir', d.modelDir),
@@ -70,6 +75,7 @@ class PlaygroundSettings {
           if (s is String) s else throw FormatException('a stop string is $s'),
       ],
       browserBackend: backend.single,
+      browserModel: browserModel,
     );
   }
 
@@ -100,6 +106,9 @@ class PlaygroundSettings {
   /// Which ORT Web build runs the browser's model.
   final BrowserTextBackend browserBackend;
 
+  /// The browser model's manifest name, one of [browserTextModels].
+  final String browserModel;
+
   /// Repeats a sampled answer; null draws a fresh one each time.
   final int? seed;
 
@@ -126,6 +135,7 @@ class PlaygroundSettings {
     String? jsonSchema,
     List<String>? stop,
     BrowserTextBackend? browserBackend,
+    String? browserModel,
   }) => PlaygroundSettings(
     kind: kind ?? this.kind,
     modelDir: modelDir ?? this.modelDir,
@@ -142,6 +152,7 @@ class PlaygroundSettings {
     jsonSchema: jsonSchema ?? this.jsonSchema,
     stop: stop ?? this.stop,
     browserBackend: browserBackend ?? this.browserBackend,
+    browserModel: browserModel ?? this.browserModel,
   );
 
   /// Everything but [apiKey], which stays out of every store.
@@ -160,6 +171,7 @@ class PlaygroundSettings {
     'jsonSchema': jsonSchema,
     'stop': stop,
     'browserBackend': browserBackend.name,
+    'browserModel': browserModel,
   };
 
   /// The bridge's source: the model directory, or the endpoint with its model and key.

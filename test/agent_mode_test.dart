@@ -19,6 +19,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
+import 'package:omni_accelerant/Pages/StreamPage/observant_api.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
@@ -60,13 +61,22 @@ class _FakeBridge implements AgentBridge {
 }
 
 class _FakeHost implements AgentActHost {
-  _FakeHost({this.webcamAvailable = true, this.esp32Available = false});
+  _FakeHost({
+    this.webcamAvailable = true,
+    this.esp32Available = false,
+    this.observantAvailable = false,
+  });
 
   @override
   final bool webcamAvailable;
   @override
   final bool esp32Available;
+  @override
+  final bool observantAvailable;
   final List<String> did = <String>[];
+
+  /// What ObservANT answers the next settings POST; null is no answer.
+  ObservantReply? observantReply = (status: 200, body: '{"rotate":90}');
 
   @override
   int get classCount => 80;
@@ -104,6 +114,14 @@ class _FakeHost implements AgentActHost {
   @override
   void setLed(int red, int green, int blue, int blinkMs) =>
       did.add('led $red $green $blue $blinkMs');
+
+  @override
+  Future<ObservantReply?> saveObservantSettings(
+    Map<String, Object> update,
+  ) async {
+    did.add('observant ${jsonEncode(update)}');
+    return observantReply;
+  }
 }
 
 /// A chat backend that is never asked: the agent tab does not use it.
@@ -217,7 +235,9 @@ void main() {
   });
 
   test('the acts keep their names on every target; a target that cannot run one hides it', () {
-    final desktop = agentActs(_FakeHost(esp32Available: true));
+    final desktop = agentActs(
+      _FakeHost(esp32Available: true, observantAvailable: true),
+    );
     final none = agentActs(_FakeHost(webcamAvailable: false));
     expect(desktop.map((a) => a.name), none.map((a) => a.name));
     expect(desktop.map((a) => a.name), <String>[
@@ -227,11 +247,17 @@ void main() {
       'set_detection_threshold',
       'clear_detection_history',
       'set_esp32_led',
+      'set_observant_settings',
     ]);
     expect(none.where((a) => a.available), isEmpty);
     final bridge = _FakeBridge();
     _session(bridge, _FakeHost());
-    expect(bridge.tools.map((t) => t.name), isNot(contains('set_esp32_led')));
+    expect(
+      bridge.tools.map((t) => t.name),
+      isNot(
+        anyOf(contains('set_esp32_led'), contains('set_observant_settings')),
+      ),
+    );
     expect(
       bridge.tools,
       everyElement(isA<TextTool>().having((t) => t.acts, 'acts', true)),
@@ -273,7 +299,7 @@ void main() {
 
   test('each act, once approved, does what its name says', () async {
     final bridge = _FakeBridge();
-    final host = _FakeHost(esp32Available: true);
+    final host = _FakeHost(esp32Available: true, observantAvailable: true);
     final session = _session(bridge, host);
     session.events.listen((_) {});
     const calls = <String, String>{
@@ -283,6 +309,7 @@ void main() {
       'set_detection_threshold': '{"threshold":0.5}',
       'clear_detection_history': '{}',
       'set_esp32_led': '{"red":255,"green":0,"blue":0}',
+      'set_observant_settings': '{"rotate":90}',
     };
     for (final MapEntry(key: name, value: arguments) in calls.entries) {
       bridge.events.add(
@@ -307,8 +334,59 @@ void main() {
       'threshold 0.5',
       'clear',
       'led 255 0 0 0',
+      'observant {"rotate":90}',
     ]);
     expect(session.ran, calls.keys);
+  });
+
+  test("the ObservANT settings act sends only what it names and passes on ObservANT's refusal", () async {
+    final bridge = _FakeBridge();
+    final host = _FakeHost(webcamAvailable: false, observantAvailable: true);
+    final session = _session(bridge, host);
+    session.events.listen((_) {});
+    const calls = <String, String>{
+      'ok': '{"score":0.5,"name":"Futtertrog"}',
+      'refused': '{"rotate":45}',
+      'unknown': '{"ignore":[]}',
+      'empty': '{}',
+      'silent': '{"name":"x"}',
+    };
+    for (final MapEntry(key: id, value: arguments) in calls.entries) {
+      bridge.events.add(
+        _item(
+          AgentEventKind.toolCall,
+          callId: id,
+          name: 'set_observant_settings',
+          arguments: arguments,
+          needsApproval: true,
+        ),
+      );
+    }
+    await pumpEventQueue();
+    expect(session.offered, <String>['set_observant_settings']);
+    host.observantReply = (status: 200, body: '{"score":0.5}');
+    await session.approve('ok');
+    host.observantReply = (
+      status: 400,
+      body: 'rotate must be 0, 90, 180 or 270 (got 45)',
+    );
+    await session.approve('refused');
+    await session.approve('unknown');
+    await session.approve('empty');
+    host.observantReply = null;
+    await session.approve('silent');
+    expect(host.did, <String>[
+      'observant {"score":0.5,"name":"Futtertrog"}',
+      'observant {"rotate":45}',
+      'observant {"name":"x"}',
+    ]);
+    expect(bridge.log.where((l) => l.startsWith('result')), <String>[
+      'result ok true {"settings":{"score":0.5}}',
+      'result refused false ObservANT refused it: rotate must be 0, 90, 180 or 270 (got 45)',
+      'result unknown false no setting ignore',
+      'result empty false name at least one of rotate, score, name or classes',
+      'result silent false ObservANT did not answer',
+    ]);
   });
 
   test('a denied act never runs; bad arguments come back as the error the model reads', () async {
@@ -413,6 +491,19 @@ void main() {
     );
     picked = agentSource(settings, models, localAvailable: false);
     expect(picked.localModel, isNull);
+    final browser = BrowserTextModel()..model = 'qwen3_0_6b';
+    addTearDown(browser.dispose);
+    picked = agentSource(
+      settings,
+      models,
+      localAvailable: true,
+      browser: browser,
+    );
+    expect(
+      (picked.localModel, picked.inBrowser),
+      ('qwen3_0_6b', true),
+      reason: 'the web runs the loop in its worker, on the browser model',
+    );
   });
 
   testWidgets(
@@ -487,7 +578,7 @@ void main() {
     },
   );
 
-  test('the Agent tab is offered on Linux and Windows, not on the web or on Android', () {
+  test('the Agent tab is offered on Linux, Windows and the web, not in the Android app', () {
     expect(
       <bool>[
         for (final platform in <TargetPlatform>[
@@ -497,8 +588,9 @@ void main() {
         ])
           agentTabOffered(web: false, platform: platform),
         agentTabOffered(web: true, platform: TargetPlatform.linux),
+        agentTabOffered(web: true, platform: TargetPlatform.android),
       ],
-      <bool>[true, true, false, false],
+      <bool>[true, true, false, true, true],
     );
   });
 

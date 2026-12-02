@@ -1,8 +1,20 @@
+import 'dart:convert';
+
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// Which ORT Web build runs the browser's text model: `auto` takes WebGPU only on a real adapter.
 enum BrowserTextBackend { auto, webgpu, cpu }
+
+/// The browser's default text model, which a site without a picker choice loads.
+const String defaultBrowserTextModel = 'smollm2_135m_instruct_web';
+
+/// The browser's text models by their manifest name, the default first; `build-docs-site.sh` mirrors each.
+const List<String> browserTextModels = <String>[
+  defaultBrowserTextModel,
+  'qwen3_0_6b',
+];
 
 int _int(Map<String, Object?> json, String key) =>
     json[key] is num ? (json[key]! as num).toInt() : 0;
@@ -91,23 +103,113 @@ class TextEngineReply {
 
 /// The browser's text model behind one interface: a module worker on the web, a refusal natively.
 abstract interface class TextEngine {
-  /// The model's size and the build it would run on; nothing of either is fetched.
-  Future<TextEngineReply> plan(BrowserTextBackend backend);
+  /// The model's size and the build it would run on; nothing of either is fetched. [model] names a manifest entry.
+  Future<TextEngineReply> plan(BrowserTextBackend backend, {String? model});
 
   /// Fetches and checks every file, keeps them in Cache Storage and opens the session.
   Future<TextEngineReply> load(
     BrowserTextBackend backend,
-    void Function(int bytes, int total) onProgress,
-  );
+    void Function(int bytes, int total) onProgress, {
+    String? model,
+  });
 
   /// Streams `piece` events, then one `done` or `failed`.
   Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options);
 
-  /// Ends the running answer after its current token.
+  /// Ends the running answer or agent run after its current token.
   void cancel();
+
+  /// OxidANT's agent loop on the loaded model: its events, ending with `done` or `failed`.
+  Stream<AgentEventItem> runAgent(
+    List<TextMessage> messages,
+    List<TextTool> tools,
+    AgentRunOptions options,
+  );
+
+  /// Answers the running agent: `approve`, `deny` (with [reason]) or `result` (with [ok] and [content]).
+  void decideAgent(
+    String decision,
+    String callId, {
+    String? reason,
+    bool ok = false,
+    String content = '',
+  });
 
   void dispose();
 }
+
+/// A tool as OxidANT's `ToolSpec::from_openai` reads it: OpenAI's shape and the family's `acts` flag.
+Map<String, Object?> textToolJson(TextTool tool) => <String, Object?>{
+  'type': 'function',
+  'acts': tool.acts,
+  'function': <String, Object?>{
+    'name': tool.name,
+    'description': tool.description,
+    'parameters': jsonDecode(tool.parameters),
+  },
+};
+
+/// The run's budgets beside `generation`, as `text_web`'s `WebAgent` takes them.
+Map<String, Object?> agentOptionsJson(AgentRunOptions options) =>
+    <String, Object?>{
+      'max_steps': options.maxSteps,
+      'max_tokens': options.maxTokens,
+      'max_millis': options.maxMillis.toInt(),
+      'tool_timeout_millis': options.toolTimeoutMillis.toInt(),
+      'generation': textOptionsJson(options.generation),
+    };
+
+AgentEventKind? _agentKind(Object? kind) => switch (kind) {
+  'piece' => AgentEventKind.piece,
+  'tool_call' => AgentEventKind.toolCall,
+  'approval_needed' => AgentEventKind.approvalNeeded,
+  'tool_result' => AgentEventKind.toolResult,
+  'step' => AgentEventKind.step,
+  'done' => AgentEventKind.done,
+  'failed' => AgentEventKind.failed,
+  _ => null,
+};
+
+String? _string(Map<String, Object?> json, String key) =>
+    json[key] is String ? json[key]! as String : null;
+
+int? _maybeInt(Map<String, Object?> json, String key) =>
+    json[key] is num ? (json[key]! as num).toInt() : null;
+
+/// One event of `text_web`'s agent, snake case as the native bridge's fields; an unknown kind throws [FormatException].
+AgentEventItem agentEventItemOf(Map<String, Object?> json) {
+  final kind =
+      _agentKind(json['kind']) ??
+      (throw FormatException('unknown agent event kind ${json['kind']}'));
+  final millis = _maybeInt(json, 'millis_left');
+  return AgentEventItem(
+    kind: kind,
+    text: _string(json, 'text'),
+    callId: _string(json, 'call_id'),
+    name: _string(json, 'name'),
+    argumentsJson: _string(json, 'arguments_json'),
+    needsApproval: json['needs_approval'] == true,
+    ok: json['ok'] is bool ? json['ok']! as bool : null,
+    contentJson: _string(json, 'content_json'),
+    error: _string(json, 'error'),
+    stepIndex: _maybeInt(json, 'step_index'),
+    stepsLeft: _maybeInt(json, 'steps_left'),
+    tokensLeft: _maybeInt(json, 'tokens_left'),
+    millisLeft: millis == null ? null : BigInt.from(millis),
+    finish: _string(json, 'finish'),
+    failureKind: _string(json, 'failure_kind'),
+    message: _string(json, 'message'),
+  );
+}
+
+/// A refused run as the agent's own `failed` event.
+AgentEventItem agentFailedItem(String failureKind, String message) =>
+    AgentEventItem(
+      kind: AgentEventKind.failed,
+      needsApproval: false,
+      failureKind: failureKind,
+      message: message,
+    );
 
 /// The hub loop's option names (`ort-web-generate.mjs`); an empty schema or stop list is left out.
 Map<String, Object?> textOptionsJson(TextOptions options) => <String, Object?>{
@@ -128,6 +230,7 @@ TextFailureKind textFailureKindOf(String code) => switch (code) {
   'context_length_exceeded' => TextFailureKind.contextLengthExceeded,
   'Tokenizer' => TextFailureKind.tokenizerFailed,
   'Template' || 'Messages' => TextFailureKind.chatTemplateFailed,
+  'Tools' => TextFailureKind.invalidOptions,
   'not-loaded' ||
   'invalid_model' ||
   'model-missing' ||
@@ -140,8 +243,20 @@ TextFailureKind textFailureKindOf(String code) => switch (code) {
 TextFinishReason _finish(Object? reason) => switch (reason) {
   'length' => TextFinishReason.length,
   'cancelled' => TextFinishReason.cancelled,
+  'tool_calls' => TextFinishReason.toolCalls,
   _ => TextFinishReason.stop,
 };
+
+/// The calls of a done reply: `{id, name, arguments}` each, as `text-web-agent.mjs` reads them back.
+List<TextToolCall> _toolCalls(Object? calls) => <TextToolCall>[
+  if (calls is List)
+    for (final call in calls.whereType<Map<Object?, Object?>>())
+      TextToolCall(
+        id: '${call['id'] ?? ''}',
+        name: '${call['name'] ?? ''}',
+        arguments: '${call['arguments'] ?? ''}',
+      ),
+];
 
 /// One worker message of a generate step as the playground's event; `null` for a piece without text.
 TextEvent? textEventOf(Map<String, Object?> reply) {
@@ -167,11 +282,12 @@ TextEvent? textEventOf(Map<String, Object?> reply) {
     );
   }
   return TextEvent(
-    toolCalls: const <TextToolCall>[],
+    toolCalls: _toolCalls(reply['tool_calls']),
     kind: TextEventKind.done,
     finishReason: _finish(reply['stop_reason']),
     promptTokens: _int(reply, 'prompt_tokens'),
     completionTokens: _int(reply, 'completion_tokens'),
+    thinkingChars: _maybeInt(reply, 'thinking_chars'),
     timeToFirstTokenMs: _double(reply, 'time_to_first_token_ms'),
     decodeTokensPerSecond: _double(reply, 'decode_tokens_per_s'),
   );

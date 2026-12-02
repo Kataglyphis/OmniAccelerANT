@@ -1,6 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
+import 'package:omni_accelerant/Pages/StreamPage/observant_api.dart';
+import 'package:omni_accelerant/Pages/StreamPage/observant_api_stub.dart'
+    if (dart.library.js_interop) 'package:omni_accelerant/Pages/StreamPage/observant_api_web.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
@@ -37,7 +42,8 @@ class AgentAct {
   final bool available;
 
   /// Runs the approved call; the answer the model reads.
-  final Map<String, Object?> Function(Map<String, Object?> arguments) run;
+  final FutureOr<Map<String, Object?>> Function(Map<String, Object?> arguments)
+  run;
 
   TextTool get tool => TextTool(
     name: name,
@@ -76,16 +82,27 @@ abstract interface class AgentActHost {
   void clearDetectionHistory();
 
   void setLed(int red, int green, int blue, int blinkMs);
+
+  /// The web build's ObservANT, which its page talks to; no native build has one yet (TP-W5.6).
+  bool get observantAvailable;
+
+  /// POSTs [update] to ObservANT's `/settings`; `null` when nothing answered.
+  Future<ObservantReply?> saveObservantSettings(Map<String, Object> update);
 }
 
 /// The live app: the shared webcam control, OxidANT's history and the ESP32 bridge.
 class LiveAgentActHost implements AgentActHost {
-  LiveAgentActHost({WebcamControl? webcam, Esp32Api? esp32})
-    : webcam = webcam ?? WebcamControl.instance,
-      esp32 = esp32 ?? const RustEsp32Api();
+  LiveAgentActHost({
+    WebcamControl? webcam,
+    Esp32Api? esp32,
+    ObservantApi? observant,
+  }) : webcam = webcam ?? WebcamControl.instance,
+       esp32 = esp32 ?? const RustEsp32Api(),
+       observant = observant ?? createObservantApi();
 
   final WebcamControl webcam;
   final Esp32Api esp32;
+  final ObservantApi observant;
 
   @override
   bool get webcamAvailable => webcam_api.webcamInferenceAvailable();
@@ -123,6 +140,13 @@ class LiveAgentActHost implements AgentActHost {
   @override
   void setLed(int red, int green, int blue, int blinkMs) =>
       esp32.setLed(red: red, green: green, blue: blue, blinkMs: blinkMs);
+
+  @override
+  bool get observantAvailable => kIsWeb;
+
+  @override
+  Future<ObservantReply?> saveObservantSettings(Map<String, Object> update) =>
+      observant.postToObservant('/settings', update);
 }
 
 const Map<String, Object?> _noArguments = <String, Object?>{
@@ -277,6 +301,63 @@ List<AgentAct> agentActs(AgentActHost host) {
           throw AgentActError('the board did not take it: $failure');
         }
         return <String, Object?>{'set': true};
+      },
+    ),
+    AgentAct(
+      name: 'set_observant_settings',
+      description: 'Changes the ObservANT camera this page shows: its rotation, the score a detection needs, its name or the COCO classes it counts. Only the fields given change.',
+      parameters: <String, Object?>{
+        'type': 'object',
+        'properties': <String, Object?>{
+          'rotate': <String, Object?>{
+            'type': 'integer',
+            'enum': <int>[0, 90, 180, 270],
+          },
+          'score': <String, Object?>{
+            'type': 'number',
+            'minimum': 0.05,
+            'maximum': 0.95,
+          },
+          'name': <String, Object?>{'type': 'string', 'minLength': 1},
+          'classes': <String, Object?>{
+            'type': 'array',
+            'items': <String, Object?>{
+              'type': 'string',
+              'description': 'a COCO class name',
+            },
+            'minItems': 1,
+          },
+        },
+        'additionalProperties': false,
+      },
+      available: host.observantAvailable,
+      run: (arguments) async {
+        const known = <String>{'rotate', 'score', 'name', 'classes'};
+        final unknown = arguments.keys.where((k) => !known.contains(k));
+        if (unknown.isNotEmpty) {
+          throw AgentActError('no setting ${unknown.join(', ')}');
+        }
+        final update = <String, Object>{
+          for (final MapEntry(:key, :value) in arguments.entries) key: ?value,
+        };
+        if (update.isEmpty) {
+          throw const AgentActError(
+            'name at least one of rotate, score, name or classes',
+          );
+        }
+        final reply = await host.saveObservantSettings(update);
+        if (reply == null) {
+          throw const AgentActError('ObservANT did not answer');
+        }
+        // ObservANT checks every value and answers a refusal with its reason, which the model reads.
+        if (reply.status != 200) {
+          throw AgentActError('ObservANT refused it: ${reply.body}');
+        }
+        try {
+          return <String, Object?>{'settings': jsonDecode(reply.body)};
+        } on FormatException {
+          return <String, Object?>{'settings': reply.body};
+        }
       },
     ),
   ];

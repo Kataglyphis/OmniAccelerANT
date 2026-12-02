@@ -631,5 +631,10 @@
   "aiAgentEndpoint": "the endpoint {url} ({model})",
   "@aiAgentEndpoint": {"placeholders": {"url": {"type": "String"}, "model": {"type": "String"}}},
   "aiAgentAnsweredBy": "Answered by {source}",
-  "@aiAgentAnsweredBy": {"placeholders": {"source": {"type": "String"}}}
+  "@aiAgentAnsweredBy": {"placeholders": {"source": {"type": "String"}}},
+  "aiAgentBrowser": "{name} in this browser",
+  "@aiAgentBrowser": {"placeholders": {"name": {"type": "String"}}},
+  "aiBrowserModelPick": "Model",
+  "aiBrowserModelTools": "Qwen3-0.6B calls tools and runs the agent; SmolLM2 is smaller and faster.",
+  "aiAgentObservantNote": "Here the agent can change ObservANT's settings, after you approve."
 }

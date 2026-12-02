@@ -9,6 +9,7 @@ import 'dart:async';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
@@ -16,6 +17,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// The worker's planText answer: 141 MB on JSPI's WebGPU, or on the CPU build.
@@ -46,6 +48,13 @@ class _FakeEngine implements TextEngine {
   final Map<String, Object?>? planned;
   final List<BrowserTextBackend> plans = <BrowserTextBackend>[];
   final List<BrowserTextBackend> loads = <BrowserTextBackend>[];
+
+  /// The model each plan and load named.
+  final List<String?> models = <String?>[];
+  final List<String> decided = <String>[];
+  List<TextTool> agentTools = const <TextTool>[];
+  Map<String, Object?>? agentOptions;
+  StreamController<AgentEventItem>? agent;
   final List<TextOptions> asked = <TextOptions>[];
   StreamController<TextEvent>? running;
   Completer<TextEngineReply>? loading;
@@ -53,17 +62,23 @@ class _FakeEngine implements TextEngine {
   bool disposed = false;
 
   @override
-  Future<TextEngineReply> plan(BrowserTextBackend backend) async {
+  Future<TextEngineReply> plan(
+    BrowserTextBackend backend, {
+    String? model,
+  }) async {
     plans.add(backend);
+    models.add(model);
     return TextEngineReply.fromReply(planned ?? _reply());
   }
 
   @override
   Future<TextEngineReply> load(
     BrowserTextBackend backend,
-    void Function(int bytes, int total) onProgress,
-  ) {
+    void Function(int bytes, int total) onProgress, {
+    String? model,
+  }) {
     loads.add(backend);
+    models.add(model);
     onProgress(70400000, 140800000);
     loading = Completer<TextEngineReply>();
     return loading!.future;
@@ -78,6 +93,27 @@ class _FakeEngine implements TextEngine {
 
   @override
   void cancel() => cancels++;
+
+  @override
+  Stream<AgentEventItem> runAgent(
+    List<TextMessage> messages,
+    List<TextTool> tools,
+    AgentRunOptions options,
+  ) {
+    agentTools = tools;
+    agentOptions = agentOptionsJson(options);
+    agent = StreamController<AgentEventItem>();
+    return agent!.stream;
+  }
+
+  @override
+  void decideAgent(
+    String decision,
+    String callId, {
+    String? reason,
+    bool ok = false,
+    String content = '',
+  }) => decided.add('$decision $callId ${reason ?? '-'} $ok $content'.trim());
 
   @override
   void dispose() => disposed = true;
@@ -183,7 +219,32 @@ void main() {
       (refused.kind, refused.failure!.kind),
       (TextEventKind.failed, TextFailureKind.jsonSchemaUnsupported),
     );
+    final called = textEventOf(<String, Object?>{
+      'ok': true,
+      'done': true,
+      'stop_reason': 'tool_calls',
+      'thinking_chars': 12,
+      'tool_calls': <Object?>[
+        <String, Object?>{
+          'id': 'call_0',
+          'name': 'get_weather',
+          'arguments': '{"city":"Paris"}',
+        },
+      ],
+    })!;
+    expect(
+      (called.finishReason, called.thinkingChars),
+      (TextFinishReason.toolCalls, 12),
+    );
+    expect(called.toolCalls, const <TextToolCall>[
+      TextToolCall(
+        id: 'call_0',
+        name: 'get_weather',
+        arguments: '{"city":"Paris"}',
+      ),
+    ]);
     expect(textFailureKindOf('Template'), TextFailureKind.chatTemplateFailed);
+    expect(textFailureKindOf('Tools'), TextFailureKind.invalidOptions);
     expect(
       textFailureKindOf('model-hash-mismatch'),
       TextFailureKind.modelLoadFailed,
@@ -227,22 +288,207 @@ void main() {
     expect(textOptionsJson(full.options())['top_k'], 0);
   });
 
-  test('settings keep top_p, top_k and the browser backend across a save', () {
-    final saved = const PlaygroundSettings.browser().copyWith(
-      topK: 20,
-      browserBackend: BrowserTextBackend.cpu,
-    );
-    final back = PlaygroundSettings.fromJson(saved.toJson());
+  test(
+    'settings keep top_p, top_k, the browser backend and model across a save',
+    () {
+      final saved = const PlaygroundSettings.browser().copyWith(
+        topK: 20,
+        browserBackend: BrowserTextBackend.cpu,
+        browserModel: 'qwen3_0_6b',
+      );
+      final back = PlaygroundSettings.fromJson(saved.toJson());
+      expect(
+        (back.topP, back.topK, back.browserBackend, back.browserModel),
+        (0.9, 20, BrowserTextBackend.cpu, 'qwen3_0_6b'),
+      );
+      expect(
+        const PlaygroundSettings.browser().browserModel,
+        'smollm2_135m_instruct_web',
+      );
+      expect(
+        () => PlaygroundSettings.fromJson(<String, Object?>{
+          'browserBackend': 'npu',
+        }),
+        throwsFormatException,
+      );
+      expect(
+        () => PlaygroundSettings.fromJson(<String, Object?>{
+          'browserModel': 'gpt',
+        }),
+        throwsFormatException,
+      );
+    },
+  );
+
+  test("the agent's events, options and tools take text_web's JSON shapes", () {
+    final call = agentEventItemOf(<String, Object?>{
+      'kind': 'tool_call',
+      'call_id': 'c1',
+      'name': 'pick',
+      'arguments_json': '{"n":7}',
+      'needs_approval': true,
+    });
     expect(
-      (back.topP, back.topK, back.browserBackend),
-      (0.9, 20, BrowserTextBackend.cpu),
+      (
+        call.kind,
+        call.callId,
+        call.name,
+        call.argumentsJson,
+        call.needsApproval,
+      ),
+      (AgentEventKind.toolCall, 'c1', 'pick', '{"n":7}', true),
+    );
+    final step = agentEventItemOf(<String, Object?>{
+      'kind': 'step',
+      'step_index': 0,
+      'steps_left': 3,
+      'tokens_left': 900,
+      'millis_left': 4000,
+    });
+    expect(
+      (step.stepIndex, step.stepsLeft, step.tokensLeft, step.millisLeft),
+      (0, 3, 900, BigInt.from(4000)),
     );
     expect(
-      () => PlaygroundSettings.fromJson(<String, Object?>{
-        'browserBackend': 'npu',
-      }),
+      agentEventItemOf(<String, Object?>{'kind': 'done', 'finish': 'budget'})
+          .finish,
+      'budget',
+    );
+    expect(
+      () => agentEventItemOf(<String, Object?>{'kind': 'later'}),
       throwsFormatException,
     );
+    expect(
+      textToolJson(
+        const TextTool(
+          name: 'set_x',
+          description: 'Sets x.',
+          parameters: '{"type":"object"}',
+          acts: true,
+        ),
+      ),
+      <String, Object?>{
+        'type': 'function',
+        'acts': true,
+        'function': <String, Object?>{
+          'name': 'set_x',
+          'description': 'Sets x.',
+          'parameters': <String, Object?>{'type': 'object'},
+        },
+      },
+    );
+    expect(
+      agentOptionsJson(
+        AgentRunOptions(
+          maxSteps: 4,
+          maxTokens: 512,
+          maxMillis: BigInt.from(60000),
+          toolTimeoutMillis: BigInt.from(5000),
+          generation: const PlaygroundSettings.browser().options(),
+        ),
+      ),
+      <String, Object?>{
+        'max_steps': 4,
+        'max_tokens': 512,
+        'max_millis': 60000,
+        'tool_timeout_millis': 5000,
+        'generation': textOptionsJson(
+          const PlaygroundSettings.browser().options(),
+        ),
+      },
+    );
+  });
+
+  test("the browser bridge runs the worker's loop with the read tools and the acts, and forwards each decision", () async {
+    final engine = _FakeEngine();
+    final model = BrowserTextModel(createEngine: () => engine);
+    addTearDown(model.dispose);
+    const read = TextTool(
+      name: 'webcam_status',
+      description: 'r',
+      parameters: '{}',
+      acts: false,
+    );
+    const act = TextTool(
+      name: 'set_observant_settings',
+      description: 'a',
+      parameters: '{}',
+      acts: true,
+    );
+    final bridge = BrowserAgentBridge(
+      model,
+      readTools: () => const <TextTool>[read],
+    );
+    final options = AgentRunOptions(
+      maxSteps: 2,
+      maxTokens: 64,
+      maxMillis: BigInt.from(1000),
+      toolTimeoutMillis: BigInt.from(500),
+      generation: const PlaygroundSettings.browser().options(),
+    );
+    final before = await bridge
+        .run(
+          source: const TextSource(provider: 'cpu'),
+          messages: const <TextMessage>[],
+          tools: const <TextTool>[act],
+          options: options,
+        )
+        .toList();
+    expect(
+      (before.single.kind, engine.agent),
+      (AgentEventKind.failed, null),
+      reason: 'nothing runs before the load',
+    );
+    final loading = model.load();
+    engine.loading!.complete(TextEngineReply.fromReply(_reply()));
+    await loading;
+    final events = bridge.run(
+      source: const TextSource(provider: 'cpu'),
+      messages: const <TextMessage>[],
+      tools: const <TextTool>[act],
+      options: options,
+    );
+    expect(engine.agentTools, const <TextTool>[read, act]);
+    expect(engine.agentOptions!['max_steps'], 2);
+    bridge
+      ..approve('c1')
+      ..toolResult('c1', ok: true, content: '{"set":true}')
+      ..deny('c2', 'no')
+      ..cancel();
+    expect(engine.decided, <String>[
+      'approve c1 - false',
+      'result c1 - true {"set":true}',
+      'deny c2 no false',
+    ]);
+    expect(engine.cancels, 1);
+    engine.agent!.add(
+      agentEventItemOf(<String, Object?>{
+        'kind': 'done',
+        'finish': 'cancelled',
+      }),
+    );
+    unawaited(engine.agent!.close());
+    final after = await events.toList();
+    expect(after.single.finish, 'cancelled');
+  });
+
+  test('a picked model is planned and loaded by its name; a load in flight keeps it', () async {
+    final engine = _FakeEngine();
+    final model = BrowserTextModel(createEngine: () => engine);
+    addTearDown(model.dispose);
+    await model.ensurePlanned();
+    model.setModel('qwen3_0_6b');
+    await pumpEventQueue();
+    final loading = model.load();
+    model.setModel('smollm2_135m_instruct_web');
+    engine.loading!.complete(TextEngineReply.fromReply(_reply()));
+    await loading;
+    expect(engine.models, <String?>[
+      'smollm2_135m_instruct_web',
+      'qwen3_0_6b',
+      'qwen3_0_6b',
+    ]);
+    expect((model.model, model.loaded), ('qwen3_0_6b', true));
   });
 
   test('little memory or iOS warns; 4 GB or an unknown amount does not', () {
@@ -368,35 +614,40 @@ void main() {
     },
   );
 
-  testWidgets('a JSON schema is refused visibly in the browser', (
+  testWidgets(
+    "a JSON schema goes to the browser's worker, which answers within it",
+    (tester) async {
+      final (controller, engine) = await _open(tester);
+      await tester.tap(find.text('Load model (141 MB)'));
+      engine.loading!.complete(TextEngineReply.fromReply(_reply()));
+      await tester.pumpAndSettle();
+      controller
+        ..updateSettings(
+          controller.settings.copyWith(jsonSchema: '{"enum":[7]}'),
+        )
+        ..send('Give me JSON');
+      await tester.pump();
+      expect(engine.asked.single.jsonSchema, '{"enum":[7]}');
+      engine.stream(<Map<String, Object?>>[
+        <String, Object?>{'done': false, 'text': '7'},
+        <String, Object?>{'ok': true, 'done': true, 'stop_reason': 'stop'},
+      ]);
+      await tester.pumpAndSettle();
+      expect(controller.failure, isNull);
+      expect(controller.messages.last.text, '7');
+    },
+  );
+
+  testWidgets('the picker offers SmolLM2 first and plans Qwen3 once picked', (
     tester,
   ) async {
     final (controller, engine) = await _open(tester);
-    await tester.tap(find.text('Load model (141 MB)'));
-    engine.loading!.complete(TextEngineReply.fromReply(_reply()));
+    expect(find.text('SmolLM2-135M'), findsOneWidget);
+    await tester.tap(find.text('Qwen3-0.6B'));
     await tester.pumpAndSettle();
-    controller
-      ..updateSettings(
-        controller.settings.copyWith(jsonSchema: '{"type":"object"}'),
-      )
-      ..send('Give me JSON');
-    await tester.pump();
-    engine.stream(<Map<String, Object?>>[
-      <String, Object?>{
-        'ok': false,
-        'done': true,
-        'error': <String, Object?>{
-          'code': 'json_schema_unsupported',
-          'message': 'the browser has no grammar engine',
-        },
-      },
-    ]);
-    await tester.pumpAndSettle();
-    expect(find.textContaining('cannot keep to a JSON schema'), findsOneWidget);
-    expect(
-      find.textContaining('the browser has no grammar engine'),
-      findsOneWidget,
-    );
+    expect(controller.settings.browserModel, 'qwen3_0_6b');
+    expect(engine.models, <String?>['smollm2_135m_instruct_web', 'qwen3_0_6b']);
+    expect(find.textContaining('answers in English only'), findsNothing);
   });
 
   testWidgets('little memory warns but still offers the load', (tester) async {

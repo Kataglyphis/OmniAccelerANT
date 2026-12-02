@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:anthology/Widgets/Chat/agent_event.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -54,6 +55,39 @@ class RustAgentBridge implements AgentBridge {
   @override
   void toolResult(String callId, {required bool ok, required String content}) =>
       agentToolResult(callId: callId, ok: ok, contentJson: content);
+}
+
+/// The web build's bridge: OxidANT's loop in the inference worker on the browser's loaded model.
+class BrowserAgentBridge implements AgentBridge {
+  BrowserAgentBridge(this.model, {List<TextTool> Function()? readTools})
+    : _readTools = readTools ?? agentReadTools;
+
+  final BrowserTextModel model;
+  final List<TextTool> Function() _readTools;
+
+  /// The worker answers the read tools as a target without their data; the source is always [model].
+  @override
+  Stream<AgentEventItem> run({
+    required TextSource source,
+    required List<TextMessage> messages,
+    required List<TextTool> tools,
+    required AgentRunOptions options,
+  }) =>
+      model.runAgent(messages, <TextTool>[..._readTools(), ...tools], options);
+
+  @override
+  void approve(String callId) => model.decideAgent('approve', callId);
+
+  @override
+  void deny(String callId, String? reason) =>
+      model.decideAgent('deny', callId, reason: reason);
+
+  @override
+  void cancel() => model.cancel();
+
+  @override
+  void toolResult(String callId, {required bool ok, required String content}) =>
+      model.decideAgent('result', callId, ok: ok, content: content);
 }
 
 T _field<T>(T? value, AgentEventItem item, String name) =>
@@ -183,11 +217,11 @@ class BridgeAgentSession implements AgentSession {
     final call = _waiting.remove(callId);
     bridge.approve(callId);
     if (call == null) return;
-    final (ok, content) = _act(call);
+    final (ok, content) = await _act(call);
     bridge.toolResult(callId, ok: ok, content: content);
   }
 
-  (bool, String) _act(AgentToolCall call) {
+  Future<(bool, String)> _act(AgentToolCall call) async {
     final act = _acts[call.name];
     if (act == null) {
       return (false, '${call.name} is no tool on this target');
@@ -199,7 +233,7 @@ class BridgeAgentSession implements AgentSession {
       if (arguments is! Map<String, Object?>) {
         return (false, 'the arguments must be a JSON object');
       }
-      final result = act.run(arguments);
+      final result = await act.run(arguments);
       ran.add(act.name);
       return (true, jsonEncode(result));
     } on FormatException catch (e) {

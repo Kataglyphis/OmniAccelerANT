@@ -55,10 +55,11 @@ fi
 
 rm -rf "${APP_DIR}"
 cp -R build/web "${APP_DIR}"
-# The detector and SmolLM2, before anything lists the app's files; Qwen3's lock rows wait for the model picker (TP-W6.10).
+# The detector and the playground's browser models, SmolLM2 first as the default; before anything lists the app's files.
 python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${APP_DIR}" \
 	--model "${MODELS_LOCK}" "$(locked_model_name "${MODELS_LOCK}")" \
-	--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web
+	--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web \
+	--genai "${TEXT_MODELS_LOCK}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b
 # The image's ORT Web builds under app/ort/, where the inference worker's loader reads ort/manifest.json.
 python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${APP_DIR}"
 echo "[Info] The web app is in ${APP_DIR}, served at /app/"

@@ -298,5 +298,9 @@
   "aiAgentRun": "Ausführen",
   "aiAgentLocal": "Qwen3-0.6B auf diesem Gerät ({name})",
   "aiAgentEndpoint": "der Endpunkt {url} ({model})",
-  "aiAgentAnsweredBy": "Geantwortet hat {source}"
+  "aiAgentAnsweredBy": "Geantwortet hat {source}",
+  "aiAgentBrowser": "{name} in diesem Browser",
+  "aiBrowserModelPick": "Modell",
+  "aiBrowserModelTools": "Qwen3-0.6B ruft Werkzeuge auf und führt den Agenten aus; SmolLM2 ist kleiner und schneller.",
+  "aiAgentObservantNote": "Hier kann der Agent die Einstellungen von ObservANT ändern, nachdem Sie zugestimmt haben."
 }
