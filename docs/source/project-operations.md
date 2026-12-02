@@ -78,14 +78,14 @@ finished MSI and MSIX against the stamped runner. Provider stamps record which D
 the wheel; older runner stamps without that proof are rejected for GPU packaging. Host CUDA
 dependencies, actual GPU execution and real GPU installers still need verification.
 
-Each Windows variant has its own product identity, so the CPU, NVIDIA and AMD MSI and MSIX install
-side by side and remove alone. `Get-WindowsInstallerIdentity` in `WindowsGpuBuild.Common.psm1` holds
-the only table: the MSI's UpgradeCode, its product name (`OmniAccelerANT`, `OmniAccelerANT NVIDIA`,
-`OmniAccelerANT AMD`), which names the Program Files and Start menu folders and the registry key,
-and the MSIX identity, `msix_config.identity_name` plus `.NVIDIA` or `.AMD`. The ProductCode is
-WiX's, new for each build. `Test-OmniAccelerANTInstallers.ps1 -OrtProvider` checks the variant's
-values; `test/pinned_artefacts_test.dart` and `GpuBuild.Tests.ps1` pin them, since a moved
-UpgradeCode or MSIX name stops the next release from replacing an installed one.
+Each Windows variant has its own product identity. The CPU, NVIDIA and AMD MSI and MSIX install
+side by side and remove alone. `Get-WindowsInstallerIdentity` in `WindowsGpuBuild.Common.psm1` is
+the only table. It holds the MSI's UpgradeCode, its product name (`OmniAccelerANT`,
+`OmniAccelerANT NVIDIA`, `OmniAccelerANT AMD`) and the MSIX identity, `msix_config.identity_name`
+plus `.NVIDIA` or `.AMD`. The product name also names the Program Files and Start menu folders and
+the registry key. The ProductCode is WiX's and new for each build. `Test-OmniAccelerANTInstallers.ps1
+-OrtProvider` checks the variant's values. `test/pinned_artefacts_test.dart` and `GpuBuild.Tests.ps1`
+pin them: a moved UpgradeCode or MSIX name stops the next release from replacing an installed one. GPU builds are x64 only, so arm64 has no GPU identity.
 
 The on-request Linux GPU candidate workflow (`[ci gpu-lin]`, dispatch, or a `release.yml` dry run) uses the registry
 NVIDIA image and the AMD ROCm image, both on x64. Each finished TAR, DEB and AppImage must carry
