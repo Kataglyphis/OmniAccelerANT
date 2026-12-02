@@ -43,8 +43,9 @@ class _NativeTextEngine implements TextEngine {
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
-    AgentRunOptions options,
-  ) => Stream<AgentEventItem>.value(
+    AgentRunOptions options, {
+    AgentEndpoint? endpoint,
+  }) => Stream<AgentEventItem>.value(
     agentFailedItem('library_unavailable', '${_refusal.errorMessage}'),
   );
 

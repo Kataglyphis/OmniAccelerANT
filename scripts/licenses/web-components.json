@@ -17,6 +17,7 @@
     "javascript/*.js",
     "javascript/ort-web-loader.mjs",
     "javascript/ort-web-generate.mjs",
+    "javascript/endpoint-generate.mjs",
     "inference/inference_worker.mjs",
     "flutter_bootstrap.js",
     "assets/assets/**",

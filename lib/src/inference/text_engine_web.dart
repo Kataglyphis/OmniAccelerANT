@@ -96,8 +96,9 @@ class WebTextEngine implements TextEngine {
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
-    AgentRunOptions options,
-  ) {
+    AgentRunOptions options, {
+    AgentEndpoint? endpoint,
+  }) {
     final events = StreamController<AgentEventItem>();
     final web.Worker worker;
     try {
@@ -143,6 +144,7 @@ class WebTextEngine implements TextEngine {
         ],
         'tools': [for (final t in tools) textToolJson(t)],
         'options': agentOptionsJson(options),
+        if (endpoint != null) 'endpoint': agentEndpointJson(endpoint),
       }).toJS,
     );
     return events.stream;

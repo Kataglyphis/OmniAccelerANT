@@ -104,13 +104,14 @@ class BrowserTextModel extends ChangeNotifier {
 
   void cancel() => _engine?.cancel();
 
-  /// OxidANT's agent loop on the loaded model, in the worker.
+  /// OxidANT's agent loop in the worker, on [endpoint] when given and on the loaded model otherwise.
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
-    AgentRunOptions options,
-  ) => loaded
-      ? _worker.runAgent(messages, tools, options)
+    AgentRunOptions options, {
+    AgentEndpoint? endpoint,
+  }) => endpoint != null || loaded
+      ? _worker.runAgent(messages, tools, options, endpoint: endpoint)
       : Stream<AgentEventItem>.value(
           agentFailedItem('model_load_failed', 'load the model first'),
         );

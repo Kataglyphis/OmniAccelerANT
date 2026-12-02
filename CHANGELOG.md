@@ -5,6 +5,17 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-02 — the web agent on the endpoint, and `/ask`'s act on the Stream page
+
+- OxidANT at 1feed7c0 (`/ask`'s settings act and thinking off for agent turns, TP-W6.8; `agentRun` on an
+  endpoint) and ANTfrastructure at 33b5d4d63 (CON339: `endpoint-generate.mjs`, now taken as
+  `web/javascript/endpoint-generate.mjs`). `src/api` changed only in a struct literal, so `lib/src/rust/` stays.
+- The web's Agent tab runs on the configured endpoint while no browser model is loaded, through the hub's
+  endpoint generate in the worker; a loaded model answers first, and the panel names who answered (TP-W6.11).
+- The Stream page's questions show an act `/ask` waits on, with Approve and Deny to `/ask/approve`, and name
+  `answered_by` and `model` under the answer (TP-W6.12).
+- `test-web-text-generation.sh` runs an agent on a fake endpoint before any model loads.
+
 ### 2026-12-02 — the Windows integration test runs its tests, and a failing one fails the step
 
 - `text_generate_test.dart` and `performance_test.dart` init the bridge through `initRustLibOnce`, as the other

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The playground's browser model in Chrome through the app's worker: the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
+# The playground's browser model in Chrome through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -85,6 +85,17 @@ for run in "${runs[@]}"; do
     check(r.cancel.ok && r.cancel.stop_reason === "cancelled" && r.cancel.completion_tokens < Number(budget) * 8, `cancel: ${r.cancel.stop_reason}, ${r.cancel.completion_tokens} tokens`);
     const schemaText = r.schema.parts.map((p) => p.text).join("");
     check(r.schema.ok && schemaText === "7" && r.schema.stop_reason === "stop", `schema: ${JSON.stringify(schemaText)}, ${r.schema.stop_reason}, ${JSON.stringify(r.schema.error)}`);
+    // Local first, the endpoint second: with no model loaded the loop asks the endpoint, and only an approved act runs.
+    if (r.endpoint) {
+      const e = r.endpoint;
+      const order = e.events.map((x) => x.kind).join(">");
+      const words = e.events.filter((x) => x.kind === "piece").map((x) => x.text).join("");
+      const call = e.events.find((x) => x.kind === "tool_call") || {};
+      check(e.ok && e.answered_by === "endpoint" && e.model === "fake-model", `endpoint run: ${JSON.stringify(e.error || e.answered_by)}`);
+      check(order === "step>tool_call>approval_needed>tool_result>step>piece>piece>done", `endpoint order: ${order}`);
+      check(call.name === "pick" && call.needs_approval === true && words === "Seven." && e.events.at(-1).finish === "stop", `endpoint call ${JSON.stringify(call)}, words ${JSON.stringify(words)}`);
+      check(r.requests.filter((p) => p === "/endpoint/v1/chat/completions").length === 2, "the endpoint was not asked twice");
+    }
     // The tiny model calls pick only under the forced call mask; an act runs after its approval, a read tool at once.
     if (r.approved) {
       const kinds = (run) => run.events.map((e) => e.kind);
@@ -117,7 +128,7 @@ for run in "${runs[@]}"; do
     const files = r.requests.filter(model).length;
     console.log(`${run}: ${r.load.provenance.build} (${r.plan.provenance.reason}), ${r.plan.text.files} files, ${files} model fetches,`
       + ` ${pieces.length} streamed tokens ${JSON.stringify(text)}, ${r.round.decode_tokens_per_s ? r.round.decode_tokens_per_s.toFixed(1) : "?"} tok/s,`
-      + ` cancel after ${r.cancel.completion_tokens}, schema ${JSON.stringify(schemaText)}, agent ${r.approved ? r.approved.events.map((e) => e.kind).join(">") : "skipped"},`
+      + ` cancel after ${r.cancel.completion_tokens}, schema ${JSON.stringify(schemaText)}, endpoint agent ${r.endpoint ? r.endpoint.events.map((e) => e.kind).join(">") : "skipped"}, agent ${r.approved ? r.approved.events.map((e) => e.kind).join(">") : "skipped"},`
       + ` reload cached ${r.reload.provenance && r.reload.provenance.model.cached}`);
     for (const b of bad) console.error(`FAIL ${run}: ${b}`);
     process.exit(bad.length ? 1 : 0);

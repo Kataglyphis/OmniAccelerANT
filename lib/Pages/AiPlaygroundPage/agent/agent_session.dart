@@ -57,7 +57,7 @@ class RustAgentBridge implements AgentBridge {
       agentToolResult(callId: callId, ok: ok, contentJson: content);
 }
 
-/// The web build's bridge: OxidANT's loop in the inference worker on the browser's loaded model.
+/// The web build's bridge: OxidANT's loop in the inference worker, on the browser's loaded model or on an endpoint.
 class BrowserAgentBridge implements AgentBridge {
   BrowserAgentBridge(this.model, {List<TextTool> Function()? readTools})
     : _readTools = readTools ?? agentReadTools;
@@ -65,15 +65,26 @@ class BrowserAgentBridge implements AgentBridge {
   final BrowserTextModel model;
   final List<TextTool> Function() _readTools;
 
-  /// The worker answers the read tools as a target without their data; the source is always [model].
+  /// The worker answers the read tools as a target without their data; a [source] with a `baseUrl` is the endpoint.
   @override
   Stream<AgentEventItem> run({
     required TextSource source,
     required List<TextMessage> messages,
     required List<TextTool> tools,
     required AgentRunOptions options,
-  }) =>
-      model.runAgent(messages, <TextTool>[..._readTools(), ...tools], options);
+  }) => model.runAgent(
+    messages,
+    <TextTool>[..._readTools(), ...tools],
+    options,
+    endpoint: switch (source.baseUrl) {
+      final String url => (
+        url: url,
+        model: source.model ?? '',
+        apiKey: source.apiKey,
+      ),
+      null => null,
+    },
+  );
 
   @override
   void approve(String callId) => model.decideAgent('approve', callId);

@@ -30,3 +30,5 @@ web-init-js
 web-ort-loader-mjs
 # The generation loop the inference worker imports for the text AI (hub docs-sites.md § Generating text with ORT Web).
 web-ort-generate-mjs
+# The OpenAI-compatible endpoint generate the agent falls back to (hub docs-sites.md § Generating text over an endpoint).
+web-endpoint-generate-mjs

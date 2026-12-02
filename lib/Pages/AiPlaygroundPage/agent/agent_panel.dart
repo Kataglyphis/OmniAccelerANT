@@ -22,14 +22,14 @@ const List<String> agentLocalModels = <String>[
 typedef AgentSource = ({TextSource source, String? localModel, bool inBrowser});
 
 /// The local model first, when it is unpacked and this build runs one; otherwise the playground's endpoint.
-/// The web build runs the loop in its worker, so there [browser]'s model answers.
+/// The web build runs the loop in its worker, on [browser]'s model once it is loaded.
 AgentSource agentSource(
   PlaygroundSettings settings,
   NativeModelStore? models, {
   required bool localAvailable,
   BrowserTextModel? browser,
 }) {
-  if (browser != null) {
+  if (browser != null && browser.loaded) {
     return (
       source: const TextSource(provider: 'cpu'),
       localModel: browser.model,
@@ -138,7 +138,7 @@ class AgentPanel extends StatefulWidget {
 
   final AgentModeController controller;
 
-  /// False until the browser's model is loaded.
+  /// False while nothing could answer: no browser model loaded and no endpoint set.
   final bool canRun;
 
   /// The model the next run uses.

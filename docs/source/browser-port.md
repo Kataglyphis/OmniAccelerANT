@@ -334,7 +334,9 @@ stays unchanged.
   says SKIP.
 - **Text AI**: `scripts/linux/tests/test-web-text-generation.sh [app dir]` stages ORT Web beside the built app,
   packs the hub's tiny GenAI model as ModelANT packs SmolLM2 and mirrors it with the hub's `--genai`. Then
-  `web-text-worker.js` drives the app's worker in Chrome. No model file may be fetched before `loadText`. The load
+  `web-text-worker.js` drives the app's worker in Chrome. First an agent run goes to a fake endpoint the test
+  serves, before any model loads: it calls an act, which runs after Approve, then answers in words. No model file
+  may be fetched before `loadText`. The load
   reports progress, a chat round streams the fixture's tokens, a second turn sees the first, a cancel ends early,
   the schema `{"enum":[7]}` answers `7`, and a new worker loads from Cache Storage. Three agent runs follow: an
   approved act, a denied one, and a read tool answered without an approval. It runs once on the CPU and once with SwiftShader's

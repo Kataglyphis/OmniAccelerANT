@@ -1407,6 +1407,42 @@ abstract class AppLocalizations {
   /// **'The camera could not answer: {reason}'**
   String visitQuestionsFailed(String reason);
 
+  /// Under the camera's last answer: who gave it
+  ///
+  /// In en, this message translates to:
+  /// **'Answered by {source}'**
+  String visitQuestionsAnsweredBy(String source);
+
+  /// ObservANT's answered_by local
+  ///
+  /// In en, this message translates to:
+  /// **'the camera\'s own model ({model})'**
+  String visitQuestionsByLocal(String model);
+
+  /// ObservANT's answered_by endpoint
+  ///
+  /// In en, this message translates to:
+  /// **'the camera\'s endpoint ({model})'**
+  String visitQuestionsByEndpoint(String model);
+
+  /// An act ObservANT's /ask waits to have approved
+  ///
+  /// In en, this message translates to:
+  /// **'The camera\'s model asks to run {name} with {arguments}.'**
+  String visitQuestionsApproval(String name, String arguments);
+
+  /// The user's turn after approving an act
+  ///
+  /// In en, this message translates to:
+  /// **'Approved: {name}'**
+  String visitQuestionsApproved(String name);
+
+  /// The user's turn after denying an act
+  ///
+  /// In en, this message translates to:
+  /// **'Denied: {name}'**
+  String visitQuestionsDenied(String name);
+
   /// Heading of the Stream page's panel for an explicit ObservANT address (web only).
   ///
   /// In en, this message translates to:

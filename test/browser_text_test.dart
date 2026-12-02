@@ -58,6 +58,7 @@ class _FakeEngine implements TextEngine {
   final List<TextOptions> asked = <TextOptions>[];
   StreamController<TextEvent>? running;
   Completer<TextEngineReply>? loading;
+  AgentEndpoint? agentEndpoint;
   int cancels = 0;
   bool disposed = false;
 
@@ -98,10 +99,12 @@ class _FakeEngine implements TextEngine {
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
-    AgentRunOptions options,
-  ) {
+    AgentRunOptions options, {
+    AgentEndpoint? endpoint,
+  }) {
     agentTools = tools;
     agentOptions = agentOptionsJson(options);
+    agentEndpoint = endpoint;
     agent = StreamController<AgentEventItem>();
     return agent!.stream;
   }
@@ -439,6 +442,28 @@ void main() {
       (AgentEventKind.failed, null),
       reason: 'nothing runs before the load',
     );
+    unawaited(
+      bridge
+          .run(
+            source: const TextSource(
+              provider: 'cpu',
+              baseUrl: 'http://e:1',
+              model: 'm',
+              apiKey: 'k',
+            ),
+            messages: const <TextMessage>[],
+            tools: const <TextTool>[act],
+            options: options,
+          )
+          .drain<void>(),
+    );
+    expect(engine.agentEndpoint, (
+      url: 'http://e:1',
+      model: 'm',
+      apiKey: 'k',
+    ), reason: 'with no model loaded, an endpoint source runs the loop there');
+    expect(engine.agentTools, const <TextTool>[read, act]);
+    engine.agentEndpoint = null;
     final loading = model.load();
     engine.loading!.complete(TextEngineReply.fromReply(_reply()));
     await loading;

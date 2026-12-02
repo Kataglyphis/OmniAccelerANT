@@ -32,17 +32,17 @@ A GPU column claims only what ran with its own accelerator. Until the hardware r
 | A1 Chat | yes | no | no | yes | yes | yes | no | no | yes | no | part |
 | A2 Structured output | yes | no | no | no | yes | yes | no | no | yes | no | no |
 | A3 Tool calling | yes | no | no | yes | yes | yes | no | no | yes | no | no |
-| A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | no | no |
+| A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | part | no |
 | A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
 | A6 Tool-calling model | no | no | no | no | no | no | no | no | no | no | no |
 | A7 Model delivery | part | no | no | part | part | part | no | no | part | no | no |
-| A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
+| A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F1 Navigation by capability | part | part | part | part | part | part | part | part | part | no | part |
 | F2 One camera page | no | no | no | no | no | no | no | no | no | no | no |
 | F3 Translated, saved appearance | no | no | no | no | no | no | no | no | no | no | no |
 | F4 EP and model chip | no | no | no | no | no | no | no | no | part | no | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
-| F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
+| F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F7 Shared status widgets | no | no | no | no | no | no | no | no | no | no | no |
 | F8 Accessibility | no | no | no | no | no | no | no | no | no | no | no |
 

@@ -152,10 +152,11 @@ class AiPlaygroundView extends StatelessWidget {
             controller.client.localAvailable;
         final noModel =
             !agentMode && onDevice && controller.settings.modelDir.isEmpty;
-        // The web's agent always runs on the browser's model, whatever the chat's source is.
+        // The web's agent runs on the browser's model once it is loaded and on the endpoint until then.
         final browserPanel = browser != null && (inBrowser || agentMode);
-        // Either local model answers only once it is there; until then a message would only fail.
-        final waiting = (browserPanel && !browser.loaded) || noModel;
+        // Either local model answers only once it is there; the agent falls back to the endpoint meanwhile.
+        final waiting =
+            (browserPanel && !browser.loaded && !agentMode) || noModel;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
@@ -223,7 +224,10 @@ class AiPlaygroundView extends StatelessWidget {
                   localAvailable: agentModels,
                   browser: browser,
                 ),
-                canRun: browser == null || browser.loaded,
+                canRun:
+                    browser == null ||
+                    browser.loaded ||
+                    controller.settings.baseUrl.isNotEmpty,
               )
             else ...<Widget>[
               SizedBox(

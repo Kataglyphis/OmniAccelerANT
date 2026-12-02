@@ -1219,6 +1219,9 @@ on the page's own origin, with the browser's offset from UTC and the app's langu
   an older ObservANT, is read as before. `/summary` still answers whole.
 - **The answer comes from the visit figures**, not the picture, and a language model can be wrong.
   The panel says so, and *What the model was told* shows the figures behind the last answer.
+- An act waits for Approve. When `/ask` answers `approval_needed` (a 202, or its NDJSON line), the panel
+  shows the act and its arguments with Approve and Deny. Either goes to `/ask/approve`, and the run goes on there.
+  Under an answer the panel names `answered_by`: the camera's own model or its endpoint, with `model`.
 - **Failures read as the camera's words**: no model answering, a question already running, a model
   that failed. The stop button closes the request, which cancels the answer on the camera.
 - **A camera needs a model named in its config.** An ObservANT package carries no GenAI library

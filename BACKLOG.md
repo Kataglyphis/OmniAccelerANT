@@ -313,11 +313,16 @@ Owned elsewhere:
   Windows lanes, which runs none of its tests yet (TP-W2.2). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
   read tool (2026-12-02, `test-web-text-generation.sh`). Left: the Windows lanes, and one Qwen3-0.6B run per
   accelerator.
-- [ ] **TP-W6.11: the web agent on a configured endpoint** (S-M, ★★). The web's Agent tab runs only on the browser's
-  loaded model: OxidANT's bridge has no loop on wasm32, and `text-web-agent.mjs` drives an ORT session. Owner
-  decision: local first, the endpoint second. The JS generate over the endpoint is hub CON339's
-  `endpoint-generate.mjs` (done 2026-12-02, newer than the hub pin here); left: the pin and `agentRun` over it. Done
-  when the web's Agent tab answers through a configured endpoint while no browser model is loaded.
+- [x] **TP-W6.11: the web agent on a configured endpoint** (S-M, ★★). Done 2026-12-02: with no browser model loaded
+  the worker runs OxidANT's `agentRun` on the hub's `endpoint-generate.mjs` (hub CON339, OxidANT's `advanceMessages`);
+  the loaded model wins, and the panel names who answered. Proof: `test-web-text-generation.sh` in the image, the
+  endpoint run before any model loads (`step>tool_call>approval_needed>tool_result>step>piece>piece>done`);
+  `test/agent_mode_test.dart`, `test/browser_text_test.dart`, `test/text_engine_web_test.dart`. Not run against a
+  real server or across origins (CORS is the server's).
+- [x] **TP-W6.12: the Stream page shows `/ask`'s act and who answered** (S, ★★). Done 2026-12-02: `approval_needed`
+  (a 202 or its NDJSON line) shows the act with Approve and Deny, which go to `/ask/approve`; under an answer the
+  panel names `answered_by` and `model`. Proof: `test/visit_questions_test.dart`'s three `/ask's act` cases. Not
+  run against a real ObservANT.
 - [ ] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The worker loads `qwen3_0_6b` by `model`
   with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image); the browser test checks the call, never
   token ids, since ORT Web's wasm parts from native at token 85. The OxidANT pin carries `kataglyphis_text_web`'s

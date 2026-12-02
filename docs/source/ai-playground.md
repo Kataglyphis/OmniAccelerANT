@@ -137,8 +137,10 @@ Every target has the same names; one that cannot run an act does not offer it. A
 Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservANT's refusal is a tool error.
 
 Natively the run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
-Windows), otherwise the configured endpoint. On the web it runs on the loaded browser model. The picker offers
-SmolLM2 and Qwen3-0.6B. The panel names which one answered.
+Windows), otherwise the configured endpoint. On the web it runs on the loaded browser model. Until one is loaded, it
+runs on the configured endpoint through the hub's `endpoint-generate.mjs` (TP-W6.11). The server must allow the
+page's origin (CORS). The picker offers SmolLM2 and Qwen3-0.6B. The panel names which one
+answered.
 
 ## Tests
 

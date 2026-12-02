@@ -111,6 +111,7 @@ VisitQuestionsController _streamed(_StreamingCamera camera) =>
     );
 
 void main() {
+  _approvalTests();
   group('VisitQuestionsController', () {
     test(
       'a question reaches /ask with the local offset and language',
@@ -509,5 +510,185 @@ void main() {
       expect(questions.failure, isNull);
       expect(questions.messages.map((m) => m.text), <String>['hi']);
     });
+  });
+}
+
+/// A camera that streams each `/ask` or `/ask/approve` from its own lines, and records what was asked.
+class _LinesCamera {
+  _LinesCamera(this.replies);
+
+  final List<List<Map<String, Object?>>> replies;
+  final List<(String, Map<String, Object>)> asked =
+      <(String, Map<String, Object>)>[];
+
+  Future<({int status, bool lines, Stream<List<int>> body})?> stream(
+    String path,
+    Map<String, Object> body, {
+    Future<void>? cancel,
+  }) async {
+    asked.add((path, body));
+    final lines = replies.removeAt(0);
+    return (
+      status: 200,
+      lines: true,
+      body: Stream<List<int>>.fromIterable(<List<int>>[
+        for (final line in lines) utf8.encode('${jsonEncode(line)}\n'),
+      ]),
+    );
+  }
+}
+
+const Map<String, Object?> _waiting = <String, Object?>{
+  'run_id': 'r1',
+  'call_id': 'c1',
+  'name': 'set_observant_settings',
+  'arguments': '{"rotate":90}',
+};
+
+void _approvalTests() {
+  group("/ask's act and who answered", () {
+    test('a 202 waits for the act; Approve goes on with its run and names the endpoint', () async {
+      final camera = _Camera(<_Reply?>[
+        (
+          status: 202,
+          body: jsonEncode(<String, Object?>{
+            'approval_needed': _waiting,
+            'facts': '2 visits',
+          }),
+        ),
+        (
+          status: 200,
+          body: jsonEncode(<String, Object?>{
+            'answer': 'Turned.',
+            'answered_by': 'endpoint',
+            'model': 'qwen3',
+          }),
+        ),
+      ]);
+      final questions = _controller(camera);
+      await questions.ask('Turn it');
+      expect(
+        (questions.approval?.name, questions.approval?.arguments),
+        ('set_observant_settings', '{"rotate":90}'),
+      );
+      expect((questions.failure, questions.facts), (null, '2 visits'));
+      expect(questions.messages.map((m) => m.text), <String>['Turn it']);
+      await questions.decide('Approved', approve: true);
+      final (path, body) = camera.posted.last;
+      expect(path, '/ask/approve');
+      expect(body, <String, Object>{
+        'run_id': 'r1',
+        'call_id': 'c1',
+        'approve': true,
+      });
+      expect(questions.messages.map((m) => m.text), <String>[
+        'Turn it',
+        'Approved',
+        'Turned.',
+      ]);
+      expect(
+        (questions.approval, questions.answeredBy, questions.answeredModel),
+        (null, 'endpoint', 'qwen3'),
+      );
+      expect(
+        questions.facts,
+        '2 visits',
+        reason: 'the run goes on with its facts',
+      );
+    });
+
+    test('a streamed approval_needed waits; Deny sends the reason and the done line names the model', () async {
+      final camera = _LinesCamera(<List<Map<String, Object?>>>[
+        <Map<String, Object?>>[
+          <String, Object?>{'facts': '1 visit'},
+          <String, Object?>{'approval_needed': _waiting},
+        ],
+        <Map<String, Object?>>[
+          <String, Object?>{'piece': 'Left as it is.'},
+          <String, Object?>{
+            'done': <String, Object?>{
+              'answered_by': 'local',
+              'model': 'qwen3_0_6b-cpu',
+            },
+          },
+        ],
+      ]);
+      final questions = VisitQuestionsController(
+        post: _Camera(<_Reply?>[]).post,
+        stream: camera.stream,
+        language: 'en',
+        now: () => _now,
+      );
+      await questions.ask('Turn it');
+      expect((questions.approval?.callId, questions.failure), ('c1', null));
+      await questions.decide('Denied', approve: false, reason: 'keep it');
+      expect(camera.asked.last.$1, '/ask/approve');
+      expect(camera.asked.last.$2, <String, Object>{
+        'run_id': 'r1',
+        'call_id': 'c1',
+        'approve': false,
+        'reason': 'keep it',
+      });
+      expect(questions.messages.last.text, 'Left as it is.');
+      expect(
+        (questions.answeredBy, questions.answeredModel),
+        ('local', 'qwen3_0_6b-cpu'),
+      );
+      await questions.decide('again', approve: true);
+      expect(camera.asked.length, 2, reason: 'no act waits any more');
+    });
+
+    testWidgets(
+      'the panel shows the act with Approve and Deny, then who answered',
+      (tester) async {
+        final camera = _Camera(<_Reply?>[
+          (
+            status: 202,
+            body: jsonEncode(<String, Object?>{'approval_needed': _waiting}),
+          ),
+          (
+            status: 200,
+            body: jsonEncode(<String, Object?>{
+              'answer': 'Turned.',
+              'answered_by': 'endpoint',
+              'model': 'm',
+            }),
+          ),
+        ]);
+        await _pump(tester, camera);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ask about the visits'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'Turn it');
+        await tester.pump();
+        await tester.tap(find.byTooltip('Send'));
+        await tester.pumpAndSettle();
+        expect(
+          find.text(
+            'The camera\'s model asks to run set_observant_settings with {"rotate":90}.',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          camera.posted.length,
+          1,
+          reason: 'nothing is approved before the tap',
+        );
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('visitApprove')),
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('visitApprove')));
+        await tester.pumpAndSettle();
+        expect(camera.posted.last.$1, '/ask/approve');
+        expect(
+          find.byKey(const ValueKey<String>('visitApproval')),
+          findsNothing,
+        );
+        expect(
+          find.text("Answered by the camera's endpoint (m)"),
+          findsOneWidget,
+        );
+      },
+    );
   });
 }

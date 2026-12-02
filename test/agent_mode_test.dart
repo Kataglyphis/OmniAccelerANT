@@ -495,14 +495,26 @@ void main() {
     addTearDown(browser.dispose);
     picked = agentSource(
       settings,
-      models,
-      localAvailable: true,
+      null,
+      localAvailable: false,
       browser: browser,
     );
     expect(
-      (picked.localModel, picked.inBrowser),
-      ('qwen3_0_6b', true),
-      reason: 'the web runs the loop in its worker, on the browser model',
+      (picked.localModel, picked.inBrowser, picked.source.baseUrl),
+      (null, false, settings.baseUrl),
+      reason: 'until the browser model is loaded, the endpoint answers',
+    );
+    browser.state = BrowserModelState.loaded;
+    picked = agentSource(
+      settings,
+      null,
+      localAvailable: false,
+      browser: browser,
+    );
+    expect(
+      (picked.localModel, picked.inBrowser, picked.source.baseUrl),
+      ('qwen3_0_6b', true, null),
+      reason: 'local first: the loaded browser model answers',
     );
   });
 

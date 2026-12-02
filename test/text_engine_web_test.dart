@@ -38,6 +38,11 @@ onmessage = async (event) => {
     send({ id: m.id, ok: true, provenance, text, device: { memory_gb: 8, ios: false } });
   }
   if (m.op === 'cancel') { cancelled = true; send({ id: m.id, ok: true, cancelled: true }); }
+  if (m.op === 'agent' && m.endpoint) {
+    send({ id: m.id, done: false, event: { kind: 'piece', text: JSON.stringify(m.endpoint) } });
+    send({ id: m.id, ok: true, done: true, answered_by: 'endpoint' });
+    return;
+  }
   if (m.op === 'agent') {
     agentRun = m.id;
     const act = m.tools.find((t) => t.acts);
@@ -188,6 +193,19 @@ void main() {
     ).toList();
     expect(refused.last.kind, AgentEventKind.failed);
     expect(refused.last.failureKind, 'invalid_options');
+    final remote = await engine
+        .runAgent(
+          _messages,
+          const <TextTool>[act],
+          options,
+          endpoint: (url: 'http://e:1', model: 'm', apiKey: null),
+        )
+        .toList();
+    expect(
+      remote.single.text,
+      '{"url":"http://e:1","model":"m"}',
+      reason: 'the endpoint goes to the worker, without a key that is not set',
+    );
   });
 
   test('a worker that fails to start fails the running generate instead of hanging', () async {

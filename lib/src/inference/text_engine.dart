@@ -119,12 +119,13 @@ abstract interface class TextEngine {
   /// Ends the running answer or agent run after its current token.
   void cancel();
 
-  /// OxidANT's agent loop on the loaded model: its events, ending with `done` or `failed`.
+  /// OxidANT's agent loop on the loaded model, or on [endpoint] when given: its events, ending with `done` or `failed`.
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
-    AgentRunOptions options,
-  );
+    AgentRunOptions options, {
+    AgentEndpoint? endpoint,
+  });
 
   /// Answers the running agent: `approve`, `deny` (with [reason]) or `result` (with [ok] and [content]).
   void decideAgent(
@@ -147,6 +148,16 @@ Map<String, Object?> textToolJson(TextTool tool) => <String, Object?>{
     'description': tool.description,
     'parameters': jsonDecode(tool.parameters),
   },
+};
+
+/// An OpenAI-compatible endpoint the worker's agent loop asks instead of a loaded model; [url] is without `/v1`.
+typedef AgentEndpoint = ({String url, String model, String? apiKey});
+
+/// [endpoint] as the hub's `endpointGen` takes it.
+Map<String, Object?> agentEndpointJson(AgentEndpoint endpoint) => {
+  'url': endpoint.url,
+  'model': endpoint.model,
+  'apiKey': ?endpoint.apiKey,
 };
 
 /// The run's budgets beside `generation`, as `text_web`'s `WebAgent` takes them.

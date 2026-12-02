@@ -187,9 +187,19 @@ async function textBuild(backend) {
   return real ? { build: plan.provenance.build, plan } : { build: 'cpu', plan: await planOrtWeb({ base, build: 'cpu' }) };
 }
 
+// text_web's wasm and OxidANT's loop driver, once per worker.
+let agentModules = null;
+function loopModules() {
+  if (!agentModules) {
+    agentModules = Promise.all([import('../text/kataglyphis_text_web.js'), import('../text/text-web-agent.mjs')])
+      .then(async ([wasm, agent]) => { await wasm.default(); return { wasm, agent }; });
+    agentModules.catch(() => { agentModules = null; });
+  }
+  return agentModules;
+}
+
 async function textChat(tokenizerBytes, configText, templateText, genaiConfigText) {
-  const [wasm, agent] = await Promise.all([import('../text/kataglyphis_text_web.js'), import('../text/text-web-agent.mjs')]);
-  await wasm.default();
+  const { wasm, agent } = await loopModules();
   // GenAI reads chat_template.jinja first and the tokenizer config's template otherwise.
   const template = templateText ?? (JSON.parse(configText || '{}').chat_template || '');
   return { wasm, agent, chat: new wasm.WebChat(tokenizerBytes, template, genaiConfigText) };
@@ -310,17 +320,23 @@ const OPS = {
     }
   },
   // One agent run: the family's loop in this worker, its events streamed; an act waits for agentDecide from the page.
+  // With `endpoint` ({url, model, apiKey}) the hub's endpoint generate answers instead of the loaded model.
   async agent(message) {
-    if (!text) throw refuse('not-loaded', 'load the text model first');
-    const { loaded, session, spec, chat, wasm, agent, gen } = await text;
-    const run = agent.agentRun({ gen, ort: loaded.ort, session: yielding(session), spec, chat, wasm, messages: message.messages || [],
+    const remote = message.endpoint || null;
+    if (!text && !remote) throw refuse('not-loaded', 'load the text model first');
+    const local = remote ? null : await text;
+    const { wasm, agent } = local || await loopModules();
+    const model = local
+      ? { gen: local.gen, ort: local.loaded.ort, session: yielding(local.session), spec: local.spec, chat: local.chat }
+      : { gen: (await import('../javascript/endpoint-generate.mjs')).endpointGen(remote) };
+    const run = agent.agentRun({ ...model, wasm, messages: message.messages || [],
       tools: message.tools || [], options: message.options || {}, readTool,
       onEvent: (event) => self.postMessage(JSON.stringify({ id: message.id, done: false, event })) });
     agents.set(message.id, run);
     running.set(message.id, { abort: () => run.cancel() });
     try {
       await run.done;
-      return { done: true, provenance: loaded.provenance };
+      return local ? { done: true, answered_by: 'local', provenance: local.loaded.provenance } : { done: true, answered_by: 'endpoint', model: remote.model ?? null };
     } finally {
       agents.delete(message.id);
       running.delete(message.id);

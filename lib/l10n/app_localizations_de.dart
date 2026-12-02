@@ -816,6 +816,36 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String visitQuestionsAnsweredBy(String source) {
+    return 'Geantwortet hat $source';
+  }
+
+  @override
+  String visitQuestionsByLocal(String model) {
+    return 'das eigene Modell der Kamera ($model)';
+  }
+
+  @override
+  String visitQuestionsByEndpoint(String model) {
+    return 'der Endpunkt der Kamera ($model)';
+  }
+
+  @override
+  String visitQuestionsApproval(String name, String arguments) {
+    return 'Das Modell der Kamera möchte $name mit $arguments ausführen.';
+  }
+
+  @override
+  String visitQuestionsApproved(String name) {
+    return 'Erlaubt: $name';
+  }
+
+  @override
+  String visitQuestionsDenied(String name) {
+    return 'Abgelehnt: $name';
+  }
+
+  @override
   String get observantAddressTitle => 'ObservANT-Adresse';
 
   @override

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]]: the app's inference worker chats in headless Chrome: plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
+// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]]: the app's inference worker chats in headless Chrome: with --agent first an agent run on a fake endpoint before any model loads, then plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
 'use strict';
 
 const fs = require('node:fs');
@@ -32,8 +32,24 @@ function chat(o) {
   const greedy = { max_new_tokens: o.budget, temperature: 0 };
   // No name is the manifest's first text model, the playground's default.
   const model = o.model ? { model: o.model } : {};
+  const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
+  const pick = { type: 'function', acts: true, function: { name: 'pick', description: 'Pick a number.', parameters: object({ n: { enum: [7] } }, ['n']) } };
   return (async () => {
     const out = {};
+    // No model is loaded yet, so this run is the endpoint's: the page's fake server calls pick, then answers.
+    if (o.agent) {
+      const events = [];
+      const r = await ask({ op: 'agent', messages, tools: [pick], endpoint: { url: `${location.origin}/endpoint`, model: 'fake-model' },
+        options: { max_steps: 2, generation: { max_new_tokens: 16 } } }, (part, id) => {
+        if (!part.event) return;
+        events.push(part.event);
+        if (part.event.kind === 'approval_needed') {
+          worker.postMessage(JSON.stringify({ id: ++next, op: 'agentDecide', target: id, decision: 'approve', call_id: part.event.call_id }));
+          worker.postMessage(JSON.stringify({ id: ++next, op: 'agentDecide', target: id, decision: 'result', call_id: part.event.call_id, ok: true, content: '{"picked":7}' }));
+        }
+      });
+      out.endpoint = { ...r, events };
+    }
     out.plan = await ask({ op: 'planText', backend: o.backend, ...model });
     await mark('planned');
     out.load = await ask({ op: 'loadText', backend: o.backend, ...model });
@@ -47,8 +63,6 @@ function chat(o) {
     out.schema = await ask({ op: 'generate', messages, options: { ...greedy, max_new_tokens: 8, json_schema: '{"enum":[7]}' } });
     // The agent loop over the tiny model's forced calls: an approved act, a denied one, and a read tool the worker answers.
     if (o.agent) {
-      const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
-      const pick = { type: 'function', acts: true, function: { name: 'pick', description: 'Pick a number.', parameters: object({ n: { enum: [7] } }, ['n']) } };
       const status = { type: 'function', acts: false, function: { name: 'webcam_status', description: 'Whether the webcam runs.', parameters: object({}) } };
       const run = async (tools, choice, decide) => {
         const events = [];
@@ -95,10 +109,23 @@ async function main() {
   if (!chrome) { process.stderr.write('web-text-worker: no Chrome\n'); process.exit(2); }
   // Every request in order, so the report shows that no model file was asked for before loadText.
   const requests = [];
+  // A fake OpenAI server, streamed as one: its first turn calls pick, every later one answers in words.
+  const sse = (...chunks) => `${chunks.map((c) => `data: ${JSON.stringify(c)}
+
+`).join('')}data: [DONE]
+
+`;
+  const endpointTurns = [
+    sse({ choices: [{ delta: { tool_calls: [{ index: 0, id: 'e1', function: { name: 'pick', arguments: '{"n":7}' } }] } }] },
+      { choices: [{ delta: {}, finish_reason: 'tool_calls' }], usage: { prompt_tokens: 30, completion_tokens: 9 } }),
+    sse({ choices: [{ delta: { content: 'Seven' } }] }, { choices: [{ delta: { content: '.' }, finish_reason: 'stop' }] }),
+  ];
+  let endpointCalls = 0;
   const server = await serveRoutes((pathname) => {
     requests.push(pathname);
     if (pathname === '/') return { body: '<!doctype html><meta charset="utf-8"><title>web text worker</title>', type: 'text/html' };
     if (pathname.startsWith('/mark/')) return { body: 'ok', type: 'text/plain' };
+    if (pathname === '/endpoint/v1/chat/completions') return { body: endpointTurns[Math.min(endpointCalls++, 1)], type: 'text/event-stream' };
     const file = within(app, pathname.slice(1));
     return file && fs.existsSync(file) ? { file } : null;
   }, ISOLATION);

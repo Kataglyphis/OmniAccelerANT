@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
+import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -33,6 +34,42 @@ class VisitQuestionFailure {
 }
 
 String? _text(Object? value) => value is String ? value : null;
+
+const String _approvePath = '/ask/approve';
+
+/// An act `/ask`'s loop waits to have approved: `approval_needed`'s `run_id`, `call_id`, `name` and `arguments`.
+@immutable
+class VisitApproval {
+  const VisitApproval({
+    required this.runId,
+    required this.callId,
+    required this.name,
+    required this.arguments,
+  });
+
+  final String runId;
+  final String callId;
+  final String name;
+
+  /// The call's arguments as JSON text.
+  final String arguments;
+
+  /// `null` unless [json] names the run, the call and the act.
+  static VisitApproval? parse(Object? json) {
+    if (json is! Map) return null;
+    final runId = _text(json['run_id']);
+    final callId = _text(json['call_id']);
+    final name = _text(json['name']);
+    if (runId == null || callId == null || name == null) return null;
+    final arguments = json['arguments'];
+    return VisitApproval(
+      runId: runId,
+      callId: callId,
+      name: name,
+      arguments: arguments is String ? arguments : jsonEncode(arguments ?? {}),
+    );
+  }
+}
 
 /// Questions to ObservANT's `/ask` and `/summary`; it holds one conversation for the panel.
 class VisitQuestionsController extends ChangeNotifier {
@@ -66,6 +103,13 @@ class VisitQuestionsController extends ChangeNotifier {
   String? facts;
   VisitQuestionFailure? failure;
 
+  /// The act the camera's model waits on; [decide] answers it, a new question drops it.
+  VisitApproval? approval;
+
+  /// The last answer's `answered_by` (`local` or `endpoint`) and `model`.
+  String? answeredBy;
+  String? answeredModel;
+
   Map<String, Object> _context() => <String, Object>{
     'tz_offset_min': now().timeZoneOffset.inMinutes,
     if (language == 'de' || language == 'en') 'language': language,
@@ -77,12 +121,46 @@ class VisitQuestionsController extends ChangeNotifier {
     final streamed = stream;
     return streamed == null
         ? _run(question, '/ask', body, _readAnswer)
-        : _runStreamed(question, body, streamed);
+        : _runStreamed(question, '/ask', body, streamed);
+  }
+
+  /// Approves or denies [approval] under the user's turn [shown]; the run goes on as `/ask` would.
+  Future<void> decide(String shown, {required bool approve, String? reason}) {
+    final waiting = approval;
+    if (waiting == null || busy) return Future<void>.value();
+    final body = <String, Object>{
+      'run_id': waiting.runId,
+      'call_id': waiting.callId,
+      'approve': approve,
+      'reason': ?reason,
+    };
+    final streamed = stream;
+    return streamed == null
+        ? _run(shown, _approvePath, body, _readAnswer)
+        : _runStreamed(shown, _approvePath, body, streamed);
   }
 
   String? _readAnswer(Map<String, dynamic> json) {
-    facts = _text(json['facts']);
+    facts = _text(json['facts']) ?? facts;
     return _text(json['answer']);
+  }
+
+  void _readWho(Map<String, dynamic>? json) {
+    answeredBy = _text(json?['answered_by']);
+    answeredModel = _text(json?['model']);
+  }
+
+  /// A 202: the loop waits on an act; the facts stay, the empty bubble goes.
+  void _waits(String body) {
+    final json = decodeJsonObject(body);
+    final waiting = VisitApproval.parse(json?['approval_needed']);
+    if (waiting == null) {
+      failure = VisitQuestionFailure(body);
+    } else {
+      approval = waiting;
+      facts = _text(json?['facts']) ?? facts;
+    }
+    _end(null);
   }
 
   /// Asks for today's summary under [title]; a day without visits gets no model's words.
@@ -99,7 +177,7 @@ class VisitQuestionsController extends ChangeNotifier {
     Map<String, Object> body,
     String? Function(Map<String, dynamic> json) read,
   ) async {
-    final cancel = _begin(shown);
+    final cancel = _begin(shown, goesOn: path == _approvePath);
     if (cancel == null) return;
     final reply = await post(path, body, cancel: cancel.future);
     if (cancel.isCompleted) {
@@ -107,6 +185,8 @@ class VisitQuestionsController extends ChangeNotifier {
     } else if (reply == null) {
       failure = const VisitQuestionFailure(null);
       _end(null);
+    } else if (reply.status == 202) {
+      _waits(reply.body);
     } else if (reply.status != 200) {
       failure = VisitQuestionFailure(reply.body);
       _end(null);
@@ -116,12 +196,15 @@ class VisitQuestionsController extends ChangeNotifier {
   }
 
   /// The question and an empty, streaming bubble; `null` while another question runs.
-  Completer<void>? _begin(String shown) {
+  Completer<void>? _begin(String shown, {bool goesOn = false}) {
     if (busy) return null;
     final cancel = _cancel = Completer<void>();
     failure = null;
-    // The facts of an earlier answer say nothing about this one.
-    facts = null;
+    approval = null;
+    answeredBy = null;
+    answeredModel = null;
+    // The facts of an earlier answer say nothing about this one; an approval goes on with them.
+    if (!goesOn) facts = null;
     _messages
       ..add(ChatEntry(role: ChatRole.user, text: shown))
       ..add(
@@ -133,12 +216,13 @@ class VisitQuestionsController extends ChangeNotifier {
 
   Future<void> _runStreamed(
     String shown,
+    String path,
     Map<String, Object> body,
     VisitQuestionStream streamed,
   ) async {
-    final cancel = _begin(shown);
+    final cancel = _begin(shown, goesOn: path == _approvePath);
     if (cancel == null) return;
-    final reply = await streamed('/ask', body, cancel: cancel.future);
+    final reply = await streamed(path, body, cancel: cancel.future);
     if (cancel.isCompleted) return _end(null);
     if (reply == null) {
       failure = const VisitQuestionFailure(null);
@@ -156,6 +240,7 @@ class VisitQuestionsController extends ChangeNotifier {
       return _end(null);
     }
     if (cancel.isCompleted) return _end(null);
+    if (reply.status == 202) return _waits(text);
     if (reply.status != 200) {
       failure = VisitQuestionFailure(text);
       return _end(null);
@@ -163,7 +248,7 @@ class VisitQuestionsController extends ChangeNotifier {
     _answered(text, _readAnswer);
   }
 
-  /// `/ask`'s NDJSON: the facts, each piece into the open bubble, then `done` or `error`.
+  /// `/ask`'s NDJSON: the facts, each piece into the open bubble, then `done`, `approval_needed` or `error`.
   Future<void> _readLines(
     Stream<List<int>> body,
     Completer<void> cancel,
@@ -182,7 +267,18 @@ class VisitQuestionsController extends ChangeNotifier {
           failure = VisitQuestionFailure(_text(json['error']));
           return _end(null);
         }
+        if (json.containsKey('approval_needed')) {
+          approval = VisitApproval.parse(json['approval_needed']);
+          if (approval == null) {
+            failure = VisitQuestionFailure(line);
+            return _end(null);
+          }
+          final said = answer.toString();
+          return _end(said.trim().isEmpty ? null : said);
+        }
         if (json.containsKey('done')) {
+          final figures = json['done'];
+          _readWho(figures is Map<String, dynamic> ? figures : null);
           done = true;
           break;
         }
@@ -222,6 +318,7 @@ class VisitQuestionsController extends ChangeNotifier {
   ) {
     final json = decodeJsonObject(body);
     final answer = json == null ? null : read(json);
+    _readWho(json);
     if (answer == null) {
       failure = VisitQuestionFailure(body);
     } else if (answer.trim().isEmpty) {
@@ -406,6 +503,22 @@ class _QuestionsBody extends StatelessWidget {
             onStop: controller.stop,
           ),
         ),
+        if (controller.approval case final VisitApproval waiting)
+          _ApprovalCard(controller: controller, waiting: waiting),
+        if (controller.answeredBy case final String by)
+          Text(
+            l10n.visitQuestionsAnsweredBy(switch (by) {
+              'local' => l10n.visitQuestionsByLocal(
+                controller.answeredModel ?? '?',
+              ),
+              'endpoint' => l10n.visitQuestionsByEndpoint(
+                controller.answeredModel ?? '?',
+              ),
+              _ => by,
+            }),
+            key: const ValueKey<String>('visitAnsweredBy'),
+            style: theme.textTheme.bodySmall,
+          ),
         if (failure != null)
           Text(
             failure.reason == null
@@ -419,6 +532,57 @@ class _QuestionsBody extends StatelessWidget {
             children: [SelectableText(facts)],
           ),
       ],
+    );
+  }
+}
+
+/// The act the camera's model waits on, with Approve and Deny; nothing runs before Approve.
+class _ApprovalCard extends StatelessWidget {
+  const _ApprovalCard({required this.controller, required this.waiting});
+
+  final VisitQuestionsController controller;
+  final VisitApproval waiting;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final words = AnthologyLocalizations.of(context)!;
+    void decide(bool approve) => unawaited(
+      controller.decide(
+        approve
+            ? l10n.visitQuestionsApproved(waiting.name)
+            : l10n.visitQuestionsDenied(waiting.name),
+        approve: approve,
+      ),
+    );
+    return Card(
+      key: const ValueKey<String>('visitApproval'),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 8,
+          children: [
+            Text(l10n.visitQuestionsApproval(waiting.name, waiting.arguments)),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              children: [
+                OutlinedButton(
+                  key: const ValueKey<String>('visitDeny'),
+                  onPressed: controller.busy ? null : () => decide(false),
+                  child: Text(words.agentDeny),
+                ),
+                FilledButton(
+                  key: const ValueKey<String>('visitApprove'),
+                  onPressed: controller.busy ? null : () => decide(true),
+                  child: Text(words.agentApprove),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
