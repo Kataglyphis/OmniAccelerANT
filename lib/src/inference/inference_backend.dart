@@ -233,6 +233,7 @@ class ImageDetection {
     required this.height,
     required this.detections,
     required this.ms,
+    this.engine,
   });
 
   factory ImageDetection.fromJson(Map<String, Object?> json) => ImageDetection(
@@ -250,6 +251,7 @@ class ImageDetection {
           in (json['ms'] is Map ? json['ms']! as Map : const {}).entries)
         if (entry.value is num) '${entry.key}': (entry.value as num).toDouble(),
     },
+    engine: json['engine'] is String ? json['engine']! as String : null,
   );
 
   final int width;
@@ -258,6 +260,9 @@ class ImageDetection {
 
   /// Milliseconds per step: decode, preprocess, run and postprocess.
   final Map<String, double> ms;
+
+  /// The engine that ran the image, such as `ort on directml`; `null` where the build cannot name it.
+  final String? engine;
 
   /// The whole time for the image.
   double get totalMs => ms.values.fold(0, (a, b) => a + b);

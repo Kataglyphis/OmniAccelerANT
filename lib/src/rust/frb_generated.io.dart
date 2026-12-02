@@ -163,6 +163,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  ImageDetectionRun dco_decode_image_detection_run(dynamic raw);
+
+  @protected
   InferenceDevice dco_decode_inference_device(dynamic raw);
 
   @protected
@@ -469,6 +472,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
+  ImageDetectionRun sse_decode_image_detection_run(
+    SseDeserializer deserializer,
+  );
 
   @protected
   InferenceDevice sse_decode_inference_device(SseDeserializer deserializer);
@@ -840,6 +848,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_image_detection_run(
+    ImageDetectionRun self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_inference_device(

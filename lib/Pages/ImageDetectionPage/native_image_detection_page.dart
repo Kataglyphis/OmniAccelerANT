@@ -9,10 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 
-/// Still-image detection in the desktop app: a picture chosen in the system's file dialog, through the Rust core's `detectRgba`.
+/// Still-image detection in the desktop app: a picture chosen in the system's file dialog, through the Rust core's `detectRgbaOn`.
 class NativeImageDetectionPage extends StatefulWidget {
   const NativeImageDetectionPage({
     super.key,
@@ -41,6 +42,8 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
   ImageDetection? _detection;
   String? _error;
   bool _busy = false;
+  // The picker's device; empty keeps the default device.
+  String _device = '';
 
   Future<void> _pickAndDetect() async {
     if (_busy) return;
@@ -60,7 +63,10 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
         mimeTypes: imageDetectionMimeTypes,
       );
       if (picked != null) {
-        detection = await (widget.detect ?? detectImageNatively)(picked.bytes);
+        final detect = widget.detect;
+        detection = await (detect != null
+            ? detect(picked.bytes)
+            : detectImageNatively(picked.bytes, device: _device));
         image = picked.bytes;
       }
     } on Object catch (e) {
@@ -142,6 +148,23 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
                       ),
                     ),
                   ),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: ExecutionProviderPicker(
+                      providers: ExecutionProviders.instance,
+                      offered: (p) => p.detectorDevices,
+                      value: _device,
+                      onChanged: (value) => setState(() => _device = value),
+                      label: l10n.deviceNav,
+                      probeTooltip: l10n.epProbe,
+                      enabled: !_busy,
+                    ),
+                  ),
+                  if (detection?.engine case final engine?)
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: ExecutionProviderChip(engine: engine),
+                    ),
                   const SizedBox(height: 12),
                   if (error != null)
                     Text(

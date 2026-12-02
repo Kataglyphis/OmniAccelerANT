@@ -9,9 +9,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'webcam.dart';
 
-// These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `new`, `profile_person_detection_impl`
-// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ModelCache`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `eq`, `fmt`
+// These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detect_rgba_run_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `load_on_device`, `new`, `profile_person_detection_impl`
+// These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DetectionRun`, `ModelCache`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`
 
 /// The detector's class names, at their class ids.
 List<String> detectorLabels() =>
@@ -24,6 +24,21 @@ List<DetectionBox> detectRgba({
   required int height,
   required Int64List classes,
 }) => RustLib.instance.api.crateApiOnnxDetectRgba(
+  rgba: rgba,
+  width: width,
+  height: height,
+  classes: classes,
+);
+
+/// [`detect_rgba`] on a named device from [`inference_devices`]; an empty name keeps the default device. A device that cannot load fails with its name, it never falls back to the CPU.
+ImageDetectionRun detectRgbaOn({
+  required String device,
+  required List<int> rgba,
+  required int width,
+  required int height,
+  required Int64List classes,
+}) => RustLib.instance.api.crateApiOnnxDetectRgbaOn(
+  device: device,
   rgba: rgba,
   width: width,
   height: height,
@@ -86,6 +101,32 @@ List<Detection> detectPersonsRgba({
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Detection>>
 abstract class Detection implements RustOpaqueInterface {}
+
+/// What [`detect_rgba_on`] found, and the engine that ran it: `backend` and `execution_provider` as the webcam chips name them.
+class ImageDetectionRun {
+  final List<DetectionBox> boxes;
+  final String backend;
+  final String executionProvider;
+
+  const ImageDetectionRun({
+    required this.boxes,
+    required this.backend,
+    required this.executionProvider,
+  });
+
+  @override
+  int get hashCode =>
+      boxes.hashCode ^ backend.hashCode ^ executionProvider.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ImageDetectionRun &&
+          runtimeType == other.runtimeType &&
+          boxes == other.boxes &&
+          backend == other.backend &&
+          executionProvider == other.executionProvider;
+}
 
 /// An ORT device as [`inference_devices`] found it in this package on this host.
 class InferenceDevice {

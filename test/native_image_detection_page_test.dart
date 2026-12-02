@@ -14,6 +14,7 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart' show ImageDetectionRun;
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
@@ -37,6 +38,14 @@ DetectionBox _box(int classId, double score) => DetectionBox(
 /// Two cats, a dog under the threshold and an id past the label list, as the Rust core answers for every class.
 class _Detector extends FakeDetectorLabelsApi {
   final List<(int, int, List<int>)> frames = [];
+  final List<String> devices = [];
+
+  static final List<DetectionBox> _boxes = <DetectionBox>[
+    _box(15, 0.93),
+    _box(15, 0.81),
+    _box(16, 0.39),
+    _box(99, 0.5),
+  ];
 
   @override
   List<DetectionBox> crateApiOnnxDetectRgba({
@@ -46,12 +55,24 @@ class _Detector extends FakeDetectorLabelsApi {
     required Int64List classes,
   }) {
     frames.add((width, height, <int>[for (final c in classes) c.toInt()]));
-    return <DetectionBox>[
-      _box(15, 0.93),
-      _box(15, 0.81),
-      _box(16, 0.39),
-      _box(99, 0.5),
-    ];
+    return _boxes;
+  }
+
+  @override
+  ImageDetectionRun crateApiOnnxDetectRgbaOn({
+    required String device,
+    required List<int> rgba,
+    required int width,
+    required int height,
+    required Int64List classes,
+  }) {
+    devices.add(device);
+    frames.add((width, height, <int>[for (final c in classes) c.toInt()]));
+    return ImageDetectionRun(
+      boxes: _boxes,
+      backend: 'ort',
+      executionProvider: 'cpu',
+    );
   }
 }
 
@@ -98,6 +119,26 @@ void main() {
       [('cat', 15, 0.93), ('cat', 15, 0.81), ('99', 99, 0.5)],
     );
     expect(found.ms.keys, ['decode', 'run']);
+    expect(detector.devices.last, '');
+    expect(found.engine, 'ort on cpu');
+  });
+
+  testWidgets('the page names the engine that ran the picture', (tester) async {
+    await _pumpNative(
+      tester,
+      files: _picking(_png),
+      detect: (_) async => const ImageDetection(
+        width: 2,
+        height: 3,
+        detections: <Detection>[],
+        ms: <String, double>{},
+        engine: 'ort on cpu',
+      ),
+    );
+    expect(find.text('ort on cpu'), findsNothing);
+
+    await _choose(tester);
+    expect(find.text('ort on cpu'), findsOneWidget);
   });
 
   testWidgets('a chosen picture shows its two cats and their boxes', (

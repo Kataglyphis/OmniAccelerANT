@@ -199,8 +199,8 @@ Owned elsewhere:
   Android's Agent tab, hidden until then (`agentTabOffered`).
 - TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
-- TP-W4.2's Images half, `detect_rgba` on a named device that reports its engine: OxidANT (not filed yet; the
-  pin's `detect_rgba` takes no device and returns only boxes).
+- TP-W4.2's Images half, `detect_rgba_on` on a named device that reports its engine: OxidANT 3f7300b9 (done, 2026-12-03;
+  the pin before it had only `detect_rgba`, with no device and no engine).
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308.
 - TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin.
@@ -284,9 +284,9 @@ Owned elsewhere:
   and sends `WebcamStreamConfig.device`; the AI page offers only `textProviders()`; both chip the running engine,
   and an ObservANT line chips `/healthz`'s `backend` and `execution_provider` (`lib/src/inference/execution_providers.dart`;
   `test/execution_providers_test.dart`, `test/rust_webcam_view_test.dart`, `test/ai_playground_test.dart`,
-  `test/detection_status_test.dart`). Left: the Images page's picker and chip, which need OxidANT's `detect_rgba` on a
-  named device reporting its engine (*Owned elsewhere*), and the model's name in each chip. Done when the Images page
-  shows the running EP too.
+  `test/detection_status_test.dart`). The Images page has its picker and chip now (OxidANT 3f7300b9's `detect_rgba_on`
+  reports the engine; `test/native_image_detection_page_test.dart`: the chip shows `ort on cpu`, the wrapper keeps the
+  engine). Left: the model's name in each chip. Done when the chips name the model too.
 - [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
   runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
