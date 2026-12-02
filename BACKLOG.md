@@ -149,12 +149,9 @@ what the owner's goal still lacks.
   `:latest` 7d4d4129). `set_guidance("json_schema", ...)` loaded on both the tiny model and
   SmolLM2-135M; a schema with `maxLength`, no extra properties and fixed whitespace makes the tiny
   model decode `{"a":"#$%"}` and stop at its end token, so schema tests need no SmolLM2 fallback.
-  An unbounded schema lets the tiny model emit whitespace until the budget ends. At that probe
-  Windows' GenAI was built without guidance (hub LAI-H2), so a schema there answered the
-  unsupported error. The hub pin d66d390 builds it with llguidance (the hub's
-  `windows/scripts/build/Build-OnnxGenaiFromSource.ps1:66`), and OxidANT 254b7ea and AccelerANTgine
-  2fb3ab7, both newer than the pins here, expect a schema answer there. No test here runs a
-  schema on Windows (`integration_test/text_generate_test.dart` is Linux-only).
+  An unbounded schema lets the tiny model emit whitespace until the budget ends. Windows x64's GenAI
+  has llguidance, and `text_generate_test.dart`'s schema case is wired into both Windows lanes
+  (arm64 skips it until hub LAI-H2), but no Windows run has answered it yet (TP-W2.2).
 
 ## Open — target parity (owner plan 2026-11-30)
 
@@ -193,7 +190,8 @@ accelerators. The owner's decisions of 2026-11-30, which override older wording 
 Owned elsewhere:
 
 - TP-W1.7's image half (espup and ESP-IDF in the image): hub CON309.
-- TP-W2.1's hub half (staging the chain GenAI after the ORT): hub CON310; GenAI's relative run path: hub CON307.
+- TP-W2.1's GPU half (CUDA GenAI for NVIDIA, D3D12Core for DirectML): hub CON332; GenAI's relative run path: hub
+  CON307.
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
 - TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
   hub `docs/language-ai.md` LAI-M4.
@@ -216,8 +214,8 @@ Owned elsewhere:
 - [ ] **TP-W0.3: `/app/` publishes only a SHA the browser suites passed** (S, ★★★). Since 2026-11-30 `docs.yml`
   publishes only after every other push run of its commit is green (hub `build-docs.yml` `await-green`, 089bbd89),
   and skips a commit the branch moved past. Since 2026-12-01 it also needs a green `web / Flutter web build` at the
-  commit (hub `await-green-jobs`, fadf44e9f) and otherwise withholds the publish. Left: the live proof, a docs run
-  on a push without `[ci web]` whose await-green job ends `withheld` with no publish; and `main` publishes only
+  commit (hub `await-green-jobs`, fadf44e9f) and otherwise withholds the publish: docs run 46693238507, on a push
+  without `[ci web]`, ended `withheld` and skipped the publish. Left: `main` publishes only
   once `release.yml`, `gpu-promote`'s `gpu-receipts` environment included, completes green within the 300 min
   wait (TP-W3.1). Inference in the live check: hub CON311.
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
@@ -232,7 +230,7 @@ Owned elsewhere:
 - [ ] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
-  a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA and D3D12Core for DirectML. Linux is proven:
+  a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA and D3D12Core for DirectML (hub CON332). Linux is proven:
   run 46477723196 decoded `defg` with the bundle and with the `.deb`, AppImage and tarball on a bare Ubuntu 26.04
   (TP-W1.4, done), and 46487520327 decoded it with the installed MSI and MSIX on x64 and arm64. The llguidance crates' original texts are generated from its pinned Cargo.lock
   (`scripts/licenses/vendor/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4).
@@ -242,8 +240,11 @@ Owned elsewhere:
   a16bbcc5, `native_model_panel.dart`), the typed field is gone, and `text_generate_test.dart` refuses a served archive
   with a changed byte, decodes the whole one, and downloads SmolLM2 through the page's store; the web refuses a
   mirror with a changed byte (`test-web-text-generation.sh`, local run green). In the image the Linux test passed 7 of 7,
-  SmolLM2 downloaded from its GitHub release and answering `Paris`. Left: the Linux and both Windows lanes' runs of
-  that test, and the browser's SmolLM2 load on the lane (`OMNI_WEB_TEXT_LLM=1`).
+  SmolLM2 downloaded from its GitHub release and answering `Paris`; the Linux x64 lane passed it (run 46746568251).
+  Left: both Windows lanes' runs of that test, and the browser's SmolLM2 load on the lane (`OMNI_WEB_TEXT_LLM=1`).
+  On Windows the Debug jobs' `desktop_test.dart` fails its setUpAll (`Should not initialize flutter_rust_bridge
+  twice`, `text_generate_test.dart:115`'s own `RustLib.init`) while the step reports passed (runs 46594130152,
+  46760309640), so none of its tests runs there.
 - [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). Since 2026-12-01 the code is
   in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
   file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,
@@ -261,7 +262,7 @@ Owned elsewhere:
   linking hub `docs/linux-accelerator-images.md`; never bundle CUDA. Done when a GPU package started without the
   runtime names the missing library and the doc page states the versions (with TP-W10.2).
 - [ ] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). CPU and GPU MSI/MSIX share one identity
-  (project-operations.md:89-91); Linux already names its packages `-nvidia`/`-amd`. Done when the CPU, NVIDIA and AMD
+  (project-operations.md:78-80); Linux already names its packages `-nvidia`/`-amd`. Done when the CPU, NVIDIA and AMD
   installers install side by side and remove cleanly.
 - [ ] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Lists what OxidANT TP-W4.1
   reports as loadable; the LLM provider list filtered the same way; the remote chip reads ObservANT `/healthz`
@@ -297,12 +298,14 @@ Owned elsewhere:
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval.
 - [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). `integration_test/agent_test.dart` runs on the Linux
-  lanes and in `desktop_test.dart` on both Windows lanes; a reordered call script fails it (2026-12-01, in the
-  image). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
-  read tool (2026-12-02, `test-web-text-generation.sh`). Left: one Qwen3-0.6B run per accelerator.
+  lanes; a reordered call script fails it (2026-12-01, in the image). It is wired into `desktop_test.dart` on both
+  Windows lanes, which runs none of its tests yet (TP-W2.2). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
+  read tool (2026-12-02, `test-web-text-generation.sh`). Left: the Windows lanes, and one Qwen3-0.6B run per
+  accelerator.
 - [ ] **TP-W6.11: the web agent on a configured endpoint** (S-M, ★★). The web's Agent tab runs only on the browser's
   loaded model: OxidANT's bridge has no loop on wasm32, and `text-web-agent.mjs` drives an ORT session. Owner
-  decision: local first, the endpoint second. Needs a JS generate over the endpoint that `agentRun` can call. Done
+  decision: local first, the endpoint second. The JS generate over the endpoint is hub CON339's
+  `endpoint-generate.mjs` (done 2026-12-02, newer than the hub pin here); left: the pin and `agentRun` over it. Done
   when the web's Agent tab answers through a configured endpoint while no browser model is loaded.
 - [ ] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The worker loads `qwen3_0_6b` by `model`
   with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image); the browser test checks the call, never
@@ -351,8 +354,9 @@ Owned elsewhere:
 - TP-W10.2, GPU host versions in the docs: TP-W3.3.
 - [ ] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
   Hailo section state the owner's decisions.
-- [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model; the contract rows in hub
-  `docs/language-ai.md`. Depends on hub CON308.
+- [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model are in
+  `ai-playground.md` § *Agent mode* (2026-12-01). Left: the contract rows in hub `docs/language-ai.md`. Depends on hub
+  CON308.
 - [ ] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
   badge for each on-request lane's last run and camera-streaming.md's parts are separate pages in
   `generate-docs.sh`'s page list.
@@ -550,10 +554,9 @@ name is under `lib/Pages/StreamPage/`.
 
 - [ ] **On Android a camera that dies still shows "Playing"** (M, ★★). Read from the code, on no device. After the
   start nothing reads the GStreamer bus: `android/src/main/cpp/gstreamer_native.cpp` reads it only inside a failing
-  call (686, 706, 748), `logBusMessages` (117-150) has no caller, and "Playing" is Dart's own bool. `play()` returns
-  true after a wait that timed out (752), and the wait is cut to 15 s (500-502) while the text says 20 s (702).
-  Nothing under `lib/` watches the app's lifecycle, so nothing stops the pipeline in the background, and a camera
-  permission granted later in the system settings needs an app restart. Closing the activity during a slow start can
+  call (686, 706, 750), `logBusMessages` (117-150) has no caller, and "Playing" is Dart's own bool. The lifecycle is
+  watched only to retry a start the camera permission stopped (`didChangeAppLifecycleState`, 091d3bf), so nothing
+  stops the pipeline in the background. Closing the activity during a slow start can
   freeze it for up to 15 s: `onDetachedFromEngine` disposes on the platform thread and waits for `g_mutex`, which a
   waiting `setPipeline` holds. The first step is done (2026-11-16): `play()` answers false when its wait runs out,
   which reaches Dart as the existing play error instead of "Playing", and the texts say 15 s. Next: a
@@ -562,28 +565,27 @@ name is under `lib/Pages/StreamPage/`.
   wait. Stays fixed by Dart tests on a faked `state` and by the emulator check of the first row.
 
 - [ ] **The plugin pipeline's state machine is widget code** (L, ★★). `stream_page.dart` keeps the pipeline state and
-  the fallback chain in the page's `State` with `setState` (73-125, 191-298). There is no busy guard: two source
+  the fallback chain in the page's `State` with `setState` (91-99, 217-324). There is no busy guard: two source
   presses overlap, the first one's `play()` then fails with `command_failed`, and its fallback can override the second
-  choice (198-244). Each test of it boots the whole app and waits 1 s of real time
+  choice (217-284). Each test of it boots the whole app and waits 1 s of real time
   (`test/support/stream_page_app.dart:25-29`). First step: only this pipeline moves into a pure-Dart `PluginPipelineController`, a `ChangeNotifier`
   over an `invoke` function with the phases idle, starting, playing, paused and failed, a busy guard and a typed
   problem. The web controller (`stream_controller.dart`) and `RustWebcamView` stay as they are; one status widget
   and its l10n keys for all three can follow. Stays fixed by controller tests with `fake_async` (overlapping
-  requests, a stop during a start) and a source test that fails on `invokeMethod(` under `lib/Pages`; that test
-  also needs the typed `create` of the MethodChannel row (`rust_webcam_view.dart:95`).
+  requests, a stop during a start) and a source test that fails on `invokeMethod(` under `lib/Pages`, beside
+  `test/plugin_channel_test.dart`'s `MethodChannel(` check (the typed `NativeInferenceChannel`, ca862f3).
 
 ## Open — oxidation roadmap
 
 The owner's decisions of 2026-11-21 on the oxidation review (D1 to D17, all as recommended): this app keeps
 flutter_rust_bridge, drops its AccelerANTgine submodule, and takes new Rust API in one bundled regeneration.
 
-- [ ] **Move the OxidANT pin to develop** (S–M, ★★★). The pin is 3fbb6a38 (2026-11-28, `kataglyphis_text_web`), and
-  OxidANT develop has moved on. The previous pin 02f7c97 passed Linux x64 (run 46190115352, `text_generate_test.dart`
-  with its `modelLoadFailed` case), Windows x64 and arm64 (46109117274), Android (46132772625) and Linux arm64
-  (46185227638); the Windows arm64 device job (*Cross build (arm64 natives) / run on windows-11-arm*) was skipped in
-  both 46109117274 and 46185227638. On 3fbb6a38 the web lane passed (46205011898) and Linux x64 failed
-  (46205011758). Left: the next move to OxidANT develop, a `[ci all]` run on it, and a Windows arm64 device run
-  that is not skipped.
+- [ ] **Move the OxidANT pin to develop** (S–M, ★★★). The pin is d86529c6 (2026-12-02, llguidance and the agent loop
+  in `kataglyphis_text_web`); OxidANT develop is two commits further (df2815e1). On d86529c6 Linux x64 passed (run
+  46804850885), and run 46804851025 passed web, Android, Linux arm64 and the Windows arm64 app; Windows x64 Debug and
+  the Windows x64 ObservANT package failed on a runner without a Docker daemon, and the Windows arm64 device job
+  (*Cross build (arm64 natives) / run on windows-11-arm*) was skipped again. Left: the next move to OxidANT develop,
+  a `[ci all]` run on it, and a Windows arm64 device run that is not skipped.
 
 ## Open — native C++ gates from the BeschleunigerBallett comparison
 
@@ -598,7 +600,8 @@ CON294.
   hub's `Sanitizers.cmake` through `kci_plugin_quality`; AccelerANTgine's PUBLIC options carried them until then.
   Done since 2026-11-28: the arm64 Debug job's name, the Windows texture's `size_t` size math, the seeded ABI case,
   and OxidANT's length check before `knt_push_frame` (OxidANT 7a97c60, here with the next OxidANT pin).
-- [ ] **Smaller native steps** (S each, ★). `/guard:cf` on the Windows runner after CON290, CET only after a launch
+- [ ] **Smaller native steps** (S each, ★). `/guard:cf` on the Windows runner (the plugin has it from the hub's `Hardening.cmake` since a6ee053;
+  hub CON290 is done), CET only after a launch
   smoke on CET-capable hardware (D8); `--privileged` dropped from `web.yml:56` and
   `linux-gpu-candidates.yml:119` if the lanes stay green; the Windows compiler cache fixed (0.94 % hits, save skipped,
   job 133499378065) before the hub hands its key to the other repos; D3's size change, read from the release
@@ -636,7 +639,7 @@ Owner decision 2026-11-20: only real code duplicates are merged; a pair that sha
 or fixture stubs stays, and a deliberate one gets a `code-dupes.allow` row with its reason. The rows below are of that kind.
 
 - [ ] `code-dupes.allow:2` budget 103 (allow_budget_total): libjpeg-turbo's and pcre2's verbatim BSD licence texts
+- [ ] `scripts/linux/tests/test-detect-check.sh:23` 92 shared shingles with scripts/linux/tests/test-text-check.sh:22 (duplicated_blocks)
 - [ ] `scripts/linux/tests/test-check-packaged-onnx-runtime.sh:1` 48 shared shingles with scripts/linux/tests/test-check-packaged-onnx-runtime.sh:58 (duplicated_blocks)
-- [ ] `scripts/windows/tests/OrtRunner.Tests.ps1:153` 41 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:233 (duplicated_blocks)
-- [ ] `scripts/windows/tests/DetectorModel.Tests.ps1:31` 32 shared shingles with scripts/windows/tests/OnnxSelfCheck.Tests.ps1:3 (duplicated_blocks)
-- [ ] `scripts/windows/Build-Windows.ps1:5` 29 shared shingles with scripts/windows/Invoke-LinuxLane.ps1:8 (duplicated_blocks)
+- [ ] `scripts/windows/tests/OrtRunner.Tests.ps1:146` 43 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:226 (duplicated_blocks)
+- [ ] `scripts/windows/tests/Installer.PEReuse.Tests.ps1:44` 31 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:291 (duplicated_blocks)
