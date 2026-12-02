@@ -7,6 +7,7 @@ import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
@@ -43,11 +44,15 @@ class RustWebcamView extends StatefulWidget {
   /// Shared with the agent's acts; tests hand in their own.
   final WebcamControl? control;
 
+  /// What the device picker offers; tests hand in a fake probe.
+  final ExecutionProviders? providers;
+
   const RustWebcamView({
     super.key,
     this.width = 1280,
     this.height = 720,
     this.control,
+    this.providers,
   });
 
   @override
@@ -56,6 +61,8 @@ class RustWebcamView extends StatefulWidget {
 
 class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   late final WebcamControl _control = widget.control ?? WebcamControl.instance;
+  late final ExecutionProviders _providers =
+      widget.providers ?? ExecutionProviders.instance;
 
   int? _textureId;
   String? _error;
@@ -169,6 +176,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
         framerate: 30,
         modelPath: _modelPathController.text.trim(),
         scoreThreshold: _scoreThreshold,
+        device: _control.device,
         classes: Int64List.fromList(_classes),
         textureId: PlatformInt64Util.from(textureId),
       ),
@@ -328,7 +336,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
             style: style,
           ),
           if (live.provider case final String provider)
-            Text(provider, key: const ValueKey<String>('inferenceProvider')),
+            ExecutionProviderChip(engine: provider),
         ],
       ),
     );
@@ -393,6 +401,16 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
                 onChanged: (v) => setState(() => _selectedCameraIndex = v),
               ),
             _buildClassPicker(),
+            ExecutionProviderPicker(
+              providers: _providers,
+              offered: (p) => p.detectorDevices,
+              value: _control.device,
+              label: 'Device',
+              probeTooltip: 'Find the devices this package loads',
+              enabled: !_running,
+              onChanged: (String device) =>
+                  setState(() => _control.remember(device: device)),
+            ),
             IconButton(
               tooltip: 'Refresh cameras',
               icon: const Icon(Icons.refresh),

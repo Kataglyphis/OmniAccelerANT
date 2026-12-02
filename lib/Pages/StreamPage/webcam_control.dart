@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
 /// The Stream page's view while it is shown; it runs the session on its texture.
@@ -13,7 +14,7 @@ abstract interface class WebcamHost {
   void applySettings();
 }
 
-/// The Rust webcam's threshold, classes and session, shared by the Stream page and the agent's acts.
+/// The Rust webcam's threshold, classes, device and session, shared by the Stream page and the agent's acts.
 class WebcamControl extends ChangeNotifier {
   WebcamControl();
 
@@ -21,6 +22,9 @@ class WebcamControl extends ChangeNotifier {
 
   double? _threshold;
   List<int> _classes = const <int>[0];
+
+  /// An `inferenceDevices` name or [autoDevice]; a named one that cannot load fails the start.
+  String device = autoDevice;
 
   WebcamHost? _host;
 
@@ -41,8 +45,9 @@ class WebcamControl extends ChangeNotifier {
   }
 
   /// The view's own slider and picker: no restart, the view starts with them.
-  void remember({double? scoreThreshold, List<int>? classes}) {
+  void remember({double? scoreThreshold, List<int>? classes, String? device}) {
     _threshold = scoreThreshold ?? _threshold;
+    this.device = device ?? this.device;
     if (classes != null) _classes = List<int>.unmodifiable(classes);
   }
 

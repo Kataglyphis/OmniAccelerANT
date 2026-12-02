@@ -397,6 +397,7 @@
   "aiSourceEndpoint": "Endpoint",
   "aiSourceLocal": "Local model",
   "aiLocalUnavailable": "This build runs no local model; Linux and Windows builds do through the chain's ONNX Runtime GenAI.",
+  "epProbe": "Find the providers this package loads on this computer",
   "aiProvider": "Execution provider",
   "aiBaseUrl": "Base URL (without /v1)",
   "aiModel": "Model",

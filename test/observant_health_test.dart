@@ -110,6 +110,19 @@ void main() {
       },
     );
 
+    test('names what runs the model, and nothing while detection is off', () {
+      expect(ObservantHealth.parse(_idle)!.engine, 'onnxruntime on cpu');
+      expect(DetectionStatus.fromHealthz(_visit)!.engine, 'onnxruntime on cpu');
+      for (final body in <String>[
+        '{"ok":true,"backend":null,"execution_provider":null}',
+        '{"ok":true,"backend":"ort"}',
+        '{"ok":true,"backend":"","execution_provider":"cpu"}',
+        '{"ok":true,"backend":"ort","execution_provider":7}',
+      ]) {
+        expect(ObservantHealth.parse(body)!.engine, isNull, reason: body);
+      }
+    });
+
     test('is null for anything but an ObservANT answer', () {
       for (final body in <String?>[
         null,

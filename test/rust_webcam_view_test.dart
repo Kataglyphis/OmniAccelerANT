@@ -10,6 +10,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
@@ -22,6 +24,7 @@ class _FakeRustApi extends Fake implements RustLibApi {
   Object? listError;
   final List<WebcamStreamConfig> started = <WebcamStreamConfig>[];
   int stops = 0;
+  int probes = 0;
   StreamController<DetectionEvent>? session;
 
   void reset() {
@@ -31,6 +34,13 @@ class _FakeRustApi extends Fake implements RustLibApi {
     started.clear();
     stops = 0;
     session = null;
+  }
+
+  /// The app's own probe; the page must not run it before a click.
+  @override
+  Future<List<InferenceDevice>> crateApiOnnxInferenceDevices() async {
+    probes++;
+    return const <InferenceDevice>[InferenceDevice(name: 'cpu', loads: true)];
   }
 
   /// Holds the next listing until completed, as the core's device monitor takes about a second.
@@ -99,6 +109,7 @@ Future<List<MethodCall>> _pump(
   WidgetTester tester, {
   int? textureId = 9,
   WebcamControl? control,
+  ExecutionProviders? providers,
 }) async {
   final List<MethodCall> calls = <MethodCall>[];
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_plugin, (
@@ -123,7 +134,12 @@ Future<List<MethodCall>> _pump(
     MaterialApp(
       home: Scaffold(
         body: SingleChildScrollView(
-          child: RustWebcamView(width: 640, height: 480, control: control),
+          child: RustWebcamView(
+            width: 640,
+            height: 480,
+            control: control,
+            providers: providers,
+          ),
         ),
       ),
     ),
@@ -157,6 +173,8 @@ void main() {
     expect(config.modelPath, 'models/cat.onnx');
     expect(config.scoreThreshold, 0.25);
     expect(config.textureId, 9);
+    expect(config.device, 'auto');
+    expect(rust.probes, 0, reason: 'the probe would delay the first frame');
 
     rust.session!.add(_event(boxes: 2, fps: 29.5, ms: 12.3));
     await tester.pump();
@@ -209,6 +227,50 @@ void main() {
     await tester.pump();
     expect(find.text('ort on xnnpack'), findsOneWidget);
   });
+
+  testWidgets(
+    'a probed device reaches the core, the chip names what ran, and a running session keeps its device',
+    (WidgetTester tester) async {
+      final WebcamControl control = WebcamControl();
+      final ExecutionProviders providers = ExecutionProviders(
+        devices: () async => const <InferenceDevice>[
+          InferenceDevice(name: 'cpu', loads: true),
+          InferenceDevice(name: 'cuda', loads: false, reason: 'no driver'),
+          InferenceDevice(name: 'directml', loads: true),
+        ],
+        textProviders: () async => const <String>['cpu', 'dml'],
+      );
+      await _pump(tester, control: control, providers: providers);
+      await tester.tap(find.byKey(const ValueKey<String>('epProbe')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('epPicker')));
+      await tester.pumpAndSettle();
+      expect(find.text('CUDA'), findsNothing);
+      await tester.tap(find.text('DirectML').last);
+      await tester.pumpAndSettle();
+      expect(control.device, 'directml');
+
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(rust.started.single.device, 'directml');
+      rust.session!.add(_event(boxes: 1, provider: 'directml'));
+      await tester.pump();
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(const ValueKey<String>('inferenceProvider')),
+            )
+            .data,
+        'ort on directml',
+      );
+      final DropdownButton<String> picker = tester.widget(
+        find.byKey(const ValueKey<String>('epPicker')),
+      );
+      expect(picker.onChanged, isNull);
+      await tester.tap(find.text('Stop'));
+      await tester.pump();
+    },
+  );
 
   testWidgets('Webcam asks the core for cameras and streams the first one', (
     WidgetTester tester,

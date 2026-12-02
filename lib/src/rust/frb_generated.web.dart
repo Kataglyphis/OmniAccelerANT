@@ -165,6 +165,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 dco_decode_i_64(dynamic raw);
 
   @protected
+  InferenceDevice dco_decode_inference_device(dynamic raw);
+
+  @protected
   List<Detection>
   dco_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     dynamic raw,
@@ -184,6 +187,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Esp32Device> dco_decode_list_esp_32_device(dynamic raw);
+
+  @protected
+  List<InferenceDevice> dco_decode_list_inference_device(dynamic raw);
 
   @protected
   List<Float32List> dco_decode_list_list_prim_f_32_strict(dynamic raw);
@@ -467,6 +473,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
 
   @protected
+  InferenceDevice sse_decode_inference_device(SseDeserializer deserializer);
+
+  @protected
   List<Detection>
   sse_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     SseDeserializer deserializer,
@@ -488,6 +497,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Esp32Device> sse_decode_list_esp_32_device(SseDeserializer deserializer);
+
+  @protected
+  List<InferenceDevice> sse_decode_list_inference_device(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<Float32List> sse_decode_list_list_prim_f_32_strict(
@@ -830,6 +844,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
+  void sse_encode_inference_device(
+    InferenceDevice self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void
   sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     List<Detection> self,
@@ -860,6 +880,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_esp_32_device(
     List<Esp32Device> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_inference_device(
+    List<InferenceDevice> self,
     SseSerializer serializer,
   );
 

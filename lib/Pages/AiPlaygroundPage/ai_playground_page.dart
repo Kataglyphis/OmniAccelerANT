@@ -17,6 +17,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -102,9 +103,13 @@ class AiPlaygroundView extends StatelessWidget {
     required this.controller,
     this.models,
     this.agent,
+    this.providers,
   });
 
   final AiPlaygroundController controller;
+
+  /// What the provider picker offers; tests hand in a fake probe.
+  final ExecutionProviders? providers;
 
   /// The agent mode; null where this build runs no agent loop.
   final AgentModeController? agent;
@@ -143,6 +148,10 @@ class AiPlaygroundView extends StatelessWidget {
             controller.settings.kind == PlaygroundSourceKind.local &&
             // Last: it asks the core, which the endpoint source never needs.
             controller.client.localAvailable;
+        final genAi =
+            browser == null &&
+            controller.settings.kind == PlaygroundSourceKind.local &&
+            controller.client.localAvailable;
         final agentMode = agent?.shown ?? false;
         // The agent takes its model from the panel's downloads whatever the chat's source is.
         final agentModels =
@@ -164,6 +173,15 @@ class AiPlaygroundView extends StatelessWidget {
               l10n.aiPlaygroundTitle,
               style: Theme.of(context).textTheme.headlineSmall,
             ),
+            // GenAI never falls back, so the chosen provider is the one that runs.
+            if (genAi || agentModels)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: ExecutionProviderChip(
+                  engine: 'genai on ${controller.settings.provider}',
+                  textKey: const ValueKey<String>('textProvider'),
+                ),
+              ),
             if (agent case final AgentModeController agent)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8),
@@ -202,6 +220,7 @@ class AiPlaygroundView extends StatelessWidget {
                 PlaygroundSettingsForm(
                   key: ValueKey<int>(controller.restored),
                   controller: controller,
+                  providers: providers,
                 ),
               ],
             ),
@@ -261,9 +280,16 @@ class AiPlaygroundView extends StatelessWidget {
 
 /// The source and generation settings; each change applies to the next message.
 class PlaygroundSettingsForm extends StatelessWidget {
-  const PlaygroundSettingsForm({super.key, required this.controller});
+  const PlaygroundSettingsForm({
+    super.key,
+    required this.controller,
+    this.providers,
+  });
 
   final AiPlaygroundController controller;
+
+  /// GenAI's providers that load here; null takes the app's one probe.
+  final ExecutionProviders? providers;
 
   void _set(PlaygroundSettings next) => controller.updateSettings(next);
 
@@ -307,15 +333,20 @@ class PlaygroundSettingsForm extends StatelessWidget {
     bool inBrowser,
   ) => <Widget>[
     if (s.kind == PlaygroundSourceKind.local && !inBrowser) ...<Widget>[
-      DropdownButtonFormField<String>(
-        initialValue: s.provider,
-        decoration: InputDecoration(labelText: l10n.aiProvider),
-        items: const <DropdownMenuItem<String>>[
-          DropdownMenuItem(value: 'cpu', child: Text('CPU')),
-          DropdownMenuItem(value: 'cuda', child: Text('CUDA')),
-          DropdownMenuItem(value: 'dml', child: Text('DirectML')),
-        ],
-        onChanged: (v) => _set(s.copyWith(provider: v)),
+      Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Align(
+          alignment: Alignment.centerLeft,
+          child: ExecutionProviderPicker(
+            providers: providers ?? ExecutionProviders.instance,
+            offered: (p) => p.textProviders,
+            value: s.provider,
+            label: l10n.aiProvider,
+            probeTooltip: l10n.epProbe,
+            probeOnShow: true,
+            onChanged: (v) => _set(controller.settings.copyWith(provider: v)),
+          ),
+        ),
       ),
     ] else if (!inBrowser) ...<Widget>[
       _field(

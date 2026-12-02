@@ -6,7 +6,7 @@
 #include "ort_device.h"
 #include "utils.h"
 
-#ifdef OMNI_WINDOWS_ORT_DEVICE
+#ifdef OMNI_WINDOWS_ORT_MARKER
 #if !defined(_M_X64) && !defined(__x86_64__)
 #error "Windows GPU builds require an x64 target"
 #endif
@@ -15,10 +15,12 @@
 
 int APIENTRY wWinMain(_In_ HINSTANCE instance, _In_opt_ HINSTANCE prev,
                       _In_ wchar_t *command_line, _In_ int show_command) {
-#ifdef OMNI_WINDOWS_ORT_DEVICE
+#ifdef OMNI_WINDOWS_ORT_MARKER
   ::OutputDebugStringA(OMNI_WINDOWS_ORT_MARKER);
+#endif
+#ifdef OMNI_WINDOWS_ORT_DEVICE
   if (!ConfigureOrtDevice(OMNI_WINDOWS_ORT_DEVICE)) {
-    ::MessageBoxW(nullptr, L"Invalid or unavailable KATAGLYPHIS_ORT_DEVICE for this GPU package.",
+    ::MessageBoxW(nullptr, L"Invalid or unavailable KATAGLYPHIS_ORT_DEVICE for this package.",
                   L"OmniAccelerANT", MB_OK | MB_ICONERROR);
     return EXIT_FAILURE;
   }

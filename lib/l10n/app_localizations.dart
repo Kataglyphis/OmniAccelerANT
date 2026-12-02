@@ -1203,6 +1203,12 @@ abstract class AppLocalizations {
   /// **'This build runs no local model; Linux and Windows builds do through the chain\'s ONNX Runtime GenAI.'**
   String get aiLocalUnavailable;
 
+  /// No description provided for @epProbe.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the providers this package loads on this computer'**
+  String get epProbe;
+
   /// No description provided for @aiProvider.
   ///
   /// In en, this message translates to:

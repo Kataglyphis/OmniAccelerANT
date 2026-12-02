@@ -199,7 +199,8 @@ Owned elsewhere:
   Android's Agent tab, hidden until then (`agentTabOffered`).
 - TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
-- TP-W4.1, the device list and `WebcamStreamConfig.device`: OxidANT TP-W4.1.
+- TP-W4.2's Images half, `detect_rgba` on a named device that reports its engine: OxidANT (not filed yet; the
+  pin's `detect_rgba` takes no device and returns only boxes).
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308.
 - TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin.
@@ -285,13 +286,19 @@ Owned elsewhere:
 - [ ] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). CPU and GPU MSI/MSIX share one identity
   (project-operations.md:78-80); Linux already names its packages `-nvidia`/`-amd`. Done when the CPU, NVIDIA and AMD
   installers install side by side and remove cleanly.
-- [ ] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Lists what OxidANT TP-W4.1
-  reports as loadable; the LLM provider list filtered the same way; the remote chip reads ObservANT `/healthz`
-  (`backend`, `execution_provider`). Done when every page shows the running EP and a provider that cannot load is not
-  offered.
-- [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). `Build-Windows.ps1` defaults to `cpu`; `auto` means
-  DirectML when it works, else the CPU, with the running EP shown. Needs DirectML reports on NVIDIA, AMD and
-  Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
+- [ ] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Stream and AI are in
+  (OxidANT pin 540fa528): the Stream page's *Device* picker probes `inferenceDevices()` on a click, never on start,
+  and sends `WebcamStreamConfig.device`; the AI page offers only `textProviders()`; both chip the running engine,
+  and an ObservANT line chips `/healthz`'s `backend` and `execution_provider` (`lib/src/inference/execution_providers.dart`;
+  `test/execution_providers_test.dart`, `test/rust_webcam_view_test.dart`, `test/ai_playground_test.dart`,
+  `test/detection_status_test.dart`). Left: the Images page's picker and chip, which need OxidANT's `detect_rgba` on a
+  named device reporting its engine (*Owned elsewhere*), and the model's name in each chip. Done when the Images page
+  shows the running EP too.
+- [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
+  runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
+  `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
+  `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
+  and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
 - [ ] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
   browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
   Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold.

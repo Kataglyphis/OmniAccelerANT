@@ -32,7 +32,8 @@ in the image: `Invoke-RunnerOrtProof` stages the texts in the runner's `licenses
 unstamped texts. The stamp guards against stale or edited copies, not a deliberate forgery of
 both stamp and texts.
 
-The Windows x64 build has `-OrtProvider cuda` and `-OrtProvider directml` opt-ins,
+`-OrtProvider` defaults to `auto`: the CPU package, whose stream runs DirectML when it loads, else
+the CPU (`cpu` pins the CPU). The Windows x64 build has `-OrtProvider cuda` and `-OrtProvider directml` opt-ins,
 but both require `-SkipMsixPackaging` for its in-container Flutter packaging. The host
 installer script accepts a GPU runner only with the matching explicit `-OrtProvider` and
 labels its MSI and MSIX as unverified candidates. The GPU opt-ins require an OxidANT pin advertising strict provider

@@ -6,6 +6,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/StreamPage/observant_health.dart';
 import 'package:omni_accelerant/Pages/StreamPage/poll_gate.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/utils/json_utils.dart';
 import 'package:url_launcher/link.dart';
 
@@ -36,7 +37,11 @@ class DetectionStatus {
     this.classes = const <String>['cat'],
     this.dark = false,
     this.rotate,
+    this.engine,
   });
+
+  /// What runs ObservANT's model, `ort on cpu`; `null` from a camera that does not say.
+  final String? engine;
 
   /// How far the picture is turned clockwise, 0, 90, 180 or 270; `null` from a camera that does not say.
   final int? rotate;
@@ -86,6 +91,7 @@ class DetectionStatus {
     return DetectionStatus(
       dark: health.dark,
       rotate: health.rotate,
+      engine: health.engine,
       pixelated: health.pixelated,
       peers: health.peers,
       problem: health.problem,
@@ -353,6 +359,11 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
               const Icon(Icons.warning_amber, size: 18, color: Colors.orange),
               Flexible(child: Text(l10n.observantProblem(problem))),
             ],
+          ),
+        if (status.engine case final engine? when _unreachableSince == null)
+          ExecutionProviderChip(
+            engine: engine,
+            textKey: const ValueKey<String>('remoteInferenceProvider'),
           ),
         if (status.pixelated)
           Row(

@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `history_of`, `status_of`
+// These functions are ignored because they are not marked as `pub`: `engine_device`, `history_of`, `status_of`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `eq`, `fmt`, `from`
 
 /// The agent's read tool over the webcam: counts over the last `window_ms` and up to `max_recent` of its latest boxes.
@@ -327,6 +327,10 @@ class WebcamStreamConfig {
   final String modelPath;
   final double scoreThreshold;
 
+  /// An `inference_devices` name, or `auto`: the package's `KATAGLYPHIS_ORT_DEVICE` when set, else DirectML
+  /// falling back to the CPU on Windows and the CPU elsewhere. A named device that cannot load fails the start.
+  final String device;
+
   /// Class ids to report (see `detector_labels`); empty reports every class.
   final Int64List classes;
 
@@ -344,6 +348,7 @@ class WebcamStreamConfig {
     required this.framerate,
     required this.modelPath,
     required this.scoreThreshold,
+    this.device = r"auto",
     required this.classes,
     required this.textureId,
     this.textureLibrary,
@@ -358,6 +363,7 @@ class WebcamStreamConfig {
       framerate.hashCode ^
       modelPath.hashCode ^
       scoreThreshold.hashCode ^
+      device.hashCode ^
       classes.hashCode ^
       textureId.hashCode ^
       textureLibrary.hashCode;
@@ -374,6 +380,7 @@ class WebcamStreamConfig {
           framerate == other.framerate &&
           modelPath == other.modelPath &&
           scoreThreshold == other.scoreThreshold &&
+          device == other.device &&
           classes == other.classes &&
           textureId == other.textureId &&
           textureLibrary == other.textureLibrary;

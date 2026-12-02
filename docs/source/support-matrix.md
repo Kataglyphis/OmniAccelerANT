@@ -23,8 +23,8 @@ A GPU column claims only what ran with its own accelerator. Until the hardware r
 | C2 Detector contract | yes | no | no | yes | yes | yes | no | no | part | part | no |
 | C3 Overlay | part | part | part | part | part | part | part | part | part | part | no |
 | C4 Class and score controls | part | part | part | part | part | part | part | part | no | yes | no |
-| C5 Provenance | part | no | no | part | part | part | no | no | yes | part | no |
-| C6 EP choice | no | no | no | no | no | no | no | no | part | no | no |
+| C5 Provenance | part | no | no | part | part | part | no | no | yes | yes | no |
+| C6 EP choice | part | no | no | part | part | part | no | no | part | no | no |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | C8 Still image | yes | no | no | yes | yes | yes | no | no | yes | no | no |
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | no |
@@ -40,7 +40,7 @@ A GPU column claims only what ran with its own accelerator. Until the hardware r
 | F1 Navigation by capability | part | part | part | part | part | part | part | part | part | no | part |
 | F2 One camera page | no | no | no | no | no | no | no | no | no | no | no |
 | F3 Translated, saved appearance | no | no | no | no | no | no | no | no | no | no | no |
-| F4 EP and model chip | no | no | no | no | no | no | no | no | part | no | no |
+| F4 EP and model chip | part | no | no | part | part | part | no | no | part | part | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
 | F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F7 Shared status widgets | no | no | no | no | no | no | no | no | no | no | no |
@@ -56,7 +56,7 @@ The rows that close the `part` and `no` cells:
 - **TP-W2.1**: A7 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA
 - **TP-W2.2**: A7 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/; F5 on every target
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64; F6 on Android arm64
-- **TP-W4.2**: C5 on Windows x64, Windows arm64, Linux x64, Linux arm64, ObservANT board page; C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, ObservANT board page; F4 on every target
+- **TP-W4.2**: C5 on Windows x64, Windows arm64, Linux x64, Linux arm64; C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/; F4 on every target
 - **TP-W4.3**: C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD
 - **TP-W5.2**: C4 on Web /app/
 - **TP-W5.3**: C1 on Android arm64; C2 on Android arm64; C3 on Android arm64; C4 on Android arm64; C5 on Android arm64; C6 on Android arm64; C7 on Android arm64; C8 on Android arm64

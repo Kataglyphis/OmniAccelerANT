@@ -54,7 +54,7 @@ void main() {
       isTrue,
       reason: 'no frame reached the texture through knt_push_frame in 60 s',
     );
-    // The core's own event, not a fake: the default session runs ORT on the CPU provider.
+    // The core's own event, not a fake: `auto` is DirectML, else the CPU, on Windows and the CPU on Linux.
     final Finder provider = find.byKey(
       const ValueKey<String>('inferenceProvider'),
     );
@@ -63,7 +63,12 @@ void main() {
       () => provider.evaluate().isNotEmpty,
       what: 'a detection event',
     );
-    expect(tester.widget<Text>(provider).data, 'ort on cpu');
+    expect(
+      tester.widget<Text>(provider).data,
+      Platform.isWindows
+          ? isIn(<String>['ort on directml', 'ort on cpu'])
+          : 'ort on cpu',
+    );
 
     final Finder stop = find.text('Stop');
     await tester.ensureVisible(stop);

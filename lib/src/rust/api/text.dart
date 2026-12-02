@@ -7,11 +7,15 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `event`, `failed`, `text_request`, `with_text_backend`
+// These functions are ignored because they are not marked as `pub`: `event`, `failed`, `text_providers_of`, `text_request`, `with_text_backend`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 TextOptions textDefaultOptions() =>
     RustLib.instance.api.crateApiTextTextDefaultOptions();
+
+/// The `TextSource.provider` names whose device loads here, from [`crate::api::onnx::inference_devices`]; never sync.
+Future<List<String>> textProviders() =>
+    RustLib.instance.api.crateApiTextTextProviders();
 
 /// Whether this build can run a model directory in process: the chain GenAI loads here.
 bool textLocalAvailable() =>

@@ -679,6 +679,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieser Build führt kein lokales Modell aus; die Linux- und Windows-Builds tun es über das ONNX Runtime GenAI der Chain.';
 
   @override
+  String get epProbe =>
+      'Ausführungsanbieter suchen, die dieses Paket auf diesem Rechner lädt';
+
+  @override
   String get aiProvider => 'Ausführungsanbieter';
 
   @override

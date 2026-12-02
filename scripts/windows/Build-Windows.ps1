@@ -13,7 +13,8 @@ param(
     [string] $FlutterTarget = "",
     [string] $CMakeGenerator = "Ninja",
     [string] $CMakeBuildType = "Release",
-    [ValidateSet('cpu', 'cuda', 'directml')][string] $OrtProvider = 'cpu',
+    # auto: the CPU package, whose app runs DirectML when it loads, else the CPU; cpu pins the CPU.
+    [ValidateSet('auto', 'cpu', 'cuda', 'directml')][string] $OrtProvider = 'auto',
     [string] $LogDir = "logs",
     [switch] $CleanBuild,
     [switch] $SkipTests,
@@ -32,6 +33,9 @@ param(
 
 Set-StrictMode -Version Latest
 $OrtProvider = $OrtProvider.ToLowerInvariant()
+# The runner's default device; auto and cpu ship the same CPU package.
+$OrtDevice = $OrtProvider
+if ($OrtProvider -eq 'auto') { $OrtProvider = 'cpu' }
 
 $buildConfigPath = Join-Path $PSScriptRoot "Get-WindowsBuildConfig.ps1"
 if (-not (Test-Path -LiteralPath $buildConfigPath -PathType Leaf)) {
@@ -477,7 +481,7 @@ try {
                 )
             }
             # Only declares the plugin's gtest target (EXCLUDE_FROM_ALL); Build Native Plugin Tests builds it by name.
-            $cmakeArgs += "-DOMNI_WINDOWS_ORT_PROVIDER=$OrtProvider"
+            $cmakeArgs += "-DOMNI_WINDOWS_ORT_PROVIDER=$OrtDevice"
             $cmakeArgs += "-Dinclude_kataglyphis_native_inference_tests=ON"
             if ($useSccache) {
                 $cmakeArgs += "-DCMAKE_C_COMPILER_LAUNCHER=sccache"

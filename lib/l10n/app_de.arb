@@ -183,6 +183,7 @@
   "aiSourceEndpoint": "Endpunkt",
   "aiSourceLocal": "Lokales Modell",
   "aiLocalUnavailable": "Dieser Build führt kein lokales Modell aus; die Linux- und Windows-Builds tun es über das ONNX Runtime GenAI der Chain.",
+  "epProbe": "Ausführungsanbieter suchen, die dieses Paket auf diesem Rechner lädt",
   "aiProvider": "Ausführungsanbieter",
   "aiBaseUrl": "Basis-URL (ohne /v1)",
   "aiModel": "Modell",

@@ -22,11 +22,16 @@ apply_standard_settings(${BINARY_NAME})
 
 include("${CMAKE_CURRENT_SOURCE_DIR}/ort_device.cmake")
 omni_windows_ort_device(_ort_device "${CMAKE_SOURCE_DIR}/../third_party/OxidANT")
+# auto leaves the device to the core; cpu pins it without marking a GPU package.
 if(NOT
    _ort_device
    STREQUAL
-   "cpu")
+   "auto")
   target_compile_definitions(${BINARY_NAME} PRIVATE "OMNI_WINDOWS_ORT_DEVICE=L\"${_ort_device}\"")
+endif()
+if(_ort_device
+   MATCHES
+   "^(cuda|directml)$")
   target_compile_definitions(${BINARY_NAME}
                              PRIVATE "OMNI_WINDOWS_ORT_MARKER=\"OMNI_ACCELERANT_GPU_VARIANT_${_ort_device}_V1\"")
 endif()

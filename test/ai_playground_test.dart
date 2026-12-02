@@ -28,6 +28,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/web_endpoint_stub.dart'
     as web_endpoint_stub;
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
@@ -92,8 +93,27 @@ class _FakeRustApi extends Fake implements RustLibApi {
   TextOptions? options;
   int cancels = 0;
 
+  int probes = 0;
+
   @override
   bool crateApiTextTextLocalAvailable() => true;
+
+  /// A host where CUDA is registered but has no driver.
+  @override
+  Future<List<InferenceDevice>> crateApiOnnxInferenceDevices() async {
+    probes++;
+    return const <InferenceDevice>[
+      InferenceDevice(name: 'cpu', loads: true),
+      InferenceDevice(name: 'cuda', loads: false, reason: 'no CUDA driver'),
+      InferenceDevice(name: 'directml', loads: true),
+    ];
+  }
+
+  @override
+  Future<List<String>> crateApiTextTextProviders() async => const <String>[
+    'cpu',
+    'dml',
+  ];
 
   @override
   Stream<TextEvent> crateApiTextTextGenerate({
@@ -467,14 +487,25 @@ void main() {
       await tester.tap(find.text('Local model'));
       await tester.pumpAndSettle();
       expect(find.text('GenAI model directory'), findsNothing);
+      expect(rust.probes, 1, reason: 'the form probes once it shows');
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('textProvider'))).data,
+        'genai on cpu',
+      );
       await tester.tap(find.text('CPU'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('CUDA').last);
+      // CUDA is registered but cannot load here, so it is not offered.
+      expect(find.text('CUDA'), findsNothing);
+      await tester.tap(find.text('DirectML').last);
       await tester.pumpAndSettle();
       final s = playground.settings;
       expect(
         (s.kind, s.modelDir, s.provider),
-        (PlaygroundSourceKind.local, '', 'cuda'),
+        (PlaygroundSourceKind.local, '', 'dml'),
+      );
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('textProvider'))).data,
+        'genai on dml',
       );
     },
   );

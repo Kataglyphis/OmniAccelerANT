@@ -434,6 +434,31 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets(
+    "the remote chip names what runs ObservANT's model, gone while unreachable",
+    (tester) async {
+      const Key chip = ValueKey<String>('remoteInferenceProvider');
+      String? body = _inView.replaceFirst(
+        '"ok":true',
+        '"ok":true,"backend":"ort","execution_provider":"directml"',
+      );
+      await _pumpLine(tester, () async => body);
+      await tester.pump();
+      expect(tester.widget<Text>(find.byKey(chip)).data, 'ort on directml');
+      body = null;
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.byKey(chip), findsNothing);
+      body = _inView.replaceFirst(
+        '"ok":true',
+        '"ok":true,"backend":null,"execution_provider":null',
+      );
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Cat in view'), findsOneWidget);
+      expect(find.byKey(chip), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
   testWidgets('a camera with a problem says so above the cat', (tester) async {
     await _pumpLine(
       tester,

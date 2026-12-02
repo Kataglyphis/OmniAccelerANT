@@ -11,6 +11,7 @@ import 'webcam.dart';
 
 // These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `new`, `profile_person_detection_impl`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `ModelCache`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `eq`, `fmt`
 
 /// The detector's class names, at their class ids.
 List<String> detectorLabels() =>
@@ -28,6 +29,11 @@ List<DetectionBox> detectRgba({
   height: height,
   classes: classes,
 );
+
+/// Each ORT device this build registers, probed once per process with one kernel and no model.
+/// Not sync and never on a start path: with a GPU stack the probe takes seconds.
+Future<List<InferenceDevice>> inferenceDevices() =>
+    RustLib.instance.api.crateApiOnnxInferenceDevices();
 
 /// Times `runs` every-class [`detect_rgba`] calls on one frame as the `{"p50_ms":..,"p95_ms":..}` line of `--perf-host`.
 String detectorLatencyJson({
@@ -80,3 +86,27 @@ List<Detection> detectPersonsRgba({
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Detection>>
 abstract class Detection implements RustOpaqueInterface {}
+
+/// An ORT device as [`inference_devices`] found it in this package on this host.
+class InferenceDevice {
+  /// `cpu`, `cuda`, `migraphx`, `directml`, `xnnpack` or `dnnl`: what `WebcamStreamConfig.device` takes.
+  final String name;
+  final bool loads;
+
+  /// Why it does not load; `None` when it does.
+  final String? reason;
+
+  const InferenceDevice({required this.name, required this.loads, this.reason});
+
+  @override
+  int get hashCode => name.hashCode ^ loads.hashCode ^ reason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InferenceDevice &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          loads == other.loads &&
+          reason == other.reason;
+}

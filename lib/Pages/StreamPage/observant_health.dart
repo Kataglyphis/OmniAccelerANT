@@ -44,6 +44,15 @@ class ObservantHealth {
   bool get pixelated => _json['privacy'] == 'pixelate';
   bool get inference => _json['inference'] == true;
 
+  /// What runs the model, `ort on cpu` from `backend` and `execution_provider`; `null` while detection is off.
+  String? get engine =>
+      switch ((_json['backend'], _json['execution_provider'])) {
+        (final String backend, final String provider)
+            when backend.isNotEmpty && provider.isNotEmpty =>
+          '$backend on $provider',
+        _ => null,
+      };
+
   /// Whether a language model answers `/ask`.
   bool get answersQuestions => _json['ask'] == true;
   int? get viewers => _whole(_json['viewers']);

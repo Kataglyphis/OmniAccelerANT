@@ -70,9 +70,10 @@ def text_outcome(directory: Path, requested: str) -> tuple[str, str]:
 
 def collect(evidence: Path, tuple_name: str) -> dict:
     """One result per tuple; every format must report the expected webcam provider and the same decode provider."""
-    webcam, requested = WEBCAM.get(tuple_name), TEXT.get(tuple_name)
+    names = formats(tuple_name)
+    webcam, requested = WEBCAM[tuple_name], TEXT[tuple_name]
     outcomes = []
-    for name in formats(tuple_name):
+    for name in names:
         ran = read_json(evidence / name / "webcam.json")
         if (ran.get("backend"), ran.get("execution_provider")) != ("ort", webcam):
             raise ValueError(f"{name}: the webcam session ran {ran.get('backend')} on {ran.get('execution_provider')}, not ort on {webcam}")

@@ -21,6 +21,11 @@ whole time as the time to the first token. The native local
 option is offered only where `text_local_available` loads the chain GenAI, which only the build image
 installs: no app package stages GenAI yet.
 
+The local source offers OxidANT's `textProviders()`: `cpu`, `cuda` or `dml` for each device that
+loads. `inferenceDevices()` probes them once per process, when the settings show. A provider that cannot load is not
+offered. A saved one that cannot load gives way to the first that can. GenAI never falls back, so the chip
+(`genai on dml`) names the provider that runs.
+
 ## Downloading a model
 
 No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's

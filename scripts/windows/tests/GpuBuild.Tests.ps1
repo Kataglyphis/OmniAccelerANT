@@ -103,6 +103,13 @@ Describe 'Windows GPU preflight' {
         }
     }
 
+    It 'defaults to auto, the CPU package whose runner leaves the device to the core' {
+        $driver = Read-RepoText 'scripts\windows\Build-Windows.ps1'
+        $driver.Contains("[ValidateSet('auto', 'cpu', 'cuda', 'directml')][string] `$OrtProvider = 'auto'") | Should -Be $true
+        Test-TextBefore -Text $driver -First "if (`$OrtProvider -eq 'auto') { `$OrtProvider = 'cpu' }" -Later 'Assert-WindowsGpuBuild -Provider $OrtProvider' | Should -Be $true
+        $driver.Contains('"-DOMNI_WINDOWS_ORT_PROVIDER=$OrtDevice"') | Should -Be $true
+    }
+
     It 'preflights before initializing either compiler cache' {
         $driver = Read-RepoText 'scripts\windows\Build-Windows.ps1'
         Test-TextBefore -Text $driver -First 'Assert-WindowsGpuBuild -Provider $OrtProvider' -Later 'Initialize-BuildCacheEnvironment', 'Restore-CiCompilerCache' | Should -Be $true

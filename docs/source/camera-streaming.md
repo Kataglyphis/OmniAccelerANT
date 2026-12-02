@@ -201,10 +201,16 @@ bridge; only detection metadata does.
 > **Classes, backend and provider.** `RustWebcamView` sends its class ids in
 > `WebcamStreamConfig.classes` (default `[0]`, person; the picker offers OxidANT's
 > `detectorLabels()`), labels each box with its class name, and shows the event's `backend`
-> and `executionProvider`, for example `ort on cpu`. `KATAGLYPHIS_ORT_DEVICE=xnnpack` or `dnnl`
-> select OxidANT's CPU accelerators; a missing provider fails the start with
-> `ProviderUnavailable` instead of running on the CPU. `dnnl` fails so today: the image lacks
-> `libdnnl.so.3` (hub CON191).
+> and `executionProvider` in a chip, for example `ort on directml`. Its *Device* picker sends
+> `WebcamStreamConfig.device`: `auto` (the default) or a device OxidANT's `inferenceDevices()`
+> probes as loading. The probe runs only on the picker's search button, never on the page's
+> start: with a GPU stack it takes seconds. A device that does not load is not offered; its
+> reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
+> the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
+> variable when set, else DirectML, then the CPU, on Windows and the CPU elsewhere.
+> `KATAGLYPHIS_ORT_DEVICE=xnnpack` or `dnnl` select OxidANT's CPU accelerators. `dnnl` fails
+> today: the image lacks `libdnnl.so.3` (hub CON191). An ObservANT camera's line shows its
+> `/healthz` `backend` and `execution_provider` in the same chip.
 >
 > **`omni_accelerant --detect-check IMAGE`** decodes the image with the engine's codecs, runs
 > OxidANT's `detect_rgba` with classes `[15]`, and exits 0 only for at least two cats at score
@@ -232,9 +238,9 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 - **Inference:** `ort` (ONNX Runtime) is loaded via `load-dynamic`
   (`ORT_DYLIB_PATH` → next-to-exe → `C:\runtime\lib\onnxruntime-source\bin`),
   refusing any file that is not the image's chain build (AGENTS.md § 4, the ONNX Runtime
-  bullet); the CPU device by default (`KATAGLYPHIS_ORT_DEVICE`, OxidANT
-  `crates/core/src/config.rs`; `Build-Windows.ps1 -OrtProvider` defaults to `cpu`), DirectML
-  only when asked for, and tract when ORT cannot load the model. No crate features: the `rust_builder` CMake → Cargokit passes no
+  bullet); the stream's device as above (`Build-Windows.ps1 -OrtProvider` defaults to `auto`, the
+  CPU package with nothing stamped; `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` in the runner), and
+  tract when ORT cannot load the model. No crate features: the `rust_builder` CMake → Cargokit passes no
   `--features`, and the target decides what is compiled in.
 - **Display:** the native plugin (`packages/kataglyphis_native_inference`) exports a
   C ABI (`knt_create_texture` implied via the `create` method, `knt_push_frame`,

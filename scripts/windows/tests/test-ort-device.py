@@ -9,6 +9,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+NL = chr(10)
 MODULE = ROOT / "windows/runner/ort_device.cmake"
 HEADER = ROOT / "windows/runner/ort_device.h"
 
@@ -35,9 +36,15 @@ class OrtDeviceTests(unittest.TestCase):
         )
 
     def test_cpu_needs_no_new_dependency_and_arm_cpu_is_unchanged(self):
-        result = self.configure("cpu", "windows-arm64")
+        for provider in ("cpu", "auto"):
+            result = self.configure(provider, "windows-arm64")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f"selected={provider}", result.stdout)
+
+    def test_auto_is_the_default(self):
+        result = self.configure("")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("selected=cpu", result.stdout)
+        self.assertIn("selected=auto", result.stdout)
 
     def test_gpu_requires_correct_explicit_capability(self):
         self.manifest.write_text('[package]\nname = "test"\n', encoding="utf-8")
@@ -105,6 +112,27 @@ class OrtDeviceTests(unittest.TestCase):
         )
         subprocess.run(["g++", "-std=c++17", "-O2", "-flto", "-s", str(source), "-o", str(binary)], check=True)
         self.assertIn(b"OMNI_ACCELERANT_GPU_VARIANT_directml_V1", binary.read_bytes())
+
+    def test_auto_defines_nothing_cpu_pins_the_device_and_only_a_gpu_is_marked(self):
+        runner = (ROOT / "windows/runner/CMakeLists.txt").read_text(encoding="utf-8")
+        start = runner.index("omni_windows_ort_device(_ort_device")
+        block = runner[runner.index(NL, start) + 1:runner.index("# Add preprocessor definitions for the build version.")]
+        self.assertEqual(block.count("target_compile_definitions"), 2, block)
+        for device, expected in (("auto", "defs=defs-NOTFOUND"), ("cpu", 'defs=OMNI_WINDOWS_ORT_DEVICE=L"cpu"'),
+                                 ("directml", 'OMNI_WINDOWS_ORT_MARKER="OMNI_ACCELERANT_GPU_VARIANT_directml_V1"')):
+            project = self.path / device
+            project.mkdir()
+            (project / "probe.cpp").write_text("int main() { return 0; }" + NL, encoding="utf-8")
+            (project / "CMakeLists.txt").write_text(NL.join((
+                "cmake_minimum_required(VERSION 3.14)", "project(defs LANGUAGES CXX)", "set(BINARY_NAME probe)",
+                f"set(_ort_device {device})", "add_executable(probe probe.cpp)", block,
+                "get_target_property(defs probe COMPILE_DEFINITIONS)", 'message(STATUS "defs=${defs}")', "",
+            )), encoding="utf-8")
+            result = subprocess.run(["cmake", "-S", str(project), "-B", str(project / "build"), "-G", "Ninja"],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(expected, result.stdout)
+            self.assertEqual("OMNI_WINDOWS_ORT_MARKER" in result.stdout, device == "directml", result.stdout)
 
     def test_actual_cmake_definitions_compile_a_runnable_gpu_marker(self):
         runner = (ROOT / "windows/runner/CMakeLists.txt").read_text(encoding="utf-8")
