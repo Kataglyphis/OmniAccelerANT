@@ -135,4 +135,39 @@ void main() {
     expect(browser.saved, isNull);
     expect(find.textContaining('No address set'), findsOneWidget);
   });
+
+  testWidgets('each invalid address names its own problem', (tester) async {
+    final browser = FakeRemoteBrowser();
+    await _pump(tester, browser);
+    const Map<String, String> problems = {
+      'http://cat cam': 'This is not an address.',
+      'http:///': 'The address needs a host, such as catcam.local.',
+      'http://u:p@cam.local': 'Leave out user and password.',
+      'http://cam.local/x': "Only the camera's address: no path, query or #.",
+      'http://cam.local:70000': 'The port must be between 1 and 65535.',
+    };
+    for (final MapEntry<String, String> p in problems.entries) {
+      await _connect(tester, p.key);
+      expect(find.text(p.value), findsOneWidget, reason: p.key);
+    }
+    expect(browser.probed, isEmpty);
+  });
+
+  testWidgets(
+    'a timeout, a refusal and a stranger each read their own notice',
+    (tester) async {
+      final browser = FakeRemoteBrowser();
+      await _pump(tester, browser);
+      final Map<ProbeResult, String> notices = {
+        const ProbeTimeout(): 'did not answer within',
+        const ProbeAnswer(503, 'busy'): 'refused with HTTP 503',
+        const ProbeAnswer(200, '<html></html>'): 'not as an ObservANT camera',
+      };
+      for (final MapEntry<ProbeResult, String> n in notices.entries) {
+        browser.answer = (_) async => n.key;
+        await _connect(tester, 'http://192.168.1.20:8080');
+        expect(find.textContaining(n.value), findsOneWidget, reason: n.value);
+      }
+    },
+  );
 }
