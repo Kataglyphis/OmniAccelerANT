@@ -15066,7 +15066,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "4.5.2"
+   "version": "4.7.1"
   },
   {
    "ecosystem": "dart",
@@ -15138,7 +15138,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "2.1.0"
+   "version": "2.2.0"
   },
   {
    "ecosystem": "dart",
@@ -15194,7 +15194,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "2.1.0"
+   "version": "3.0.0"
   },
   {
    "ecosystem": "dart",
@@ -15298,7 +15298,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "1.2.0"
+   "version": "1.3.2"
   },
   {
    "ecosystem": "dart",
@@ -15386,7 +15386,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "18.0.2"
+   "version": "18.1.5"
   },
   {
    "ecosystem": "dart",
@@ -15426,7 +15426,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "4.12.0"
+   "version": "4.13.1"
   },
   {
    "ecosystem": "dart",
@@ -15442,7 +15442,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "1.1.0"
+   "version": "1.2.1"
   },
   {
    "ecosystem": "dart",
@@ -15450,7 +15450,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "1.0.4+1"
+   "version": "1.1.0"
   },
   {
    "ecosystem": "dart",
@@ -15562,7 +15562,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "1.11.1"
+   "version": "1.12.0"
   },
   {
    "ecosystem": "dart",
@@ -15586,7 +15586,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "0.19.5"
+   "version": "0.19.6"
   },
   {
    "ecosystem": "dart",
@@ -15594,7 +15594,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "9.6.2"
+   "version": "9.6.4"
   },
   {
    "ecosystem": "dart",
@@ -15690,7 +15690,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "14.1.0"
+   "version": "14.1.1"
   },
   {
    "ecosystem": "dart",
@@ -15698,7 +15698,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "9.6.2"
+   "version": "9.6.5"
   },
   {
    "ecosystem": "dart",
@@ -15714,7 +15714,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "4.4.1"
+   "version": "4.5.0"
   },
   {
    "ecosystem": "dart",
@@ -15746,7 +15746,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "6.5.2"
+   "version": "6.5.4"
   },
   {
    "ecosystem": "dart",
@@ -15874,7 +15874,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "6.3.33"
+   "version": "6.3.35"
   },
   {
    "ecosystem": "dart",
@@ -15930,7 +15930,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "2.4.3"
+   "version": "2.4.4"
   },
   {
    "ecosystem": "dart",
@@ -15946,7 +15946,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "15.3.0"
+   "version": "15.4.0"
   },
   {
    "ecosystem": "dart",
@@ -15954,7 +15954,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "1.1.1"
+   "version": "1.1.2"
   },
   {
    "ecosystem": "dart",
@@ -15982,7 +15982,7 @@
   }
  ],
  "inputs": {
-  "pubspec.lock": "3af290ecfa0b0a122fa5335b16c775fa82d595dfa48cebc282310c15f4560b70",
+  "pubspec.lock": "e897b1504c468a2d8e83e3316545ace6dd10b02057d06624721f0c29660a2e99",
   "scripts/licenses/cargo-policy.json": "e1d412885b61ab629a05983d87395c61945bd9744294b5184edab8422e6d0ce9",
   "scripts/licenses/native-components.json": "460d5ce03a37a8fe245ee83525dd7378e5474ba7bad7a1af796cd05875a90fef",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
