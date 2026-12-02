@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-02 — sqlite3 3.9.2 with its sqlite3.wasm
+
+- `sqlite3` 3.9.2 (floor `^3.9.2`) and ANTfrastructure at 0426bc644, whose `SQLITE3_WASM_VERSION` is 3.9.2: the
+  package, `web/sqlite3.wasm` and the hub pin move together. The licence inventory follows the lock.
+
 ### 2026-12-02 — the Windows GPU installers get their own identity
 
 - The NVIDIA and AMD MSI and MSIX install beside the CPU ones and remove alone: each variant has its own
