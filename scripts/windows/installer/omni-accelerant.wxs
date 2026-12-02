@@ -4,9 +4,10 @@
      xmlns:ui='http://wixtoolset.org/schemas/v4/wxs/ui'>
 
     <!-- InstallerVersion 500: an arm64 package needs it (WIX1143), and one value serves both arches. -->
+    <!-- UpgradeCode and ProductName are the variant's (Get-WindowsInstallerIdentity), so CPU, NVIDIA and AMD install side by side. -->
     <Package
         Name='$(var.ProductName)'
-        UpgradeCode='7E6859A3-9C3F-4967-96D4-67F653221E21'
+        UpgradeCode='$(var.UpgradeCode)'
         Manufacturer='$(var.Manufacturer)'
         Language='1033'
         Codepage='1252'
@@ -41,10 +42,10 @@
 
         <DirectoryRef Id='ApplicationProgramsFolder'>
             <Component Id='StartMenu' Bitness='always64'>
-                <Shortcut Id='StartMenuOmniAccelerANT' Name='OmniAccelerANT' Description='Starts OmniAccelerANT'
+                <Shortcut Id='StartMenuOmniAccelerANT' Name='$(var.ProductName)' Description='Starts $(var.ProductName)'
                     Target='[!exe0]' WorkingDirectory='APPLICATIONFOLDER'/>
                 <RemoveFolder Id='RemoveStartMenuFolder' On='uninstall'/>
-                <RegistryValue Root='HKLM' Key='Software\Kataglyphis\OmniAccelerANT' Name='StartMenu' Type='integer' Value='1' KeyPath='yes'/>
+                <RegistryValue Root='HKLM' Key='Software\Kataglyphis\$(var.ProductName)' Name='StartMenu' Type='integer' Value='1' KeyPath='yes'/>
             </Component>
         </DirectoryRef>
 

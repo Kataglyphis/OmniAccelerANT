@@ -154,6 +154,39 @@ void main() {
     });
   });
 
+  test('each Windows installer variant keeps its own identity', () {
+    // A moved UpgradeCode or MSIX name stops the next package from replacing an installed one.
+    expect(
+      _extract(
+        'pubspec.yaml',
+        RegExp(r'^\s+identity_name:\s*(\S+)\s*$', multiLine: true),
+        'msix_config.identity_name',
+      ),
+      'Kataglyphis.OmniAccelerANT',
+    );
+    const String module = 'scripts/windows/modules/WindowsGpuBuild.Common.psm1';
+    final Map<String, List<String>> variants = <String, List<String>>{
+      for (final RegExpMatch m in RegExp(
+        r"Provider = '(\w+)'; Vendor = '(\w*)'; Label = '(\w*)'; "
+        r"UpgradeCode = '([0-9A-F-]{36})'",
+      ).allMatches(_read(module)))
+        m.group(1)!: <String>[m.group(2)!, m.group(3)!, m.group(4)!],
+    };
+    expect(variants, <String, List<String>>{
+      'cpu': <String>['', '', '7E6859A3-9C3F-4967-96D4-67F653221E21'],
+      'cuda': <String>[
+        'nvidia',
+        'NVIDIA',
+        '82C688A9-7872-46EA-83B8-8B75299C2371',
+      ],
+      'directml': <String>[
+        'amd',
+        'AMD',
+        '62423E45-AB06-4CB3-824D-98EC456032AE',
+      ],
+    }, reason: '$module: the variant table moved');
+  });
+
   test('the browser database keeps its name and path', () {
     // Renaming either opens an empty database in every visitor's browser and orphans the old one.
     expect(omniIndexedDbName, 'kataglyphis_inference_engine');

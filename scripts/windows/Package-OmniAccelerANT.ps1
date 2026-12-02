@@ -5,7 +5,8 @@
 .DESCRIPTION
     The runner folder is the app as it ships: omni_accelerant.exe with oxidant.dll, the VC++ runtime, the
     chain ONNX Runtime, the GStreamer subset and data\ beside it. The MSI installs it per machine under Program Files
-    with a Start menu shortcut; the MSIX carries the identity pubspec.yaml's msix_config names and its msix_version.
+    with a Start menu shortcut; the MSIX carries msix_config's identity_name and msix_version. A GPU variant gets its own
+    MSI UpgradeCode, product name and MSIX identity (Get-WindowsInstallerIdentity), so it installs beside the CPU one.
     Without -MsixPfx a throwaway test certificate signs the MSIX, and its .cer lands beside it. Needs WiX 7 (in
     $env:WIX or on PATH) and the Windows SDK's makeappx and signtool; Test-OmniAccelerANTInstallers.ps1 checks both.
 .PARAMETER AppDir
@@ -53,6 +54,7 @@ $version = Get-PackageVersion -WorkspacePath $repoRoot -VersionFile 'pubspec.yam
 $pubspec = Get-Content -LiteralPath (Join-Path $repoRoot 'pubspec.yaml') -Raw
 if ($pubspec -notmatch '(?m)^\s+msix_version:\s*(\d+\.\d+\.\d+\.\d+)') { throw 'pubspec.yaml names no msix_config.msix_version' }
 $msixVersion = $Matches[1]
+$identity = Get-WindowsInstallerIdentity -Provider $OrtProvider -IdentityName (Get-PubspecMsixIdentityName -RepoRoot $repoRoot)
 
 if (-not $OutDir) { $OutDir = Join-Path $repoRoot 'out' }
 $null = New-Item -ItemType Directory -Force -Path $OutDir
@@ -62,7 +64,7 @@ if ($OrtProvider -ne 'cpu') {
     try { Import-Module (Resolve-BuildModule -Name 'WindowsPackageBinary.Common') -Global -DisableNameChecking -ErrorAction Stop }
     catch { throw "A GPU package needs ANTfrastructure's finished-package binary verifier. $($_.Exception.Message)" }
     & (Join-Path $PSScriptRoot 'Test-WindowsGpuCandidate.ps1') -RunnerDir $AppDir -Provider $OrtProvider
-    $vendor = if ($OrtProvider -eq 'cuda') { 'nvidia' } else { 'amd' }
+    $vendor = $identity.Vendor
     $gpuDestination = Join-Path $outRoot "unverified-omni-windows-x64-$vendor-installers"
     if (Test-Path -LiteralPath $gpuDestination) { throw "Refusing to overwrite $gpuDestination" }
     $outRoot = Join-Path $outRoot ".pending-omni-$vendor-$([guid]::NewGuid().ToString('N'))"
@@ -86,18 +88,19 @@ $plan = New-AppInstallerPlan -AppDir $AppDir -Arch $Arch -OutBase $base -WorkDir
     -Notice '*flutter_assets/NOTICES.Z' -OrtLicenseDirectory $ortLicenses
 
 New-AppMsi -Context $context -Plan $plan -ExeName 'omni_accelerant.exe' -WxsFile (Join-Path $installer 'omni-accelerant.wxs') `
-    -ProductName 'OmniAccelerANT' -Version $version
+    -ProductName $identity.ProductName -Version $version -WixVariables @{ UpgradeCode = $identity.UpgradeCode }
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 if ($gpuFiles.Count -gt 0) {
     $gpuPaths = @($gpuFiles | ForEach-Object { Join-Path $AppDir $_ })
     $gpuMsiIds = @('exe0') + @($gpuPaths | Select-Object -Skip 1 | ForEach-Object { Get-WixSourceFileId -WixPath $plan.Fragment -SourcePath $_ })
     Assert-PackageBinary -Path "$base.msi" -Member $gpuMsiIds -SourcePath $gpuPaths
     & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $repoRoot -RunnerDir $AppDir -VerifyOnly
-    Assert-PackageOrtProviderSet -Path "$base.msi" -Expected $gpuFiles -Label 'MSI' -RootDirectoryId APPLICATIONFOLDER -RootDirectoryName OmniAccelerANT
+    Assert-PackageOrtProviderSet -Path "$base.msi" -Expected $gpuFiles -Label 'MSI' -RootDirectoryId APPLICATIONFOLDER -RootDirectoryName $identity.ProductName
     Assert-WindowsInstallerCandidate -RunnerDir $AppDir -Provider $OrtProvider -Arch $Arch
 }
 New-AppMsix -Context $context -Plan $plan -ManifestTemplate (Join-Path $installer 'AppxManifest.xml') `
-    -LogoPath (Join-Path $repoRoot 'web\icons\Icon-512.png') -Version $msixVersion -Publisher $MsixPublisher -Pfx $MsixPfx
+    -LogoPath (Join-Path $repoRoot 'web\icons\Icon-512.png') -Version $msixVersion -Publisher $MsixPublisher -Pfx $MsixPfx `
+    -TokenMap @{ '__IDENTITY_NAME__' = $identity.MsixName; '__DISPLAY_NAME__' = $identity.ProductName }
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix
 if ($gpuFiles.Count -gt 0) {
     Assert-PackageBinary -Path "$base.msix" -Member $gpuFiles -SourcePath $gpuPaths

@@ -225,3 +225,79 @@ Describe 'Windows GPU preflight' {
         Test-TextOrder -Text $workflow -Marker 'Build-Windows.ps1', 'Package-OmniAccelerANT.ps1', 'Test-OmniAccelerANTInstallers.ps1', 'name: unverified-omni-windows-x64-${{ matrix.vendor }}-installers' | Should -Be $true
     }
 }
+
+Describe 'Windows installer identity per variant' {
+    BeforeAll {
+        Import-Module (Join-Path $PSScriptRoot '..\modules\WindowsGpuBuild.Common.psm1') -Force
+        Import-Module (Join-Path $PSScriptRoot 'OmniTestFixtures.psm1') -Force
+        $script:workspace = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
+        function Read-RepoText([string] $Relative) { return Get-Content -LiteralPath (Join-Path $script:workspace $Relative) -Raw }
+        $script:base = Get-PubspecMsixIdentityName -RepoRoot $script:workspace
+    }
+
+    It 'derives one distinct identity per variant from msix_config, the CPU one unchanged' {
+        # Pinned on purpose: a moved UpgradeCode stops the next MSI from replacing an installed one.
+        $script:base | Should -BeExactly 'Kataglyphis.OmniAccelerANT'
+        $expected = @{
+            cpu      = @('', 'OmniAccelerANT', '7E6859A3-9C3F-4967-96D4-67F653221E21', 'Kataglyphis.OmniAccelerANT')
+            cuda     = @('nvidia', 'OmniAccelerANT NVIDIA', '82C688A9-7872-46EA-83B8-8B75299C2371', 'Kataglyphis.OmniAccelerANT.NVIDIA')
+            directml = @('amd', 'OmniAccelerANT AMD', '62423E45-AB06-4CB3-824D-98EC456032AE', 'Kataglyphis.OmniAccelerANT.AMD')
+        }
+        foreach ($provider in $expected.Keys) {
+            $identity = Get-WindowsInstallerIdentity -Provider $provider -IdentityName $script:base
+            @($identity.Vendor, $identity.ProductName, $identity.UpgradeCode, $identity.MsixName) | Should -Be $expected[$provider]
+            # An MSIX package name: 3 to 50 letters, digits, dots and dashes.
+            $identity.MsixName | Should -Match '^[A-Za-z0-9.-]{3,50}$'
+            if ($identity.Vendor) {
+                (Get-WindowsInstallerIdentity -Vendor $identity.Vendor -IdentityName $script:base).Provider | Should -Be $provider
+            }
+        }
+        $all = @($expected.Keys | ForEach-Object { Get-WindowsInstallerIdentity -Provider $_ -IdentityName $script:base })
+        foreach ($field in 'ProductName', 'UpgradeCode', 'MsixName') { @($all.$field | Sort-Object -Unique).Count | Should -Be 3 }
+        Get-ThrowMessage { Get-WindowsInstallerIdentity -Vendor intel -IdentityName $script:base } | Should -Not -Be ''
+    }
+
+    It 'leaves the identity out of the installer templates and the checks' {
+        $wxs = Read-RepoText 'scripts\windows\installer\omni-accelerant.wxs'
+        $wxs.Contains("UpgradeCode='`$(var.UpgradeCode)'") | Should -Be $true
+        $wxs | Should -Not -Match '[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-'
+        $wxs.Contains("Key='Software\Kataglyphis\`$(var.ProductName)'") | Should -Be $true
+        $wxs.Contains("Name='`$(var.ProductName)' Description=") | Should -Be $true
+        $manifest = Read-RepoText 'scripts\windows\installer\AppxManifest.xml'
+        $manifest.Contains('<Identity Name="__IDENTITY_NAME__"') | Should -Be $true
+        @([regex]::Matches($manifest, '__DISPLAY_NAME__')).Count | Should -Be 2
+        $manifest.Contains('Kataglyphis.') | Should -Be $false
+        foreach ($relative in 'scripts\windows\Package-OmniAccelerANT.ps1', 'scripts\windows\Test-OmniAccelerANTInstallers.ps1', 'scripts\windows\Test-GpuPackageCpu.ps1') {
+            $text = Read-RepoText $relative
+            $text.Contains('Get-WindowsInstallerIdentity') | Should -Be $true
+            $text | Should -Not -Match "Kataglyphis\.OmniAccelerANT|'nvidia'|'amd'|-ProductName 'OmniAccelerANT'|\`$product = 'OmniAccelerANT'"
+        }
+        $packager = Read-RepoText 'scripts\windows\Package-OmniAccelerANT.ps1'
+        $packager.Contains('-WixVariables @{ UpgradeCode = $identity.UpgradeCode }') | Should -Be $true
+        $packager.Contains("'__IDENTITY_NAME__' = `$identity.MsixName; '__DISPLAY_NAME__' = `$identity.ProductName") | Should -Be $true
+        $packager.Contains('-RootDirectoryName $identity.ProductName') | Should -Be $true
+        (Read-RepoText 'scripts\windows\Test-GpuPackageCpu.ps1').Contains('-Vendor $env:GPU_VENDOR') | Should -Be $true
+        (Read-RepoText 'scripts\windows\Test-GpuPackageCpu.ps1').Contains('-OrtProvider $provider -CheckOnnx') | Should -Be $true
+        (Read-RepoText 'scripts\windows\Test-OmniAccelerANTInstallers.ps1').Contains('Get-WindowsInstallerIdentity -Provider $OrtProvider ') | Should -Be $true
+        (Read-RepoText '.github\workflows\windows-gpu-candidates.yml').Contains("Test-OmniAccelerANTInstallers.ps1 -Msi `"`$dir/*.msi`" -Msix `"`$dir/*.msix`" -Arch x64 -OrtProvider '`${{ matrix.provider }}'") | Should -Be $true
+    }
+
+    It 'passes the variant values through to WiX and the MSIX manifest' {
+        . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
+        Import-BuildModule @('WindowsBuild.Common', 'WindowsMsix.Common', 'WindowsMsix.Signing', 'WindowsAppInstallers.Common')
+        $app = Join-Path $TestDrive 'app'
+        $null = New-Item -ItemType Directory -Force -Path $app
+        Set-Content -LiteralPath (Join-Path $app 'omni_accelerant.exe') -Value 'fixture'
+        $plan = [pscustomobject]@{ AppDir = $app; Arch = 'x64'; WorkDir = (Join-Path $TestDrive 'work'); Msi = (Join-Path $TestDrive 'o.msi'); Msix = (Join-Path $TestDrive 'o.msix'); Fragment = (Join-Path $TestDrive 'f.wxs') }
+        Mock -ModuleName WindowsAppInstallers.Common Invoke-MsiPackage { $script:wix = $WixVariables }
+        Mock -ModuleName WindowsAppInstallers.Common Invoke-MsixPackage { $script:tokens = $TokenMap }
+        Mock -ModuleName WindowsAppInstallers.Common New-TestSigningCertificate { }
+        Mock -ModuleName WindowsAppInstallers.Common Get-Item { [pscustomobject]@{ Length = 0 } }
+        New-AppMsi -Context ([pscustomobject]@{}) -Plan $plan -ExeName 'omni_accelerant.exe' -WxsFile 'x.wxs' -ProductName 'P' -Version '1.2.3' -WixVariables @{ UpgradeCode = 'U' }
+        $script:wix.UpgradeCode | Should -Be 'U'
+        New-AppMsix -Context ([pscustomobject]@{}) -Plan $plan -ManifestTemplate 'm.xml' -LogoPath 'l.png' -Version '1.2.3.0' -TokenMap @{ '__IDENTITY_NAME__' = 'I' }
+        @($script:tokens['__IDENTITY_NAME__'], $script:tokens['__PUBLISHER__'], $script:tokens['__ARCH__']) | Should -Be @('I', 'CN=Kataglyphis', 'x64')
+        # A caller cannot replace the signer the package is checked against.
+        Get-ThrowMessage { New-AppMsix -Context ([pscustomobject]@{}) -Plan $plan -ManifestTemplate 'm.xml' -LogoPath 'l.png' -Version '1.2.3.0' -TokenMap @{ '__PUBLISHER__' = 'CN=Other' } } | Should -Not -Be ''
+    }
+}

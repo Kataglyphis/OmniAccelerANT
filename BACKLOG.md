@@ -283,9 +283,13 @@ Owned elsewhere:
   runner without the runtime: the refusal must name a missing library the package does not ship
   (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
   first `[ci gpu-lin]` run green on the real packages, and the same for the Windows GPU installers.
-- [ ] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). CPU and GPU MSI/MSIX share one identity
-  (project-operations.md:78-80); Linux already names its packages `-nvidia`/`-amd`. Done when the CPU, NVIDIA and AMD
-  installers install side by side and remove cleanly.
+- [x] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). Done 2026-12-02: `Get-WindowsInstallerIdentity`
+  (`WindowsGpuBuild.Common.psm1`) gives each variant its MSI UpgradeCode, product name, folders, registry key and MSIX
+  identity (`Kataglyphis.OmniAccelerANT`, `.NVIDIA`, `.AMD`); the CPU UpgradeCode is unchanged. Proof: in `:winamd64`,
+  the real `.wxs` and manifest over a fixture app built all three MSI and MSIX with distinct UpgradeCode, ProductCode
+  and identity, the three MSIs installed side by side and each removed alone; `GpuBuild.Tests.ps1`'s three identity
+  cases (mutation-checked) and `test/pinned_artefacts_test.dart`. Not run: MSIX side by side (no AppX deployment in a
+  container, and no lane installs two variants) and a real GPU package (`windows-gpu-candidates.yml`).
 - [ ] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Stream and AI are in
   (OxidANT pin 540fa528): the Stream page's *Device* picker probes `inferenceDevices()` on a click, never on start,
   and sends `WebcamStreamConfig.device`; the AI page offers only `textProviders()`; both chip the running engine,

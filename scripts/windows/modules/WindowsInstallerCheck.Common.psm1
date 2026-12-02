@@ -70,6 +70,25 @@ function Uninstall-MsiSilently {
     return Start-Process msiexec.exe -ArgumentList '/x', "`"$Msi`"", '/qn' -Wait -PassThru
 }
 
+# Rows of the MSI's own tables, through the Windows Installer COM API, read-only.
+function Get-MsiRow {
+    param([string]$Path, [string]$Query)
+    $installer = New-Object -ComObject WindowsInstaller.Installer
+    $db = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($Path, 0))
+    $view = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, @($Query))
+    $null = $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
+    try {
+        while ($record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)) {
+            $count = $record.GetType().InvokeMember('FieldCount', 'GetProperty', $null, $record, $null)
+            , @(1..$count | ForEach-Object { $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, $_) })
+        }
+    } finally {
+        $null = $view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
+        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($view)
+        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($db)
+    }
+}
+
 function Wait-Healthz {
     <#
     .SYNOPSIS
@@ -84,4 +103,4 @@ function Wait-Healthz {
     return $null
 }
 
-Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsixIdentity, Assert-Healthz, Install-MsiSilently, Uninstall-MsiSilently, Wait-Healthz
+Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsixIdentity, Assert-Healthz, Install-MsiSilently, Uninstall-MsiSilently, Get-MsiRow, Wait-Healthz

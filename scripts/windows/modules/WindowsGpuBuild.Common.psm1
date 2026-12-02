@@ -13,6 +13,48 @@ function Assert-WindowsGpuPackagingMode {
     }
 }
 
+function Get-WindowsInstallerIdentity {
+    <#
+    .SYNOPSIS
+        The one product identity of each Windows installer variant, so the CPU, NVIDIA and AMD MSI and MSIX install side by side.
+    .DESCRIPTION
+        Vendor is '' for the CPU package and the file and candidate suffix otherwise. ProductName names the MSI, its
+        install and Start menu folders, its registry key and the MSIX display name; MsixName is -IdentityName (msix_config's
+        identity_name) plus the variant's label. The CPU UpgradeCode is the one every released MSI carries; a changed
+        code stops a new MSI from replacing an installed one. The ProductCode stays WiX's, new for every build.
+    #>
+    [CmdletBinding(DefaultParameterSetName = 'Provider')]
+    [OutputType([pscustomobject])]
+    param(
+        [Parameter(Mandatory, ParameterSetName = 'Provider')][ValidateSet('cpu', 'cuda', 'directml')][string] $Provider,
+        [Parameter(Mandatory, ParameterSetName = 'Vendor')][ValidateSet('nvidia', 'amd')][string] $Vendor,
+        [Parameter(Mandatory)][ValidatePattern('^[A-Za-z0-9][A-Za-z0-9.-]*$')][string] $IdentityName,
+        [string] $ProductName = 'OmniAccelerANT'
+    )
+    $variants = @(
+        [pscustomobject]@{ Provider = 'cpu'; Vendor = ''; Label = ''; UpgradeCode = '7E6859A3-9C3F-4967-96D4-67F653221E21' }
+        [pscustomobject]@{ Provider = 'cuda'; Vendor = 'nvidia'; Label = 'NVIDIA'; UpgradeCode = '82C688A9-7872-46EA-83B8-8B75299C2371' }
+        [pscustomobject]@{ Provider = 'directml'; Vendor = 'amd'; Label = 'AMD'; UpgradeCode = '62423E45-AB06-4CB3-824D-98EC456032AE' }
+    )
+    $variant = if ($PSCmdlet.ParameterSetName -eq 'Vendor') { $variants | Where-Object Vendor -eq $Vendor } else { $variants | Where-Object Provider -eq $Provider }
+    return [pscustomobject]@{
+        Provider    = $variant.Provider
+        Vendor      = $variant.Vendor
+        ProductName = if ($variant.Label) { "$ProductName $($variant.Label)" } else { $ProductName }
+        UpgradeCode = $variant.UpgradeCode
+        MsixName    = if ($variant.Label) { "$IdentityName.$($variant.Label)" } else { $IdentityName }
+    }
+}
+
+function Get-PubspecMsixIdentityName {
+    # msix_config's identity_name, the base of every variant's MSIX identity.
+    [OutputType([string])]
+    param([Parameter(Mandatory)][string] $RepoRoot)
+    $pubspec = Get-Content -LiteralPath (Join-Path $RepoRoot 'pubspec.yaml') -Raw
+    if ($pubspec -notmatch '(?m)^\s+identity_name:\s*([A-Za-z0-9.-]+)\s*$') { throw 'pubspec.yaml names no msix_config.identity_name' }
+    return $Matches[1]
+}
+
 function Get-WindowsGpuExecutableProvider {
     [CmdletBinding()]
     [OutputType([string])]
@@ -173,4 +215,4 @@ function Assert-WindowsGpuImage {
     }
 }
 
-Export-ModuleMember -Function Assert-WindowsGpuBuild, Assert-WindowsGpuDependencies, Assert-WindowsGpuImage, Assert-WindowsGpuPackagingMode, Assert-WindowsInstallerCandidate, Assert-WindowsGpuDelivery
+Export-ModuleMember -Function Assert-WindowsGpuBuild, Assert-WindowsGpuDependencies, Assert-WindowsGpuImage, Assert-WindowsGpuPackagingMode, Assert-WindowsInstallerCandidate, Assert-WindowsGpuDelivery, Get-WindowsInstallerIdentity, Get-PubspecMsixIdentityName

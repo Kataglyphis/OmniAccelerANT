@@ -32,6 +32,8 @@ function New-AppMsi {
     <#
     .SYNOPSIS
         The plan's MSI through the hub's Invoke-MsiPackage: -ExeName is the .wxs's own file, every other file of the app folder a payload component.
+    .PARAMETER WixVariables
+        Further preprocessor values the .wxs reads, such as the variant's UpgradeCode.
     #>
     param(
         [Parameter(Mandatory)]$Context,
@@ -41,7 +43,8 @@ function New-AppMsi {
         [Parameter(Mandatory)][string]$ProductName,
         [Parameter(Mandatory)][string]$Version,
         [string[]]$Extensions = @('WixToolset.UI.wixext'),
-        [string]$LicenseFile = (Join-Path $PSScriptRoot '..\installer\License.rtf')
+        [string]$LicenseFile = (Join-Path $PSScriptRoot '..\installer\License.rtf'),
+        [hashtable]$WixVariables = @{}
     )
     $appDir = $Plan.AppDir
     $exe = Join-Path $appDir $ExeName
@@ -52,7 +55,7 @@ function New-AppMsi {
         })
     Invoke-MsiPackage -Context $Context -WxsFile $WxsFile -LicenseFile $LicenseFile -ProductName $ProductName -Manufacturer 'Kataglyphis' `
         -ExeSource $exe -Version $Version -OutFile $Plan.Msi -Arch $Plan.Arch -PayloadFiles $payloadFiles -FragmentPath $Plan.Fragment `
-        -Extensions $Extensions | Out-Null
+        -Extensions $Extensions -WixVariables $WixVariables | Out-Null
     Write-Host "wrote $($Plan.Msi) ($([math]::Round((Get-Item -LiteralPath $Plan.Msi).Length / 1MB)) MB, $($payloadFiles.Count + 1) files)"
 }
 
@@ -62,6 +65,8 @@ function New-AppMsix {
         The plan's MSIX, signed with -Pfx or else a throwaway test certificate whose .cer lands beside it; throws unless -Publisher signed it.
     .PARAMETER Version
         Four fields, as an MSIX version must have.
+    .PARAMETER TokenMap
+        Further __TOKEN__ values the manifest template reads, such as the variant's identity name.
     #>
     [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingConvertToSecureStringWithPlainText', '', Justification = 'a throwaway password for the per-build test certificate')]
     param(
@@ -71,7 +76,8 @@ function New-AppMsix {
         [Parameter(Mandatory)][string]$LogoPath,
         [Parameter(Mandatory)][ValidatePattern('^\d+\.\d+\.\d+\.\d+$')][string]$Version,
         [string]$Publisher = 'CN=Kataglyphis',
-        [string]$Pfx = ''
+        [string]$Pfx = '',
+        [hashtable]$TokenMap = @{}
     )
     $outFile = $Plan.Msix
     $signing = Join-Path $Plan.WorkDir 'msix-signing'
@@ -87,7 +93,7 @@ function New-AppMsix {
                 -CerPath ($outFile -replace '\.msix$', '-testcert.cer') -Password (ConvertTo-SecureString $env:MSIX_PFX_PASSWORD -AsPlainText -Force)
         }
         Invoke-MsixPackage -Context $Context -StagingDir $stage -ManifestTemplatePath $ManifestTemplate `
-            -TokenMap @{ '__PUBLISHER__' = $Publisher; '__VERSION__' = $Version; '__ARCH__' = $Plan.Arch } `
+            -TokenMap ($TokenMap + @{ '__PUBLISHER__' = $Publisher; '__VERSION__' = $Version; '__ARCH__' = $Plan.Arch }) `
             -ResourcesDir $Plan.AppDir -LogoPath $LogoPath -OutputPath $outFile -SigningRoot $signing `
             -RequireSignature -SignerSubject $Publisher | Out-Null
     } finally {

@@ -67,25 +67,6 @@ function Get-ForeignModule {
     Select-ForeignModule -Process $Process -Root $prefix, $env:SystemRoot -IgnorePattern $microsoftStore
 }
 
-# Rows of the MSI's own tables, through the Windows Installer COM API, read-only.
-function Get-MsiRow {
-    param([string]$Path, [string]$Query)
-    $installer = New-Object -ComObject WindowsInstaller.Installer
-    $db = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($Path, 0))
-    $view = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, @($Query))
-    $null = $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
-    try {
-        while ($record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)) {
-            $count = $record.GetType().InvokeMember('FieldCount', 'GetProperty', $null, $record, $null)
-            , @(1..$count | ForEach-Object { $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, $_) })
-        }
-    } finally {
-        $null = $view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
-        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($view)
-        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($db)
-    }
-}
-
 # Inbound allow rules bound to the installed exe; empty where Windows Firewall is off.
 function Get-ExeFirewallRule {
     @(Get-NetFirewallApplicationFilter -Program $exe -ErrorAction SilentlyContinue | Get-NetFirewallRule |

@@ -72,7 +72,8 @@ Each release has its own certificate: import the `.cer` of the release you insta
 the certificate is not in `LocalMachine\TrustedPeople`; more failures:
 [ANTfrastructure's certificate notes](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/windows/scripts/certificates/README.md).
 Start it from the Start menu. Both installers are removed under *Settings* → *Apps*; the MSIX's
-identity is `Kataglyphis.OmniAccelerANT`.
+identity is `Kataglyphis.OmniAccelerANT`. A GPU build installs beside it as `OmniAccelerANT NVIDIA` or
+`OmniAccelerANT AMD` ([variant identities](project-operations.md#package-license-and-launcher-checks)).
 
 The MSI and the MSIX are separate installs of the same app; one of them is enough. The Windows lanes
 install both on x64 and arm64, start each from Program Files or its app entry and remove it again (`scripts/windows/Test-OmniAccelerANTInstallers.ps1`).

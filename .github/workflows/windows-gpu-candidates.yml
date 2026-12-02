@@ -202,7 +202,7 @@ jobs:
         run: |
           $env:KATAGLYPHIS_ORT_DEVICE = 'cpu'
           $dir = 'out/unverified-omni-windows-x64-${{ matrix.vendor }}-installers'
-          ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi "$dir/*.msi" -Msix "$dir/*.msix" -Arch x64 -CheckOnnx
+          ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi "$dir/*.msi" -Msix "$dir/*.msix" -Arch x64 -OrtProvider '${{ matrix.provider }}' -CheckOnnx
           if ($LASTEXITCODE -ne 0) { throw "$LASTEXITCODE installer check(s) failed" }
       - name: Upload unverified installer candidates
         id: installers

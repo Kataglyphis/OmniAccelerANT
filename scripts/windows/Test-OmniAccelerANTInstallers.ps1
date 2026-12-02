@@ -13,6 +13,8 @@
     The matching .msix; its -testcert.cer must sit beside it unless -Publisher's certificate is trusted already.
 .PARAMETER Arch
     x64 or arm64: the machine every installed binary must be built for.
+.PARAMETER OrtProvider
+    The package's variant, as Package-OmniAccelerANT.ps1 took it: it names the product, folder and identities to expect.
 .PARAMETER CheckOnnx
     Also run each installed executable's ONNX Runtime CPU model check directly. This is separate from MSIX app-entry
     activation and does not prove GPU execution.
@@ -26,6 +28,7 @@ param(
     [Parameter(Mandatory)][string]$Msi,
     [Parameter(Mandatory)][string]$Msix,
     [Parameter(Mandatory)][ValidateSet('x64', 'arm64')][string]$Arch,
+    [ValidateSet('cpu', 'cuda', 'directml')][string]$OrtProvider = 'cpu',
     [string]$Publisher = 'CN=Kataglyphis',
     [ValidateRange(1, 600)][int]$Seconds = 20,
     [switch]$CheckOnnx,
@@ -36,11 +39,12 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
 Import-BuildModule @('WindowsTargetArch.Common', 'WindowsSmokeTest.Common')
-Import-BuildModule 'WindowsInstallerCheck.Common'
+Import-BuildModule @('WindowsInstallerCheck.Common', 'WindowsGpuBuild.Common')
 Initialize-SmokeTestRun
-$product = 'OmniAccelerANT'
+$identity = Get-WindowsInstallerIdentity -Provider $OrtProvider -IdentityName (Get-PubspecMsixIdentityName -RepoRoot (Join-Path $PSScriptRoot '..\..'))
+$product = $identity.ProductName
 $exeName = 'omni_accelerant.exe'
-$identityName = 'Kataglyphis.OmniAccelerANT'
+$identityName = $identity.MsixName
 $prefix = Join-Path $env:ProgramFiles $product
 $machine = Get-PeMachineType -Arch $Arch
 $modelFiles = @(& (Join-Path $PSScriptRoot 'Get-DetectorModelFile.ps1'))
@@ -51,6 +55,10 @@ $launch = Join-Path $PSScriptRoot 'Test-LaunchSmoke.ps1'
 $selfCheck = Join-Path $PSScriptRoot 'Test-OnnxSelfCheck.ps1'
 
 Write-Host "=== the MSI: $Msi ==="
+Assert-Test -Name "it is $product with UpgradeCode $($identity.UpgradeCode)" {
+    $read = { param($name) @(Get-MsiRow -Path $Msi -Query "SELECT ``Value`` FROM ``Property`` WHERE ``Property`` = '$name'" | ForEach-Object { $_ }) -join '|' }
+    (& $read 'ProductName') -ceq $product -and (& $read 'UpgradeCode') -eq "{$($identity.UpgradeCode)}"
+}
 $log = Join-Path $env:TEMP "omni-accelerant-msi-$PID.log"
 $p = Install-MsiSilently -Msi $Msi -LogPath $log
 Assert-Test -Name "it installs into $prefix, oxidant.dll beside the exe and no bin\" {

@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-02 — the Windows GPU installers get their own identity
+
+- The NVIDIA and AMD MSI and MSIX install beside the CPU ones and remove alone: each variant has its own
+  UpgradeCode, product name (`OmniAccelerANT NVIDIA`, `OmniAccelerANT AMD`), Program Files and Start menu folder,
+  registry key and MSIX identity (`Kataglyphis.OmniAccelerANT.NVIDIA`, `.AMD`), all from
+  `Get-WindowsInstallerIdentity` (TP-W3.8). The CPU package keeps its identity, so it still upgrades in place.
+- `Test-OmniAccelerANTInstallers.ps1 -OrtProvider` checks the variant's MSI properties and MSIX identity.
+
 ### 2026-12-02 — the web agent on the endpoint, and `/ask`'s act on the Stream page
 
 - OxidANT at 1feed7c0 (`/ask`'s settings act and thinking off for agent turns, TP-W6.8; `agentRun` on an

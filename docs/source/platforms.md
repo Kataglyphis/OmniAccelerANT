@@ -434,10 +434,10 @@ it, and `Assert-AppInstallerLicense` runs the same three checks on each installe
   54 MB, arm64 MSI 34 MB and MSIX 41 MB, all twelve installer checks passing on both.
 - **The MSI** (`scripts/windows/installer/omni-accelerant.wxs`) installs per machine into
   `Program Files\OmniAccelerANT` with a Start menu shortcut, and upgrades in place (one
-  `UpgradeCode`). Its version is `pubspec.yaml`'s `version:`, read by the hub's
+  `UpgradeCode` per variant, `Get-WindowsInstallerIdentity`). Its version is `pubspec.yaml`'s `version:`, read by the hub's
   `Get-PackageVersion -Required`, which throws when there is none.
 - **The MSIX** (`scripts/windows/installer/AppxManifest.xml`) has the identity
-  `Kataglyphis.OmniAccelerANT` and the `msix_version` of `msix_config`. A throwaway test
+  `Kataglyphis.OmniAccelerANT` (`.NVIDIA`, `.AMD` for a GPU variant) and the `msix_version` of `msix_config`. A throwaway test
   certificate from the hub's `New-TestSigningCertificate` signs it, made in memory with no
   certificate store touched; `Invoke-MsixPackage -RequireSignature` refuses a package that comes
   out unsigned or signed by another subject. Its `-testcert.cer` ships beside it, and a tester

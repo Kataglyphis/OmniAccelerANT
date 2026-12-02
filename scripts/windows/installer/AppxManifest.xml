@@ -6,11 +6,11 @@
   xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
   IgnorableNamespaces="uap rescap">
 
-  <!-- The identity pubspec.yaml's msix_config names. -->
-  <Identity Name="Kataglyphis.OmniAccelerANT" Publisher="__PUBLISHER__" Version="__VERSION__" ProcessorArchitecture="__ARCH__"/>
+  <!-- The variant's identity on msix_config's identity_name (Get-WindowsInstallerIdentity). -->
+  <Identity Name="__IDENTITY_NAME__" Publisher="__PUBLISHER__" Version="__VERSION__" ProcessorArchitecture="__ARCH__"/>
 
   <Properties>
-    <DisplayName>OmniAccelerANT</DisplayName>
+    <DisplayName>__DISPLAY_NAME__</DisplayName>
     <PublisherDisplayName>Kataglyphis</PublisherDisplayName>
     <Logo>Assets\StoreLogo.png</Logo>
   </Properties>
@@ -25,7 +25,7 @@
 
   <Applications>
     <Application Id="OmniAccelerANT" Executable="omni_accelerant.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="OmniAccelerANT" Description="Camera inference on this machine, and the stream of an ObservANT camera on the network"
+      <uap:VisualElements DisplayName="__DISPLAY_NAME__" Description="Camera inference on this machine, and the stream of an ObservANT camera on the network"
         BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png">
         <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png"/>
       </uap:VisualElements>
