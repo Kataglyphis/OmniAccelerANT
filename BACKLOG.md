@@ -219,17 +219,6 @@ Owned elsewhere:
   without `[ci web]`, ended `withheld` and skipped the publish. Left: `main` publishes only
   once `release.yml`, `gpu-promote`'s `gpu-receipts` environment included, completes green within the 300 min
   wait (TP-W3.1). Inference in the live check: hub CON311.
-- [ ] **TP-W1.3: `text_generate_test.dart` on Windows x64 and arm64, with a schema case** (M, ★★★). x64's GenAI has
-  llguidance; arm64's link and device run are open (hub LAI-H2). Since 2026-11-30 every installed MSI and MSIX runs
-  `--text-check` on the tiny model (`Test-OnnxSelfCheck.ps1 -TextModel`). The integration test with SmolLM2 and the
-  tiny model's schema case (`{"enum":[7]}` answers `7`) is wired into `desktop_test.dart` on both lanes, the models
-  written by `Invoke-WindowsIntegrationTest.ps1 -TextModels`; arm64 skips the schema case until hub LAI-H2. It has
-  not run: in run 46594130152 both Windows Debug jobs failed its setUpAll (`Should not initialize flutter_rust_bridge
-  twice`: `text_generate_test.dart`'s own `RustLib.init` after an earlier file's `initRustLibOnce`), so no test of
-  `desktop_test.dart` ran, while the step reported passed. Since 2026-12-02 every integration file inits through
-  `initRustLibOnce`, and `Invoke-WindowsIntegrationTest.ps1` fails on the app's test log, not only on `flutter drive`'s
-  exit code. Done when both Windows lanes decode `defg` and answer the schema case (or arm64 names the hub row it
-  waits on).
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
   <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Since 2026-12-02 both hand
   runs carry both: every format runs `--webcam-check` (a test-pattern frame through the plugin's texture and
