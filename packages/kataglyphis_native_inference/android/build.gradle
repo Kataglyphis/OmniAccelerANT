@@ -8,7 +8,7 @@ buildscript {
     }
 
     dependencies {
-        classpath("com.android.tools.build:gradle:9.4.1")
+        classpath("com.android.tools.build:gradle:9.5.3")
     }
 }
 
@@ -103,5 +103,5 @@ dependencies {
     // Gradle 9 stopped injecting the JUnit Platform launcher; without it the
     // suite dies in TestSuiteExecutionException before any test runs.
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:6.1.3"
-    testImplementation "org.mockito:mockito-core:5.24.0"
+    testImplementation "org.mockito:mockito-core:5.25.0"
 }
