@@ -40,7 +40,6 @@ jobs:
     timeout-minutes: 15
     outputs:
       repository: ${{ steps.image.outputs.repository }}
-      python: ${{ steps.python.outputs.version }}
       matrix: ${{ steps.matrix.outputs.matrix }}
       selection: ${{ steps.matrix.outputs.selection }}
       scope: ${{ steps.matrix.outputs.scope }}
@@ -103,14 +102,6 @@ jobs:
           repository="${image%:*}"
           [[ -n "$repository" && "$repository" != "$image" ]] || { echo 'Invalid registry image reference' >&2; exit 1; }
           printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
-      - name: Read pinned Python
-        id: python
-        shell: pwsh
-        run: |
-          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
-          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
-
   candidate:
     needs: preflight
     name: Unverified Windows ${{ matrix.vendor }} x64 runner
@@ -148,10 +139,18 @@ jobs:
             -SkipMsixPackaging
             -OrtProvider
             ${{ matrix.provider }}
+      - name: Read pinned Python
+        id: python
+        shell: pwsh
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: |
+          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
+          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
       - name: Python for native license coverage
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
         with:
-          python-version: ${{ needs.preflight.outputs.python }}
+          python-version: ${{ steps.python.outputs.version }}
       - name: Re-prove the delivered runner on the host
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}
@@ -256,9 +255,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
+      - name: Read pinned Python
+        id: python
+        shell: pwsh
+        run: |
+          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
+          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
         with:
-          python-version: ${{ needs.preflight.outputs.python }}
+          python-version: ${{ steps.python.outputs.version }}
       - name: Download this attempt's producer receipt
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
