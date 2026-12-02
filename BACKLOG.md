@@ -230,8 +230,15 @@ Owned elsewhere:
   exit code. Done when both Windows lanes decode `defg` and answer the schema case (or arm64 names the hub row it
   waits on).
 - [ ] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
-  <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Done when a receipt from
-  TP-W3.1 carries both results.
+  <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Since 2026-12-02 both hand
+  runs carry both: every format runs `--webcam-check` (a test-pattern frame through the plugin's texture and
+  `knt_push_frame`, `ort on` the tuple's provider required) and `--text-check` on the tiny model with the GenAI
+  provider, then the CPU when that one is refused; `gpu_hand_results.py` grades them into `results.json`, which
+  `gpu-receipt.yml` requires and uploads beside the unchanged receipt (project-operations.md § *GPU receipts*).
+  No package can decode on its GPU yet: Linux and Windows NVIDIA lack GenAI's CUDA library, Windows AMD
+  `D3D12Core.dll` (both hub CON332), and Linux AMD has no GenAI route (OxidANT, *GenAI on MIGraphX*), so every
+  receipt is expected to record a CPU decode and why. Left: the owner's four hand runs; done when a receipt
+  carries both results with the decode on the GPU, or the owner accepts the CPU decode until CON332.
 - [ ] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
   the blank-frame half of C2 on the web build (`test-web-image-detection.sh`) and on the ObservANT package, and C9
   (the ESP32 reaction) on Android. Done when each is a test or an owner-approved n/a.
@@ -269,9 +276,12 @@ Owned elsewhere:
   scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`. Done
   when a release dry run promotes a receipted package and refuses one without a receipt.
 - [ ] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
-  GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`). Document driver, CUDA, cuDNN and ROCm versions by
-  linking hub `docs/linux-accelerator-images.md`; never bundle CUDA. Done when a GPU package started without the
-  runtime names the missing library and the doc page states the versions (with TP-W10.2).
+  GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
+  camera-streaming.md § *Linux GPU build selection* links the hub's table of driver, CUDA, cuDNN, ROCm and MIGraphX
+  versions (hub 14f40215), and the clean-host job asks every Linux GPU package (NVIDIA too) for its own device on a
+  runner without the runtime: the refusal must name a missing library the package does not ship
+  (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
+  first `[ci gpu-lin]` run green on the real packages, and the same for the Windows GPU installers.
 - [ ] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). CPU and GPU MSI/MSIX share one identity
   (project-operations.md:78-80); Linux already names its packages `-nvidia`/`-amd`. Done when the CPU, NVIDIA and AMD
   installers install side by side and remove cleanly.

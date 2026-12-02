@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check a hand-run gpu-model-inference receipt names the run and GPU tuple it is filed under; prints its run attempt."""
+"""Check a hand-run gpu-model-inference receipt, and its results, name the run and GPU tuple they are filed under; prints the run attempt."""
 
 import argparse
 import importlib
@@ -11,6 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "third_party/ANTfrastructure/shared/python"))
 receipt = importlib.import_module("gpu_artifact_receipt")
+sys.path.insert(0, str(ROOT / "scripts/linux"))
+results = importlib.import_module("gpu_hand_results")
 
 TUPLES = {
     "linux-nvidia-x64",
@@ -55,9 +57,11 @@ def main() -> int:
     parser.add_argument("--tuple", required=True, dest="tuple_name")
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--repository", required=True)
+    parser.add_argument("--results", type=Path, required=True, help="the webcam and text results gpu_hand_results.py collected")
     args = parser.parse_args()
     try:
         attempt = check(args.receipt, args.tuple_name, args.run_id, args.repository)
+        results.validate(args.results, args.tuple_name)
     except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"GPU hand receipt: {exc}", file=sys.stderr)
         return 1

@@ -62,6 +62,81 @@ void main() {
     },
   );
 
+  test('decodes on the provider the GPU receipt names', () async {
+    api.events = const <TextEvent>[
+      TextEvent(
+        toolCalls: <TextToolCall>[],
+        kind: TextEventKind.piece,
+        text: 'defg',
+      ),
+    ];
+    expect(await runTextCheck('/models/tiny', provider: 'cuda'), 'defg');
+    expect(api.source?.provider, 'cuda');
+  });
+
+  group('textCheckCommand', () {
+    final List<(String, Map<String, Object?>)> reports =
+        <(String, Map<String, Object?>)>[];
+    void write(String path, Map<String, Object?> report) =>
+        reports.add((path, report));
+    setUp(reports.clear);
+
+    test('without a report it decodes on the CPU and writes nothing', () async {
+      api.events = const <TextEvent>[
+        TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: 'defg',
+        ),
+      ];
+      final (String message, int code) = await textCheckCommand(
+        <String>['--text-check', '/models/tiny'],
+        init: () async {},
+        writeReport: write,
+      );
+      expect(code, 0);
+      expect(message, startsWith('Text check on cpu:'));
+      expect(api.source?.provider, 'cpu');
+      expect(reports, isEmpty);
+    });
+
+    test('a GPU decode reports its provider and answer', () async {
+      api.events = const <TextEvent>[
+        TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.piece,
+          text: 'dexx',
+        ),
+      ];
+      final (_, int code) = await textCheckCommand(
+        <String>['--text-check', '/models/tiny', 'cuda', '/r.json'],
+        init: () async {},
+        writeReport: write,
+      );
+      expect(code, 1);
+      expect(reports.single.$1, '/r.json');
+      expect(reports.single.$2, <String, Object?>{
+        'provider': 'cuda',
+        'answer': 'dexx',
+        'error': null,
+      });
+    });
+
+    test('a refused provider reports its error and fails', () async {
+      final (String message, int code) = await textCheckCommand(
+        <String>['--text-check', '/models/tiny', 'migraphx', '/r.json'],
+        init: () async => throw StateError('no GenAI route'),
+        writeReport: write,
+      );
+      expect(
+        (message, code),
+        ('Text check failed: Bad state: no GenAI route', 1),
+      );
+      expect(reports.single.$2['answer'], isNull);
+      expect(reports.single.$2['error'], 'Bad state: no GenAI route');
+    });
+  });
+
   test('a failed turn throws with its kind and message', () async {
     api.events = const <TextEvent>[
       TextEvent(

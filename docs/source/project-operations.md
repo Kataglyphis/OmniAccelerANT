@@ -105,8 +105,8 @@ detector on CPU and the selected GPU provider for the TAR, extracted DEB payload
 AppImage. It checks provider execution, detector parity and the packaged runtime's loader
 trace, and records receipts tied to the candidate upload and run attempt. The evidence
 verifier can independently check those receipts and profile archives when supplied trusted
-artifact identities. These checks do not identify the physical GPU, establish the cached
-person-only bridge or webcam path, or promote the candidates for release.
+artifact identities. These checks do not identify the physical GPU or establish the cached
+person-only bridge, and they do not promote the candidates for release.
 The GPU host needs `unsquashfs` and `dpkg-deb`. Before extracting trusted same-run
 packages, the profile checks their measured expanded sizes, limits each format to 4 GiB,
 and reserves space for the largest stage plus a 1 GiB cushion. It removes TAR and DEB
@@ -626,7 +626,15 @@ Each command downloads the candidate by artifact ID and checks its digest and th
 runs the packaged detector on the CPU and the GPU in every format (tar, DEB and AppImage through
 `profile-gpu-packages.sh`; the MSI and MSIX payloads through `profile_gpu_installers.py`), requires
 parity and a provider profile, rechecks the bytes, writes the receipt and files it through
-`gpu-receipt.yml` (`--no-submit`/`-NoSubmit` keeps it local). The evidence stays in the work
+`gpu-receipt.yml` (`--no-submit`/`-NoSubmit` keeps it local).
+
+**Webcam and text.** On the GPU each format also runs a test-pattern frame through the plugin's texture.
+It must report ORT on the tuple's provider. Then the tiny GenAI model decodes on the GPU. If that is refused,
+the CPU must decode it. A grader writes both into a results file. The receipt workflow requires it,
+checks it and uploads it beside the receipt. The receipt's format is unchanged. No package carries GenAI's
+GPU libraries yet (BACKLOG TP-W1.5), so each decode is expected on the CPU, with the reason recorded.
+
+The evidence stays in the work
 directory it prints. Linux hosts need the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`,
 `xvfb-run` and the `render` and `video` groups, never WSL
 ([hub § *On Linux*](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)); a cold

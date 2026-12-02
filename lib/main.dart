@@ -25,6 +25,7 @@ import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
 import 'package:omni_accelerant/src/boot/text_self_check.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
+import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
@@ -118,18 +119,24 @@ Future<void> main([List<String> args = const <String>[]]) async {
       finishSelfCheck('ONNX model inference failed: $error', 1);
     }
   }
-  if (!kIsWeb && args.length == 2 && args.first == '--text-check') {
-    try {
-      await RustLib.init().timeout(const Duration(seconds: 20));
-      final String answer = await runTextCheck(args[1]);
-      finishSelfCheck(
-        'Text check: "$textCheckPrompt" decoded to "$answer", '
-        '"$textCheckAnswer" required.',
-        answer == textCheckAnswer ? 0 : 1,
-      );
-    } catch (error) {
-      finishSelfCheck('Text check failed: $error', 1);
-    }
+  if (!kIsWeb &&
+      (args.length == 2 || args.length == 4) &&
+      args.first == '--text-check') {
+    final (String message, int code) = await textCheckCommand(
+      args,
+      init: () => RustLib.init().timeout(const Duration(seconds: 20)),
+      writeReport: writeSelfCheckReport,
+    );
+    finishSelfCheck(message, code);
+  }
+  if (!kIsWeb && args.length == 2 && args.first == '--webcam-check') {
+    WidgetsFlutterBinding.ensureInitialized();
+    final (String message, int code) = await webcamCheckCommand(
+      args[1],
+      init: () => RustLib.init().timeout(const Duration(seconds: 20)),
+      writeReport: writeSelfCheckReport,
+    );
+    finishSelfCheck(message, code);
   }
   // The timeout matters: without web/pkg/ frb's loader never completes, and the page would stay on its spinner.
   await loadRustCore(

@@ -14,6 +14,8 @@ hub="$repo/third_party/ANTfrastructure"
 helper="$hub/linux/scripts/lib/gpu-profile-env.sh"
 shared="$hub/shared/python"
 [[ -x "$bundle/omni_accelerant" && -f "$bundle/lib/libonnxruntime.so" && -x "$launcher" && -f "$fixture" && -f "$helper" ]] || gpu_die 1 'Candidate, ONNX Runtime, fixture or pinned GPU environment helper missing'
+text_model=${PROFILE_TEXT_MODEL:-}
+[[ -n "$text_model" && -f "$text_model/genai_config.json" ]] || gpu_die 1 'PROFILE_TEXT_MODEL names no tiny GenAI model'
 ort=$(realpath -e "$bundle/lib/libonnxruntime.so")
 gpu_assert_inside "$ort" "$bundle/lib" 'Packaged ONNX Runtime escapes the bundle'
 image_runtime_root=
@@ -53,8 +55,9 @@ for mode in cpu gpu; do
     python3 -I "$script_dir/preflight-profile-packages.py" check --plan "$PROFILE_DISK_PLAN" \
       --root "${PROFILE_DISK_ROOT:?}" --stage "$disk_stage"
   fi
-  (cd "$evidence" && gpu_without_migraphx_overrides "${clean[@]}" "${extra[@]}" \
-    GST_REGISTRY_1_0="$evidence/$mode-gst-registry.bin" LD_DEBUG=libs LD_DEBUG_OUTPUT="$evidence/$mode-loader" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
+  start=(gpu_without_migraphx_overrides "${clean[@]}" "${extra[@]}" GST_REGISTRY_1_0="$evidence/$mode-gst-registry.bin")
+  [[ "$mode" == gpu ]] || cpu_start=("${start[@]}")
+  (cd "$evidence" && "${start[@]}" LD_DEBUG=libs LD_DEBUG_OUTPUT="$evidence/$mode-loader" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
     --onnx-profile-image "$fixture" "$evidence/$mode-1.json" "$evidence/$mode-2.json" "$evidence/$mode-profile")
   shopt -s nullglob
   if [[ -n "$image_runtime_root" ]]; then
@@ -66,6 +69,13 @@ for mode in cpu gpu; do
   [[ ${#profiles[@]} -eq 1 ]] || gpu_die 1 "Expected one $mode ORT profile"
   python3 -I "$shared/verify_ort_profile.py" "${profiles[0]}" --device "$device" --min-runs 2
 done
+# The receipt's webcam and text results (TP-W1.5); gpu_hand_results.py grades them across the formats.
+(cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" --webcam-check "$evidence/webcam.json")
+if ! (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
+  --text-check "$text_model" "$provider" "$evidence/text-gpu.json"); then
+  (cd "$evidence" && "${cpu_start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
+    --text-check "$text_model" cpu "$evidence/text-cpu.json")
+fi
 python3 -I "$shared/compare_detector_parity.py" "$evidence/cpu-1.json" "$evidence/cpu-2.json"
 python3 -I "$shared/compare_detector_parity.py" "$evidence/cpu-1.json" "$evidence/gpu-1.json"
 python3 -I "$shared/compare_detector_parity.py" "$evidence/cpu-1.json" "$evidence/gpu-2.json"

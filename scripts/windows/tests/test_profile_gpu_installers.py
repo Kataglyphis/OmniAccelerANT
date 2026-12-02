@@ -86,16 +86,57 @@ class ProfileInstallers(unittest.TestCase):
             self.assertEqual(len(list(evidence.glob("omni-gpu-payload-*"))), 1)
             seen.append(root.name)
 
+        def fake_checks(root, vendor, device, index, model, output, repo):
+            self.assertTrue((root / "omni_accelerant.exe").is_file())
+            self.assertEqual((vendor, device, index, repo), ("amd", "directml", "2", ROOT))
+            self.assertTrue((model / "genai_config.json").is_file())
+            seen.append("checks " + output.name)
+
+        def fake_results(directory, vendor, repo):
+            self.assertEqual((directory, vendor, repo), (evidence, "amd", ROOT))
+            seen.append("results")
+
         with (
             mock.patch.object(PROFILE.shutil, "which", return_value="pwsh.exe"),
             mock.patch.object(PROFILE.subprocess, "check_output", return_value="100"),
             mock.patch.object(PROFILE, "run_process", side_effect=fake_extract),
             mock.patch.object(PROFILE, "run_verifier", side_effect=fake_profile),
+            mock.patch.object(PROFILE, "run_app_checks", side_effect=fake_checks),
+            mock.patch.object(PROFILE, "write_results", side_effect=fake_results),
             mock.patch.dict(os.environ, {"SystemRoot": str(self.root)}),
         ):
             PROFILE.profile(self.packages, "amd", "directml", "2", ROOT, evidence)
-        self.assertEqual(seen, ["msi", "msix"])
+        self.assertEqual(seen, ["msi", "checks msi", "msix", "checks msix", "results"])
         self.assertEqual(list(evidence.glob("omni-gpu-payload-*")), [])
+
+    def test_app_checks_run_the_gpu_and_fall_back_to_a_cpu_decode(self):
+        stage = self.root / "payload/app"
+        stage.mkdir(parents=True)
+        (stage / "omni_accelerant.exe").write_bytes(b"fixture")
+        output = self.root / "msi"
+        output.mkdir()
+        for vendor, device, provider in (("nvidia", "cuda", "cuda"), ("amd", "directml", "dml")):
+            for refused in (False, True):
+                calls = []
+
+                def fake_run(command, refused=refused, provider=provider, calls=calls, **kwargs):
+                    calls.append((command[1:], kwargs["env"]["KATAGLYPHIS_ORT_DEVICE"], kwargs["cwd"]))
+                    if refused and command[-2] == provider:
+                        raise subprocess.CalledProcessError(1, command)
+
+                with (
+                    self.subTest(vendor=vendor, refused=refused),
+                    mock.patch.object(PROFILE, "run_process", side_effect=fake_run),
+                    mock.patch.dict(os.environ, {"SYSTEMROOT": str(self.root)}),
+                ):
+                    PROFILE.run_app_checks(self.root / "payload", vendor, device, "1", Path("/m"), output, ROOT)
+                expected = [
+                    (["--webcam-check", str(output / "webcam.json")], device, stage),
+                    (["--text-check", str(Path("/m")), provider, str(output / "text-gpu.json")], device, stage),
+                ]
+                if refused:
+                    expected.append((["--text-check", str(Path("/m")), "cpu", str(output / "text-cpu.json")], "cpu", stage))
+                self.assertEqual(calls, expected)
 
     def test_rejects_wrong_provider_and_index(self):
         for vendor, device, index in (

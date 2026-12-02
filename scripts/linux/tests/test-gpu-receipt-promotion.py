@@ -78,6 +78,23 @@ class Candidate:
         return path
 
 
+def write_results(path: Path, tuple_name: str, **changes) -> Path:
+    """Results a CPU decode after a refused GPU one would carry; changes override fields."""
+    webcam = {"linux-nvidia-x64": "cuda", "linux-amd-x64": "migraphx", "windows-nvidia-x64": "cuda", "windows-amd-x64": "directml"}
+    text = {"linux-nvidia-x64": "cuda", "linux-amd-x64": "migraphx", "windows-nvidia-x64": "cuda", "windows-amd-x64": "dml"}
+    data = {
+        "schema_version": 1,
+        "tuple": tuple_name,
+        "webcam_execution_provider": webcam.get(tuple_name, "cuda"),
+        "text_requested_provider": text.get(tuple_name, "cuda"),
+        "text_execution_provider": "cpu",
+        "text_gpu_refusal": "providerUnavailable: no GenAI CUDA library",
+    }
+    data.update(changes)
+    path.write_text(json.dumps(data), encoding="utf-8")
+    return path
+
+
 class PromotionDryRunTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -110,10 +127,13 @@ class PromotionDryRunTests(unittest.TestCase):
             "--max-compression-ratio", "1000", *candidate.identity(attempt),
         )
 
-    def hand(self, receipt, tuple_name, run_id=RUN):
+    def hand(self, receipt, tuple_name, run_id=RUN, results=None):
+        if results is None:
+            results = self.root / f"results-{tuple_name}.json"
+            write_results(results, tuple_name)
         return run(
             sys.executable, "-I", HAND, receipt, "--tuple", tuple_name,
-            "--run-id", run_id, "--repository", REPOSITORY,
+            "--run-id", run_id, "--repository", REPOSITORY, "--results", results,
         )
 
     def promote(self, candidate, layout, tuple_name):
@@ -176,6 +196,34 @@ class PromotionDryRunTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 1)
                 self.assertEqual(result.stdout, "")
 
+    def test_hand_results_name_the_gpu_webcam_and_the_decode_provider(self):
+        candidate = self.candidate("linux", "linux", "nvidia", LINUX)
+        gpu = candidate.receipt(self.root / "gpu.json", "gpu-model-inference")
+        for label, changes in {
+            "a GPU decode": {"text_execution_provider": "cuda", "text_gpu_refusal": ""},
+            "a CPU decode with its reason": {},
+        }.items():
+            with self.subTest(label):
+                results = write_results(self.root / "ok.json", "linux-nvidia-x64", **changes)
+                result = self.hand(gpu, "linux-nvidia-x64", results=results)
+                self.assertEqual((result.returncode, result.stdout), (0, "1\n"), result.stderr)
+        for label, changes in {
+            "a webcam session on the CPU": {"webcam_execution_provider": "cpu"},
+            "another tuple's results": {"tuple": "linux-amd-x64"},
+            "a CPU decode without its reason": {"text_gpu_refusal": " "},
+            "a GPU decode with a refusal": {"text_execution_provider": "cuda"},
+            "a decode on another provider": {"text_execution_provider": "dml"},
+            "another requested provider": {"text_requested_provider": "dml"},
+            "another schema": {"schema_version": 2},
+            "an extra field": {"note": "x"},
+        }.items():
+            with self.subTest(label):
+                results = write_results(self.root / "bad.json", "linux-nvidia-x64", **changes)
+                result = self.hand(gpu, "linux-nvidia-x64", results=results)
+                self.assertEqual((result.returncode, result.stdout), (1, ""), label)
+        result = self.hand(gpu, "linux-nvidia-x64", results=self.root / "missing.json")
+        self.assertEqual(result.returncode, 1)
+
     @unittest.skipIf(os.name == "nt" or not shutil.which("bash"), "needs a POSIX bash")
     def test_linux_receipt_profile_binds_the_profiled_bytes(self):
         if platform.machine().lower() not in ("x86_64", "amd64"):
@@ -217,6 +265,71 @@ class PromotionDryRunTests(unittest.TestCase):
         result = run("bash", script.as_posix(), tampered.as_posix(), "nvidia", arch, "cuda", env=env)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((tampered / "evidence/receipt.json").exists())
+
+
+class HandResultsCollectTests(unittest.TestCase):
+    """gpu_hand_results.py collect: every format's webcam session on the GPU, one decode provider for all."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+
+    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda"):
+        root = self.root / name
+        for fmt in formats:
+            (root / fmt).mkdir(parents=True)
+            (root / fmt / "webcam.json").write_text(json.dumps({"backend": "ort", "execution_provider": webcam}), encoding="utf-8")
+            error = None if gpu_answer else "providerUnavailable: no route"
+            gpu = {"provider": provider, "answer": gpu_answer, "error": error}
+            (root / fmt / "text-gpu.json").write_text(json.dumps(gpu), encoding="utf-8")
+            if gpu_answer != "defg" and cpu_answer is not None:
+                cpu = {"provider": "cpu", "answer": cpu_answer, "error": None}
+                (root / fmt / "text-cpu.json").write_text(json.dumps(cpu), encoding="utf-8")
+        return root
+
+    def collect(self, root, tuple_name):
+        return run(sys.executable, "-I", ROOT / "scripts/linux/gpu_hand_results.py", "collect", root, "--tuple", tuple_name)
+
+    def test_collected_results_pass_the_receipt_check(self):
+        linux = ("tar", "deb", "appimage")
+        for label, (root, tuple_name, decoded) in {
+            "a CUDA decode": (self.evidence("cuda", linux, "cuda", "defg"), "linux-nvidia-x64", "cuda"),
+            "MIGraphX refused, the CPU decodes": (
+                self.evidence("amd", linux, "migraphx", None, provider="migraphx"), "linux-amd-x64", "cpu"),
+            "DirectML on both payloads": (
+                self.evidence("dml", ("msi", "msix"), "directml", "defg", provider="dml"), "windows-amd-x64", "dml"),
+        }.items():
+            with self.subTest(label):
+                result = self.collect(root, tuple_name)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                data = json.loads((root / "results.json").read_text(encoding="utf-8"))
+                self.assertEqual(data["text_execution_provider"], decoded)
+                self.assertEqual(bool(data["text_gpu_refusal"]), decoded == "cpu")
+                checked = run(sys.executable, "-I", ROOT / "scripts/linux/gpu_hand_results.py", "check",
+                              root / "results.json", "--tuple", tuple_name)
+                self.assertEqual(checked.returncode, 0, checked.stderr)
+                self.assertNotEqual(self.collect(root, tuple_name).returncode, 0, "results.json was overwritten")
+
+    def test_a_webcam_off_the_gpu_or_a_failed_decode_is_refused(self):
+        linux = ("tar", "deb", "appimage")
+        mixed = self.evidence("mixed", linux, "cuda", "defg")
+        (mixed / "deb/text-gpu.json").write_text(json.dumps({"provider": "cuda", "answer": None, "error": "x"}), encoding="utf-8")
+        (mixed / "deb/text-cpu.json").write_text(json.dumps({"provider": "cpu", "answer": "defg", "error": None}), encoding="utf-8")
+        missing = self.evidence("missing", linux, "cuda", "defg")
+        (missing / "appimage/webcam.json").unlink()
+        for label, (root, tuple_name) in {
+            "a webcam session on the CPU": (self.evidence("cpu-webcam", linux, "cpu", "defg"), "linux-nvidia-x64"),
+            "no decode at all": (self.evidence("no-decode", linux, "cuda", None, cpu_answer="xxxx"), "linux-nvidia-x64"),
+            "no CPU decode after a refusal": (self.evidence("no-cpu", linux, "cuda", None, cpu_answer=None), "linux-nvidia-x64"),
+            "formats on different providers": (mixed, "linux-nvidia-x64"),
+            "a format without its webcam result": (missing, "linux-nvidia-x64"),
+            "another tuple's provider": (self.evidence("other", linux, "cuda", "defg"), "linux-amd-x64"),
+        }.items():
+            with self.subTest(label):
+                result = self.collect(root, tuple_name)
+                self.assertEqual(result.returncode, 1, result.stdout)
+                self.assertFalse((root / "results.json").exists())
 
 
 class OwnerReceiptTests(unittest.TestCase):

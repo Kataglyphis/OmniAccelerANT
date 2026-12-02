@@ -12,9 +12,10 @@ Run from a checkout at the run's commit, on the machine with that vendor's GPU,
 booted into Linux (not WSL). It downloads the run's candidate (release.yml, or
 linux-gpu-candidates.yml with verify-gpu), checks the archive digest and the
 clean-host receipt, runs profile-gpu-packages.sh on the tar, DEB and AppImage
-with the CPU and the GPU, and writes a gpu-model-inference receipt. Unless
---no-submit, it files the receipt through gpu-receipt.yml, where release.yml's
-promotion finds it.
+with the CPU and the GPU, runs the webcam test pattern and a GenAI decode on
+the GPU, and writes a gpu-model-inference receipt and its results.json. Unless
+--no-submit, it files both through gpu-receipt.yml, where release.yml's
+promotion finds the receipt.
 
 --selection and --scope name the candidate upload (release.yml: all, default).
 --work is a new directory (default ~/.cache/omni-gpu-receipts/RUN-ATTEMPT-linux-VENDOR);
@@ -89,10 +90,12 @@ gh api "repos/$repository/actions/artifacts/$artifact_id/zip" > "$root/archive/c
 GPU_REPOSITORY=$repository GPU_REVISION=$sha GPU_RUN_ID=$run_id GPU_RUN_ATTEMPT=$attempt \
   GPU_ARTIFACT_ID=$artifact_id GPU_ARTIFACT_DIGEST=$artifact_digest GPU_ARTIFACT_FILES=$files \
   bash "$GPU_SCRIPT_DIR/gpu-receipt-profile.sh" "$root" "$vendor" x64 "$provider"
-receipt="$root/evidence/receipt.json"
-python3 -I "$GPU_SCRIPT_DIR/check-gpu-hand-receipt.py" "$receipt" --tuple "linux-$vendor-x64" --run-id "$run_id" --repository "$repository" >/dev/null
+receipt="$root/evidence/receipt.json" results="$root/evidence/results.json"
+python3 -I "$GPU_SCRIPT_DIR/check-gpu-hand-receipt.py" "$receipt" --tuple "linux-$vendor-x64" --run-id "$run_id" \
+  --repository "$repository" --results "$results" >/dev/null
 if ((submit)); then
-  gh workflow run gpu-receipt.yml -R "$repository" --ref develop -f run-id="$run_id" -f tuple="linux-$vendor-x64" -f receipt="$(cat -- "$receipt")"
+  gh workflow run gpu-receipt.yml -R "$repository" --ref develop -f run-id="$run_id" -f tuple="linux-$vendor-x64" \
+    -f receipt="$(cat -- "$receipt")" -f results="$(cat -- "$results")"
   echo "Filed $receipt for run $run_id; evidence stays in $root/evidence"
 else
   echo "Receipt (not filed): $receipt; evidence in $root/evidence"

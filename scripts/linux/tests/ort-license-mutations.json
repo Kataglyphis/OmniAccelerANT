@@ -634,15 +634,15 @@
  {
   "id": "consumer.omni-amd-packaged-appimage-by-name",
   "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "    [[ \"$variant\" != omni-accelerant-amd ]] || amd=1",
-  "replace": "    :",
+  "find": " omni-accelerant-amd) gpu=migraphx ;;",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
   "why": "An AMD AppImage must be asked for its named device too."
  },
  {
   "id": "consumer.omni-amd-packaged-bundle-by-module",
   "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "    [[ ! -e \"$runtime_root/$GPU_AMD_PLUGIN_MODULE\" ]] || amd=1",
+  "find": "    [[ ! -e \"$runtime_root/$GPU_AMD_PLUGIN_MODULE\" ]] || gpu=migraphx",
   "replace": "    :",
   "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
   "why": "A bundle that carries the plugin module must be asked for its named device."
@@ -846,5 +846,45 @@
   "replace": "        \"ort_assert_no_bundled_host_runtime\",\n",
   "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
   "why": "No image is pulled for a hub whose AppImage check cannot take the bare core."
+ },
+ {
+  "id": "consumer.omni-nvidia-packaged-bundle-by-provider",
+  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
+  "find": "    [[ ! -e \"$runtime_root/libonnxruntime_providers_cuda.so\" ]] || gpu=cuda",
+  "replace": "    :",
+  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
+  "why": "A bundle that carries the CUDA provider must be asked for its named device (TP-W3.3)."
+ },
+ {
+  "id": "consumer.omni-gpu-refusal-names-missing-library",
+  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
+  "find": "omni_verify_missing_host_library \"$runtime_root\" \"$work/logs/named.log\"",
+  "replace": ":",
+  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
+  "why": "A GPU package started without its host runtime must name the missing library (TP-W3.3)."
+ },
+ {
+  "id": "consumer.omni-gpu-missing-library-not-shipped",
+  "target": "scripts/linux/lib/verify-onnx-loader-trace.sh",
+  "find": "  [[ -z \"$(find \"$runtime_root\" -name \"$missing\" -print -quit)\" ]] || {",
+  "replace": "  true || {",
+  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
+  "why": "The named library must be the host's: one the package ships proves nothing about the host runtime."
+ },
+ {
+  "id": "consumer.omni-gpu-profile-webcam-check",
+  "target": "scripts/linux/profile-gpu-candidate.sh",
+  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-900}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
+  "replace": ":",
+  "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
+  "why": "A GPU receipt must carry the plugin's test-pattern session on the GPU (TP-W1.5)."
+ },
+ {
+  "id": "consumer.omni-gpu-profile-collects-results",
+  "target": "scripts/linux/profile-gpu-packages.sh",
+  "find": "python3 -I \"$script_dir/gpu_hand_results.py\" collect \"$evidence\" --tuple \"linux-$vendor-$arch\"",
+  "replace": ":",
+  "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
+  "why": "The webcam and decode providers are graded across the formats and filed beside the receipt (TP-W1.5)."
  }
 ]

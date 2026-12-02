@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the CPU self-check through the package's own ORT; an AMD package must also refuse its GPU by name where no card answers.
+# Run the CPU self-check through the package's own ORT; a GPU package must also refuse its GPU by name, naming the missing host library.
 set -euo pipefail
 # shellcheck source=scripts/linux/lib/gpu-script-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/gpu-script-common.sh"
@@ -24,17 +24,17 @@ case "$kind" in
     resolved=$(realpath -e "$target/lib/libonnxruntime.so")
     gpu_assert_inside "$resolved" "$runtime_root" 'Runtime escapes bundle'
     launcher="$target/omni_accelerant"
-    amd=0
-    [[ ! -e "$runtime_root/$GPU_AMD_PLUGIN_MODULE" ]] || amd=1
+    gpu=''
+    [[ ! -e "$runtime_root/libonnxruntime_providers_cuda.so" ]] || gpu=cuda
+    [[ ! -e "$runtime_root/$GPU_AMD_PLUGIN_MODULE" ]] || gpu=migraphx
     ;;
   appimage)
     [[ $# -eq 3 && -x "$target" && "$3" =~ ^omni-accelerant(-(nvidia|amd))?$ ]] || gpu_die 1 'Invalid AppImage or package name'
     variant=$3
     runtime_root=$work
     launcher=$target
-    # An AppImage shows its files only while it runs, so its name says whether it carries the module.
-    amd=0
-    [[ "$variant" != omni-accelerant-amd ]] || amd=1
+    # An AppImage shows its files only while it runs, so its name says which GPU provider it carries.
+    case "$variant" in omni-accelerant-nvidia) gpu=cuda ;; omni-accelerant-amd) gpu=migraphx ;; *) gpu='' ;; esac
     export APPIMAGE_EXTRACT_AND_RUN=1 TMPDIR="$work"
     ;;
   *) gpu_die 2 'Unsupported package type' ;;
@@ -47,14 +47,17 @@ clean=(env -u LD_PRELOAD -u LD_AUDIT -u LD_LIBRARY_PATH -u LD_DEBUG -u LD_DEBUG_
   LD_DEBUG=libs LD_DEBUG_OUTPUT="$work/logs/loader" xvfb-run -a timeout 90 "$launcher" --onnx-check
 omni_verify_ort_loader_trace "$kind" "$runtime_root" "${variant:-}" "$work/logs/loader"
 echo 'Packaged CPU inference loaded the bundle ONNX Runtime'
-[[ "$amd" == 1 ]] || exit 0
-# No card answers on the hosts this check runs on: the packaged module must refuse the named device, and auto must go on to the CPU.
-if "${clean[@]}" KATAGLYPHIS_ORT_DEVICE=migraphx KATAGLYPHIS_ONNX_BACKEND=ort \
+[[ -n "$gpu" ]] || exit 0
+# The hosts this check runs on have no GPU runtime: the package's own device must be refused, by the host library it lacks.
+if "${clean[@]}" KATAGLYPHIS_ORT_DEVICE="$gpu" KATAGLYPHIS_ONNX_BACKEND=ort \
   xvfb-run -a timeout 90 "$launcher" --onnx-check > "$work/logs/named.log" 2>&1; then
   cat "$work/logs/named.log" >&2
-  gpu_die 1 'MIGraphX inference succeeded where no AMD GPU runtime was expected'
+  gpu_die 1 "$gpu inference succeeded where no GPU runtime was expected"
 fi
 cat "$work/logs/named.log"
+omni_verify_missing_host_library "$runtime_root" "$work/logs/named.log"
+[[ "$gpu" == migraphx ]] || exit 0
+# AMD's module must be the one refused, and auto must go on to the CPU.
 omni_verify_plugin_refusal "$kind" "$runtime_root" "${variant:-}" "$work/logs/named.log"
 "${clean[@]}" KATAGLYPHIS_ORT_DEVICE=auto KATAGLYPHIS_ONNX_BACKEND=ort \
   LD_DEBUG=libs LD_DEBUG_OUTPUT="$work/logs/auto" xvfb-run -a timeout 90 "$launcher" --onnx-check

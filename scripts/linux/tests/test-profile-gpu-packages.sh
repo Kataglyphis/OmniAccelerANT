@@ -13,11 +13,12 @@ mkdir -p "$repo/scripts/linux/lib" "$repo/scripts/windows" "$repo/third_party/AN
   "$repo/third_party/ANTfrastructure/linux/scripts/lib" "$repo/third_party/OxidANT/resources/models" \
   "$repo/third_party/OxidANT/crates/inference/tests/fixtures" "$work/bin" "$work/packages" "$work/runner"
 cp "$root/scripts/linux/profile-gpu-candidate.sh" "$root/scripts/linux/profile-gpu-packages.sh" "$repo/scripts/linux/"
-cp "$root/scripts/linux/preflight-profile-packages.py" "$repo/scripts/linux/"
+cp "$root/scripts/linux/preflight-profile-packages.py" "$root/scripts/linux/gpu_hand_results.py" "$repo/scripts/linux/"
 cp "$root/scripts/linux/lib/verify-onnx-loader-trace.sh" "$root/scripts/linux/lib/gpu-script-common.sh" "$repo/scripts/linux/lib/"
 cp "$root/scripts/windows/verify_detector_model.py" "$repo/scripts/windows/"
-cp "$hub/shared/python/verify_ort_profile.py" "$hub/shared/python/compare_detector_parity.py" "$repo/third_party/ANTfrastructure/shared/python/"
-cp "$hub/linux/scripts/lib/fetch-data-lock.py" "$hub/linux/scripts/lib/gpu-profile-env.sh" \
+cp "$hub/shared/python/verify_ort_profile.py" "$hub/shared/python/compare_detector_parity.py" \
+  "$hub/shared/python/gpu_artifact_receipt.py" "$repo/third_party/ANTfrastructure/shared/python/"
+cp "$hub/linux/scripts/lib/fetch-data-lock.py" "$hub/linux/scripts/lib/gpu-profile-env.sh" "$hub/linux/scripts/lib/tiny-genai-model.py" \
   "$hub/linux/scripts/lib/log-bootstrap.sh" "$repo/third_party/ANTfrastructure/linux/scripts/lib/"
 cp "$oxidant/crates/inference/tests/fixtures/two_cats.jpg" "$repo/third_party/OxidANT/crates/inference/tests/fixtures/"
 fixture_xvfb_stub "$work/bin"
@@ -79,8 +80,28 @@ else:
     assert os.environ.get('KATAGLYPHIS_ONNX_BACKEND') == 'ort'
     assert os.environ.get('KATAGLYPHIS_ORT_DEVICE') == os.environ['EXPECTED_DEVICE']
     assert os.environ.get('LD_LIBRARY_PATH') == '/host-sdk-fixture'
-assert len(sys.argv) == 6 and sys.argv[1] == '--onnx-profile-image'
 kind = (pathlib.Path(__file__).parent / 'format').read_text()
+def seen(what):
+    with open(os.environ['SEEN'], 'a', encoding='utf-8') as out: out.write(kind + ' ' + what + '\n')
+if sys.argv[1] == '--webcam-check':
+    assert len(sys.argv) == 3 and not cpu
+    seen('webcam')
+    if os.environ.get('NO_WEBCAM_FORMAT') == kind: sys.exit(1)
+    ran = 'cpu' if os.environ.get('CPU_WEBCAM_FORMAT') == kind else os.environ['EXPECTED_DEVICE']
+    pathlib.Path(sys.argv[2]).write_text(json.dumps({'backend': 'ort', 'execution_provider': ran}))
+    sys.exit(0)
+if sys.argv[1] == '--text-check':
+    assert len(sys.argv) == 5 and pathlib.Path(sys.argv[2], 'genai_config.json').is_file()
+    provider = sys.argv[3]
+    assert provider == ('cpu' if cpu else os.environ['EXPECTED_DEVICE']), provider
+    seen('text-' + provider)
+    # The real app refuses MIGraphX: OxidANT's text route has none.
+    refused = provider == 'migraphx' or (provider != 'cpu' and os.environ.get('REFUSED_TEXT_FORMAT') in (kind, 'all'))
+    if provider == 'cpu' and os.environ.get('BAD_CPU_TEXT_FORMAT') == kind: refused = True
+    report = {'provider': provider, 'answer': None if refused else 'defg', 'error': 'refused' if refused else None}
+    pathlib.Path(sys.argv[4]).write_text(json.dumps(report))
+    sys.exit(1 if refused else 0)
+assert len(sys.argv) == 6 and sys.argv[1] == '--onnx-profile-image'
 scratch = list(pathlib.Path(os.environ['RUNNER_TEMP']).glob('omni-gpu-packages.*'))
 assert len(scratch) == 1
 if kind in ('deb', 'image'): assert not (scratch[0] / 'tar').exists()
@@ -160,8 +181,24 @@ EOF
   [[ ${#scratch[@]} -eq 0 && -f "$evidence/tar/cpu-1.json" ]] || {
     echo 'Failure cleanup lost evidence or retained scratch' >&2; exit 1;
   }
-  printf 'tar cpu\ntar gpu\ndeb cpu\ndeb gpu\nimage cpu\nimage gpu\n' > "$work/expected"
+  : > "$work/expected"
+  for format in tar deb image; do
+    printf '%s cpu\n%s gpu\n%s webcam\n%s text-%s\n' "$format" "$format" "$format" "$format" "$device" >> "$work/expected"
+    [[ "$device" != migraphx ]] || printf '%s text-cpu\n' "$format" >> "$work/expected"
+  done
   cmp "$work/expected" "$SEEN"
+  decoded=$device
+  [[ "$device" != migraphx ]] || decoded=cpu
+  for run in "$evidence" "$work/cpu-text-evidence-$vendor-$arch"; do
+    [[ "$run" == "$evidence" ]] || REFUSED_TEXT_FORMAT=all PROFILE_EVIDENCE_DIR="$run" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
+    [[ $(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["text_execution_provider"])' "$run/results.json") == "$decoded" ]] || {
+      echo "The results do not record the $decoded decode" >&2; exit 1;
+    }
+    decoded=cpu
+  done
+  for format in tar deb appimage; do
+    [[ -f "$evidence/$format/webcam.json" && -f "$evidence/$format/text-gpu.json" ]] || { echo "Missing $format app-check evidence" >&2; exit 1; }
+  done
   [[ $(sort -u "$TIMEOUTS_SEEN") == 900 ]] || { echo 'Launch timeout is not the 900 s cold-compile budget' >&2; exit 1; }
   : > "$TIMEOUTS_SEEN"
   PROFILE_GPU_TIMEOUT=1234 PROFILE_EVIDENCE_DIR="$work/knob-evidence-$vendor-$arch" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
@@ -180,7 +217,11 @@ EOF
   rm "$work/image bundle/lib/libonnxruntime.so"
   : > "$work/image bundle/lib/libonnxruntime.so"
   for format in tar deb image; do
-    for fault in CPU_FORMAT CPU_SECOND_FORMAT BAD_OUTPUT_FORMAT BAD_REPEAT_FORMAT HOST_RUNTIME_FORMAT MISSING_LOADER_FORMAT MALFORMED_LOADER_FORMAT MIXED_RUNTIME_FORMAT; do
+    # One format refusing CUDA leaves the formats on different decode providers; AMD's CPU decode is its only one.
+    text_fault=REFUSED_TEXT_FORMAT
+    [[ "$device" != migraphx ]] || text_fault=BAD_CPU_TEXT_FORMAT
+    for fault in CPU_FORMAT CPU_SECOND_FORMAT BAD_OUTPUT_FORMAT BAD_REPEAT_FORMAT HOST_RUNTIME_FORMAT MISSING_LOADER_FORMAT MALFORMED_LOADER_FORMAT MIXED_RUNTIME_FORMAT \
+      NO_WEBCAM_FORMAT CPU_WEBCAM_FORMAT "$text_fault"; do
       fixture_refuses_quiet "$format accepted $fault" env "$fault=$format" bash "$check" "$work/packages" "$vendor" "$arch" "$device"
       scratch=("$work/runner"/omni-gpu-packages.*)
       [[ ${#scratch[@]} -eq 0 ]] || { echo 'Failed profile retained scratch' >&2; exit 1; }

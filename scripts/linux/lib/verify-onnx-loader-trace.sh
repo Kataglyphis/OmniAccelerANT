@@ -26,6 +26,17 @@ omni_verify_ort_loader_trace() {
   done
 }
 
+# omni_verify_missing_host_library <runtime-root> <log>: a refused GPU start names the host library it lacks, one the package does not ship (TP-W3.3).
+omni_verify_missing_host_library() {
+  local runtime_root=$1 log=$2 missing
+  missing=$(sed -n 's/.*[: ]\(lib[A-Za-z0-9_+.-]*\.so[.0-9]*\): cannot open shared object file.*/\1/p' "$log" | head -n 1)
+  [[ -n "$missing" ]] || { echo 'The refused GPU start names no missing host library' >&2; return 1; }
+  [[ -z "$(find "$runtime_root" -name "$missing" -print -quit)" ]] || {
+    echo "The refused GPU start names $missing, which the package ships" >&2; return 1;
+  }
+  echo "The refused GPU start names the missing host library $missing"
+}
+
 # omni_verify_plugin_refusal <kind> <runtime-root> <variant> <log>: the refusal names the package's own plugin module, not a host's.
 omni_verify_plugin_refusal() {
   local kind=$1 runtime_root=$2 variant=$3 log=$4 module=$GPU_AMD_PLUGIN_MODULE reported expected

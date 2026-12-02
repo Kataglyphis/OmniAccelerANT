@@ -2,6 +2,7 @@
 """Profile trusted same-run Windows MSI and MSIX payloads without installing them."""
 
 import argparse
+import importlib
 import json
 import os
 import re
@@ -93,6 +94,38 @@ def run_verifier(
         raise ValueError("verifier output crossed the required disk floor")
 
 
+def repo_module(repo: Path, directory: str, name: str):
+    """A helper module of this checkout or its hub pin."""
+    path = str(repo / directory)
+    if path not in sys.path:
+        sys.path.insert(0, path)
+    return importlib.import_module(name)
+
+
+def run_app_checks(
+    root: Path, vendor: str, device: str, index: str, model: Path, output: Path, repo: Path
+) -> None:
+    """The receipt's webcam and text results for one payload; a GPU decode that fails falls back to the CPU."""
+    shared = repo_module(repo, "third_party/ANTfrastructure/shared/python", "check_detector_parity")
+    provider = repo_module(repo, "scripts/linux", "gpu_hand_results").TEXT[f"windows-{vendor}-x64"]
+    stage = payload_root(root)
+    app = str(stage / "omni_accelerant.exe")
+    extra = {"KATAGLYPHIS_ONNX_BACKEND": "ort"}
+    gpu = shared.child_environment(stage, device, index, extra)
+    run_process([app, "--webcam-check", str(output / "webcam.json")], timeout=900, cwd=stage, env=gpu)
+    text = [app, "--text-check", str(model)]
+    try:
+        run_process(text + [provider, str(output / "text-gpu.json")], timeout=900, cwd=stage, env=gpu)
+    except subprocess.CalledProcessError:
+        cpu = shared.child_environment(stage, "cpu", index, extra)
+        run_process(text + ["cpu", str(output / "text-cpu.json")], timeout=900, cwd=stage, env=cpu)
+
+
+def write_results(evidence: Path, vendor: str, repo: Path) -> None:
+    """evidence/results.json, which the hand receipt files beside the receipt."""
+    repo_module(repo, "scripts/linux", "gpu_hand_results").write(evidence, f"windows-{vendor}-x64")
+
+
 def profile(
     packages: Path, vendor: str, device: str, index: str, repo: Path, evidence: Path
 ) -> None:
@@ -127,6 +160,12 @@ def profile(
         ).strip()
     )
     require_space(evidence, size)
+    model = evidence / "text-model"
+    subprocess.run(
+        [sys.executable, "-I", str(repo / "third_party/ANTfrastructure/linux/scripts/lib/tiny-genai-model.py"),
+         "--out", str(model)],
+        check=True, stdout=subprocess.DEVNULL, timeout=120,
+    )
     with tempfile.TemporaryDirectory(prefix="omni-gpu-payload-", dir=evidence) as temp:
         root = Path(temp) / "msi"
         root.mkdir()
@@ -136,6 +175,7 @@ def profile(
             timeout=180,
         )
         run_verifier(root, device, index, evidence / "msi", repo)
+        run_app_checks(root, vendor, device, index, model, evidence / "msi", repo)
     inspect_zip(msix, evidence)
     with tempfile.TemporaryDirectory(prefix="omni-gpu-payload-", dir=evidence) as temp:
         root = Path(temp) / "msix"
@@ -143,6 +183,8 @@ def profile(
         with zipfile.ZipFile(msix) as archive:
             archive.extractall(root)
         run_verifier(root, device, index, evidence / "msix", repo)
+        run_app_checks(root, vendor, device, index, model, evidence / "msix", repo)
+    write_results(evidence, vendor, repo)
 
 
 def main() -> None:

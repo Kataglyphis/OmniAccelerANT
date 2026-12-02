@@ -7,8 +7,8 @@
     Run from a checkout at the run's commit, on the machine with that vendor's GPU. Downloads the installer
     artifact by ID and checks its digest, then the hub's windows_clean_gpu_receipt.py checks the producer
     receipt, runs Test-GpuPackageProfile.ps1 (MSI and MSIX payloads, CPU and GPU, detector parity and provider
-    profiles), re-checks the bytes and writes the receipt. Unless -NoSubmit it files the receipt through
-    gpu-receipt.yml. The MSI is expanded with msiexec /a, which may run its custom actions: only trusted runs.
+    profiles, the webcam test pattern and a GenAI decode on the GPU), re-checks the bytes and writes the receipt
+    and evidence\results.json. Unless -NoSubmit it files both through gpu-receipt.yml. The MSI is expanded with msiexec /a, which may run its custom actions: only trusted runs.
 .PARAMETER RunId
     The release.yml (or windows-gpu-candidates.yml with verify-gpu) run whose installers to check.
 .PARAMETER DirectMLIndex
@@ -102,10 +102,13 @@ $archive = Join-Path $root 'candidate.zip'
 Save-Archive $artifact $archive
 Invoke-ProfileReceipt $root $archive $files $artifact $run
 $receipt = Join-Path $root 'receipt.json'
-python -I (Join-Path $repo 'scripts/linux/check-gpu-hand-receipt.py') $receipt --tuple "windows-$Vendor-x64" --run-id $RunId --repository $Repository
+$results = Join-Path $root 'evidence/results.json'
+python -I (Join-Path $repo 'scripts/linux/check-gpu-hand-receipt.py') $receipt --tuple "windows-$Vendor-x64" --run-id $RunId --repository $Repository `
+    --results $results
 if ($NoSubmit) {
     Write-Host "Receipt (not filed): $receipt; evidence in $root\evidence"
     exit 0
 }
-gh workflow run gpu-receipt.yml -R $Repository --ref develop -f "run-id=$RunId" -f "tuple=windows-$Vendor-x64" -f "receipt=$(Get-Content -Raw -LiteralPath $receipt)"
+gh workflow run gpu-receipt.yml -R $Repository --ref develop -f "run-id=$RunId" -f "tuple=windows-$Vendor-x64" -f "receipt=$(Get-Content -Raw -LiteralPath $receipt)" `
+    -f "results=$(Get-Content -Raw -LiteralPath $results)"
 Write-Host "Filed $receipt for run $RunId; evidence stays in $root\evidence"

@@ -298,6 +298,12 @@ no run path and must stay the image's bytes, so:
 The package scripts use `-nvidia` or `-amd` names and reject Flatpak for these host-runtime
 variants.
 
+**What the host brings.** A GPU package never carries the vendor runtime. NVIDIA needs the driver,
+CUDA and cuDNN; AMD needs ROCm and MIGraphX. The versions are in the hub's
+[§ *A GPU package's host runtime*](../../third_party/ANTfrastructure/docs/linux-accelerator-images.md#a-gpu-packages-host-runtime).
+Without them, the package's own device fails. The error names the first library the loader cannot open.
+The CPU device still runs.
+
 **The candidate workflow.** The on-request `Linux GPU candidates (unverified)` workflow
 covers NVIDIA x64 and AMD x64; Linux arm64 NVIDIA has no candidate (owner, 2026-11-30). Before it pulls an image, `preflight-gpu-candidate.py`
 requires the recorded OxidANT pin to register the plugin and the hub pin to carry the plugin
@@ -311,10 +317,10 @@ proof from this repo's `verify_tree`, because the hub's AppImage verifier asks f
 bytes (hub BACKLOG CON256 i). Artifacts are named `unverified-omni-…`; nothing is published.
 
 The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
-the CPU device, through the package's own ONNX Runtime. For an AMD package it then asks for
-`migraphx` by name, which must fail with `ProviderUnavailable: MIGraphX failed to register:
-<the package's own module>`, and for `auto`, which must run. A hosted runner has no card and no
-ROCm, so this proves the refusal and the CPU path, nothing about the GPU. Every package check
+the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by
+name. That must fail and name a missing library the package does not ship. An AMD refusal must also come
+from `ProviderUnavailable: MIGraphX failed to register: <the package's own module>`. Then `auto` must run.
+A hosted runner has no card, CUDA or ROCm. So this proves the refusal and the CPU path, not the GPU. Every package check
 unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's module to the
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the
 detector bridge; an explicit `KATAGLYPHIS_ONNX_MODEL` still overrides the packaged model.

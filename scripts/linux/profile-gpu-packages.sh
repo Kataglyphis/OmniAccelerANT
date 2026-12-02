@@ -28,6 +28,8 @@ evidence=$(realpath -e "$evidence")
 case "$evidence" in "$work/tar"|"$work/tar/"*|"$work/deb"|"$work/deb/"*) gpu_die 1 'Evidence must be outside temporary extraction directories' ;; esac
 mkdir -p "$work/tar" "$work/deb" "$work/image" "$work/image-tmp"
 preflight="$script_dir/preflight-profile-packages.py"
+python3 -I "$repo/third_party/ANTfrastructure/linux/scripts/lib/tiny-genai-model.py" --out "$work/text-model" >/dev/null
+export PROFILE_TEXT_MODEL="$work/text-model"
 export PROFILE_DISK_PLAN="$work/space-plan.json" PROFILE_DISK_ROOT="$work"
 python3 -I "$preflight" create --tar "$tarball" --deb "${debs[0]}" --image "${images[0]}" \
   --plan "$PROFILE_DISK_PLAN" --root "$PROFILE_DISK_ROOT"
@@ -46,4 +48,5 @@ python3 -I "$preflight" check --plan "$PROFILE_DISK_PLAN" --root "$PROFILE_DISK_
 (cd "$work/image" && env -u LD_PRELOAD -u LD_AUDIT "$work/candidate.AppImage" --appimage-extract >/dev/null)
 APPIMAGE_EXTRACT_AND_RUN=1 TMPDIR="$work/image-tmp" bash "$script_dir/profile-gpu-candidate.sh" \
   "$work/image/squashfs-root/usr/lib/$variant" "$provider" "$fixture" "$evidence/appimage" "$work/candidate.AppImage"
-echo 'CPU/GPU detector parity and provider profiles passed for all candidate formats'
+python3 -I "$script_dir/gpu_hand_results.py" collect "$evidence" --tuple "linux-$vendor-$arch"
+echo 'CPU/GPU detector parity, provider profiles and the webcam and text checks passed for all candidate formats'
