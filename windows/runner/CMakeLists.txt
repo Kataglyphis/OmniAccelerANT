@@ -29,9 +29,7 @@ if(NOT
    "auto")
   target_compile_definitions(${BINARY_NAME} PRIVATE "OMNI_WINDOWS_ORT_DEVICE=L\"${_ort_device}\"")
 endif()
-if(_ort_device
-   MATCHES
-   "^(cuda|directml)$")
+if(_ort_device MATCHES "^(cuda|directml)$")
   target_compile_definitions(${BINARY_NAME}
                              PRIVATE "OMNI_WINDOWS_ORT_MARKER=\"OMNI_ACCELERANT_GPU_VARIANT_${_ort_device}_V1\"")
 endif()

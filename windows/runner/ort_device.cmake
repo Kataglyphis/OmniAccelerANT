@@ -10,9 +10,7 @@ function(omni_windows_ort_device output oxidant_dir)
      "^(auto|cpu|cuda|directml)$")
     message(FATAL_ERROR "OMNI_WINDOWS_ORT_PROVIDER must be auto, cpu, cuda, or directml")
   endif()
-  if(OMNI_WINDOWS_ORT_PROVIDER
-     MATCHES
-     "^(cuda|directml)$")
+  if(OMNI_WINDOWS_ORT_PROVIDER MATCHES "^(cuda|directml)$")
     foreach(_arch IN ITEMS "${FLUTTER_TARGET_PLATFORM}" "${CMAKE_GENERATOR_PLATFORM}" "${CMAKE_CXX_COMPILER_TARGET}")
       if(_arch MATCHES "[Aa][Rr][Mm]|[Aa][Aa][Rr][Cc][Hh]64")
         message(FATAL_ERROR "Windows GPU builds are supported on x64 only")
