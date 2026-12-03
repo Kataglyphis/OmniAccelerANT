@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'webcam.dart';
 
-// These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detect_rgba_run_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `load_on_device`, `new`, `profile_person_detection_impl`
+// These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detect_rgba_run_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `load_on_device`, `model_name`, `new`, `profile_person_detection_impl`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DetectionRun`, `ModelCache`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`
 
@@ -102,21 +102,28 @@ List<Detection> detectPersonsRgba({
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<Detection>>
 abstract class Detection implements RustOpaqueInterface {}
 
-/// What [`detect_rgba_on`] found, and the engine that ran it: `backend` and `execution_provider` as the webcam chips name them.
+/// What [`detect_rgba_on`] found, and the engine and model that ran it: `backend` and `execution_provider` as the webcam chips name them.
 class ImageDetectionRun {
   final List<DetectionBox> boxes;
   final String backend;
   final String executionProvider;
 
+  /// The model's file name, such as `yolov8n.onnx`.
+  final String model;
+
   const ImageDetectionRun({
     required this.boxes,
     required this.backend,
     required this.executionProvider,
+    required this.model,
   });
 
   @override
   int get hashCode =>
-      boxes.hashCode ^ backend.hashCode ^ executionProvider.hashCode;
+      boxes.hashCode ^
+      backend.hashCode ^
+      executionProvider.hashCode ^
+      model.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -125,7 +132,8 @@ class ImageDetectionRun {
           runtimeType == other.runtimeType &&
           boxes == other.boxes &&
           backend == other.backend &&
-          executionProvider == other.executionProvider;
+          executionProvider == other.executionProvider &&
+          model == other.model;
 }
 
 /// An ORT device as [`inference_devices`] found it in this package on this host.

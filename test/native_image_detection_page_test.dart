@@ -72,6 +72,7 @@ class _Detector extends FakeDetectorLabelsApi {
       boxes: _boxes,
       backend: 'ort',
       executionProvider: 'cpu',
+      model: 'detector.onnx',
     );
   }
 }
@@ -120,7 +121,7 @@ void main() {
     );
     expect(found.ms.keys, ['decode', 'run']);
     expect(detector.devices.last, '');
-    expect(found.engine, 'ort on cpu');
+    expect(found.engine, 'ort on cpu · detector.onnx');
   });
 
   testWidgets('the page names the engine that ran the picture', (tester) async {

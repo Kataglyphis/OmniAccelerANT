@@ -67,6 +67,8 @@ Future<ImageDetection> detectImageNatively(
           ),
     ],
     ms: <String, double>{'decode': decodeMs, 'run': runMs},
-    engine: '${run.backend} on ${run.executionProvider}',
+    engine: run.model.isEmpty
+        ? '${run.backend} on ${run.executionProvider}'
+        : '${run.backend} on ${run.executionProvider} · ${run.model}',
   );
 }

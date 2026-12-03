@@ -1962,12 +1962,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ImageDetectionRun dco_decode_image_detection_run(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return ImageDetectionRun(
       boxes: dco_decode_list_detection_box(arr[0]),
       backend: dco_decode_String(arr[1]),
       executionProvider: dco_decode_String(arr[2]),
+      model: dco_decode_String(arr[3]),
     );
   }
 
@@ -2852,10 +2853,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_boxes = sse_decode_list_detection_box(deserializer);
     var var_backend = sse_decode_String(deserializer);
     var var_executionProvider = sse_decode_String(deserializer);
+    var var_model = sse_decode_String(deserializer);
     return ImageDetectionRun(
       boxes: var_boxes,
       backend: var_backend,
       executionProvider: var_executionProvider,
+      model: var_model,
     );
   }
 
@@ -3934,6 +3937,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_detection_box(self.boxes, serializer);
     sse_encode_String(self.backend, serializer);
     sse_encode_String(self.executionProvider, serializer);
+    sse_encode_String(self.model, serializer);
   }
 
   @protected
