@@ -440,11 +440,14 @@ void main() {
       const Key chip = ValueKey<String>('remoteInferenceProvider');
       String? body = _inView.replaceFirst(
         '"ok":true',
-        '"ok":true,"backend":"ort","execution_provider":"directml"',
+        '"ok":true,"backend":"ort","execution_provider":"directml","model":"yolov8n.onnx"',
       );
       await _pumpLine(tester, () async => body);
       await tester.pump();
-      expect(tester.widget<Text>(find.byKey(chip)).data, 'ort on directml');
+      expect(
+        tester.widget<Text>(find.byKey(chip)).data,
+        'ort on directml · yolov8n.onnx',
+      );
       body = null;
       await tester.pump(const Duration(seconds: 5));
       expect(find.byKey(chip), findsNothing);

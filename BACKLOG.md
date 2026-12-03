@@ -279,7 +279,7 @@ Owned elsewhere:
   and identity, the three MSIs installed side by side and each removed alone; `GpuBuild.Tests.ps1`'s three identity
   cases (mutation-checked) and `test/pinned_artefacts_test.dart`. Not run: MSIX side by side (no AppX deployment in a
   container, and no lane installs two variants) and a real GPU package (`windows-gpu-candidates.yml`).
-- [ ] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Stream and AI are in
+- [x] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Stream and AI are in
   (OxidANT pin 540fa528): the Stream page's *Device* picker probes `inferenceDevices()` on a click, never on start,
   and sends `WebcamStreamConfig.device`; the AI page offers only `textProviders()`; both chip the running engine,
   and an ObservANT line chips `/healthz`'s `backend` and `execution_provider` (`lib/src/inference/execution_providers.dart`;
@@ -287,8 +287,8 @@ Owned elsewhere:
   `test/detection_status_test.dart`). The Images, Stream and AI chips name the model (OxidANT 19097cd8's `detect_rgba_on`
   and f1cd0677's `DetectionEvent.model`; `test/native_image_detection_page_test.dart`, `test/rust_webcam_view_test.dart`,
   `integration_test/webcam_frame_test.dart`). The AI chip names the chat's model directory or the agent's local model.
-  Left: the ObservANT line. Its `/healthz` `engine` (crates/observant `status.rs`) carries backend and execution provider
-  only, so the model name needs an OxidANT change there.
+  Done 2026-12-03: the ObservANT line names the model too (OxidANT 30886b8f's `/healthz` `model`;
+  `test/detection_status_test.dart`), so every chip names it. The Dart gate passes with the pin on 30886b8f (584 tests).
 - [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
   runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
