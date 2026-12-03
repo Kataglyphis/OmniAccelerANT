@@ -1866,16 +1866,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DetectionEvent dco_decode_detection_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7)
-      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return DetectionEvent(
       detections: dco_decode_list_detection_box(arr[0]),
       backend: dco_decode_String(arr[1]),
       executionProvider: dco_decode_String(arr[2]),
-      frameSequence: dco_decode_u_64(arr[3]),
-      ptsMs: dco_decode_opt_box_autoadd_u_64(arr[4]),
-      inferenceMs: dco_decode_f_64(arr[5]),
-      fps: dco_decode_f_32(arr[6]),
+      model: dco_decode_String(arr[3]),
+      frameSequence: dco_decode_u_64(arr[4]),
+      ptsMs: dco_decode_opt_box_autoadd_u_64(arr[5]),
+      inferenceMs: dco_decode_f_64(arr[6]),
+      fps: dco_decode_f_32(arr[7]),
     );
   }
 
@@ -2405,15 +2406,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   WebcamStatus dco_decode_webcam_status(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6)
-      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return WebcamStatus(
       state: dco_decode_String(arr[0]),
       backend: dco_decode_opt_String(arr[1]),
       executionProvider: dco_decode_opt_String(arr[2]),
-      fps: dco_decode_opt_box_autoadd_f_32(arr[3]),
-      frameSequence: dco_decode_opt_box_autoadd_u_64(arr[4]),
-      lastFrameUnixMs: dco_decode_opt_box_autoadd_u_64(arr[5]),
+      model: dco_decode_opt_String(arr[3]),
+      fps: dco_decode_opt_box_autoadd_f_32(arr[4]),
+      frameSequence: dco_decode_opt_box_autoadd_u_64(arr[5]),
+      lastFrameUnixMs: dco_decode_opt_box_autoadd_u_64(arr[6]),
     );
   }
 
@@ -2735,6 +2737,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_detections = sse_decode_list_detection_box(deserializer);
     var var_backend = sse_decode_String(deserializer);
     var var_executionProvider = sse_decode_String(deserializer);
+    var var_model = sse_decode_String(deserializer);
     var var_frameSequence = sse_decode_u_64(deserializer);
     var var_ptsMs = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_inferenceMs = sse_decode_f_64(deserializer);
@@ -2743,6 +2746,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       detections: var_detections,
       backend: var_backend,
       executionProvider: var_executionProvider,
+      model: var_model,
       frameSequence: var_frameSequence,
       ptsMs: var_ptsMs,
       inferenceMs: var_inferenceMs,
@@ -3484,6 +3488,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_state = sse_decode_String(deserializer);
     var var_backend = sse_decode_opt_String(deserializer);
     var var_executionProvider = sse_decode_opt_String(deserializer);
+    var var_model = sse_decode_opt_String(deserializer);
     var var_fps = sse_decode_opt_box_autoadd_f_32(deserializer);
     var var_frameSequence = sse_decode_opt_box_autoadd_u_64(deserializer);
     var var_lastFrameUnixMs = sse_decode_opt_box_autoadd_u_64(deserializer);
@@ -3491,6 +3496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       state: var_state,
       backend: var_backend,
       executionProvider: var_executionProvider,
+      model: var_model,
       fps: var_fps,
       frameSequence: var_frameSequence,
       lastFrameUnixMs: var_lastFrameUnixMs,
@@ -3855,6 +3861,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_detection_box(self.detections, serializer);
     sse_encode_String(self.backend, serializer);
     sse_encode_String(self.executionProvider, serializer);
+    sse_encode_String(self.model, serializer);
     sse_encode_u_64(self.frameSequence, serializer);
     sse_encode_opt_box_autoadd_u_64(self.ptsMs, serializer);
     sse_encode_f_64(self.inferenceMs, serializer);
@@ -4491,6 +4498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.state, serializer);
     sse_encode_opt_String(self.backend, serializer);
     sse_encode_opt_String(self.executionProvider, serializer);
+    sse_encode_opt_String(self.model, serializer);
     sse_encode_opt_box_autoadd_f_32(self.fps, serializer);
     sse_encode_opt_box_autoadd_u_64(self.frameSequence, serializer);
     sse_encode_opt_box_autoadd_u_64(self.lastFrameUnixMs, serializer);

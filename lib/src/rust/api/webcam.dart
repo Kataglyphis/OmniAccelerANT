@@ -143,6 +143,9 @@ class DetectionEvent {
 
   /// The execution provider: `cpu`, or e.g. `xnnpack` or `cuda`.
   final String executionProvider;
+
+  /// The model's file name, such as `yolov8n.onnx`.
+  final String model;
   final BigInt frameSequence;
   final BigInt? ptsMs;
   final double inferenceMs;
@@ -152,6 +155,7 @@ class DetectionEvent {
     required this.detections,
     required this.backend,
     required this.executionProvider,
+    required this.model,
     required this.frameSequence,
     this.ptsMs,
     required this.inferenceMs,
@@ -163,6 +167,7 @@ class DetectionEvent {
       detections.hashCode ^
       backend.hashCode ^
       executionProvider.hashCode ^
+      model.hashCode ^
       frameSequence.hashCode ^
       ptsMs.hashCode ^
       inferenceMs.hashCode ^
@@ -176,6 +181,7 @@ class DetectionEvent {
           detections == other.detections &&
           backend == other.backend &&
           executionProvider == other.executionProvider &&
+          model == other.model &&
           frameSequence == other.frameSequence &&
           ptsMs == other.ptsMs &&
           inferenceMs == other.inferenceMs &&
@@ -276,6 +282,9 @@ class WebcamStatus {
   /// The running session's `ort` or `tract`.
   final String? backend;
   final String? executionProvider;
+
+  /// The running session's model file name, such as `yolov8n.onnx`; `None` without a session.
+  final String? model;
   final double? fps;
 
   /// The latest inferred frame; `None` before the first.
@@ -288,6 +297,7 @@ class WebcamStatus {
     required this.state,
     this.backend,
     this.executionProvider,
+    this.model,
     this.fps,
     this.frameSequence,
     this.lastFrameUnixMs,
@@ -298,6 +308,7 @@ class WebcamStatus {
       state.hashCode ^
       backend.hashCode ^
       executionProvider.hashCode ^
+      model.hashCode ^
       fps.hashCode ^
       frameSequence.hashCode ^
       lastFrameUnixMs.hashCode;
@@ -310,6 +321,7 @@ class WebcamStatus {
           state == other.state &&
           backend == other.backend &&
           executionProvider == other.executionProvider &&
+          model == other.model &&
           fps == other.fps &&
           frameSequence == other.frameSequence &&
           lastFrameUnixMs == other.lastFrameUnixMs;

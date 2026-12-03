@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'webcam.dart';
 
-// These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detect_rgba_run_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `load_on_device`, `model_name`, `new`, `profile_person_detection_impl`
+// These functions are ignored because they are not marked as `pub`: `detect_rgba_impl`, `detect_rgba_run_impl`, `detector_latency_samples`, `get_or_load`, `latency_json`, `load_on_device`, `new`, `profile_person_detection_impl`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DetectionRun`, `ModelCache`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`
 

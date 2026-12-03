@@ -284,9 +284,10 @@ Owned elsewhere:
   and sends `WebcamStreamConfig.device`; the AI page offers only `textProviders()`; both chip the running engine,
   and an ObservANT line chips `/healthz`'s `backend` and `execution_provider` (`lib/src/inference/execution_providers.dart`;
   `test/execution_providers_test.dart`, `test/rust_webcam_view_test.dart`, `test/ai_playground_test.dart`,
-  `test/detection_status_test.dart`). The Images page has its picker and a chip that names the engine and the model
-  (OxidANT 19097cd8's `detect_rgba_on`; `test/native_image_detection_page_test.dart`: the chip shows
-  `ort on cpu · detector.onnx`). Left: the model's name in the Stream and AI chips. Done when those chips name the model too.
+  `test/detection_status_test.dart`). The Images chip names the engine and the model (OxidANT 19097cd8's `detect_rgba_on`;
+  `test/native_image_detection_page_test.dart`). The Stream chip names the model too (OxidANT f1cd0677's
+  `DetectionEvent.model`; `test/rust_webcam_view_test.dart`, `integration_test/webcam_frame_test.dart`). The AI chip names
+  the chat's GenAI model directory. Left: the native agent's model in its chip, which the page does not know.
 - [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
   runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and

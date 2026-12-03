@@ -21,6 +21,19 @@ import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
+/// The chat's GenAI engine, with the model directory's name when one is set.
+String _genAiEngine(PlaygroundSettings settings) {
+  final String engine = 'genai on ${settings.provider}';
+  final String dir = settings.modelDir.trim();
+  final String name =
+      dir
+          .split(RegExp(r'[\\/]'))
+          .where((String part) => part.isNotEmpty)
+          .lastOrNull ??
+      '';
+  return name.isEmpty ? engine : '$engine · $name';
+}
+
 /// Whether the AI page offers its Agent tab: the web runs the loop in its worker, Android has no local text (TP-W2.4).
 bool agentTabOffered({required bool web, required TargetPlatform platform}) =>
     web || platform != TargetPlatform.android;
@@ -178,7 +191,9 @@ class AiPlaygroundView extends StatelessWidget {
               Align(
                 alignment: Alignment.centerLeft,
                 child: ExecutionProviderChip(
-                  engine: 'genai on ${controller.settings.provider}',
+                  engine: genAi
+                      ? _genAiEngine(controller.settings)
+                      : 'genai on ${controller.settings.provider}',
                   textKey: const ValueKey<String>('textProvider'),
                 ),
               ),

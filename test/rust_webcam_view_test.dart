@@ -81,6 +81,7 @@ DetectionEvent _event({
   double fps = 0,
   double ms = 0,
   String provider = 'cpu',
+  String model = 'detector.onnx',
 }) => DetectionEvent(
   detections: <DetectionBox>[
     for (int i = 0; i < boxes; i++)
@@ -95,6 +96,7 @@ DetectionEvent _event({
   ],
   backend: 'ort',
   executionProvider: provider,
+  model: model,
   frameSequence: BigInt.one,
   ptsMs: null,
   inferenceMs: ms,
@@ -221,11 +223,11 @@ void main() {
     expect(event.executionProvider, 'cpu');
     rust.session!.add(event);
     await tester.pump();
-    expect(find.text('ort on cpu'), findsOneWidget);
+    expect(find.text('ort on cpu · detector.onnx'), findsOneWidget);
 
     rust.session!.add(_event(boxes: 1, provider: 'xnnpack'));
     await tester.pump();
-    expect(find.text('ort on xnnpack'), findsOneWidget);
+    expect(find.text('ort on xnnpack · detector.onnx'), findsOneWidget);
   });
 
   testWidgets(
@@ -261,7 +263,7 @@ void main() {
               find.byKey(const ValueKey<String>('inferenceProvider')),
             )
             .data,
-        'ort on directml',
+        'ort on directml · detector.onnx',
       );
       final DropdownButton<String> picker = tester.widget(
         find.byKey(const ValueKey<String>('epPicker')),

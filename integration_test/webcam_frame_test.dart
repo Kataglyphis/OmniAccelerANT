@@ -63,12 +63,15 @@ void main() {
       () => provider.evaluate().isNotEmpty,
       what: 'a detection event',
     );
+    final String? engine = tester.widget<Text>(provider).data;
     expect(
-      tester.widget<Text>(provider).data,
+      engine,
       Platform.isWindows
-          ? isIn(<String>['ort on directml', 'ort on cpu'])
-          : 'ort on cpu',
+          ? anyOf(startsWith('ort on directml'), startsWith('ort on cpu'))
+          : startsWith('ort on cpu'),
     );
+    // The chip names the model after the engine.
+    expect(engine, contains(' · '));
 
     final Finder stop = find.text('Stop');
     await tester.ensureVisible(stop);

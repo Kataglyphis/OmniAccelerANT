@@ -34,6 +34,7 @@ DetectionEvent _event(String provider) => DetectionEvent(
   detections: const <DetectionBox>[],
   backend: 'ort',
   executionProvider: provider,
+  model: 'detector.onnx',
   frameSequence: BigInt.one,
   inferenceMs: 3,
   fps: 30,

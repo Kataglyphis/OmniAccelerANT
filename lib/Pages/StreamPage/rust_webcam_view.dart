@@ -190,7 +190,9 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
           detections: event.detections,
           fps: event.fps,
           inferenceMs: event.inferenceMs,
-          provider: '${event.backend} on ${event.executionProvider}',
+          provider: event.model.isEmpty
+              ? '${event.backend} on ${event.executionProvider}'
+              : '${event.backend} on ${event.executionProvider} · ${event.model}',
         );
         _armStallTimer();
         if (_stalled) setState(() => _stalled = false);
