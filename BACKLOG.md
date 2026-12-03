@@ -377,8 +377,10 @@ Owned elsewhere:
 - [ ] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,
   one detection-settings model, saved appearance, the OS language by default (with ANThology). Done when theme and
   language survive a restart.
-- [ ] **TP-W9.7: developer demos behind a switch** (S, ★★). greet, the SQLite check and "GStreamer Controls". Done
-  when a default start shows none of them.
+- [x] **TP-W9.7: developer demos behind a switch** (S, ★★). greet, the SQLite check and "GStreamer Controls". Done
+  when a default start shows none of them. Done 2026-12-03: `developerDemos` (`lib/src/developer_demos.dart`, set by
+  `--dart-define=OMNI_DEVELOPER_DEMOS=true`) hides the three; `test/developer_demos_test.dart` pins the default, and the
+  five GStreamer-control tests in `test/stream_page_native_test.dart` skip unless the switch is on (all 19 pass with it).
 - TP-W10.2, GPU host versions in the docs: TP-W3.3.
 - [ ] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
   Hailo section state the owner's decisions.

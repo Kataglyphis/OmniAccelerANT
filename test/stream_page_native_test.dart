@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:anthology/Testing/real_fonts.dart';
+import 'package:omni_accelerant/src/developer_demos.dart';
 
 import 'support/stream_page_app.dart';
 
@@ -226,81 +227,93 @@ void main() {
     await unmountApp(tester);
   }, variant: android);
 
-  testWidgets('the play/pause button pauses and resumes the pipeline', (
-    WidgetTester tester,
-  ) async {
-    final _FakePlugin plugin = _FakePlugin();
-    await pumpGranted(tester, plugin);
-    plugin.calls.clear();
+  testWidgets(
+    'the play/pause button pauses and resumes the pipeline',
+    (WidgetTester tester) async {
+      final _FakePlugin plugin = _FakePlugin();
+      await pumpGranted(tester, plugin);
+      plugin.calls.clear();
 
-    await tester.tap(find.text('Pause'));
-    await tester.pump();
-    expect(plugin.methods, <String>['pause']);
-    expect(find.text('Paused'), findsOneWidget);
+      await tester.tap(find.text('Pause'));
+      await tester.pump();
+      expect(plugin.methods, <String>['pause']);
+      expect(find.text('Paused'), findsOneWidget);
 
-    await tester.tap(find.text('Play'));
-    await tester.pump();
-    expect(plugin.methods, <String>['pause', 'play']);
-    expect(find.text('Playing'), findsOneWidget);
+      await tester.tap(find.text('Play'));
+      await tester.pump();
+      expect(plugin.methods, <String>['pause', 'play']);
+      expect(find.text('Playing'), findsOneWidget);
 
-    await unmountApp(tester);
-  }, variant: android);
+      await unmountApp(tester);
+    },
+    variant: android,
+    skip: !developerDemos,
+  );
 
-  testWidgets('the stop button stops the pipeline', (
-    WidgetTester tester,
-  ) async {
-    final _FakePlugin plugin = _FakePlugin();
-    await pumpGranted(tester, plugin);
-    plugin.calls.clear();
+  testWidgets(
+    'the stop button stops the pipeline',
+    (WidgetTester tester) async {
+      final _FakePlugin plugin = _FakePlugin();
+      await pumpGranted(tester, plugin);
+      plugin.calls.clear();
 
-    await tester.tap(find.text('Stop'));
-    await tester.pump();
-    expect(plugin.methods, <String>['stop']);
-    expect(find.text('Paused'), findsOneWidget);
+      await tester.tap(find.text('Stop'));
+      await tester.pump();
+      expect(plugin.methods, <String>['stop']);
+      expect(find.text('Paused'), findsOneWidget);
 
-    await unmountApp(tester);
-  }, variant: android);
+      await unmountApp(tester);
+    },
+    variant: android,
+    skip: !developerDemos,
+  );
 
-  testWidgets('play after stop sets the pipeline again, which stop released', (
-    WidgetTester tester,
-  ) async {
-    final _FakePlugin plugin = _FakePlugin();
-    await pumpGranted(tester, plugin);
-    final String first = plugin.pipelines.single;
-    plugin.calls.clear();
+  testWidgets(
+    'play after stop sets the pipeline again, which stop released',
+    (WidgetTester tester) async {
+      final _FakePlugin plugin = _FakePlugin();
+      await pumpGranted(tester, plugin);
+      final String first = plugin.pipelines.single;
+      plugin.calls.clear();
 
-    await tester.tap(find.text('Stop'));
-    await tester.pump();
-    await tester.tap(find.text('Play'));
-    await tester.pump();
-    // Android's plugin has no pipeline after stop, so a bare play there fails.
-    expect(plugin.methods, <String>['stop', 'setPipeline', 'play']);
-    expect(plugin.pipelines.single, first);
-    expect(find.text('Playing'), findsOneWidget);
+      await tester.tap(find.text('Stop'));
+      await tester.pump();
+      await tester.tap(find.text('Play'));
+      await tester.pump();
+      // Android's plugin has no pipeline after stop, so a bare play there fails.
+      expect(plugin.methods, <String>['stop', 'setPipeline', 'play']);
+      expect(plugin.pipelines.single, first);
+      expect(find.text('Playing'), findsOneWidget);
 
-    // A pause keeps the pipeline: its play is the plain one.
-    plugin.calls.clear();
-    await tester.tap(find.text('Pause'));
-    await tester.pump();
-    await tester.tap(find.text('Play'));
-    await tester.pump();
-    expect(plugin.methods, <String>['pause', 'play']);
+      // A pause keeps the pipeline: its play is the plain one.
+      plugin.calls.clear();
+      await tester.tap(find.text('Pause'));
+      await tester.pump();
+      await tester.tap(find.text('Play'));
+      await tester.pump();
+      expect(plugin.methods, <String>['pause', 'play']);
 
-    await unmountApp(tester);
-  }, variant: android);
+      await unmountApp(tester);
+    },
+    variant: android,
+    skip: !developerDemos,
+  );
 
-  testWidgets('a stop the plugin refuses does not claim the stream stopped', (
-    WidgetTester tester,
-  ) async {
-    final _FakePlugin plugin = _FakePlugin(refused: <String>{'stop'});
-    await pumpGranted(tester, plugin);
+  testWidgets(
+    'a stop the plugin refuses does not claim the stream stopped',
+    (WidgetTester tester) async {
+      final _FakePlugin plugin = _FakePlugin(refused: <String>{'stop'});
+      await pumpGranted(tester, plugin);
 
-    await tester.tap(find.text('Stop'));
-    await tester.pump();
-    expect(find.text('Playing'), findsOneWidget);
+      await tester.tap(find.text('Stop'));
+      await tester.pump();
+      expect(find.text('Playing'), findsOneWidget);
 
-    await unmountApp(tester);
-  }, variant: android);
+      await unmountApp(tester);
+    },
+    variant: android,
+    skip: !developerDemos,
+  );
 
   testWidgets(
     'a source button stops the running pipeline and plays the chosen one',
@@ -335,6 +348,7 @@ void main() {
       await unmountApp(tester);
     },
     variant: android,
+    skip: !developerDemos,
   );
 
   testWidgets(

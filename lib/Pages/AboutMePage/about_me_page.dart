@@ -4,6 +4,7 @@ import 'package:anthology/Widgets/skill_table.dart';
 import 'package:anthology/Sqlite/sqlite3_healthcheck_widget.dart';
 import 'package:anthology/locale_helpers.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
+import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/src/db/sqlite3_storage.dart';
 import 'package:omni_accelerant/src/rust/api/simple.dart';
 import 'package:anthology/Layout/ResponsiveDesign/one_two_transition_widget.dart';
@@ -42,16 +43,18 @@ class AboutMePageState extends State<AboutMePage> {
 
     final childWidgetsLeftPage = <Widget>[
       AboutMeTable(userSettings: userSettings),
-      Center(
-        child: Text(
-          rustCoreAvailable
-              ? 'Action: Call Rust `greet("Tom")`\nResult: `${greet(name: "Tom")}`'
-              : 'Action: Call Rust `greet("Tom")`\nResult: the Rust core did not load in this browser',
+      if (developerDemos)
+        Center(
+          child: Text(
+            rustCoreAvailable
+                ? 'Action: Call Rust `greet("Tom")`\nResult: `${greet(name: "Tom")}`'
+                : 'Action: Call Rust `greet("Tom")`\nResult: the Rust core did not load in this browser',
+          ),
         ),
-      ),
-      const Center(
-        child: Sqlite3HealthcheckWidget(check: runOmniSqliteHealthcheck),
-      ),
+      if (developerDemos)
+        const Center(
+          child: Sqlite3HealthcheckWidget(check: runOmniSqliteHealthcheck),
+        ),
     ];
 
     final childWidgetsRightPage = <Widget>[

@@ -6,6 +6,7 @@ import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
+import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -451,9 +452,11 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
               if (_errorMessage != null) _buildErrorMessage(_errorMessage!),
               _buildTextureWidget(),
               _buildPlaybackStatus(),
-              const Divider(),
-              _buildSectionTitle('GStreamer Controls'),
-              _buildPlaybackControls(),
+              if (developerDemos) ...<Widget>[
+                const Divider(),
+                _buildSectionTitle('GStreamer Controls'),
+                _buildPlaybackControls(),
+              ],
               const Divider(),
               _buildSectionTitle('Video Sources'),
               _buildVideoSourceButtons(),
