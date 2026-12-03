@@ -3,16 +3,16 @@
 What each target and accelerator can do, feature by feature. The table is rendered from
 [`docs/parity.toml`](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/parity.toml). It names the
 test behind every `yes` and `part`. It also names the `BACKLOG.md` row behind every `part` and `no`. The lint gates
-(`run-lint-gates.sh --agents-drift`) fail a cell without a test, an approved n/a or an open row. They also fail a
-table cell here that the manifest contradicts. After a manifest change:
+(`run-lint-gates.sh --agents-drift`) fail a cell with no test, n/a approval or open row. They fail a cell the
+manifest contradicts. After a manifest change:
 
 ```bash
 python3 third_party/ANTfrastructure/linux/scripts/parity_manifest.py --root . --write
 ```
 
 The feature IDs follow the owner's target-parity plan of 2026-11-30. C is camera, A agentic LLM, F frontend.
-A GPU column claims only what ran with its own accelerator. Until the hardware receipts (TP-W3.1) and the GPU steps
-(TP-W1.5) land, its runtime cells read `no`. Widget tests run on the Dart VM and count for every desktop variant.
+A GPU column claims only what ran with its own accelerator. Its runtime cells read `no` until the receipts (TP-W3.1)
+and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for every desktop variant.
 
 <!-- parity-matrix:begin -->
 <!-- Rendered from docs/parity.toml by the hub's parity_manifest.py --write; edit the manifest. -->
@@ -39,7 +39,7 @@ A GPU column claims only what ran with its own accelerator. Until the hardware r
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F1 Navigation by capability | part | part | part | part | part | part | part | part | part | no | part |
 | F2 One camera page | no | no | no | no | no | no | no | no | no | no | no |
-| F3 Translated, saved appearance | no | no | no | no | no | no | no | no | no | no | no |
+| F3 Translated, saved appearance | part | part | part | part | part | part | part | part | part | part | part |
 | F4 EP and model chip | part | no | no | part | part | part | no | no | part | part | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
 | F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
@@ -71,7 +71,6 @@ The rows that close the `part` and `no` cells:
 - **TP-W8.7**: C8 on ObservANT board page; A1 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page; F1 on ObservANT board page
 - **TP-W9.1**: F1 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, Android arm64
 - **TP-W9.2**: C3 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, ObservANT board page; C4 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD; F2 on every target
-- **TP-W9.3**: F3 on every target
 - **TP-W9.4**: F7 on every target
 - **TP-W9.5**: F8 on every target
 - **TP-W9.6**: F3 on every target
@@ -86,6 +85,6 @@ Not applicable, with the approval:
 ## Outside the matrix
 
 - **Linux arm64 NVIDIA:** not supported (owner, 2026-11-30): no lane and no release.
-- **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column; their package checks are
-  in [Camera Streaming](camera-streaming.md#tests).
+- **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column. Their package checks are in
+  [Camera Streaming](camera-streaming.md#tests).
 - **The ESP32 firmware** is a C9 peer, not an app target; its CI build is TP-W1.7.
