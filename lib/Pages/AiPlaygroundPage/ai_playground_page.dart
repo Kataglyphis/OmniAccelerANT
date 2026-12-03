@@ -172,6 +172,15 @@ class AiPlaygroundView extends StatelessWidget {
             store != null &&
             browser == null &&
             controller.client.localAvailable;
+        // The agent's local model, when it runs one: its name goes on the chip.
+        final String? agentModel = agentModels
+            ? agentSource(
+                controller.settings,
+                store,
+                localAvailable: controller.client.localAvailable,
+                browser: browser,
+              ).localModel
+            : null;
         final noModel =
             !agentMode && onDevice && controller.settings.modelDir.isEmpty;
         // The web's agent runs on the browser's model once it is loaded and on the endpoint until then.
@@ -193,7 +202,9 @@ class AiPlaygroundView extends StatelessWidget {
                 child: ExecutionProviderChip(
                   engine: genAi
                       ? _genAiEngine(controller.settings)
-                      : 'genai on ${controller.settings.provider}',
+                      : agentModel == null
+                      ? 'genai on ${controller.settings.provider}'
+                      : 'genai on ${controller.settings.provider} · $agentModel',
                   textKey: const ValueKey<String>('textProvider'),
                 ),
               ),
