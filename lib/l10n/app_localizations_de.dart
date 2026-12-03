@@ -1198,4 +1198,56 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiAgentObservantNote =>
       'Hier kann der Agent die Einstellungen von ObservANT ändern, nachdem Sie zugestimmt haben.';
+
+  @override
+  String get stopButton => 'Stopp';
+
+  @override
+  String get startButton => 'Start';
+
+  @override
+  String get retryButton => 'Erneut versuchen';
+
+  @override
+  String get openSettingsButton => 'Einstellungen öffnen';
+
+  @override
+  String get testPatternSource => 'Testbild';
+
+  @override
+  String get webcamSource => 'Webcam';
+
+  @override
+  String get thresholdLabel => 'Schwelle';
+
+  @override
+  String get boardHeading => 'Board';
+
+  @override
+  String get statusLedLabel => 'Status-LED';
+
+  @override
+  String get applyButton => 'Übernehmen';
+
+  @override
+  String get pulseButton => 'Impuls 0,5 s';
+
+  @override
+  String get offButton => 'Aus';
+
+  @override
+  String noFramesFor(int seconds) {
+    return 'Läuft • seit $seconds s ohne Bild';
+  }
+
+  @override
+  String classCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Klassen',
+      one: '1 Klasse',
+    );
+    return '$_temp0';
+  }
 }

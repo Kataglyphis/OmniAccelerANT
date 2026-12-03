@@ -309,5 +309,21 @@
   "aiAgentBrowser": "{name} in diesem Browser",
   "aiBrowserModelPick": "Modell",
   "aiBrowserModelTools": "Qwen3-0.6B ruft Werkzeuge auf und führt den Agenten aus; SmolLM2 ist kleiner und schneller.",
-  "aiAgentObservantNote": "Hier kann der Agent die Einstellungen von ObservANT ändern, nachdem Sie zugestimmt haben."
+  "aiAgentObservantNote": "Hier kann der Agent die Einstellungen von ObservANT ändern, nachdem Sie zugestimmt haben.",
+  "stopButton": "Stopp",
+  "startButton": "Start",
+  "retryButton": "Erneut versuchen",
+  "openSettingsButton": "Einstellungen öffnen",
+  "testPatternSource": "Testbild",
+  "webcamSource": "Webcam",
+  "thresholdLabel": "Schwelle",
+  "boardHeading": "Board",
+  "statusLedLabel": "Status-LED",
+  "applyButton": "Übernehmen",
+  "pulseButton": "Impuls 0,5 s",
+  "offButton": "Aus",
+  "noFramesFor": "Läuft • seit {seconds} s ohne Bild",
+  "@noFramesFor": { "placeholders": { "seconds": { "type": "int" } } },
+  "classCount": "{count, plural, =1{1 Klasse} other{{count} Klassen}}",
+  "@classCount": { "placeholders": { "count": { "type": "int" } } }
 }

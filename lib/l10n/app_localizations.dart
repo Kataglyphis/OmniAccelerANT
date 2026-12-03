@@ -1964,6 +1964,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here the agent can change ObservANT\'s settings, after you approve.'**
   String get aiAgentObservantNote;
+
+  /// No description provided for @stopButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopButton;
+
+  /// No description provided for @startButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get startButton;
+
+  /// No description provided for @retryButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retryButton;
+
+  /// No description provided for @openSettingsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Open settings'**
+  String get openSettingsButton;
+
+  /// No description provided for @testPatternSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Test pattern'**
+  String get testPatternSource;
+
+  /// No description provided for @webcamSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Webcam'**
+  String get webcamSource;
+
+  /// No description provided for @thresholdLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Threshold'**
+  String get thresholdLabel;
+
+  /// No description provided for @boardHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Board'**
+  String get boardHeading;
+
+  /// No description provided for @statusLedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Status LED'**
+  String get statusLedLabel;
+
+  /// No description provided for @applyButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get applyButton;
+
+  /// No description provided for @pulseButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulse 0.5 s'**
+  String get pulseButton;
+
+  /// No description provided for @offButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get offButton;
+
+  /// No description provided for @noFramesFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Running • no frames for {seconds} s'**
+  String noFramesFor(int seconds);
+
+  /// No description provided for @classCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 class} other{{count} classes}}'**
+  String classCount(int count);
 }
 
 class _AppLocalizationsDelegate

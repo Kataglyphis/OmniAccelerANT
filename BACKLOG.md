@@ -367,8 +367,11 @@ Owned elsewhere:
 - [ ] **TP-W9.2: one camera view** (L, ★★). A shared controller, one painter (`DetectionOverlayPainter` and the
   Images page's `_BoxesPainter` merged), one stats and provenance widget for the local, browser and remote backends;
   shared widgets go to ANThology. Done when the three backends render through the same widgets.
-- [ ] **TP-W9.3: translate the native pages** (M, ★★). A source test fails on a `Text('…')` literal under
-  `lib/Pages`. Done when the test passes and German shows on every page.
+- [x] **TP-W9.3: translate the native pages** (M, ★★). A source test fails on a `Text('…')` literal under
+  `lib/Pages`. Done when the test passes and German shows on every page. Done 2026-12-03:
+  `test/no_hard_coded_page_text_test.dart` passes; the 14 literals and the two counted texts (`no frames for … s`,
+  `… classes`) go through ARB keys with German values in `app_de.arb`. The device and webcam test harnesses get the
+  localization delegates, and the Stream test finds its buttons by their localized text.
 - [ ] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
   Stream, AI and Images pages use them.
 - [ ] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's

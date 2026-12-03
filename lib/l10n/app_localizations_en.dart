@@ -1185,4 +1185,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiAgentObservantNote =>
       'Here the agent can change ObservANT\'s settings, after you approve.';
+
+  @override
+  String get stopButton => 'Stop';
+
+  @override
+  String get startButton => 'Start';
+
+  @override
+  String get retryButton => 'Retry';
+
+  @override
+  String get openSettingsButton => 'Open settings';
+
+  @override
+  String get testPatternSource => 'Test pattern';
+
+  @override
+  String get webcamSource => 'Webcam';
+
+  @override
+  String get thresholdLabel => 'Threshold';
+
+  @override
+  String get boardHeading => 'Board';
+
+  @override
+  String get statusLedLabel => 'Status LED';
+
+  @override
+  String get applyButton => 'Apply';
+
+  @override
+  String get pulseButton => 'Pulse 0.5 s';
+
+  @override
+  String get offButton => 'Off';
+
+  @override
+  String noFramesFor(int seconds) {
+    return 'Running • no frames for $seconds s';
+  }
+
+  @override
+  String classCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count classes',
+      one: '1 class',
+    );
+    return '$_temp0';
+  }
 }

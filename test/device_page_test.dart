@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/DevicePage/device_page.dart';
 import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/esp32.dart';
 
 import 'support/fake_esp32_api.dart';
@@ -58,6 +59,8 @@ Future<void> _pumpDevicePage(
   );
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: DevicePage(
           appAttributes: appAttributes,

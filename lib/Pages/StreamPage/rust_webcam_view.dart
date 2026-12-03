@@ -7,6 +7,7 @@ import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
@@ -323,7 +324,10 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     );
     if (_stalled) {
       final int seconds = RustWebcamView.stallAfter.inSeconds;
-      return Text('Running • no frames for $seconds s', style: style);
+      return Text(
+        AppLocalizations.of(context)!.noFramesFor(seconds),
+        style: style,
+      );
     }
     final String status = _running ? 'Running' : 'Stopped';
     return ValueListenableBuilder<_Live>(
@@ -348,7 +352,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     final int? selected = _classes.length == 1 ? _classes.single : null;
     return DropdownButton<int>(
       key: const ValueKey<String>('classPicker'),
-      hint: Text('${_classes.length} classes'),
+      hint: Text(AppLocalizations.of(context)!.classCount(_classes.length)),
       value: selected != null && selected < _labels.length ? selected : null,
       items: [
         for (final (int id, String name) in _labels.indexed)
@@ -374,12 +378,12 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             ChoiceChip(
-              label: const Text('Test pattern'),
+              label: Text(AppLocalizations.of(context)!.testPatternSource),
               selected: _useTestSource,
               onSelected: (v) => setState(() => _useTestSource = true),
             ),
             ChoiceChip(
-              label: const Text('Webcam'),
+              label: Text(AppLocalizations.of(context)!.webcamSource),
               selected: !_useTestSource,
               onSelected: (v) {
                 if (_cameras.isEmpty) {
@@ -438,7 +442,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Threshold'),
+            Text(AppLocalizations.of(context)!.thresholdLabel),
             SizedBox(
               width: 200,
               child: Slider(
@@ -461,12 +465,12 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
           children: [
             ElevatedButton.icon(
               icon: const Icon(Icons.play_arrow),
-              label: const Text('Start'),
+              label: Text(AppLocalizations.of(context)!.startButton),
               onPressed: _running ? null : _start,
             ),
             ElevatedButton.icon(
               icon: const Icon(Icons.stop),
-              label: const Text('Stop'),
+              label: Text(AppLocalizations.of(context)!.stopButton),
               onPressed: _running ? _stop : null,
             ),
           ],

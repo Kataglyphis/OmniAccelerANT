@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:anthology/Testing/real_fonts.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 
 import 'support/stream_page_app.dart';
@@ -114,6 +115,19 @@ Future<void> pumpAWhile(WidgetTester tester) async {
 const MethodChannel _permissionChannel = MethodChannel(
   'flutter.baseflow.com/permissions/methods',
 );
+
+/// The Retry and Open settings buttons' words in the app's current language, so the test follows the locale the app picks.
+String _retry(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
+        .retryButton;
+
+String _stop(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
+        .stopButton;
+
+String _openSettings(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
+        .openSettingsButton;
 
 void main() {
   setUpAll(loadAnthologyFonts);
@@ -257,7 +271,7 @@ void main() {
       await pumpGranted(tester, plugin);
       plugin.calls.clear();
 
-      await tester.tap(find.text('Stop'));
+      await tester.tap(find.text(_stop(tester)));
       await tester.pump();
       expect(plugin.methods, <String>['stop']);
       expect(find.text('Paused'), findsOneWidget);
@@ -276,7 +290,7 @@ void main() {
       final String first = plugin.pipelines.single;
       plugin.calls.clear();
 
-      await tester.tap(find.text('Stop'));
+      await tester.tap(find.text(_stop(tester)));
       await tester.pump();
       await tester.tap(find.text('Play'));
       await tester.pump();
@@ -305,7 +319,7 @@ void main() {
       final _FakePlugin plugin = _FakePlugin(refused: <String>{'stop'});
       await pumpGranted(tester, plugin);
 
-      await tester.tap(find.text('Stop'));
+      await tester.tap(find.text(_stop(tester)));
       await tester.pump();
       expect(find.text('Playing'), findsOneWidget);
 
@@ -438,18 +452,18 @@ void main() {
         );
         // The denied permission showed "Error creating texture (null id)" beside its own text.
         expect(find.textContaining('texture'), findsNothing);
-        expect(find.text('Open settings'), findsNothing);
+        expect(find.text(_openSettings(tester)), findsNothing);
         expect(permissions.settingsOpened, isFalse);
 
-        await tester.ensureVisible(find.text('Retry'));
-        await tester.tap(find.text('Retry'));
+        await tester.ensureVisible(find.text(_retry(tester)));
+        await tester.tap(find.text(_retry(tester)));
         await pumpAWhile(tester);
         expect(permissions.requests, 2);
         expect(plugin.methods, isEmpty);
 
         permissions.status = PermissionStatus.granted;
-        await tester.ensureVisible(find.text('Retry'));
-        await tester.tap(find.text('Retry'));
+        await tester.ensureVisible(find.text(_retry(tester)));
+        await tester.tap(find.text(_retry(tester)));
         await pumpAWhile(tester);
         expect(plugin.methods, contains('create'));
         expect(
@@ -474,8 +488,8 @@ void main() {
 
         expect(plugin.methods, isEmpty);
         expect(permissions.settingsOpened, isFalse);
-        await tester.ensureVisible(find.text('Open settings'));
-        await tester.tap(find.text('Open settings'));
+        await tester.ensureVisible(find.text(_openSettings(tester)));
+        await tester.tap(find.text(_openSettings(tester)));
         await pumpAWhile(tester);
         expect(permissions.settingsOpened, isTrue);
 
@@ -507,8 +521,8 @@ void main() {
         expect(find.textContaining('Camera permission'), findsNothing);
         expect(find.byType(Texture), findsNothing);
 
-        await tester.ensureVisible(find.text('Retry'));
-        await tester.tap(find.text('Retry'));
+        await tester.ensureVisible(find.text(_retry(tester)));
+        await tester.tap(find.text(_retry(tester)));
         await pumpAWhile(tester);
         expect(plugin.methods.where((m) => m == 'create'), hasLength(2));
 

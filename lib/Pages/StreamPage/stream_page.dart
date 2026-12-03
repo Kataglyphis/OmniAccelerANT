@@ -6,6 +6,7 @@ import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -546,7 +547,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
         ),
         ElevatedButton.icon(
           icon: const Icon(Icons.stop),
-          label: const Text('Stop'),
+          label: Text(AppLocalizations.of(context)!.stopButton),
           onPressed: _stopPipeline,
         ),
       ],
@@ -612,11 +613,14 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
         Wrap(
           spacing: 8,
           children: [
-            ElevatedButton(onPressed: _retryStart, child: const Text('Retry')),
+            ElevatedButton(
+              onPressed: _retryStart,
+              child: Text(AppLocalizations.of(context)!.retryButton),
+            ),
             if (_startProblem == _StartProblem.permissionForever)
               OutlinedButton(
                 onPressed: openAppSettings,
-                child: const Text('Open settings'),
+                child: Text(AppLocalizations.of(context)!.openSettingsButton),
               ),
           ],
         ),

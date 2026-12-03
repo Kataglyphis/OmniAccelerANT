@@ -3,6 +3,7 @@ import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/esp32.dart';
 
 /// The ESP32-S3 companion: port, telemetry, the status LED and a manual ping. All
@@ -214,7 +215,10 @@ class _DevicePanelState extends State<_DevicePanel> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text('Board', style: theme.textTheme.titleMedium),
+        Text(
+          AppLocalizations.of(context)!.boardHeading,
+          style: theme.textTheme.titleMedium,
+        ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 28,
@@ -266,7 +270,10 @@ class _DevicePanelState extends State<_DevicePanel> {
       children: <Widget>[
         Row(
           children: <Widget>[
-            Text('Status LED', style: Theme.of(context).textTheme.titleMedium),
+            Text(
+              AppLocalizations.of(context)!.statusLedLabel,
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             const SizedBox(width: 12),
             Container(
               width: 28,
@@ -319,7 +326,7 @@ class _DevicePanelState extends State<_DevicePanel> {
                 _green.round(),
                 _blue.round(),
               ),
-              child: const Text('Apply'),
+              child: Text(AppLocalizations.of(context)!.applyButton),
             ),
             OutlinedButton(
               onPressed: () => controller.setLed(
@@ -328,11 +335,11 @@ class _DevicePanelState extends State<_DevicePanel> {
                 _blue.round(),
                 blinkMs: 500,
               ),
-              child: const Text('Pulse 0.5 s'),
+              child: Text(AppLocalizations.of(context)!.pulseButton),
             ),
             TextButton(
               onPressed: () => controller.setLed(0, 0, 0),
-              child: const Text('Off'),
+              child: Text(AppLocalizations.of(context)!.offButton),
             ),
           ],
         ),
