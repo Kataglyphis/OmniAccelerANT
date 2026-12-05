@@ -4,10 +4,10 @@ AGENTS.md | long-share | 2.8
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 3.8
 AGENTS.md | words | 2995
-README.md | avg-sentence | 13.3
-README.md | long-share | 2.9
+README.md | avg-sentence | 12.6
+README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
-README.md | bold-per-k | 12.0
+README.md | bold-per-k | 7.0
 assets/documents/README.md | avg-sentence | 7.9
 assets/documents/README.md | long-share | 0.0
 assets/documents/README.md | ids-per-k | 0.0
@@ -57,7 +57,7 @@ docs/source/testing.md | long-share | 28.3
 docs/source/testing.md | ids-per-k | 9.6
 docs/source/testing.md | bold-per-k | 5.3
 docs/source/upgrade-guide.md | avg-sentence | 16.7
-docs/source/upgrade-guide.md | long-share | 12.5
+docs/source/upgrade-guide.md | long-share | 11.5
 docs/source/upgrade-guide.md | ids-per-k | 0.0
 docs/source/upgrade-guide.md | bold-per-k | 2.0
 firmware/esp32-s3-eye/rust_protocol/README.md | avg-sentence | 17.7

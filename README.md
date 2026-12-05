@@ -24,46 +24,17 @@
 [![The OmniAccelerANT web app in the browser](images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
 
 A Flutter/Dart app on a Rust/C++ inference core with GStreamer camera pipelines, for Windows,
-Linux, Android and the web: an end-to-end reference for cross-platform inference on desktop, web
+Linux, Android and the web. It is an end-to-end reference for cross-platform inference on desktop, web
 and embedded devices. ObservANT is the same stack as an installable camera that spots cats.
-
-Dependency updates: run `bash scripts/linux/renovate-local.sh` to report, `--apply --dry-run` to plan,
-and `--apply` to update. A real apply initializes a missing pinned hub and follows direct submodules' remote
-default branches. The Windows wrapper forwards exact submodule selections when the pinned hub supports them.
-CI checks the wrapper and config; see
-[the shared Renovate guide](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/dependency-updates.md).
-Both platforms use ANTfrastructure's locked uv project for CMake formatting.
-
-Android CI checks launcher resources before building and verifies the project's MIT text in
-the APK. The Linux package, MSI and MSIX builders check that text in their completed packages; see
-[project operations](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md#package-license-and-launcher-checks).
-Linux and Windows packages also carry the ONNX Runtime license and notices from their matching image wheel.
-Every package ships the
-[third-party component list](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/third-party-components.md)
-with its license texts.
 
 ## Highlights
 
-- **An installable ObservANT**: a `.deb`, AppImage, flatpak or MSI that streams a camera to a browser and spots cats.
-- **A small-board ObservANT bundle**, built with
-  [OxidANT's container helper](https://github.com/Kataglyphis/OxidANT/blob/develop/scripts/linux/observant/lib/producer-container.sh).
-- **GStreamer WebRTC livestreaming** with ready-to-use pipelines for USB and Raspberry Pi cameras.
-- **GStreamer native GTK integration**, for writing Linux AI inference apps.
+- **ObservANT, installable**: a `.deb`, AppImage, flatpak, MSI or small-board bundle that streams a camera to a browser and spots cats.
+- **GStreamer WebRTC livestreaming** with ready pipelines for USB and Raspberry Pi cameras, and native GTK integration on Linux.
 - **ESP32-S3-EYE on-device cat detection**, its USB protocol in Rust, shown on the app's Device page.
-- **AI Playground:** chat through any OpenAI-compatible endpoint, or locally on the chain GenAI in the build image.
-- **The hosted browser app** runs DEIM detection and SmolLM2 locally on the visitor's device.
-- **flutter_rust_bridge** as the API boundary between the Dart UI and the Rust core.
-- **Retained device sessions:** language, theme and layout changes preserve routed page state.
+- **AI Playground:** chat with any OpenAI-compatible endpoint or the chain GenAI. The hosted browser app runs DEIM and SmolLM2 on the visitor's device.
+- **flutter_rust_bridge** between the Dart UI and the Rust core; device sessions survive language, theme and layout changes.
 - **Containerized builds** in [ANTfrastructure](https://github.com/Kataglyphis/ANTfrastructure)'s images: a local run invokes the script CI invokes.
-
-## GPU package candidates
-
-On request, the [Linux](https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/linux-gpu-candidates.yml)
-and [Windows](https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/windows-gpu-candidates.yml)
-workflows build unverified NVIDIA and AMD x64 packages (none for Linux arm64 NVIDIA); a run's **Artifacts** hold them.
-Their hosted checks run the CPU only. A release takes a GPU package only with a hardware receipt; none exists yet, so no release is cut.
-Formats and checks: [project operations](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md);
-NVIDIA host runtime versions: the hub's [accelerator images](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/linux-accelerator-images.md).
 
 ## Quick start
 
@@ -84,7 +55,9 @@ ObservANT? A release's package installs it:
 | --- | --- |
 | What it is, literature | [overview.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/overview.md) |
 | What runs where, with its test | [support-matrix.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md) |
-| Install: packages, MSI, MSIX, GPU variants | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
+| Install: packages, MSI, MSIX | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
+| Unverified GPU variants, on request | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md#gpu-variants) |
+| Package licences | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md#quality-gates) |
 | Prerequisites, the lanes, the API docs | [getting-started.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md) |
 | Containers, bundles, Android, Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
 | ObservANT, the Rust webcam path, WebRTC | [camera-streaming.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md) |
@@ -93,7 +66,7 @@ ObservANT? A release's package installs it:
 | What each test proves, shared PE fixtures | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |
 | Gates, releases, lanes, upgrades | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
-| Dependency and bridge updates | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
+| Dependency and bridge updates, Renovate | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
 | The other READMEs in the tree | [readmes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/readmes.md) |
 | Rules for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/AGENTS.md) |
 | Known work | [BACKLOG.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/BACKLOG.md) |

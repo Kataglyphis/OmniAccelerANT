@@ -43,6 +43,9 @@ image, then the hub pin here.
 **Submodules and manifests go through Renovate**, report first:
 `scripts/linux/renovate-local.sh` on Linux, `scripts\windows\Invoke-Renovate.ps1` on Windows
 ([AGENTS.md § 5](../../AGENTS.md#dependency-upgrades), *Dependency upgrades*).
+A real `--apply` initializes a missing pinned hub and moves each direct submodule to its remote
+default branch. The Windows wrapper forwards an exact submodule selection when the pinned hub
+supports it.
 
 Recommended order:
 
