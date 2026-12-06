@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 
@@ -27,6 +28,10 @@ void main() {
 
     await tester.pumpWidget(
       const MaterialApp(
+        // The view's labels come from AppLocalizations; English keeps the 'Start' finder below.
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        locale: Locale('en'),
         home: Scaffold(
           body: SingleChildScrollView(
             child: Center(child: RustWebcamView(width: 320, height: 240)),
