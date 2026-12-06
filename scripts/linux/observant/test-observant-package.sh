@@ -506,6 +506,15 @@ check_service "${work}/worst-order.log" "a fresh registry that lists webrtcsink'
   fresh_registry_worst_order_streams
 
 ip="$(hostname -I | awk '{print $1}')"
+# The detector contract's other half (TP-W1.9): a blank frame, seen by the running model, finds nothing.
+ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x480 -frames:v 1 "${work}/blank.png"
+start_service "${work}/blank.log" "${prefix}/observant" --camera "image:${work}/blank.png" --inference on --fps 5
+pid=$!
+check "/healthz shows the model at work on the blank frame" healthz_within "${ip}" 120 '.frame_age_s <= 2 and .model_age_s <= 10'
+sleep 3
+check "a blank frame puts nothing in view" healthz_holds "${ip}" '.detection.in_view | not'
+stop_service "${pid}"
+check "the bundled model finds no cat in a blank frame" log_lacks 'cat in view' "${work}/blank.log"
 webhook_receiver 18999 "${work}/webhook.jsonl" &
 receiver=$!
 start_service "${work}/photo.log" "${prefix}/observant" --camera "image:${photo}" --inference on --fps 5 \

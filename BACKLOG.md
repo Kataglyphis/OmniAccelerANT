@@ -229,7 +229,7 @@ Owned elsewhere:
   `D3D12Core.dll` (both hub CON332), and Linux AMD has no GenAI route (OxidANT, *GenAI on MIGraphX*), so every
   receipt is expected to record a CPU decode and why. Left: the owner's four hand runs; done when a receipt
   carries both results with the decode on the GPU, or the owner accepts the CPU decode until CON332.
-- [ ] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
+- [x] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
   the blank-frame half of C2 on the web build (`test-web-image-detection.sh`) and on the ObservANT package, and C9
   (the ESP32 reaction) on Android. Done when each is a test or an owner-approved n/a.
 - [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
