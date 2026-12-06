@@ -49,7 +49,7 @@ docs/source/project-operations.md | long-share | 15.7
 docs/source/project-operations.md | ids-per-k | 5.7
 docs/source/project-operations.md | bold-per-k | 6.5
 docs/source/support-matrix.md | avg-sentence | 16.3
-docs/source/support-matrix.md | long-share | 10.0
+docs/source/support-matrix.md | long-share | 7.5
 docs/source/support-matrix.md | ids-per-k | 3.0
 docs/source/support-matrix.md | bold-per-k | 24.0
 docs/source/testing.md | avg-sentence | 24.9

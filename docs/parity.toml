@@ -165,8 +165,8 @@ C1 = { test = "integration_test/desktop_test.dart::frame.main" }
 C2 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--detect-check" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
-C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider", gap = "TP-W4.2" }
-C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = ["TP-W4.2", "TP-W4.3"] }
+C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider" }
+C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W4.3" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["integration_test/desktop_test.dart::image.main", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
@@ -182,7 +182,7 @@ A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mod
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
+F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -194,7 +194,7 @@ C2 = { gap = "TP-W1.5" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
-C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
+C6 = { gap = ["TP-W1.5", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
@@ -210,7 +210,7 @@ A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { gap = "TP-W4.2" }
+F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -222,7 +222,7 @@ C2 = { gap = "TP-W1.5" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
-C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
+C6 = { gap = ["TP-W1.5", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
@@ -238,7 +238,7 @@ A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { gap = "TP-W4.2" }
+F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -249,8 +249,8 @@ C1 = { test = "integration_test/desktop_test.dart::frame.main" }
 C2 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--detect-check" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
-C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider", gap = "TP-W4.2" }
-C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = ["TP-W4.2", "TP-W11.1"] }
+C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider" }
+C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W11.1" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["integration_test/desktop_test.dart::image.main", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
@@ -266,7 +266,7 @@ A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mod
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
+F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -277,8 +277,8 @@ C1 = { test = "integration_test/webcam_frame_test.dart" }
 C2 = { test = ".github/workflows/linux-x64.yml::--detect-check" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
-C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"], gap = "TP-W4.2" }
-C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W4.2" }
+C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"] }
+C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["integration_test/image_detection_test.dart", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart" }
@@ -294,7 +294,7 @@ A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::a
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
+F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -305,8 +305,8 @@ C1 = { test = "integration_test/webcam_frame_test.dart", gap = "TP-W5.4" }
 C2 = { test = ".github/workflows/linux-arm64.yml::--detect-check" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
-C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"], gap = "TP-W4.2" }
-C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = ["TP-W4.2", "TP-W11.1"] }
+C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"] }
+C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W11.1" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["integration_test/image_detection_test.dart", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
@@ -322,7 +322,7 @@ A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::a
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
+F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -334,7 +334,7 @@ C2 = { gap = "TP-W1.5" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
-C6 = { gap = "TP-W4.2" }
+C6 = { gap = "TP-W1.5" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart" }
@@ -350,7 +350,7 @@ A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { gap = "TP-W4.2" }
+F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -362,7 +362,7 @@ C2 = { gap = "TP-W1.5" }
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
-C6 = { gap = "TP-W4.2" }
+C6 = { gap = "TP-W1.5" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { gap = "TP-W1.5" }
 C9 = { test = "test/esp32_controller_test.dart" }
@@ -378,7 +378,7 @@ A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { gap = "TP-W4.2" }
+F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
@@ -390,7 +390,7 @@ C2 = { test = ["scripts/linux/tests/test-web-image-detection.sh::fewer than two 
 C3 = { test = ["test/camera_detection_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/browser_camera_web_test.dart::filters by class and threshold", "test/camera_detection_view_test.dart::the class filter and the threshold apply"] }
 C5 = { test = ["test/inference_provenance_test.dart", "test/inference_detection_test.dart"] }
-C6 = { test = "test/inference_provenance_test.dart::a refusal keeps the choice made before it", gap = "TP-W4.2" }
+C6 = { test = "test/inference_provenance_test.dart::a refusal keeps the choice made before it", gap = "TP-W4.4" }
 C7 = { test = "test/camera_detection_view_test.dart::boxes, rate and the camera list show" }
 C8 = { test = ["test/image_detection_page_test.dart", "scripts/linux/tests/test-web-image-detection.sh"] }
 C9 = { gap = "TP-W8.5" }
@@ -406,7 +406,7 @@ A8 = { test = "scripts/linux/tests/test-web-text-generation.sh::denied run" }
 F1 = { test = ["scripts/linux/check-web-browser.sh", "scripts/linux/tests/test-app-page-routes.sh", "test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/browser_camera_web_test.dart::the browser camera on the Stream page", "test/image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart", "test/text_store_web_test.dart"] }
-F4 = { test = "test/inference_provenance_test.dart", gap = "TP-W4.2" }
+F4 = { test = "test/inference_provenance_test.dart" }
 F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }
 F6 = { test = "test/browser_text_test.dart::the picker offers" }
 F7 = { gap = "TP-W9.4" }
@@ -434,7 +434,7 @@ A8 = { test = "test/visit_questions_test.dart::the panel shows the act with Appr
 F1 = { gap = "TP-W8.7" }
 F2 = { test = ["test/detection_status_test.dart::the remote chip names", "test/camera_view_test.dart::one stats line for every source"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart", "test/text_store_web_test.dart"] }
-F4 = { test = "test/detection_status_test.dart::the remote chip names", gap = "TP-W4.2" }
+F4 = { test = "test/detection_status_test.dart::the remote chip names" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/visit_questions_test.dart::the panel shows the act with Approve and Deny", gap = "TP-W6.4" }
 F7 = { gap = "TP-W9.4" }
@@ -462,7 +462,7 @@ A8 = { gap = "TP-W6.4" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { gap = "TP-W5.3" }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
-F4 = { gap = "TP-W4.2" }
+F4 = { gap = ["TP-W2.4", "TP-W5.3"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { gap = "TP-W2.4" }
 F7 = { gap = "TP-W9.4" }
