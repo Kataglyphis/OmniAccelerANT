@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-05 — the README keeps to the family's README rule
+
+- The README is one paragraph, six highlights (ten merged), quick start and the documentation table again.
+  The Renovate and licence paragraphs and the *GPU package candidates* section leave it for the pages that
+  held them: `upgrade-guide.md` (which gains the apply and Windows-selection facts), `project-operations.md`
+  § Quality gates and `install.md` § GPU variants, each linked from the table.
+
 ### 2026-12-02 — sqlite3 3.9.2 with its sqlite3.wasm
 
 - `sqlite3` 3.9.2 (floor `^3.9.2`) and ANTfrastructure at 0426bc644, whose `SQLITE3_WASM_VERSION` is 3.9.2: the
