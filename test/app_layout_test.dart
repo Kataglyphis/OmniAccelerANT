@@ -97,8 +97,7 @@ void main() {
     );
   });
 
-  // The variant sets the platform as a build would; the desktop Stream page needs the Rust core, so this reads the
-  // tables the rail and the router are built from, and the mounted checks below take an injected target.
+  // Tables, not a mounted app: the desktop Stream page needs the Rust core; the mounted checks inject a target.
   testWidgets(
     'every platform gets the rail and Images route of its target (TP-W9.1)',
     (WidgetTester tester) async {

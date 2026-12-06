@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Prints each navigation route of lib/app_pages.dart, one per line; a table it cannot read fails, so a check never covers nothing.
-# Usage: app-page-routes.sh [table] [desktop|web|mobile]; with a target, a page whose runsOn line leaves it out is dropped.
+# Prints each navigation route of lib/app_pages.dart, or of [table], for every target or only [desktop|web|mobile]; an unreadable table fails.
 set -euo pipefail
 table="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/lib/app_pages.dart}"
 target="${2:-}"
