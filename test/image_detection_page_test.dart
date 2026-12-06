@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
@@ -177,6 +178,7 @@ void main() {
       backend.answers.last.complete(InferenceProbe.fromReply(detectReply()));
       await tester.pump();
       expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
+      expect(find.byType(DetectionFrame), findsOneWidget);
       expect(
         find.text('2 found in 531 ms on the CPU (WebAssembly)'),
         findsOneWidget,

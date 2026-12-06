@@ -6,7 +6,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/StreamPage/observant_health.dart';
 import 'package:omni_accelerant/Pages/StreamPage/poll_gate.dart';
-import 'package:omni_accelerant/src/inference/execution_providers.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/utils/json_utils.dart';
 import 'package:url_launcher/link.dart';
 
@@ -38,7 +38,11 @@ class DetectionStatus {
     this.dark = false,
     this.rotate,
     this.engine,
+    this.boxes,
   });
+
+  /// Boxes ObservANT draws into the picture now; `null` from a camera that does not list them.
+  final int? boxes;
 
   /// What runs ObservANT's model, `ort on cpu`; `null` from a camera that does not say.
   final String? engine;
@@ -92,6 +96,10 @@ class DetectionStatus {
       dark: health.dark,
       rotate: health.rotate,
       engine: health.engine,
+      boxes: switch (health.boxes) {
+        final List<Object?> boxes => boxes.length,
+        _ => null,
+      },
       pixelated: health.pixelated,
       peers: health.peers,
       problem: health.problem,
@@ -360,10 +368,11 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
               Flexible(child: Text(l10n.observantProblem(problem))),
             ],
           ),
-        if (status.engine case final engine? when _unreachableSince == null)
-          ExecutionProviderChip(
-            engine: engine,
-            textKey: const ValueKey<String>('remoteInferenceProvider'),
+        if (_unreachableSince == null)
+          DetectionStats(
+            count: status.boxes,
+            engine: status.engine,
+            engineKey: const ValueKey<String>('remoteInferenceProvider'),
           ),
         if (status.pixelated)
           Row(

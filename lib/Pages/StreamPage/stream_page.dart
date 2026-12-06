@@ -5,6 +5,7 @@ import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
@@ -434,7 +435,8 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
         border: Border.all(color: Colors.grey, width: kVideoBorderWidth),
         borderRadius: BorderRadius.circular(kWebRTCBorderRadius),
       ),
-      child: AspectRatio(aspectRatio: kWebRTCAspectRatio, child: child),
+      // ObservANT draws its boxes into the picture, so its frame has no overlay.
+      child: DetectionFrame(aspectRatio: kWebRTCAspectRatio, picture: child),
     );
   }
 

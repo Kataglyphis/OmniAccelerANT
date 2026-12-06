@@ -665,5 +665,9 @@
   "noFramesFor": "Running • no frames for {seconds} s",
   "@noFramesFor": { "placeholders": { "seconds": { "type": "int" } } },
   "classCount": "{count, plural, =1{1 class} other{{count} classes}}",
-  "@classCount": { "placeholders": { "count": { "type": "int" } } }
+  "@classCount": { "placeholders": { "count": { "type": "int" } } },
+  "cameraStopped": "Stopped",
+  "detectionFound": "{count} found",
+  "@detectionFound": { "placeholders": { "count": { "type": "int" } } },
+  "classesAll": "All classes"
 }
