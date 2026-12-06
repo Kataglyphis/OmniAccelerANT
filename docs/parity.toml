@@ -179,7 +179,7 @@ A5 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mod
 A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mode_test.dart::an act runs only after approve"] }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
@@ -207,7 +207,7 @@ A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every tar
 A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W2.1", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { gap = "TP-W4.2" }
@@ -235,7 +235,7 @@ A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every tar
 A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W2.1", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { gap = "TP-W4.2" }
@@ -263,7 +263,7 @@ A5 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mod
 A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mode_test.dart::an act runs only after approve"] }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
@@ -291,7 +291,7 @@ A5 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::t
 A6 = { gap = "TP-W6.6" }
 A7 = { test = ".github/workflows/linux-x64.yml::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::an act runs only after approve"] }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
@@ -319,7 +319,7 @@ A5 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::t
 A6 = { gap = "TP-W6.6" }
 A7 = { test = ".github/workflows/linux-arm64.yml::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::an act runs only after approve"] }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
@@ -347,7 +347,7 @@ A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every tar
 A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W2.1", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { gap = "TP-W4.2" }
@@ -375,7 +375,7 @@ A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every tar
 A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W1.5", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { gap = "TP-W4.2" }
@@ -403,7 +403,7 @@ A5 = { test = "test/browser_text_test.dart::the browser bridge runs" }
 A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/linux/tests/test-web-text-generation.sh", gap = "TP-W2.2" }
 A8 = { test = "scripts/linux/tests/test-web-text-generation.sh::denied run" }
-F1 = { test = ["scripts/linux/check-web-browser.sh", "test/app_layout_test.dart"], gap = "TP-W9.1" }
+F1 = { test = ["scripts/linux/check-web-browser.sh", "scripts/linux/tests/test-app-page-routes.sh", "test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/browser_camera_web_test.dart::the browser camera on the Stream page", "test/image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart", "test/text_store_web_test.dart"] }
 F4 = { test = "test/inference_provenance_test.dart", gap = "TP-W4.2" }
@@ -459,7 +459,7 @@ A5 = { gap = "TP-W6.4" }
 A6 = { gap = "TP-W6.6" }
 A7 = { gap = "TP-W2.4" }
 A8 = { gap = "TP-W6.4" }
-F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
+F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { gap = "TP-W5.3" }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { gap = "TP-W4.2" }

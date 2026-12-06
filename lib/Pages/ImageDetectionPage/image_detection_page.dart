@@ -5,8 +5,7 @@ import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +13,7 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_web.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
@@ -23,11 +23,15 @@ import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 /// The Images page's route: off the rail, which has no room for a seventh entry on a phone.
 const String imageDetectionRoute = '/imageDetection';
 
-/// Whether this target runs the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
+/// The targets that run the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
+const Set<AppTarget> imageDetectionTargets = <AppTarget>{
+  AppTarget.web,
+  AppTarget.desktop,
+};
+
+/// Whether this build runs the Images page; elsewhere it has neither a route nor a link.
 bool imageDetectionAvailable() =>
-    kIsWeb ||
-    defaultTargetPlatform == TargetPlatform.linux ||
-    defaultTargetPlatform == TargetPlatform.windows;
+    imageDetectionTargets.contains(currentAppTarget);
 
 /// The way to the Images page from the AI page, where the hosted app opens; absent where the page cannot run.
 class ImageDetectionLink extends StatelessWidget {

@@ -33,7 +33,8 @@ if ((${#server_args[@]})); then
 fi
 
 # Hash paths are the app's GoRouter URL strategy; all branches, including every configured blog post.
-rail="$(bash "$SCRIPT_DIR/app-page-routes.sh")"
+# The web build's rail only: a desktop page such as /device is not routed there (TP-W9.1).
+rail="$(bash "$SCRIPT_DIR/app-page-routes.sh" "" web)"
 routes=(/)
 while IFS= read -r route; do routes+=("/#${route}"); done <<<"$rail"
 routes+=(/#/imageDetection /#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
