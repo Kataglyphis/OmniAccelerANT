@@ -388,7 +388,7 @@ F8 = { gap = "TP-W9.5" }
 C1 = { test = ["scripts/linux/check-web-camera.sh", "test/local_camera_web_test.dart"] }
 C2 = { test = "scripts/linux/tests/test-web-image-detection.sh::fewer than two cats", gap = "TP-W1.9" }
 C3 = { test = ["test/camera_detection_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
-C4 = { gap = "TP-W5.2" }
+C4 = { test = ["test/browser_camera_web_test.dart::filters by class and threshold", "test/camera_detection_view_test.dart::the class filter and the threshold apply"] }
 C5 = { test = ["test/inference_provenance_test.dart", "test/inference_detection_test.dart"] }
 C6 = { test = "test/inference_provenance_test.dart::a refusal keeps the choice made before it", gap = "TP-W4.2" }
 C7 = { test = "test/camera_detection_view_test.dart::boxes, rate and the camera list show" }
@@ -404,7 +404,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/linux/tests/test-web-text-generation.sh", gap = "TP-W2.2" }
 A8 = { test = "scripts/linux/tests/test-web-text-generation.sh::denied run" }
 F1 = { test = ["scripts/linux/check-web-browser.sh", "test/app_layout_test.dart"], gap = "TP-W9.1" }
-F2 = { test = ["test/camera_detection_view_test.dart::boxes, rate and the camera list show", "test/image_detection_page_test.dart", "test/camera_view_test.dart"], gap = "TP-W5.2" }
+F2 = { test = ["test/browser_camera_web_test.dart::the browser camera on the Stream page", "test/image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = "test/inference_provenance_test.dart", gap = "TP-W4.2" }
 F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }

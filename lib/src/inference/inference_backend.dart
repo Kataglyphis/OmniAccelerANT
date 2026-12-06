@@ -324,6 +324,7 @@ class InferenceProbe {
     this.errorCode,
     this.errorMessage,
     this.detection,
+    this.classNames = const <String>[],
   });
 
   /// A refusal without provenance, such as a worker that did not start.
@@ -343,6 +344,12 @@ class InferenceProbe {
       detection: reply['ok'] == true && reply['detections'] is List
           ? ImageDetection.fromJson(reply)
           : null,
+      classNames: reply['ok'] == true && reply['classes'] is List
+          ? <String>[
+              for (final name in reply['classes']! as List)
+                if (name is String) name,
+            ]
+          : const <String>[],
     );
   }
 
@@ -352,6 +359,9 @@ class InferenceProbe {
 
   /// What a detect step found.
   final ImageDetection? detection;
+
+  /// The detector's class names by id, from a `classNames` step; empty from any other.
+  final List<String> classNames;
 
   bool get ok => errorCode == null;
 }
@@ -369,6 +379,9 @@ abstract interface class InferenceBackend {
 
   /// Detects in [image], an image file's bytes; boxes under [threshold] are left out.
   Future<InferenceProbe> detect(Uint8List image, {double threshold = 0.4});
+
+  /// The detector's class names by id, as OxidANT's vision core names them, for the camera's class filter.
+  Future<InferenceProbe> classNames();
 
   /// Detects in [frame] from `LocalCamera.grab`; the backend takes it over and frees it.
   Future<InferenceProbe> detectFrame(

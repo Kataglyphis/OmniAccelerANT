@@ -10,13 +10,11 @@ import 'package:flutter/foundation.dart'
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_web.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
-import 'package:omni_accelerant/src/camera/local_camera.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
@@ -64,7 +62,6 @@ class ImageDetectionPage extends StatefulWidget {
     this.backend,
     this.fileActions,
     this.listenForDrops,
-    this.camera,
   });
 
   final AppAttributes appAttributes;
@@ -79,9 +76,6 @@ class ImageDetectionPage extends StatefulWidget {
   /// Injected by widget tests; production listens for files dropped on the page.
   final void Function() Function(void Function(Uint8List bytes))?
   listenForDrops;
-
-  /// Injected by widget tests; production uses the browser's camera.
-  final LocalCamera? camera;
 
   @override
   State<ImageDetectionPage> createState() => _ImageDetectionPageState();
@@ -218,17 +212,6 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
                   const SizedBox(height: 12),
                   if (image != null && detection != null)
                     ..._result(image, detection, probe!, l10n),
-                  Text(
-                    l10n.cameraDetectionTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  CameraDetectionView(
-                    backend: _backend,
-                    camera: widget.camera,
-                    threshold: threshold,
-                  ),
-                  const SizedBox(height: 12),
                   if (probe == null)
                     Text(l10n.inferencePlanning)
                   else

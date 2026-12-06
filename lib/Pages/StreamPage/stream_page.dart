@@ -16,6 +16,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webrtc_view_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/StreamPage/webrtc_view.dart'
     as webrtc_import;
+import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
 import 'package:omni_accelerant/Pages/StreamPage/camera_peers.dart';
@@ -397,6 +398,11 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 20),
+              // TP-W5.2: the visitor's own camera sits on the camera page, beside the remote one.
+              if (kIsWeb) ...[
+                const BrowserCameraSection(),
+                const SizedBox(height: 20),
+              ],
               DetectionStatusLine(
                 fetch: _observant.fetchHealthz,
                 fallbackName: 'ObservANT',

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
+import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
@@ -50,9 +51,30 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   InferenceProbe? _probe;
   ImageDetection? _detection;
   bool _running = false;
+  List<String> _labels = const <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_redraw);
+    unawaited(_loadLabels());
+  }
+
+  // An agent act or another view changed the settings: the boxes on screen are filtered anew.
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
+
+  // The filter offers the classes once the worker names them; a refusal leaves it with none to offer.
+  Future<void> _loadLabels() async {
+    final names = (await widget.backend.classNames()).classNames;
+    if (mounted && names.isNotEmpty) setState(() => _labels = names);
+  }
 
   @override
   void dispose() {
+    _settings.removeListener(_redraw);
+    if (widget.settings == null) _settings.dispose();
     _running = false;
     unawaited(_camera.close());
     super.dispose();
@@ -174,6 +196,13 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
                 onChanged: (id) => _start(id),
               ),
           ],
+        ),
+        const SizedBox(height: 8),
+        DetectionControls(
+          settings: _settings,
+          labels: _labels,
+          // The worker answers every class; the filter and threshold apply to the next frame.
+          onChanged: () => setState(() {}),
         ),
         if (refused != null) ...[
           const SizedBox(height: 8),

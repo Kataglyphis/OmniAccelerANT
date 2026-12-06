@@ -78,6 +78,26 @@ onmessage = (event) => {
     },
   );
 
+  test(
+    'classNames asks the worker by its op and reads its names (TP-W5.2)',
+    () async {
+      final backend = WebInferenceBackend(
+        createWorker: _worker('''
+onmessage = (event) => {
+  const m = JSON.parse(event.data);
+  postMessage(JSON.stringify(m.op === 'classNames'
+    ? { id: m.id, ok: true, classes: ['person', 'bicycle', 7] }
+    : { id: m.id, ok: false, error: { code: 'unexpected', message: m.op } }));
+};
+'''),
+      );
+      addTearDown(backend.dispose);
+      final probe = await backend.classNames();
+      expect(probe.ok, isTrue);
+      expect(probe.classNames, <String>['person', 'bicycle']);
+    },
+  );
+
   test('foreign messages, wrong ids and non-JSON are ignored', () async {
     final backend = WebInferenceBackend(
       createWorker: _worker(
