@@ -386,9 +386,14 @@ Owned elsewhere:
 - [ ] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
   test support and this repo), plus a screen-reader summary of the detections. Done when the guideline tests run on
   every page.
-- [ ] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,
+- [x] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,
   one detection-settings model, saved appearance, the OS language by default (with ANThology). Done when theme and
-  language survive a restart.
+  language survive a restart. Done 2026-12-06: `lib/settings/saved_settings.dart` keeps brightness, colour, language
+  and both cameras' `DetectionSettings` (TP-W9.2) in one `app_settings` store (`lib/src/storage/text_store.dart`: a
+  file natively, local storage on the web; the playground's store moved onto it with the same file and key). The
+  shell's handlers are wrapped, so ANThology needed no change; `?lang=`, then the saved language, then the OS's
+  languages on every target. The `video` block is gone. `test/saved_settings_test.dart` restarts the app and finds
+  the theme and language it left.
 - [x] **TP-W9.7: developer demos behind a switch** (S, ★★). greet, the SQLite check and "GStreamer Controls". Done
   when a default start shows none of them. Done 2026-12-03: `developerDemos` (`lib/src/developer_demos.dart`, set by
   `--dart-define=OMNI_DEVELOPER_DEMOS=true`) hides the three; `test/developer_demos_test.dart` pins the default, and the

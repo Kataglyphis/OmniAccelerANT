@@ -26,10 +26,12 @@ class DetectionSettings extends ChangeNotifier {
       score >= scoreThreshold &&
       (_classes.isEmpty || _classes.contains(classId));
 
-  /// The view's own controls: no restart, the session takes them at its next start.
+  /// The view's own controls: no restart, the session takes them at its next start; listeners (the saved
+  /// settings) still hear of it.
   void remember({double? scoreThreshold, List<int>? classes}) {
     _threshold = scoreThreshold ?? _threshold;
     if (classes != null) _classes = List<int>.unmodifiable(classes);
+    notifyListeners();
   }
 
   /// The agent's acts: a running session takes them at once.
@@ -43,7 +45,7 @@ class DetectionSettings extends ChangeNotifier {
     changed();
   }
 
-  /// A change from outside the view; `WebcamControl` restarts its session first.
+  /// A change from outside the view; `WebcamControl` restarts its session first, [remember] never does.
   @protected
   void changed() => notifyListeners();
 }

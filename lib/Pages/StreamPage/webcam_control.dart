@@ -40,8 +40,8 @@ class WebcamControl extends DetectionSettings {
   /// The view's own slider, filter and device picker: no restart, the view starts with them.
   @override
   void remember({double? scoreThreshold, List<int>? classes, String? device}) {
-    super.remember(scoreThreshold: scoreThreshold, classes: classes);
     this.device = device ?? this.device;
+    super.remember(scoreThreshold: scoreThreshold, classes: classes);
   }
 
   /// Starts the Stream page's session; without the page there is no texture to show it on.

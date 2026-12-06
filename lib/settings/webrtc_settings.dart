@@ -1,29 +1,7 @@
-/// WebRTC and video settings, parsed from `assets/settings/webrtc_settings.json`.
+/// WebRTC and texture settings, parsed from `assets/settings/webrtc_settings.json`.
 library;
 
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
-
-/// Default resolution, framerate and bitrate of outgoing WebRTC video.
-class VideoSettings {
-  /// Parses [json]; throws [FormatException] on a missing or mistyped field.
-  VideoSettings.fromJsonFile(Map<String, dynamic> json)
-    : defaultWidth = _requireInt(json, 'defaultWidth'),
-      defaultHeight = _requireInt(json, 'defaultHeight'),
-      defaultFramerate = _requireInt(json, 'defaultFramerate'),
-      defaultBitrateKbps = _requireInt(json, 'defaultBitrateKbps');
-
-  /// Default video width in pixels.
-  final int defaultWidth;
-
-  /// Default video height in pixels.
-  final int defaultHeight;
-
-  /// Default framerate in frames per second.
-  final int defaultFramerate;
-
-  /// Default bitrate in kilobits per second.
-  final int defaultBitrateKbps;
-}
 
 /// Resolution of the native video texture on desktop and mobile.
 class TextureSettings {
@@ -85,7 +63,6 @@ class WebRTCSettings {
       reconnectionTimeoutMs = _requireInt(json, 'reconnectionTimeoutMs'),
       stunServers = _parseStringList(json, 'stunServers'),
       turnServers = _parseTurnServers(json),
-      video = VideoSettings.fromJsonFile(_requireMap(json, 'video')),
       texture = TextureSettings.fromJsonFile(_requireMap(json, 'texture')),
       android = AndroidSettings.fromJsonFile(_requireMap(json, 'android'));
 
@@ -100,9 +77,6 @@ class WebRTCSettings {
 
   /// TURN relays; an entry without `username` and `credential` is skipped with a log line.
   final List<TurnServer> turnServers;
-
-  /// Video encoding settings for outgoing streams.
-  final VideoSettings video;
 
   /// Native texture rendering settings for desktop/mobile.
   final TextureSettings texture;

@@ -12,14 +12,18 @@ import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/app_shell.dart';
 import 'package:anthology/blog_page_config.dart';
+import 'package:anthology/constants.dart';
 import 'package:anthology/settings_loader.dart';
 import 'package:anthology/user_settings.dart';
 
+import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/Routing/omni_router.dart';
 import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:omni_accelerant/fallback_font_licenses.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/settings/saved_settings.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
@@ -29,6 +33,7 @@ import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
+import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/third_party_licenses.dart';
 
 /// Everything read off disk before the first frame; [WebRTCSettings] makes it Omni's own type.
@@ -144,55 +149,69 @@ Future<void> main([List<String> args = const <String>[]]) async {
     // Firefox and Safari refuse the core's shared wasm memory without COOP/COEP, and the web streams without it.
     optional: kIsWeb,
   );
+  // Before the first frame, so the saved theme and language are the first ones drawn.
+  final SavedSettingsController saved = await restoreSettings(
+    appTextStore(savedSettingsName),
+    webcam: WebcamControl.instance,
+    browserCamera: browserDetectionSettings,
+  );
   dismissBootOverlay();
   registerFallbackFontLicenses();
   registerThirdPartyLicenses();
-  runApp(const App());
+  runApp(App(saved: saved));
 }
 
 /// OmniAccelerANT's binding of the shared [KataglyphisAppShell].
 class App extends StatelessWidget {
-  const App({super.key});
+  const App({super.key, this.saved});
+
+  /// The settings kept between runs; tests start without, from the defaults, and save nothing.
+  final SavedSettingsController? saved;
 
   @override
   Widget build(BuildContext context) {
+    final SavedSettings? kept = saved?.settings;
+    final int? seed = kept?.colorSeed;
     return KataglyphisAppShell<OmniBootstrapData>(
       loadBootstrapData: loadAppSettings,
-      // Uri.base is the page's address on the web; a native app's has no query, so its first language stays.
-      initialLocale: localeFromUrl(Uri.base),
-      // Without a supported ?lang=, the browser's first supported language; otherwise the first in the settings.
-      preferredLocales: browserLocales(
-        isWeb: kIsWeb,
-        platformLocales: WidgetsBinding.instance.platformDispatcher.locales,
-      ),
+      initialThemeMode: kept?.themeMode ?? ThemeMode.dark,
+      initialColorSeed: seed == null
+          ? ColorSeed.baseColor
+          : ColorSeed.values[seed],
+      // Uri.base is the page's address on the web; a native app's has no query, so its saved language comes first.
+      initialLocale: startLocale(Uri.base, kept?.languageCode),
+      // Then the OS's languages natively and the browser's on the web; otherwise the first in the settings.
+      preferredLocales: WidgetsBinding.instance.platformDispatcher.locales,
       appLocalizationsDelegates: const <LocalizationsDelegate<dynamic>>[
         AppLocalizations.delegate,
       ],
-      buildBinding:
-          (OmniBootstrapData data, KataglyphisAppShellRuntime runtime) {
-            final (appSettings, userSettings, blogConfigs, webrtcSettings) =
-                data;
+      buildBinding: (OmniBootstrapData data, KataglyphisAppShellRuntime shell) {
+        final (appSettings, userSettings, blogConfigs, webrtcSettings) = data;
+        // Each brightness, colour and language change is saved before the shell applies it.
+        final KataglyphisAppShellRuntime runtime =
+            saved?.saving(shell, appSettings.supportedLocales ?? const []) ??
+            shell;
 
-            final OmniScreenConfigurations screenConfigurations =
-                OmniScreenConfigurations(blogPageConfigs: blogConfigs);
+        final OmniScreenConfigurations screenConfigurations =
+            OmniScreenConfigurations(blogPageConfigs: blogConfigs);
 
-            return KataglyphisAppShellBinding(
-              appAttributes: runtime.buildAppAttributes(
-                footerConfig: DefaultFooterConfig(),
-                homeConfig: DefaultHomeConfig(),
-                appSettings: appSettings,
-                userSettings: userSettings,
-                screenConfigurations: screenConfigurations,
-              ),
-              routesCreator: OmniRoutes(
-                blogDependentAppAttributes: OmniBlogDependentAppAttributes(
-                  blogDependentScreenConfigurations: screenConfigurations,
-                  blockSettings: blogConfigs,
-                  webrtcSettings: webrtcSettings,
-                ),
-              ),
-            );
-          },
+        return KataglyphisAppShellBinding(
+          appAttributes: runtime.buildAppAttributes(
+            footerConfig: DefaultFooterConfig(),
+            homeConfig: DefaultHomeConfig(),
+            appSettings: appSettings,
+            userSettings: userSettings,
+            screenConfigurations: screenConfigurations,
+          ),
+          routesCreator: OmniRoutes(
+            blogDependentAppAttributes: OmniBlogDependentAppAttributes(
+              blogDependentScreenConfigurations: screenConfigurations,
+              blockSettings: blogConfigs,
+              webrtcSettings: webrtcSettings,
+            ),
+          ),
+        );
+      },
     );
   }
 }

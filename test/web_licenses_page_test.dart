@@ -286,12 +286,6 @@ void main() {
         'reconnectionTimeoutMs': 5000,
         'stunServers': <String>[],
         'turnServers': <String>[],
-        'video': <String, int>{
-          'defaultWidth': 1280,
-          'defaultHeight': 720,
-          'defaultFramerate': 30,
-          'defaultBitrateKbps': 2000,
-        },
         'texture': <String, int>{'width': 640, 'height': 480},
         'android': <String, int>{'width': 320, 'height': 240, 'fps': 15},
       },

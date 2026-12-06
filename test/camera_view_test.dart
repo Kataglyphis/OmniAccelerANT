@@ -73,22 +73,19 @@ void main() {
     },
   );
 
-  test(
-    'a change from outside tells the listeners; the view\'s own does not',
-    () {
-      final settings = DetectionSettings();
-      var told = 0;
-      settings.addListener(() => told++);
-      settings.remember(scoreThreshold: 0.3, classes: <int>[1]);
-      expect(told, 0);
-      settings
-        ..setThreshold(0.6)
-        ..setClasses(<int>[2, 3]);
-      expect(told, 2);
-      expect(settings.scoreThreshold, 0.6);
-      expect(settings.classes, <int>[2, 3]);
-    },
-  );
+  test('every change tells the listeners, so the saved settings follow', () {
+    final settings = DetectionSettings();
+    var told = 0;
+    settings.addListener(() => told++);
+    settings.remember(scoreThreshold: 0.3, classes: <int>[1]);
+    expect(told, 1);
+    settings
+      ..setThreshold(0.6)
+      ..setClasses(<int>[2, 3]);
+    expect(told, 3);
+    expect(settings.scoreThreshold, 0.6);
+    expect(settings.classes, <int>[2, 3]);
+  });
 
   testWidgets('the frame lays the overlay over the picture at its aspect', (
     tester,
