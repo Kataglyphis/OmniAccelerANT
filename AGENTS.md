@@ -181,6 +181,8 @@ Boards ([`camera-streaming.md`](docs/source/camera-streaming.md#cat-detection-st
 
 ## 5. Build, run, test
 
+Prefer local runs: [how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/consumer-image-contract.md#run-it-locally-first).
+
 Programs: the app `omni_accelerant`, and the firmware binaries `omni-esp32s3` (`firmware/esp32-s3`)
 and `omni-esp32s3-probe` (`firmware/esp32-s3-probe`).
 
