@@ -669,5 +669,8 @@
   "cameraStopped": "Stopped",
   "detectionFound": "{count} found",
   "@detectionFound": { "placeholders": { "count": { "type": "int" } } },
-  "classesAll": "All classes"
+  "classesAll": "All classes",
+  "detectionSummary": "{count} found: {objects}",
+  "@detectionSummary": { "description": "Screen-reader label of the detection overlay", "placeholders": { "count": { "type": "int" }, "objects": { "type": "String" } } },
+  "detectionNone": "Nothing found"
 }

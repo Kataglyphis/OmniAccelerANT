@@ -329,5 +329,8 @@
   "cameraStopped": "Gestoppt",
   "detectionFound": "{count} gefunden",
   "@detectionFound": { "placeholders": { "count": { "type": "int" } } },
-  "classesAll": "Alle Klassen"
+  "classesAll": "Alle Klassen",
+  "detectionSummary": "{count} gefunden: {objects}",
+  "@detectionSummary": { "placeholders": { "count": { "type": "int" }, "objects": { "type": "String" } } },
+  "detectionNone": "Nichts gefunden"
 }

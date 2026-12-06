@@ -383,7 +383,7 @@ Owned elsewhere:
   localization delegates, and the Stream test finds its buttons by their localized text.
 - [ ] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
   Stream, AI and Images pages use them.
-- [ ] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
+- [x] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
   test support and this repo), plus a screen-reader summary of the detections. Done when the guideline tests run on
   every page.
 - [x] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,

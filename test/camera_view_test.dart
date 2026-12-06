@@ -109,6 +109,55 @@ void main() {
     expect(DetectionFrame.aspectOf(0, 480), 4 / 3);
   });
 
+  testWidgets('a screen reader hears what the overlay found (TP-W9.5)', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    OverlayBox box(String label, int classId) => OverlayBox(
+      rect: const Rect.fromLTWH(0, 0, 10, 10),
+      classId: classId,
+      label: label,
+      score: 0.9,
+    );
+    final frame = OverlayFrame(
+      source: const Size(640, 480),
+      boxes: <OverlayBox>[box('cat', 15), box('person', 0), box('person', 0)],
+    );
+    final live = ValueNotifier<OverlayFrame>(frame);
+    addTearDown(live.dispose);
+    await tester.pumpWidget(
+      _host(
+        SizedBox.square(
+          dimension: 200,
+          child: LiveDetectionOverlay(frame: live),
+        ),
+      ),
+    );
+    expect(find.bySemanticsLabel('3 found: person ×2, cat'), findsOneWidget);
+
+    live.value = const OverlayFrame.empty(Size(640, 480));
+    await tester.pump();
+    expect(find.bySemanticsLabel('Nothing found'), findsOneWidget);
+
+    await tester.pumpWidget(
+      _host(
+        SizedBox.square(dimension: 200, child: DetectionOverlay(frame: frame)),
+        locale: const Locale('de'),
+      ),
+    );
+    expect(find.bySemanticsLabel('3 gefunden: person ×2, cat'), findsOneWidget);
+
+    // Without the app's strings, as in a bare host, the overlay still paints and stays silent.
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: DetectionOverlay(frame: frame),
+      ),
+    );
+    expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('one stats line for every source, in the page\'s language', (
     tester,
   ) async {

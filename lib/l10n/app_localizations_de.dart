@@ -1261,4 +1261,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get classesAll => 'Alle Klassen';
+
+  @override
+  String detectionSummary(int count, String objects) {
+    return '$count gefunden: $objects';
+  }
+
+  @override
+  String get detectionNone => 'Nichts gefunden';
 }

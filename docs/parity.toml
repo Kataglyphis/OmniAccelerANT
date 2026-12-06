@@ -186,7 +186,7 @@ F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", 
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.win-x64-nvidia]
 C1 = { gap = "TP-W1.5" }
@@ -214,7 +214,7 @@ F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.win-x64-amd]
 C1 = { gap = "TP-W1.5" }
@@ -242,7 +242,7 @@ F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.win-arm64-cpu]
 C1 = { test = "integration_test/desktop_test.dart::frame.main" }
@@ -270,7 +270,7 @@ F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", 
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-x64-cpu]
 C1 = { test = "integration_test/webcam_frame_test.dart" }
@@ -298,7 +298,7 @@ F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", 
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-arm64-cpu]
 C1 = { test = "integration_test/webcam_frame_test.dart", gap = "TP-W5.4" }
@@ -326,7 +326,7 @@ F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", 
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-x64-nvidia]
 C1 = { gap = "TP-W1.5" }
@@ -354,7 +354,7 @@ F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-x64-amd]
 C1 = { gap = "TP-W1.5" }
@@ -382,7 +382,7 @@ F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.web-wasm]
 C1 = { test = ["scripts/linux/check-web-camera.sh", "test/local_camera_web_test.dart"] }
@@ -410,7 +410,7 @@ F4 = { test = "test/inference_provenance_test.dart", gap = "TP-W4.2" }
 F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }
 F6 = { test = "test/browser_text_test.dart::the picker offers" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.web-client-server]
 C1 = { test = "scripts/linux/observant/test-observant-package.sh" }
@@ -438,7 +438,7 @@ F4 = { test = "test/detection_status_test.dart::the remote chip names", gap = "T
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/visit_questions_test.dart::the panel shows the act with Approve and Deny", gap = "TP-W6.4" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.android-arm64]
 C1 = { gap = "TP-W5.3" }
@@ -466,4 +466,4 @@ F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
 F6 = { gap = "TP-W2.4" }
 F7 = { gap = "TP-W9.4" }
-F8 = { gap = "TP-W9.5" }
+F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }

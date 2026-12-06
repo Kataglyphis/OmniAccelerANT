@@ -2066,6 +2066,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All classes'**
   String get classesAll;
+
+  /// Screen-reader label of the detection overlay
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found: {objects}'**
+  String detectionSummary(int count, String objects);
+
+  /// No description provided for @detectionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get detectionNone;
 }
 
 class _AppLocalizationsDelegate

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
 /// One box to draw, in its source's own pixels, with the name and score it is labelled with.
@@ -52,8 +53,25 @@ class OverlayFrame {
       OverlayFrame(source: source, boxes: boxes.where(keep).toList());
 }
 
+/// What a screen reader says for [frame]: `3 found: person ×2, cat`, the most frequent class first.
+String detectionSummary(AppLocalizations l10n, OverlayFrame frame) {
+  if (frame.boxes.isEmpty) return l10n.detectionNone;
+  final counts = <String, int>{};
+  for (final box in frame.boxes) {
+    counts.update(box.label, (n) => n + 1, ifAbsent: () => 1);
+  }
+  final classes = counts.entries.toList()
+    ..sort((a, b) => b.value.compareTo(a.value));
+  return l10n.detectionSummary(
+    frame.boxes.length,
+    classes
+        .map((e) => e.value == 1 ? e.key : '${e.key} ×${e.value}')
+        .join(', '),
+  );
+}
+
 /// The one overlay every camera and image view draws its boxes with: the native webcam, the browser's camera
-/// and the still images alike.
+/// and the still images alike. A screen reader reads [detectionSummary]; the painted boxes say nothing to it.
 class DetectionOverlay extends StatelessWidget {
   const DetectionOverlay({super.key, required this.frame});
 
@@ -62,13 +80,21 @@ class DetectionOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    return CustomPaint(
+    final l10n = AppLocalizations.of(context);
+    final paint = CustomPaint(
       key: const Key('detection-boxes'),
       painter: DetectionOverlayPainter(
         frame: frame,
         color: scheme.primary,
         textColor: scheme.onPrimary,
       ),
+    );
+    if (l10n == null) return paint;
+    // Not a live region: a camera's summary changes many times a second; it is read when focused.
+    return Semantics(
+      container: true,
+      label: detectionSummary(l10n, frame),
+      child: paint,
     );
   }
 }

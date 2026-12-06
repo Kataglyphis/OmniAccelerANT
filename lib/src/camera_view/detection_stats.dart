@@ -73,9 +73,10 @@ class DetectionStats extends StatelessWidget {
             key: const Key('camera-rate'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
+              // Theme tokens, not fixed hues: both themes keep the line readable (TP-W9.5).
               color: state == CameraRunState.running
-                  ? Colors.green
-                  : Colors.orange,
+                  ? Theme.of(context).colorScheme.primary
+                  : Theme.of(context).colorScheme.error,
             ),
           ),
         if (engine != null)
