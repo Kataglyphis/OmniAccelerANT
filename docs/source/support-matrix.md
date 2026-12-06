@@ -24,7 +24,7 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | C3 Overlay | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | C4 Class and score controls | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | C5 Provenance | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
-| C6 EP choice | part | no | no | part | yes | part | no | no | part | no | no |
+| C6 EP choice | part | no | no | part | yes | part | no | no | yes | no | no |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | C8 Still image | yes | no | no | yes | yes | yes | no | no | yes | no | no |
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | n/a |
@@ -56,7 +56,6 @@ The rows that close the `part` and `no` cells:
 - **TP-W2.2**: A7 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/; F5 on every target
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64; F4 on Android arm64; F6 on Android arm64
 - **TP-W4.3**: C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD
-- **TP-W4.4**: C6 on Web /app/
 - **TP-W5.3**: C1 on Android arm64; C2 on Android arm64; C3 on Android arm64; C4 on Android arm64; C5 on Android arm64; C6 on Android arm64; C7 on Android arm64; C8 on Android arm64; F2 on Android arm64; F4 on Android arm64
 - **TP-W5.4**: C1 on Linux arm64
 - **TP-W5.7**: C9 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, ObservANT board page
@@ -82,4 +81,4 @@ Not applicable, with the approval:
 - **Linux arm64 NVIDIA:** not supported (owner, 2026-11-30): no lane and no release.
 - **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column. Their package checks are in
   [Camera Streaming](camera-streaming.md#tests).
-- **The ESP32 firmware** is a C9 peer, not an app target; its CI build is TP-W1.7.
+- **The ESP32 firmware** is a C9 peer, not an app target. Its CI build is TP-W1.7.

@@ -15,7 +15,9 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
@@ -64,6 +66,7 @@ class ImageDetectionPage extends StatefulWidget {
     required this.appAttributes,
     required this.footer,
     this.backend,
+    this.createBackend,
     this.fileActions,
     this.listenForDrops,
   });
@@ -73,6 +76,9 @@ class ImageDetectionPage extends StatefulWidget {
 
   /// Injected by widget tests; production makes the platform's own.
   final InferenceBackend? backend;
+
+  /// Injected by widget tests; production starts a worker per detector choice.
+  final DetectorBackendFactory? createBackend;
 
   /// Injected by widget tests; production takes the nearest [FileActionsScope]'s dialog.
   final FileActions? fileActions;
@@ -88,8 +94,9 @@ class ImageDetectionPage extends StatefulWidget {
 class _ImageDetectionPageState extends State<ImageDetectionPage> {
   static const double threshold = imageDetectionThreshold;
 
-  late final InferenceBackend _backend;
+  late InferenceBackend _backend;
   late final bool _ownsBackend;
+  BrowserTextBackend _detector = browserDetectorBackend.value;
   late final void Function() _stopDrops;
   InferenceProbe? _probe;
   Uint8List? _image;
@@ -99,7 +106,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   void initState() {
     super.initState();
     _ownsBackend = widget.backend == null;
-    _backend = widget.backend ?? createInferenceBackend();
+    _backend = widget.backend ?? _make(_detector);
     _stopDrops = (widget.listenForDrops ?? listenForDroppedImages)(_detect);
     // The plan fetches only the manifest, so the panel says what this browser gets before any download.
     _run(_backend.plan);
@@ -110,6 +117,27 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
     _stopDrops();
     if (_ownsBackend) _backend.dispose();
     super.dispose();
+  }
+
+  InferenceBackend _make(BrowserTextBackend detector) =>
+      (widget.createBackend ?? _platformBackend)(detector);
+
+  static InferenceBackend _platformBackend(BrowserTextBackend detector) =>
+      createInferenceBackend(detector: detector);
+
+  /// Another detector choice: a fresh worker plans it, and the old one goes with its result.
+  Future<void> _choose(BrowserTextBackend detector) async {
+    browserDetectorBackend.value = detector;
+    setState(() {
+      _detector = detector;
+      _probe = null;
+      _image = null;
+    });
+    if (_ownsBackend) {
+      _backend.dispose();
+      _backend = _make(detector);
+    }
+    await _run(_backend.plan);
   }
 
   Future<void> _run(Future<InferenceProbe> Function() step) async {
@@ -197,6 +225,11 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
                   ),
                   const SizedBox(height: 8),
                   Text(l10n.imageDetectionHint),
+                  const SizedBox(height: 12),
+                  DetectorBackendPicker(
+                    value: _detector,
+                    onChanged: _busy ? null : _choose,
+                  ),
                   const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,

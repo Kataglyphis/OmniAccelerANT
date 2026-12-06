@@ -2,9 +2,12 @@ import 'dart:typed_data';
 
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 
 /// The native side: browser inference does not exist here, and the webcam page detects through the Rust core.
-InferenceBackend createInferenceBackend() => const _NativeInferenceBackend();
+InferenceBackend createInferenceBackend({
+  BrowserTextBackend detector = BrowserTextBackend.auto,
+}) => const _NativeInferenceBackend();
 
 class _NativeInferenceBackend implements InferenceBackend {
   const _NativeInferenceBackend();
