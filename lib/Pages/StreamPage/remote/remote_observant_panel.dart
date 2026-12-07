@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/link.dart';
 
@@ -136,9 +137,9 @@ class _RemoteObservantPanelState extends State<RemoteObservantPanel> {
         ),
       ],
       ObservantConnected(:final name, :final version) => [
-        _Notice(
+        StatusNotice(
           icon: Icons.check_circle_outline,
-          color: Colors.green,
+          tone: StatusTone.success,
           lines: [
             l10n.observantAddressConnected(name, version, address),
             l10n.observantAddressRemoteLimits,
@@ -148,9 +149,9 @@ class _RemoteObservantPanelState extends State<RemoteObservantPanel> {
       ],
       ObservantFailed(error: InvalidObservantAddress()) => const [],
       ObservantFailed(:final error) => [
-        _Notice(
+        StatusNotice(
           icon: Icons.error_outline,
-          color: Theme.of(context).colorScheme.error,
+          tone: StatusTone.error,
           lines: _errorLines(l10n, error, address),
         ),
         if (error is MixedContentBlocked) _ownPageLink(l10n),
@@ -216,35 +217,3 @@ String _problemText(AppLocalizations l10n, ObservantAddressProblem problem) =>
     };
 
 /// A tinted box of lines under one icon.
-class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.color, required this.lines});
-
-  final IconData icon;
-  final Color color;
-  final List<String> lines;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Icon(icon, color: color),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 4,
-              children: [for (final String line in lines) Text(line)],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

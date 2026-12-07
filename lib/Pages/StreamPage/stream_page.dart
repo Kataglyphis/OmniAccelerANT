@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -7,11 +8,14 @@ import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectorLabels;
+import 'package:omni_accelerant/src/rust/api/webcam.dart' show DetectionBox;
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -19,6 +23,7 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webrtc_view_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/StreamPage/webrtc_view.dart'
     as webrtc_import;
+import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
 import 'package:omni_accelerant/Pages/StreamPage/camera_peers.dart';
@@ -48,12 +53,6 @@ const double kVideoBorderWidth = 2.0;
 
 /// Border radius for WebRTC view container.
 const double kWebRTCBorderRadius = 8.0;
-
-/// Padding for error message containers.
-const double kErrorPadding = 8.0;
-
-/// Alpha value for error/warning background overlays.
-const double kOverlayAlpha = 0.1;
 
 // StreamPage Widget
 
@@ -411,6 +410,11 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
                 ),
               ),
               const SizedBox(height: 20),
+              // TP-W5.2: the visitor's own camera sits on the camera page, beside the remote one.
+              if (kIsWeb) ...[
+                const BrowserCameraSection(),
+                const SizedBox(height: 20),
+              ],
               DetectionStatusLine(
                 fetch: _observant.fetchHealthz,
                 fallbackName: 'ObservANT',
@@ -449,7 +453,8 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
         border: Border.all(color: Colors.grey, width: kVideoBorderWidth),
         borderRadius: BorderRadius.circular(kWebRTCBorderRadius),
       ),
-      child: AspectRatio(aspectRatio: kWebRTCAspectRatio, child: child),
+      // ObservANT draws its boxes into the picture, so its frame has no overlay.
+      child: DetectionFrame(aspectRatio: kWebRTCAspectRatio, picture: child),
     );
   }
 
@@ -484,13 +489,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildErrorMessage(String message) {
-    return Container(
-      padding: const EdgeInsets.all(kErrorPadding),
-      color: Colors.red.withValues(alpha: kOverlayAlpha),
-      child: Text(message, style: const TextStyle(color: Colors.red)),
-    );
-  }
+  Widget _buildErrorMessage(String message) => StatusNotice.error(message);
 
   Widget _buildTextureWidget() {
     return FutureBuilder<int?>(
@@ -545,16 +544,25 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
           builder: (BuildContext context, FrameDetections live, _) =>
               live.boxes.isEmpty
               ? const SizedBox.shrink()
-              : CustomPaint(
-                  painter: DetectionOverlayPainter(
-                    detections: live.boxes,
-                    labels: _labels,
-                    sourceWidth: live.width.toDouble(),
-                    sourceHeight: live.height.toDouble(),
-                  ),
-                ),
+              : DetectionOverlay(frame: _overlayFrame(live)),
         ),
       ),
+    ],
+  );
+
+  /// The last frame's boxes in the shared camera view's overlay, labelled by the detector's class list.
+  OverlayFrame _overlayFrame(FrameDetections live) => OverlayFrame(
+    source: Size(live.width.toDouble(), live.height.toDouble()),
+    boxes: <OverlayBox>[
+      for (final DetectionBox box in live.boxes)
+        OverlayBox(
+          rect: Rect.fromLTRB(box.x1, box.y1, box.x2, box.y2),
+          classId: box.classId.toInt(),
+          label: box.classId.toInt() < _labels.length
+              ? _labels[box.classId.toInt()]
+              : '${box.classId}',
+          score: box.score,
+        ),
     ],
   );
 
@@ -588,7 +596,10 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       _isPlaying ? 'Playing' : 'Paused',
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        color: _isPlaying ? Colors.green : Colors.orange,
+        color: statusColors(
+          context,
+          _isPlaying ? StatusTone.success : StatusTone.warning,
+        ).foreground,
       ),
     );
   }

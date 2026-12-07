@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:material_ui/material_ui.dart';
@@ -520,11 +521,12 @@ class _QuestionsBody extends StatelessWidget {
             style: theme.textTheme.bodySmall,
           ),
         if (failure != null)
-          Text(
-            failure.reason == null
+          StatusLine(
+            tone: StatusTone.error,
+            colorText: true,
+            text: failure.reason == null
                 ? l10n.visitQuestionsUnreachable
                 : l10n.visitQuestionsFailed(failure.reason!),
-            style: TextStyle(color: theme.colorScheme.error),
           ),
         if (facts != null)
           ExpansionTile(

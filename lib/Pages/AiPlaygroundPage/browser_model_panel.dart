@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -131,23 +132,23 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                 if (plan != null)
                   Text(l10n.aiBrowserSize(plan.name, plan.megabytes)),
                 if (plan != null && plan.lowMemory)
-                  Text(
-                    plan.ios
+                  StatusLine(
+                    tone: StatusTone.warning,
+                    icon: Icons.memory,
+                    text: plan.ios
                         ? l10n.aiBrowserLowMemoryIos
                         : l10n.aiBrowserLowMemory(
                             memory == null ? '?' : '$memory',
                           ),
-                    style: TextStyle(color: theme.colorScheme.error),
                   ),
                 if (model.errorCode != null)
-                  Text(
+                  StatusNotice.error(
                     // The native download words a failed SHA-256 check the same way.
                     model.errorCode == 'model-hash-mismatch'
                         ? l10n.aiModelFailedHash('${model.errorMessage}')
                         : l10n.aiBrowserFailed(
                             '${model.errorCode}: ${model.errorMessage}',
                           ),
-                    style: TextStyle(color: theme.colorScheme.error),
                   ),
                 ..._stateRows(model, plan, backend, l10n),
               ],

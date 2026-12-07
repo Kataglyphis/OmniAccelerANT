@@ -13,6 +13,8 @@ source "${script_dir}/../lib/bundle-runtime.sh"
 source "${script_dir}/../lib/cpu-floor.sh"
 # shellcheck source=scripts/linux/observant/lib/locked-model.sh
 source "${script_dir}/lib/locked-model.sh"
+# shellcheck source=scripts/linux/lib/web-app-build.sh
+source "${script_dir}/../lib/web-app-build.sh"
 antfrastructure_source linux/scripts/06-packaging/ort-wheel-licenses.sh
 
 package=omni-observant
@@ -94,12 +96,21 @@ mkdir -p "${bundle}/bin" "${bundle}/lib/gstreamer-1.0" "${bundle}/libexec" "${bu
 install -m 755 "${producer}" "${bundle}/bin/kataglyphis_observant"
 cp -a "${web_root}" "${bundle}/web"
 # Only a loader config naming enableWimp or preferWebParagraph fetches those renderers, and no browser fetches *.symbols.
-if sed -n '/_flutter\.loader\.load(/,$p' "${web_root}/flutter_bootstrap.js" | grep -qE 'enableWimp|preferWebParagraph'; then
+if grep -qE 'enableWimp|preferWebParagraph' < <(sed -n '/_flutter\.loader\.load(/,$p' "${web_root}/flutter_bootstrap.js"); then
   printf 'flutter_bootstrap.js asks for the wimp or webparagraph renderer, which this package leaves out\n' >&2
   exit 1
 fi
 rm -rf "${bundle}/web/canvaskit/webparagraph" "${bundle}/web/canvaskit"/wimp.*
+# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps its Images and AI pages off the rail.
+sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${bundle}/web/index.html"
+grep -q '<meta name="omni-host" content="observant">' "${bundle}/web/index.html" || {
+  printf 'index.html has no <meta charset="UTF-8"> to stamp the board marker after\n' >&2
+  exit 1
+}
 find "${bundle}/web" -name '*.symbols' -delete
+# TP-W8.10: /app/'s models and ORT Web, so the board's own page detects and chats offline; the licence page lists them.
+omni_web_app_mirror "${bundle}/web" "${models_lock}" "${repo_root}/scripts/web/text-models.lock"
+python3 -I "${repo_root}/scripts/licenses/web-license-inventory.py" --write --app "${bundle}/web"
 # Zopfli .gz beside each file the server gzips: smaller than its own gzip, and nothing to compress on the board.
 "${producer}" --precompress "${bundle}/web"
 if [ -n "${model}" ]; then

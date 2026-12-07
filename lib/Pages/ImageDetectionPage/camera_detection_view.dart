@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
+import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
 /// Live detection on the visitor's own camera: one frame at a time to the inference worker, its boxes over the video.
@@ -13,6 +17,7 @@ class CameraDetectionView extends StatefulWidget {
     super.key,
     required this.backend,
     this.camera,
+    this.settings,
     this.threshold = 0.4,
     this.video,
   });
@@ -21,6 +26,9 @@ class CameraDetectionView extends StatefulWidget {
 
   /// Injected by widget tests; production makes the browser's.
   final LocalCamera? camera;
+
+  /// The threshold and classes this camera keeps; without one it keeps every class above [threshold].
+  final DetectionSettings? settings;
   final double threshold;
 
   /// Injected by widget tests, which have no platform view; production shows the camera's `<video>`.
@@ -32,6 +40,8 @@ class CameraDetectionView extends StatefulWidget {
 
 class _CameraDetectionViewState extends State<CameraDetectionView> {
   late final LocalCamera _camera = widget.camera ?? createLocalCamera();
+  late final DetectionSettings _settings =
+      widget.settings ?? DetectionSettings(scoreThreshold: widget.threshold);
   final FrameRate _rate = FrameRate();
   final Stopwatch _clock = Stopwatch()..start();
   List<CameraDevice> _devices = const [];
@@ -41,9 +51,30 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   InferenceProbe? _probe;
   ImageDetection? _detection;
   bool _running = false;
+  List<String> _labels = const <String>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _settings.addListener(_redraw);
+    unawaited(_loadLabels());
+  }
+
+  // An agent act or another view changed the settings: the boxes on screen are filtered anew.
+  void _redraw() {
+    if (mounted) setState(() {});
+  }
+
+  // The filter offers the classes once the worker names them; a refusal leaves it with none to offer.
+  Future<void> _loadLabels() async {
+    final names = (await widget.backend.classNames()).classNames;
+    if (mounted && names.isNotEmpty) setState(() => _labels = names);
+  }
 
   @override
   void dispose() {
+    _settings.removeListener(_redraw);
+    if (widget.settings == null) _settings.dispose();
     _running = false;
     unawaited(_camera.close());
     super.dispose();
@@ -85,7 +116,7 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
       }
       final probe = await widget.backend.detectFrame(
         frame,
-        threshold: widget.threshold,
+        threshold: _settings.scoreThreshold,
       );
       if (!_running || !mounted) return;
       setState(() {
@@ -123,6 +154,11 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
     final size = _size;
     final refused = _refused;
     final detection = _detection;
+    // The class filter applies here: the worker answers every class above the threshold.
+    final frame = detection == null
+        ? null
+        : OverlayFrame.fromImageDetection(detection)
+              .where((box) => _settings.keeps(box.classId, box.score));
     final failed = _probe?.errorCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,30 +197,32 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
               ),
           ],
         ),
+        const SizedBox(height: 8),
+        DetectionControls(
+          settings: _settings,
+          labels: _labels,
+          // The worker answers every class; the filter and threshold apply to the next frame.
+          onChanged: () => setState(() {}),
+        ),
         if (refused != null) ...[
           const SizedBox(height: 8),
           Text(key: const Key('camera-refused'), _refusalText(l10n, refused)),
         ],
         if (size != null) ...[
           const SizedBox(height: 12),
-          AspectRatio(
-            aspectRatio: size.height > 0 ? size.width / size.height : 4 / 3,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
+          DetectionFrame(
+            aspectRatio: DetectionFrame.aspectOf(size.width, size.height),
+            picture:
                 widget.video ?? HtmlElementView(viewType: _camera.viewType),
-                if (detection != null) DetectionBoxes(result: detection),
-              ],
-            ),
+            overlay: frame == null ? null : DetectionOverlay(frame: frame),
           ),
           const SizedBox(height: 8),
-          Text(
-            key: const Key('camera-rate'),
-            l10n.cameraDetectionRate(
-              _rate.fps.toStringAsFixed(1),
-              (detection?.totalMs ?? 0).round(),
-              detection?.detections.length ?? 0,
-            ),
+          DetectionStats(
+            state: _running ? CameraRunState.running : CameraRunState.stopped,
+            fps: _rate.fps,
+            ms: detection?.totalMs ?? 0,
+            count: frame?.boxes.length ?? 0,
+            engine: detection?.engine,
           ),
           if (failed != null)
             Text(

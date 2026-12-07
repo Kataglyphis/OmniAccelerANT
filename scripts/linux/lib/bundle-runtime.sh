@@ -180,6 +180,18 @@ GST_PIPELINE_ELEMENTS=(
   appsink autovideosrc v4l2src videoconvert videoscale videotestsrc
 )
 
+# The image's libcamera build, whose GStreamer plugin dir the arm64 bundle takes libcamerasrc from.
+# shellcheck disable=SC2034  # read by bundle-runtime-closure.sh
+LIBCAMERA_PLUGIN_DIR="${LIBCAMERA_PREFIX:-/opt/libcamera}/lib/gstreamer-1.0"
+
+# with_libcamera <arch>: arm64 bundles libcamerasrc for a Pi's CSI camera (TP-W5.4); libcamera stays the host's, as ObservANT's, for its IPA and tuning.
+with_libcamera() {
+  [[ "$1" == arm64 ]] || return 0
+  GST_BUNDLED_PLUGIN_NAMES+=(libcamera)
+  GST_PIPELINE_ELEMENTS+=(libcamerasrc)
+  SYSTEM_SONAME_ALLOWLIST+=('libcamera.so.*' 'libcamera-base.so.*')
+}
+
 # Exact token match: `$ORIGIN/lib` must not count as `$ORIGIN`.
 runpath_has_token() {
   local file="$1" wanted="$2" dir

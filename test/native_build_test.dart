@@ -16,6 +16,7 @@ import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/text_engine_stub.dart' as text;
 import 'package:omni_accelerant/src/rust/api/text.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 
 class _Frame extends CameraFrame {
   _Frame() : super(2, 2);
@@ -52,7 +53,22 @@ void main() {
           .toList();
       expect(events.single.kind, TextEventKind.failed);
       expect(events.single.failure?.message, contains('browser build only'));
+      final List<AgentEventItem> agent = await engine
+          .runAgent(
+            _hello,
+            const <TextTool>[],
+            AgentRunOptions(
+              maxSteps: 1,
+              maxTokens: 8,
+              maxMillis: BigInt.one,
+              toolTimeoutMillis: BigInt.one,
+              generation: _options,
+            ),
+          )
+          .toList();
+      expect(agent.single.kind, AgentEventKind.failed);
       engine
+        ..decideAgent('deny', 'call-1')
         ..cancel()
         ..dispose();
     },

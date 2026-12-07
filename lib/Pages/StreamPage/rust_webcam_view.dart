@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
@@ -8,6 +9,10 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
@@ -15,7 +20,7 @@ import 'package:omni_accelerant/src/rust/api/webcam.dart';
 /// What the newest inference event said; empty while no session runs.
 @immutable
 class _Live {
-  final List<DetectionBox> detections;
+  final int detections;
   final double fps;
   final double inferenceMs;
 
@@ -23,7 +28,7 @@ class _Live {
   final String? provider;
 
   const _Live({
-    this.detections = const <DetectionBox>[],
+    this.detections = 0,
     this.fps = 0,
     this.inferenceMs = 0,
     this.provider,
@@ -70,14 +75,15 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   bool _running = false;
 
   StreamSubscription<DetectionEvent>? _subscription;
-  // A notifier, not setState: an event per inferred frame would rebuild the whole form.
+  // Notifiers, not setState: an event per inferred frame would rebuild the whole form.
   final ValueNotifier<_Live> _live = ValueNotifier<_Live>(const _Live());
+  late final ValueNotifier<OverlayFrame> _boxes = ValueNotifier<OverlayFrame>(
+    OverlayFrame.empty(_source),
+  );
   Timer? _stallTimer;
   bool _stalled = false;
   int _events = 0;
 
-  // The class ids the stream reports; the picker and the agent's act replace them.
-  late List<int> _classes = _control.classes;
   List<String> _labels = const [];
 
   bool _useTestSource = true;
@@ -86,8 +92,8 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   bool _listing = false;
 
   final TextEditingController _modelPathController = TextEditingController();
-  // OxidANT's default, hub CON235's 0.25, so the slider starts where the camera service does.
-  late double _scoreThreshold = _control.scoreThreshold;
+
+  Size get _source => Size(widget.width.toDouble(), widget.height.toDouble());
 
   @override
   bool get running => _running;
@@ -105,10 +111,6 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   @override
   void applySettings() {
     if (!mounted) return;
-    setState(() {
-      _scoreThreshold = _control.scoreThreshold;
-      _classes = _control.classes;
-    });
     if (_running) _start();
   }
 
@@ -176,9 +178,9 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
         height: widget.height,
         framerate: 30,
         modelPath: _modelPathController.text.trim(),
-        scoreThreshold: _scoreThreshold,
+        scoreThreshold: _control.scoreThreshold,
         device: _control.device,
-        classes: Int64List.fromList(_classes),
+        classes: Int64List.fromList(_control.classes),
         textureId: PlatformInt64Util.from(textureId),
       ),
     );
@@ -187,8 +189,9 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       (event) {
         if (!mounted) return;
         _events++;
+        _boxes.value = _overlayOf(event.detections);
         _live.value = _Live(
-          detections: event.detections,
+          detections: event.detections.length,
           fps: event.fps,
           inferenceMs: event.inferenceMs,
           provider: event.model.isEmpty
@@ -225,6 +228,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     _stallTimer = Timer(RustWebcamView.stallAfter, () {
       if (!mounted || !_running) return;
       _live.value = _live.value.cleared();
+      _boxes.value = OverlayFrame.empty(_source);
       setState(() => _stalled = true);
     });
   }
@@ -233,6 +237,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   void _ended({String? error}) {
     _stallTimer?.cancel();
     _live.value = _live.value.cleared();
+    _boxes.value = OverlayFrame.empty(_source);
     setState(() {
       _running = false;
       _stalled = false;
@@ -259,6 +264,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     _control.detach(this);
     _release();
     _live.dispose();
+    _boxes.dispose();
     _modelPathController.dispose();
     super.dispose();
   }
@@ -268,12 +274,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_error != null)
-          Container(
-            padding: const EdgeInsets.all(8),
-            color: Colors.red.withValues(alpha: 0.1),
-            child: Text(_error!, style: const TextStyle(color: Colors.red)),
-          ),
+        if (_error != null) StatusNotice.error(_error!),
         _buildVideoArea(),
         const SizedBox(height: 8),
         _buildStats(),
@@ -283,90 +284,55 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     );
   }
 
+  /// The core's boxes, by class id, as the shared overlay draws them.
+  OverlayFrame _overlayOf(List<DetectionBox> detections) => OverlayFrame(
+    source: _source,
+    boxes: <OverlayBox>[
+      for (final DetectionBox d in detections)
+        OverlayBox(
+          rect: Rect.fromLTRB(d.x1, d.y1, d.x2, d.y2),
+          classId: d.classId.toInt(),
+          label: _label(d.classId.toInt()),
+          score: d.score,
+        ),
+    ],
+  );
+
+  String _label(int id) => id >= 0 && id < _labels.length ? _labels[id] : '$id';
+
   Widget _buildVideoArea() {
-    final double aspect = widget.width / widget.height;
+    final int? textureId = _textureId;
     return Container(
       constraints: const BoxConstraints(maxWidth: 960),
       decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
-      child: AspectRatio(
-        aspectRatio: aspect,
-        child: _textureId == null
-            ? const Center(child: CircularProgressIndicator())
-            : Stack(
-                fit: StackFit.expand,
-                children: [
-                  Texture(textureId: _textureId!),
-                  // Its own layer: new boxes repaint the overlay, not the page around it.
-                  RepaintBoundary(
-                    child: ValueListenableBuilder<_Live>(
-                      valueListenable: _live,
-                      builder: (BuildContext context, _Live live, _) =>
-                          CustomPaint(
-                            painter: DetectionOverlayPainter(
-                              detections: live.detections,
-                              labels: _labels,
-                              sourceWidth: widget.width.toDouble(),
-                              sourceHeight: widget.height.toDouble(),
-                            ),
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-      ),
+      child: textureId == null
+          ? AspectRatio(
+              aspectRatio: DetectionFrame.aspectOf(widget.width, widget.height),
+              child: const Center(child: CircularProgressIndicator()),
+            )
+          : DetectionFrame(
+              aspectRatio: DetectionFrame.aspectOf(widget.width, widget.height),
+              picture: Texture(textureId: textureId),
+              overlay: LiveDetectionOverlay(frame: _boxes),
+            ),
     );
   }
 
-  Widget _buildStats() {
-    final TextStyle style = TextStyle(
-      fontWeight: FontWeight.bold,
-      color: _running && !_stalled ? Colors.green : Colors.orange,
-    );
-    if (_stalled) {
-      final int seconds = RustWebcamView.stallAfter.inSeconds;
-      return Text(
-        AppLocalizations.of(context)!.noFramesFor(seconds),
-        style: style,
-      );
-    }
-    final String status = _running ? 'Running' : 'Stopped';
-    return ValueListenableBuilder<_Live>(
-      valueListenable: _live,
-      builder: (BuildContext context, _Live live, _) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            '$status • ${live.fps.toStringAsFixed(1)} fps • '
-            '${live.inferenceMs.toStringAsFixed(1)} ms inference • '
-            '${live.detections.length} detection(s)',
-            style: style,
-          ),
-          if (live.provider case final String provider)
-            ExecutionProviderChip(engine: provider),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildClassPicker() {
-    final int? selected = _classes.length == 1 ? _classes.single : null;
-    return DropdownButton<int>(
-      key: const ValueKey<String>('classPicker'),
-      hint: Text(AppLocalizations.of(context)!.classCount(_classes.length)),
-      value: selected != null && selected < _labels.length ? selected : null,
-      items: [
-        for (final (int id, String name) in _labels.indexed)
-          DropdownMenuItem<int>(value: id, child: Text(name)),
-      ],
-      onChanged: _running
-          ? null
-          : (int? id) {
-              if (id == null) return;
-              setState(() => _classes = <int>[id]);
-              _control.remember(classes: _classes);
-            },
-    );
-  }
+  Widget _buildStats() => ValueListenableBuilder<_Live>(
+    valueListenable: _live,
+    builder: (BuildContext context, _Live live, _) => DetectionStats(
+      state: _stalled
+          ? CameraRunState.stalled
+          : _running
+          ? CameraRunState.running
+          : CameraRunState.stopped,
+      stalledFor: RustWebcamView.stallAfter,
+      fps: live.fps,
+      ms: live.inferenceMs,
+      count: live.detections,
+      engine: live.provider,
+    ),
+  );
 
   Widget _buildControls() {
     return Column(
@@ -406,7 +372,6 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
                     .toList(),
                 onChanged: (v) => setState(() => _selectedCameraIndex = v),
               ),
-            _buildClassPicker(),
             ExecutionProviderPicker(
               providers: _providers,
               offered: (p) => p.detectorDevices,
@@ -439,26 +404,12 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
           ),
         ),
         const SizedBox(height: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(AppLocalizations.of(context)!.thresholdLabel),
-            SizedBox(
-              width: 200,
-              child: Slider(
-                value: _scoreThreshold,
-                min: 0.05,
-                max: 0.95,
-                divisions: 18,
-                label: _scoreThreshold.toStringAsFixed(2),
-                onChanged: (v) {
-                  setState(() => _scoreThreshold = v);
-                  _control.remember(scoreThreshold: v);
-                },
-              ),
-            ),
-          ],
+        DetectionControls(
+          settings: _control,
+          labels: _labels,
+          classesEnabled: !_running,
         ),
+        const SizedBox(height: 8),
         Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 10,
@@ -478,69 +429,4 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       ],
     );
   }
-}
-
-/// Paints detection boxes (source-pixel coordinates) scaled onto the widget.
-class DetectionOverlayPainter extends CustomPainter {
-  final List<DetectionBox> detections;
-
-  /// Class names by id, from `detectorLabels`; an unknown id shows as its number.
-  final List<String> labels;
-  final double sourceWidth;
-  final double sourceHeight;
-
-  DetectionOverlayPainter({
-    required this.detections,
-    this.labels = const <String>[],
-    required this.sourceWidth,
-    required this.sourceHeight,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (detections.isEmpty) return;
-    final double scaleX = size.width / sourceWidth;
-    final double scaleY = size.height / sourceHeight;
-
-    final Paint boxPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = Colors.greenAccent;
-
-    for (final det in detections) {
-      final rect = Rect.fromLTRB(
-        det.x1 * scaleX,
-        det.y1 * scaleY,
-        det.x2 * scaleX,
-        det.y2 * scaleY,
-      );
-      canvas.drawRect(rect, boxPaint);
-
-      final textPainter = TextPainter(
-        text: TextSpan(
-          text:
-              '${_label(det.classId.toInt())} ${(det.score * 100).toStringAsFixed(0)}%',
-          style: const TextStyle(
-            color: Colors.black,
-            fontSize: 12,
-            backgroundColor: Colors.greenAccent,
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      textPainter.paint(
-        canvas,
-        Offset(
-          rect.left,
-          (rect.top - textPainter.height).clamp(0, size.height),
-        ),
-      );
-    }
-  }
-
-  String _label(int id) => id >= 0 && id < labels.length ? labels[id] : '$id';
-
-  @override
-  bool shouldRepaint(DetectionOverlayPainter oldDelegate) =>
-      oldDelegate.detections != detections || oldDelegate.labels != labels;
 }

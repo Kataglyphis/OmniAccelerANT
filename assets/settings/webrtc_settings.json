@@ -3,12 +3,6 @@
 	"reconnectionTimeoutMs": 5000,
 	"stunServers": ["stun:stun.l.google.com:19302"],
 	"turnServers": [],
-	"video": {
-		"defaultWidth": 1280,
-		"defaultHeight": 720,
-		"defaultFramerate": 30,
-		"defaultBitrateKbps": 2000
-	},
 	"texture": {
 		"width": 640,
 		"height": 480

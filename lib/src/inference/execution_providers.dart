@@ -147,8 +147,10 @@ class _ExecutionProviderPickerState extends State<ExecutionProviderPicker> {
     }
   }
 
-  String _name(String value) =>
-      value == autoDevice ? widget.autoLabel : executionProviderLabel(value);
+  // An empty name is the core's default device, as `auto` is: both read as the automatic choice.
+  String _name(String value) => value == autoDevice || value.isEmpty
+      ? widget.autoLabel
+      : executionProviderLabel(value);
 
   @override
   Widget build(BuildContext context) {

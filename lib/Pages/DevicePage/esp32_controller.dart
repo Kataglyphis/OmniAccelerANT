@@ -3,11 +3,19 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
+import 'package:omni_accelerant/Pages/DevicePage/esp32_api_native.dart'
+    if (dart.library.js_interop) 'package:omni_accelerant/Pages/DevicePage/esp32_api_web.dart';
 import 'package:omni_accelerant/src/rust/api/esp32.dart';
 
 /// The bridge surface the controller needs, so tests can fake it without Rust.
 abstract class Esp32Api {
   bool get available;
+
+  /// Whether ports are granted one by one (Web Serial) rather than listed (the desktop).
+  bool get canRequestPort;
+
+  /// Asks the user for a port; false when they dismissed the chooser.
+  Future<bool> requestPort();
 
   Future<List<Esp32Device>> listDevices();
 
@@ -34,6 +42,12 @@ class RustEsp32Api implements Esp32Api {
 
   @override
   bool get available => esp32Available();
+
+  @override
+  bool get canRequestPort => false;
+
+  @override
+  Future<bool> requestPort() async => false;
 
   @override
   Future<List<Esp32Device>> listDevices() => esp32ListDevices();
@@ -63,7 +77,7 @@ class RustEsp32Api implements Esp32Api {
 
 /// Owns the port choice and the event stream; the page only renders it.
 class Esp32Controller extends ChangeNotifier {
-  Esp32Controller({Esp32Api? api}) : _api = api ?? const RustEsp32Api();
+  Esp32Controller({Esp32Api? api}) : _api = api ?? defaultEsp32Api();
 
   final Esp32Api _api;
 
@@ -94,6 +108,18 @@ class Esp32Controller extends ChangeNotifier {
     } catch (_) {
       // flutter test: the generated bridge has no RustLib.
       return false;
+    }
+  }
+
+  bool get canRequestPort => available && _api.canRequestPort;
+
+  /// Web Serial: the browser's chooser, then the list again with the granted port.
+  Future<void> addPort() async {
+    try {
+      if (await _api.requestPort()) await refresh();
+    } catch (e) {
+      error = 'Could not add a serial port: $e';
+      _notify();
     }
   }
 

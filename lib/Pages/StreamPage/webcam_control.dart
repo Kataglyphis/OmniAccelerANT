@@ -1,4 +1,4 @@
-import 'package:flutter/foundation.dart';
+import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
@@ -15,23 +15,16 @@ abstract interface class WebcamHost {
 }
 
 /// The Rust webcam's threshold, classes, device and session, shared by the Stream page and the agent's acts.
-class WebcamControl extends ChangeNotifier {
-  WebcamControl();
+class WebcamControl extends DetectionSettings {
+  WebcamControl()
+    : super(classes: const <int>[0], defaultThreshold: defaultScoreThreshold);
 
   static final WebcamControl instance = WebcamControl();
-
-  double? _threshold;
-  List<int> _classes = const <int>[0];
 
   /// An `inferenceDevices` name or [autoDevice]; a named one that cannot load fails the start.
   String device = autoDevice;
 
   WebcamHost? _host;
-
-  // Read lazily: the core is asked only once a value is needed.
-  double get scoreThreshold => _threshold ??= defaultScoreThreshold();
-
-  List<int> get classes => _classes;
 
   /// True while the Stream page is shown; only it runs a session.
   bool get pageOpen => _host != null;
@@ -44,21 +37,11 @@ class WebcamControl extends ChangeNotifier {
     if (identical(_host, host)) _host = null;
   }
 
-  /// The view's own slider and picker: no restart, the view starts with them.
+  /// The view's own slider, filter and device picker: no restart, the view starts with them.
+  @override
   void remember({double? scoreThreshold, List<int>? classes, String? device}) {
-    _threshold = scoreThreshold ?? _threshold;
     this.device = device ?? this.device;
-    if (classes != null) _classes = List<int>.unmodifiable(classes);
-  }
-
-  void setThreshold(double value) {
-    _threshold = value;
-    _changed();
-  }
-
-  void setClasses(List<int> ids) {
-    _classes = List<int>.unmodifiable(ids);
-    _changed();
+    super.remember(scoreThreshold: scoreThreshold, classes: classes);
   }
 
   /// Starts the Stream page's session; without the page there is no texture to show it on.
@@ -76,8 +59,9 @@ class WebcamControl extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _changed() {
+  @override
+  void changed() {
     _host?.applySettings();
-    notifyListeners();
+    super.changed();
   }
 }

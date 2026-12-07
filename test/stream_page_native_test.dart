@@ -281,8 +281,8 @@ void main() {
       final Text status = tester.widget<Text>(
         find.byKey(const Key('frame-detection'), skipOffstage: false),
       );
-      expect(status.data, isNot(contains('This APK')));
-      expect(status.data, isNotEmpty);
+      // In either locale the line names the APK that ships no detector.
+      expect(status.data, contains('APK'));
 
       await unmountApp(tester);
     },

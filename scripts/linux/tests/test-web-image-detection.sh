@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Images page's worker on two_cats.jpg in Chrome: two cats at 0.4 or more on the CPU build, JSPI on WebGPU within the hub's parity tolerances of it, and the photo as Chrome's camera. See docs/source/browser-port.md#tests
+# The Images page's worker on two_cats.jpg in Chrome: two cats at 0.4 or more on the CPU build, nothing on a blank frame, JSPI on WebGPU within the hub's parity tolerances of it, and the photo as Chrome's camera. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -50,3 +50,15 @@ for build in cpu jspi camera; do
   ' "$work/$build.json" "$work/$build-detections.json" "$build"
 done
 python3 -I "$(antfrastructure_path shared/python/compare_detector_parity.py)" "$work/cpu-detections.json" "$work/jspi-detections.json"
+# The contract's other half (TP-W1.9): a blank frame finds nothing, as the desktop's --onnx-check frame does.
+ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x480 -frames:v 1 "$work/blank.png"
+node "$check" --site "$work/app" --case jspi --worker inference/inference_worker.mjs --build cpu --image "$work/blank.png" \
+  --threshold 0.25 --out "$work/blank.json" >/dev/null
+node -e '
+  const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const d = r.steps.detect;
+  if (!d || !d.ok) { console.error(`FAIL blank: ${JSON.stringify((d && d.error) || r.error)}`); process.exit(1); }
+  const found = d.detections.filter((x) => x.score >= 0.4);
+  console.log(`blank: ${d.detections.length} detections, ${found.length} at 0.4 or more`);
+  if (found.length) { console.error(`FAIL blank: a blank frame found ${JSON.stringify(found)}`); process.exit(1); }
+' "$work/blank.json"

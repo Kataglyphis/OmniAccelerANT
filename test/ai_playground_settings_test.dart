@@ -17,7 +17,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/endpoint_request.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store_io.dart';
+import 'package:omni_accelerant/src/storage/text_store_io.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
@@ -66,6 +66,8 @@ void _expectSameButKey(PlaygroundSettings a, PlaygroundSettings b) {
   expect(jsonEncode(a.toJson()), jsonEncode(b.toJson()));
 }
 
+const String settingsFileName = '$playgroundSettingsName.json';
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -73,8 +75,9 @@ void main() {
   setUp(() => dir = Directory.systemTemp.createTempSync('playground-'));
   tearDown(() => dir.deleteSync(recursive: true));
 
-  FilePlaygroundSettingsStore store() =>
-      FilePlaygroundSettingsStore(() async => dir);
+  PlaygroundSettingsStore store() => TextPlaygroundSettingsStore(
+    FileTextStore(() async => dir, settingsFileName),
+  );
 
   test(
     'settings survive a restart, and the planted API key is never written',
@@ -135,8 +138,11 @@ void main() {
   });
 
   test('a store that cannot write shows its error', () async {
-    final failing = FilePlaygroundSettingsStore(
-      () async => throw const FileSystemException('read-only'),
+    final failing = TextPlaygroundSettingsStore(
+      FileTextStore(
+        () async => throw const FileSystemException('read-only'),
+        settingsFileName,
+      ),
     );
     final playground = AiPlaygroundController(
       client: _NoClient(),
