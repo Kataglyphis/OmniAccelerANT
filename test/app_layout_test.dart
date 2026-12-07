@@ -30,6 +30,13 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
     '/landingPage',
     '/aboutMe',
   ],
+  // TP-W8.7: ObservANT's own page lacks ORT Web, the model mirror and HTTPS, so no AI or Images page.
+  AppTarget.board: <String>[
+    '/stream',
+    '/cameraSettings',
+    '/landingPage',
+    '/aboutMe',
+  ],
   AppTarget.mobile: <String>[
     '/stream',
     '/aiPlayground',
@@ -68,6 +75,15 @@ void main() {
       appTargetFor(web: true, platform: TargetPlatform.android),
       AppTarget.web,
     );
+    expect(
+      appTargetFor(web: true, platform: TargetPlatform.linux, board: true),
+      AppTarget.board,
+    );
+    expect(
+      appTargetFor(web: false, platform: TargetPlatform.linux, board: true),
+      AppTarget.desktop,
+      reason: 'only a page ObservANT serves is the board\'s',
+    );
   });
 
   group('desktop', () {
@@ -90,11 +106,25 @@ void main() {
       guidelines: true,
     );
   });
+  group('board', () {
+    registerAppLayoutTests(
+      app: () => const App(target: AppTarget.board),
+      routes: _routes(AppTarget.board),
+      guidelines: true,
+    );
+  });
   group('mobile', () {
     registerAppLayoutTests(
       app: () => const App(target: AppTarget.mobile),
       routes: _routes(AppTarget.mobile),
     );
+  });
+
+  test('the board app hides what ObservANT cannot serve (TP-W8.7)', () {
+    final List<String> board = _routes(AppTarget.board);
+    expect(board, isNot(contains('/aiPlayground')));
+    expect(board, isNot(contains(imageDetectionRoute)));
+    expect(board, contains('/cameraSettings'));
   });
 
   // Tables, not a mounted app: the desktop Stream page needs the Rust core; the mounted checks inject a target.

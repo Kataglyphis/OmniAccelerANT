@@ -157,6 +157,13 @@ $webParagraph = Join-Path $web 'canvaskit\webparagraph'
 if (Test-Path -LiteralPath $webParagraph) { Remove-Item -LiteralPath $webParagraph -Recurse -Force }
 Get-ChildItem -LiteralPath (Join-Path $web 'canvaskit') -Filter 'wimp.*' -File | Remove-Item -Force
 Get-ChildItem -LiteralPath $web -Recurse -Filter '*.symbols' -File | Remove-Item -Force
+# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps its Images and AI pages off the rail.
+$index = Join-Path $web 'index.html'
+$html = [IO.File]::ReadAllText($index)
+$charset = '<meta charset="UTF-8">'
+if (-not $html.Contains($charset)) { throw "index.html has no $charset to stamp the board marker after" }
+$html = $html.Replace($charset, $charset + "`n    <meta name=`"omni-host`" content=`"observant`">")
+[IO.File]::WriteAllText($index, $html, [Text.UTF8Encoding]::new($false))
 if ($arch -eq 'arm64') {
     Write-Host 'web: no zopfli .gz for arm64, whose producer cannot run on this amd64 host; the service gzips at run time'
 } else {

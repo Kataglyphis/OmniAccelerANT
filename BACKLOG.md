@@ -367,9 +367,14 @@ Owned elsewhere:
   download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
-- [ ] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror
+- [x] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror
   and HTTPS on the ObservANT page, or the pages that need them hidden there. Done when the board page shows no dead
-  page.
+  page. Done 2026-12-06 by hiding: both ObservANT packages stamp `<meta name="omni-host" content="observant">` into
+  the page, which makes it the `board` target (`lib/app_target.dart`), whose rail and router leave out the AI and
+  Images pages (`test/app_layout_test.dart`, `test/host_marker_web_test.dart`, `test-observant-package.sh`).
+- [ ] **TP-W8.8: the browser features on the board's own page** (M, ★). ORT Web and the model mirror in the
+  ObservANT package, served over HTTPS so the loader can verify them. Done when the board page shows its AI and
+  Images pages, and they detect and chat there as on the docs site.
 - [ ] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
   packages serve the same web build as `/app/` at that tag.
 - [x] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes

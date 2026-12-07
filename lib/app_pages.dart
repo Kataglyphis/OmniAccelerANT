@@ -81,7 +81,7 @@ final List<AppPage> appPages = <AppPage>[
     selectedIcon: Icons.tune,
     label: (l10n) => l10n.cameraSettingsNav,
     // ObservANT's settings over HTTP: only the web build has the API, natively it answers nothing.
-    runsOn: {AppTarget.web},
+    runsOn: {AppTarget.web, AppTarget.board},
     build: (footer, app, blog) =>
         CameraSettingsPage(footer: footer, appAttributes: app),
   ),
@@ -100,6 +100,8 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.smart_toy_outlined,
     selectedIcon: Icons.smart_toy,
     label: (l10n) => l10n.aiPlaygroundNav,
+    // The board's page has no ORT Web, model mirror or HTTPS, so no local model (TP-W8.7).
+    runsOn: {AppTarget.desktop, AppTarget.web, AppTarget.mobile},
     build: (footer, app, blog) =>
         AiPlaygroundPage(footer: footer, appAttributes: app),
   ),

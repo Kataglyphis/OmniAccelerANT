@@ -179,6 +179,13 @@ web_pruned() {
   fi
 }
 
+# The page the board serves, plain and gzipped, names its host, so the app hides the pages it cannot run (TP-W8.7).
+board_marker_served() {
+  local marker='<meta name="omni-host" content="observant">'
+  curl -sf "http://$1:8080/" | grep -qF "${marker}" || return 1
+  curl -sf -H 'Accept-Encoding: gzip' "http://$1:8080/index.html" | gzip -dc | grep -qF "${marker}"
+}
+
 # Every file the server gzips (its types, 1 KiB and up) ships its zopfli .gz; one missing is gzipped at run time.
 web_precompressed() {
   local missing
@@ -547,6 +554,7 @@ check "the page and /healthz answer on :8080" wait_healthz "${ip}"
 check "main.dart.wasm goes out as the packaged zopfli .gz" packaged_gz_served "${ip}" main.dart.wasm
 check "the web build ships without the renderers and debug maps no browser fetches" web_pruned
 check "every file the server gzips ships its zopfli .gz" web_precompressed
+check "the board's page names its host, so its AI and Images pages stay hidden" board_marker_served "${ip}"
 check "a restart keeps the visit the photo counted" visit_remembered "${ip}"
 check "a restart closes the visit the stop cut short, at its last sighting" visit_closed "${ip}" 2
 check "a restart keeps the arrival frame" jpeg_at "${ip}" /arrival.jpg
