@@ -41,7 +41,14 @@ class _FakePlugin {
       if (c.method == 'setPipeline') c.arguments as String,
   ];
 
+  /// TP-W5.3's detection methods, apart from [calls]: they follow every play and would crowd the pipeline sequences.
+  final List<String> detectionCalls = <String>[];
+
   Future<Object?> handle(MethodCall call) async {
+    if (call.method == 'detectorModel' || call.method == 'latestFrame') {
+      detectionCalls.add(call.method);
+      return null;
+    }
     calls.add(call);
     if (refused.contains(call.method)) {
       throw PlatformException(
@@ -262,6 +269,25 @@ void main() {
 
     await unmountApp(tester);
   }, variant: android);
+
+  testWidgets(
+    'playing asks the plugin for the APK detector, and without one the page says so',
+    (WidgetTester tester) async {
+      // TP-W5.3: the fake answers no detector, so no frame is pulled and the page names why.
+      final _FakePlugin plugin = _FakePlugin();
+      await pumpGranted(tester, plugin);
+      await tester.pump();
+      expect(plugin.detectionCalls, <String>['detectorModel']);
+      final Text status = tester.widget<Text>(
+        find.byKey(const Key('frame-detection'), skipOffstage: false),
+      );
+      // In either locale the line names the APK that ships no detector.
+      expect(status.data, contains('APK'));
+
+      await unmountApp(tester);
+    },
+    variant: android,
+  );
 
   testWidgets('the stop button stops the pipeline', (
     WidgetTester tester,

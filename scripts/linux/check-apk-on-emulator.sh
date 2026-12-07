@@ -6,10 +6,12 @@ apk=""
 package=""
 # Two failing sources may each wait 15 s (gstreamer_native.cpp's wait_for_state) before videotestsrc plays.
 seconds=45
+detect_seconds=120
 # shellcheck source=scripts/linux/lib/entry-options.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/entry-options.sh"
-parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N]' '' \
-  '--apk=apk:a path' '--package=package:an application id' '--seconds=seconds:a number' -- "$@"
+parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N] [--detect-seconds N]' '' \
+  '--apk=apk:a path' '--package=package:an application id' '--seconds=seconds:a number' \
+  '--detect-seconds=detect_seconds:a number' -- "$@"
 
 if [ -z "$apk" ] || [ -z "$package" ]; then
   printf 'Error: --apk and --package are required\n' >&2
@@ -62,6 +64,11 @@ esac
 logcat_pid=$!
 "$adb" -s "$serial" shell am start -W -n "$activity"
 sleep "$seconds"
+# TP-W5.3: the first detected frame; ARM code under the x86_64 AVD's translation loads the model slowly.
+for _ in $(seq 1 "$detect_seconds"); do
+  grep -q 'frame detection' "$logcat" && break
+  sleep 1
+done
 pid="$("$adb" -s "$serial" shell pidof "$package" | tr -d '\r' || true)"
 # A second for adb to hand over its last lines before the stream ends.
 sleep 1
@@ -75,8 +82,9 @@ crash_pattern="Process: ${package}|ANR in ${package}|ndk_translation: Undefined 
 crashes="$(grep -E -B2 "$crash_pattern" "$logcat" || true)"
 if [ -z "$pid" ] || [ -n "$crashes" ]; then
   printf '%s\n' "$crashes" >&2
-  printf -- '--- logcat, last 40 lines\n' >&2
-  tail -n 40 "$logcat" >&2
+  # A dead pid leaves the crash unmatched above; the app's, crash and tombstone lines say why, the last 40 rarely do.
+  printf -- '--- logcat, the app'"'"'s and crash lines, last 80\n' >&2
+  grep -E " flutter |KataglyphisGStreamer|onnxruntime|oxidant|Fatal signal|DEBUG   :|ndk_translation|AndroidRuntime|lowmemorykiller|${package}" "$logcat" | tail -n 80 >&2 || true
   fail "$package did not stay up ${seconds}s on ${serial} (pid '${pid}')"
 fi
 # An APK whose library cannot load, or whose create fails, stays up too: the plugin's own lines decide.
@@ -99,6 +107,21 @@ if [ -n "$plugin_problem" ]; then
   grep -E 'KataglyphisGStreamer|GStreamer' "$logcat" | tail -n 40 >&2
   fail "$package's plugin on ${serial}: ${plugin_problem}"
 fi
+# TP-W5.3: the Stream page's detector ran on a frame; with the chain ORT in the APK it must be ORT, never tract.
+detection="$(awk 'match($0, /frame detection: [a-z]+ on [^,]+/) { print substr($0, RSTART, RLENGTH); exit }' "$logcat")"
+if [ -z "$detection" ]; then
+  printf -- '--- logcat, the app'"'"'s Dart and plugin lines, last 40\n' >&2
+  grep -E ' flutter |frame detection|latestFrame|detectorModel' "$logcat" | tail -n 40 >&2 || true
+  fail "$package detected no frame in $((seconds + detect_seconds))s (no 'frame detection: <backend> on <EP>' line)"
+fi
+# zipfile, not unzip: an image without unzip would skip this silently.
+if python3 -I -c 'import sys, zipfile; sys.exit("lib/arm64-v8a/libonnxruntime.so" not in zipfile.ZipFile(sys.argv[1]).namelist())' "$apk" 2>/dev/null; then
+  case "$detection" in
+    'frame detection: ort on xnnpack'* | 'frame detection: ort on cpu'*) ;;
+    *) fail "$package ran '${detection}', not ORT on xnnpack or cpu, though the APK carries libonnxruntime.so" ;;
+  esac
+fi
+printf '%s\n' "$detection"
 # threadtime format: the third field is the pid.
 printf 'OK %s stayed up %ss on %s as arm64-v8a (pid %s, %s logcat line(s) of its own, first PLAYING at %s)\n' \
   "$package" "$seconds" "$serial" "$pid" "$(awk -v p="$pid" '$3 == p' "$logcat" | wc -l)" \

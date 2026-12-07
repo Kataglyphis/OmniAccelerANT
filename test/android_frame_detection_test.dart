@@ -1,0 +1,147 @@
+// TP-W5.3: the Android Stream page's detector loop, with the plugin and the Rust core replaced.
+
+import 'dart:async';
+
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
+import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart';
+import 'package:omni_accelerant/src/rust/api/webcam.dart';
+
+final PluginFrame _frame = PluginFrame(
+  width: 4,
+  height: 2,
+  rgba: Uint8List(4 * 2 * 4),
+);
+
+DetectionBox _box(double score) => DetectionBox(
+  x1: 0,
+  y1: 0,
+  x2: 1,
+  y2: 1,
+  score: score,
+  classId: PlatformInt64Util.from(0),
+);
+
+ImageDetectionRun _run(List<DetectionBox> boxes) => ImageDetectionRun(
+  boxes: boxes,
+  backend: 'ort',
+  executionProvider: 'xnnpack',
+  model: 'deim_dfine_n_coco.onnx',
+);
+
+void main() {
+  test('it names the APK model once, then publishes confident boxes and the engine', () async {
+    final List<String> named = <String>[];
+    final AndroidFrameDetection detection = AndroidFrameDetection(
+      modelPath: () async => '/files/models/deim_dfine_n_coco.onnx',
+      useModel: named.add,
+      frame: () async => _frame,
+      detect: (_) async => _run(<DetectionBox>[_box(0.9), _box(0.1)]),
+      period: const Duration(hours: 1),
+    );
+    await detection.start();
+    await detection.start();
+    expect(named, <String>['/files/models/deim_dfine_n_coco.onnx']);
+    expect(detection.running, isTrue);
+
+    await detection.tick();
+    final FrameDetections live = detection.live.value;
+    expect(live.engine, 'ort on xnnpack · deim_dfine_n_coco.onnx');
+    expect(live.boxes.map((DetectionBox b) => b.score), <double>[0.9]);
+    expect((live.width, live.height), (4, 2));
+
+    detection.stop();
+    expect(detection.running, isFalse);
+    expect(detection.live.value.boxes, isEmpty);
+    detection.dispose();
+  });
+
+  test(
+    'a start whose model call throws shows the error and does not tick',
+    () async {
+      final AndroidFrameDetection detection = AndroidFrameDetection(
+        modelPath: () async => throw StateError('no controller'),
+        useModel: (_) {},
+        frame: () async => _frame,
+        detect: (_) async => _run(const <DetectionBox>[]),
+      );
+      await detection.start();
+      expect(detection.running, isFalse);
+      expect(detection.live.value.error, contains('no controller'));
+      detection.dispose();
+    },
+  );
+
+  test('an APK without a detector says so and does not tick', () async {
+    var frames = 0;
+    final AndroidFrameDetection detection = AndroidFrameDetection(
+      modelPath: () async => null,
+      useModel: (_) => fail('no model to name'),
+      frame: () async {
+        frames++;
+        return _frame;
+      },
+      detect: (_) async => _run(const <DetectionBox>[]),
+    );
+    await detection.start();
+    expect(detection.running, isFalse);
+    expect(detection.live.value.noDetector, isTrue);
+    expect(frames, 0);
+    detection.dispose();
+  });
+
+  test(
+    'a tick while one runs is skipped; a failure is shown, not thrown',
+    () async {
+      final Completer<ImageDetectionRun> slow = Completer<ImageDetectionRun>();
+      var detects = 0;
+      final AndroidFrameDetection detection = AndroidFrameDetection(
+        modelPath: () async => '/m.onnx',
+        useModel: (_) {},
+        frame: () async => _frame,
+        detect: (_) {
+          detects++;
+          return slow.future;
+        },
+        period: const Duration(hours: 1),
+      );
+      await detection.start();
+      final Future<void> first = detection.tick();
+      await detection.tick();
+      slow.completeError(StateError('ORT refused the model'));
+      await first;
+      expect(detects, 1);
+      expect(detection.live.value.error, contains('ORT refused the model'));
+      detection.dispose();
+    },
+  );
+
+  test(
+    'no frame yet publishes nothing, and a stop during a run drops its boxes',
+    () async {
+      PluginFrame? next;
+      final Completer<ImageDetectionRun> run = Completer<ImageDetectionRun>();
+      final AndroidFrameDetection detection = AndroidFrameDetection(
+        modelPath: () async => '/m.onnx',
+        useModel: (_) {},
+        frame: () async => next,
+        detect: (_) => run.future,
+        period: const Duration(hours: 1),
+      );
+      await detection.start();
+      await detection.tick();
+      expect(detection.live.value.engine, isEmpty);
+
+      next = _frame;
+      final Future<void> pending = detection.tick();
+      await Future<void>.delayed(Duration.zero);
+      detection.stop();
+      run.complete(_run(<DetectionBox>[_box(0.9)]));
+      await pending;
+      expect(detection.live.value.boxes, isEmpty);
+      detection.dispose();
+    },
+  );
+}

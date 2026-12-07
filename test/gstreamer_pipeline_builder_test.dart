@@ -24,7 +24,32 @@ void main() {
           'autovideosrc',
         ]) {
           expect(android.build(source), contains('glimagesink name=overlay'));
-          expect(android.build(source), isNot(contains('appsink')));
+        }
+      },
+    );
+
+    test(
+      'every source tees one RGBA copy into the detector\'s appsink, unscaled',
+      () {
+        // TP-W5.3: the plugin's latestFrame pulls `frames`; a second appsink or a blocking one would stall the picture.
+        for (final String source in <String>[
+          'videotestsrc',
+          'ahcsrc',
+          'ahc2src',
+          'autovideosrc',
+        ]) {
+          final String pipeline = android.build(source);
+          expect('appsink'.allMatches(pipeline), hasLength(1));
+          expect(pipeline, contains('format=RGBA'));
+          expect(
+            pipeline,
+            contains(
+              't. ! queue leaky=downstream max-size-buffers=1 '
+              '! appsink name=frames max-buffers=1 drop=true sync=false async=false',
+            ),
+          );
+          // The APK's GStreamer has no videoscale; one left the appsink unlinked (run 47891677993).
+          expect(pipeline, isNot(contains('videoscale')));
         }
       },
     );

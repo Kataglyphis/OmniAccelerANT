@@ -66,6 +66,34 @@ internal class GStreamerController(
         if (!GStreamerNative.setColor(r, g, b)) throw IllegalStateException("setColor failed")
     }
 
+    /** The newest frame of the pipeline's `appsink name=frames` as width, height and packed RGBA; null without one. */
+    fun latestFrame(): Map<String, Any>? {
+        if (!nativeInitialized) return null
+        val dims = IntArray(2)
+        val rgba = GStreamerNative.latestFrame(dims) ?: return null
+        return mapOf("width" to dims[0], "height" to dims[1], "rgba" to rgba)
+    }
+
+    /**
+     * The `.onnx` the APK ships under `assets/models/`, with its LICENSE and NOTICE, copied to the files directory;
+     * ORT needs a file path. A copy newer than the APK's install stays; it is written beside and renamed, so a killed
+     * copy never leaves half a model. Null when the APK ships no model.
+     */
+    fun detectorModel(): String? {
+        val names = context.assets.list("models").orEmpty()
+        val onnx = names.firstOrNull { it.endsWith(".onnx") } ?: return null
+        val installed = context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime
+        val dir = java.io.File(context.filesDir, "models").apply { mkdirs() }
+        for (name in names) {
+            val target = java.io.File(dir, name)
+            if (target.isFile && target.lastModified() > installed) continue
+            val part = java.io.File(dir, "$name.part")
+            context.assets.open("models/$name").use { input -> part.outputStream().use { input.copyTo(it) } }
+            if (!part.renameTo(target)) throw IllegalStateException("could not move $part to $target")
+        }
+        return java.io.File(dir, onnx).absolutePath
+    }
+
     fun dispose() {
         runCatching {
             if (nativeInitialized) {
@@ -120,5 +148,6 @@ internal object GStreamerNative {
     external fun pause(): Boolean
     external fun stop(): Boolean
     external fun setColor(r: Int, g: Int, b: Int): Boolean
+    external fun latestFrame(dims: IntArray): ByteArray?
     external fun dispose()
 }

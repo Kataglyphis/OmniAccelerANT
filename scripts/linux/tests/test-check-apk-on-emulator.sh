@@ -38,14 +38,21 @@ export PATH="${work}/bin:${PATH}" STUB_CALLS="${work}/calls"
 
 # What a healthy start logs: the plugin's gst_init ran (gstreamer_native.cpp's "GStreamer initialized"), then a source played.
 initialized='I KataglyphisGStreamer: Registered 42 GStreamer plugins\nI KataglyphisGStreamer: GStreamer initialized\n'
-healthy="${initialized}11-28 10:00:31.250  4242  4250 I KataglyphisGStreamer: play set_state(PLAYING): SUCCESS\n"
+played="${initialized}11-28 10:00:31.250  4242  4250 I KataglyphisGStreamer: play set_state(PLAYING): SUCCESS\n"
+# TP-W5.3: then the Stream page's detector ran on a frame (android_frame_detection.dart).
+detected='I flutter : frame detection: ort on xnnpack · deim_dfine_n_coco.onnx, 0 box(es) in a 320x240 frame\n'
+healthy="${played}${detected}"
+# An APK that carries the chain ORT, where only ORT may detect.
+python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "w").writestr("lib/arm64-v8a/libonnxruntime.so", "")' "${work}/ort.apk"
 
 # emulator [VAR=value ...]: the gate's rc on a healthy device, each VAR overriding one thing; 99 when the AVD was left running.
 emulator() {
-  local rc=0
+  local rc=0 apk="${work}/app.apk" arg
+  # STUB_APK picks the APK the gate is given, so it is read here rather than handed to env.
+  for arg in "$@"; do [[ "$arg" == STUB_APK=* ]] && apk="${arg#STUB_APK=}"; done
   : > "${STUB_CALLS}"
   env STUB_ABI=arm64-v8a STUB_ACTIVITY="${pkg}/.MainActivity" STUB_PID=4242 STUB_LOGCAT="${healthy}" "$@" \
-    bash "$gate" --apk "${work}/app.apk" --package "$pkg" --seconds 0 || rc=$?
+    bash "$gate" --apk "${apk}" --package "$pkg" --seconds 0 --detect-seconds 0 || rc=$?
   # Every path that started the AVD must stop it, or the next lane step inherits a running emulator.
   if grep -q '^avd start' "${STUB_CALLS}" && ! grep -q '^avd stop' "${STUB_CALLS}"; then
     printf 'the AVD was left running\n'
@@ -57,6 +64,16 @@ emulator() {
 t_case "the app stays up as arm64-v8a, and the OK line says when a source first played"
 t_assert_rc 0 emulator
 t_assert_contains "$(emulator 2>&1)" 'first PLAYING at 10:00:31.250'
+t_assert_contains "$(emulator 2>&1)" 'frame detection: ort on xnnpack'
+t_case "a source played, but no frame was detected (TP-W5.3)"
+t_assert_rc 1 emulator STUB_LOGCAT="${played}"
+t_assert_contains "$(emulator STUB_LOGCAT="${played}I flutter : frame detection: this APK ships no detector\n" 2>&1)" 'detected no frame'
+t_case "an APK without the chain ORT may detect on tract"
+t_assert_rc 0 emulator STUB_LOGCAT="${played}I flutter : frame detection: tract on cpu, 0 box(es) in a 320x240 frame\n"
+t_case "an APK with the chain ORT must detect on ORT's xnnpack or cpu"
+t_assert_rc 0 emulator STUB_APK="${work}/ort.apk"
+t_assert_rc 0 emulator STUB_APK="${work}/ort.apk" STUB_LOGCAT="${played}I flutter : frame detection: ort on cpu, 1 box(es) in a 320x240 frame\n"
+t_assert_rc 1 emulator STUB_APK="${work}/ort.apk" STUB_LOGCAT="${played}I flutter : frame detection: tract on cpu, 0 box(es) in a 320x240 frame\n"
 t_case "GStreamer initialized but no source reached PLAYING in the window"
 t_assert_rc 1 emulator STUB_LOGCAT="${initialized}E KataglyphisGStreamer: setPipeline failed: no element ahcsrc\n"
 t_assert_contains "$(emulator STUB_LOGCAT="${initialized}" 2>&1)" 'no source reached PLAYING'

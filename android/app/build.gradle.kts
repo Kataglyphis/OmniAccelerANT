@@ -56,10 +56,11 @@ flutter {
     source = "../.."
 }
 
-// The image's ONNX Runtime and GenAI for Android beside the Rust core, so the AI page decodes on the device (TP-W2.4).
+// The image's ONNX Runtime for Android beside the Rust core, so the Stream page detects on XNNPACK (TP-W5.3), and its
+// GenAI when the image has it, so the AI page decodes on the device (TP-W2.4).
 val ortRootAndroid: String? = System.getenv("ONNXRUNTIME_ROOT_ANDROID")
 val ortJniDir = layout.buildDirectory.dir("ort-jni").get().asFile
-if (ortRootAndroid != null && file("$ortRootAndroid/lib/libonnxruntime-genai.so").exists()) {
+if (ortRootAndroid != null && file("$ortRootAndroid/lib/libonnxruntime.so").exists()) {
     val abi = rootProject.extra["kataglyphisAbi"] as String
     val stageOrtJni = tasks.register<Copy>("stageOrtJni") {
         from("$ortRootAndroid/lib") { include("libonnxruntime.so", "libonnxruntime-genai.so") }
@@ -67,8 +68,20 @@ if (ortRootAndroid != null && file("$ortRootAndroid/lib/libonnxruntime-genai.so"
     }
     android.sourceSets.getByName("main").jniLibs.srcDir(ortJniDir)
     tasks.named("preBuild") { dependsOn(stageOrtJni) }
+    if (!file("$ortRootAndroid/lib/libonnxruntime-genai.so").exists()) {
+        logger.warn("ONNXRUNTIME_ROOT_ANDROID has no libonnxruntime-genai.so (an image before LAI-H6): the APK runs text through an endpoint only")
+    }
 } else if (ortRootAndroid != null) {
-    logger.warn("ONNXRUNTIME_ROOT_ANDROID has no libonnxruntime-genai.so (an image before LAI-H6): the APK runs text through an endpoint only")
+    logger.warn("ONNXRUNTIME_ROOT_ANDROID has no libonnxruntime.so: the APK detects on tract")
+}
+
+// TP-W5.3: lane-android.sh fetches the detector with its LICENSE and NOTICE into build/apk-models/models; the plugin's
+// detectorModel copies them out of the assets, since ORT loads a file path.
+val apkModels = rootProject.file("../build/apk-models")
+if (apkModels.resolve("models").isDirectory) {
+    android.sourceSets.getByName("main").assets.srcDir(apkModels)
+} else {
+    logger.warn("no build/apk-models/models: the APK ships no detector, so its Stream page detects nothing")
 }
 
 kotlin {

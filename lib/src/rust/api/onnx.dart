@@ -14,6 +14,11 @@ import 'webcam.dart';
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`
 
 /// The detector's class names, at their class ids.
+/// Names the detector model the app ships itself, such as the APK's copy in its files directory (TP-W5.3); call it
+/// once before the first detection. `KATAGLYPHIS_ONNX_MODEL` still wins.
+void useAppModel({required String path}) =>
+    RustLib.instance.api.crateApiOnnxUseAppModel(path: path);
+
 List<String> detectorLabels() =>
     RustLib.instance.api.crateApiOnnxDetectorLabels();
 
@@ -43,6 +48,18 @@ ImageDetectionRun detectRgbaOn({
   width: width,
   height: height,
   classes: classes,
+);
+
+/// [`detect_rgba_on`] the default device off the UI thread: Dart gets a `Future`, so a camera frame each tick does
+/// not stall the page (TP-W5.3, Android's frames from the plugin's appsink).
+Future<ImageDetectionRun> detectFrame({
+  required List<int> rgba,
+  required int width,
+  required int height,
+}) => RustLib.instance.api.crateApiOnnxDetectFrame(
+  rgba: rgba,
+  width: width,
+  height: height,
 );
 
 /// Each ORT device this build registers, probed once per process with one kernel and no model.

@@ -30,16 +30,26 @@ class GStreamerPipelineBuilder {
   String get _sink =>
       'glimagesink name=overlay qos=true sync=false max-lateness=20000000';
 
-  /// Android camera chain; forces no AHardwareBuffer/NV12, since devices negotiate different memory types.
-  String get _androidGlConvertCamera =>
+  /// Android camera frames as RGBA in system memory; forces no AHardwareBuffer/NV12, since devices negotiate different
+  /// memory types.
+  String get _androidCameraRgba =>
       'video/x-raw,width=$width,height=$height,framerate=$fps/1 '
-      '! videoconvert ! video/x-raw,format=RGBA,width=$width,height=$height '
-      '! glupload ! glcolorconvert';
+      '! videoconvert ! video/x-raw,format=RGBA,width=$width,height=$height';
 
-  /// Android videotestsrc chain; its system-memory frames break preroll under AHardwareBuffer caps.
-  String get _androidGlConvertTest =>
-      'video/x-raw,width=$width,height=$height,framerate=$fps/1 '
-      '! glupload ! glcolorconvert';
+  /// Android videotestsrc frames, RGBA straight from the source: its system-memory frames break preroll under the
+  /// camera chain's caps.
+  String get _androidTestRgba =>
+      'video/x-raw,format=RGBA,width=$width,height=$height,framerate=$fps/1';
+
+  /// The tee after the RGBA frames: one branch to the GL sink, one unscaled into `appsink name=frames`, which the
+  /// plugin's `latestFrame` pulls for the detector (TP-W5.3); the APK's GStreamer has no videoscale, and the detector
+  /// letterboxes itself. The leaky queue and the sink keep one frame, so it never holds up the picture, and
+  /// `async=false` keeps it out of preroll.
+  String get _teeToSinkAndDetector =>
+      'tee name=t '
+      't. ! queue ! glupload ! glcolorconvert ! $_sink '
+      't. ! queue leaky=downstream max-size-buffers=1 '
+      '! appsink name=frames max-buffers=1 drop=true sync=false async=false';
 
   /// The pipeline string for [source]; an unknown source gets the ball test pattern.
   String build(String source) {
@@ -53,10 +63,10 @@ class GStreamerPipelineBuilder {
   }
 
   String _buildTestPattern(String pattern) =>
-      'videotestsrc pattern=$pattern ! $_androidGlConvertTest ! $_sink';
+      'videotestsrc pattern=$pattern ! $_androidTestRgba ! $_teeToSinkAndDetector';
 
   String _buildAndroidCamera(String source) =>
-      '$source ! $_androidGlConvertCamera ! $_sink';
+      '$source ! $_androidCameraRgba ! $_teeToSinkAndDetector';
 }
 
 // Source fallback policy

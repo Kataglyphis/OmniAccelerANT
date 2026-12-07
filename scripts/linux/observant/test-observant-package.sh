@@ -197,8 +197,8 @@ web_pruned() {
 # The page the board serves, plain and gzipped, names its host, so the app hides the pages it cannot run (TP-W8.7).
 board_marker_served() {
   local marker='<meta name="omni-host" content="observant">'
-  curl -sf "http://$1:8080/" | grep -qF "${marker}" || return 1
-  curl -sf -H 'Accept-Encoding: gzip' "http://$1:8080/index.html" | gzip -dc | grep -qF "${marker}"
+  grep -qF "${marker}" <<<"$(curl -sf "http://$1:8080/")" || return 1
+  grep -qF "${marker}" <<<"$(curl -sf -H 'Accept-Encoding: gzip' "http://$1:8080/index.html" | gzip -dc)"
 }
 
 # Every file the server gzips (its types, 1 KiB and up) ships its zopfli .gz; one missing is gzipped at run time.

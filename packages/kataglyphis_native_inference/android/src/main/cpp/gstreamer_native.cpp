@@ -6,6 +6,7 @@
 #include <gst/app/gstappsink.h>
 #include <gst/gst.h>
 #include <gst/video/videooverlay.h>
+#include <gst/video/video.h>
 
 #include <glib.h>
 
@@ -640,6 +641,14 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
         }
         return JNI_FALSE;
     }
+    // A missing element still yields a partial pipeline that plays half-linked (TP-W5.3's appsink): refuse it.
+    if (err) {
+        __android_log_print(ANDROID_LOG_ERROR, kTag, "parse error: %s", err->message);
+        setLastError(std::string("parse error: ") + err->message);
+        g_error_free(err);
+        gst_object_unref(pipeline);
+        return JNI_FALSE;
+    }
 
     // Only a glimagesink needs the window bound; an appsink feeds a Flutter texture.
     GstElement *overlay = nullptr;
@@ -801,6 +810,50 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
     g_object_set(src, "foreground-color", color, NULL);
     gst_object_unref(src);
     return JNI_TRUE;
+}
+
+// TP-W5.3: the detector's newest RGBA frame from `appsink name=frames`, pulled outside g_mutex so play/stop never wait.
+extern "C" JNIEXPORT jbyteArray JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_latestFrame(
+  JNIEnv *env,
+  jclass /*clazz*/,
+  jintArray dims)
+{
+    GstElement *sink = nullptr;
+    {
+        std::lock_guard<std::mutex> lock(g_mutex);
+        if (g_state.pipeline) sink = gst_bin_get_by_name(GST_BIN(g_state.pipeline), "frames");
+    }
+    if (!sink) return nullptr;
+    GstSample *sample = GST_IS_APP_SINK(sink) ? gst_app_sink_try_pull_sample(GST_APP_SINK(sink), 100 * GST_MSECOND)
+                                              : nullptr;
+    gst_object_unref(sink);
+    if (!sample) return nullptr;
+
+    jbyteArray out = nullptr;
+    GstVideoInfo info;
+    GstBuffer *buffer = gst_sample_get_buffer(sample);
+    GstMapInfo map;
+    if (buffer && gst_video_info_from_caps(&info, gst_sample_get_caps(sample))
+        && GST_VIDEO_INFO_FORMAT(&info) == GST_VIDEO_FORMAT_RGBA && gst_buffer_map(buffer, &map, GST_MAP_READ)) {
+        const int width = GST_VIDEO_INFO_WIDTH(&info);
+        const int height = GST_VIDEO_INFO_HEIGHT(&info);
+        const int stride = GST_VIDEO_INFO_PLANE_STRIDE(&info, 0);
+        const gsize row = static_cast<gsize>(width) * 4;
+        if (static_cast<gsize>(stride) * (height - 1) + row <= map.size) {
+            out = env->NewByteArray(static_cast<jsize>(row * height));
+            for (int y = 0; out && y < height; ++y) {
+                env->SetByteArrayRegion(out,
+                  static_cast<jsize>(row * y),
+                  static_cast<jsize>(row),
+                  reinterpret_cast<const jbyte *>(map.data + static_cast<gsize>(stride) * y));
+            }
+            const jint size[2] = { width, height };
+            if (out) env->SetIntArrayRegion(dims, 0, 2, size);
+        }
+        gst_buffer_unmap(buffer, &map);
+    }
+    gst_sample_unref(sample);
+    return out;
 }
 
 extern "C" JNIEXPORT void JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_dispose(

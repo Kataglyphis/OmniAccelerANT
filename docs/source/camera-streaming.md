@@ -189,6 +189,16 @@ bridge; only detection metadata does.
 > someone asks for the camera list: it starts libcamera's device monitor, which held the
 > app's first frame 0.94 s on a Pi 5 while the page called it on start (2026-10-15).
 >
+> **Android detects on the plugin's frames (TP-W5.3).** Every Android pipeline tees its RGBA frames. One branch goes
+> to the GL sink, the other goes unscaled into `appsink name=frames`, because the APK's GStreamer has no
+> `videoscale`. `setPipeline` refuses a pipeline with a missing element. Before, such a pipeline played with that
+> branch unlinked. Twice a second the Stream page
+> pulls the newest frame with the plugin's `latestFrame` and runs OxidANT's `detect_frame` on it, off the UI thread.
+> The boxes are drawn over the rotated picture, and the engine shows beneath it. The APK carries the image's Android
+> ORT, which has XNNPACK, and the detector with its LICENSE and NOTICE as assets. `detectorModel` copies them to the
+> files directory, and `useAppModel` names the copy. The emulator check needs a `frame detection: <backend> on <EP>`
+> line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu.
+>
 > The packaged artifacts carry their GStreamer/ONNX Runtime/model closure (*Relocatable
 > Linux bundles*), and `check-knt-abi.sh` runs in the lane.
 >
