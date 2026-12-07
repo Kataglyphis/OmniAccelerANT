@@ -163,9 +163,21 @@ void main() {
   ) async {
     await _pumpPanel(
       tester,
-      InferenceProbe.fromReply({'ok': true, 'provenance': loaderProvenance()}),
+      InferenceProbe.fromReply({
+        'ok': true,
+        'provenance': loaderProvenance({
+          // The model chip's part (F4): which detector ran, its release and its hash.
+          'model': {
+            'name': 'yolo11n.onnx',
+            'sha256': 'b' * 64,
+            'size': 10,
+            'release': {'tag': 'models-v3'},
+          },
+        }),
+      }),
     );
     expect(_row(tester, 'build'), 'jspi · f5ff76292616a62d');
+    expect(_row(tester, 'model'), 'yolo11n.onnx · models-v3 · bbbbbbbbbbbb');
     expect(_row(tester, 'ort'), '1.31.1');
     expect(
       _row(tester, 'reason'),

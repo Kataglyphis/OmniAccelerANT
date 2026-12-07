@@ -6,19 +6,25 @@ import 'package:anthology/blog_page_config.dart';
 import 'package:anthology/Pages/Footer/default_footer_pages.dart';
 import 'package:anthology/Pages/Footer/footer_page_config.dart';
 import 'package:anthology/my_two_cents_config.dart';
-import 'package:anthology/Pages/navbar_page_config.dart';
 import 'package:anthology/Pages/simple_page_config.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:anthology/Routing/screen_configurations.dart';
 
 class OmniScreenConfigurations extends ScreenConfigurations
     with BlogDependentScreenConfigurations {
   List<BlogPageConfig> blogPageConfigs;
-  OmniScreenConfigurations({required this.blogPageConfigs});
+  OmniScreenConfigurations({
+    required this.blogPageConfigs,
+    required this.target,
+  });
+
+  /// The build's target; its rail and routes hold only the pages that run there.
+  final AppTarget target;
 
   @override
-  List<NavBarPageConfig> getNavRailPagesConfig() => appPages;
+  List<AppPage> getNavRailPagesConfig() => pagesFor(target);
 
   @override
   List<StatefulBranchInfoProvider> getErrorPagesConfig() {
@@ -44,7 +50,8 @@ class OmniScreenConfigurations extends ScreenConfigurations
     // The Images page is off the rail, so it is routed with the data pages.
     return [
       BlockOverviewPageConfig(),
-      const SimplePageConfig(imageDetectionRoute),
+      if (imageDetectionTargets.contains(target))
+        const SimplePageConfig(imageDetectionRoute),
     ];
   }
 }

@@ -112,8 +112,14 @@ async function decodeImage(image) {
   return bitmapPixels(await createImageBitmap(new Blob([image]), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
 }
 
+// The detector's build: an explicit build (the loader check's), else the visitor's backend choice as the text model's.
+async function detectorBuild(message) {
+  if (message.build) return message.build;
+  return message.backend ? (await textBuild(message.backend)).build : null;
+}
+
 async function detectPixels(message, readPixels) {
-  detector = detector || makeDetector(message.build ?? null);
+  detector = detector || detectorBuild(message).then(makeDetector);
   detector.catch(() => { detector = null; });
   const { loaded, session, vision, names, pre } = await detector;
   const ms = {};
@@ -273,12 +279,16 @@ function readTool(call) {
 
 const OPS = {
   async plan(message) {
-    return { provenance: (await planOrtWeb({ base, build: message.build ?? null })).provenance };
+    return { provenance: (await planOrtWeb({ base, build: await detectorBuild(message) })).provenance };
   },
   async load(message) {
-    const loaded = await load(message.build ?? null);
+    const loaded = await load(await detectorBuild(message));
     if (message.build && message.build !== loaded.provenance.build) throw refuse('already-loaded', `build ${loaded.provenance.build} is loaded already`);
     return { provenance: loaded.provenance };
+  },
+  // The detector's class names by id, for the camera's class filter; only the small vision core is fetched.
+  async classNames() {
+    return { classes: Array.from((await visionCore()).classNames()) };
   },
   async detect(message, carried) {
     if (!(carried.image instanceof ArrayBuffer)) throw refuse('no-image', 'a detect step carries the image file as an ArrayBuffer');

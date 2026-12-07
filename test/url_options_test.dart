@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 void main() {
   test('?lang= names the starting language, any case', () {
@@ -34,11 +35,14 @@ void main() {
   );
 
   test(
-    'the web passes the browser\'s languages in order, a native app none',
+    '?lang= comes before the saved language, and nothing leaves it to the OS',
     () {
-      const List<Locale> browser = <Locale>[Locale('de', 'DE'), Locale('en')];
-      expect(browserLocales(isWeb: true, platformLocales: browser), browser);
-      expect(browserLocales(isWeb: false, platformLocales: browser), isEmpty);
+      final Uri plain = Uri.parse('https://example.org/app/');
+      final Uri english = Uri.parse('https://example.org/app/?lang=en');
+      expect(startLocale(english, 'de'), const Locale('en'));
+      expect(startLocale(plain, 'de'), const Locale('de'));
+      expect(startLocale(plain, null), isNull);
+      expect(startLocale(plain, ''), isNull);
     },
   );
 
@@ -49,9 +53,16 @@ void main() {
         (page) => page.route == '/aiPlayground',
       );
       expect(playground, greaterThan(0));
-      expect(startPageIndex('/aiPlayground', 0), playground);
-      expect(startPageIndex('', 0), 0);
-      expect(startPageIndex('/noSuchPage', 2), 2);
+      expect(startPageIndex('/aiPlayground', 0, appPages), playground);
+      expect(startPageIndex('', 0, appPages), 0);
+      expect(startPageIndex('/noSuchPage', 2, appPages), 2);
+      // A page the target does not run is no start page there: Android has no Device page.
+      final List<AppPage> phone = pagesFor(AppTarget.mobile);
+      expect(startPageIndex('/device', 1, phone), 1);
+      expect(
+        startPageIndex('/aiPlayground', 0, phone),
+        phone.indexWhere((page) => page.route == '/aiPlayground'),
+      );
     },
   );
 

@@ -101,6 +101,12 @@ if grep -qE 'enableWimp|preferWebParagraph' < <(sed -n '/_flutter\.loader\.load(
   exit 1
 fi
 rm -rf "${bundle}/web/canvaskit/webparagraph" "${bundle}/web/canvaskit"/wimp.*
+# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps its Images and AI pages off the rail.
+sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${bundle}/web/index.html"
+grep -q '<meta name="omni-host" content="observant">' "${bundle}/web/index.html" || {
+  printf 'index.html has no <meta charset="UTF-8"> to stamp the board marker after\n' >&2
+  exit 1
+}
 find "${bundle}/web" -name '*.symbols' -delete
 # TP-W8.10: /app/'s models and ORT Web, so the board's own page detects and chats offline; the licence page lists them.
 omni_web_app_mirror "${bundle}/web" "${models_lock}" "${repo_root}/scripts/web/text-models.lock"

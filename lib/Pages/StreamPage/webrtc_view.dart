@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:js_interop';
 import 'dart:ui_web' as ui_web;
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:web/web.dart' as web;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -321,7 +322,7 @@ class _WebRTCViewState extends State<WebRTCView> {
                 if (failed)
                   Icon(
                     Icons.error_outline,
-                    color: theme.colorScheme.error,
+                    color: statusColors(context, StatusTone.error).foreground,
                     size: 32,
                   )
                 else
@@ -335,7 +336,9 @@ class _WebRTCViewState extends State<WebRTCView> {
                   _headline(l10n, stage),
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleSmall?.copyWith(
-                    color: failed ? theme.colorScheme.error : null,
+                    color: failed
+                        ? statusColors(context, StatusTone.error).foreground
+                        : null,
                   ),
                 ),
                 const SizedBox(height: 4),

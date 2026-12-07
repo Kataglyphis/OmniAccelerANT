@@ -31,6 +31,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 const TextEvent _done = TextEvent(
   toolCalls: <TextToolCall>[],
@@ -166,7 +167,10 @@ Widget _page(AiPlaygroundController controller) {
       disableFooter: true,
     ),
     userSettings: userSettings,
-    screenConfigurations: OmniScreenConfigurations(blogPageConfigs: const []),
+    screenConfigurations: OmniScreenConfigurations(
+      blogPageConfigs: const [],
+      target: AppTarget.desktop,
+    ),
     railAnimation: CurvedAnimation(
       parent: kAlwaysCompleteAnimation,
       curve: Curves.linear,

@@ -194,6 +194,13 @@ web_pruned() {
   fi
 }
 
+# The page the board serves, plain and gzipped, names its host, so the app hides the pages it cannot run (TP-W8.7).
+board_marker_served() {
+  local marker='<meta name="omni-host" content="observant">'
+  curl -sf "http://$1:8080/" | grep -qF "${marker}" || return 1
+  curl -sf -H 'Accept-Encoding: gzip' "http://$1:8080/index.html" | gzip -dc | grep -qF "${marker}"
+}
+
 # Every file the server gzips (its types, 1 KiB and up) ships its zopfli .gz; one missing is gzipped at run time.
 web_precompressed() {
   local missing
@@ -317,6 +324,72 @@ class H(http.server.BaseHTTPRequestHandler):
     def log_message(self, *args): pass
 http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
 ' "$1" "$2" >/dev/null 2>&1
+}
+
+# An OpenAI-compatible stand-in for /ask (TP-W6.8): first turn calls a tool, then answers from the tool's reply.
+scripted_endpoint() {
+  exec python3 -c '
+import http.server, json, sys
+def sse(chunks):
+    return "".join("data: " + json.dumps(c) + "\n\n" for c in chunks) + "data: [DONE]\n\n"
+def call(name, args):
+    tc = {"index": 0, "id": "call-1", "type": "function", "function": {"name": name, "arguments": json.dumps(args)}}
+    return [{"choices": [{"delta": {"tool_calls": [tc]}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "tool_calls"}], "usage": {"prompt_tokens": 9, "completion_tokens": 3}}]
+def say(text):
+    return [{"choices": [{"delta": {"content": text}, "finish_reason": None}]},
+            {"choices": [{"delta": {}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 9, "completion_tokens": 3}}]
+class H(http.server.BaseHTTPRequestHandler):
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+        open(sys.argv[2], "a").write(json.dumps(body) + "\n")
+        msgs = body["messages"]
+        question = [m for m in msgs if m["role"] == "user"][-1]["content"]
+        done = [m for m in msgs if m["role"] == "tool"]
+        if not done:
+            chunks = call("set_observant_settings", {"name": "Gefragt"}) if "rename" in question else call("day_summary", {})
+        else:
+            try:
+                got = json.loads(done[-1]["content"])
+            except ValueError:
+                got = None
+            chunks = say("Visits today: %d." % got["visits"] if isinstance(got, dict) and "visits" in got else "Done.")
+        data = sse(chunks).encode()
+        self.send_response(200)
+        self.send_header("content-type", "text/event-stream")
+        self.send_header("content-length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+    def log_message(self, *args): pass
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[1])), H).serve_forever()
+' "$1" "$2" >/dev/null 2>&1
+}
+
+ask_json() { curl -s -w '\n%{http_code}' -X POST -H 'content-type: application/json' -d "$3" "http://$1:8080$2"; }
+
+# The endpoint answers /ask from a read tool's reply on today's visits: the board's chat over the visit log.
+ask_reads_a_tool() {
+  local out
+  out="$(ask_json "$1" /ask '{"question": "How many visits were there today?"}')" || return 1
+  [ "$(printf '%s\n' "${out}" | tail -n1)" = 200 ] || { printf '      %s\n' "${out}"; return 1; }
+  printf '%s\n' "${out}" | sed '$d' | jq -e '.answered_by == "endpoint" and .tool_calls[0].name == "day_summary"
+    and .tool_calls[0].ok and (.answer | test("^Visits today: [1-9]"))' >/dev/null
+}
+
+# The settings act waits: 202, nothing changed; a denial keeps the name, an approval sets it.
+ask_act_needs_approval() {
+  local out waiting answer
+  for answer in false true; do
+    out="$(ask_json "$1" /ask '{"question": "Will you rename the camera to Gefragt?"}')" || return 1
+    [ "$(printf '%s\n' "${out}" | tail -n1)" = 202 ] || { printf '      %s\n' "${out}"; return 1; }
+    waiting="$(printf '%s\n' "${out}" | sed '$d' | jq -c '.approval_needed')"
+    [ "$(jq -r .name <<<"${waiting}")" = set_observant_settings ] || return 1
+    healthz_holds "$1" '.name == "Paket-Test"' || return 1
+    out="$(ask_json "$1" /ask/approve "$(jq -c --argjson a "${answer}" '{run_id, call_id, approve: $a}' <<<"${waiting}")")" || return 1
+    [ "$(printf '%s\n' "${out}" | tail -n1)" = 200 ] || { printf '      %s\n' "${out}"; return 1; }
+    printf '%s\n' "${out}" | sed '$d' | jq -e --argjson a "${answer}" '.tool_calls[0].ok == $a' >/dev/null || return 1
+  done
+  healthz_holds "$1" '.name == "Gefragt"'
 }
 
 visit_remembered() {
@@ -521,6 +594,15 @@ check_service "${work}/worst-order.log" "a fresh registry that lists webrtcsink'
   fresh_registry_worst_order_streams
 
 ip="$(hostname -I | awk '{print $1}')"
+# The detector contract's other half (TP-W1.9): a blank frame, seen by the running model, finds nothing.
+ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x480 -frames:v 1 "${work}/blank.png"
+start_service "${work}/blank.log" "${prefix}/observant" --camera "image:${work}/blank.png" --inference on --fps 5
+pid=$!
+check "/healthz shows the model at work on the blank frame" healthz_within "${ip}" 120 '.frame_age_s <= 2 and .model_age_s <= 10'
+sleep 3
+check "a blank frame puts nothing in view" healthz_holds "${ip}" '.detection.in_view | not'
+stop_service "${pid}"
+check "the bundled model finds no cat in a blank frame" log_lacks 'cat in view' "${work}/blank.log"
 webhook_receiver 18999 "${work}/webhook.jsonl" &
 receiver=$!
 start_service "${work}/photo.log" "${prefix}/observant" --camera "image:${photo}" --inference on --fps 5 \
@@ -554,6 +636,7 @@ check "main.dart.wasm goes out as the packaged zopfli .gz" packaged_gz_served "$
 check "the web build ships without the renderers and debug maps no browser fetches" web_pruned
 check "the board serves /app/'s ORT Web and model mirror (TP-W8.10)" mirror_served "${ip}"
 check "every file the server gzips ships its zopfli .gz" web_precompressed
+check "the board's page names its host, so its AI and Images pages stay hidden" board_marker_served "${ip}"
 check "a restart keeps the visit the photo counted" visit_remembered "${ip}"
 check "a restart closes the visit the stop cut short, at its last sighting" visit_closed "${ip}" 2
 check "a restart keeps the arrival frame" jpeg_at "${ip}" /arrival.jpg
@@ -575,6 +658,21 @@ check "the photo's cat arrives as the camera starts" wait_cat "${ip}"
 check "marking it not a cat ends its visit" not_a_cat_ends_the_visit "${ip}"
 check "watched again, a cat that does not move starts no visit" still_cat_starts_no_visit "${ip}" "${started}"
 stop_service "${pid}"
+
+# The board's chat (TP-W6.8): the packaged service asks an OpenAI-compatible endpoint, reads a tool, waits for Approve.
+scripted_endpoint 18998 "${work}/endpoint.jsonl" &
+endpoint=$!
+start_service "${work}/ask.log" "${prefix}/observant" --camera test --inference off \
+  --llm-base-url http://127.0.0.1:18998 --llm-model scripted
+pid=$!
+check "the page and /healthz answer with an endpoint set" wait_healthz "${ip}"
+check_service "${work}/ask.log" "/ask answers through the endpoint from a read tool on today's visits" ask_reads_a_tool "${ip}"
+check_service "${work}/ask.log" "/ask's settings act waits for Approve: a denial keeps the name, an approval sets it" \
+  ask_act_needs_approval "${ip}"
+check "the endpoint was offered the read tools and the act" jq -se \
+  'any(.[]; [.tools[]?.function.name] | contains(["day_summary", "set_observant_settings"]))' "${work}/endpoint.jsonl"
+stop_service "${pid}"
+kill "${endpoint}" 2>/dev/null
 
 echo 'rotate = 180' >>"${config}"
 dpkg -i "${deb}" </dev/null >"${work}/upgrade.log" 2>&1

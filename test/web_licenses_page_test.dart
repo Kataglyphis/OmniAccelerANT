@@ -22,6 +22,7 @@ import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/web_license_inventory.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 const String _asyncText = 'BSD 3-Clause, the Dart project authors';
 const String _ortText = 'MIT License, Microsoft Corporation';
@@ -135,7 +136,10 @@ AppAttributes _appAttributes() => AppAttributes(
     disableFooter: true,
   ),
   userSettings: _userSettings(),
-  screenConfigurations: OmniScreenConfigurations(blogPageConfigs: const []),
+  screenConfigurations: OmniScreenConfigurations(
+    blogPageConfigs: const [],
+    target: AppTarget.desktop,
+  ),
   railAnimation: CurvedAnimation(
     parent: kAlwaysCompleteAnimation,
     curve: Curves.linear,
@@ -286,12 +290,6 @@ void main() {
         'reconnectionTimeoutMs': 5000,
         'stunServers': <String>[],
         'turnServers': <String>[],
-        'video': <String, int>{
-          'defaultWidth': 1280,
-          'defaultHeight': 720,
-          'defaultFramerate': 30,
-          'defaultBitrateKbps': 2000,
-        },
         'texture': <String, int>{'width': 640, 'height': 480},
         'android': <String, int>{'width': 320, 'height': 240, 'fps': 15},
       },
@@ -302,6 +300,7 @@ void main() {
         blogDependentAppAttributes: OmniBlogDependentAppAttributes(
           blogDependentScreenConfigurations: OmniScreenConfigurations(
             blogPageConfigs: const [],
+            target: AppTarget.desktop,
           ),
           blockSettings: const [],
           webrtcSettings: webrtcSettings,

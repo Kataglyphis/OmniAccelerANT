@@ -36,6 +36,13 @@ android {
         }
     }
 
+    // Extracted, not mapped from the APK: the Rust core finds the chain GenAI beside itself through /proc/self/maps (TP-W2.4).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -47,6 +54,21 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// The image's ONNX Runtime and GenAI for Android beside the Rust core, so the AI page decodes on the device (TP-W2.4).
+val ortRootAndroid: String? = System.getenv("ONNXRUNTIME_ROOT_ANDROID")
+val ortJniDir = layout.buildDirectory.dir("ort-jni").get().asFile
+if (ortRootAndroid != null && file("$ortRootAndroid/lib/libonnxruntime-genai.so").exists()) {
+    val abi = rootProject.extra["kataglyphisAbi"] as String
+    val stageOrtJni = tasks.register<Copy>("stageOrtJni") {
+        from("$ortRootAndroid/lib") { include("libonnxruntime.so", "libonnxruntime-genai.so") }
+        into(ortJniDir.resolve(abi))
+    }
+    android.sourceSets.getByName("main").jniLibs.srcDir(ortJniDir)
+    tasks.named("preBuild") { dependsOn(stageOrtJni) }
+} else if (ortRootAndroid != null) {
+    logger.warn("ONNXRUNTIME_ROOT_ANDROID has no libonnxruntime-genai.so (an image before LAI-H6): the APK runs text through an endpoint only")
 }
 
 kotlin {

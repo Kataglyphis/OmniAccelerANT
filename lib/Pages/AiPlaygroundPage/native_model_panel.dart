@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -79,11 +80,10 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
                 Text(l10n.aiModelsNote),
                 for (final model in store.catalog) ..._row(model, l10n),
                 if (failure != null || store.error != null)
-                  Text(
+                  StatusNotice.error(
                     failure != null
                         ? describeModelFailure(failure, l10n)
                         : l10n.aiError(store.error!),
-                    style: TextStyle(color: theme.colorScheme.error),
                   ),
               ],
             ),

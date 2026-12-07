@@ -54,7 +54,7 @@ run_flutter_common_checks "$STRICT_CHECKS" --extra-package third_party/ANThology
 echo "=== Local inference under dart2wasm, and the worker's fallback reasons in Chrome ==="
 # Firefox and Safari get dart2js, Chrome dart2wasm, so the binding is tested under both.
 flutter test --platform chrome --wasm test/inference_backend_web_test.dart test/inference_provenance_test.dart \
-  test/image_detection_page_test.dart test/text_engine_web_test.dart
+  test/image_detection_page_test.dart test/text_engine_web_test.dart test/host_marker_web_test.dart
 bash scripts/linux/tests/test-web-inference-fallbacks.sh
 
 echo "=== The browser camera in Chrome: its fake camera, then no camera and no grant ==="
@@ -75,11 +75,19 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
     bash "$(antfrastructure_path linux/webserver/scripts/flutter_integration_smoke_test.sh)" http://127.0.0.1:8080
 )
 
+echo "=== The Device page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
+bash scripts/linux/tests/test-web-serial-link.sh
+
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web
 
 echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a schema under llguidance, the agent loop, the cache ==="
 bash scripts/linux/tests/test-web-text-generation.sh build/web
+
+echo "=== The playground's real SmolLM2 from the lock in Chrome, answering Paris on the CPU build (TP-W2.2) ==="
+OMNI_WEB_TEXT_LLM=1 bash scripts/linux/tests/test-web-text-generation.sh build/web
+# Qwen3-0.6B by name from the same lock: Paris, and one get_weather call for Paris (TP-W6.6).
+OMNI_WEB_TEXT_LLM=qwen3 bash scripts/linux/tests/test-web-text-generation.sh build/web
 
 echo "=== Browser smoke: all routes, local assets, no external hosts ==="
 bash scripts/linux/check-web-browser.sh

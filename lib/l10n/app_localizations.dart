@@ -657,6 +657,24 @@ abstract class AppLocalizations {
   /// **'Device'**
   String get deviceNav;
 
+  /// No description provided for @deviceWebSerialMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser has no Web Serial. Open the page in Chromium, Chrome or Edge, over HTTPS or on localhost; Firefox and Safari cannot reach the board.'**
+  String get deviceWebSerialMissing;
+
+  /// No description provided for @deviceWebSerialAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a board'**
+  String get deviceWebSerialAdd;
+
+  /// No description provided for @deviceWebSerialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the board: the browser asks which serial port this page may open.'**
+  String get deviceWebSerialHint;
+
   /// No description provided for @cameraSettingsTitle.
   ///
   /// In en, this message translates to:
@@ -2048,6 +2066,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 class} other{{count} classes}}'**
   String classCount(int count);
+
+  /// No description provided for @cameraStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get cameraStopped;
+
+  /// No description provided for @detectionFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found'**
+  String detectionFound(int count);
+
+  /// No description provided for @classesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get classesAll;
+
+  /// Screen-reader label of the detection overlay
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found: {objects}'**
+  String detectionSummary(int count, String objects);
+
+  /// No description provided for @detectionNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get detectionNone;
 }
 
 class _AppLocalizationsDelegate

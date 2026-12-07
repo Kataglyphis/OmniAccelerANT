@@ -5,19 +5,19 @@ import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_web.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
-import 'package:omni_accelerant/src/camera/local_camera.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
@@ -25,11 +25,15 @@ import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 /// The Images page's route: off the rail, which has no room for a seventh entry on a phone.
 const String imageDetectionRoute = '/imageDetection';
 
-/// Whether this target runs the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
+/// The targets that run the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
+const Set<AppTarget> imageDetectionTargets = <AppTarget>{
+  AppTarget.web,
+  AppTarget.desktop,
+};
+
+/// Whether this build runs the Images page; elsewhere it has neither a route nor a link.
 bool imageDetectionAvailable() =>
-    kIsWeb ||
-    defaultTargetPlatform == TargetPlatform.linux ||
-    defaultTargetPlatform == TargetPlatform.windows;
+    imageDetectionTargets.contains(currentAppTarget);
 
 /// The way to the Images page from the AI page, where the hosted app opens; absent where the page cannot run.
 class ImageDetectionLink extends StatelessWidget {
@@ -62,9 +66,9 @@ class ImageDetectionPage extends StatefulWidget {
     required this.appAttributes,
     required this.footer,
     this.backend,
+    this.createBackend,
     this.fileActions,
     this.listenForDrops,
-    this.camera,
   });
 
   final AppAttributes appAttributes;
@@ -73,15 +77,15 @@ class ImageDetectionPage extends StatefulWidget {
   /// Injected by widget tests; production makes the platform's own.
   final InferenceBackend? backend;
 
+  /// Injected by widget tests; production starts a worker per detector choice.
+  final DetectorBackendFactory? createBackend;
+
   /// Injected by widget tests; production takes the nearest [FileActionsScope]'s dialog.
   final FileActions? fileActions;
 
   /// Injected by widget tests; production listens for files dropped on the page.
   final void Function() Function(void Function(Uint8List bytes))?
   listenForDrops;
-
-  /// Injected by widget tests; production uses the browser's camera.
-  final LocalCamera? camera;
 
   @override
   State<ImageDetectionPage> createState() => _ImageDetectionPageState();
@@ -90,8 +94,9 @@ class ImageDetectionPage extends StatefulWidget {
 class _ImageDetectionPageState extends State<ImageDetectionPage> {
   static const double threshold = imageDetectionThreshold;
 
-  late final InferenceBackend _backend;
+  late InferenceBackend _backend;
   late final bool _ownsBackend;
+  BrowserTextBackend _detector = browserDetectorBackend.value;
   late final void Function() _stopDrops;
   InferenceProbe? _probe;
   Uint8List? _image;
@@ -101,7 +106,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   void initState() {
     super.initState();
     _ownsBackend = widget.backend == null;
-    _backend = widget.backend ?? createInferenceBackend();
+    _backend = widget.backend ?? _make(_detector);
     _stopDrops = (widget.listenForDrops ?? listenForDroppedImages)(_detect);
     // The plan fetches only the manifest, so the panel says what this browser gets before any download.
     _run(_backend.plan);
@@ -112,6 +117,27 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
     _stopDrops();
     if (_ownsBackend) _backend.dispose();
     super.dispose();
+  }
+
+  InferenceBackend _make(BrowserTextBackend detector) =>
+      (widget.createBackend ?? _platformBackend)(detector);
+
+  static InferenceBackend _platformBackend(BrowserTextBackend detector) =>
+      createInferenceBackend(detector: detector);
+
+  /// Another detector choice: a fresh worker plans it, and the old one goes with its result.
+  Future<void> _choose(BrowserTextBackend detector) async {
+    browserDetectorBackend.value = detector;
+    setState(() {
+      _detector = detector;
+      _probe = null;
+      _image = null;
+    });
+    if (_ownsBackend) {
+      _backend.dispose();
+      _backend = _make(detector);
+    }
+    await _run(_backend.plan);
   }
 
   Future<void> _run(Future<InferenceProbe> Function() step) async {
@@ -200,6 +226,11 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
                   const SizedBox(height: 8),
                   Text(l10n.imageDetectionHint),
                   const SizedBox(height: 12),
+                  DetectorBackendPicker(
+                    value: _detector,
+                    onChanged: _busy ? null : _choose,
+                  ),
+                  const SizedBox(height: 12),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: FilledButton.icon(
@@ -218,17 +249,6 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
                   const SizedBox(height: 12),
                   if (image != null && detection != null)
                     ..._result(image, detection, probe!, l10n),
-                  Text(
-                    l10n.cameraDetectionTitle,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  CameraDetectionView(
-                    backend: _backend,
-                    camera: widget.camera,
-                    threshold: threshold,
-                  ),
-                  const SizedBox(height: 12),
                   if (probe == null)
                     Text(l10n.inferencePlanning)
                   else

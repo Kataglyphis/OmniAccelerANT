@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
@@ -34,9 +35,13 @@ String _genAiEngine(PlaygroundSettings settings) {
   return name.isEmpty ? engine : '$engine · $name';
 }
 
-/// Whether the AI page offers its Agent tab: the web runs the loop in its worker, Android has no local text (TP-W2.4).
-bool agentTabOffered({required bool web, required TargetPlatform platform}) =>
-    web || platform != TargetPlatform.android;
+/// Whether the AI page offers its Agent tab: the web runs the loop in its worker, Android once its APK carries the
+/// chain GenAI ([localText], TP-W2.4). [localText] asks the bridge, so it runs on Android only.
+bool agentTabOffered({
+  required bool web,
+  required TargetPlatform platform,
+  required bool Function() localText,
+}) => web || platform != TargetPlatform.android || localText();
 
 /// Chat with a language model: the chain GenAI on Linux and Windows, SmolLM2 in the browser on the web, or any OpenAI-compatible endpoint.
 class AiPlaygroundPage extends StatefulWidget {
@@ -67,7 +72,11 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
   late final NativeModelStore? _models = kIsWeb ? null : NativeModelStore();
 
   late final AgentModeController? _agent =
-      agentTabOffered(web: kIsWeb, platform: defaultTargetPlatform)
+      agentTabOffered(
+        web: kIsWeb,
+        platform: defaultTargetPlatform,
+        localText: () => _controller.client.localAvailable,
+      )
       ? switch (_controller.client.browser) {
           final BrowserTextModel browser => AgentModeController(
             bridge: BrowserAgentBridge(browser),
@@ -133,10 +142,10 @@ class AiPlaygroundView extends StatelessWidget {
   /// The last round's failure: a typed one by name, anything else as its message.
   Widget _failure(BuildContext context, AppLocalizations l10n) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Text(switch (controller.failure) {
+    child: StatusNotice.error(switch (controller.failure) {
       final TextFailure failure => describeTextFailure(failure, l10n),
       null => l10n.aiError(controller.error!),
-    }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+    }),
   );
 
   @override

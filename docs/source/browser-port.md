@@ -13,13 +13,13 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | Function | Native today | Web today | In the browser | Risk |
 | --- | --- | --- | --- | --- |
 | Still-image detection | Linux and Windows: the native Images page, a picture from the system's file dialog through the bridge's `detectRgba`; Android: none. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
-| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Images page's camera view: `getUserMedia` frames to the worker, boxes over the video, fps and ms. The Stream page's `RustWebcamView` does not run on the web | Done on the Images page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
+| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Stream page's browser camera: `getUserMedia` frames to the worker, boxes over the video, fps and ms, and the same threshold and class filter (`lib/src/camera_view/`). `RustWebcamView` does not run on the web | Done on the Stream page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
 | Text AI: AI Playground | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
 | Text AI on ObservANT (`/ask`, `/summary`) | None | Works | Stays a remote mode | Low |
-| ESP32 device | Linux and Windows over Rust `serialport` | None: the page says the web has no serial port | Web Serial with the `no_std` protocol crate, and the link from a detection to the board | Medium: USB serial only in desktop Chromium |
+| ESP32 device | Linux and Windows over Rust `serialport` | Web Serial in Chromium over HTTPS or localhost, a refusal elsewhere: see [The ESP32 over Web Serial](#the-esp32-over-web-serial) | Open: the link from a browser detection to the board | Medium: USB serial only in desktop Chromium |
 | Storage | Files | The playground uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
 | Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
 | Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [project operations](project-operations.md#the-web-builds-license-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
@@ -76,7 +76,8 @@ proxy worker does not work with the WebGPU provider.
 - The camera lives in `lib/src/camera/`. `local_camera_web.dart` calls `getUserMedia`, lists the video inputs,
   shows its `<video>` as a platform view, and grabs a `WebCameraFrame` (an `ImageBitmap`) from the video.
   A refusal maps to a `CameraRefusal`, and the page has its own text for each one.
-- The Images page's camera view (`camera_detection_view.dart`) sends the next frame only after the last answer.
+- The Stream page's browser camera (`camera_detection_view.dart`) sends the next frame only after the last answer. Its
+  class filter offers the worker's `classNames` and filters the answer; its threshold goes with each frame.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
 - `omni_web_app_build` builds `web/vision/` with OxidANT's `scripts/linux/vision-core-web.sh`, which also checks
@@ -267,6 +268,27 @@ denial Chrome itself must refuse a plain `fetch` from the page, so the fixture r
 the permission is granted, the same page connects. The decisions themselves have unit tests:
 `test/observant_address_test.dart`, `test/remote_access_test.dart`,
 `test/remote_observant_controller_test.dart` and `test/remote_observant_panel_test.dart`.
+
+### The ESP32 over Web Serial
+
+TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-serial.mjs`.
+
+- The frames come from OxidANT's `kataglyphis_esp32_proto_web`, the desktop's protocol crate as wasm.
+  `omni_esp32_proto_web` builds it into `web/esp32/` after OxidANT's replay against native.
+- The link keeps the desktop's rules from OxidANT `crates/esp32/src/link.rs`. It opens at 115200 baud and greets
+  every 500 ms until the board's `Hello`. Six seconds without a frame end it. Events are the same `Esp32Event` JSON.
+- Web Serial lists no ports. *Add a board* opens the browser's chooser; a granted port is `serial:<index>` of
+  `navigator.serial.getPorts()`. A dismissed chooser changes nothing.
+- Firefox, Safari and plain-HTTP origins have no Web Serial, so the page shows a refusal there. The board's own
+  page is plain HTTP, so its rail has no Device page.
+
+Tests:
+
+- `scripts/linux/tests/test-web-serial-link.sh` runs the module in node with the real wasm and a stand-in port.
+  It covers the handshake, split frames after boot noise, telemetry, commands, and both disconnects.
+- `test/esp32_web_messages_test.dart` checks the JSON both sides read.
+- `test/device_page_test.dart` checks the refusal and the chooser.
+- The hand test with a board runs in Chromium.
 
 ## Hosting
 

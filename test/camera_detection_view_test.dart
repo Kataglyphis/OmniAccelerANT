@@ -1,9 +1,13 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
@@ -55,6 +59,11 @@ class _FakeCamera implements LocalCamera {
 /// A backend that answers each frame once the test lets it.
 class _FrameBackend implements InferenceBackend {
   final List<Completer<InferenceProbe>> frames = [];
+  final List<double> thresholds = [];
+
+  @override
+  Future<InferenceProbe> classNames() async =>
+      const InferenceProbe(classNames: ['person', 'bicycle', 'cat']);
 
   @override
   Future<InferenceProbe> detectFrame(
@@ -63,6 +72,7 @@ class _FrameBackend implements InferenceBackend {
   }) {
     final answer = Completer<InferenceProbe>();
     frames.add(answer);
+    thresholds.add(threshold);
     return answer.future;
   }
 
@@ -103,6 +113,42 @@ InferenceProbe _cat(double ms) => InferenceProbe(
   ),
 );
 
+/// A cat and a person, the person under the cat's score.
+InferenceProbe _catAndPerson() => const InferenceProbe(
+  detection: ImageDetection(
+    width: 640,
+    height: 480,
+    ms: {'run': 8},
+    detections: [
+      Detection(
+        x1: 10,
+        y1: 10,
+        x2: 100,
+        y2: 100,
+        score: 0.9,
+        classId: 2,
+        label: 'cat',
+      ),
+      Detection(
+        x1: 200,
+        y1: 10,
+        x2: 300,
+        y2: 200,
+        score: 0.6,
+        classId: 0,
+        label: 'person',
+      ),
+    ],
+  ),
+);
+
+List<String> _drawn(WidgetTester tester) => tester
+    .widget<DetectionOverlay>(find.byType(DetectionOverlay))
+    .frame
+    .boxes
+    .map((box) => box.label)
+    .toList();
+
 Widget _host(Widget child) => MaterialApp(
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
@@ -140,6 +186,10 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
       expect(find.textContaining('12 ms'), findsOneWidget);
+      // TP-W9.2: the browser's camera draws through the same frame, overlay and stats as the native one.
+      expect(find.byType(DetectionFrame), findsOneWidget);
+      expect(find.byType(DetectionOverlay), findsOneWidget);
+      expect(find.byType(DetectionStats), findsOneWidget);
       expect(find.byKey(const Key('camera-device')), findsOneWidget);
       expect(
         backend.frames,
@@ -152,6 +202,56 @@ void main() {
       await tester.pump();
       expect(camera.closed, 1);
       expect(find.byKey(const Key('camera-start')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the class filter and the threshold apply to the next frame (TP-W5.2)',
+    (tester) async {
+      final backend = _FrameBackend();
+      final settings = DetectionSettings(scoreThreshold: 0.4);
+      await tester.pumpWidget(
+        _host(
+          CameraDetectionView(
+            backend: backend,
+            camera: _FakeCamera(),
+            settings: settings,
+            video: const SizedBox(),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(const Key('camera-start')));
+      await tester.pump();
+      await tester.pump();
+      backend.frames.single.complete(_catAndPerson());
+      await tester.pump();
+      await tester.pump();
+      expect(_drawn(tester), ['cat', 'person']);
+      expect(find.textContaining('2 found'), findsOneWidget);
+
+      // The filter offers the worker's names; picking person drops the cat at once.
+      await tester.tap(find.byKey(const ValueKey<String>('classPicker')));
+      await tester.pumpAndSettle();
+      expect(find.text('bicycle'), findsOneWidget);
+      await tester.tap(find.text('person').last);
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(settings.classes, [0]);
+      expect(_drawn(tester), ['person']);
+      expect(find.textContaining('1 found'), findsOneWidget);
+
+      // A higher threshold reaches the worker with the next frame and drops the person under it here.
+      settings.setThreshold(0.7);
+      await tester.pump();
+      expect(_drawn(tester), isEmpty);
+      backend.frames.last.complete(_catAndPerson());
+      await tester.pump();
+      await tester.pump();
+      expect(backend.thresholds.last, 0.7);
+      await tester.tap(find.byKey(const Key('camera-stop')));
+      await tester.pump();
     },
   );
 

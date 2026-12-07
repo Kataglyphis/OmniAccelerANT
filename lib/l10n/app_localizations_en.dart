@@ -341,6 +341,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceNav => 'Device';
 
   @override
+  String get deviceWebSerialMissing =>
+      'This browser has no Web Serial. Open the page in Chromium, Chrome or Edge, over HTTPS or on localhost; Firefox and Safari cannot reach the board.';
+
+  @override
+  String get deviceWebSerialAdd => 'Add a board';
+
+  @override
+  String get deviceWebSerialHint =>
+      'Add the board: the browser asks which serial port this page may open.';
+
+  @override
   String get cameraSettingsTitle => 'Camera settings';
 
   @override
@@ -1237,4 +1248,23 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cameraStopped => 'Stopped';
+
+  @override
+  String detectionFound(int count) {
+    return '$count found';
+  }
+
+  @override
+  String get classesAll => 'All classes';
+
+  @override
+  String detectionSummary(int count, String objects) {
+    return '$count found: $objects';
+  }
+
+  @override
+  String get detectionNone => 'Nothing found';
 }

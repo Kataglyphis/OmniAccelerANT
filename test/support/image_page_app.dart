@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 /// Pumps the page [build] makes from test attributes and a footer, in [locale], on a tall view.
 Future<void> pumpImagePage(
@@ -42,7 +43,10 @@ Future<void> pumpImagePage(
       disableFooter: true,
     ),
     userSettings: userSettings,
-    screenConfigurations: OmniScreenConfigurations(blogPageConfigs: const []),
+    screenConfigurations: OmniScreenConfigurations(
+      blogPageConfigs: const [],
+      target: AppTarget.desktop,
+    ),
     railAnimation: CurvedAnimation(
       parent: kAlwaysCompleteAnimation,
       curve: Curves.linear,

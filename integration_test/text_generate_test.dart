@@ -261,6 +261,67 @@ void main() {
     },
   );
 
+  // ModelANT's tool-calling-v1 case `weather-in-paris`, run by the app: the catalog's Qwen3-0.6B, greedy (TP-W6.6).
+  test('Qwen3-0.6B from the catalog calls get_weather for Paris, not set_thermostat', () async {
+    final models = NativeModelStore(root: () async => _modelRoot);
+    addTearDown(models.dispose);
+    await models.load();
+    final qwen = models.catalog.singleWhere((m) => m.name == 'qwen3_0_6b-cpu');
+    final dir = await models.download(qwen);
+    expect(
+      dir,
+      isNotNull,
+      reason: '${models.failure?.message} ${models.error}',
+    );
+    TextTool tool(String name, String description, String parameters) =>
+        TextTool(
+          name: name,
+          description: description,
+          parameters: parameters,
+          acts: false,
+        );
+    final events = await textGenerate(
+      source: TextSource(modelDir: dir!, provider: 'cpu'),
+      messages: <TextMessage>[
+        TextMessage(
+          toolCalls: const <TextToolCall>[],
+          role: 'user',
+          content: 'What is the weather in Paris right now?',
+        ),
+      ],
+      options: TextOptions(
+        tools: <TextTool>[
+          tool(
+            'get_weather',
+            'Get the current weather in a city.',
+            '{"type":"object","properties":{"city":{"type":"string","description":"The city\'s name"}},"required":["city"]}',
+          ),
+          tool(
+            'set_thermostat',
+            'Set the home thermostat to a temperature.',
+            '{"type":"object","properties":{"celsius":{"type":"number","description":"The target temperature in degrees Celsius"}},"required":["celsius"]}',
+          ),
+        ],
+        toolChoice: TextToolChoice.auto,
+        maxNewTokens: 256,
+        temperature: 0,
+        topP: 1,
+        topK: 50,
+        stop: const <String>[],
+      ),
+    ).toList();
+    final done = events.last;
+    debugPrint(
+      'Qwen3-0.6B calls: ${done.toolCalls.map((c) => '${c.name} ${c.arguments}').toList()}',
+    );
+    expect(done.failure, isNull);
+    expect(done.toolCalls, hasLength(1));
+    expect(done.toolCalls.single.name, 'get_weather');
+    expect(jsonDecode(done.toolCalls.single.arguments), <String, Object?>{
+      'city': 'Paris',
+    });
+  });
+
   test(
     'the playground sends seed, response_format and stop to the endpoint',
     () async {

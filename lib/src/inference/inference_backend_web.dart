@@ -9,6 +9,7 @@ import 'package:web/web.dart' as web;
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/camera/local_camera_web.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 
 /// Makes the module worker; a test hands in one of its own.
 typedef InferenceWorkerFactory = web.Worker Function();
@@ -20,14 +21,21 @@ web.Worker appInferenceWorker() => web.Worker(
 );
 
 /// The web build's side: the worker plans and loads the hub's ORT Web build off the UI thread.
-InferenceBackend createInferenceBackend() => WebInferenceBackend();
+/// [detector] is where it detects: a worker runs one ORT build, so another choice takes another backend (TP-W4.4).
+InferenceBackend createInferenceBackend({
+  BrowserTextBackend detector = BrowserTextBackend.auto,
+}) => WebInferenceBackend(detector: detector);
 
 /// Talks to the inference worker in JSON strings, so dart2js and dart2wasm pass the same plain values.
 class WebInferenceBackend implements InferenceBackend {
   WebInferenceBackend({
     InferenceWorkerFactory? createWorker,
     this.timeout = const Duration(minutes: 5),
+    this.detector = BrowserTextBackend.auto,
   }) : _createWorker = createWorker ?? appInferenceWorker;
+
+  /// The detector's backend, as the AI page's: auto is WebGPU on a real GPU, otherwise the CPU build.
+  final BrowserTextBackend detector;
 
   final InferenceWorkerFactory _createWorker;
 
@@ -46,6 +54,9 @@ class WebInferenceBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detect(Uint8List image, {double threshold = 0.4}) =>
       _ask('detect', image: image, threshold: threshold);
+
+  @override
+  Future<InferenceProbe> classNames() => _ask('classNames');
 
   @override
   Future<InferenceProbe> detectFrame(
@@ -101,7 +112,12 @@ class WebInferenceBackend implements InferenceBackend {
     final id = ++_nextId;
     final answer = Completer<InferenceProbe>();
     _pending[id] = answer;
-    final request = jsonEncode({'id': id, 'op': op, 'threshold': ?threshold});
+    final request = jsonEncode({
+      'id': id,
+      'op': op,
+      'threshold': ?threshold,
+      'backend': detector.name,
+    });
     if (frame != null) {
       // Transferred, not copied: the worker reads it once and closes it, so video memory is freed per frame.
       final carried = JSObject()

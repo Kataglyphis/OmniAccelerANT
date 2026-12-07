@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
@@ -166,7 +167,7 @@ class _CameraPeersState extends State<CameraPeers> {
                   final status? => detectionLine(l10n, status, now, locale),
                   null => (
                     Icons.cloud_off,
-                    Colors.orange,
+                    StatusTone.warning,
                     l10n.observantPeerUnreachable,
                   ),
                 },
@@ -189,11 +190,11 @@ class _PeerCard extends StatelessWidget {
   final String origin;
   final DetectionStatus? status;
   final Widget picture;
-  final (IconData, Color?, String) line;
+  final (IconData, StatusTone, String) line;
 
   @override
   Widget build(BuildContext context) {
-    final (icon, color, text) = line;
+    final (icon, tone, text) = line;
     final name = status?.name ?? '';
     return Link(
       uri: Uri.parse('$origin/#/stream'),
@@ -223,7 +224,11 @@ class _PeerCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   spacing: 4,
                   children: [
-                    Icon(icon, size: 16, color: color),
+                    Icon(
+                      icon,
+                      size: 16,
+                      color: statusColors(context, tone).foreground,
+                    ),
                     Flexible(
                       child: Text(
                         text,

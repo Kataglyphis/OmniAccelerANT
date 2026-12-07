@@ -1,12 +1,13 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/StreamPage/observant_health.dart';
 import 'package:omni_accelerant/Pages/StreamPage/poll_gate.dart';
-import 'package:omni_accelerant/src/inference/execution_providers.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/utils/json_utils.dart';
 import 'package:url_launcher/link.dart';
 
@@ -38,7 +39,11 @@ class DetectionStatus {
     this.dark = false,
     this.rotate,
     this.engine,
+    this.boxes,
   });
+
+  /// Boxes ObservANT draws into the picture now; `null` from a camera that does not list them.
+  final int? boxes;
 
   /// What runs ObservANT's model, `ort on cpu`; `null` from a camera that does not say.
   final String? engine;
@@ -92,6 +97,10 @@ class DetectionStatus {
       dark: health.dark,
       rotate: health.rotate,
       engine: health.engine,
+      boxes: switch (health.boxes) {
+        final List<Object?> boxes => boxes.length,
+        _ => null,
+      },
       pixelated: health.pixelated,
       peers: health.peers,
       problem: health.problem,
@@ -110,8 +119,8 @@ class DetectionStatus {
   }
 }
 
-/// What [status] says about the cat in one line, with its icon and colour.
-(IconData, Color?, String) detectionLine(
+/// What [status] says about the cat in one line, with its icon and tone.
+(IconData, StatusTone, String) detectionLine(
   AppLocalizations l10n,
   DetectionStatus status,
   DateTime now,
@@ -127,16 +136,20 @@ class DetectionStatus {
       open == null ? status.classes : <String>[open],
       locale.split(RegExp('[_-]')).first,
     );
-    return (Icons.pets, Colors.green, l10n.detectionInView(what));
+    return (Icons.pets, StatusTone.success, l10n.detectionInView(what));
   }
   if (status.dark) {
-    return (Icons.nights_stay, Colors.blueGrey, l10n.detectionTooDark);
+    return (Icons.nights_stay, StatusTone.warning, l10n.detectionTooDark);
   }
   if (lastSeen != null) {
     final when = formatLastSeen(lastSeen, now, locale);
-    return (Icons.history, null, l10n.detectionLastSeen(when));
+    return (Icons.history, StatusTone.neutral, l10n.detectionLastSeen(when));
   }
-  return (Icons.visibility_off_outlined, null, l10n.detectionNotSeenYet);
+  return (
+    Icons.visibility_off_outlined,
+    StatusTone.neutral,
+    l10n.detectionNotSeenYet,
+  );
 }
 
 /// `14:32` for today, `Oct 11 14:32` for an earlier day, in [locale].
@@ -314,10 +327,10 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
     final now = DateTime.now();
-    final (icon, color, text) = switch (_unreachableSince) {
+    final (icon, tone, text) = switch (_unreachableSince) {
       final since? => (
         Icons.cloud_off,
-        Colors.orange,
+        StatusTone.warning,
         l10n.observantUnreachable(formatLastSeen(since, now, locale)),
       ),
       null => detectionLine(l10n, status, now, locale),
@@ -352,18 +365,16 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
             ],
           ),
         if (status.problem case final problem? when _unreachableSince == null)
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              const Icon(Icons.warning_amber, size: 18, color: Colors.orange),
-              Flexible(child: Text(l10n.observantProblem(problem))),
-            ],
+          StatusLine(
+            tone: StatusTone.warning,
+            icon: Icons.warning_amber,
+            text: l10n.observantProblem(problem),
           ),
-        if (status.engine case final engine? when _unreachableSince == null)
-          ExecutionProviderChip(
-            engine: engine,
-            textKey: const ValueKey<String>('remoteInferenceProvider'),
+        if (_unreachableSince == null)
+          DetectionStats(
+            count: status.boxes,
+            engine: status.engine,
+            engineKey: const ValueKey<String>('remoteInferenceProvider'),
           ),
         if (status.pixelated)
           Row(
@@ -374,15 +385,7 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
               Flexible(child: Text(l10n.observantPixelated)),
             ],
           ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 6,
-          children: [
-            Icon(icon, size: 18, color: color),
-            // Flexible, so a long German line wraps on a narrow phone instead of overflowing.
-            Flexible(child: Text(text)),
-          ],
-        ),
+        StatusLine(tone: tone, icon: icon, text: text),
         if (status.recent.isNotEmpty)
           Text(
             l10n.detectionRecentVisits(

@@ -31,8 +31,16 @@ class DefaultTextClient implements TextClient {
   @override
   final BrowserTextModel? browser;
 
+  /// False while the bridge is not up, as in widget tests or an APK whose Rust core did not load.
   @override
-  bool get localAvailable => kIsWeb || textLocalAvailable();
+  bool get localAvailable {
+    if (kIsWeb) return true;
+    try {
+      return textLocalAvailable();
+    } on StateError {
+      return false;
+    }
+  }
 
   @override
   Stream<TextEvent> generate(
