@@ -302,7 +302,9 @@ Owned elsewhere:
   check reports `ort on xnnpack` (or `cpu`) for a test-pattern frame.
 - [ ] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
-  Pi 5 shows its camera in the app.
+  Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
+  libcamera, and the element gate requires it there (`with_libcamera`). libcamera itself, with its IPA modules,
+  stays the host's, as in ObservANT's package. Left: OxidANT #77 in the pin, the arm64 lane's run, and the Pi 5.
 - [ ] **TP-W5.5: dated real-camera hand runs** (S, ★★). USB on x64 Linux, a Pi 5, the Windows MSI
   (`mfvideosrc`/`ksvideosrc`) and a Snapdragon; each recorded with date, package and EP. Done when all four are in
   `docs/source/camera-streaming.md`.
