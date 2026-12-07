@@ -112,6 +112,9 @@
      "libonnxruntime_providers_shared.so",
      "libonnxruntime_providers_cuda.so"
     ],
+    "android": [
+     "libonnxruntime.so"
+    ],
     "windows": [
      "onnxruntime.dll",
      "onnxruntime_providers_shared.dll",
@@ -134,6 +137,9 @@
    "source": "https://github.com/microsoft/onnxruntime-genai",
    "files": {
     "linux": [
+     "libonnxruntime-genai.so"
+    ],
+    "android": [
      "libonnxruntime-genai.so"
     ],
     "windows": [
