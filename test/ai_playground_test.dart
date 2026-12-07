@@ -389,6 +389,18 @@ void main() {
     expect(find.textContaining('3 tokens'), findsOneWidget);
   });
 
+  test('the figures carry the thinking count, and none is zero', () {
+    const thought = TextEvent(
+      toolCalls: <TextToolCall>[],
+      kind: TextEventKind.done,
+      finishReason: TextFinishReason.stop,
+      completionTokens: 3,
+      thinkingChars: 120,
+    );
+    expect(figuresOf(thought).thinkingChars, 120);
+    expect(figuresOf(_done).thinkingChars, 0);
+  });
+
   test('settings copy every field and map onto the bridge', () {
     final settings = const PlaygroundSettings().copyWith(
       kind: PlaygroundSourceKind.local,
