@@ -47,7 +47,7 @@ pwsh -File scripts/windows/Invoke-LinuxLane.ps1   # the native Linux lane, in th
 It needs `pwsh` 7 and `nerdctl` (Rancher Desktop on Windows). The other lanes, the Windows
 build and the host prerequisites: [Getting Started](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md). Only want
 ObservANT? A release's package installs it:
-[a new camera in five steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md#installing-it).
+[a new camera in five steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md#installing-it).
 
 ## Documentation
 

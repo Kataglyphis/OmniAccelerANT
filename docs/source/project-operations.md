@@ -96,7 +96,7 @@ to come from the installed or extracted package. This confirms the CPU test's ru
 location; it does not establish GPU execution or physical-device placement.
 An AMD package is then asked for `migraphx` by name, which must fail at the registration of the
 package's own plugin module, and for `auto`, which must run
-([camera-streaming.md § *Linux GPU build selection*](camera-streaming.md#linux-gpu-build-selection)).
+([camera-native.md § *Linux GPU build selection*](camera-native.md#linux-gpu-build-selection)).
 The `gpu-tuple` input defaults to `all`; choose `nvidia-x64` or `amd-x64`
 to build and check a single combination independently of the other candidates.
 Linux arm64 NVIDIA has no candidate: no device proves it (owner, 2026-11-30).

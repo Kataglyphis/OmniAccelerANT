@@ -13,7 +13,7 @@ consumes, so the loop this repo adopted on 2026-09-13 (`scripts/agentic-loop/`,
 
 ## Open — ObservANT
 
-The installable ObservANT: `docs/source/camera-streaming.md` § *The ObservANT package*.
+The installable ObservANT: `docs/source/observant.md`.
 Linux amd64/arm64 ship as a .deb and an AppImage, proven on a Raspberry Pi 5 on
 2026-10-05, and as a flatpak, proven in `:latest` on 2026-10-06. Windows x64 ships as an MSI
 and an MSIX, proven on a Windows 11 host (2026-10-06); arm64 ships the same pair, its MSI
@@ -99,7 +99,7 @@ what the owner's goal still lacks.
     AppImage.
 
 - [b] **The riscv64 `.deb` is built by hand, on the board.** mintberrycrunch built and runs it
-  (2026-10-13; camera-streaming.md § *Field tests on real boards*), but no lane builds or install-tests it:
+  (2026-10-13; observant.md § *Field tests on real boards*), but no lane builds or install-tests it:
   GitHub has no riscv64 runner, `test-observant-package.sh` needs the AppImage, the flatpak and a
   Chrome for Testing that riscv64 lacks, and a Raspberry Pi 5 cannot emulate the image (16 KiB
   pages, `third_party/OxidANT/docs/ci.md` § *The riscv64 lane*). A 4 KiB-page host could run
@@ -273,7 +273,7 @@ Owned elsewhere:
   when a release dry run promotes a receipted package and refuses one without a receipt.
 - [ ] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
   GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
-  camera-streaming.md § *Linux GPU build selection* links the hub's table of driver, CUDA, cuDNN, ROCm and MIGraphX
+  camera-native.md § *Linux GPU build selection* links the hub's table of driver, CUDA, cuDNN, ROCm and MIGraphX
   versions (hub 14f40215), and the clean-host job asks every Linux GPU package (NVIDIA too) for its own device on a
   runner without the runtime: the refusal must name a missing library the package does not ship
   (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
@@ -436,6 +436,10 @@ Owned elsewhere:
 - [ ] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
   badge for each on-request lane's last run and camera-streaming.md's parts are separate pages in
   `generate-docs.sh`'s page list.
+  2026-12-08: camera-streaming.md is split into six pages (`observant.md`, `observant-windows.md`,
+  `camera-webrtc.md`, `camera-native.md`, `camera-performance.md` and the overview), each in the page list, with
+  every link moved. Left: the per-lane badges. A lane run under `on-request.yml` is not its own workflow's run, so a
+  badge needs each lane's status published somewhere, such as a JSON per lane on gh-pages (owner).
 - [ ] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP.
 - [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load

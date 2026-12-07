@@ -32,9 +32,9 @@ camera).
 
 Windows and Linux run webcam inference in Rust and push frames through the plugin's `knt_push_frame`
 C ABI; Android keeps the plugin's MethodChannel pipeline; macOS is no target
-([`camera-streaming.md`](docs/source/camera-streaming.md#rust-owned-webcam-inference-local-no-webrtc)).
+([`camera-streaming.md`](docs/source/camera-native.md#rust-owned-webcam-inference-local-no-webrtc)).
 OxidANT's `observant` crate is the only WebRTC producer; a camera added or moved goes into
-[*Where it runs*](docs/source/camera-streaming.md#where-it-runs). The ESP32-S3 companion:
+[*Where it runs*](docs/source/observant.md#where-it-runs). The ESP32-S3 companion:
 [`esp32.md`](docs/source/esp32.md).
 
 ## 2. What ANTfrastructure owns — links only
@@ -70,7 +70,7 @@ This repo's glue:
   `scripts/linux/lib/renovate-git-mode.sh` and both agentic-loop runners are hub template copies
   (`sync-shared-config.sh --check`): re-copy them, never edit them here.
 - ObservANT's scripts: `scripts/linux/observant/`, `scripts/windows/observant/`
-  ([`camera-streaming.md`](docs/source/camera-streaming.md#the-observant-package)).
+  ([`camera-streaming.md`](docs/source/observant.md#the-observant-package)).
 - Deliberately not reused: `WindowsAppRunner.Common` and `Invoke-CmakeConfigureAndBuild`; do not
   "fix" their absence ([`platforms.md`](docs/source/platforms.md#windows-pieces-deliberately-not-reused)).
 
@@ -124,10 +124,10 @@ Packages and licences ([`project-operations.md`](docs/source/project-operations.
 - ORT in a Linux bundle or a Windows runner is the image's chain build with the hub's G6 proof; never
   copy one in by hand. A G6 census calling `liboxidant.so` or `oxidant.dll` `UNPROVEN` or `STALE`
   means an old hub pin: move the pin, never OxidANT
-  ([`camera-streaming.md`](docs/source/camera-streaming.md#relocatable-linux-bundles)).
+  ([`camera-streaming.md`](docs/source/camera-native.md#relocatable-linux-bundles)).
 - An AMD package carries the rocm image's `libmigraphx-ep.so` unpatched; never add
   `libonnxruntime_providers_migraphx.so`, a GPU prefix or a `patchelf` of it. Its checks unset
-  `ORT_AMDGPU_EP_ROOT` ([`camera-streaming.md`](docs/source/camera-streaming.md#linux-gpu-build-selection)).
+  `ORT_AMDGPU_EP_ROOT` ([`camera-streaming.md`](docs/source/camera-native.md#linux-gpu-build-selection)).
 - `rust_builder/linux/oxidant-ort-devices.cmake` is the one reader of OxidANT's `ort-devices`.
 - GPU candidate artifacts name the run attempt, never overwritten; uploads and clean-host downloads
   share one validated selection, scope and attempt.
@@ -136,7 +136,7 @@ Packages and licences ([`project-operations.md`](docs/source/project-operations.
   `--device=all` through `KATAGLYPHIS_FLATPAK_FINISH_ARGS`, which `package-linux.sh` checks in the
   built app's `[Context]`.
 - Never set `GST_REGISTRY_FORK=no` for an ObservANT bundle with webrtcsink
-  ([`camera-streaming.md`](docs/source/camera-streaming.md#tests)).
+  ([`camera-streaming.md`](docs/source/observant.md#tests)).
 
 Scripts and tests:
 
@@ -169,7 +169,7 @@ Windows ([`platforms.md`](docs/source/platforms.md#troubleshooting-containerized
   the same preset; `runner\Release` is the MSIX copy of the first preset built.
 - Dart file ops fail on bind mounts: junction `.dart_tool` and `build` to container-local dirs.
 
-Boards ([`camera-streaming.md`](docs/source/camera-streaming.md#cat-detection-stream-rust-native),
+Boards ([`camera-streaming.md`](docs/source/camera-webrtc.md#cat-detection-stream-rust-native),
 [`esp32.md`](docs/source/esp32.md)):
 
 - A VC4/unicam Pi runs the image only with the host's libcamera; `serve.sh --producer-host` takes an

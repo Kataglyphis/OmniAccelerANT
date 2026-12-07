@@ -2,7 +2,7 @@
 
 How to install the OmniAccelerANT app from a [release](https://github.com/Kataglyphis/OmniAccelerANT/releases),
 start it the first time, and get the camera and the AI page going. Only want the camera server?
-That is ObservANT: [a new camera in five steps](camera-streaming.md#installing-it). Building the app
+That is ObservANT: [a new camera in five steps](observant.md#installing-it). Building the app
 yourself: [Getting Started](getting-started.md).
 
 Every release carries a `SHA256SUMS`. Check a download before installing it:
@@ -144,5 +144,5 @@ The packages above run inference on the CPU. GPU variants are separate, opt-in d
   per variant, so CPU, NVIDIA and AMD install side by side, is decided (owner, 2026-11-30) and open as
   BACKLOG TP-W3.8.
 
-How the GPU packages are built and checked: [Camera Streaming § *Linux GPU build selection*](camera-streaming.md#linux-gpu-build-selection)
+How the GPU packages are built and checked: [Camera Streaming § *Linux GPU build selection*](camera-native.md#linux-gpu-build-selection)
 and [Project Operations](project-operations.md).

@@ -60,8 +60,8 @@ What each target and accelerator can do, feature by feature, with the test or ba
 - Setup and first run: [Getting Started](getting-started.md)
 - Target-specific builds: [Platform Guides](platforms.md)
 - Streaming and inference pipelines: [Camera Streaming](camera-streaming.md)
-- ObservANT, installed and wired to a phone: [ObservANT package](camera-streaming.md#the-observant-package)
-  and [Home Assistant](camera-streaming.md#home-assistant)
+- ObservANT, installed and wired to a phone: [ObservANT package](observant.md#the-observant-package)
+  and [Home Assistant](observant.md#home-assistant)
 
 ## Literature
 

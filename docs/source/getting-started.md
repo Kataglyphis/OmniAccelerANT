@@ -2,9 +2,9 @@
 
 Only want ObservANT? Every [release](https://github.com/Kataglyphis/OmniAccelerANT/releases)
 carries it as a package (`.deb`, AppImage, flatpak, tarball, Windows MSI) with a `SHA256SUMS`;
-[a new camera in five steps](camera-streaming.md#installing-it) installs one, with or without
+[a new camera in five steps](observant.md#installing-it) installs one, with or without
 sudo. Building one yourself is a single script:
-[Camera Streaming](camera-streaming.md#the-observant-package), *The ObservANT package*.
+[Camera Streaming](observant.md#the-observant-package), *The ObservANT package*.
 
 ## 1) Prerequisites
 
