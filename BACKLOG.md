@@ -194,7 +194,10 @@ Owned elsewhere:
   CON307.
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
 - TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
-  hub `docs/language-ai.md` LAI-M4.
+  hub `docs/language-ai.md` LAI-M4. `qwen3_0_6b-v1` (cpu) and `qwen3_0_6b_dml-v1` are released; the web runs the cpu
+  export. A6 is proven on Linux x64 (`text_generate_test.dart`, Qwen3 from the catalog calls `get_weather` for
+  Paris) and on the web lane (`OMNI_WEB_TEXT_LLM=qwen3`), 2026-12-07. Left: CUDA, which no CPU runner can check
+  (ModelANT CHANGELOG), and the other targets' lanes.
 - TP-W2.4, local text on Android: OxidANT TP-W2.4 (#78); GenAI for Android in the image: hub LAI-H6 (#588). The APK
   copies the image's `libonnxruntime{,-genai}.so` beside the Rust core. `agentTabOffered` opens the Agent tab once
   `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.

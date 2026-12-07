@@ -34,7 +34,7 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | A3 Tool calling | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| A6 Tool-calling model | no | no | no | no | no | no | no | no | no | no | no |
+| A6 Tool-calling model | no | no | no | no | yes | no | no | no | yes | no | no |
 | A7 Model delivery | part | no | no | part | yes | part | no | no | yes | no | no |
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | F1 Navigation by capability | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -61,7 +61,7 @@ The rows that close the `part` and `no` cells:
 - **TP-W5.7**: C9 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, ObservANT board page
 - **TP-W5.9**: C6 on ObservANT board page
 - **TP-W6.4**: A5 on Android arm64; A8 on Android arm64
-- **TP-W6.6**: A6 on every target
+- **TP-W6.6**: A6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, ObservANT board page, Android arm64
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/
 - **TP-W8.10**: C8 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page
