@@ -10,7 +10,7 @@ name = "omni-esp32s3-probe"
 path = "src/main.rs"
 
 [dependencies]
-esp-hal = { version = "=1.2.2", features = ["esp32s3", "unstable"] }
+esp-hal = { version = "=1.2.3", features = ["esp32s3", "unstable"] }
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3"] }
 esp-backtrace = { version = "0.20.0", features = [
     "esp32s3",
