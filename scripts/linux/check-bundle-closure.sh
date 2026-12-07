@@ -19,6 +19,7 @@ parse_closure_options '[--arch x64|arm64] [--build-mode debug|profile|release] [
 if ! validate_arch "$MATRIX_ARCH"; then
   exit 2
 fi
+with_libcamera "$MATRIX_ARCH"
 if [[ -z "$BUNDLE_DIR" ]]; then
   BUNDLE_DIR="$REPO_ROOT/build/linux/$MATRIX_ARCH/$BUILD_MODE/bundle"
 fi
