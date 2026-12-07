@@ -25,9 +25,11 @@ t_assert_ok grep -qx 'APP_DIR="${SITE_DIR}/app"' "${script}"
 t_assert_ok grep -q '^trap .*cp "${settings_backup}" "${WEBRTC_SETTINGS}"' "${script}"
 t_assert_ok grep -q 'names ${built_stun} STUN server(s)' "${script}"
 
-t_case "the image's ORT Web builds are staged into the app, after the app is copied there"
-t_assert_ok grep -qx 'python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${APP_DIR}"' "${script}"
-t_assert_eq "1" "$(sed -n '/^cp -R build\/web "${APP_DIR}"$/,$p' "${script}" | grep -c 'stage-ort-web.py')"
+t_case "the image's ORT Web builds are staged into the app by the shared mirror, after its models"
+lib="${repo}/scripts/linux/lib/web-app-build.sh"
+mirror_body="$(sed -n '/^omni_web_app_mirror() {$/,/^}$/p' "${lib}")"
+t_assert_ok grep -qx '  python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${app}"' <<<"${mirror_body}"
+t_assert_eq 1 "$(grep -c 'stage-ort-web.py' <<<"${mirror_body}")"
 
 t_case "the web license inventory is the site build's last step, and the web build writes one too"
 t_assert_eq 'python3 -I scripts/licenses/web-license-inventory.py --write --app "${APP_DIR}"' \
@@ -42,14 +44,17 @@ t_assert_ok grep -qx '      live-url: https://kataglyphisinferenceengine.jonashe
 t_case "the native app's locked detector is mirrored into the copied app, before anything after the copy can list it"
 t_assert_ok grep -qx 'MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"' "${script}"
 copied="$(grep -nx 'cp -R build/web "${APP_DIR}"' "${script}" | cut -d: -f1)"
-mirrored="$(grep -n 'mirror-app-models.py)" --out "${APP_DIR}"' "${script}" | cut -d: -f1)"
+mirrored="$(grep -nx 'omni_web_app_mirror "${APP_DIR}" "${MODELS_LOCK}" "${TEXT_MODELS_LOCK}"' "${script}" | cut -d: -f1)"
 t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
-t_assert_ok grep -qxF $'\t--model "${MODELS_LOCK}" "$(locked_model_name "${MODELS_LOCK}")" \\' "${script}"
+t_assert_ok grep -qxF '    --model "${models_lock}" "$(locked_model_name "${models_lock}")" \' <<<"${mirror_body}"
+# TP-W8.10: the board's package carries the same mirror, so its page has what /app/ has.
+t_assert_ok grep -qx 'omni_web_app_mirror "${bundle}/web" "${models_lock}" "${repo_root}/scripts/web/text-models.lock"' \
+  "${repo}/scripts/linux/observant/package-observant.sh"
 
 t_case "the playground's browser models are mirrored in the same call, SmolLM2 first, unpacked from their lock with their release's texts"
 t_assert_ok grep -qx 'TEXT_MODELS_LOCK="scripts/web/text-models.lock"' "${script}"
-smollm2="$(grep -nxF $'\t--genai "${TEXT_MODELS_LOCK}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web \\' "${script}" | cut -d: -f1)"
-qwen3="$(grep -nxF $'\t--genai "${TEXT_MODELS_LOCK}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b' "${script}" | cut -d: -f1)"
+smollm2="$(grep -nxF '    --genai "${text_lock}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web \' <<<"${mirror_body}" | cut -d: -f1)"
+qwen3="$(grep -nxF '    --genai "${text_lock}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b' <<<"${mirror_body}" | cut -d: -f1)"
 t_assert_eq "$((${smollm2:-0} + 1))" "${qwen3:-none}" "Qwen3 right after SmolLM2, the worker's default as the manifest's first text model"
 t_assert_eq 3 "$(grep -c 'smollm2_135m_instruct_web-v1/' "${repo}/scripts/web/text-models.lock")" "the archive, its LICENSE and its NOTICE from one ModelANT release"
 t_assert_eq 3 "$(grep -c 'qwen3_0_6b-v1/' "${repo}/scripts/web/text-models.lock")" "Qwen3's archive, LICENSE and NOTICE from one ModelANT release"

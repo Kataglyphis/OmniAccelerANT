@@ -90,3 +90,13 @@ omni_web_app_build() {
   # Last, so it reads every file the build wrote; the licences page shows it, and a file without an entry fails here.
   python3 -I scripts/licenses/web-license-inventory.py --write --app build/web || return 1
 }
+
+# omni_web_app_mirror <app> <models.lock> <text-models.lock>: /app/'s models (SmolLM2 first) and ORT Web, for the docs site and ObservANT.
+omni_web_app_mirror() {
+  local app="${1:?app dir required}" models_lock="${2:?models.lock required}" text_lock="${3:?text-models.lock required}"
+  python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${app}" \
+    --model "${models_lock}" "$(locked_model_name "${models_lock}")" \
+    --genai "${text_lock}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web \
+    --genai "${text_lock}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b
+  python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${app}"
+}

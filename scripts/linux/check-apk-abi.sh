@@ -34,7 +34,7 @@ for found in "${abis[@]}"; do
   fi
 done
 for so in libflutter.so libapp.so liboxidant.so libkataglyphis_native_inference.so; do
-  if ! printf '%s\n' "${libs[@]}" | grep -qx "lib/${abi}/${so}"; then
+  if ! grep -qx "lib/${abi}/${so}" < <(printf '%s\n' "${libs[@]}"); then
     printf 'FAIL lib/%s/%s is missing\n' "$abi" "$so" >&2
     rc=1
   fi
