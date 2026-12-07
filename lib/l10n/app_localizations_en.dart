@@ -1248,4 +1248,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get classesAll => 'All classes';
+
+  @override
+  String detectionSummary(int count, String objects) {
+    return '$count found: $objects';
+  }
+
+  @override
+  String get detectionNone => 'Nothing found';
 }

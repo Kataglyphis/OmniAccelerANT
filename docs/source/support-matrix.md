@@ -39,12 +39,12 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F1 Navigation by capability | part | part | part | part | part | part | part | part | part | no | part |
 | F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| F3 Translated, saved appearance | part | part | part | part | part | part | part | part | part | part | part |
+| F3 Translated, saved appearance | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F4 EP and model chip | part | no | no | part | part | part | no | no | part | part | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
 | F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F7 Shared status widgets | no | no | no | no | no | no | no | no | no | no | no |
-| F8 Accessibility | no | no | no | no | no | no | no | no | no | no | no |
+| F8 Accessibility | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 
 `yes` a test proves it, `part` a test proves part and a row closes the rest, `no` a row closes it, `n/a` approved as not applicable.
 
@@ -70,8 +70,6 @@ The rows that close the `part` and `no` cells:
 - **TP-W8.7**: C8 on ObservANT board page; A1 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page; F1 on ObservANT board page
 - **TP-W9.1**: F1 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, Android arm64
 - **TP-W9.4**: F7 on every target
-- **TP-W9.5**: F8 on every target
-- **TP-W9.6**: F3 on every target
 - **TP-W11.1**: C6 on Windows arm64, Linux arm64
 
 Not applicable, with the approval:

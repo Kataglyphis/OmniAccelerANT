@@ -34,11 +34,14 @@ void main() {
   );
 
   test(
-    'the web passes the browser\'s languages in order, a native app none',
+    '?lang= comes before the saved language, and nothing leaves it to the OS',
     () {
-      const List<Locale> browser = <Locale>[Locale('de', 'DE'), Locale('en')];
-      expect(browserLocales(isWeb: true, platformLocales: browser), browser);
-      expect(browserLocales(isWeb: false, platformLocales: browser), isEmpty);
+      final Uri plain = Uri.parse('https://example.org/app/');
+      final Uri english = Uri.parse('https://example.org/app/?lang=en');
+      expect(startLocale(english, 'de'), const Locale('en'));
+      expect(startLocale(plain, 'de'), const Locale('de'));
+      expect(startLocale(plain, null), isNull);
+      expect(startLocale(plain, ''), isNull);
     },
   );
 

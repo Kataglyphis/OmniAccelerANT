@@ -14,12 +14,6 @@ const String _validJson = '''
   "reconnectionTimeoutMs": 5000,
   "stunServers": ["stun:stun.l.google.com:19302"],
   "turnServers": [],
-  "video": {
-    "defaultWidth": 1280,
-    "defaultHeight": 720,
-    "defaultFramerate": 30,
-    "defaultBitrateKbps": 2000
-  },
   "texture": { "width": 640, "height": 480 },
   "android": { "width": 320, "height": 240, "fps": 15 }
 }
@@ -44,11 +38,13 @@ void main() {
       expect(settings.turnServers, isEmpty);
     });
 
-    test('reads the nested video block', () {
-      expect(settings.video.defaultWidth, 1280);
-      expect(settings.video.defaultHeight, 720);
-      expect(settings.video.defaultFramerate, 30);
-      expect(settings.video.defaultBitrateKbps, 2000);
+    test('an older file\'s unused video block is ignored (TP-W9.6)', () {
+      final Map<String, dynamic> older = _validMap()
+        ..['video'] = <String, dynamic>{'defaultWidth': 1280};
+      expect(
+        WebRTCSettings.fromJsonFile(older).texture.width,
+        settings.texture.width,
+      );
     });
 
     test('reads the texture geometry the native Stream page uses', () {

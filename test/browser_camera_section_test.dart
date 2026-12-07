@@ -7,16 +7,18 @@ import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
 
-Widget _host(Widget child) => MaterialApp(
-  builder: anthologyMaterialBuilder,
-  localizationsDelegates: const [
-    AppLocalizations.delegate,
-    ...anthologyLocalizationsDelegates,
-  ],
-  supportedLocales: AppLocalizations.supportedLocales,
-  locale: const Locale('de'),
-  home: Scaffold(body: SingleChildScrollView(child: child)),
-);
+Widget _host(Widget child, {Brightness brightness = Brightness.dark}) =>
+    MaterialApp(
+      theme: ThemeData(brightness: brightness),
+      builder: anthologyMaterialBuilder,
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...anthologyLocalizationsDelegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
+      locale: const Locale('de'),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
+    );
 
 void main() {
   testWidgets(
@@ -39,4 +41,23 @@ void main() {
       await tester.pumpWidget(_host(const SizedBox()));
     },
   );
+
+  // The web Stream page's own section, which the VM layout contract never renders (TP-W9.5).
+  for (final Brightness brightness in Brightness.values) {
+    testWidgets(
+      'the section meets the guidelines in the ${brightness.name} theme',
+      (tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        await tester.pumpWidget(
+          _host(const BrowserCameraSection(), brightness: brightness),
+        );
+        await tester.pump();
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await tester.pumpWidget(_host(const SizedBox()));
+        semantics.dispose();
+      },
+    );
+  }
 }

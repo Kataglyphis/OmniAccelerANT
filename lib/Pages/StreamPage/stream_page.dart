@@ -6,6 +6,7 @@ import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:omni_accelerant/src/camera_view/error_notice.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
@@ -46,12 +47,6 @@ const double kVideoBorderWidth = 2.0;
 
 /// Border radius for WebRTC view container.
 const double kWebRTCBorderRadius = 8.0;
-
-/// Padding for error message containers.
-const double kErrorPadding = 8.0;
-
-/// Alpha value for error/warning background overlays.
-const double kOverlayAlpha = 0.1;
 
 // StreamPage Widget
 
@@ -476,13 +471,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildErrorMessage(String message) {
-    return Container(
-      padding: const EdgeInsets.all(kErrorPadding),
-      color: Colors.red.withValues(alpha: kOverlayAlpha),
-      child: Text(message, style: const TextStyle(color: Colors.red)),
-    );
-  }
+  Widget _buildErrorMessage(String message) => ErrorNotice(message);
 
   Widget _buildTextureWidget() {
     return FutureBuilder<int?>(
@@ -531,7 +520,10 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       _isPlaying ? 'Playing' : 'Paused',
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        color: _isPlaying ? Colors.green : Colors.orange,
+        // Theme tokens, not fixed hues: both themes keep the text readable (TP-W9.5).
+        color: _isPlaying
+            ? Theme.of(context).colorScheme.primary
+            : Theme.of(context).colorScheme.error,
       ),
     );
   }

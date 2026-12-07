@@ -11,12 +11,13 @@ Locale? localeFromUrl(Uri url) {
   return Locale(lang.toLowerCase());
 }
 
-/// The browser's languages, in its order, for the shell to try after `?lang=`; a native app passes none, so
-/// its first language stays. On the web, [platformLocales] is `navigator.languages`.
-List<Locale> browserLocales({
-  required bool isWeb,
-  required List<Locale> platformLocales,
-}) => isWeb ? platformLocales : const <Locale>[];
+/// The language the app starts in, before the OS's (TP-W9.6): `?lang=` on the address, then the one the visitor
+/// picked last time; `null` leaves it to the OS's or browser's languages.
+Locale? startLocale(Uri url, String? savedLanguage) =>
+    localeFromUrl(url) ??
+    (savedLanguage == null || savedLanguage.isEmpty
+        ? null
+        : Locale(savedLanguage));
 
 /// The rail page to open on when the address names none; the hosted showcase sets it, since its static host has no camera.
 const String hostedStartRoute = String.fromEnvironment('OMNI_START_ROUTE');

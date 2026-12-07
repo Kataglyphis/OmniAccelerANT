@@ -16,6 +16,8 @@ void main() {
       '/privacyPolicy',
       '/aiBlog',
     ],
+    // TP-W9.5: both themes meet the tap-target, label and contrast guidelines on every page.
+    guidelines: true,
   );
   registerAppNavigationContract(
     app: () => const App(),
