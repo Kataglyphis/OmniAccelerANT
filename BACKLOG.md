@@ -249,10 +249,9 @@ Owned elsewhere:
   with a changed byte, decodes the whole one, and downloads SmolLM2 through the page's store; the web refuses a
   mirror with a changed byte (`test-web-text-generation.sh`, local run green). In the image the Linux test passed 7 of 7,
   SmolLM2 downloaded from its GitHub release and answering `Paris`; the Linux x64 lane passed it (run 46746568251).
-  Left: both Windows lanes' runs of that test, and the browser's SmolLM2 load on the lane (`OMNI_WEB_TEXT_LLM=1`).
-  On Windows the Debug jobs' `desktop_test.dart` fails its setUpAll (`Should not initialize flutter_rust_bridge
-  twice`, `text_generate_test.dart:115`'s own `RustLib.init`) while the step reports passed (runs 46594130152,
-  46760309640), so none of its tests runs there.
+  The web lane loads the lock's SmolLM2 in Chrome too (`OMNI_WEB_TEXT_LLM=1`, `Paris` in the image on 2026-12-07), so
+  the web and Linux x64 cells are done. Left: both Windows lanes' runs of that test; since 3cb4265 (TP-W1.3) its
+  tests share one `initRustLibOnce`, and a failing one fails the step.
 - [ ] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). Since 2026-12-01 the code is
   in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
   file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,

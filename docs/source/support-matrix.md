@@ -35,13 +35,13 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | part | no |
 | A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | yes | no | no |
 | A6 Tool-calling model | no | no | no | no | no | no | no | no | no | no | no |
-| A7 Model delivery | part | no | no | part | part | part | no | no | part | no | no |
+| A7 Model delivery | part | no | no | part | yes | part | no | no | yes | no | no |
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F1 Navigation by capability | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | F3 Translated, saved appearance | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F4 EP and model chip | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
-| F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
+| F5 Model management | no | no | no | no | yes | no | no | no | yes | no | no |
 | F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
 | F7 Shared status widgets | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F8 Accessibility | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -53,7 +53,7 @@ The rows that close the `part` and `no` cells:
 - **LAI-H2**: A2 on Windows arm64
 - **TP-W1.5**: C1 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C6 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; C8 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A1 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A7 on Linux x64 AMD; F4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W2.1**: A7 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA
-- **TP-W2.2**: A7 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/; F5 on every target
+- **TP-W2.2**: A7 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD; F5 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, ObservANT board page, Android arm64
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64; F4 on Android arm64; F6 on Android arm64
 - **TP-W4.3**: C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD
 - **TP-W5.3**: C1 on Android arm64; C2 on Android arm64; C3 on Android arm64; C4 on Android arm64; C5 on Android arm64; C6 on Android arm64; C7 on Android arm64; C8 on Android arm64; F2 on Android arm64; F4 on Android arm64
@@ -77,7 +77,7 @@ Not applicable, with the approval:
 
 ## Outside the matrix
 
-- **Linux arm64 NVIDIA:** not supported (owner, 2026-11-30): no lane and no release.
+- **Linux arm64 NVIDIA:** not supported (owner, 2026-11-30). It has no lane and no release.
 - **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column. Their package checks are in
   [Camera Streaming](camera-streaming.md#tests).
 - **The ESP32 firmware** is a C9 peer, not an app target. Its CI build is TP-W1.7.

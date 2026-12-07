@@ -81,6 +81,9 @@ bash scripts/linux/tests/test-web-image-detection.sh build/web
 echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a schema under llguidance, the agent loop, the cache ==="
 bash scripts/linux/tests/test-web-text-generation.sh build/web
 
+echo "=== The playground's real SmolLM2 from the lock in Chrome, answering Paris on the CPU build (TP-W2.2) ==="
+OMNI_WEB_TEXT_LLM=1 bash scripts/linux/tests/test-web-text-generation.sh build/web
+
 echo "=== Browser smoke: all routes, local assets, no external hosts ==="
 bash scripts/linux/check-web-browser.sh
 bash scripts/linux/tests/test-check-web-browser.sh
