@@ -4,6 +4,8 @@ import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:omni_accelerant/app_target.dart';
+import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
@@ -96,11 +98,23 @@ void main() {
       }
 
       await binding.watchPerformance(() async {
+        // Only the tabs this target's rail shows (TP-W8.7): the desktop has no camera settings page.
+        final Set<IconData> shown = <IconData>{
+          for (final AppPage page in pagesFor(currentAppTarget)) page.icon,
+        };
+        final List<IconData> tabs = <IconData>[
+          for (final IconData icon in <IconData>[
+            Icons.tune_outlined,
+            Icons.house_outlined,
+            Icons.person_outlined,
+            Icons.camera_enhance_outlined,
+          ])
+            if (shown.contains(icon)) icon,
+        ];
         for (var round = 0; round < 3; round++) {
-          await visit(Icons.tune_outlined);
-          await visit(Icons.house_outlined);
-          await visit(Icons.person_outlined);
-          await visit(Icons.camera_enhance_outlined);
+          for (final IconData tab in tabs) {
+            await visit(tab);
+          }
         }
       }, reportKey: 'page_switches');
 

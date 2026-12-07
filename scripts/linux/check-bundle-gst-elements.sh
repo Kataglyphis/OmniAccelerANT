@@ -24,6 +24,7 @@ if ! validate_arch "$matrix_arch"; then
   exit 2
 fi
 validate_build_mode "$build_mode" || exit 2
+with_libcamera "$matrix_arch"
 if [ -z "$bundle_dir" ]; then
   bundle_dir="$(cd "${SCRIPT_DIR}/../.." && pwd)/build/linux/${matrix_arch}/${build_mode}/bundle"
 fi
