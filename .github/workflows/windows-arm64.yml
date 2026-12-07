@@ -66,7 +66,7 @@ jobs:
           if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
           Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
       - name: Python for package verification
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ steps.python.outputs.version }}
           architecture: x64
@@ -133,7 +133,7 @@ jobs:
 
       # The runner images ship no .NET SDK; WiX 7 is a net8.0 dotnet tool that rolls forward to any newer one.
       - name: .NET for WiX
-        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.0.0
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '11.0.x'
 
@@ -260,7 +260,7 @@ jobs:
           Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
 
       - name: Python for the text models
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.0.0
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ steps.python-text.outputs.version }}
           architecture: x64
