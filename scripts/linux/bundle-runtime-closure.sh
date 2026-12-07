@@ -37,6 +37,7 @@ if ! validate_arch "$MATRIX_ARCH"; then
   exit 2
 fi
 validate_build_mode "$BUILD_MODE" || exit 2
+with_libcamera "$MATRIX_ARCH"
 
 if [[ -z "$BUNDLE_DIR" ]]; then
   BUNDLE_DIR="$REPO_ROOT/build/linux/$MATRIX_ARCH/$BUILD_MODE/bundle"
@@ -62,7 +63,9 @@ require_cmd patchelf
 
 # Plugins are dlopen'd, never DT_NEEDED: the hub copies the fixed list (GST_BUNDLED_PLUGIN_NAMES), and a missing one fails.
 mkdir -p "$bundle_lib/gstreamer-1.0"
-gst_copy_bundle_plugins "$bundle_lib/gstreamer-1.0" --plugin-dir "$gst_plugins_dir" -- "${GST_BUNDLED_PLUGIN_NAMES[@]}"
+plugin_dirs=(--plugin-dir "$gst_plugins_dir")
+[[ "$MATRIX_ARCH" != arm64 ]] || plugin_dirs+=(--plugin-dir "$LIBCAMERA_PLUGIN_DIR")
+gst_copy_bundle_plugins "$bundle_lib/gstreamer-1.0" "${plugin_dirs[@]}" -- "${GST_BUNDLED_PLUGIN_NAMES[@]}"
 
 # cxx_lib_dir <soname>: where the compiler's own copy sits; the image's distro libstdc++ is not the one the code links.
 cxx_lib_dir() {
