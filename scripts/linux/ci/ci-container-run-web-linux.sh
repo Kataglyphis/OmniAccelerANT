@@ -78,6 +78,9 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
 echo "=== The Device page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
 bash scripts/linux/tests/test-web-serial-link.sh
 
+echo "=== The web endpoint reader replays the hub's tool-call contract (CON308) ==="
+bash scripts/linux/tests/test-endpoint-tool-calls.sh
+
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web
 

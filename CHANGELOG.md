@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — the web endpoint reader replays the tool-call contract (hub CON308)
+
+- `test-endpoint-tool-calls.sh` runs `endpoint-generate.mjs` in node over the hub's
+  `openai-tool-calls.json`: 9 requests, 6 whole answers and 5 streams. The web lane runs it.
+
 ### 2026-12-08 — the browser checks its storage before the 141 MB model (TP-W8.4)
 
 - The inference worker compares the missing model files with `navigator.storage.estimate()` before it fetches.
