@@ -660,6 +660,13 @@ file. `/settings` takes JSON only, so another site's page cannot change the came
 plain form post, and it checks a whole post before it applies any of it. On a page that is
 not an ObservANT camera's own, the Camera page says no ObservANT answers.
 
+**The web build carries `/app/`'s models (TP-W8.10).** The packager stages into its copy the same mirror the docs
+site's `/app/` gets (`omni_web_app_mirror`): the detector, SmolLM2-135M and Qwen3-0.6B under `models/`, and the
+image's ORT Web under `ort/`. Then it rewrites the licence page's inventory. The owner chose both text models for the
+board (2026-12-07). The browser's loader verifies each file with `crypto.subtle`, so the AI and Images pages need
+the page over HTTPS (ObservANT's `web_cert` and `web_key`). `test-observant-package.sh` checks that the board serves
+the manifests and each model's first file byte for byte.
+
 **The web build ships compressed.** The packager runs the producer's `--precompress` over its
 copy of the web build, so each file the server gzips has a zopfli `.gz` beside it: about 5 %
 smaller than the server's own gzip, and nothing to compress on the board. A first visit from a

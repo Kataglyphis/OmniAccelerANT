@@ -169,6 +169,21 @@ packaged_gz_served() {
   gzip -dc "${file}.gz" | cmp -s - "${file}"
 }
 
+# TP-W8.10: the board serves /app/'s mirror as packaged, byte for byte: both manifests and each model's first file.
+mirror_served() {
+  local web="${prefix}/web" rel
+  for rel in ort/manifest.json models/manifest.json; do
+    test -s "${web}/${rel}" || return 1
+    curl -sf "http://$1:8080/${rel}" | cmp -s - "${web}/${rel}" || return 1
+  done
+  jq -e '[.models[].name] | contains(["smollm2_135m_instruct_web", "qwen3_0_6b"]) and length >= 3' \
+    "${web}/models/manifest.json" >/dev/null || return 1
+  while read -r rel; do
+    curl -sf "http://$1:8080/${rel}" | cmp -s - "${web}/${rel}" || return 1
+  done < <(jq -r '.models[] | if .kind == "genai" then (.files[] | select(.file == "genai_config.json") | .path) else .path end' \
+    "${web}/models/manifest.json")
+}
+
 # package-observant.sh leaves out the renderers this build's loader never asks for and the debug maps.
 web_pruned() {
   local web="${prefix}/web"
@@ -378,7 +393,7 @@ template_keys_parse() {
 unit_verifies() { if test -z "$(systemd-analyze verify "$1" 2>&1)"; then return 0; fi; return 1; }
 unit_sandboxed() { systemd-analyze security --offline=true --threshold=25 "$1" >/dev/null 2>&1; }
 
-in_video_group() { id -nG "${user}" | grep -qw video; }
+in_video_group() { grep -qw video <<<"$(id -nG "${user}")"; }
 
 # tmpfs lists entries newest-first or oldest-first depending on the kernel, so both copy orders are tried.
 plugins_listing_first() {
@@ -427,7 +442,7 @@ as_plain() {
   setpriv --reuid=1001 --regid=1001 --clear-groups \
     env -i HOME="${work}/home" PATH=/usr/bin:/bin APPIMAGE_EXTRACT_AND_RUN=1 "$@"
 }
-plain_foreground() { as_plain "${work}/observant.AppImage" --print-config | grep -q '^camera = '; }
+plain_foreground() { grep -q '^camera = ' <<<"$(as_plain "${work}/observant.AppImage" --print-config)"; }
 plain_install_refused() { if ! as_plain "${work}/observant.AppImage" --install >/dev/null 2>&1; then return 0; fi; return 1; }
 user_home_install="${work}/home/.local/opt/omni-observant"
 user_config="${work}/home/.config/omni-observant/observant.toml"
@@ -537,6 +552,7 @@ pid=$!
 check "the page and /healthz answer on :8080" wait_healthz "${ip}"
 check "main.dart.wasm goes out as the packaged zopfli .gz" packaged_gz_served "${ip}" main.dart.wasm
 check "the web build ships without the renderers and debug maps no browser fetches" web_pruned
+check "the board serves /app/'s ORT Web and model mirror (TP-W8.10)" mirror_served "${ip}"
 check "every file the server gzips ships its zopfli .gz" web_precompressed
 check "a restart keeps the visit the photo counted" visit_remembered "${ip}"
 check "a restart closes the visit the stop cut short, at its last sighting" visit_closed "${ip}" 2
