@@ -101,6 +101,9 @@
   {
    "ecosystem": "native",
    "files": {
+    "android": [
+     "libonnxruntime.so"
+    ],
     "linux": [
      "libonnxruntime.so",
      "libonnxruntime.so.*",
@@ -128,6 +131,9 @@
   {
    "ecosystem": "native",
    "files": {
+    "android": [
+     "libonnxruntime-genai.so"
+    ],
     "linux": [
      "libonnxruntime-genai.so"
     ],
@@ -1287,14 +1293,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "0.2.21",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -1574,12 +1578,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io anyhow@1.0.105",
+     "provenance": "crates.io anyhow@1.0.104",
      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io anyhow@1.0.105",
+     "provenance": "crates.io anyhow@1.0.104",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
@@ -1588,7 +1592,7 @@
     "kataglyphis_text_web",
     "oxidant"
    ],
-   "version": "1.0.105",
+   "version": "1.0.104",
    "wasm_roots": [
     "kataglyphis_observant",
     "kataglyphis_text_web",
@@ -2459,7 +2463,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -2467,7 +2470,6 @@
    ],
    "version": "3.20.3",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -2709,7 +2711,7 @@
    "texts": [
     {
      "name": "package/LICENSE",
-     "provenance": "crates.io bytes@1.12.2",
+     "provenance": "crates.io bytes@1.12.1",
      "sha256": "45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42"
     }
    ],
@@ -2717,7 +2719,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "1.12.2",
+   "version": "1.12.1",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -2801,7 +2803,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -2809,7 +2810,6 @@
    ],
    "version": "1.0.5",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -2868,12 +2868,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io clap@4.6.10",
+     "provenance": "crates.io clap@4.6.7",
      "sha256": "249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io clap@4.6.10",
+     "provenance": "crates.io clap@4.6.7",
      "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
     }
    ],
@@ -2881,7 +2881,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "4.6.10",
+   "version": "4.6.7",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -2904,12 +2904,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io clap_builder@4.6.10",
+     "provenance": "crates.io clap_builder@4.6.7",
      "sha256": "249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io clap_builder@4.6.10",
+     "provenance": "crates.io clap_builder@4.6.7",
      "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
     }
    ],
@@ -2917,7 +2917,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "4.6.10",
+   "version": "4.6.7",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -2940,12 +2940,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io clap_derive@4.6.9",
+     "provenance": "crates.io clap_derive@4.6.7",
      "sha256": "249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io clap_derive@4.6.9",
+     "provenance": "crates.io clap_derive@4.6.7",
      "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
     }
    ],
@@ -2953,7 +2953,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "4.6.9",
+   "version": "4.6.7",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -3004,7 +3004,6 @@
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
-    "wasm32-unknown-unknown",
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu"
    ],
@@ -3021,13 +3020,9 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "oxidant"
    ],
-   "version": "0.3.0",
-   "wasm_roots": [
-    "kataglyphis_esp32_proto_web"
-   ]
+   "version": "0.3.0"
   },
   {
    "ecosystem": "cargo",
@@ -3266,7 +3261,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -3274,7 +3268,6 @@
    ],
    "version": "1.2.0",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -4344,14 +4337,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "1.0.3",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -4826,14 +4817,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "0.2.0",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -4866,7 +4855,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -4874,7 +4862,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -4908,7 +4895,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -4916,7 +4902,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -4986,7 +4971,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -4994,7 +4978,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5028,7 +5011,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5036,7 +5018,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5070,7 +5051,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5078,7 +5058,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5112,7 +5091,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5120,7 +5098,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5154,7 +5131,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5162,7 +5138,6 @@
    ],
    "version": "0.3.34",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -5986,14 +5961,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "0.17.1",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -6475,14 +6448,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "2.14.2",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -6711,14 +6682,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "1.0.18",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -6927,7 +6896,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -6935,7 +6903,6 @@
    ],
    "version": "0.3.106",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -7008,7 +6975,6 @@
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
-    "wasm32-unknown-unknown",
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu"
    ],
@@ -7020,36 +6986,9 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "oxidant"
    ],
-   "version": "3.0.0",
-   "wasm_roots": [
-    "kataglyphis_esp32_proto_web"
-   ]
-  },
-  {
-   "ecosystem": "cargo",
-   "license": "MIT",
-   "name": "kataglyphis_esp32_proto_web",
-   "source": "path",
-   "targets": [
-    "wasm32-unknown-unknown"
-   ],
-   "texts": [
-    {
-     "name": "workspace/LICENSE",
-     "provenance": "OxidANT workspace LICENSE (license.workspace = true)",
-     "sha256": "586ec400195558a35f3895d08f8e089f3de6206ab8512fe58d6e4b47fb342e7b"
-    }
-   ],
-   "used_by": [
-    "kataglyphis_esp32_proto_web"
-   ],
-   "version": "3.0.0",
-   "wasm_roots": [
-    "kataglyphis_esp32_proto_web"
-   ]
+   "version": "3.0.0"
   },
   {
    "ecosystem": "cargo",
@@ -8025,7 +7964,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -8033,7 +7971,6 @@
    ],
    "version": "2.8.3",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9004,7 +8941,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9012,7 +8948,6 @@
    ],
    "version": "1.21.4",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9501,7 +9436,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9509,7 +9443,6 @@
    ],
    "version": "0.2.19",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9578,7 +9511,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9586,7 +9518,6 @@
    ],
    "version": "1.15.0",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9602,7 +9533,6 @@
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
-    "wasm32-unknown-unknown",
     "x86_64-pc-windows-msvc",
     "x86_64-unknown-linux-gnu"
    ],
@@ -9619,13 +9549,9 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "oxidant"
    ],
-   "version": "1.1.3",
-   "wasm_roots": [
-    "kataglyphis_esp32_proto_web"
-   ]
+   "version": "1.1.3"
   },
   {
    "ecosystem": "cargo",
@@ -9752,7 +9678,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -9760,7 +9685,6 @@
    ],
    "version": "1.0.107",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -10145,7 +10069,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -10153,7 +10076,6 @@
    ],
    "version": "1.0.47",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11487,7 +11409,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11495,7 +11416,6 @@
    ],
    "version": "1.0.229",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11529,7 +11449,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11537,7 +11456,6 @@
    ],
    "version": "1.0.229",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11599,7 +11517,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11607,7 +11524,6 @@
    ],
    "version": "1.0.229",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11669,14 +11585,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "1.0.154",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -11881,7 +11795,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -11889,7 +11802,6 @@
    ],
    "version": "0.4.12",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -12399,25 +12311,23 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io syn@3.0.10",
+     "provenance": "crates.io syn@3.0.9",
      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io syn@3.0.10",
+     "provenance": "crates.io syn@3.0.9",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "3.0.10",
+   "version": "3.0.9",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -12517,14 +12427,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "2.0.21",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -12557,14 +12465,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "2.0.21",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -13543,7 +13449,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -13551,7 +13456,6 @@
    ],
    "version": "1.0.27",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -13935,7 +13839,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -13943,7 +13846,6 @@
    ],
    "version": "0.2.129",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -13977,7 +13879,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -13985,7 +13886,6 @@
    ],
    "version": "0.2.129",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -14019,7 +13919,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -14027,7 +13926,6 @@
    ],
    "version": "0.2.129",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -14061,7 +13959,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -14069,7 +13966,6 @@
    ],
    "version": "0.2.129",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "kataglyphis_vision_core_web",
@@ -14678,7 +14574,6 @@
     }
    ],
    "used_by": [
-    "kataglyphis_observant",
     "llguidance",
     "oxidant"
    ],
@@ -15003,14 +14898,12 @@
     }
    ],
    "used_by": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
    ],
    "version": "1.0.23",
    "wasm_roots": [
-    "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
     "kataglyphis_text_web",
     "oxidant"
@@ -16096,13 +15989,13 @@
  ],
  "inputs": {
   "pubspec.lock": "16fdb94c15b0c22cc2e342faa04d3b71688549c571552d8cea94ff1733763c0b",
-  "scripts/licenses/cargo-policy.json": "3d4e49a280a7bd362e798ffa73a1ac37d2d5f6071c55b80344c5e7dc49789496",
-  "scripts/licenses/native-components.json": "460d5ce03a37a8fe245ee83525dd7378e5474ba7bad7a1af796cd05875a90fef",
+  "scripts/licenses/cargo-policy.json": "e1d412885b61ab629a05983d87395c61945bd9744294b5184edab8422e6d0ce9",
+  "scripts/licenses/native-components.json": "9a25231f57fb0cb0b00f558a77adee803dad476efe8cf804d5a227906c774578",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "2f12aae0e7075c4d6c2bb59e615c82eca28869e614e6158b727c90143b2f0af5"
+  "third_party/OxidANT/Cargo.lock": "b68504b9736deeb0493514a057a352d614f2f39ea2377f6345bca456ea1a6eb6"
  },
  "schema": 1,
  "text_files": [
