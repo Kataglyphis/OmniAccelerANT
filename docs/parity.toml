@@ -386,7 +386,7 @@ F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_came
 
 [cells.web-wasm]
 C1 = { test = ["scripts/linux/check-web-camera.sh", "test/local_camera_web_test.dart"] }
-C2 = { test = "scripts/linux/tests/test-web-image-detection.sh::fewer than two cats", gap = "TP-W1.9" }
+C2 = { test = ["scripts/linux/tests/test-web-image-detection.sh::fewer than two cats", "scripts/linux/tests/test-web-image-detection.sh::a blank frame found"] }
 C3 = { test = ["test/camera_detection_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/browser_camera_web_test.dart::filters by class and threshold", "test/camera_detection_view_test.dart::the class filter and the threshold apply"] }
 C5 = { test = ["test/inference_provenance_test.dart", "test/inference_detection_test.dart"] }
@@ -414,7 +414,7 @@ F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_came
 
 [cells.web-client-server]
 C1 = { test = "scripts/linux/observant/test-observant-package.sh" }
-C2 = { test = "scripts/linux/observant/test-observant-package.sh::wait_cat", gap = "TP-W1.9" }
+C2 = { test = ["scripts/linux/observant/test-observant-package.sh::wait_cat", "scripts/linux/observant/test-observant-package.sh::a blank frame puts nothing in view"] }
 C3 = { test = ["test/detection_status_test.dart::names what is there now", "test/detection_status_test.dart::the boxes ObservANT draws into the picture"] }
 C4 = { test = "scripts/linux/observant/test-observant-package.sh::/settings" }
 C5 = { test = ["test/observant_health_test.dart", "test/detection_status_test.dart::the remote chip names"] }
@@ -449,7 +449,7 @@ C5 = { gap = "TP-W5.3" }
 C6 = { gap = "TP-W5.3" }
 C7 = { gap = "TP-W5.3" }
 C8 = { gap = "TP-W5.3" }
-C9 = { gap = "TP-W1.9" }
+C9 = { na = "the board talks over a serial port, which phones lack", approved = "owner 2026-12-06" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = "test/endpoint_chat_test.dart", gap = "TP-W2.4" }
 A2 = { gap = "TP-W2.4" }
