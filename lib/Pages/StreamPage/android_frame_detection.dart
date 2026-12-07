@@ -67,6 +67,7 @@ class AndroidFrameDetection {
   bool _disposed = false;
   bool _modelReady = false;
   String _loggedEngine = '';
+  bool _loggedNoFrame = false;
 
   bool get running => _timer != null;
 
@@ -74,14 +75,22 @@ class AndroidFrameDetection {
   Future<void> start() async {
     if (_timer != null || _disposed) return;
     if (!_modelReady) {
-      final String? path = await _modelPath();
-      if (_disposed) return;
-      if (path == null) {
-        _publish(const FrameDetections(noDetector: true));
-        debugPrint('frame detection: this APK ships no detector');
+      try {
+        final String? path = await _modelPath();
+        if (_disposed) return;
+        if (path == null) {
+          _publish(const FrameDetections(noDetector: true));
+          debugPrint('frame detection: this APK ships no detector');
+          return;
+        }
+        _useModel(path);
+        debugPrint('frame detection: the model is $path');
+      } catch (error) {
+        // A start that throws would otherwise end as an unhandled error nobody reads.
+        debugPrint('frame detection failed to start: $error');
+        _publish(FrameDetections(error: '$error'));
         return;
       }
-      _useModel(path);
       _modelReady = true;
     }
     _timer ??= Timer.periodic(period, (_) => unawaited(tick()));
@@ -93,6 +102,10 @@ class AndroidFrameDetection {
     _busy = true;
     try {
       final PluginFrame? frame = await _frame();
+      if (frame == null && !_loggedNoFrame) {
+        _loggedNoFrame = true;
+        debugPrint('frame detection: no frame from the plugin yet');
+      }
       if (frame == null || _timer == null) return;
       final ImageDetectionRun run = await _detect(frame);
       final String engine = run.model.isEmpty

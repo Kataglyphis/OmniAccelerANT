@@ -58,6 +58,22 @@ void main() {
     detection.dispose();
   });
 
+  test(
+    'a start whose model call throws shows the error and does not tick',
+    () async {
+      final AndroidFrameDetection detection = AndroidFrameDetection(
+        modelPath: () async => throw StateError('no controller'),
+        useModel: (_) {},
+        frame: () async => _frame,
+        detect: (_) async => _run(const <DetectionBox>[]),
+      );
+      await detection.start();
+      expect(detection.running, isFalse);
+      expect(detection.live.value.error, contains('no controller'));
+      detection.dispose();
+    },
+  );
+
   test('an APK without a detector says so and does not tick', () async {
     var frames = 0;
     final AndroidFrameDetection detection = AndroidFrameDetection(

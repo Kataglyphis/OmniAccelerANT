@@ -109,7 +109,8 @@ fi
 # TP-W5.3: the Stream page's detector ran on a frame; with the chain ORT in the APK it must be ORT, never tract.
 detection="$(awk 'match($0, /frame detection: [a-z]+ on [^,]+/) { print substr($0, RSTART, RLENGTH); exit }' "$logcat")"
 if [ -z "$detection" ]; then
-  grep -E 'frame detection' "$logcat" | tail -n 5 >&2 || true
+  printf -- '--- logcat, the app'"'"'s Dart and plugin lines, last 40\n' >&2
+  grep -E ' flutter |frame detection|latestFrame|detectorModel' "$logcat" | tail -n 40 >&2 || true
   fail "$package detected no frame in $((seconds + detect_seconds))s (no 'frame detection: <backend> on <EP>' line)"
 fi
 # zipfile, not unzip: an image without unzip would skip this silently.
