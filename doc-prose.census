@@ -20,9 +20,9 @@ docs/source/browser-port.md | avg-sentence | 16.2
 docs/source/browser-port.md | long-share | 6.7
 docs/source/browser-port.md | ids-per-k | 0.0
 docs/source/browser-port.md | bold-per-k | 3.2
-docs/source/camera-streaming.md | avg-sentence | 22.7
-docs/source/camera-streaming.md | long-share | 25.4
-docs/source/camera-streaming.md | ids-per-k | 6.7
+docs/source/camera-streaming.md | avg-sentence | 22.6
+docs/source/camera-streaming.md | long-share | 25.1
+docs/source/camera-streaming.md | ids-per-k | 6.6
 docs/source/camera-streaming.md | bold-per-k | 8.9
 docs/source/esp32.md | avg-sentence | 17.4
 docs/source/esp32.md | long-share | 6.4

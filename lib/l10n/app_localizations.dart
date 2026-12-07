@@ -2048,6 +2048,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 class} other{{count} classes}}'**
   String classCount(int count);
+
+  /// No description provided for @streamDetectionOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Detection is off: {reason}'**
+  String streamDetectionOff(String reason);
+
+  /// No description provided for @streamDetectionEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'{engine} · {count} found'**
+  String streamDetectionEngine(String engine, int count);
+
+  /// No description provided for @streamDetectionNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'This APK ships no detector, so nothing is detected'**
+  String get streamDetectionNoModel;
 }
 
 class _AppLocalizationsDelegate

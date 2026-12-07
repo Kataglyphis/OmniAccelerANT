@@ -28,6 +28,7 @@ class PluginMethod {
 
 /// The channel's whole API; `test/plugin_channel_test.dart` holds it against the Kotlin, Linux and Windows handlers.
 const List<PluginMethod> kNativeInferenceMethods = <PluginMethod>[
+  ..._androidDetectionMethods,
   PluginMethod(
     'getPlatformVersion',
     arguments: 'none',
@@ -105,6 +106,28 @@ const List<PluginMethod> kNativeInferenceMethods = <PluginMethod>[
   ),
 ];
 
+/// TP-W5.3's two Android methods: the detector's frame and the model the APK ships.
+const List<PluginMethod> _androidDetectionMethods = <PluginMethod>[
+  PluginMethod(
+    'latestFrame',
+    arguments: 'none',
+    result:
+        '{width, height, rgba} of `appsink name=frames`, or null without one',
+    errors: {
+      PluginPlatform.android: ['no_controller', 'command_failed'],
+    },
+  ),
+  PluginMethod(
+    'detectorModel',
+    arguments: 'none',
+    result:
+        'String path of the APK\'s detector, copied out of its assets, or null without one',
+    errors: {
+      PluginPlatform.android: ['no_controller', 'command_failed'],
+    },
+  ),
+];
+
 /// The platform this build's plugin runs on, or null on web and where no plugin is registered.
 PluginPlatform? currentPluginPlatform() {
   if (kIsWeb) return null;
@@ -150,4 +173,34 @@ abstract final class NativeInferenceChannel {
 
   static Future<void> setColor(int r, int g, int b) =>
       channel.invokeMethod<void>('setColor', <int>[r, g, b]);
+
+  /// The newest RGBA frame the pipeline's `appsink name=frames` holds, or null without one (Android).
+  static Future<PluginFrame?> latestFrame() async {
+    final Map<Object?, Object?>? frame = await channel
+        .invokeMapMethod<Object?, Object?>('latestFrame');
+    if (frame == null) return null;
+    return PluginFrame(
+      width: frame['width']! as int,
+      height: frame['height']! as int,
+      rgba: frame['rgba']! as Uint8List,
+    );
+  }
+
+  /// The path of the detector the APK ships, copied out of its assets once; null when it ships none (Android).
+  static Future<String?> detectorModel() =>
+      channel.invokeMethod<String>('detectorModel');
+}
+
+/// One packed RGBA frame from the plugin.
+@immutable
+class PluginFrame {
+  const PluginFrame({
+    required this.width,
+    required this.height,
+    required this.rgba,
+  });
+
+  final int width;
+  final int height;
+  final Uint8List rgba;
 }

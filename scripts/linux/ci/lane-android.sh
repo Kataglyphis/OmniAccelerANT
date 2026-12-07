@@ -37,6 +37,8 @@ flutter config --enable-android
 
 flutter clean
 flutter pub get
+# TP-W5.3: the detector, its LICENSE and NOTICE, into the APK's assets (android/app/build.gradle.kts); after the clean.
+bash third_party/OxidANT/scripts/linux/fetch-models.sh --dest build/apk-models/models
 # android-arm64 is Flutter's name for kataglyphisAbi (android/build.gradle.kts): no libapp, Rust or sqlite3 for a dropped ABI.
 flutter build apk --"$BUILD_MODE" --target-platform android-arm64
 verify_flutter_package_license "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" '*flutter_assets/NOTICES.Z'

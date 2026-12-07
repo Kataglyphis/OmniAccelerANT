@@ -5,6 +5,20 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-07 — Android detects on the camera's frames (TP-W5.3)
+
+- The Android pipelines tee their RGBA frames into `appsink name=frames`, scaled to at most 320 wide. The plugin
+  gains `latestFrame` (JNI, Kotlin, channel) and `detectorModel`. `detectorModel` copies the APK's `assets/models/`
+  to the files directory. The copy is written beside the target and then renamed, and it is redone after an update.
+- The Stream page runs `AndroidFrameDetection` while it plays. It names the APK's model with `useAppModel` and
+  sends the newest frame to `detectFrame` twice a second, one frame at a time. The boxes go over the picture with
+  the desktop's `DetectionOverlayPainter`, and the engine shows beneath it.
+- The APK stages the image's `libonnxruntime.so` even without GenAI. `lane-android.sh` fetches the detector into
+  `build/apk-models/models`, and Gradle adds that folder to the assets.
+- `check-apk-on-emulator.sh` waits up to 120 s more for a `frame detection:` line. With `libonnxruntime.so` in the
+  APK, that line must say ORT on xnnpack or cpu.
+- OxidANT moves to #79 (`use_app_model`, `detect_frame`, Android chain ORT), which now includes #78.
+
 ### 2026-12-05 — the README keeps to the family's README rule
 
 - The README is one paragraph, six highlights (ten merged), quick start and the documentation table again.

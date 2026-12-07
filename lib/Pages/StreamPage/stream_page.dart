@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +10,8 @@ import 'package:anthology/app_attributes.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
+import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectorLabels;
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -91,6 +95,12 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   int get textureHeight => widget.webrtcSettings.texture.height;
 
   bool _isPlaying = false;
+
+  /// Android's detector on the plugin's frames (TP-W5.3); it runs while the picture plays.
+  final AndroidFrameDetection _detection = AndroidFrameDetection();
+
+  /// Class names for the boxes, read once from the Rust core when the first box is drawn.
+  late final List<String> _labels = detectorLabels();
 
   /// The pipeline that last played and its source: Stop releases the plugin's pipeline, so Play has to set it again.
   String? _lastPipeline;
@@ -237,6 +247,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       setState(() {
         _isPlaying = true;
       });
+      unawaited(_detection.start());
 
       debugPrint('Pipeline set and playing: $pipelineString');
     } on PlatformException catch (e) {
@@ -289,6 +300,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     try {
       if (_isPlaying) {
         await NativeInferenceChannel.pause();
+        _detection.stop();
         if (!mounted) return;
         setState(() {
           _isPlaying = false;
@@ -299,6 +311,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       } else {
         await NativeInferenceChannel.play();
         if (!mounted) return;
+        unawaited(_detection.start());
         setState(() {
           _isPlaying = true;
         });
@@ -315,6 +328,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   Future<void> _stopPipeline() async {
     try {
       await NativeInferenceChannel.stop();
+      _detection.stop();
       _stopped = true;
       if (!mounted) return;
       setState(() {
@@ -328,6 +342,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _detection.dispose();
     if (_usePluginPipeline) {
       NativeInferenceChannel.stop().catchError(
         (e) => debugPrint('stop on dispose failed: $e'),
@@ -453,6 +468,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
               if (_errorMessage != null) _buildErrorMessage(_errorMessage!),
               _buildTextureWidget(),
               _buildPlaybackStatus(),
+              _buildDetectionStatus(),
               if (developerDemos) ...<Widget>[
                 const Divider(),
                 _buildSectionTitle('GStreamer Controls'),
@@ -509,14 +525,63 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
             child: rotateAndroidRight
                 ? RotatedBox(
                     quarterTurns: 1,
-                    child: Texture(textureId: snapshot.data!),
+                    child: _textureWithBoxes(snapshot.data!),
                   )
-                : Texture(textureId: snapshot.data!),
+                : _textureWithBoxes(snapshot.data!),
           ),
         );
       },
     );
   }
+
+  /// The picture and, in its own layer, the boxes of the last detected frame, scaled from that frame's pixels.
+  Widget _textureWithBoxes(int id) => Stack(
+    fit: StackFit.expand,
+    children: <Widget>[
+      Texture(textureId: id),
+      RepaintBoundary(
+        child: ValueListenableBuilder<FrameDetections>(
+          valueListenable: _detection.live,
+          builder: (BuildContext context, FrameDetections live, _) =>
+              live.boxes.isEmpty
+              ? const SizedBox.shrink()
+              : CustomPaint(
+                  painter: DetectionOverlayPainter(
+                    detections: live.boxes,
+                    labels: _labels,
+                    sourceWidth: live.width.toDouble(),
+                    sourceHeight: live.height.toDouble(),
+                  ),
+                ),
+        ),
+      ),
+    ],
+  );
+
+  /// The engine that detects, as the desktop chips name it, or why nothing does.
+  Widget _buildDetectionStatus() => ValueListenableBuilder<FrameDetections>(
+    valueListenable: _detection.live,
+    builder: (BuildContext context, FrameDetections live, _) {
+      final AppLocalizations l10n = AppLocalizations.of(context)!;
+      if (live.noDetector) {
+        return Text(
+          l10n.streamDetectionNoModel,
+          key: const Key('frame-detection'),
+        );
+      }
+      if (live.error case final String error) {
+        return Text(
+          l10n.streamDetectionOff(error),
+          key: const Key('frame-detection'),
+        );
+      }
+      if (live.engine.isEmpty) return const SizedBox.shrink();
+      return Text(
+        l10n.streamDetectionEngine(live.engine, live.boxes.length),
+        key: const Key('frame-detection'),
+      );
+    },
+  );
 
   Widget _buildPlaybackStatus() {
     return Text(

@@ -49,6 +49,8 @@ class KataglyphisNativeInferencePlugin :
             "pause" -> handleNoArgCommand(result, "pause") { controller -> controller.pause() }
             "stop" -> handleNoArgCommand(result, "stop") { controller -> controller.stop() }
             "setColor" -> handleSetColor(call, result)
+            "latestFrame" -> runCommand(result, "latestFrame") { controller -> controller.latestFrame() }
+            "detectorModel" -> runCommand(result, "detectorModel") { controller -> controller.detectorModel() }
             else -> result.notImplemented()
         }
     }

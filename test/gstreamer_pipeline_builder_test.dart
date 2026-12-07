@@ -24,10 +24,46 @@ void main() {
           'autovideosrc',
         ]) {
           expect(android.build(source), contains('glimagesink name=overlay'));
-          expect(android.build(source), isNot(contains('appsink')));
         }
       },
     );
+
+    test(
+      'every source tees one scaled RGBA copy into the detector\'s appsink',
+      () {
+        // TP-W5.3: the plugin's latestFrame pulls `frames`; a second appsink or a blocking one would stall the picture.
+        for (final String source in <String>[
+          'videotestsrc',
+          'ahcsrc',
+          'ahc2src',
+          'autovideosrc',
+        ]) {
+          final String pipeline = android.build(source);
+          expect('appsink'.allMatches(pipeline), hasLength(1));
+          expect(pipeline, contains('format=RGBA'));
+          expect(
+            pipeline,
+            contains(
+              't. ! queue leaky=downstream max-size-buffers=1 ! videoscale '
+              '! video/x-raw,width=320,height=240 '
+              '! appsink name=frames max-buffers=1 drop=true sync=false async=false',
+            ),
+          );
+        }
+      },
+    );
+
+    test('the detector copy is at most 320 wide and keeps the aspect', () {
+      const GStreamerPipelineBuilder hd = GStreamerPipelineBuilder(
+        width: 1280,
+        height: 720,
+        fps: 30,
+      );
+      expect(
+        hd.build('ahcsrc'),
+        contains('video/x-raw,width=320,height=180 ! appsink'),
+      );
+    });
 
     test('both android camera sources build a camera, not the ball', () {
       // The page's camera button sends ahc2src; unknown, it fell through to the test pattern.

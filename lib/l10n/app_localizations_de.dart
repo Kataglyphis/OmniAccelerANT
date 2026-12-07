@@ -1250,4 +1250,18 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String streamDetectionOff(String reason) {
+    return 'Erkennung aus: $reason';
+  }
+
+  @override
+  String streamDetectionEngine(String engine, int count) {
+    return '$engine · $count gefunden';
+  }
+
+  @override
+  String get streamDetectionNoModel =>
+      'Diese APK enthält keinen Detektor, daher wird nichts erkannt';
 }

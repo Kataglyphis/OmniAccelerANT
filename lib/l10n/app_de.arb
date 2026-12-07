@@ -325,5 +325,10 @@
   "noFramesFor": "Läuft • seit {seconds} s ohne Bild",
   "@noFramesFor": { "placeholders": { "seconds": { "type": "int" } } },
   "classCount": "{count, plural, =1{1 Klasse} other{{count} Klassen}}",
-  "@classCount": { "placeholders": { "count": { "type": "int" } } }
+  "@classCount": { "placeholders": { "count": { "type": "int" } } },
+  "streamDetectionOff": "Erkennung aus: {reason}",
+  "@streamDetectionOff": {"placeholders": {"reason": {"type": "String"}}},
+  "streamDetectionEngine": "{engine} · {count} gefunden",
+  "@streamDetectionEngine": {"placeholders": {"engine": {"type": "String"}, "count": {"type": "int"}}},
+  "streamDetectionNoModel": "Diese APK enthält keinen Detektor, daher wird nichts erkannt"
 }

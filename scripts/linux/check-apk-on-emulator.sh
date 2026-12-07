@@ -6,6 +6,7 @@ apk=""
 package=""
 # Two failing sources may each wait 15 s (gstreamer_native.cpp's wait_for_state) before videotestsrc plays.
 seconds=45
+detect_seconds=120
 # shellcheck source=scripts/linux/lib/entry-options.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/entry-options.sh"
 parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N]' '' \
@@ -62,6 +63,11 @@ esac
 logcat_pid=$!
 "$adb" -s "$serial" shell am start -W -n "$activity"
 sleep "$seconds"
+# TP-W5.3: the first detected frame; ARM code under the x86_64 AVD's translation loads the model slowly.
+for _ in $(seq 1 "$detect_seconds"); do
+  grep -q 'frame detection' "$logcat" && break
+  sleep 1
+done
 pid="$("$adb" -s "$serial" shell pidof "$package" | tr -d '\r' || true)"
 # A second for adb to hand over its last lines before the stream ends.
 sleep 1
@@ -99,6 +105,19 @@ if [ -n "$plugin_problem" ]; then
   grep -E 'KataglyphisGStreamer|GStreamer' "$logcat" | tail -n 40 >&2
   fail "$package's plugin on ${serial}: ${plugin_problem}"
 fi
+# TP-W5.3: the Stream page's detector ran on a frame; with the chain ORT in the APK it must be ORT, never tract.
+detection="$(awk 'match($0, /frame detection: [a-z]+ on [^,]+/) { print substr($0, RSTART, RLENGTH); exit }' "$logcat")"
+if [ -z "$detection" ]; then
+  grep -E 'frame detection' "$logcat" | tail -n 5 >&2 || true
+  fail "$package detected no frame in $((seconds + detect_seconds))s (no 'frame detection: <backend> on <EP>' line)"
+fi
+if grep -qx 'lib/arm64-v8a/libonnxruntime.so' < <(unzip -Z1 "$apk"); then
+  case "$detection" in
+    'frame detection: ort on xnnpack'* | 'frame detection: ort on cpu'*) ;;
+    *) fail "$package ran '${detection}', not ORT on xnnpack or cpu, though the APK carries libonnxruntime.so" ;;
+  esac
+fi
+printf '%s\n' "$detection"
 # threadtime format: the third field is the pid.
 printf 'OK %s stayed up %ss on %s as arm64-v8a (pid %s, %s logcat line(s) of its own, first PLAYING at %s)\n' \
   "$package" "$seconds" "$serial" "$pid" "$(awk -v p="$pid" '$3 == p' "$logcat" | wc -l)" \
