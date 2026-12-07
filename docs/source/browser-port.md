@@ -19,7 +19,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
 | Text AI: AI Playground | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
 | Text AI on ObservANT (`/ask`, `/summary`) | None | Works | Stays a remote mode | Low |
-| ESP32 device | Linux and Windows over Rust `serialport` | None: the page says the web has no serial port | Web Serial with the `no_std` protocol crate, and the link from a detection to the board | Medium: USB serial only in desktop Chromium |
+| ESP32 device | Linux and Windows over Rust `serialport` | Web Serial in Chromium over HTTPS or localhost, a refusal elsewhere: see [The ESP32 over Web Serial](#the-esp32-over-web-serial) | Open: the link from a browser detection to the board | Medium: USB serial only in desktop Chromium |
 | Storage | Files | The playground uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
 | Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
 | Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [project operations](project-operations.md#the-web-builds-license-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
@@ -268,6 +268,27 @@ denial Chrome itself must refuse a plain `fetch` from the page, so the fixture r
 the permission is granted, the same page connects. The decisions themselves have unit tests:
 `test/observant_address_test.dart`, `test/remote_access_test.dart`,
 `test/remote_observant_controller_test.dart` and `test/remote_observant_panel_test.dart`.
+
+### The ESP32 over Web Serial
+
+TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-serial.mjs`.
+
+- The frames come from OxidANT's `kataglyphis_esp32_proto_web`, the desktop's protocol crate as wasm.
+  `omni_esp32_proto_web` builds it into `web/esp32/` after OxidANT's replay against native.
+- The link keeps the desktop's rules from OxidANT `crates/esp32/src/link.rs`. It opens at 115200 baud and greets
+  every 500 ms until the board's `Hello`. Six seconds without a frame end it. Events are the same `Esp32Event` JSON.
+- Web Serial lists no ports. *Add a board* opens the browser's chooser; a granted port is `serial:<index>` of
+  `navigator.serial.getPorts()`. A dismissed chooser changes nothing.
+- Firefox, Safari and plain-HTTP origins have no Web Serial, so the page shows a refusal there. The board's own
+  page is plain HTTP, so its rail has no Device page.
+
+Tests:
+
+- `scripts/linux/tests/test-web-serial-link.sh` runs the module in node with the real wasm and a stand-in port.
+  It covers the handshake, split frames after boot noise, telemetry, commands, and both disconnects.
+- `test/esp32_web_messages_test.dart` checks the JSON both sides read.
+- `test/device_page_test.dart` checks the refusal and the chooser.
+- The hand test with a board runs in Chromium.
 
 ## Hosting
 

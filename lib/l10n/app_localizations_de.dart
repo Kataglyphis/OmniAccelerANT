@@ -346,6 +346,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get deviceNav => 'Gerät';
 
   @override
+  String get deviceWebSerialMissing =>
+      'Dieser Browser hat kein Web Serial. Öffne die Seite in Chromium, Chrome oder Edge, über HTTPS oder auf localhost; Firefox und Safari erreichen die Platine nicht.';
+
+  @override
+  String get deviceWebSerialAdd => 'Platine hinzufügen';
+
+  @override
+  String get deviceWebSerialHint =>
+      'Platine hinzufügen: Der Browser fragt, welchen seriellen Port diese Seite öffnen darf.';
+
+  @override
   String get cameraSettingsTitle => 'Kamera-Einstellungen';
 
   @override
@@ -1261,4 +1272,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get classesAll => 'Alle Klassen';
+
+  @override
+  String detectionSummary(int count, String objects) {
+    return '$count gefunden: $objects';
+  }
+
+  @override
+  String get detectionNone => 'Nichts gefunden';
 }

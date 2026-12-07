@@ -142,6 +142,9 @@
   "detectionEarlierVideos": "Earlier videos:",
   "cameraSettingsNav": "Camera",
   "deviceNav": "Device",
+  "deviceWebSerialMissing": "This browser has no Web Serial. Open the page in Chromium, Chrome or Edge, over HTTPS or on localhost; Firefox and Safari cannot reach the board.",
+  "deviceWebSerialAdd": "Add a board",
+  "deviceWebSerialHint": "Add the board: the browser asks which serial port this page may open.",
   "cameraSettingsTitle": "Camera settings",
   "cameraNotReachable": "No ObservANT camera answers here. These settings live on an ObservANT camera's own page.",
   "cameraRotation": "Rotation",
@@ -669,5 +672,8 @@
   "cameraStopped": "Stopped",
   "detectionFound": "{count} found",
   "@detectionFound": { "placeholders": { "count": { "type": "int" } } },
-  "classesAll": "All classes"
+  "classesAll": "All classes",
+  "detectionSummary": "{count} found: {objects}",
+  "@detectionSummary": { "description": "Screen-reader label of the detection overlay", "placeholders": { "count": { "type": "int" }, "objects": { "type": "String" } } },
+  "detectionNone": "Nothing found"
 }

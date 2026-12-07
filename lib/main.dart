@@ -35,6 +35,7 @@ import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/third_party_licenses.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 /// Everything read off disk before the first frame; [WebRTCSettings] makes it Omni's own type.
 typedef OmniBootstrapData = (
@@ -163,10 +164,13 @@ Future<void> main([List<String> args = const <String>[]]) async {
 
 /// OmniAccelerANT's binding of the shared [KataglyphisAppShell].
 class App extends StatelessWidget {
-  const App({super.key, this.saved});
+  const App({super.key, this.saved, this.target});
 
   /// The settings kept between runs; tests start without, from the defaults, and save nothing.
   final SavedSettingsController? saved;
+
+  /// The pages' target; tests set it, a build is [currentAppTarget].
+  final AppTarget? target;
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +197,10 @@ class App extends StatelessWidget {
             shell;
 
         final OmniScreenConfigurations screenConfigurations =
-            OmniScreenConfigurations(blogPageConfigs: blogConfigs);
+            OmniScreenConfigurations(
+              blogPageConfigs: blogConfigs,
+              target: target ?? currentAppTarget,
+            );
 
         return KataglyphisAppShellBinding(
           appAttributes: runtime.buildAppAttributes(

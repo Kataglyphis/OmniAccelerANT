@@ -230,7 +230,7 @@ Owned elsewhere:
   `D3D12Core.dll` (both hub CON332), and Linux AMD has no GenAI route (OxidANT, *GenAI on MIGraphX*), so every
   receipt is expected to record a CPU decode and why. Left: the owner's four hand runs; done when a receipt
   carries both results with the decode on the GPU, or the owner accepts the CPU decode until CON332.
-- [ ] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
+- [x] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
   the blank-frame half of C2 on the web build (`test-web-image-detection.sh`) and on the ObservANT package, and C9
   (the ESP32 reaction) on Android. Done when each is a test or an owner-approved n/a.
 - [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
@@ -295,6 +295,13 @@ Owned elsewhere:
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
+- [x] **TP-W4.4: an EP choice for the browser's detector** (S, ★★). The AI page offers Auto, WebGPU and CPU; the
+  Images page and the browser camera take whatever the worker plans. The worker already takes a `build` for
+  detection. Done when both offer Auto, WebGPU and CPU, a refusal names why, and the chip shows what ran.
+  Done 2026-12-06: both pages share one picker and keep the choice between them (`detector_backend_picker.dart`);
+  a new choice starts a fresh worker, which resolves it as the text model's (`test/image_detection_page_test.dart`,
+  `test/browser_camera_section_test.dart`, `test/inference_backend_web_test.dart`). In the image's Chrome the real
+  worker ran Auto and CPU on the CPU build, WebGPU on JSPI, and refused WebGPU without an adapter by name.
 - [x] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
   browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
   Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold. Done 2026-12-06: the worker's
@@ -363,12 +370,17 @@ Owned elsewhere:
   download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
-- [ ] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror
+- [x] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror
   and HTTPS on the ObservANT page, or the pages that need them hidden there. Done when the board page shows no dead
-  page.
+  page. Done 2026-12-06 by hiding: both ObservANT packages stamp `<meta name="omni-host" content="observant">` into
+  the page, which makes it the `board` target (`lib/app_target.dart`), whose rail and router leave out the AI and
+  Images pages (`test/app_layout_test.dart`, `test/host_marker_web_test.dart`, `test-observant-package.sh`).
+- [ ] **TP-W8.10: the browser features on the board's own page** (M, ★). ORT Web and the model mirror in the
+  ObservANT package, served over HTTPS so the loader can verify them. Done when the board page shows its AI and
+  Images pages, and they detect and chat there as on the docs site.
 - [ ] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
   packages serve the same web build as `/app/` at that tag.
-- [ ] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes
+- [x] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes
   (Images) included; `app_layout_test` per `TargetPlatformVariant` and `check-web-browser.sh` assert each target's
   page set. Done when no target shows a dead page.
 - [x] **TP-W9.2: one camera view** (L, ★★). A shared controller, one painter (`DetectionOverlayPainter` and the
@@ -386,7 +398,7 @@ Owned elsewhere:
   localization delegates, and the Stream test finds its buttons by their localized text.
 - [ ] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
   Stream, AI and Images pages use them.
-- [ ] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
+- [x] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
   test support and this repo), plus a screen-reader summary of the detections. Done when the guideline tests run on
   every page.
 - [x] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,
@@ -485,6 +497,9 @@ Owned elsewhere:
      need it in ObservANT's `peers`, which also lists it as a camera.
   10. OxidANT and here: the ESP32 over Web Serial, with a refusal where it is missing (TP-W8.5; the protocol crate
       as wasm is OxidANT TP-W8.5). Check: the refusal in Firefox, a hand test in Chromium.
+      Written 2026-12-07: `web/esp32/esp32-serial.mjs` over OxidANT's wasm crate, the Device page on the web rail
+      with **Add a board** and the refusal ([browser-port.md](docs/source/browser-port.md#the-esp32-over-web-serial)).
+      Open: the hand test with the board on himbeere2.
   11. Hub, OxidANT and here: local text AI on the hub's tiny model, then SmolLM2 (tokenizer, chat template, KV
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
       Slices 1 and 2 done 2026-11-28: hub `shared/web/javascript/ort-web-generate.mjs` (KV cache, greedy, seeded

@@ -54,7 +54,7 @@ run_flutter_common_checks "$STRICT_CHECKS" --extra-package third_party/ANThology
 echo "=== Local inference under dart2wasm, and the worker's fallback reasons in Chrome ==="
 # Firefox and Safari get dart2js, Chrome dart2wasm, so the binding is tested under both.
 flutter test --platform chrome --wasm test/inference_backend_web_test.dart test/inference_provenance_test.dart \
-  test/image_detection_page_test.dart test/text_engine_web_test.dart
+  test/image_detection_page_test.dart test/text_engine_web_test.dart test/host_marker_web_test.dart
 bash scripts/linux/tests/test-web-inference-fallbacks.sh
 
 echo "=== The browser camera in Chrome: its fake camera, then no camera and no grant ==="
@@ -74,6 +74,9 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
   REQUIRED_CSP_HOSTS="" CHECK_LOADING_SHELL=1 CHECK_LOCAL_ENGINE=1 CHECK_FALLBACK_FONTS=1 \
     bash "$(antfrastructure_path linux/webserver/scripts/flutter_integration_smoke_test.sh)" http://127.0.0.1:8080
 )
+
+echo "=== The Device page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
+bash scripts/linux/tests/test-web-serial-link.sh
 
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web

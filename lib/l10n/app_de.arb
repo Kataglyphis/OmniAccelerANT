@@ -92,6 +92,9 @@
   "detectionEarlierVideos": "Frühere Videos:",
   "cameraSettingsNav": "Kamera",
   "deviceNav": "Gerät",
+  "deviceWebSerialMissing": "Dieser Browser hat kein Web Serial. Öffne die Seite in Chromium, Chrome oder Edge, über HTTPS oder auf localhost; Firefox und Safari erreichen die Platine nicht.",
+  "deviceWebSerialAdd": "Platine hinzufügen",
+  "deviceWebSerialHint": "Platine hinzufügen: Der Browser fragt, welchen seriellen Port diese Seite öffnen darf.",
   "cameraSettingsTitle": "Kamera-Einstellungen",
   "cameraNotReachable": "Hier antwortet keine ObservANT-Kamera. Diese Einstellungen gibt es auf der Seite einer ObservANT-Kamera.",
   "cameraRotation": "Drehung",
@@ -329,5 +332,8 @@
   "cameraStopped": "Gestoppt",
   "detectionFound": "{count} gefunden",
   "@detectionFound": { "placeholders": { "count": { "type": "int" } } },
-  "classesAll": "Alle Klassen"
+  "classesAll": "Alle Klassen",
+  "detectionSummary": "{count} gefunden: {objects}",
+  "@detectionSummary": { "placeholders": { "count": { "type": "int" }, "objects": { "type": "String" } } },
+  "detectionNone": "Nichts gefunden"
 }

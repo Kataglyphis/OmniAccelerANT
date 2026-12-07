@@ -179,6 +179,13 @@ web_pruned() {
   fi
 }
 
+# The page the board serves, plain and gzipped, names its host, so the app hides the pages it cannot run (TP-W8.7).
+board_marker_served() {
+  local marker='<meta name="omni-host" content="observant">'
+  curl -sf "http://$1:8080/" | grep -qF "${marker}" || return 1
+  curl -sf -H 'Accept-Encoding: gzip' "http://$1:8080/index.html" | gzip -dc | grep -qF "${marker}"
+}
+
 # Every file the server gzips (its types, 1 KiB and up) ships its zopfli .gz; one missing is gzipped at run time.
 web_precompressed() {
   local missing
@@ -506,6 +513,15 @@ check_service "${work}/worst-order.log" "a fresh registry that lists webrtcsink'
   fresh_registry_worst_order_streams
 
 ip="$(hostname -I | awk '{print $1}')"
+# The detector contract's other half (TP-W1.9): a blank frame, seen by the running model, finds nothing.
+ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x480 -frames:v 1 "${work}/blank.png"
+start_service "${work}/blank.log" "${prefix}/observant" --camera "image:${work}/blank.png" --inference on --fps 5
+pid=$!
+check "/healthz shows the model at work on the blank frame" healthz_within "${ip}" 120 '.frame_age_s <= 2 and .model_age_s <= 10'
+sleep 3
+check "a blank frame puts nothing in view" healthz_holds "${ip}" '.detection.in_view | not'
+stop_service "${pid}"
+check "the bundled model finds no cat in a blank frame" log_lacks 'cat in view' "${work}/blank.log"
 webhook_receiver 18999 "${work}/webhook.jsonl" &
 receiver=$!
 start_service "${work}/photo.log" "${prefix}/observant" --camera "image:${photo}" --inference on --fps 5 \
@@ -538,6 +554,7 @@ check "the page and /healthz answer on :8080" wait_healthz "${ip}"
 check "main.dart.wasm goes out as the packaged zopfli .gz" packaged_gz_served "${ip}" main.dart.wasm
 check "the web build ships without the renderers and debug maps no browser fetches" web_pruned
 check "every file the server gzips ships its zopfli .gz" web_precompressed
+check "the board's page names its host, so its AI and Images pages stay hidden" board_marker_served "${ip}"
 check "a restart keeps the visit the photo counted" visit_remembered "${ip}"
 check "a restart closes the visit the stop cut short, at its last sighting" visit_closed "${ip}" 2
 check "a restart keeps the arrival frame" jpeg_at "${ip}" /arrival.jpg

@@ -60,7 +60,7 @@ class OmniRoutes extends RoutesCreator {
       appAttributes,
       controller,
       handleChangedPageIndex,
-      startPageIndex(hostedStartRoute, currentPageIndex),
+      startPageIndex(hostedStartRoute, currentPageIndex, _railPages),
     );
   }
 
@@ -70,6 +70,7 @@ class OmniRoutes extends RoutesCreator {
   ) {
     final screens =
         blogDependentAppAttributes.blogDependentScreenConfigurations;
+    final data = screens.getDataPagesConfig();
     return [
       ..._getNavBarPagesAndConfigs(appAttributes),
       ...footerPagesWithConfigs(appAttributes),
@@ -80,31 +81,40 @@ class OmniRoutes extends RoutesCreator {
           appAttributes: appAttributes,
           blogDependentAppAttributes: blogDependentAppAttributes,
         ),
-        if (kIsWeb)
-          ImageDetectionPage(
-            footer: getFooter(appAttributes),
-            appAttributes: appAttributes,
-          )
-        else
-          NativeImageDetectionPage(
-            footer: getFooter(appAttributes),
-            appAttributes: appAttributes,
-          ),
-      ], screens.getDataPagesConfig()),
+        // Only where the target runs it; its config is then in the list as well.
+        if (data.any((c) => c.getRoutingName() == imageDetectionRoute))
+          if (kIsWeb)
+            ImageDetectionPage(
+              footer: getFooter(appAttributes),
+              appAttributes: appAttributes,
+            )
+          else
+            NativeImageDetectionPage(
+              footer: getFooter(appAttributes),
+              appAttributes: appAttributes,
+            ),
+      ], data),
       ...errorPagesWithConfigs(appAttributes),
     ];
   }
 
+  /// The rail's pages for the build's target, as the screen configurations hold them.
+  List<AppPage> get _railPages => blogDependentAppAttributes
+      .blogDependentScreenConfigurations
+      .getNavRailPagesConfig()
+      .cast<AppPage>();
+
   List<(Widget, StatefulBranchInfoProvider)> _getNavBarPagesAndConfigs(
     AppAttributes appAttributes,
   ) {
+    final pages = _railPages;
     return pairPagesWithConfigs([
-      for (final page in appPages)
+      for (final page in pages)
         page.build(
           getFooter(appAttributes),
           appAttributes,
           blogDependentAppAttributes,
         ),
-    ], appPages);
+    ], pages);
   }
 }

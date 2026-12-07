@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-07 — the Device page reaches the ESP32 over Web Serial (TP-W8.5)
+
+- The web build routes the Device page. `web/esp32/esp32-serial.mjs` frames with OxidANT's
+  `kataglyphis_esp32_proto_web` and keeps the desktop link's handshake and idle rules; **Add a board** grants a
+  port through the browser's chooser. Without Web Serial the page refuses instead of offering a port.
+- `omni_esp32_proto_web` stages the wasm module into `web/esp32/`; the web lane runs
+  `test-web-serial-link.sh`. OxidANT moves to the TP-W8.5 branch, which adds the crate.
+
 ### 2026-12-05 — the README keeps to the family's README rule
 
 - The README is one paragraph, six highlights (ten merged), quick start and the documentation table again.
