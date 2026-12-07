@@ -289,13 +289,13 @@ A3 = { test = "integration_test/agent_test.dart" }
 A4 = { test = "integration_test/agent_test.dart" }
 A5 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::the acts keep their names on every target"] }
 A6 = { gap = "TP-W6.6" }
-A7 = { test = ".github/workflows/linux-x64.yml::--text-check", gap = "TP-W2.2" }
+A7 = { test = [".github/workflows/linux-x64.yml::--text-check", "integration_test/text_generate_test.dart::the playground downloads SmolLM2-135M from the catalog and it names Paris"] }
 A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::an act runs only after approve"] }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart"] }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
-F5 = { gap = "TP-W2.2" }
+F5 = { test = "integration_test/text_generate_test.dart::the playground downloads SmolLM2-135M from the catalog and it names Paris" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
 F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
@@ -401,13 +401,13 @@ A3 = { test = "scripts/linux/tests/test-web-text-generation.sh::approved call" }
 A4 = { test = ["test/text_engine_web_test.dart::an agent run streams", "scripts/linux/tests/test-web-text-generation.sh::endpoint order"] }
 A5 = { test = "test/browser_text_test.dart::the browser bridge runs" }
 A6 = { gap = "TP-W6.6" }
-A7 = { test = "scripts/linux/tests/test-web-text-generation.sh", gap = "TP-W2.2" }
+A7 = { test = ["scripts/linux/tests/test-web-text-generation.sh", "scripts/linux/ci/ci-container-run-web-linux.sh::OMNI_WEB_TEXT_LLM=1"] }
 A8 = { test = "scripts/linux/tests/test-web-text-generation.sh::denied run" }
 F1 = { test = ["scripts/linux/check-web-browser.sh", "scripts/linux/tests/test-app-page-routes.sh", "test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/browser_camera_web_test.dart::the browser camera on the Stream page", "test/image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart", "test/text_store_web_test.dart"] }
 F4 = { test = "test/inference_provenance_test.dart" }
-F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }
+F5 = { test = ["test/text_engine_web_test.dart::the load reports its progress first", "scripts/linux/ci/ci-container-run-web-linux.sh::OMNI_WEB_TEXT_LLM=1"] }
 F6 = { test = "test/browser_text_test.dart::the picker offers" }
 F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
