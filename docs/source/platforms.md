@@ -194,7 +194,7 @@ flutter create --platforms=android .
 
 ## Raspberry Pi
 
-The app's Pi producer and its runbook: [camera-streaming.md](camera-streaming.md)
+The app's Pi producer and its runbook: [camera-webrtc.md](camera-webrtc.md)
 § *Cat detection stream (Rust, native)*. Raw `gst-launch-1.0` pipelines from a Pi camera to
 `webrtcsink`, for debugging below the app:
 [`runtime-services.md` § *Raw `gst-launch-1.0` pipelines*](../../third_party/ANTfrastructure/docs/runtime-services.md#raw-gst-launch-10-pipelines-debugging-below-the-app).

@@ -114,7 +114,7 @@ Windows and a Linux host are in
   OxidANT bench, are compared with the median of the default branch's last 20 runs: above +25 %
   the run warns, and a stable value at double the median fails it once 3 earlier runs exist (for
   the frame timings: an average or 90th-percentile build time at more than double). A run that
-  failed never joins the history (camera-streaming.md § *Measuring performance*).
+  failed never joins the history (camera-performance.md § *Measuring performance*).
 - **Mutation testing checks the checks.** Coverage says a line ran, not that a test would notice
   it change. cargo-mutants plants small bugs one at a time (a flipped comparison, a deleted
   branch, a constant return) and reruns the tests. Caught in ObservANT, at first → now:
@@ -167,7 +167,7 @@ The notes under AGENTS.md's lane table, moved here on 2026-10-15.
 - The clean-host job is Linux's: the Windows lanes already check the runner outside `:winamd64`
   (C ABI, import walk, launch smoke), Android's run is the emulator's, and the web lane's
   packages are ObservANT's, whose checks install them as well. A Debian 13 start is checked by
-  hand on a Raspberry Pi (camera-streaming.md § *Relocatable Linux bundles*).
+  hand on a Raspberry Pi (camera-native.md § *Relocatable Linux bundles*).
 - The frame timings run on Linux x64 alone: a profile build costs minutes, and one arch is enough
   to see the Dart side get slower. `reusable-linux.yml` keeps the default branch's last 20
   `out/perf/frontend.json` in `.perf-baseline/` and writes the comparison with their median into

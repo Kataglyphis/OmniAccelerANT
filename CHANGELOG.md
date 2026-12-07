@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — camera-streaming.md is six pages (TP-W10.7)
+
+- The ObservANT package, the Windows ObservANT, the WebRTC pipelines, the Rust webcam inference and the performance
+  notes are pages of their own, each in `generate-docs.sh`'s list. Every link into them moved with them.
+
 ### 2026-12-08 — the web endpoint reader replays the tool-call contract (hub CON308)
 
 - `test-endpoint-tool-calls.sh` runs `endpoint-generate.mjs` in node over the hub's
@@ -961,7 +966,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   package first (the installed version's `.deb` from its release, checked against `SHA256SUMS`; a user install's
   bundle copied), then asks `/healthz` for up to 90 s for `"ok": true`. On a miss it installs the kept package again,
   exits 1 and records the version in `skipped-version`, so later nights skip it and the next release is tried. A
-  board that did not answer ok before the update is not judged. Docs: camera-streaming.md § *Updates from the
+  board that did not answer ok before the update is not judged. Docs: observant.md § *Updates from the
   releases*.
 - `test-observant-update.sh` covers both install kinds: a broken release put back and skipped, the next one
   installed, and a board not judged. Four planted faults (no rollback, no skip, judging a silent board, no check)
@@ -1153,7 +1158,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - **Questions on the Stream page.** A camera whose `/healthz` says `"ask": true` offers *Ask about the visits* and
   *Summarise today* under its visit statistics, through OxidANT's `/ask` and `/summary`. The panel states that the answer
   comes from the visit figures and may be wrong, shows those figures, and shows the camera's own words on a failure
-  ([Questions on the Stream page](docs/source/camera-streaming.md#questions-on-the-stream-page)). OxidANT's pin moves for
+  ([Questions on the Stream page](docs/source/observant.md#questions-on-the-stream-page)). OxidANT's pin moves for
   it, with the bridge regenerated; its `text_embed` also reaches a local model now.
 
 ### 2026-11-03 (allow debt)
@@ -1899,7 +1904,7 @@ themselves from. Most of it is the cat cam, ObservANT since 2026-10-14, whose gu
 - **Performance tools and a baseline** (2026-10-14, the owner's benchmark).
   `scripts/linux/observant/bench/model.sh` times models in the installed service on a board,
   `viewer.sh` measures a board idle and with one viewer plus the page's cold load
-  (`page-perf.mjs`), and camera-streaming.md § *Measuring performance* keeps the numbers: the
+  (`page-perf.mjs`), and camera-performance.md § *Measuring performance* keeps the numbers: the
   model is 99 % of a detection, every viewer costs an encoder, and plain HTTP makes browsers
   load the 0.75 MB larger renderer.
 - **"Too dark" on the Stream page** (2026-10-14). ObservANT's `/healthz` says `dark` while
