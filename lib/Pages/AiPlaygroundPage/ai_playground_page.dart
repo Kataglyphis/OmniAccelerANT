@@ -35,12 +35,12 @@ String _genAiEngine(PlaygroundSettings settings) {
 }
 
 /// Whether the AI page offers its Agent tab: the web runs the loop in its worker, Android once its APK carries the
-/// chain GenAI ([localText], TP-W2.4).
+/// chain GenAI ([localText], TP-W2.4). [localText] asks the bridge, so it runs on Android only.
 bool agentTabOffered({
   required bool web,
   required TargetPlatform platform,
-  required bool localText,
-}) => web || platform != TargetPlatform.android || localText;
+  required bool Function() localText,
+}) => web || platform != TargetPlatform.android || localText();
 
 /// Chat with a language model: the chain GenAI on Linux and Windows, SmolLM2 in the browser on the web, or any OpenAI-compatible endpoint.
 class AiPlaygroundPage extends StatefulWidget {
@@ -74,7 +74,7 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
       agentTabOffered(
         web: kIsWeb,
         platform: defaultTargetPlatform,
-        localText: _controller.client.localAvailable,
+        localText: () => _controller.client.localAvailable,
       )
       ? switch (_controller.client.browser) {
           final BrowserTextModel browser => AgentModeController(

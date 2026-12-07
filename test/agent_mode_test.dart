@@ -598,21 +598,27 @@ void main() {
           TargetPlatform.windows,
           TargetPlatform.android,
         ])
-          agentTabOffered(web: false, platform: platform, localText: false),
+          agentTabOffered(
+            web: false,
+            platform: platform,
+            localText: () => platform == TargetPlatform.linux
+                ? throw StateError('the bridge is not asked off Android')
+                : false,
+          ),
         agentTabOffered(
           web: false,
           platform: TargetPlatform.android,
-          localText: true,
+          localText: () => true,
         ),
         agentTabOffered(
           web: true,
           platform: TargetPlatform.linux,
-          localText: false,
+          localText: () => false,
         ),
         agentTabOffered(
           web: true,
           platform: TargetPlatform.android,
-          localText: false,
+          localText: () => false,
         ),
       ],
       <bool>[true, true, false, true, true, true],
