@@ -641,6 +641,14 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
         }
         return JNI_FALSE;
     }
+    // A missing element still yields a partial pipeline that plays half-linked (TP-W5.3's appsink): refuse it.
+    if (err) {
+        __android_log_print(ANDROID_LOG_ERROR, kTag, "parse error: %s", err->message);
+        setLastError(std::string("parse error: ") + err->message);
+        g_error_free(err);
+        gst_object_unref(pipeline);
+        return JNI_FALSE;
+    }
 
     // Only a glimagesink needs the window bound; an appsink feeds a Flutter texture.
     GstElement *overlay = nullptr;

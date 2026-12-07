@@ -30,12 +30,6 @@ class GStreamerPipelineBuilder {
   String get _sink =>
       'glimagesink name=overlay qos=true sync=false max-lateness=20000000';
 
-  /// The detector's copy of the frame is at most this wide; its height keeps the aspect, rounded to even.
-  static const int detectWidth = 320;
-
-  int get _detectWidth => width < detectWidth ? width : detectWidth;
-  int get _detectHeight => ((height * _detectWidth / width) / 2).round() * 2;
-
   /// Android camera frames as RGBA in system memory; forces no AHardwareBuffer/NV12, since devices negotiate different
   /// memory types.
   String get _androidCameraRgba =>
@@ -47,14 +41,14 @@ class GStreamerPipelineBuilder {
   String get _androidTestRgba =>
       'video/x-raw,format=RGBA,width=$width,height=$height,framerate=$fps/1';
 
-  /// The tee after the RGBA frames: one branch to the GL sink, one scaled into `appsink name=frames`, which the plugin's
-  /// `latestFrame` pulls for the detector (TP-W5.3). The leaky queue and the sink keep one frame, so it never holds
-  /// up the picture, and `async=false` keeps it out of preroll.
+  /// The tee after the RGBA frames: one branch to the GL sink, one unscaled into `appsink name=frames`, which the
+  /// plugin's `latestFrame` pulls for the detector (TP-W5.3); the APK's GStreamer has no videoscale, and the detector
+  /// letterboxes itself. The leaky queue and the sink keep one frame, so it never holds up the picture, and
+  /// `async=false` keeps it out of preroll.
   String get _teeToSinkAndDetector =>
       'tee name=t '
       't. ! queue ! glupload ! glcolorconvert ! $_sink '
-      't. ! queue leaky=downstream max-size-buffers=1 ! videoscale '
-      '! video/x-raw,width=$_detectWidth,height=$_detectHeight '
+      't. ! queue leaky=downstream max-size-buffers=1 '
       '! appsink name=frames max-buffers=1 drop=true sync=false async=false';
 
   /// The pipeline string for [source]; an unknown source gets the ball test pattern.

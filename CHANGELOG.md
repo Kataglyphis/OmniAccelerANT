@@ -7,7 +7,9 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ### 2026-12-07 — Android detects on the camera's frames (TP-W5.3)
 
-- The Android pipelines tee their RGBA frames into `appsink name=frames`, scaled to at most 320 wide. The plugin
+- The Android pipelines tee their RGBA frames into `appsink name=frames`, unscaled. The APK's GStreamer has no
+  `videoscale`, so `setPipeline` now refuses a pipeline whose parse names a missing element. Before, it played
+  half-linked. The plugin
   gains `latestFrame` (JNI, Kotlin, channel) and `detectorModel`. `detectorModel` copies the APK's `assets/models/`
   to the files directory. The copy is written beside the target and then renamed, and it is redone after an update.
 - The Stream page runs `AndroidFrameDetection` while it plays. It names the APK's model with `useAppModel` and

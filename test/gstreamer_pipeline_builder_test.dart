@@ -29,7 +29,7 @@ void main() {
     );
 
     test(
-      'every source tees one scaled RGBA copy into the detector\'s appsink',
+      'every source tees one RGBA copy into the detector\'s appsink, unscaled',
       () {
         // TP-W5.3: the plugin's latestFrame pulls `frames`; a second appsink or a blocking one would stall the picture.
         for (final String source in <String>[
@@ -44,26 +44,15 @@ void main() {
           expect(
             pipeline,
             contains(
-              't. ! queue leaky=downstream max-size-buffers=1 ! videoscale '
-              '! video/x-raw,width=320,height=240 '
+              't. ! queue leaky=downstream max-size-buffers=1 '
               '! appsink name=frames max-buffers=1 drop=true sync=false async=false',
             ),
           );
+          // The APK's GStreamer has no videoscale; one left the appsink unlinked (run 47891677993).
+          expect(pipeline, isNot(contains('videoscale')));
         }
       },
     );
-
-    test('the detector copy is at most 320 wide and keeps the aspect', () {
-      const GStreamerPipelineBuilder hd = GStreamerPipelineBuilder(
-        width: 1280,
-        height: 720,
-        fps: 30,
-      );
-      expect(
-        hd.build('ahcsrc'),
-        contains('video/x-raw,width=320,height=180 ! appsink'),
-      );
-    });
 
     test('both android camera sources build a camera, not the ball', () {
       // The page's camera button sends ahc2src; unknown, it fell through to the test pattern.
