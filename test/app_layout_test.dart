@@ -26,6 +26,7 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
   AppTarget.web: <String>[
     '/stream',
     '/cameraSettings',
+    '/device',
     '/aiPlayground',
     '/landingPage',
     '/aboutMe',

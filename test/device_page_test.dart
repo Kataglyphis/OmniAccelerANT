@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
@@ -23,6 +25,7 @@ import 'package:omni_accelerant/app_target.dart';
 Future<void> _pumpDevicePage(
   WidgetTester tester, {
   Esp32Controller? controller,
+  bool webSerial = false,
 }) async {
   tester.view.physicalSize = const Size(1280, 2400);
   tester.view.devicePixelRatio = 1;
@@ -75,6 +78,7 @@ Future<void> _pumpDevicePage(
             footerConfig: footerConfig,
           ),
           controller: controller,
+          webSerial: webSerial,
         ),
       ),
     ),
@@ -271,9 +275,21 @@ void main() {
   testWidgets('without an injected controller it owns one and disposes it', (
     WidgetTester tester,
   ) async {
-    await _pumpDevicePage(tester);
-    // No RustLib under flutter test, so the page's own controller reports the bridge unavailable.
-    expect(find.textContaining('built for the desktop app'), findsOneWidget);
+    await _pumpDevicePage(tester, webSerial: kIsWeb);
+    if (kIsWeb) {
+      // The browser's own Web Serial: offered where Chrome has it, refused where it does not.
+      expect(
+        find.byKey(const Key('device-web-serial-add')).evaluate().length +
+            find
+                .byKey(const Key('device-web-serial-missing'))
+                .evaluate()
+                .length,
+        1,
+      );
+    } else {
+      // No RustLib under flutter test, so the page's own controller reports the bridge unavailable.
+      expect(find.textContaining('built for the desktop app'), findsOneWidget);
+    }
 
     await tester.pumpWidget(const SizedBox());
     expect(tester.takeException(), isNull);
@@ -406,5 +422,58 @@ void main() {
     expect(_chip(tester), 'Disconnected');
     expect(find.text('Board'), findsNothing);
     expect(find.text('Connect'), findsOneWidget);
+  });
+
+  group('Web Serial (TP-W8.5)', () {
+    testWidgets('a browser without it is refused, not offered a port', (
+      WidgetTester tester,
+    ) async {
+      final Esp32Controller controller = Esp32Controller(
+        api: FakeEsp32Api(availableValue: false),
+      );
+      addTearDown(controller.dispose);
+      await _pumpDevicePage(tester, controller: controller, webSerial: true);
+      expect(
+        find.byKey(const Key('device-web-serial-missing')),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Firefox'), findsOneWidget);
+      expect(find.text('Connect'), findsNothing);
+    });
+
+    testWidgets('a granted board is listed, selected and connected', (
+      WidgetTester tester,
+    ) async {
+      final FakeEsp32Api api = FakeEsp32Api()
+        ..canRequestPortValue = true
+        ..granted = esp32Port('serial:0');
+      final Esp32Controller controller = Esp32Controller(api: api);
+      addTearDown(controller.dispose);
+      await _pumpDevicePage(tester, controller: controller, webSerial: true);
+      expect(find.byKey(const Key('device-web-serial-add')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('device-web-serial-add')));
+      await tester.pump();
+      expect(api.portRequests, 1);
+      expect(controller.selectedPath, 'serial:0');
+
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      expect(api.connectedPath, 'serial:0');
+    });
+
+    testWidgets('a dismissed chooser changes nothing', (
+      WidgetTester tester,
+    ) async {
+      final FakeEsp32Api api = FakeEsp32Api()..canRequestPortValue = true;
+      final Esp32Controller controller = Esp32Controller(api: api);
+      addTearDown(controller.dispose);
+      await _pumpDevicePage(tester, controller: controller, webSerial: true);
+      await tester.tap(find.byKey(const Key('device-web-serial-add')));
+      await tester.pump();
+      expect(api.portRequests, 1);
+      expect(controller.devices, isEmpty);
+      expect(controller.error, isNull);
+    });
   });
 }

@@ -25,8 +25,9 @@ fi
 
 web="$(bash "$reader" "" web)"
 grep -qxF -e /cameraSettings <<<"$web" || { echo 'FAIL: the web rail lost the ObservANT settings page' >&2; exit 1; }
-if grep -qxF -e /device <<<"$web"; then
-  echo 'FAIL: the web rail lists the desktop-only Device page' >&2
+grep -qxF -e /device <<<"$web" || { echo 'FAIL: the web rail lost the Web Serial Device page (TP-W8.5)' >&2; exit 1; }
+if grep -qxF -e /device <<<"$(bash "$reader" "" mobile)"; then
+  echo 'FAIL: the Android rail lists the Device page, which has no serial port there' >&2
   exit 1
 fi
 printf "    route: '/a',\n    runsOn: {AppTarget.desktop},\n    route: '/b',\r\n    route: '/c',\n    runsOn: {AppTarget.web, AppTarget.desktop},\n" > "$work/targets.dart"

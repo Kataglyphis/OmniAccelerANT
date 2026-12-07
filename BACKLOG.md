@@ -195,8 +195,9 @@ Owned elsewhere:
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
 - TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
   hub `docs/language-ai.md` LAI-M4.
-- TP-W2.4, local text on Android: OxidANT TP-W2.4; GenAI for Android in the image: hub LAI-H6. It also shows
-  Android's Agent tab, hidden until then (`agentTabOffered`).
+- TP-W2.4, local text on Android: OxidANT TP-W2.4 (#78); GenAI for Android in the image: hub LAI-H6 (#588). The APK
+  copies the image's `libonnxruntime{,-genai}.so` beside the Rust core. `agentTabOffered` opens the Agent tab once
+  `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.
 - TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
 - TP-W4.2's Images half, `detect_rgba_on` on a named device that reports its engine and model: OxidANT 3f7300b9 and
@@ -312,7 +313,9 @@ Owned elsewhere:
   frame.
 - [ ] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
-  Pi 5 shows its camera in the app.
+  Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
+  libcamera, and the element gate requires it there (`with_libcamera`). libcamera itself, with its IPA modules,
+  stays the host's, as in ObservANT's package. Left: OxidANT #77 in the pin, the arm64 lane's run, and the Pi 5.
 - [ ] **TP-W5.5: dated real-camera hand runs** (S, ★★). USB on x64 Linux, a Pi 5, the Windows MSI
   (`mfvideosrc`/`ksvideosrc`) and a Snapdragon; each recorded with date, package and EP. Done when all four are in
   `docs/source/camera-streaming.md`.
@@ -495,6 +498,9 @@ Owned elsewhere:
      need it in ObservANT's `peers`, which also lists it as a camera.
   10. OxidANT and here: the ESP32 over Web Serial, with a refusal where it is missing (TP-W8.5; the protocol crate
       as wasm is OxidANT TP-W8.5). Check: the refusal in Firefox, a hand test in Chromium.
+      Written 2026-12-07: `web/esp32/esp32-serial.mjs` over OxidANT's wasm crate, the Device page on the web rail
+      with **Add a board** and the refusal ([browser-port.md](docs/source/browser-port.md#the-esp32-over-web-serial)).
+      Open: the hand test with the board on himbeere2.
   11. Hub, OxidANT and here: local text AI on the hub's tiny model, then SmolLM2 (tokenizer, chat template, KV
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
       Slices 1 and 2 done 2026-11-28: hub `shared/web/javascript/ort-web-generate.mjs` (KV cache, greedy, seeded

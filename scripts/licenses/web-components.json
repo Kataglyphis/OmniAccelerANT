@@ -19,6 +19,7 @@
     "javascript/ort-web-generate.mjs",
     "javascript/endpoint-generate.mjs",
     "inference/inference_worker.mjs",
+    "esp32/esp32-serial.mjs",
     "flutter_bootstrap.js",
     "assets/assets/**",
     "assets/web-licenses/**"
@@ -119,6 +120,25 @@
     }
    ],
    "cargo_root": "kataglyphis_text_web"
+  },
+  {
+   "id": "esp32-protocol-web",
+   "group": "wasm",
+   "name": "OxidANT esp32-protocol: the ESP32 frames for Web Serial (WebAssembly)",
+   "license": "MIT",
+   "source": "https://github.com/Kataglyphis/OxidANT/tree/develop/crates/esp32-protocol-web",
+   "files": [
+    "**/kataglyphis_esp32_proto_web.js",
+    "**/kataglyphis_esp32_proto_web_bg.wasm"
+   ],
+   "texts": [
+    {
+     "path": "third_party/OxidANT/LICENSE",
+     "sha256": "586ec400195558a35f3895d08f8e089f3de6206ab8512fe58d6e4b47fb342e7b",
+     "provenance": "submodule third_party/OxidANT"
+    }
+   ],
+   "cargo_root": "kataglyphis_esp32_proto_web"
   },
   {
    "id": "sqlite3-wasm",

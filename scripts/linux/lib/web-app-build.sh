@@ -13,6 +13,18 @@ omni_vision_core_web() {
   rm -rf "$pkg"
 }
 
+# omni_esp32_proto_web <dir>: OxidANT's ESP32 protocol as wasm for Web Serial (TP-W8.5), replayed against native by OxidANT's script.
+omni_esp32_proto_web() {
+  local pkg
+  echo "=== The browser's ESP32 protocol: OxidANT's esp32-protocol-web into $1 ==="
+  pkg="$(mktemp -d)"
+  # OxidANT's script finds its own root and hub only without this repo's.
+  env -u KATAGLYPHIS_REPO_ROOT -u ANTFRASTRUCTURE_DIR bash third_party/OxidANT/scripts/linux/esp32-protocol-web.sh "$pkg" || return 1
+  mkdir -p "$1" || return 1
+  cp "$pkg/kataglyphis_esp32_proto_web.js" "$pkg/kataglyphis_esp32_proto_web_bg.wasm" "$1/" || return 1
+  rm -rf "$pkg"
+}
+
 # omni_text_web <dir>: OxidANT's chat turn, llguidance and agent loop as wasm with its JS glue and driver, checked by OxidANT's script.
 omni_text_web() {
   local pkg
@@ -54,6 +66,7 @@ omni_web_app_build() {
   flutter config --enable-web || return 1
   omni_vision_core_web web/vision || return 1
   omni_text_web web/text || return 1
+  omni_esp32_proto_web web/esp32 || return 1
 
   echo "=== Build Web App ==="
   flutter_rust_bridge_codegen build-web \
@@ -66,7 +79,7 @@ omni_web_app_build() {
     --dest build/web/fallback-fonts || return 1
 
   # Missing wasm artefacts do not fail the build; the page hangs at boot, so assert them here.
-  for artefact in pkg/oxidant.js pkg/oxidant_bg.wasm main.dart.wasm sqlite3.wasm vision/kataglyphis_vision_core_web_bg.wasm text/kataglyphis_text_web_bg.wasm text/text-web-agent.mjs; do
+  for artefact in pkg/oxidant.js pkg/oxidant_bg.wasm main.dart.wasm sqlite3.wasm vision/kataglyphis_vision_core_web_bg.wasm text/kataglyphis_text_web_bg.wasm text/text-web-agent.mjs esp32/kataglyphis_esp32_proto_web_bg.wasm esp32/esp32-serial.mjs; do
     if [[ ! -s "build/web/${artefact}" ]]; then
       echo "Error: build/web/${artefact} is missing or empty after a successful build." >&2
       echo "       The page would load and then hang. Check the" >&2
