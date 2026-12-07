@@ -204,7 +204,8 @@ Owned elsewhere:
   19097cd8 (done, 2026-12-03; the pin before them had only `detect_rgba`, with no device, engine or model).
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308.
-- TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin.
+- TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin. The
+  packaged service answers it through an endpoint (`test-observant-package.sh`, 2026-12-07).
 - TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT
   TP-W7.2. TP-W7.3's hub half (the libhailort packaging contract, `hailo_pci`): hub CON313. TP-W7.5, Hailo-10H
   GenAI: hub LAI-H6's spikes.
@@ -329,8 +330,9 @@ Owned elsewhere:
 - [ ] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). Linux and Windows have it (2026-12-01):
   OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`); the web has
   the browser loop with `set_observant_settings` behind Approve (2026-12-02, `test/agent_mode_test.dart`, the web
-  lane's `test-web-text-generation.sh`). Left: ObservANT's visits and summary as read tools (TP-W6.8), and Android's
-  acts, whose Agent tab is hidden until TP-W2.4. `start_camera` is refused
+  lane's `test-web-text-generation.sh`). The packaged ObservANT reads `day_summary` and waits for Approve on
+  `set_observant_settings` (2026-12-07, `test-observant-package.sh`). Left: Android's acts, whose Agent tab is
+  hidden until TP-W2.4. `start_camera` is refused
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval.
 - [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). `integration_test/agent_test.dart` runs on the Linux
