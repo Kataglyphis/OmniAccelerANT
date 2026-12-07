@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -73,10 +74,12 @@ class DetectionStats extends StatelessWidget {
             key: const Key('camera-rate'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              // Theme tokens, not fixed hues: both themes keep the line readable (TP-W9.5).
-              color: state == CameraRunState.running
-                  ? Theme.of(context).colorScheme.primary
-                  : Theme.of(context).colorScheme.error,
+              color: statusColors(
+                context,
+                state == CameraRunState.running
+                    ? StatusTone.success
+                    : StatusTone.error,
+              ).foreground,
             ),
           ),
         if (engine != null)

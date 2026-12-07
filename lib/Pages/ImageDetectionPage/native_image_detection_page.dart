@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
@@ -167,12 +168,9 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
                     ),
                   const SizedBox(height: 12),
                   if (error != null)
-                    Text(
-                      key: const Key('detection-error'),
+                    StatusNotice.error(
                       error,
-                      style: TextStyle(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
+                      key: const Key('detection-error'),
                     ),
                   if (image != null && detection != null)
                     ..._result(image, detection, l10n),

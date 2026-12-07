@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -62,10 +63,9 @@ class ProvenancePanel extends StatelessWidget {
             if (!probe.ok)
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: Text(
+                child: StatusNotice.error(
                   l10n.inferenceUnavailable(inferenceErrorText(l10n, probe)),
                   key: const Key('inference-refusal'),
-                  style: TextStyle(color: theme.colorScheme.error),
                 ),
               ),
             if (p != null) _rows(l10n, p),
