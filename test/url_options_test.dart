@@ -3,6 +3,7 @@ import 'dart:ui' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 void main() {
   test('?lang= names the starting language, any case', () {
@@ -52,9 +53,16 @@ void main() {
         (page) => page.route == '/aiPlayground',
       );
       expect(playground, greaterThan(0));
-      expect(startPageIndex('/aiPlayground', 0), playground);
-      expect(startPageIndex('', 0), 0);
-      expect(startPageIndex('/noSuchPage', 2), 2);
+      expect(startPageIndex('/aiPlayground', 0, appPages), playground);
+      expect(startPageIndex('', 0, appPages), 0);
+      expect(startPageIndex('/noSuchPage', 2, appPages), 2);
+      // A page the target does not run is no start page there: Android has no Device page.
+      final List<AppPage> phone = pagesFor(AppTarget.mobile);
+      expect(startPageIndex('/device', 1, phone), 1);
+      expect(
+        startPageIndex('/aiPlayground', 0, phone),
+        phone.indexWhere((page) => page.route == '/aiPlayground'),
+      );
     },
   );
 

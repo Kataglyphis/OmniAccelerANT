@@ -8,6 +8,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/camera_settings_page.dart';
 import 'package:omni_accelerant/Pages/DevicePage/device_page.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
@@ -26,6 +27,7 @@ class AppPage extends NavBarPageConfig {
     required this.selectedIcon,
     required this.label,
     required this.build,
+    this.runsOn,
   });
 
   final String route;
@@ -33,6 +35,11 @@ class AppPage extends NavBarPageConfig {
   final IconData selectedIcon;
   final String Function(AppLocalizations l10n) label;
   final AppPageBuilder build;
+
+  /// The targets the page can run on; `null` is every target.
+  final Set<AppTarget>? runsOn;
+
+  bool runsOnTarget(AppTarget target) => runsOn?.contains(target) ?? true;
 
   @override
   NavigationDestination getNavigationDestination(BuildContext context) {
@@ -48,7 +55,14 @@ class AppPage extends NavBarPageConfig {
   String getRoutingName() => route;
 }
 
-/// The navigation-rail pages in rail order; routing, the layout test and the web check read this table.
+/// [appPages] that run on [target], in rail order: what its rail shows and its router serves.
+List<AppPage> pagesFor(AppTarget target) => <AppPage>[
+  for (final AppPage page in appPages)
+    if (page.runsOnTarget(target)) page,
+];
+
+/// The navigation-rail pages in rail order; routing, the layout test and the web check read this table. A `runsOn`
+/// line keeps a page off the targets it cannot run on; `app-page-routes.sh` reads it too.
 final List<AppPage> appPages = <AppPage>[
   AppPage(
     route: '/stream',
@@ -66,6 +80,8 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.tune_outlined,
     selectedIcon: Icons.tune,
     label: (l10n) => l10n.cameraSettingsNav,
+    // ObservANT's settings over HTTP: only the web build has the API, natively it answers nothing.
+    runsOn: {AppTarget.web},
     build: (footer, app, blog) =>
         CameraSettingsPage(footer: footer, appAttributes: app),
   ),
@@ -74,6 +90,8 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.usb_outlined,
     selectedIcon: Icons.usb,
     label: (l10n) => l10n.deviceNav,
+    // The ESP32 over USB serial: Web and Android builds have no serial port.
+    runsOn: {AppTarget.desktop},
     build: (footer, app, blog) =>
         DevicePage(footer: footer, appAttributes: app),
   ),

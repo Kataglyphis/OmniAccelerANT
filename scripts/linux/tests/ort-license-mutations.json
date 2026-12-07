@@ -440,9 +440,17 @@
   "why": "A Windows checkout reads lib/app_pages.dart with CRLF endings; the local web lane then found no routes."
  },
  {
+  "id": "consumer.omni-page-routes-by-target",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "(on == \"\" || index(on, want) || index(on, want2))",
+  "replace": "(1)",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A target's rail drops the pages whose runsOn line leaves it out; else the web check visits /device, which the web build does not route (TP-W9.1)."
+ },
+ {
   "id": "consumer.omni-web-check-reads-the-table",
   "target": "scripts/linux/check-web-browser.sh",
-  "find": "rail=\"$(bash \"$SCRIPT_DIR/app-page-routes.sh\")\"",
+  "find": "rail=\"$(bash \"$SCRIPT_DIR/app-page-routes.sh\" \"\" web)\"",
   "replace": "rail=/stream",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "The web check takes its rail routes from the page table, not from a copy."
