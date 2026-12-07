@@ -9,8 +9,9 @@ seconds=45
 detect_seconds=120
 # shellcheck source=scripts/linux/lib/entry-options.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/entry-options.sh"
-parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N]' '' \
-  '--apk=apk:a path' '--package=package:an application id' '--seconds=seconds:a number' -- "$@"
+parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N] [--detect-seconds N]' '' \
+  '--apk=apk:a path' '--package=package:an application id' '--seconds=seconds:a number' \
+  '--detect-seconds=detect_seconds:a number' -- "$@"
 
 if [ -z "$apk" ] || [ -z "$package" ]; then
   printf 'Error: --apk and --package are required\n' >&2
@@ -111,7 +112,8 @@ if [ -z "$detection" ]; then
   grep -E 'frame detection' "$logcat" | tail -n 5 >&2 || true
   fail "$package detected no frame in $((seconds + detect_seconds))s (no 'frame detection: <backend> on <EP>' line)"
 fi
-if grep -qx 'lib/arm64-v8a/libonnxruntime.so' < <(unzip -Z1 "$apk"); then
+# zipfile, not unzip: an image without unzip would skip this silently.
+if python3 -I -c 'import sys, zipfile; sys.exit("lib/arm64-v8a/libonnxruntime.so" not in zipfile.ZipFile(sys.argv[1]).namelist())' "$apk" 2>/dev/null; then
   case "$detection" in
     'frame detection: ort on xnnpack'* | 'frame detection: ort on cpu'*) ;;
     *) fail "$package ran '${detection}', not ORT on xnnpack or cpu, though the APK carries libonnxruntime.so" ;;

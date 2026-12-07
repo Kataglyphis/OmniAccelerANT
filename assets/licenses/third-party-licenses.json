@@ -1578,12 +1578,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io anyhow@1.0.104",
+     "provenance": "crates.io anyhow@1.0.105",
      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io anyhow@1.0.104",
+     "provenance": "crates.io anyhow@1.0.105",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
@@ -1592,7 +1592,7 @@
     "kataglyphis_text_web",
     "oxidant"
    ],
-   "version": "1.0.104",
+   "version": "1.0.105",
    "wasm_roots": [
     "kataglyphis_observant",
     "kataglyphis_text_web",
@@ -2711,7 +2711,7 @@
    "texts": [
     {
      "name": "package/LICENSE",
-     "provenance": "crates.io bytes@1.12.1",
+     "provenance": "crates.io bytes@1.12.2",
      "sha256": "45f522cacecb1023856e46df79ca625dfc550c94910078bd8aec6e02880b3d42"
     }
    ],
@@ -2719,7 +2719,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "1.12.1",
+   "version": "1.12.2",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -2868,12 +2868,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io clap@4.6.7",
+     "provenance": "crates.io clap@4.6.10",
      "sha256": "249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io clap@4.6.7",
+     "provenance": "crates.io clap@4.6.10",
      "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
     }
    ],
@@ -2881,7 +2881,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "4.6.7",
+   "version": "4.6.10",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -2904,12 +2904,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io clap_builder@4.6.7",
+     "provenance": "crates.io clap_builder@4.6.10",
      "sha256": "249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io clap_builder@4.6.7",
+     "provenance": "crates.io clap_builder@4.6.10",
      "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
     }
    ],
@@ -2917,7 +2917,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "4.6.7",
+   "version": "4.6.10",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -2940,12 +2940,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io clap_derive@4.6.7",
+     "provenance": "crates.io clap_derive@4.6.9",
      "sha256": "249fdb6694467dd615b259f7ddde07be3f8ae5a72cecebb0e24f6629af4215fe"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io clap_derive@4.6.7",
+     "provenance": "crates.io clap_derive@4.6.9",
      "sha256": "6efb0476a1cc085077ed49357026d8c173bf33017278ef440f222fb9cbcb66e6"
     }
    ],
@@ -2953,7 +2953,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "4.6.7",
+   "version": "4.6.9",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -3149,6 +3149,7 @@
    "name": "cpufeatures",
    "source": "https://github.com/RustCrypto/utils",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "x86_64-pc-windows-msvc",
@@ -7420,6 +7421,7 @@
    "name": "liblzma-sys",
    "source": "https://github.com/portable-network-archive/liblzma-rs",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -7460,6 +7462,7 @@
    "name": "liblzma",
    "source": "https://github.com/portable-network-archive/liblzma-rs",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -9022,6 +9025,7 @@
    "name": "ort-sys",
    "source": "https://github.com/pykeio/ort",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -9052,6 +9056,7 @@
    "name": "ort",
    "source": "https://github.com/pykeio/ort",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -11660,6 +11665,7 @@
    "name": "sha2",
    "source": "https://github.com/RustCrypto/hashes",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -12311,12 +12317,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io syn@3.0.9",
+     "provenance": "crates.io syn@3.0.10",
      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io syn@3.0.9",
+     "provenance": "crates.io syn@3.0.10",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
@@ -12326,7 +12332,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "3.0.9",
+   "version": "3.0.10",
    "wasm_roots": [
     "kataglyphis_observant",
     "kataglyphis_text_web",
@@ -12828,6 +12834,7 @@
    "name": "tracing-attributes",
    "source": "https://github.com/tokio-rs/tracing",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -12853,6 +12860,7 @@
    "name": "tracing-core",
    "source": "https://github.com/tokio-rs/tracing",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -12878,6 +12886,7 @@
    "name": "tracing",
    "source": "https://github.com/tokio-rs/tracing",
    "targets": [
+    "aarch64-linux-android",
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -14574,6 +14583,7 @@
     }
    ],
    "used_by": [
+    "kataglyphis_observant",
     "llguidance",
     "oxidant"
    ],
@@ -15995,7 +16005,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "b68504b9736deeb0493514a057a352d614f2f39ea2377f6345bca456ea1a6eb6"
+  "third_party/OxidANT/Cargo.lock": "74b87e94b7d53da4bfdb5e920a999e267f71cd7446155aebd2eb453b0792b697"
  },
  "schema": 1,
  "text_files": [
