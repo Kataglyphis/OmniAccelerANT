@@ -341,6 +341,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deviceNav => 'Device';
 
   @override
+  String get deviceWebSerialMissing =>
+      'This browser has no Web Serial. Open the page in Chromium, Chrome or Edge, over HTTPS or on localhost; Firefox and Safari cannot reach the board.';
+
+  @override
+  String get deviceWebSerialAdd => 'Add a board';
+
+  @override
+  String get deviceWebSerialHint =>
+      'Add the board: the browser asks which serial port this page may open.';
+
+  @override
   String get cameraSettingsTitle => 'Camera settings';
 
   @override
