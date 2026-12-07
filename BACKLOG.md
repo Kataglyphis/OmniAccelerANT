@@ -295,9 +295,13 @@ Owned elsewhere:
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
-- [ ] **TP-W4.4: an EP choice for the browser's detector** (S, ★★). The AI page offers Auto, WebGPU and CPU; the
+- [x] **TP-W4.4: an EP choice for the browser's detector** (S, ★★). The AI page offers Auto, WebGPU and CPU; the
   Images page and the browser camera take whatever the worker plans. The worker already takes a `build` for
   detection. Done when both offer Auto, WebGPU and CPU, a refusal names why, and the chip shows what ran.
+  Done 2026-12-06: both pages share one picker and keep the choice between them (`detector_backend_picker.dart`);
+  a new choice starts a fresh worker, which resolves it as the text model's (`test/image_detection_page_test.dart`,
+  `test/browser_camera_section_test.dart`, `test/inference_backend_web_test.dart`). In the image's Chrome the real
+  worker ran Auto and CPU on the CPU build, WebGPU on JSPI, and refused WebGPU without an adapter by name.
 - [x] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
   browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
   Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold. Done 2026-12-06: the worker's

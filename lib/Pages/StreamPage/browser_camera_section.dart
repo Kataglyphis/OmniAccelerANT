@@ -1,10 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
 
@@ -19,6 +21,7 @@ class BrowserCameraSection extends StatefulWidget {
   const BrowserCameraSection({
     super.key,
     this.backend,
+    this.createBackend,
     this.camera,
     this.settings,
     this.video,
@@ -26,6 +29,9 @@ class BrowserCameraSection extends StatefulWidget {
 
   /// Injected by tests; production starts the browser's inference worker.
   final InferenceBackend? backend;
+
+  /// Injected by tests; production starts a worker per detector choice.
+  final DetectorBackendFactory? createBackend;
 
   /// Injected by tests; production opens the browser's camera.
   final LocalCamera? camera;
@@ -41,8 +47,26 @@ class BrowserCameraSection extends StatefulWidget {
 }
 
 class _BrowserCameraSectionState extends State<BrowserCameraSection> {
-  late final InferenceBackend _backend =
-      widget.backend ?? createInferenceBackend();
+  BrowserTextBackend _detector = browserDetectorBackend.value;
+  late InferenceBackend _backend = widget.backend ?? _make(_detector);
+
+  InferenceBackend _make(BrowserTextBackend detector) =>
+      (widget.createBackend ?? _platformBackend)(detector);
+
+  static InferenceBackend _platformBackend(BrowserTextBackend detector) =>
+      createInferenceBackend(detector: detector);
+
+  /// Another detector choice: the camera view restarts on a fresh worker.
+  void _choose(BrowserTextBackend detector) {
+    browserDetectorBackend.value = detector;
+    setState(() {
+      _detector = detector;
+      if (widget.backend == null) {
+        _backend.dispose();
+        _backend = _make(detector);
+      }
+    });
+  }
 
   @override
   void dispose() {
@@ -61,8 +85,10 @@ class _BrowserCameraSectionState extends State<BrowserCameraSection> {
           style: Theme.of(context).textTheme.titleMedium,
         ),
         const SizedBox(height: 8),
+        DetectorBackendPicker(value: _detector, onChanged: _choose),
+        const SizedBox(height: 8),
         CameraDetectionView(
-          key: const Key('browser-camera'),
+          key: ValueKey(('browser-camera', _detector)),
           backend: _backend,
           camera: widget.camera,
           settings: widget.settings ?? browserDetectionSettings,

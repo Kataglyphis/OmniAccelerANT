@@ -10,6 +10,7 @@ import 'package:web/web.dart' as web;
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/camera/local_camera_web.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_web.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 
 /// A frame from another platform's camera, which the browser backend cannot read.
 class _OtherFrame extends CameraFrame {
@@ -55,6 +56,24 @@ void main() {
       expect(load.provenance!.capabilities.webgpu, isTrue);
     },
   );
+
+  test('the detector choice goes with every step (TP-W4.4)', () async {
+    final backend = WebInferenceBackend(
+      detector: BrowserTextBackend.cpu,
+      createWorker: _worker('''
+onmessage = (event) => {
+  const m = JSON.parse(event.data);
+  postMessage(JSON.stringify({ id: m.id, ok: true, provenance: { build: m.backend, provider: 'wasm', reason: m.op } }));
+};
+'''),
+    );
+    addTearDown(backend.dispose);
+    expect((await backend.plan()).provenance!.build, 'cpu');
+    expect((await backend.load()).provenance!.build, 'cpu');
+    final auto = WebInferenceBackend(createWorker: _worker(_answering()));
+    addTearDown(auto.dispose);
+    expect(auto.detector, BrowserTextBackend.auto);
+  });
 
   test(
     'a refusal comes back with its code and the choice made before it',

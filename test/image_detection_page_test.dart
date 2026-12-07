@@ -6,7 +6,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 
 import 'support/detect_reply.dart';
 import 'support/image_page_app.dart';
@@ -49,8 +51,10 @@ class _FakeBackend implements InferenceBackend {
     double threshold = 0.4,
   }) => _next('detectFrame');
 
+  bool disposed = false;
+
   @override
-  void dispose() {}
+  void dispose() => disposed = true;
 }
 
 /// A 1x1 PNG, so Image.memory has real bytes to decode.
@@ -251,5 +255,92 @@ void main() {
     );
     await tester.pump();
     expect(_pickButton(tester).onPressed, isNull);
+  });
+
+  group('the detector choice (TP-W4.4)', () {
+    tearDown(() => browserDetectorBackend.value = BrowserTextBackend.auto);
+
+    testWidgets(
+      'a new choice plans on a fresh worker, keeps the choice and names a refusal',
+      (tester) async {
+        final made = <(BrowserTextBackend, _FakeBackend)>[];
+        await pumpImagePage(
+          tester,
+          (appAttributes, footer) => ImageDetectionPage(
+            appAttributes: appAttributes,
+            footer: footer,
+            createBackend: (detector) {
+              final backend = _FakeBackend();
+              made.add((detector, backend));
+              return backend;
+            },
+            fileActions: FakeFileActions(),
+            listenForDrops: (_) => () {},
+          ),
+        );
+        expect(made.single.$1, BrowserTextBackend.auto);
+        final picker = find.byKey(const Key('detector-backend'));
+        expect(
+          tester
+              .widget<DropdownButtonFormField<BrowserTextBackend>>(picker)
+              .onChanged,
+          isNull,
+          reason: 'no choice while the plan runs',
+        );
+        made.single.$2.answers.single.complete(
+          InferenceProbe.fromReply({
+            'ok': true,
+            'provenance': loaderProvenance(),
+          }),
+        );
+        await tester.pumpAndSettle();
+
+        Future<void> choose(String label) async {
+          await tester.tap(picker);
+          await tester.pumpAndSettle();
+          await tester.tap(find.text(label).last);
+          await tester.pumpAndSettle();
+        }
+
+        await choose('CPU (WebAssembly)');
+        expect(made.map((m) => m.$1), [
+          BrowserTextBackend.auto,
+          BrowserTextBackend.cpu,
+        ]);
+        expect(made.first.$2.disposed, isTrue);
+        expect(made.last.$2.calls, ['plan']);
+        expect(browserDetectorBackend.value, BrowserTextBackend.cpu);
+        made.last.$2.answers.single.complete(
+          InferenceProbe.fromReply({
+            'ok': true,
+            'provenance': loaderProvenance(),
+          }),
+        );
+        await tester.pumpAndSettle();
+
+        await choose('WebGPU');
+        made.last.$2.answers.single.complete(
+          const InferenceProbe.refused(
+            'no-webgpu',
+            'WebGPU is unavailable here: no adapter answered',
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.textContaining(
+            'WebGPU is unavailable here: no adapter answered',
+          ),
+          findsOneWidget,
+        );
+        expect(
+          tester
+              .widget<FilledButton>(find.byKey(const Key('detection-pick')))
+              .onPressed,
+          isNull,
+        );
+        await tester.pumpWidget(const SizedBox());
+        expect(made.last.$2.disposed, isTrue);
+      },
+    );
   });
 }

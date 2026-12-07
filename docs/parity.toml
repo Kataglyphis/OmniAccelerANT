@@ -390,7 +390,7 @@ C2 = { test = ["scripts/linux/tests/test-web-image-detection.sh::fewer than two 
 C3 = { test = ["test/camera_detection_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/browser_camera_web_test.dart::filters by class and threshold", "test/camera_detection_view_test.dart::the class filter and the threshold apply"] }
 C5 = { test = ["test/inference_provenance_test.dart", "test/inference_detection_test.dart"] }
-C6 = { test = "test/inference_provenance_test.dart::a refusal keeps the choice made before it", gap = "TP-W4.4" }
+C6 = { test = ["test/image_detection_page_test.dart::a new choice plans on a fresh worker", "test/browser_camera_section_test.dart::another detector choice restarts the camera", "test/inference_backend_web_test.dart::the detector choice goes with every step", "test/inference_provenance_test.dart::a refusal keeps the choice made before it"] }
 C7 = { test = "test/camera_detection_view_test.dart::boxes, rate and the camera list show" }
 C8 = { test = ["test/image_detection_page_test.dart", "scripts/linux/tests/test-web-image-detection.sh"] }
 C9 = { gap = "TP-W8.5" }
