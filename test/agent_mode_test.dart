@@ -590,7 +590,7 @@ void main() {
     },
   );
 
-  test('the Agent tab is offered on Linux, Windows and the web, not in the Android app', () {
+  test('the Agent tab is offered on Linux, Windows and the web, and on Android with local text', () {
     expect(
       <bool>[
         for (final platform in <TargetPlatform>[
@@ -598,11 +598,24 @@ void main() {
           TargetPlatform.windows,
           TargetPlatform.android,
         ])
-          agentTabOffered(web: false, platform: platform),
-        agentTabOffered(web: true, platform: TargetPlatform.linux),
-        agentTabOffered(web: true, platform: TargetPlatform.android),
+          agentTabOffered(web: false, platform: platform, localText: false),
+        agentTabOffered(
+          web: false,
+          platform: TargetPlatform.android,
+          localText: true,
+        ),
+        agentTabOffered(
+          web: true,
+          platform: TargetPlatform.linux,
+          localText: false,
+        ),
+        agentTabOffered(
+          web: true,
+          platform: TargetPlatform.android,
+          localText: false,
+        ),
       ],
-      <bool>[true, true, false, true, true],
+      <bool>[true, true, false, true, true, true],
     );
   });
 
