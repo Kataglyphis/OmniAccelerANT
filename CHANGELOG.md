@@ -5,6 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — the playground names how much a model thought
+
+- The figures under an answer add `N characters of thinking` from `done`'s `thinkingChars` (ANThology #16).
+
 ### 2026-12-08 — camera-streaming.md is six pages (TP-W10.7)
 
 - The ObservANT package, the Windows ObservANT, the WebRTC pipelines, the Rust webcam inference and the performance

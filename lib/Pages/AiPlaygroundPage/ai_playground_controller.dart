@@ -14,6 +14,7 @@ ChatFigures figuresOf(TextEvent done) => ChatFigures(
   completionTokens: done.completionTokens ?? 0,
   timeToFirstTokenMs: done.timeToFirstTokenMs ?? 0,
   decodeTokensPerSecond: done.decodeTokensPerSecond ?? 0,
+  thinkingChars: done.thinkingChars ?? 0,
   finish: switch (done.finishReason) {
     TextFinishReason.length => ChatFinish.length,
     TextFinishReason.cancelled => ChatFinish.cancelled,

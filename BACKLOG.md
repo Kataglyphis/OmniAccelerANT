@@ -144,7 +144,10 @@ what the owner's goal still lacks.
 - [ ] **A thinking model's reasoning can be read** (M, ★). It is counted and hidden on web and on native builds;
   the audit puts a collapsed view last, and it needs a widget in ANThology. Native builds get the count as
   `done`'s `thinkingChars`, and a reply without words ends as the `noAnswer` failure. Done when the page shows
-  the count, and the text on request.
+  the count, and the text on request. 2026-12-08: the count is shown (`N characters of thinking` in the figures
+  line, ANThology #16), and ANThology's `ChatThinking` shows a text collapsed. Left: the text itself. OxidANT's
+  splitter counts thinking and drops it, and `TextEvent` has no field for it. The text needs an OxidANT field,
+  regenerated bindings, the worker's events and the endpoint path.
 - **llguidance accepts the hub tiny model's tokenizer** (probe 2026-11-01, GenAI 0.17.0 in
   `:latest` 7d4d4129). `set_guidance("json_schema", ...)` loaded on both the tiny model and
   SmolLM2-135M; a schema with `maxLength`, no extra properties and fixed whitespace makes the tiny
