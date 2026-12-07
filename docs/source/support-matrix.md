@@ -65,7 +65,7 @@ The rows that close the `part` and `no` cells:
 - **TP-W6.8**: A1 on ObservANT board page; A3 on ObservANT board page; A4 on ObservANT board page
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/
-- **TP-W8.8**: C8 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page
+- **TP-W8.10**: C8 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page
 - **TP-W11.1**: C6 on Windows arm64, Linux arm64
 
 Not applicable, with the approval:
