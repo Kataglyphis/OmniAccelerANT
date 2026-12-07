@@ -15802,7 +15802,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "3.9.2"
+   "version": "3.9.3"
   },
   {
    "ecosystem": "dart",
@@ -15982,7 +15982,7 @@
   }
  ],
  "inputs": {
-  "pubspec.lock": "16fdb94c15b0c22cc2e342faa04d3b71688549c571552d8cea94ff1733763c0b",
+  "pubspec.lock": "0a197da609304be1126edfcd1b095ed6c2611736dbdf76f73ba17d260795b06d",
   "scripts/licenses/cargo-policy.json": "e1d412885b61ab629a05983d87395c61945bd9744294b5184edab8422e6d0ce9",
   "scripts/licenses/native-components.json": "460d5ce03a37a8fe245ee83525dd7378e5474ba7bad7a1af796cd05875a90fef",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
