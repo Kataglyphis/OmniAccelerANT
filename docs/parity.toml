@@ -185,7 +185,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.win-x64-nvidia]
@@ -213,7 +213,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.win-x64-amd]
@@ -241,7 +241,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.win-arm64-cpu]
@@ -269,7 +269,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-x64-cpu]
@@ -297,7 +297,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-arm64-cpu]
@@ -325,7 +325,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-x64-nvidia]
@@ -353,7 +353,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.linux-x64-amd]
@@ -381,7 +381,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { gap = "TP-W1.5" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/agent_mode_test.dart::the panel names the endpoint" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.web-wasm]
@@ -409,7 +409,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { test = "test/inference_provenance_test.dart" }
 F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }
 F6 = { test = "test/browser_text_test.dart::the picker offers" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.web-client-server]
@@ -437,7 +437,7 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { test = "test/detection_status_test.dart::the remote chip names" }
 F5 = { gap = "TP-W2.2" }
 F6 = { test = "test/visit_questions_test.dart::the panel shows the act with Approve and Deny", gap = "TP-W6.4" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }
 
 [cells.android-arm64]
@@ -465,5 +465,5 @@ F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_te
 F4 = { gap = ["TP-W2.4", "TP-W5.3"] }
 F5 = { gap = "TP-W2.2" }
 F6 = { gap = "TP-W2.4" }
-F7 = { gap = "TP-W9.4" }
+F7 = { test = ["test/status_widgets_use_test.dart", "test/app_layout_test.dart::guidelines: true"] }
 F8 = { test = ["test/app_layout_test.dart::guidelines: true", "test/browser_camera_section_test.dart::the section meets the guidelines", "test/camera_view_test.dart::a screen reader hears what the overlay found"] }

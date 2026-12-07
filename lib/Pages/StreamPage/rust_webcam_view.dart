@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
@@ -9,7 +10,6 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
-import 'package:omni_accelerant/src/camera_view/error_notice.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
 import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
@@ -274,7 +274,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (_error != null) ErrorNotice(_error!),
+        if (_error != null) StatusNotice.error(_error!),
         _buildVideoArea(),
         const SizedBox(height: 8),
         _buildStats(),

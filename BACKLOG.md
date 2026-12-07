@@ -393,8 +393,10 @@ Owned elsewhere:
   `test/no_hard_coded_page_text_test.dart` passes; the 14 literals and the two counted texts (`no frames for … s`,
   `… classes`) go through ARB keys with German values in `app_de.arb`. The device and webcam test harnesses get the
   localization delegates, and the Stream test finds its buttons by their localized text.
-- [ ] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
-  Stream, AI and Images pages use them.
+- [x] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
+  Stream, AI and Images pages use them. Done 2026-12-07: ANThology's `StatusLine` and `StatusNotice` take a
+  tone and its colours from the theme (ANThology #14). The three pages draw their errors, warnings and
+  states with them; `test/status_widgets_use_test.dart` fails a fixed hue or the raw error role there.
 - [x] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
   test support and this repo), plus a screen-reader summary of the detections. Done when the guideline tests run on
   every page.

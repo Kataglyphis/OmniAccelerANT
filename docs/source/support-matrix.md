@@ -43,7 +43,7 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | F4 EP and model chip | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | F5 Model management | no | no | no | no | no | no | no | no | part | no | no |
 | F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | part | no |
-| F7 Shared status widgets | no | no | no | no | no | no | no | no | no | no | no |
+| F7 Shared status widgets | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F8 Accessibility | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 
 `yes` a test proves it, `part` a test proves part and a row closes the rest, `no` a row closes it, `n/a` approved as not applicable.
@@ -66,7 +66,6 @@ The rows that close the `part` and `no` cells:
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/
 - **TP-W8.8**: C8 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page
-- **TP-W9.4**: F7 on every target
 - **TP-W11.1**: C6 on Windows arm64, Linux arm64
 
 Not applicable, with the approval:

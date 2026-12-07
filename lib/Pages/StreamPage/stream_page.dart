@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -6,7 +7,6 @@ import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
-import 'package:omni_accelerant/src/camera_view/error_notice.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
@@ -471,7 +471,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildErrorMessage(String message) => ErrorNotice(message);
+  Widget _buildErrorMessage(String message) => StatusNotice.error(message);
 
   Widget _buildTextureWidget() {
     return FutureBuilder<int?>(
@@ -520,10 +520,10 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       _isPlaying ? 'Playing' : 'Paused',
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        // Theme tokens, not fixed hues: both themes keep the text readable (TP-W9.5).
-        color: _isPlaying
-            ? Theme.of(context).colorScheme.primary
-            : Theme.of(context).colorScheme.error,
+        color: statusColors(
+          context,
+          _isPlaying ? StatusTone.success : StatusTone.warning,
+        ).foreground,
       ),
     );
   }

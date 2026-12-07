@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
@@ -133,10 +134,10 @@ class AiPlaygroundView extends StatelessWidget {
   /// The last round's failure: a typed one by name, anything else as its message.
   Widget _failure(BuildContext context, AppLocalizations l10n) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
-    child: Text(switch (controller.failure) {
+    child: StatusNotice.error(switch (controller.failure) {
       final TextFailure failure => describeTextFailure(failure, l10n),
       null => l10n.aiError(controller.error!),
-    }, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+    }),
   );
 
   @override
