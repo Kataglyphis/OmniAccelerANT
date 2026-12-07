@@ -90,8 +90,8 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.usb_outlined,
     selectedIcon: Icons.usb,
     label: (l10n) => l10n.deviceNav,
-    // The ESP32 over USB serial: Web and Android builds have no serial port.
-    runsOn: {AppTarget.desktop},
+    // TP-W8.5: Web Serial in the browser; Android has no serial port, the board's plain-HTTP page no Web Serial.
+    runsOn: {AppTarget.desktop, AppTarget.web},
     build: (footer, app, blog) =>
         DevicePage(footer: footer, appAttributes: app),
   ),

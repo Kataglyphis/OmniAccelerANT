@@ -75,6 +75,9 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
     bash "$(antfrastructure_path linux/webserver/scripts/flutter_integration_smoke_test.sh)" http://127.0.0.1:8080
 )
 
+echo "=== The Device page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
+bash scripts/linux/tests/test-web-serial-link.sh
+
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web
 

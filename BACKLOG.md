@@ -198,15 +198,17 @@ Owned elsewhere:
   export. A6 is proven on Linux x64 (`text_generate_test.dart`, Qwen3 from the catalog calls `get_weather` for
   Paris) and on the web lane (`OMNI_WEB_TEXT_LLM=qwen3`), 2026-12-07. Left: CUDA, which no CPU runner can check
   (ModelANT CHANGELOG), and the other targets' lanes.
-- TP-W2.4, local text on Android: OxidANT TP-W2.4; GenAI for Android in the image: hub LAI-H6. It also shows
-  Android's Agent tab, hidden until then (`agentTabOffered`).
+- TP-W2.4, local text on Android: OxidANT TP-W2.4 (#78); GenAI for Android in the image: hub LAI-H6 (#588). The APK
+  copies the image's `libonnxruntime{,-genai}.so` beside the Rust core. `agentTabOffered` opens the Agent tab once
+  `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.
 - TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
 - TP-W4.2's Images half, `detect_rgba_on` on a named device that reports its engine and model: OxidANT 3f7300b9 and
   19097cd8 (done, 2026-12-03; the pin before them had only `detect_rgba`, with no device, engine or model).
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308.
-- TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin.
+- TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin. The
+  packaged service answers it through an endpoint (`test-observant-package.sh`, 2026-12-07).
 - TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT
   TP-W7.2. TP-W7.3's hub half (the libhailort packaging contract, `hailo_pci`): hub CON313. TP-W7.5, Hailo-10H
   GenAI: hub LAI-H6's spikes.
@@ -315,7 +317,9 @@ Owned elsewhere:
   frame.
 - [ ] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
-  Pi 5 shows its camera in the app.
+  Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
+  libcamera, and the element gate requires it there (`with_libcamera`). libcamera itself, with its IPA modules,
+  stays the host's, as in ObservANT's package. Left: OxidANT #77 in the pin, the arm64 lane's run, and the Pi 5.
 - [ ] **TP-W5.5: dated real-camera hand runs** (S, ★★). USB on x64 Linux, a Pi 5, the Windows MSI
   (`mfvideosrc`/`ksvideosrc`) and a Snapdragon; each recorded with date, package and EP. Done when all four are in
   `docs/source/camera-streaming.md`.
@@ -329,8 +333,9 @@ Owned elsewhere:
 - [ ] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). Linux and Windows have it (2026-12-01):
   OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`); the web has
   the browser loop with `set_observant_settings` behind Approve (2026-12-02, `test/agent_mode_test.dart`, the web
-  lane's `test-web-text-generation.sh`). Left: ObservANT's visits and summary as read tools (TP-W6.8), and Android's
-  acts, whose Agent tab is hidden until TP-W2.4. `start_camera` is refused
+  lane's `test-web-text-generation.sh`). The packaged ObservANT reads `day_summary` and waits for Approve on
+  `set_observant_settings` (2026-12-07, `test-observant-package.sh`). Left: Android's acts, whose Agent tab is
+  hidden until TP-W2.4. `start_camera` is refused
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval.
 - [ ] **TP-W6.9: the agent test on every lane** (M, ★★★). `integration_test/agent_test.dart` runs on the Linux
@@ -498,6 +503,9 @@ Owned elsewhere:
      need it in ObservANT's `peers`, which also lists it as a camera.
   10. OxidANT and here: the ESP32 over Web Serial, with a refusal where it is missing (TP-W8.5; the protocol crate
       as wasm is OxidANT TP-W8.5). Check: the refusal in Firefox, a hand test in Chromium.
+      Written 2026-12-07: `web/esp32/esp32-serial.mjs` over OxidANT's wasm crate, the Device page on the web rail
+      with **Add a board** and the refusal ([browser-port.md](docs/source/browser-port.md#the-esp32-over-web-serial)).
+      Open: the hand test with the board on himbeere2.
   11. Hub, OxidANT and here: local text AI on the hub's tiny model, then SmolLM2 (tokenizer, chat template, KV
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
       Slices 1 and 2 done 2026-11-28: hub `shared/web/javascript/ort-web-generate.mjs` (KV cache, greedy, seeded
