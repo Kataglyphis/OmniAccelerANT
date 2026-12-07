@@ -163,8 +163,8 @@ title = "Accessibility"
 [cells.win-x64-cpu]
 C1 = { test = "integration_test/desktop_test.dart::frame.main" }
 C2 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--detect-check" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider", gap = "TP-W4.2" }
 C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = ["TP-W4.2", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -180,7 +180,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mode_test.dart::an act runs only after approve"] }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -191,8 +191,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.win-x64-nvidia]
 C1 = { gap = "TP-W1.5" }
 C2 = { gap = "TP-W1.5" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -208,7 +208,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W2.1", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -219,8 +219,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.win-x64-amd]
 C1 = { gap = "TP-W1.5" }
 C2 = { gap = "TP-W1.5" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = ["TP-W4.2", "TP-W4.3"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -236,7 +236,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W2.1", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -247,8 +247,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.win-arm64-cpu]
 C1 = { test = "integration_test/desktop_test.dart::frame.main" }
 C2 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--detect-check" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider", gap = "TP-W4.2" }
 C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = ["TP-W4.2", "TP-W11.1"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -264,7 +264,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mode_test.dart::an act runs only after approve"] }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -275,8 +275,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.linux-x64-cpu]
 C1 = { test = "integration_test/webcam_frame_test.dart" }
 C2 = { test = ".github/workflows/linux-x64.yml::--detect-check" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"], gap = "TP-W4.2" }
 C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W4.2" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -292,7 +292,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { test = ".github/workflows/linux-x64.yml::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::an act runs only after approve"] }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -303,8 +303,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.linux-arm64-cpu]
 C1 = { test = "integration_test/webcam_frame_test.dart", gap = "TP-W5.4" }
 C2 = { test = ".github/workflows/linux-arm64.yml::--detect-check" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = ["integration_test/webcam_frame_test.dart", "test/rust_webcam_view_test.dart::names its backend and execution provider"], gap = "TP-W4.2" }
 C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = ["TP-W4.2", "TP-W11.1"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -320,7 +320,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { test = ".github/workflows/linux-arm64.yml::--text-check", gap = "TP-W2.2" }
 A8 = { test = ["integration_test/agent_test.dart", "test/agent_mode_test.dart::an act runs only after approve"] }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = ["test/execution_providers_test.dart::the chip shows the engine", "test/rust_webcam_view_test.dart::the chip names what ran", "test/ai_playground_test.dart::the local source takes a provider"], gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -331,8 +331,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.linux-x64-nvidia]
 C1 = { gap = "TP-W1.5" }
 C2 = { gap = "TP-W1.5" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = "TP-W4.2" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -348,7 +348,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W2.1", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -359,8 +359,8 @@ F8 = { gap = "TP-W9.5" }
 [cells.linux-x64-amd]
 C1 = { gap = "TP-W1.5" }
 C2 = { gap = "TP-W1.5" }
-C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
-C4 = { test = "test/rust_webcam_view_test.dart::a picked class reaches the core", gap = "TP-W9.2" }
+C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
+C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { gap = "TP-W1.5" }
 C6 = { gap = "TP-W4.2" }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
@@ -376,7 +376,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { gap = ["TP-W1.5", "TP-W2.2"] }
 A8 = { test = "test/agent_mode_test.dart::an act runs only after approve" }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -387,7 +387,7 @@ F8 = { gap = "TP-W9.5" }
 [cells.web-wasm]
 C1 = { test = ["scripts/linux/check-web-camera.sh", "test/local_camera_web_test.dart"] }
 C2 = { test = "scripts/linux/tests/test-web-image-detection.sh::fewer than two cats", gap = "TP-W1.9" }
-C3 = { test = ["test/camera_detection_view_test.dart", "test/class_labels_test.dart"], gap = "TP-W9.2" }
+C3 = { test = ["test/camera_detection_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { gap = "TP-W5.2" }
 C5 = { test = ["test/inference_provenance_test.dart", "test/inference_detection_test.dart"] }
 C6 = { test = "test/inference_provenance_test.dart::a refusal keeps the choice made before it", gap = "TP-W4.2" }
@@ -404,7 +404,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { test = "scripts/linux/tests/test-web-text-generation.sh", gap = "TP-W2.2" }
 A8 = { test = "scripts/linux/tests/test-web-text-generation.sh::denied run" }
 F1 = { test = ["scripts/linux/check-web-browser.sh", "test/app_layout_test.dart"], gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/camera_detection_view_test.dart::boxes, rate and the camera list show", "test/image_detection_page_test.dart", "test/camera_view_test.dart"], gap = "TP-W5.2" }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = "test/inference_provenance_test.dart", gap = "TP-W4.2" }
 F5 = { test = "test/text_engine_web_test.dart::the load reports its progress first", gap = "TP-W2.2" }
@@ -415,7 +415,7 @@ F8 = { gap = "TP-W9.5" }
 [cells.web-client-server]
 C1 = { test = "scripts/linux/observant/test-observant-package.sh" }
 C2 = { test = "scripts/linux/observant/test-observant-package.sh::wait_cat", gap = "TP-W1.9" }
-C3 = { test = "test/detection_status_test.dart::names what is there now", gap = "TP-W9.2" }
+C3 = { test = ["test/detection_status_test.dart::names what is there now", "test/detection_status_test.dart::the boxes ObservANT draws into the picture"] }
 C4 = { test = "scripts/linux/observant/test-observant-package.sh::/settings" }
 C5 = { test = ["test/observant_health_test.dart", "test/detection_status_test.dart::the remote chip names"] }
 C6 = { gap = "TP-W5.9" }
@@ -432,7 +432,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { gap = "TP-W8.7" }
 A8 = { test = "test/visit_questions_test.dart::the panel shows the act with Approve and Deny", gap = "TP-W6.4" }
 F1 = { gap = "TP-W8.7" }
-F2 = { gap = "TP-W9.2" }
+F2 = { test = ["test/detection_status_test.dart::the remote chip names", "test/camera_view_test.dart::one stats line for every source"] }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { test = "test/detection_status_test.dart::the remote chip names", gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }
@@ -460,7 +460,7 @@ A6 = { gap = "TP-W6.6" }
 A7 = { gap = "TP-W2.4" }
 A8 = { gap = "TP-W6.4" }
 F1 = { test = "test/app_layout_test.dart", gap = "TP-W9.1" }
-F2 = { gap = "TP-W9.2" }
+F2 = { gap = "TP-W5.3" }
 F3 = { test = "test/no_hard_coded_page_text_test.dart", gap = "TP-W9.6" }
 F4 = { gap = "TP-W4.2" }
 F5 = { gap = "TP-W2.2" }

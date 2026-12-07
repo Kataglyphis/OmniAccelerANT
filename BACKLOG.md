@@ -298,8 +298,9 @@ Owned elsewhere:
   browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
   Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold.
 - [ ] **TP-W5.3: detection on Android** (L, ★★). The image's Android ORT with XNNPACK (OxidANT TP-W5.3), an appsink
-  tee in the plugin, `DetectionEvent`s into the shared view; the camera is a preview today. Done when the emulator
-  check reports `ort on xnnpack` (or `cpu`) for a test-pattern frame.
+  tee in the plugin, `DetectionEvent`s into the shared view (`lib/src/camera_view/`, TP-W9.2; Android's F2 cell); the
+  camera is a preview today. Done when the emulator check reports `ort on xnnpack` (or `cpu`) for a test-pattern
+  frame.
 - [ ] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app.
@@ -364,9 +365,14 @@ Owned elsewhere:
 - [ ] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes
   (Images) included; `app_layout_test` per `TargetPlatformVariant` and `check-web-browser.sh` assert each target's
   page set. Done when no target shows a dead page.
-- [ ] **TP-W9.2: one camera view** (L, ★★). A shared controller, one painter (`DetectionOverlayPainter` and the
+- [x] **TP-W9.2: one camera view** (L, ★★). A shared controller, one painter (`DetectionOverlayPainter` and the
   Images page's `_BoxesPainter` merged), one stats and provenance widget for the local, browser and remote backends;
-  shared widgets go to ANThology. Done when the three backends render through the same widgets.
+  shared widgets go to ANThology. Done when the three backends render through the same widgets. Done 2026-12-06:
+  `lib/src/camera_view/` holds `DetectionSettings` (threshold and classes; `WebcamControl` extends it),
+  `DetectionFrame`, one `DetectionOverlayPainter`, `DetectionStats` and `DetectionControls` (a multi-class filter,
+  empty keeps every class, as the core's `classes` does). The native webcam, the browser's camera, both Images pages
+  and ObservANT's WebRTC picture and engine chip render through them; `test/camera_view_test.dart` and an assertion
+  per backend's test pin it. The move into ANThology waits for a second app that needs the widgets.
 - [x] **TP-W9.3: translate the native pages** (M, ★★). A source test fails on a `Text('…')` literal under
   `lib/Pages`. Done when the test passes and German shows on every page. Done 2026-12-03:
   `test/no_hard_coded_page_text_test.dart` passes; the 14 literals and the two counted texts (`no frames for … s`,

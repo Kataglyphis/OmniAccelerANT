@@ -1237,4 +1237,15 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get cameraStopped => 'Stopped';
+
+  @override
+  String detectionFound(int count) {
+    return '$count found';
+  }
+
+  @override
+  String get classesAll => 'All classes';
 }

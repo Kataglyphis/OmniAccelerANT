@@ -4,6 +4,9 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
@@ -140,6 +143,10 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
       expect(find.textContaining('12 ms'), findsOneWidget);
+      // TP-W9.2: the browser's camera draws through the same frame, overlay and stats as the native one.
+      expect(find.byType(DetectionFrame), findsOneWidget);
+      expect(find.byType(DetectionOverlay), findsOneWidget);
+      expect(find.byType(DetectionStats), findsOneWidget);
       expect(find.byKey(const Key('camera-device')), findsOneWidget);
       expect(
         backend.frames,

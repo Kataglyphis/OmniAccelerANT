@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
@@ -167,6 +168,7 @@ void main() {
     expect(pick.mimeTypes, containsAll(['image/jpeg', 'image/png']));
     expect(detected.single, _png);
     expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
+    expect(find.byType(DetectionFrame), findsOneWidget);
     expect(
       tester.widget<Text>(find.byKey(const Key('detection-summary'))).data,
       startsWith('3 found in '),

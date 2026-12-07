@@ -8,8 +8,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -165,7 +168,7 @@ void main() {
     expect(calls.single.method, 'create');
     expect(calls.single.arguments, <int>[640, 480]);
     expect(find.byType(Texture), findsOneWidget);
-    expect(find.textContaining('Stopped • 0.0 fps'), findsOneWidget);
+    expect(find.text('Stopped'), findsOneWidget);
 
     await tester.enterText(find.byType(TextField), ' models/cat.onnx ');
     await tester.tap(find.text('Start'));
@@ -183,10 +186,7 @@ void main() {
 
     rust.session!.add(_event(boxes: 2, fps: 29.5, ms: 12.3));
     await tester.pump();
-    expect(
-      find.text('Running • 29.5 fps • 12.3 ms inference • 2 detection(s)'),
-      findsOneWidget,
-    );
+    expect(find.text('29.5 fps · 12 ms per frame · 2 found'), findsOneWidget);
 
     final int stopsBefore = rust.stops;
     await tester.tap(find.text('Stop'));
@@ -197,7 +197,7 @@ void main() {
   });
 
   testWidgets(
-    'person is the default class and a picked class reaches the core',
+    'person is the default class and the picked classes reach the core',
     (WidgetTester tester) async {
       await _pump(tester);
       await tester.tap(find.text('Start'));
@@ -210,9 +210,28 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('cat').last);
       await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expect(find.text('2 classes'), findsOneWidget);
       await tester.tap(find.text('Start'));
       await tester.pump();
-      expect(_ids(rust.started.last.classes), <int>[15]);
+      expect(_ids(rust.started.last.classes), <int>[0, 15]);
+
+      await tester.tap(find.text('Stop'));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey<String>('classPicker')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('classAll')));
+      await tester.pumpAndSettle();
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Start'));
+      await tester.pump();
+      expect(
+        _ids(rust.started.last.classes),
+        isEmpty,
+        reason: 'no class picked keeps every class',
+      );
     },
   );
 
@@ -343,7 +362,7 @@ void main() {
     await _pump(tester);
     await tester.tap(find.text('Start'));
     await tester.pump();
-    expect(find.textContaining('Running'), findsOneWidget);
+    expect(_state(tester), CameraRunState.running);
 
     // What a refused start looks like from Dart: the stream just ends.
     await rust.session!.close();
@@ -387,15 +406,16 @@ void main() {
                 )
                 .painter!
             as DetectionOverlayPainter;
-    expect(overlay().detections, hasLength(2));
+    expect(overlay().frame.boxes, hasLength(2));
+    // TP-W9.2: the native webcam draws through the same frame, overlay and stats as the browser's.
+    expect(find.byType(DetectionFrame), findsOneWidget);
+    expect(find.byType(LiveDetectionOverlay), findsOneWidget);
+    expect(find.byType(DetectionStats), findsOneWidget);
 
     await tester.tap(find.text('Stop'));
     await tester.pump();
-    expect(
-      find.text('Stopped • 0.0 fps • 0.0 ms inference • 0 detection(s)'),
-      findsOneWidget,
-    );
-    expect(overlay().detections, isEmpty);
+    expect(find.text('Stopped'), findsOneWidget);
+    expect(overlay().frame.boxes, isEmpty);
   });
 
   testWidgets('an enumeration error outlives the next detection event', (
@@ -414,7 +434,7 @@ void main() {
       find.text('Camera enumeration failed: no V4L2 devices'),
       findsOneWidget,
     );
-    expect(find.textContaining('Running • 30.0 fps'), findsOneWidget);
+    expect(find.textContaining('30.0 fps'), findsOneWidget);
   });
 
   testWidgets('a running session without events says so, until one comes', (
@@ -425,7 +445,7 @@ void main() {
     await tester.pump();
     rust.session!.add(_event(boxes: 1, fps: 30, ms: 10));
     await tester.pump(RustWebcamView.stallAfter - const Duration(seconds: 1));
-    expect(find.textContaining('Running • 30.0 fps'), findsOneWidget);
+    expect(find.textContaining('30.0 fps'), findsOneWidget);
 
     await tester.pump(const Duration(seconds: 2));
     expect(find.text('Running • no frames for 5 s'), findsOneWidget);
@@ -433,7 +453,7 @@ void main() {
     rust.session!.add(_event(boxes: 0, fps: 4, ms: 10));
     await tester.pump();
     await tester.pump();
-    expect(find.textContaining('Running • 4.0 fps'), findsOneWidget);
+    expect(find.textContaining('4.0 fps'), findsOneWidget);
   });
 
   testWidgets(
@@ -534,3 +554,6 @@ void main() {
     expect(rust.session!.hasListener, isFalse);
   });
 }
+
+CameraRunState _state(WidgetTester tester) =>
+    tester.widget<DetectionStats>(find.byType(DetectionStats)).state;

@@ -48,10 +48,10 @@ docs/source/project-operations.md | avg-sentence | 20.6
 docs/source/project-operations.md | long-share | 15.7
 docs/source/project-operations.md | ids-per-k | 5.7
 docs/source/project-operations.md | bold-per-k | 6.5
-docs/source/support-matrix.md | avg-sentence | 16.5
-docs/source/support-matrix.md | long-share | 11.1
+docs/source/support-matrix.md | avg-sentence | 15.8
+docs/source/support-matrix.md | long-share | 9.1
 docs/source/support-matrix.md | ids-per-k | 3.0
-docs/source/support-matrix.md | bold-per-k | 29.0
+docs/source/support-matrix.md | bold-per-k | 28.0
 docs/source/testing.md | avg-sentence | 24.9
 docs/source/testing.md | long-share | 28.3
 docs/source/testing.md | ids-per-k | 9.6

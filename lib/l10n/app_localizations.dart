@@ -2048,6 +2048,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 class} other{{count} classes}}'**
   String classCount(int count);
+
+  /// No description provided for @cameraStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopped'**
+  String get cameraStopped;
+
+  /// No description provided for @detectionFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found'**
+  String detectionFound(int count);
+
+  /// No description provided for @classesAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All classes'**
+  String get classesAll;
 }
 
 class _AppLocalizationsDelegate

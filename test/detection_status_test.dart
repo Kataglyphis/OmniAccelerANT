@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:url_launcher/link.dart';
@@ -448,6 +449,8 @@ void main() {
         tester.widget<Text>(find.byKey(chip)).data,
         'ort on directml · yolov8n.onnx',
       );
+      // TP-W9.2: ObservANT's engine shows in the same stats line as the local cameras'.
+      expect(find.byType(DetectionStats), findsOneWidget);
       body = null;
       await tester.pump(const Duration(seconds: 5));
       expect(find.byKey(chip), findsNothing);
@@ -458,6 +461,21 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       expect(find.text('Cat in view'), findsOneWidget);
       expect(find.byKey(chip), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
+
+  testWidgets(
+    'the boxes ObservANT draws into the picture count in the shared stats line',
+    (tester) async {
+      await _pumpLine(
+        tester,
+        () async =>
+            '{"ok":true,"name":"Garden Cam","backend":"ort","execution_provider":"cpu",'
+            '"detection":{"in_view":true,"visits":1,"boxes":[[0.1,0.1,0.4,0.5],[0.5,0.5,0.9,0.9]]}}',
+      );
+      await tester.pump();
+      expect(find.text('2 found'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     },
   );
