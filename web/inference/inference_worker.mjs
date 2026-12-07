@@ -280,6 +280,10 @@ const OPS = {
     if (message.build && message.build !== loaded.provenance.build) throw refuse('already-loaded', `build ${loaded.provenance.build} is loaded already`);
     return { provenance: loaded.provenance };
   },
+  // The detector's class names by id, for the camera's class filter; only the small vision core is fetched.
+  async classNames() {
+    return { classes: Array.from((await visionCore()).classNames()) };
+  },
   async detect(message, carried) {
     if (!(carried.image instanceof ArrayBuffer)) throw refuse('no-image', 'a detect step carries the image file as an ArrayBuffer');
     return detectPixels(message, () => decodeImage(carried.image));

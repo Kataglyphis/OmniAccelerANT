@@ -27,6 +27,9 @@ class _NativeInferenceBackend implements InferenceBackend {
   }) async => _refusal;
 
   @override
+  Future<InferenceProbe> classNames() async => _refusal;
+
+  @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
     double threshold = 0.4,

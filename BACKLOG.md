@@ -294,9 +294,12 @@ Owned elsewhere:
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere.
-- [ ] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
+- [x] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
   browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
-  Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold.
+  Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold. Done 2026-12-06: the worker's
+  `classNames` op names the classes, the browser camera has TP-W9.2's `DetectionControls` and sits on the Stream page
+  (`BrowserCameraSection`), no longer on Images; `check-web-camera.sh` runs `test/browser_camera_web_test.dart` on
+  Chrome's fake camera, which filters by class and threshold.
 - [ ] **TP-W5.3: detection on Android** (L, ★★). The image's Android ORT with XNNPACK (OxidANT TP-W5.3), an appsink
   tee in the plugin, `DetectionEvent`s into the shared view (`lib/src/camera_view/`, TP-W9.2; Android's F2 cell); the
   camera is a preview today. Done when the emulator check reports `ort on xnnpack` (or `cpu`) for a test-pattern

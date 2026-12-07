@@ -13,7 +13,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | Function | Native today | Web today | In the browser | Risk |
 | --- | --- | --- | --- | --- |
 | Still-image detection | Linux and Windows: the native Images page, a picture from the system's file dialog through the bridge's `detectRgba`; Android: none. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
-| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Images page's camera view: `getUserMedia` frames to the worker, boxes over the video, fps and ms. The Stream page's `RustWebcamView` does not run on the web | Done on the Images page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
+| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Stream page's browser camera: `getUserMedia` frames to the worker, boxes over the video, fps and ms, and the same threshold and class filter (`lib/src/camera_view/`). `RustWebcamView` does not run on the web | Done on the Stream page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
@@ -76,7 +76,8 @@ proxy worker does not work with the WebGPU provider.
 - The camera lives in `lib/src/camera/`. `local_camera_web.dart` calls `getUserMedia`, lists the video inputs,
   shows its `<video>` as a platform view, and grabs a `WebCameraFrame` (an `ImageBitmap`) from the video.
   A refusal maps to a `CameraRefusal`, and the page has its own text for each one.
-- The Images page's camera view (`camera_detection_view.dart`) sends the next frame only after the last answer.
+- The Stream page's browser camera (`camera_detection_view.dart`) sends the next frame only after the last answer. Its
+  class filter offers the worker's `classNames` and filters the answer; its threshold goes with each frame.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
 - `omni_web_app_build` builds `web/vision/` with OxidANT's `scripts/linux/vision-core-web.sh`, which also checks

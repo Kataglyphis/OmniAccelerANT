@@ -48,6 +48,9 @@ class WebInferenceBackend implements InferenceBackend {
       _ask('detect', image: image, threshold: threshold);
 
   @override
+  Future<InferenceProbe> classNames() => _ask('classNames');
+
+  @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
     double threshold = 0.4,

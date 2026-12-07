@@ -41,6 +41,9 @@ class _FakeBackend implements InferenceBackend {
   }
 
   @override
+  Future<InferenceProbe> classNames() async => const InferenceProbe();
+
+  @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
     double threshold = 0.4,
