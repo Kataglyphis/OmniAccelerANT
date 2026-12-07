@@ -206,7 +206,9 @@ Owned elsewhere:
 - TP-W4.2's Images half, `detect_rgba_on` on a named device that reports its engine and model: OxidANT 3f7300b9 and
   19097cd8 (done, 2026-12-03; the pin before them had only `detect_rgba`, with no device, engine or model).
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
-- TP-W6.1, tool calls in the family text contract: hub CON308.
+- TP-W6.1, tool calls in the family text contract: hub CON308. This repo's half is done (2026-12-08):
+  `test-endpoint-tool-calls.sh` replays the contract's 20 endpoint cases through `endpoint-generate.mjs`. The
+  `template` cases are the local backend's, OxidANT's replay (its TP-W6.2).
 - TP-W6.8, an agentic `/ask`: OxidANT; its tool calls and agent loop (TP-W6.2, TP-W6.3) are in the pin. The
   packaged service answers it through an endpoint (`test-observant-package.sh`, 2026-12-07).
 - TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT

@@ -339,6 +339,9 @@ stays unchanged.
 
 ## Tests
 
+- The endpoint's tool calls: `scripts/linux/tests/test-endpoint-tool-calls.sh` replays the hub's
+  `shared/contracts/openai-tool-calls.json` through `endpoint-generate.mjs` in node. It covers the request body, whole
+  answers and streams. A reader that drops, merges or reorders a call fails it.
 - **Detector parity**: DEIM on `two_cats.jpg` in each ORT build, against the native ORT CPU run, with the
   tolerances of the hub's `compare_detector_parity.py`, run CPU, GPU, then GPU again. The old rule holds too:
   at least two cats at 0.4 or more.

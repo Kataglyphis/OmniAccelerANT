@@ -17,7 +17,7 @@ docs/source/ai-playground.md | long-share | 12.8
 docs/source/ai-playground.md | ids-per-k | 1.0
 docs/source/ai-playground.md | bold-per-k | 3.0
 docs/source/browser-port.md | avg-sentence | 15.6
-docs/source/browser-port.md | long-share | 6.0
+docs/source/browser-port.md | long-share | 5.9
 docs/source/browser-port.md | ids-per-k | 0.0
 docs/source/browser-port.md | bold-per-k | 3.0
 docs/source/camera-streaming.md | avg-sentence | 22.5
