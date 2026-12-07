@@ -252,6 +252,7 @@ void main() {
       textFailureKindOf('model-hash-mismatch'),
       TextFailureKind.modelLoadFailed,
     );
+    expect(textFailureKindOf('storage-quota'), TextFailureKind.modelLoadFailed);
     expect(
       textFailureKindOf('something new'),
       TextFailureKind.generationFailed,
@@ -601,6 +602,27 @@ void main() {
         ),
         findsOneWidget,
       );
+    },
+  );
+
+  testWidgets(
+    'a quota too small for the model is named on the page (TP-W8.4)',
+    (tester) async {
+      final (_, engine) = await _open(tester);
+      await tester.tap(find.text('Load model (141 MB)'));
+      await tester.pump();
+      engine.loading!.complete(
+        const TextEngineReply.refused(
+          'storage-quota',
+          'the model needs 141 MB, the browser lets this site keep 50 MB more',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('the browser lets this site keep 50 MB more'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('storage-quota:'), findsNothing);
     },
   );
 

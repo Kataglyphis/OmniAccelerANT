@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The playground's browser model in Chrome through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
+# The playground's browser model in Chrome through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256, a quota too small refused before the download; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -147,4 +147,14 @@ node -e '
   console.error(`FAIL changed byte: load ${JSON.stringify(r.load || r.error)}`);
   process.exit(1);
 ' "$work/changed.json" || failed=1
+# TP-W8.4: under a 1 KB quota, smaller than the tiny model, the load is refused before its first model byte, and the page gets the reason.
+node "$SCRIPT_DIR/web-text-worker.js" "$work/app" "$work/quota.json" --backend cpu --prompt "$prompt" --budget "$budget" --quota 1024
+node -e '
+  const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+  const code = r.load && r.load.error && r.load.error.code;
+  const fetched = r.requests.filter((p) => /^\/models\/[0-9a-f]{64}\//.test(p)).length;
+  if (r.load && !r.load.ok && code === "storage-quota" && fetched === 0) { console.log(`small quota: refused before any model fetch, ${r.load.error.message}`); process.exit(0); }
+  console.error(`FAIL small quota: load ${JSON.stringify(r.load || r.error)}, ${fetched} model fetches`);
+  process.exit(1);
+' "$work/quota.json" || failed=1
 exit "$failed"

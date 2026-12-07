@@ -81,6 +81,22 @@ async function modelBytes(entry, onBytes = null) {
   return { bytes: new Uint8Array(bytes), cached: !!cached };
 }
 
+// Refuses a download the origin's quota cannot keep, before its first byte: a full Cache Storage would fetch 141 MB on every visit.
+async function checkStorage(files) {
+  const cache = self.caches ? await self.caches.open('omni-models').catch(() => null) : null;
+  let missing = 0;
+  for (const f of files) {
+    if (!cache || !(await cache.match(new URL(f.path, base).href))) missing += f.size;
+  }
+  const storage = self.navigator && self.navigator.storage;
+  if (!missing || !storage || !storage.estimate) return;
+  const { quota, usage } = await storage.estimate().catch(() => ({}));
+  if (typeof quota !== 'number') return;
+  const free = Math.max(0, quota - (usage || 0));
+  const size = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(0)} MB` : `${Math.ceil(n / 1e3)} kB`);
+  if (free < missing) throw refuse('storage-quota', `the model needs ${size(missing)}, the browser lets this site keep ${size(free)} more`);
+}
+
 async function visionCore() {
   const module = await import('../vision/kataglyphis_vision_core_web.js');
   await module.default();
@@ -216,6 +232,7 @@ async function makeText(message, progress) {
   const { build } = await textBuild(message.backend || 'auto');
   const [loaded, gen] = await Promise.all([load(build), import('../javascript/ort-web-generate.mjs')]);
   const total = entry.files.reduce((sum, f) => sum + f.size, 0);
+  await checkStorage(entry.files);
   let done = 0;
   let cached = true;
   const bytes = {};

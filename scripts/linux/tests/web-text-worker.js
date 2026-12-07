@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]]: the app's inference worker chats in headless Chrome: with --agent first an agent run on a fake endpoint before any model loads, then plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
+// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]] [--quota BYTES]: the app's inference worker chats in headless Chrome: with --agent first an agent run on a fake endpoint before any model loads, then plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
 'use strict';
 
 const fs = require('node:fs');
@@ -12,7 +12,11 @@ const { serveRoutes, within, consoleLine, ISOLATION } = require(path.join(hub, '
 
 // Runs in the page: the app's own worker, as the playground's text engine speaks to it.
 function chat(o) {
-  const worker = new Worker(o.worker, { type: 'module' });
+  // TP-W8.4: estimate() stubbed to a small quota, since this Chrome's estimate() ignores CDP's Storage.overrideQuotaForOrigin.
+  const blob = (text) => URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
+  const quotaShim = o.quota && blob(`import ${JSON.stringify(blob(`StorageManager.prototype.estimate = async () => ({ quota: ${o.quota}, usage: 0 });`))};
+import ${JSON.stringify(o.worker)};`);
+  const worker = new Worker(quotaShim || o.worker, { type: 'module' });
   let next = 0;
   const listeners = new Map();
   worker.onmessage = (m) => { const r = JSON.parse(m.data); const l = listeners.get(r.id); if (l) l(r); };
@@ -53,6 +57,8 @@ function chat(o) {
     out.plan = await ask({ op: 'planText', backend: o.backend, ...model });
     await mark('planned');
     out.load = await ask({ op: 'loadText', backend: o.backend, ...model });
+    // TP-W8.4: under a small quota the load is the case; nothing after it runs.
+    if (o.quota) { worker.terminate(); return out; }
     out.round = await ask({ op: 'generate', messages, options: greedy });
     out.second = await ask({ op: 'generate', messages: [...messages, { role: 'assistant', content: out.round.parts.map((p) => p.text).join('') },
       { role: 'user', content: o.prompt }], options: { ...greedy, max_new_tokens: 2 } });
@@ -103,7 +109,7 @@ function chat(o) {
 
 async function main() {
   const [app, outFile, ...flags] = process.argv.slice(2);
-  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--agent] [--model NAME] [--tool-city CITY]\n'); process.exit(2); }
+  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--agent] [--model NAME] [--tool-city CITY] [--quota BYTES]\n'); process.exit(2); }
   const flag = (name, fallback) => { const i = flags.indexOf(name); return i >= 0 ? flags[i + 1] : fallback; };
   const chrome = findChrome();
   if (!chrome) { process.stderr.write('web-text-worker: no Chrome\n'); process.exit(2); }
@@ -133,7 +139,7 @@ async function main() {
   const logs = [];
   const args = { worker: `${origin}/inference/inference_worker.mjs`, backend: flag('--backend', 'auto'), prompt: flag('--prompt', 'abc'),
     budget: Number(flag('--budget', '4')), model: flag('--model', ''), toolCity: flag('--tool-city', ''),
-    agent: flags.includes('--agent') };
+    agent: flags.includes('--agent'), quota: Number(flag('--quota', '0')) };
   let browser;
   let answer;
   try {

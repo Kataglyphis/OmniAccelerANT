@@ -157,6 +157,11 @@ files, not the 89 MB archive. The site mirrors Qwen3-0.6B's int4 cpu export from
 In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then cache it by hash. The hash
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
 
+First the worker checks the room. It compares the uncached files with what `navigator.storage.estimate()` leaves
+free. Too little room ends the load with `storage-quota`. The AI page names it, and no visit fetches 141 MB in vain.
+Loading a model also asks `navigator.storage.persist()`. Only a page may ask that. The Chrome test loads the tiny
+model under a 1 kB quota (TP-W8.4).
+
 ### Provenance
 
 The panel shows:

@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — the browser checks its storage before the 141 MB model (TP-W8.4)
+
+- The inference worker compares the missing model files with `navigator.storage.estimate()` before it fetches.
+  Too little room ends the load with `storage-quota`, and the AI page says so as a failed save.
+- Loading a model asks `navigator.storage.persist()`, so the browser keeps the cached model under pressure.
+- `test-web-text-generation.sh` loads the tiny model under a 1 kB quota in Chrome and requires the refusal before
+  any model fetch.
+
 ### 2026-12-07 — Android detects on the camera's frames (TP-W5.3)
 
 - The Android pipelines tee their RGBA frames into `appsink name=frames`, unscaled. The APK's GStreamer has no
