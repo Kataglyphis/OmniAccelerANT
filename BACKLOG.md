@@ -494,6 +494,9 @@ Owned elsewhere:
      need it in ObservANT's `peers`, which also lists it as a camera.
   10. OxidANT and here: the ESP32 over Web Serial, with a refusal where it is missing (TP-W8.5; the protocol crate
       as wasm is OxidANT TP-W8.5). Check: the refusal in Firefox, a hand test in Chromium.
+      Written 2026-12-07: `web/esp32/esp32-serial.mjs` over OxidANT's wasm crate, the Device page on the web rail
+      with **Add a board** and the refusal ([browser-port.md](docs/source/browser-port.md#the-esp32-over-web-serial)).
+      Open: the hand test with the board on himbeere2.
   11. Hub, OxidANT and here: local text AI on the hub's tiny model, then SmolLM2 (tokenizer, chat template, KV
       cache, greedy). Check: `text-generation-v1` on the CPU build; `must_contain` where exact ids differ.
       Slices 1 and 2 done 2026-11-28: hub `shared/web/javascript/ort-web-generate.mjs` (KV cache, greedy, seeded

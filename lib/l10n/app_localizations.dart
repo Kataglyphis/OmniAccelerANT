@@ -657,6 +657,24 @@ abstract class AppLocalizations {
   /// **'Device'**
   String get deviceNav;
 
+  /// No description provided for @deviceWebSerialMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser has no Web Serial. Open the page in Chromium, Chrome or Edge, over HTTPS or on localhost; Firefox and Safari cannot reach the board.'**
+  String get deviceWebSerialMissing;
+
+  /// No description provided for @deviceWebSerialAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a board'**
+  String get deviceWebSerialAdd;
+
+  /// No description provided for @deviceWebSerialHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the board: the browser asks which serial port this page may open.'**
+  String get deviceWebSerialHint;
+
   /// No description provided for @cameraSettingsTitle.
   ///
   /// In en, this message translates to:
