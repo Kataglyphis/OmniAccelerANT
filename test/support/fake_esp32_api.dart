@@ -28,6 +28,23 @@ class FakeEsp32Api implements Esp32Api {
   @override
   bool get available => availableValue;
 
+  /// Web Serial's grant: [requestPort] adds [granted] to [ports].
+  bool canRequestPortValue = false;
+  Esp32Device? granted;
+  int portRequests = 0;
+
+  @override
+  bool get canRequestPort => canRequestPortValue;
+
+  @override
+  Future<bool> requestPort() async {
+    portRequests++;
+    final Esp32Device? device = granted;
+    if (device == null) return false;
+    ports = <Esp32Device>[...ports, device];
+    return true;
+  }
+
   @override
   Future<List<Esp32Device>> listDevices() async {
     final Object? failure = listError;

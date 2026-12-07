@@ -137,6 +137,8 @@ web/sqlite3.wasm
 web/vision/
 # Built by omni_web_app_build from OxidANT's text_web.
 web/text/
+# Built by omni_web_app_build from OxidANT's esp32-protocol-web; esp32-serial.mjs beside them is this repo's.
+web/esp32/kataglyphis_esp32_proto_web*
 
 # A test that aborts a child on purpose leaves these where it ran; one was committed by accident.
 core.[0-9]*

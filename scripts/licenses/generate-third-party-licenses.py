@@ -42,15 +42,15 @@ WASM = "wasm32-unknown-unknown"
 WORKSPACES: list[dict[str, Any]] = [
     {
         "path": "third_party/OxidANT",
-        "roots": ["oxidant", "kataglyphis_observant", "kataglyphis_vision_core_web", "kataglyphis_text_web"],
+        "roots": ["oxidant", "kataglyphis_observant", "kataglyphis_vision_core_web", "kataglyphis_text_web", "kataglyphis_esp32_proto_web"],
         "targets": [
             *DESKTOP,
             "riscv64gc-unknown-linux-gnu",
             "aarch64-linux-android",
             WASM,
         ],
-        # The browser's vision and tokenizer modules ship only as wasm; a desktop closure would list crates no package carries.
-        "root_targets": {"kataglyphis_vision_core_web": [WASM], "kataglyphis_text_web": [WASM]},
+        # The browser's vision, tokenizer and ESP32 modules ship only as wasm; a desktop closure would list crates no package carries.
+        "root_targets": {"kataglyphis_vision_core_web": [WASM], "kataglyphis_text_web": [WASM], "kataglyphis_esp32_proto_web": [WASM]},
         "license": None,
     },
     {

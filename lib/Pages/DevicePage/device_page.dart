@@ -1,6 +1,7 @@
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -14,6 +15,7 @@ class DevicePage extends StatefulWidget {
     required this.appAttributes,
     required this.footer,
     this.controller,
+    this.webSerial = kIsWeb,
   });
 
   final AppAttributes appAttributes;
@@ -21,6 +23,9 @@ class DevicePage extends StatefulWidget {
 
   /// Injected by widget tests; production owns its controller.
   final Esp32Controller? controller;
+
+  /// The web build, where the board is reached through Web Serial or refused.
+  final bool webSerial;
 
   @override
   State<DevicePage> createState() => _DevicePageState();
@@ -59,8 +64,10 @@ class _DevicePageState extends State<DevicePage> {
               constraints: const BoxConstraints(maxWidth: 820),
               child: AnimatedBuilder(
                 animation: _controller,
-                builder: (BuildContext context, Widget? child) =>
-                    _DevicePanel(controller: _controller),
+                builder: (BuildContext context, Widget? child) => _DevicePanel(
+                  controller: _controller,
+                  webSerial: widget.webSerial,
+                ),
               ),
             ),
           ),
@@ -71,9 +78,10 @@ class _DevicePageState extends State<DevicePage> {
 }
 
 class _DevicePanel extends StatefulWidget {
-  const _DevicePanel({required this.controller});
+  const _DevicePanel({required this.controller, required this.webSerial});
 
   final Esp32Controller controller;
+  final bool webSerial;
 
   @override
   State<_DevicePanel> createState() => _DevicePanelState();
@@ -116,7 +124,13 @@ class _DevicePanelState extends State<_DevicePanel> {
               style: theme.textTheme.bodyMedium,
             ),
             const Divider(height: 32),
-            if (!controller.available)
+            if (!controller.available && widget.webSerial)
+              _Notice(
+                key: const Key('device-web-serial-missing'),
+                icon: Icons.usb_off,
+                text: AppLocalizations.of(context)!.deviceWebSerialMissing,
+              )
+            else if (!controller.available)
               _Notice(
                 icon: Icons.desktop_windows_outlined,
                 text:
@@ -181,6 +195,15 @@ class _DevicePanelState extends State<_DevicePanel> {
               ),
             ),
             const SizedBox(width: 8),
+            if (controller.canRequestPort) ...<Widget>[
+              OutlinedButton.icon(
+                key: const Key('device-web-serial-add'),
+                onPressed: controller.loading ? null : controller.addPort,
+                icon: const Icon(Icons.add_link),
+                label: Text(AppLocalizations.of(context)!.deviceWebSerialAdd),
+              ),
+              const SizedBox(width: 8),
+            ],
             IconButton(
               tooltip: 'Rescan serial ports',
               onPressed: controller.loading ? null : controller.refresh,
@@ -200,7 +223,9 @@ class _DevicePanelState extends State<_DevicePanel> {
         ),
         const SizedBox(height: 8),
         Text(
-          devices.isEmpty
+          devices.isEmpty && controller.canRequestPort
+              ? AppLocalizations.of(context)!.deviceWebSerialHint
+              : devices.isEmpty
               ? 'Attach the board with its USB port and rescan. The Espressif '
                     'USB JTAG/serial device appears as a CDC port.'
               : '${devices.where((Esp32Device d) => d.espressif).length} '
@@ -443,7 +468,7 @@ class _StatusChip extends StatelessWidget {
 }
 
 class _Notice extends StatelessWidget {
-  const _Notice({required this.icon, required this.text});
+  const _Notice({super.key, required this.icon, required this.text});
 
   final IconData icon;
   final String text;
