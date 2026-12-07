@@ -81,7 +81,7 @@ final List<AppPage> appPages = <AppPage>[
     selectedIcon: Icons.tune,
     label: (l10n) => l10n.cameraSettingsNav,
     // ObservANT's settings over HTTP: only the web build has the API, natively it answers nothing.
-    runsOn: {AppTarget.web},
+    runsOn: {AppTarget.web, AppTarget.board},
     build: (footer, app, blog) =>
         CameraSettingsPage(footer: footer, appAttributes: app),
   ),
@@ -90,8 +90,8 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.usb_outlined,
     selectedIcon: Icons.usb,
     label: (l10n) => l10n.deviceNav,
-    // The ESP32 over USB serial: Web and Android builds have no serial port.
-    runsOn: {AppTarget.desktop},
+    // TP-W8.5: Web Serial in the browser; Android has no serial port, the board's plain-HTTP page no Web Serial.
+    runsOn: {AppTarget.desktop, AppTarget.web},
     build: (footer, app, blog) =>
         DevicePage(footer: footer, appAttributes: app),
   ),
@@ -100,6 +100,8 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.smart_toy_outlined,
     selectedIcon: Icons.smart_toy,
     label: (l10n) => l10n.aiPlaygroundNav,
+    // The board's page has no ORT Web, model mirror or HTTPS, so no local model (TP-W8.7).
+    runsOn: {AppTarget.desktop, AppTarget.web, AppTarget.mobile},
     build: (footer, app, blog) =>
         AiPlaygroundPage(footer: footer, appAttributes: app),
   ),

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prints each navigation route of lib/app_pages.dart, or of [table], for every target or only [desktop|web|mobile]; an unreadable table fails.
+# Prints each navigation route of lib/app_pages.dart, or of [table], for every target or only [desktop|web|board|mobile]; an unreadable table fails.
 set -euo pipefail
 table="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/lib/app_pages.dart}"
 target="${2:-}"

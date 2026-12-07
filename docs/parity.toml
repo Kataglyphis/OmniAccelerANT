@@ -420,18 +420,18 @@ C4 = { test = "scripts/linux/observant/test-observant-package.sh::/settings" }
 C5 = { test = ["test/observant_health_test.dart", "test/detection_status_test.dart::the remote chip names"] }
 C6 = { gap = "TP-W5.9" }
 C7 = { test = ["test/dev_stats_test.dart", "test/detection_status_test.dart"] }
-C8 = { gap = "TP-W8.7" }
+C8 = { gap = "TP-W8.10" }
 C9 = { gap = "TP-W5.7" }
 C10 = { test = ["scripts/linux/observant/test-observant-package.sh::wait_cat", "test/detection_status_test.dart::recent visits list each arrival"] }
-A1 = { gap = ["TP-W6.8", "TP-W8.7"] }
-A2 = { gap = "TP-W8.7" }
+A1 = { gap = "TP-W6.8" }
+A2 = { gap = "TP-W8.10" }
 A3 = { gap = "TP-W6.8" }
 A4 = { test = "test/visit_questions_test.dart::a streamed approval_needed waits", gap = "TP-W6.8" }
 A5 = { gap = "TP-W6.4" }
 A6 = { gap = "TP-W6.6" }
-A7 = { gap = "TP-W8.7" }
+A7 = { gap = "TP-W8.10" }
 A8 = { test = "test/visit_questions_test.dart::the panel shows the act with Approve and Deny", gap = "TP-W6.4" }
-F1 = { gap = "TP-W8.7" }
+F1 = { test = ["test/app_layout_test.dart::the board app hides what ObservANT cannot serve", "test/host_marker_web_test.dart", "scripts/linux/observant/test-observant-package.sh::names its host"] }
 F2 = { test = ["test/detection_status_test.dart::the remote chip names", "test/camera_view_test.dart::one stats line for every source"] }
 F3 = { test = ["test/no_hard_coded_page_text_test.dart", "test/saved_settings_test.dart::theme and language survive a restart", "test/text_store_web_test.dart"] }
 F4 = { test = "test/detection_status_test.dart::the remote chip names" }

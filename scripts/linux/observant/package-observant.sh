@@ -99,6 +99,12 @@ if sed -n '/_flutter\.loader\.load(/,$p' "${web_root}/flutter_bootstrap.js" | gr
   exit 1
 fi
 rm -rf "${bundle}/web/canvaskit/webparagraph" "${bundle}/web/canvaskit"/wimp.*
+# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps its Images and AI pages off the rail.
+sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${bundle}/web/index.html"
+grep -q '<meta name="omni-host" content="observant">' "${bundle}/web/index.html" || {
+  printf 'index.html has no <meta charset="UTF-8"> to stamp the board marker after\n' >&2
+  exit 1
+}
 find "${bundle}/web" -name '*.symbols' -delete
 # Zopfli .gz beside each file the server gzips: smaller than its own gzip, and nothing to compress on the board.
 "${producer}" --precompress "${bundle}/web"
