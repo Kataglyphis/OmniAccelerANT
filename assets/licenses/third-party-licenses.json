@@ -101,6 +101,9 @@
   {
    "ecosystem": "native",
    "files": {
+    "android": [
+     "libonnxruntime.so"
+    ],
     "linux": [
      "libonnxruntime.so",
      "libonnxruntime.so.*",
@@ -128,6 +131,9 @@
   {
    "ecosystem": "native",
    "files": {
+    "android": [
+     "libonnxruntime-genai.so"
+    ],
     "linux": [
      "libonnxruntime-genai.so"
     ],
@@ -15984,7 +15990,7 @@
  "inputs": {
   "pubspec.lock": "16fdb94c15b0c22cc2e342faa04d3b71688549c571552d8cea94ff1733763c0b",
   "scripts/licenses/cargo-policy.json": "e1d412885b61ab629a05983d87395c61945bd9744294b5184edab8422e6d0ce9",
-  "scripts/licenses/native-components.json": "460d5ce03a37a8fe245ee83525dd7378e5474ba7bad7a1af796cd05875a90fef",
+  "scripts/licenses/native-components.json": "9a25231f57fb0cb0b00f558a77adee803dad476efe8cf804d5a227906c774578",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",

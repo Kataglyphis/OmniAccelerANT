@@ -195,8 +195,9 @@ Owned elsewhere:
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
 - TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
   hub `docs/language-ai.md` LAI-M4.
-- TP-W2.4, local text on Android: OxidANT TP-W2.4; GenAI for Android in the image: hub LAI-H6. It also shows
-  Android's Agent tab, hidden until then (`agentTabOffered`).
+- TP-W2.4, local text on Android: OxidANT TP-W2.4 (#78); GenAI for Android in the image: hub LAI-H6 (#588). The APK
+  copies the image's `libonnxruntime{,-genai}.so` beside the Rust core. `agentTabOffered` opens the Agent tab once
+  `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.
 - TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
 - TP-W4.2's Images half, `detect_rgba_on` on a named device that reports its engine and model: OxidANT 3f7300b9 and
