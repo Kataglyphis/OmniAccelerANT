@@ -82,8 +82,9 @@ crash_pattern="Process: ${package}|ANR in ${package}|ndk_translation: Undefined 
 crashes="$(grep -E -B2 "$crash_pattern" "$logcat" || true)"
 if [ -z "$pid" ] || [ -n "$crashes" ]; then
   printf '%s\n' "$crashes" >&2
-  printf -- '--- logcat, last 40 lines\n' >&2
-  tail -n 40 "$logcat" >&2
+  # A dead pid leaves the crash unmatched above; the app's, crash and tombstone lines say why, the last 40 rarely do.
+  printf -- '--- logcat, the app'"'"'s and crash lines, last 80\n' >&2
+  grep -E " flutter |KataglyphisGStreamer|onnxruntime|oxidant|Fatal signal|DEBUG   :|ndk_translation|AndroidRuntime|lowmemorykiller|${package}" "$logcat" | tail -n 80 >&2 || true
   fail "$package did not stay up ${seconds}s on ${serial} (pid '${pid}')"
 fi
 # An APK whose library cannot load, or whose create fails, stays up too: the plugin's own lines decide.
