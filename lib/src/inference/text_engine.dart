@@ -246,6 +246,7 @@ TextFailureKind textFailureKindOf(String code) => switch (code) {
   'invalid_model' ||
   'model-missing' ||
   'model-hash-mismatch' ||
+  'storage-quota' ||
   'worker-failed' ||
   'timeout' => TextFailureKind.modelLoadFailed,
   _ => TextFailureKind.generationFailed,

@@ -372,8 +372,12 @@ Owned elsewhere:
 - [ ] **TP-W8.2: Playwright on Chromium, Firefox and WebKit** (M, ★★). The browser suites in all three, plus a mobile
   hand check (browser port step 12). Depends on hub CON312. Done when the web lane runs each suite in all three.
 - TP-W8.3, the hosted app as a PWA with a hint page: the browser port's step 13.
-- [ ] **TP-W8.4: storage for the 141 MB model** (S, ★★). `navigator.storage.persist()`, `estimate()` before the
+- [x] **TP-W8.4: storage for the 141 MB model** (S, ★★). `navigator.storage.persist()`, `estimate()` before the
   download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
+  Done 2026-12-08: the worker refuses with `storage-quota` before the first byte, and the page asks `persist()`.
+  `test-web-text-generation.sh` loads under a 1 kB quota in Chrome: refused, no model fetched. The quota comes from a
+  module that stubs `estimate()`, since this Chrome ignores CDP's `Storage.overrideQuotaForOrigin`. The panel test
+  checks the page's wording.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
 - [x] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror

@@ -38,16 +38,19 @@ class WebTextEngine implements TextEngine {
     BrowserTextBackend backend,
     void Function(int bytes, int total) onProgress, {
     String? model,
-  }) => _ask(
-    {'op': 'loadText', 'backend': backend.name, 'model': ?model},
-    onProgress: (progress) {
-      final bytes = progress['bytes'];
-      final total = progress['total'];
-      if (bytes is num && total is num) {
-        onProgress(bytes.toInt(), total.toInt());
-      }
-    },
-  );
+  }) {
+    _persistStorage();
+    return _ask(
+      {'op': 'loadText', 'backend': backend.name, 'model': ?model},
+      onProgress: (progress) {
+        final bytes = progress['bytes'];
+        final total = progress['total'];
+        if (bytes is num && total is num) {
+          onProgress(bytes.toInt(), total.toInt());
+        }
+      },
+    );
+  }
 
   @override
   Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) {
@@ -266,5 +269,19 @@ class WebTextEngine implements TextEngine {
         'error': {'code': code, 'message': message},
       });
     }
+  }
+}
+
+/// Asks the browser to keep the site's storage, so the 141 MB model is not evicted under pressure; only a page may ask, not the worker.
+void _persistStorage() {
+  try {
+    unawaited(
+      web.window.navigator.storage.persist().toDart.then<void>(
+        (_) {},
+        onError: (Object _) {},
+      ),
+    );
+  } on Object catch (_) {
+    // A browser without StorageManager loads the model all the same.
   }
 }

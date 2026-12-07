@@ -144,11 +144,18 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                 if (model.errorCode != null)
                   StatusNotice.error(
                     // The native download words a failed SHA-256 check the same way.
-                    model.errorCode == 'model-hash-mismatch'
-                        ? l10n.aiModelFailedHash('${model.errorMessage}')
-                        : l10n.aiBrowserFailed(
-                            '${model.errorCode}: ${model.errorMessage}',
-                          ),
+                    switch (model.errorCode) {
+                      'model-hash-mismatch' => l10n.aiModelFailedHash(
+                        '${model.errorMessage}',
+                      ),
+                      // TP-W8.4: the quota the worker checks before the first byte.
+                      'storage-quota' => l10n.aiModelFailedStorage(
+                        '${model.errorMessage}',
+                      ),
+                      _ => l10n.aiBrowserFailed(
+                        '${model.errorCode}: ${model.errorMessage}',
+                      ),
+                    },
                   ),
                 ..._stateRows(model, plan, backend, l10n),
               ],
