@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — the ESP32-S3 firmware lane builds all three trees (TP-W1.7)
+
+- `firmware.yml` builds `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the EYE app in the family image's toolchains
+  (CON309). The EYE app builds with ESP-WHO's lock (esp-dl 3.2.4, BSP 5.0.2, esp32-camera 2.1.4); the 3.3.13 patches
+  are gone, by the owner's decision.
+
 ### 2026-12-08 — the backlog names what each open item waits for
 
 - The hardware, CI-runner and owner-decision items are blocked, each with what it waits for (the owner's decision of
