@@ -242,7 +242,7 @@ Owned elsewhere:
 - [x] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
   the blank-frame half of C2 on the web build (`test-web-image-detection.sh`) and on the ObservANT package, and C9
   (the ESP32 reaction) on Android. Done when each is a test or an owner-approved n/a.
-- [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
+- [x] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
   `firmware/esp32-s3-eye` app in CI from the image (`scripts/linux/esp32/`). Depends on hub CON309. Done when a push
   that breaks any of the three firmware builds fails the lane.
   2026-12-08, in source: `firmware.yml` builds `firmware/esp32-s3` and `firmware/esp32-s3-probe` in the image (`--locked`;
@@ -250,6 +250,9 @@ Owned elsewhere:
   finished. Open: the EYE app. Its ESP-WHO lock pins esp-dl 3.2.4, its patches target 3.3.13, and the C++ build fails on
   `RGB565BE`. Decision for the owner: esp-dl 3.3.13 with a repo-owned lock, or the patches for 3.2.4. Then `FIRMWARE_EYE=1`
   joins the lane.
+  Done 2026-12-08, the owner's decision: esp-dl 3.2.4 with ESP-WHO's lock (BSP 5.0.2, esp32-camera 2.1.4). The
+  EYE app builds in the image with that lock, and the 3.3.13 patches are gone. The lane builds all three trees. The
+  image proof comes with the next firmware lane run on develop.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT

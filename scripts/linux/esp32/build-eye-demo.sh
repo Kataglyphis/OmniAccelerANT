@@ -111,45 +111,6 @@ if old in source:
     source = source.replace(old, new)
 PY
 
-# esp-dl 3.3.13 changed the image API (RGB565 LE/BE, img_t::bytes(), sw_decode_jpeg) after the pinned ESP-WHO.
-python3 - "$who" <<'PY'
-import re
-import sys
-from pathlib import Path
-
-who = Path(sys.argv[1])
-files = [
-    "components/who_peripherals/who_cam/who_cam_define.hpp",
-    "components/who_frame_cap/who_frame_cap_node.cpp",
-    "components/who_app/who_app_common/who_detect_result_handle/who_detect_result_handle.cpp",
-    "components/who_qrcode/who_qrcode.cpp",
-    "examples/object_detect/main/frame_cap_pipeline.cpp",
-]
-for rel in files:
-    path = who / rel
-    if not path.exists():
-        continue
-    source = path.read_text()
-    source = re.sub(
-        r"dl::image::DL_IMAGE_PIX_TYPE_RGB565(?!LE|BE)",
-        "dl::image::DL_IMAGE_PIX_TYPE_RGB565BE",
-        source,
-    )
-    source = source.replace("dl::image::DL_IMAGE_CAP_RGB565_BIG_ENDIAN", "0")
-    source = source.replace("dl::image::get_img_byte_size(img)", "img.bytes()")
-    source = source.replace(
-        "sw_decode_jpeg({fb->buf, fb->len}, m_pix_type, caps)",
-        "sw_decode_jpeg({fb->buf, fb->len}, m_pix_type)",
-    )
-    # cvt_pix's last argument is now a pix_cvt_param_t, not the old caps word.
-    source = re.sub(r",\s*caps\);", ");", source)
-    if "auto img = sw_decode_jpeg(" in source and "(void)caps;" not in source:
-        source = source.replace(
-            "    auto img = sw_decode_jpeg(",
-            "    (void)caps;\n    auto img = sw_decode_jpeg(",
-        )
-    path.write_text(source)
-PY
 
 # '*' resolves to BSP 6.0.0, whose Kconfig breaks these sdkconfig defaults; bsp_ext.py keeps a pinned version.
 python3 - "$who/examples/object_detect/main/idf_component.yml" <<'PY'

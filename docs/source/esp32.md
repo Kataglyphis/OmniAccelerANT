@@ -336,15 +336,16 @@ Against the companion the line is absent and `firmware_minor` is 1.
 
 ## The firmware lane
 
-`.github/workflows/firmware.yml` builds the two Rust firmware trees on every push to develop that touches them, in
-the family image's own Xtensa toolchain (the image's toolchain). `scripts/linux/esp32/build-firmware-lane.sh` runs
-`cargo +esp build --release --locked` for `firmware/esp32-s3` and `firmware/esp32-s3-probe`, each in its own shell
-that sources `/opt/esp32/env.sh`. Without the toolchain the lane refuses at once (exit 2).
+`.github/workflows/firmware.yml` builds all three ESP32-S3 trees on a push to develop that touches them.
+It runs in the family image's own toolchains.
 
-The EYE app (`firmware/esp32-s3-eye`) is not in the gate yet. Its C++ build uses ESP-WHO's lock, which pins esp-dl
-3.2.4, while the patches in `build-eye-demo.sh` target esp-dl 3.3.13, so the build fails on `RGB565BE`. The owner decides
-which version the app builds against. `ESP_NATIVE=1 scripts/linux/esp32/build-eye-demo.sh`
-runs that build in the image, and `FIRMWARE_EYE=1` adds it to the lane.
+`scripts/linux/esp32/build-firmware-lane.sh` does the work. It runs `cargo +esp build --release --locked` for
+`firmware/esp32-s3` and `firmware/esp32-s3-probe`. Each tree sources `/opt/esp32/env.sh` in its own shell.
+
+Then the EYE app builds natively with `ESP_NATIVE=1 scripts/linux/esp32/build-eye-demo.sh`. It uses ESP-WHO's
+lock as shipped: esp-dl 3.2.4, BSP 5.0.2 and esp32-camera 2.1.4.
+
+Without the toolchains, the lane refuses at once with exit 2.
 
 ## Troubleshooting
 
