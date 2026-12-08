@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — the playground's stream is proved on a fake server, cross-origin
+
+- `test-web-endpoint-stream.js` runs the web endpoint reader in Chrome against a fake OpenAI server with CORS: words
+  arrive as the body streams, and a stop ends the answer and closes the request. It runs in the web lane. The real
+  server stays open (the owner's decision).
+
 ### 2026-12-08 — the ESP32-S3 firmware lane builds all three trees (TP-W1.7)
 
 - `firmware.yml` builds `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the EYE app in the family image's toolchains
