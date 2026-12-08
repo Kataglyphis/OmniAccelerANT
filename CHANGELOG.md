@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — Hailo is experimental (TP-W10.4)
+
+- The support matrix and `platforms.md` § *Hailo* state the owner's decision: opt-in on x64, never picked by `auto`,
+  no silent CPU fallback, proven first on the Pi 5 AI HAT+ 2.
+
 ### 2026-12-08 — the playground names how much a model thought
 
 - The figures under an answer add `N characters of thinking` from `done`'s `thinkingChars` (ANThology #16).

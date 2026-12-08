@@ -80,3 +80,5 @@ Not applicable, with the approval:
 - **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column. Their package checks are in
   [The ObservANT package](observant.md#tests).
 - **The ESP32 firmware** is a C9 peer, not an app target. Its CI build is TP-W1.7.
+- Hailo is experimental, as the owner decided. It gets a column once a device has run it; see
+  [Hailo](platforms.md#hailo).
