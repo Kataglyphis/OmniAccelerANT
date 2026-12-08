@@ -702,4 +702,52 @@ void main() {
     expect(find.textContaining('reports 2.0 GB of memory'), findsOneWidget);
     expect(find.text('Load model (141 MB)'), findsOneWidget);
   });
+
+  testWidgets('a failed SHA-256 check is named as one, and deleted', (
+    tester,
+  ) async {
+    final (_, engine) = await _open(tester);
+    await tester.tap(find.text('Load model (141 MB)'));
+    await tester.pump();
+    engine.loading!.complete(
+      const TextEngineReply.refused(
+        'model-hash-mismatch',
+        'http://x/m.onnx: 10 bytes',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'The download failed its SHA-256 check and was deleted: http://x/m.onnx: 10 bytes',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('any other failed load is named with its code', (tester) async {
+    final (_, engine) = await _open(tester);
+    await tester.tap(find.text('Load model (141 MB)'));
+    await tester.pump();
+    engine.loading!.complete(
+      const TextEngineReply.refused('model-missing', 'no such model'),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'The browser model is unavailable: model-missing: no such model',
+      ),
+      findsOneWidget,
+    );
+  });
+
+  test('the agent endpoint goes to the hub as JSON, with a key only when it has one', () {
+    expect(
+      agentEndpointJson((url: 'http://lan:8080', model: 'm', apiKey: null)),
+      <String, Object?>{'url': 'http://lan:8080', 'model': 'm'},
+    );
+    expect(
+      agentEndpointJson((url: 'u', model: 'm', apiKey: 'k')),
+      <String, Object?>{'url': 'u', 'model': 'm', 'apiKey': 'k'},
+    );
+  });
 }

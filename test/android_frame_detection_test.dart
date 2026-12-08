@@ -1,11 +1,13 @@
 // TP-W5.3: the Android Stream page's detector loop, with the plugin and the Rust core replaced.
 
 import 'dart:async';
+import 'dart:ui' show Rect, Size;
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
@@ -144,4 +146,50 @@ void main() {
       detection.dispose();
     },
   );
+
+  test('the live boxes are the overlay in the frame size, labelled by the class list', () {
+    final FrameDetections live = FrameDetections(
+      boxes: <DetectionBox>[
+        DetectionBox(
+          x1: 1,
+          y1: 2,
+          x2: 3,
+          y2: 4,
+          score: 0.9,
+          classId: PlatformInt64Util.from(0),
+        ),
+        DetectionBox(
+          x1: 0,
+          y1: 0,
+          x2: 1,
+          y2: 1,
+          score: 0.8,
+          classId: PlatformInt64Util.from(1),
+        ),
+        DetectionBox(
+          x1: 0,
+          y1: 0,
+          x2: 1,
+          y2: 1,
+          score: 0.7,
+          classId: PlatformInt64Util.from(7),
+        ),
+      ],
+      width: 4,
+      height: 2,
+      engine: 'ort on xnnpack',
+    );
+    final OverlayFrame frame = overlayFrameOf(live, const <String>[
+      'person',
+      'bicycle',
+    ]);
+    expect(frame.source, const Size(4, 2));
+    expect(frame.boxes.map((OverlayBox box) => box.label), <String>[
+      'person',
+      'bicycle',
+      '7',
+    ]);
+    expect(frame.boxes.first.rect, const Rect.fromLTRB(1, 2, 3, 4));
+    expect(frame.boxes.first.classId, 0);
+  });
 }

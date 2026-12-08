@@ -3,8 +3,11 @@ library;
 
 import 'dart:async';
 
+import 'dart:ui' show Rect, Size;
+
 import 'package:flutter/foundation.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart'
     show imageDetectionThreshold;
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
@@ -35,6 +38,23 @@ class FrameDetections {
   /// The APK ships no detector, so nothing is detected.
   final bool noDetector;
 }
+
+/// The last frame's boxes as the shared camera overlay draws them, labelled by the detector's class list.
+OverlayFrame overlayFrameOf(FrameDetections live, List<String> labels) =>
+    OverlayFrame(
+      source: Size(live.width.toDouble(), live.height.toDouble()),
+      boxes: <OverlayBox>[
+        for (final DetectionBox box in live.boxes)
+          OverlayBox(
+            rect: Rect.fromLTRB(box.x1, box.y1, box.x2, box.y2),
+            classId: box.classId.toInt(),
+            label: box.classId.toInt() < labels.length
+                ? labels[box.classId.toInt()]
+                : '${box.classId}',
+            score: box.score,
+          ),
+      ],
+    );
 
 /// Pulls a frame each [period] while started, one at a time, and publishes what [detect] finds in [live].
 class AndroidFrameDetection {

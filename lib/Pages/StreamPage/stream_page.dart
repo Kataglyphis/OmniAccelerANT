@@ -15,7 +15,6 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectorLabels;
-import 'package:omni_accelerant/src/rust/api/webcam.dart' show DetectionBox;
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -544,25 +543,9 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
           builder: (BuildContext context, FrameDetections live, _) =>
               live.boxes.isEmpty
               ? const SizedBox.shrink()
-              : DetectionOverlay(frame: _overlayFrame(live)),
+              : DetectionOverlay(frame: overlayFrameOf(live, _labels)),
         ),
       ),
-    ],
-  );
-
-  /// The last frame's boxes in the shared camera view's overlay, labelled by the detector's class list.
-  OverlayFrame _overlayFrame(FrameDetections live) => OverlayFrame(
-    source: Size(live.width.toDouble(), live.height.toDouble()),
-    boxes: <OverlayBox>[
-      for (final DetectionBox box in live.boxes)
-        OverlayBox(
-          rect: Rect.fromLTRB(box.x1, box.y1, box.x2, box.y2),
-          classId: box.classId.toInt(),
-          label: box.classId.toInt() < _labels.length
-              ? _labels[box.classId.toInt()]
-              : '${box.classId}',
-          score: box.score,
-        ),
     ],
   );
 

@@ -56,6 +56,8 @@ cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-check-web-browser.
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-inference-fallbacks.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-image-detection.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-text-generation.sh"
+cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-serial-link.sh"
+cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-endpoint-tool-calls.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/check-web-camera.sh"
 # The smoke server is a sleep that ends on its own, so a missed kill cannot outlive the suite by long.
 real_python="$(command -v python3 || echo false)"

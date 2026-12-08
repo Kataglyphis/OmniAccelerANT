@@ -5,8 +5,8 @@
 
 #include <gst/app/gstappsink.h>
 #include <gst/gst.h>
-#include <gst/video/videooverlay.h>
 #include <gst/video/video.h>
+#include <gst/video/videooverlay.h>
 
 #include <glib.h>
 
@@ -824,8 +824,8 @@ extern "C" JNIEXPORT jbyteArray JNICALL Java_com_example_kataglyphis_1native_1in
         if (g_state.pipeline) sink = gst_bin_get_by_name(GST_BIN(g_state.pipeline), "frames");
     }
     if (!sink) return nullptr;
-    GstSample *sample = GST_IS_APP_SINK(sink) ? gst_app_sink_try_pull_sample(GST_APP_SINK(sink), 100 * GST_MSECOND)
-                                              : nullptr;
+    GstSample *sample =
+      GST_IS_APP_SINK(sink) ? gst_app_sink_try_pull_sample(GST_APP_SINK(sink), 100 * GST_MSECOND) : nullptr;
     gst_object_unref(sink);
     if (!sample) return nullptr;
 
