@@ -147,6 +147,7 @@ class AiPlaygroundController extends ChangeNotifier {
         _messages.last = last.copyWith(
           streaming: false,
           figures: figuresOf(event),
+          thinking: event.thinking ?? '',
         );
       case TextEventKind.failed:
         failure = event.failure;

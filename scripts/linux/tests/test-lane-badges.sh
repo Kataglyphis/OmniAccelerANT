@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# publish-lane-badges.sh writes shields' endpoint JSON per lane, keeps a skipped lane's last result and refuses an unknown lane or result (TP-W10.7). See docs/ci-lanes.md
+# publish-lane-badges.sh writes shields' endpoint JSON per lane, keeps a skipped lane's last result and refuses an unknown lane or result (TP-W10.7). See docs/source/ci-lanes.md#workflows
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

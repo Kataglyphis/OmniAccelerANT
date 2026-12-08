@@ -340,7 +340,7 @@ const OPS = {
       // What the turn held back until its end, such as a stop string's rest, goes out before done.
       if (piece) send(null);
       return { done: true, provenance: loaded.provenance, ms: performance.now() - started, stop_reason: result.finish_reason, tool_calls: result.tool_calls,
-        thinking_chars: result.thinking_chars, prompt_tokens: result.prompt_tokens, completion_tokens: result.completion_tokens,
+        thinking_chars: result.thinking_chars, thinking: result.thinking, prompt_tokens: result.prompt_tokens, completion_tokens: result.completion_tokens,
         time_to_first_token_ms: result.time_to_first_token_ms, decode_tokens_per_s: result.decode_tokens_per_s, run_ms: result.run_ms };
     } finally {
       running.delete(message.id);

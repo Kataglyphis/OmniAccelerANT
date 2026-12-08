@@ -300,6 +300,7 @@ TextEvent? textEventOf(Map<String, Object?> reply) {
     promptTokens: _int(reply, 'prompt_tokens'),
     completionTokens: _int(reply, 'completion_tokens'),
     thinkingChars: _maybeInt(reply, 'thinking_chars'),
+    thinking: reply['thinking'] is String ? reply['thinking'] as String : null,
     timeToFirstTokenMs: _double(reply, 'time_to_first_token_ms'),
     decodeTokensPerSecond: _double(reply, 'decode_tokens_per_s'),
   );

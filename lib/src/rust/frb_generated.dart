@@ -78,7 +78,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
         stem: 'oxidant',
-        ioDirectory: 'third_party/OxidANT/target/release/',
+        ioDirectory: '../OxidANT/target/release/',
         webPrefix: 'pkg/',
         wasmBindgenName: 'wasm_bindgen',
       );
@@ -2234,8 +2234,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TextEvent dco_decode_text_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10)
-      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return TextEvent(
       kind: dco_decode_text_event_kind(arr[0]),
       text: dco_decode_opt_String(arr[1]),
@@ -2245,8 +2245,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       timeToFirstTokenMs: dco_decode_opt_box_autoadd_f_64(arr[5]),
       decodeTokensPerSecond: dco_decode_opt_box_autoadd_f_64(arr[6]),
       thinkingChars: dco_decode_opt_box_autoadd_u_32(arr[7]),
-      toolCalls: dco_decode_list_text_tool_call(arr[8]),
-      failure: dco_decode_opt_box_autoadd_text_failure(arr[9]),
+      thinking: dco_decode_opt_String(arr[8]),
+      toolCalls: dco_decode_list_text_tool_call(arr[9]),
+      failure: dco_decode_opt_box_autoadd_text_failure(arr[10]),
     );
   }
 
@@ -3293,6 +3294,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       deserializer,
     );
     var var_thinkingChars = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_thinking = sse_decode_opt_String(deserializer);
     var var_toolCalls = sse_decode_list_text_tool_call(deserializer);
     var var_failure = sse_decode_opt_box_autoadd_text_failure(deserializer);
     return TextEvent(
@@ -3304,6 +3306,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       timeToFirstTokenMs: var_timeToFirstTokenMs,
       decodeTokensPerSecond: var_decodeTokensPerSecond,
       thinkingChars: var_thinkingChars,
+      thinking: var_thinking,
       toolCalls: var_toolCalls,
       failure: var_failure,
     );
@@ -4357,6 +4360,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_f_64(self.timeToFirstTokenMs, serializer);
     sse_encode_opt_box_autoadd_f_64(self.decodeTokensPerSecond, serializer);
     sse_encode_opt_box_autoadd_u_32(self.thinkingChars, serializer);
+    sse_encode_opt_String(self.thinking, serializer);
     sse_encode_list_text_tool_call(self.toolCalls, serializer);
     sse_encode_opt_box_autoadd_text_failure(self.failure, serializer);
   }
