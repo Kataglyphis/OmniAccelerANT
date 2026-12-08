@@ -135,7 +135,7 @@ what the owner's goal still lacks.
 
 ## Language AI
 
-- [b] **LAI-F4: microphone input in the app** (M, ★★). Hub language-AI milestone 3 (`docs/language-ai.md`). Waiting for the owner: which speech model and which platforms first (asked 2026-12-08).
+- [b] **LAI-F4: microphone input in the app** (M, ★★). Hub language-AI milestone 3 (`docs/language-ai.md`). Owner 2026-12-08: Linux and Windows first. The hub's speech row names Whisper base or small, and the image's GenAI 0.19 has the Whisper builder (ANTfrastructure #612). Not started: the export, the package and the microphone capture are separate steps across three repos.
 
 - [b] **The web playground's stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
   for a stream with the usage last (owner decision, replacing LAI-F2's whole answer); the reader is tested on a fake
@@ -410,7 +410,7 @@ Owned elsewhere:
   ObservANT package, served over HTTPS so the loader can verify them. Done when the board page shows its AI and
   Images pages, and they detect and chat there as on the docs site. Done 2026-12-08 (owner's decision): the board page keeps the AI and Images pages hidden, as TP-W8.7 does.
 - [b] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
-  packages serve the same web build as `/app/` at that tag. Blocked: a release, which the owner has not decided yet.
+  packages serve the same web build as `/app/` at that tag. Owner 2026-12-08: the release comes after the image rebuild, so the packages carry the proven web build.
 - [x] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes
   (Images) included; `app_layout_test` per `TargetPlatformVariant` and `check-web-browser.sh` assert each target's
   page set. Done when no target shows a dead page.
@@ -711,7 +711,7 @@ CON294.
   on-request run 46132511591). Left: an ASan+UBSan plugin gtest in the Linux Debug tree. Since a6ee053 the x64 Debug plugin and gtest take ASan and UBSan from the
   hub's `Sanitizers.cmake` through `kci_plugin_quality`; AccelerANTgine's PUBLIC options carried them until then.
   Done since 2026-11-28: the arm64 Debug job's name, the Windows texture's `size_t` size math, the seeded ABI case,
-  and OxidANT's length check before `knt_push_frame` (OxidANT 7a97c60, here with the next OxidANT pin). Waiting for the owner: running the ASan and UBSan gtest adds CI time (asked 2026-12-08).
+  and OxidANT's length check before `knt_push_frame` (OxidANT 7a97c60, here with the next OxidANT pin). Owner 2026-12-08: later, because the sanitizer adds CI time.
 - [b] **Smaller native steps** (S each, ★). `/guard:cf` on the Windows runner (the plugin has it from the hub's `Hardening.cmake` since a6ee053;
   hub CON290 is done), CET only after a launch
   smoke on CET-capable hardware (D8); `--privileged` dropped from `web.yml:56` and
@@ -720,7 +720,7 @@ CON294.
   artifacts before and after 9236da02, and a panic provoked in a profile build. D3 itself is in since 2026-11-21
   (`liboxidant.so` unwinds on Linux x64 and arm64, runs 44911736528 and 44911736662), and D12 too (CodeQL default
   setup for c-cpp and actions, the 96 alerts of three deleted workflows dismissed), and googletest's `URL_HASH` since
-  2026-11-28. Waiting for the owner on `--privileged` (asked 2026-12-08); CET needs CET hardware; the compiler cache needs a Windows CI run.
+  2026-11-28. `--privileged` comes off the web lane and the GPU candidates (PR #97, its runs pending); the flatpak steps keep it. CET needs CET hardware; the compiler cache needs a Windows CI run.
 
 ## Open — waiting on the owner
 
