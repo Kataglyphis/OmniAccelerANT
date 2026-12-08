@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The firmware lane refuses an image without the ESP32 toolchains, before it builds anything (TP-W1.7). See docs/source/esp32.md
+# The firmware lane refuses an image without the ESP32 toolchains, before it builds anything. See docs/source/esp32.md#the-firmware-lane
 set -u
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

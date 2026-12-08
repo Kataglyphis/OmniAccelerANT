@@ -1,5 +1,7 @@
 {
  "workflows": {
+  "android-kotlin.yml": {"label": "Android Kotlin", "group": "Build"},
+  "firmware.yml": {"label": "Firmware", "group": "Build"},
   "code-quality-report.yml": {"label": "Code quality"},
   "linux-gpu-candidates.yml": {"label": "Linux GPU"},
   "ort-license-mutations.yml": {"label": "License mutations"},

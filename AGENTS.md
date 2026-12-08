@@ -187,12 +187,13 @@ Programs: the app `omni_accelerant`, and the firmware binaries `omni-esp32s3` (`
 and `omni-esp32s3-probe` (`firmware/esp32-s3-probe`).
 
 Workflows ([`ci-lanes.md`](docs/source/ci-lanes.md)): the lanes `linux-x64.yml`, `linux-arm64.yml`
-(both over `reusable-linux.yml`), `windows-x64.yml`, `windows-arm64.yml`, `android.yml` and `web.yml`;
+(over `reusable-linux.yml`), `windows-x64.yml`, `windows-arm64.yml`, `android.yml` and `web.yml`;
 `on-request.yml` for a commit's `[ci <lane>]`; `release.yml` for every push to `main`;
-`linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` and `gpu-receipt.yml` for GPU candidates;
+`linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` and `gpu-receipt.yml`;
 and `docs.yml`, `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`,
 `code-quality-report.yml`, `ort-license-mutations.yml`, `python-refactor.yml`,
-`renovate-entrypoint.yml`, `submodule-pins.yml`, `retry-disk-refusal.yml`.
+`renovate-entrypoint.yml`, `submodule-pins.yml`, `retry-disk-refusal.yml`;
+`firmware.yml` (ESP32), `android-kotlin.yml` (manual).
 
 **Run one lane at a time, and reproduce locally first**: every local lane bind-mounts the same
 checkout, so two at once break each other.
