@@ -336,8 +336,9 @@ Against the companion the line is absent and `firmware_minor` is 1.
 
 ## The firmware lane
 
-`.github/workflows/firmware.yml` builds all three ESP32-S3 trees on a push to develop that touches them.
-It runs in the family image's own toolchains.
+`.github/workflows/firmware.yml` builds all three ESP32-S3 trees in the family image's own toolchains.
+It runs by hand (`workflow_dispatch`) until the image rebuild carries `/opt/esp32`. Then a push to develop
+that touches the firmware runs it too.
 
 `scripts/linux/esp32/build-firmware-lane.sh` does the work. It runs `cargo +esp build --release --locked` for
 `firmware/esp32-s3` and `firmware/esp32-s3-probe`. Each tree sources `/opt/esp32/env.sh` in its own shell.
