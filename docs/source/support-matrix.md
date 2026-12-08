@@ -26,16 +26,16 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | C5 Provenance | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | C6 EP choice | part | no | no | part | yes | part | no | no | yes | no | no |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| C8 Still image | yes | no | no | yes | yes | yes | no | no | yes | no | no |
+| C8 Still image | yes | no | no | yes | yes | yes | no | no | yes | n/a | no |
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | n/a |
 | C10 Events | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | yes | n/a |
 | A1 Chat | yes | no | no | yes | yes | yes | no | no | yes | yes | part |
-| A2 Structured output | yes | no | no | no | yes | yes | no | no | yes | no | no |
+| A2 Structured output | yes | no | no | no | yes | yes | no | no | yes | n/a | no |
 | A3 Tool calling | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | A6 Tool-calling model | no | no | no | no | yes | no | no | no | yes | no | no |
-| A7 Model delivery | part | no | no | part | yes | part | no | no | yes | no | no |
+| A7 Model delivery | part | no | no | part | yes | part | no | no | yes | n/a | no |
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | F1 Navigation by capability | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
@@ -64,12 +64,14 @@ The rows that close the `part` and `no` cells:
 - **TP-W6.6**: A6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, ObservANT board page, Android arm64
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/
-- **TP-W8.10**: C8 on ObservANT board page; A2 on ObservANT board page; A7 on ObservANT board page
 - **TP-W11.1**: C6 on Windows arm64, Linux arm64
 
 Not applicable, with the approval:
 
 - **C10** on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, Android arm64: events stay ObservANT-only (owner 2026-11-30, decision 3)
+- **C8** on ObservANT board page: the Images page is hidden (owner 2026-12-08)
+- **A2** on ObservANT board page: the AI page is hidden (owner 2026-12-08)
+- **A7** on ObservANT board page: the AI page is hidden (owner 2026-12-08)
 - **C9** on Android arm64: the board talks over a serial port, which phones lack (owner 2026-12-06)
 
 <!-- parity-matrix:end -->

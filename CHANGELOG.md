@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-08 — the backlog names what each open item waits for
+
+- The hardware, CI-runner and owner-decision items are blocked, each with what it waits for (the owner's decision of
+  2026-12-08). TP-W8.10 is done by hiding the AI and Images pages on the board, as TP-W8.7 does. The thinking text
+  reaches the app (OxidANT #86, OmniAccelerANT #89).
+
 ### 2026-12-08 — the on-request lanes show their last result (TP-W10.7)
 
 - `on-request.yml` ends with a `badges` job on develop: it writes each lane that ran as `badges/<lane>.json` on
