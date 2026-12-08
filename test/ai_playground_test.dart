@@ -577,4 +577,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('The model gave no answer;'), findsOneWidget);
   });
+
+  testWidgets(
+    'the reasoning of a thinking model is one tap away, under its answer',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final client = _FakeClient();
+      final playground = AiPlaygroundController(client: client);
+      await tester.pumpWidget(_page(playground));
+      playground.send('hi');
+      client.answer(
+        <String>['Paris.'],
+        const TextEvent(
+          toolCalls: <TextToolCall>[],
+          kind: TextEventKind.done,
+          finishReason: TextFinishReason.stop,
+          completionTokens: 3,
+          thinkingChars: 9,
+          thinking: 'Capital?',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Capital?'), findsNothing);
+      await tester.tap(find.text("The model's thinking"));
+      await tester.pumpAndSettle();
+      expect(find.text('Capital?'), findsOneWidget);
+    },
+  );
 }

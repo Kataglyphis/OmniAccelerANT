@@ -54,6 +54,9 @@ class TextEvent {
   /// Characters of reasoning the answer leaves out.
   final int? thinkingChars;
 
+  /// The reasoning itself on a `done`, without its tags; the answer leaves it out.
+  final String? thinking;
+
   /// The calls of a `done` that ended in calls.
   final List<TextToolCall> toolCalls;
   final TextFailure? failure;
@@ -67,6 +70,7 @@ class TextEvent {
     this.timeToFirstTokenMs,
     this.decodeTokensPerSecond,
     this.thinkingChars,
+    this.thinking,
     required this.toolCalls,
     this.failure,
   });
@@ -81,6 +85,7 @@ class TextEvent {
       timeToFirstTokenMs.hashCode ^
       decodeTokensPerSecond.hashCode ^
       thinkingChars.hashCode ^
+      thinking.hashCode ^
       toolCalls.hashCode ^
       failure.hashCode;
 
@@ -97,6 +102,7 @@ class TextEvent {
           timeToFirstTokenMs == other.timeToFirstTokenMs &&
           decodeTokensPerSecond == other.decodeTokensPerSecond &&
           thinkingChars == other.thinkingChars &&
+          thinking == other.thinking &&
           toolCalls == other.toolCalls &&
           failure == other.failure;
 }
