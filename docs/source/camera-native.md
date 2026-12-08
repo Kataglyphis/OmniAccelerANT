@@ -46,8 +46,8 @@ bridge; only detection metadata does.
 > reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
 > the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
 > variable when set, else DirectML, then the CPU, on Windows and the CPU elsewhere.
-> `KATAGLYPHIS_ORT_DEVICE=xnnpack` or `dnnl` select OxidANT's CPU accelerators. `dnnl` fails
-> today: the image lacks `libdnnl.so.3` (hub CON191). An ObservANT camera's line shows its
+> `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. DNNL is not offered until the
+> image ships `libdnnl.so.3` (hub CON191). An ObservANT camera's line shows its
 > `/healthz` `backend` and `execution_provider` in the same chip.
 >
 > **`omni_accelerant --detect-check IMAGE`** decodes the image with the engine's codecs, runs

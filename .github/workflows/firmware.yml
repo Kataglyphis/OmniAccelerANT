@@ -1,0 +1,42 @@
+# The ESP32-S3 firmware lane (TP-W1.7): the three trees build in the family image's own toolchains (CON309).
+
+name: Firmware · build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ["develop"]
+    paths:
+      - "firmware/**"
+      - "scripts/linux/esp32/**"
+      - "scripts/linux/lib/espup-env.sh"
+      - ".github/workflows/firmware.yml"
+
+permissions: {}
+
+concurrency:
+  group: firmware-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the three ESP32-S3 trees in the image
+    runs-on: ubuntu-26.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    steps:
+      # The image's default and its pull come from the hub's versions.env, as the Linux lanes take them.
+      - name: Prepare CI host
+        uses: Kataglyphis/ANTfrastructure/.github/actions/prepare-linux-ci-host@develop
+        with:
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GHCR_PAT }}
+          fetch-depth: '1'
+          submodules: recursive
+          max-concurrent-downloads: '10'
+
+      - name: Build the firmware trees in the family image
+        uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
+        with:
+          script: bash /workspace/scripts/linux/esp32/build-firmware-lane.sh
