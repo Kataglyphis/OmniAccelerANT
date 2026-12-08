@@ -78,6 +78,9 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
 echo "=== The Device page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
 bash scripts/linux/tests/test-web-serial-link.sh
 
+echo "=== The console capture of the built app in Chromium, Firefox and WebKit (TP-W8.2) ==="
+bash scripts/linux/tests/test-web-capture-engines.sh build/web
+
 echo "=== The web endpoint reader replays the hub's tool-call contract (CON308) ==="
 bash scripts/linux/tests/test-endpoint-tool-calls.sh
 
