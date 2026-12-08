@@ -58,6 +58,9 @@ cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-image-detectio
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-text-generation.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-serial-link.sh"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-endpoint-tool-calls.sh"
+cp "${work}/bin/sccache" "${sandbox}/scripts/linux/tests/test-web-capture-engines.sh"
+# The stream check is node: a file that exits 0 stands in for it in the sandbox.
+printf 'process.exit(0);\n' > "${sandbox}/scripts/linux/tests/test-web-endpoint-stream.js"
 cp "${work}/bin/sccache" "${sandbox}/scripts/linux/check-web-camera.sh"
 # The smoke server is a sleep that ends on its own, so a missed kill cannot outlive the suite by long.
 real_python="$(command -v python3 || echo false)"
