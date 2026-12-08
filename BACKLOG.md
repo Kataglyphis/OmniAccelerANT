@@ -640,7 +640,8 @@ name is under `lib/Pages/StreamPage/`.
   `command_failed`. Since 2026-11-28 the check requires a `play set_state(PLAYING): SUCCESS` in a 45 s window, which
   covers two failing sources at 15 s each (`gstreamer_native.cpp:500-502`), and prints when it first came (run
   46132772625: 10:24:26.298). Left: a dispatch-only workflow that compiles the Kotlin and runs its JVM test without
-  the APK; its Gradle command is untested and its time not measured.
+  the APK; its Gradle command is untested and its time not measured. Done 2026-12-08: `android-kotlin.yml` (dispatch
+  only) runs `scripts/linux/ci/kotlin-loop.sh` in the image, and the plugin's JVM test passed there in 144 s, without the APK.
 
 - [ ] **On Android a camera that dies still shows "Playing"** (M, ★★). Read from the code, on no device. After the
   start nothing reads the GStreamer bus: `android/src/main/cpp/gstreamer_native.cpp` reads it only inside a failing
