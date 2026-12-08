@@ -39,7 +39,7 @@ docs/source/camera-webrtc.md | bold-per-k | 7.1
 docs/source/esp32.md | avg-sentence | 16.9
 docs/source/esp32.md | long-share | 6.0
 docs/source/esp32.md | ids-per-k | 0.9
-docs/source/esp32.md | bold-per-k | 17.8
+docs/source/esp32.md | bold-per-k | 17.6
 docs/source/getting-started.md | avg-sentence | 15.7
 docs/source/getting-started.md | long-share | 9.1
 docs/source/getting-started.md | ids-per-k | 2.0

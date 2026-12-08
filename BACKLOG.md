@@ -252,7 +252,7 @@ Owned elsewhere:
   joins the lane.
   Done 2026-12-08, the owner's decision: esp-dl 3.2.4 with ESP-WHO's lock (BSP 5.0.2, esp32-camera 2.1.4). The
   EYE app builds in the image with that lock, and the 3.3.13 patches are gone. The lane builds all three trees. The
-  image proof comes with the next firmware lane run on develop.
+  image proof is a manual run of firmware.yml after the image rebuild; the push trigger returns with it.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT

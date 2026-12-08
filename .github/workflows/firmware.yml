@@ -4,13 +4,7 @@ name: Firmware · build
 
 on:
   workflow_dispatch:
-  push:
-    branches: ["develop"]
-    paths:
-      - "firmware/**"
-      - "scripts/linux/esp32/**"
-      - "scripts/linux/lib/espup-env.sh"
-      - ".github/workflows/firmware.yml"
+  # No push trigger until the image rebuild carries /opt/esp32 (CON309): a push before it turns develop red.
 
 permissions: {}
 
