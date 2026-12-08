@@ -140,7 +140,7 @@ what the owner's goal still lacks.
 - [b] **The web playground's stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
   for a stream with the usage last (owner decision, replacing LAI-F2's whole answer); the reader is tested on a fake
   transport and a fake fetch, but nobody read a cross-origin body as it arrived. Next: one run in a real browser
-  against a real endpoint with CORS (owner). Done when a real server's answer appears word by word and Stop ends it. Waiting for the owner: a real OpenAI-compatible server with CORS, or the fake server named as such (asked 2026-12-08).
+  against a real endpoint with CORS (owner). Done when a real server's answer appears word by word and Stop ends it. 2026-12-08, the owner's decision: the fake server now. `test-web-endpoint-stream.js` runs the reader in Chrome, cross-origin, against a fake OpenAI server with CORS: thirty words arrive over 3.5 s, the first at 124 ms, and a stop after five words ends the answer as cancelled and closes the request. Waiting for the owner: the real server.
 - [x] **A thinking model's reasoning can be read** (M, ★). It is counted and hidden on web and on native builds;
   the audit puts a collapsed view last, and it needs a widget in ANThology. Native builds get the count as
   `done`'s `thinkingChars`, and a reply without words ends as the `noAnswer` failure. Done when the page shows
