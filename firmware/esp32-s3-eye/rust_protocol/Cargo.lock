@@ -13,7 +13,7 @@ dependencies = [
 
 [[package]]
 name = "kataglyphis_esp32_proto"
-version = "2.3.4"
+version = "3.0.0"
 dependencies = [
  "postcard",
  "serde",

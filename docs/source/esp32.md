@@ -334,6 +334,18 @@ pong: 42
 success). The `camera` line is the on-device detector; it stays at 0 until a cat is in view.
 Against the companion the line is absent and `firmware_minor` is 1.
 
+## The firmware lane
+
+`.github/workflows/firmware.yml` builds the two Rust firmware trees on every push to develop that touches them, in
+the family image's own Xtensa toolchain (the image's toolchain). `scripts/linux/esp32/build-firmware-lane.sh` runs
+`cargo +esp build --release --locked` for `firmware/esp32-s3` and `firmware/esp32-s3-probe`, each in its own shell
+that sources `/opt/esp32/env.sh`. Without the toolchain the lane refuses at once (exit 2).
+
+The EYE app (`firmware/esp32-s3-eye`) is not in the gate yet. Its C++ build uses ESP-WHO's lock, which pins esp-dl
+3.2.4, while the patches in `build-eye-demo.sh` target esp-dl 3.3.13, so the build fails on `RGB565BE`. The owner decides
+which version the app builds against. `ESP_NATIVE=1 scripts/linux/esp32/build-eye-demo.sh`
+runs that build in the image, and `FIRMWARE_EYE=1` adds it to the lane.
+
 ## Troubleshooting
 
 - **`Permission denied` on `/dev/ttyACM0`**: on the host, add your user to the device's group

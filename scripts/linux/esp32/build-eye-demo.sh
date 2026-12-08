@@ -8,6 +8,8 @@ who_ref="${ESP_WHO_REF:-b6ac2be404f65027ff3a2bc231a946d2d475ba91}"
 rust_dir="${repo_root}/firmware/esp32-s3-eye/rust_protocol"
 image="${IDF_IMAGE:-espressif/idf:release-v5.5}"
 engine="${KATAGLYPHIS_ENGINE:-nerdctl}"
+# ESP_NATIVE=1 builds in the family image's own ESP-IDF and Xtensa toolchain (/opt/esp32/env.sh, CON309), not in a container.
+native="${ESP_NATIVE:-0}"
 port="${ESP32_PORT:-/dev/ttyACM0}"
 flash=0
 
@@ -27,8 +29,18 @@ source "$(dirname "${BASH_SOURCE[0]}")/firmware-cli.sh"
 parse_entry_options usage esp32_refuse_argument '+--flash=flash=1' \
     '--port=port:a device' '--image=image:a tag' '--engine=engine:a binary' -- "$@"
 
-esp32_check_host "$engine" "$flash" "$port"
+if [[ "$native" == 1 ]]; then
+    [[ "$flash" != 1 || -c "$port" ]] || { echo "flash requested but $port is not a character device" >&2; exit 2; }
+    [[ -s /opt/esp32/env.sh ]] || { echo "ESP_NATIVE=1 needs the family image's toolchains (/opt/esp32/env.sh)" >&2; exit 2; }
+else
+    esp32_check_host "$engine" "$flash" "$port"
+fi
 
+if [[ ! -d "$who/.git" && "$native" == 1 && -d /opt/esp-who/.git ]]; then
+    # The image's copy at the pinned commit; the build patches its sources, so it gets a writable copy.
+    mkdir -p "$(dirname "$who")"
+    cp -R /opt/esp-who "$who"
+fi
 if [[ ! -d "$who/.git" ]]; then
     echo "cloning ESP-WHO into $who"
     git clone --recursive --depth 300 https://github.com/espressif/esp-who.git "$who"
@@ -156,8 +168,14 @@ PY
 
 # Build the Rust staticlib on the host; the ESP-IDF container only links it.
 # shellcheck source=scripts/linux/lib/espup-env.sh
-source "${repo_root}/scripts/linux/lib/espup-env.sh"
-omni_espup_environment
+if [[ "$native" == 1 ]]; then
+    # shellcheck source=/dev/null
+    source /opt/esp32/env.sh
+else
+    # shellcheck source=scripts/linux/lib/espup-env.sh
+    source "${repo_root}/scripts/linux/lib/espup-env.sh"
+    omni_espup_environment
+fi
 (
     cd "$rust_dir"
     cargo +esp build --release
@@ -192,18 +210,7 @@ if "esp_efuse_mac_get_default" not in source:
 path.write_text(source)
 PY
 
-run_args=(
-    run --rm
-    --user root
-    -v "$who:/workspace"
-    -w /workspace/examples/object_detect
-    -e IDF_EXTRA_ACTIONS_PATH=/workspace/tools
-)
-if [[ "$flash" == 1 ]]; then
-    run_args+=(--device "$port")
-fi
-
-"$engine" "${run_args[@]}" "$image" bash -lc "
+steps="
 set -euo pipefail
 idf.py --version
 
@@ -225,3 +232,20 @@ if [ '$flash' = 1 ]; then
   idf.py -p '$port' flash
 fi
 "
+
+if [[ "$native" == 1 ]]; then
+    # The family image carries ESP-IDF (/opt/esp32/env.sh): the same steps, on this host, in the example's directory.
+    (cd "$who/examples/object_detect" && IDF_EXTRA_ACTIONS_PATH="$who/tools" bash -c "$steps")
+else
+    run_args=(
+        run --rm
+        --user root
+        -v "$who:/workspace"
+        -w /workspace/examples/object_detect
+        -e IDF_EXTRA_ACTIONS_PATH=/workspace/tools
+    )
+    if [[ "$flash" == 1 ]]; then
+        run_args+=(--device "$port")
+    fi
+    "$engine" "${run_args[@]}" "$image" bash -lc "$steps"
+fi

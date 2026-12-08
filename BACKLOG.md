@@ -245,6 +245,11 @@ Owned elsewhere:
 - [ ] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
   `firmware/esp32-s3-eye` app in CI from the image (`scripts/linux/esp32/`). Depends on hub CON309. Done when a push
   that breaks any of the three firmware builds fails the lane.
+  2026-12-08, in source: `firmware.yml` builds `firmware/esp32-s3` and `firmware/esp32-s3-probe` in the image (`--locked`;
+  `esp32-s3`'s Cargo.lock was stale and is updated). Proved in a container from `:latest` after the installer: both trees
+  finished. Open: the EYE app. Its ESP-WHO lock pins esp-dl 3.2.4, its patches target 3.3.13, and the C++ build fails on
+  `RGB565BE`. Decision for the owner: esp-dl 3.3.13 with a repo-owned lock, or the patches for 3.2.4. Then `FIRMWARE_EYE=1`
+  joins the lane.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
@@ -377,6 +382,11 @@ Owned elsewhere:
 - [ ] **TP-W8.2: Playwright on Chromium, Firefox and WebKit** (M, ★★). The browser suites in all three, plus a mobile
   hand check (browser port step 12). Depends on hub CON312. Done when the web lane runs each suite in all three.
 - TP-W8.3, the hosted app as a PWA with a hint page: the browser port's step 13.
+  2026-12-08, the app's part: the image installs WebKit and Firefox beside Chromium (hub CON312). Left: the web lane
+  runs no browser suite in Firefox or WebKit yet. `linux/webserver/scripts/flutter_capture_console_errors.py` launches
+  Chromium only (`--chromium-bin`), and the web lanes do not run it yet (CON137). Next: an engine option in that script,
+  then the capture step in both web lanes for each engine.
+
 - [x] **TP-W8.4: storage for the 141 MB model** (S, ★★). `navigator.storage.persist()`, `estimate()` before the
   download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
   Done 2026-12-08: the worker refuses with `storage-quota` before the first byte, and the page asks `persist()`.
@@ -435,9 +445,12 @@ Owned elsewhere:
   Hailo section state the owner's decisions. Done 2026-12-08: the owner chose "experimental, x64 opt-in". The
   support matrix's *Outside the matrix* names it, and `platforms.md` § *Hailo* states the rules and what adoption
   waits for (TP-W7.2 to TP-W7.4).
-- [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model are in
+- [x] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model are in
   `ai-playground.md` § *Agent mode* (2026-12-01). Left: the contract rows in hub `docs/language-ai.md`. Depends on hub
   CON308.
+  Done 2026-12-08: the hub's `docs/language-ai.md` names the agent loop's contract rows, each with its test in
+  `crates/text/tests/agent.rs` (ANTfrastructure #610).
+
 - [x] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
   badge for each on-request lane's last run and camera-streaming.md's parts are separate pages in
   `generate-docs.sh`'s page list.
@@ -451,6 +464,8 @@ Owned elsewhere:
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP. Blocked: a Snapdragon X with DirectML and QNN (hardware).
 - [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load
   (hub CON191; OxidANT's DNNL row). Done when camera-streaming.md names only what loads.
+      2026-12-08, the docs half: `camera-native.md` names only what loads (XNNPACK); DNNL is not offered until CON191
+      ships `libdnnl.so.3`, in source and proved by the next image build. Open: XNNPACK in the Windows chain ORT (hub CON319).
 - [b] **TP-W11.6: detector variants per accelerator** (M, ★). fp16 and QDQ int8, each with a contract (ModelANT).
   Optional by decision. Blocked: the fp16 and QDQ detector exports from ModelANT; optional by decision.
 
@@ -634,14 +649,14 @@ measured* is computed. Rows are in order of impact, then size, the blocked ones 
 `android/`, `linux/` or `windows/` is the plugin's, under `packages/kataglyphis_native_inference/`; a bare Dart file
 name is under `lib/Pages/StreamPage/`.
 
-- [ ] **Android: PLAYING as a requirement, and a faster Kotlin loop** (S, ★). The emulator check proves since
+- [x] **Android: PLAYING as a requirement, and a faster Kotlin loop** (S, ★). The emulator check proves since
   2026-11-21 that the plugin loads, initialises GStreamer and recovers from a source's `bus error` (run 44909804182:
   `ahcsrc` missing, `autovideosrc`'s fake source fails, `videotestsrc` plays), and the Dart suite names
   `command_failed`. Since 2026-11-28 the check requires a `play set_state(PLAYING): SUCCESS` in a 45 s window, which
   covers two failing sources at 15 s each (`gstreamer_native.cpp:500-502`), and prints when it first came (run
   46132772625: 10:24:26.298). Left: a dispatch-only workflow that compiles the Kotlin and runs its JVM test without
   the APK; its Gradle command is untested and its time not measured. Done 2026-12-08: `android-kotlin.yml` (dispatch
-  only) runs `scripts/linux/ci/kotlin-loop.sh` in the image, and the plugin's JVM test passed there in 144 s, without the APK.
+  only) runs `scripts/linux/ci/kotlin-loop.sh`; the plugin's JVM test passed in the image in 144 s without the APK (PR #91).
 
 - [ ] **On Android a camera that dies still shows "Playing"** (M, ★★). Read from the code, on no device. After the
   start nothing reads the GStreamer bus: `android/src/main/cpp/gstreamer_native.cpp` reads it only inside a failing
