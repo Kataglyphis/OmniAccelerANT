@@ -99,3 +99,53 @@ jobs:
       actions: write
     uses: ./.github/workflows/windows-gpu-candidates.yml
     secrets: inherit
+
+  # The last result of each lane that ran, for the README's endpoint badges (badges/<lane>.json on gh-pages; scripts/linux/ci/publish-lane-badges.sh). Only develop's runs publish.
+  badges:
+    needs: [request, linux-arm64, windows-x64, windows-arm64, android, web, gpu-lin, gpu-win]
+    if: ${{ always() && needs.request.result == 'success' && github.ref == 'refs/heads/develop' }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: lane-badges
+      cancel-in-progress: false
+    steps:
+      - name: Check out the scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check out gh-pages
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: gh-pages
+          path: pages
+          persist-credentials: true
+      - name: Write the lanes' results
+        env:
+          R_LINUX_ARM64: ${{ needs.linux-arm64.result }}
+          R_WINDOWS_X64: ${{ needs.windows-x64.result }}
+          R_WINDOWS_ARM64: ${{ needs.windows-arm64.result }}
+          R_ANDROID: ${{ needs.android.result }}
+          R_WEB: ${{ needs.web.result }}
+          R_GPU_LIN: ${{ needs.gpu-lin.result }}
+          R_GPU_WIN: ${{ needs.gpu-win.result }}
+        run: |
+          bash scripts/linux/ci/publish-lane-badges.sh pages/ \
+            "linux-arm64=${R_LINUX_ARM64}" "windows-x64=${R_WINDOWS_X64}" "windows-arm64=${R_WINDOWS_ARM64}" \
+            "android=${R_ANDROID}" "web=${R_WEB}" "gpu-lin=${R_GPU_LIN}" "gpu-win=${R_GPU_WIN}"
+      - name: Commit and push the badges
+        working-directory: pages
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add badges
+          if git diff --cached --quiet; then
+            echo "no lane ran; the badges stay"
+            exit 0
+          fi
+          git commit -q -m "badges: on-request lane results from run ${GITHUB_RUN_ID}"
+          git push -q origin gh-pages
