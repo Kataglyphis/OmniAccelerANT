@@ -386,7 +386,10 @@ Owned elsewhere:
   runs no browser suite in Firefox or WebKit yet. `linux/webserver/scripts/flutter_capture_console_errors.py` launches
   Chromium only (`--chromium-bin`), and the web lanes do not run it yet (CON137). Next: an engine option in that script,
   then the capture step in both web lanes for each engine.
-
+  2026-12-08, the app's part, in source: the web lane runs the Playwright console capture of the built app in
+  Chromium, Firefox and WebKit (`test-web-capture-engines.sh`, the hub's `--engine`, ANTfrastructure #611). It skips
+  with a notice on an image without Playwright, so the first image rebuild with it proves the three engines. Left: the
+  node suites (`check-web-browser.sh`, the CDP checks) still run in Chrome only, and the mobile hand check is the owner's.
 - [x] **TP-W8.4: storage for the 141 MB model** (S, ★★). `navigator.storage.persist()`, `estimate()` before the
   download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
   Done 2026-12-08: the worker refuses with `storage-quota` before the first byte, and the page asks `persist()`.
