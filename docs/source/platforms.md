@@ -385,11 +385,12 @@ two more jobs:
 
 Three consequences, each easy to undo by accident:
 
-- It prunes `third_party/DocumANTation` from the recursive checkout. This repo's chains are
-  OmniAccelerANT → AccelerANTgine → ANTfrastructure → DocumANTation → md2pdfLib →
-  `third_party/{smile,awesome-beamer}`, and the same tail via OxidANT; every level adds another
-  `.git/modules/<name>/` segment until git aborts with `fatal: '$GIT_DIR' too big`: git's own
-  limit, not MAX_PATH, so no clone root is short enough.
+- It prunes `third_party/DocumANTation` from the recursive checkout. The chain through
+  AccelerANTgine was OmniAccelerANT → AccelerANTgine → ANTfrastructure → DocumANTation →
+  md2pdfLib → `third_party/{smile,awesome-beamer}` until the submodule was removed. The
+  chain through OxidANT has the same tail. Every level adds another `.git/modules/<name>/`
+  segment until git aborts with `fatal: '$GIT_DIR' too big`: git's own limit, not MAX_PATH,
+  so no clone root is short enough.
 
   **Resolved on 2026-09-05.** Measured by the `gitdir:` string each gitfile carries, at each
   step:
