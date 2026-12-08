@@ -116,7 +116,7 @@ jobs:
         with:
           image: ${{ format('{0}:{1}', needs.preflight.outputs.repository, matrix.image-tag) }}
           extra-args: >-
-            --privileged --platform "${{ matrix.platform }}" -e CI=true
+            --platform "${{ matrix.platform }}" -e CI=true
             -e KATAGLYPHIS_ORT_PROVIDER=${{ matrix.provider }}
             -e ORT_LIB_LOCATION=${{ matrix.ort-lib }}
           script: >-

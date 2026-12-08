@@ -53,7 +53,7 @@ jobs:
       - name: Run container
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
-          extra-args: --privileged --platform "linux/amd64" ${{ steps.cc.outputs.docker-args }}
+          extra-args: --platform "linux/amd64" ${{ steps.cc.outputs.docker-args }}
           script: >-
             bash /workspace/scripts/linux/ci/ci-container-run-web-linux.sh
             --arch "x64"
