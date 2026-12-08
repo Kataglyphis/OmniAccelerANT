@@ -11,6 +11,8 @@ a test is in [Testing](testing.md).
 A push to `develop` runs Linux x64 alone, plus the gates. A change to Windows-, arm64-, Android- or
 web-only code asks for its lane in its commit message: `[ci windows]`, `[ci arm64]`, `[ci android]`,
 `[ci web]` or `[ci all]`. `on-request.yml` reads that token and starts the lanes.
+Its `badges` job then writes each lane's last result to `badges/<lane>.json` on the `gh-pages` branch, and the
+README's *On request* badges show it. Only develop's runs write it (`scripts/linux/ci/publish-lane-badges.sh`).
 
 `main` moves only by the owner's fast-forward, and every push to it is a release (`release.yml`).
 This repo's release steps: [Release Hygiene](project-operations.md#release-hygiene).

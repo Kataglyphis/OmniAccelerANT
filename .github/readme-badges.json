@@ -13,5 +13,14 @@
  "extra": [
   {"path": "github-code-scanning/codeql", "label": "CodeQL"},
   {"path": "dependency-graph/auto-submission", "label": "Dependency graph"}
+ ],
+ "endpoints": [
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/linux-arm64.json", "label": "On request · Linux arm64", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"},
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/windows-x64.json", "label": "On request · Windows x64", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"},
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/windows-arm64.json", "label": "On request · Windows arm64", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"},
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/android.json", "label": "On request · Android", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"},
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/web.json", "label": "On request · Web", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"},
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/gpu-lin.json", "label": "On request · Linux GPU", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"},
+  {"url": "https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/gh-pages/badges/gpu-win.json", "label": "On request · Windows GPU", "group": "Release", "link": "https://github.com/Kataglyphis/OmniAccelerANT/actions/workflows/on-request.yml"}
  ]
 }

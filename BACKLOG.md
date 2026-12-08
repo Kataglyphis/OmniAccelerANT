@@ -438,13 +438,15 @@ Owned elsewhere:
 - [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model are in
   `ai-playground.md` § *Agent mode* (2026-12-01). Left: the contract rows in hub `docs/language-ai.md`. Depends on hub
   CON308.
-- [ ] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
+- [x] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
   badge for each on-request lane's last run and camera-streaming.md's parts are separate pages in
   `generate-docs.sh`'s page list.
   2026-12-08: camera-streaming.md is split into six pages (`observant.md`, `observant-windows.md`,
   `camera-webrtc.md`, `camera-native.md`, `camera-performance.md` and the overview), each in the page list, with
-  every link moved. Left: the per-lane badges. A lane run under `on-request.yml` is not its own workflow's run, so a
-  badge needs each lane's status published somewhere, such as a JSON per lane on gh-pages (owner).
+  every link moved. 2026-12-08: the per-lane badges are in. `on-request.yml`'s `badges` job writes each lane's last
+  result to `badges/<lane>.json` on the new `gh-pages` branch (empty state committed), and the README's *On request*
+  badges read it through shields.io. The job runs on develop only. Proof: the next `[ci <lane>]` run on develop
+  writes its file; until then each badge says "no run yet" (owner's decision).
 - [ ] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP.
 - [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load
