@@ -431,8 +431,10 @@ Owned elsewhere:
   `--dart-define=OMNI_DEVELOPER_DEMOS=true`) hides the three; `test/developer_demos_test.dart` pins the default, and the
   five GStreamer-control tests in `test/stream_page_native_test.dart` skip unless the switch is on (all 19 pass with it).
 - TP-W10.2, GPU host versions in the docs: TP-W3.3.
-- [ ] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
-  Hailo section state the owner's decisions.
+- [x] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
+  Hailo section state the owner's decisions. Done 2026-12-08: the owner chose "experimental, x64 opt-in". The
+  support matrix's *Outside the matrix* names it, and `platforms.md` § *Hailo* states the rules and what adoption
+  waits for (TP-W7.2 to TP-W7.4).
 - [ ] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model are in
   `ai-playground.md` § *Agent mode* (2026-12-01). Left: the contract rows in hub `docs/language-ai.md`. Depends on hub
   CON308.

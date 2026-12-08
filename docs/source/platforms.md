@@ -200,6 +200,18 @@ The app's Pi producer and its runbook: [camera-webrtc.md](camera-webrtc.md)
 [`runtime-services.md` § *Raw `gst-launch-1.0` pipelines*](../../third_party/ANTfrastructure/docs/runtime-services.md#raw-gst-launch-10-pipelines-debugging-below-the-app).
 An inverted camera takes `videoflip method=rotate-180 !` after the caps filter.
 
+## Hailo
+
+Hailo is experimental (owner, 2026-12-08). Nothing in the app has run on a Hailo device yet. The decisions:
+
+- x64 packages may offer it opt-in as "Hailo (experimental, unverified)". The entry appears only when a device is
+  found, and `auto` never picks it.
+- A Hailo device that fails ends with an error. The app does not fall back to the CPU behind the user's back.
+- The proof device is the Pi 5 AI HAT+ 2. The ObservANT there must name Hailo in its health check and find the
+  same cats as the CPU.
+- Adoption waits for OxidANT's Hailo backend and for the detector compiled for Hailo. The hub then writes the
+  packaging rules: which runtime files ship with which licence texts, and the host's driver.
+
 ## Web Build (WASM)
 
 Build the web bindings as the web lane does (`ci-container-run-web-linux.sh`). `build-web` runs
