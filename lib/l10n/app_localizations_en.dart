@@ -80,6 +80,42 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get speechToTextOpen => 'Speech to text, on this computer';
+
+  @override
+  String get speechToTextTitle => 'Speech to text';
+
+  @override
+  String get speechToTextHint =>
+      'Record a short clip from the microphone. The Rust core transcribes it here, and the clip is deleted afterwards.';
+
+  @override
+  String get speechToTextRecord => 'Record';
+
+  @override
+  String get speechToTextStop => 'Stop and transcribe';
+
+  @override
+  String get speechToTextRecording => 'Recording… speak now';
+
+  @override
+  String get speechToTextTranscribing => 'Transcribing…';
+
+  @override
+  String get speechToTextTranscript => 'Transcript';
+
+  @override
+  String get speechToTextEmpty => 'No speech was recognised.';
+
+  @override
+  String get speechToTextNoMicrophone => 'No microphone is available.';
+
+  @override
+  String speechToTextFailed(String message) {
+    return 'Speech to text failed: $message';
+  }
+
+  @override
   String get imageDetectionTitle => 'Image detection';
 
   @override

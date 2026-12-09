@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
+import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/app_target.dart';
@@ -50,6 +51,8 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
 List<String> _routes(AppTarget target) => <String>[
   for (final AppPage page in pagesFor(target)) page.route,
   if (imageDetectionTargets.contains(target)) imageDetectionRoute,
+  if (speechToTextAvailableFor(target, defaultTargetPlatform))
+    speechToTextRoute,
   '/privacyPolicy',
   '/aiBlog',
 ];
@@ -150,6 +153,11 @@ void main() {
       );
       expect(images, target == AppTarget.desktop);
       expect(imageDetectionAvailable(), images);
+      final bool speech = screens.getDataPagesConfig().any(
+        (config) => config.getRoutingName() == speechToTextRoute,
+      );
+      expect(speech, speechToTextAvailableFor(target, defaultTargetPlatform));
+      expect(speechToTextAvailable(), speech);
     },
     variant: TargetPlatformVariant.all(),
   );
@@ -178,6 +186,7 @@ void main() {
         for (final String route in <String>[
           for (final AppPage page in appPages) page.route,
           imageDetectionRoute,
+          speechToTextRoute,
         ]) {
           router.go(route);
           await _settle(tester);

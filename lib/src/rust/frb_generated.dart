@@ -7,6 +7,7 @@ import 'api/agent.dart';
 import 'api/esp32.dart';
 import 'api/onnx.dart';
 import 'api/simple.dart';
+import 'api/speech.dart';
 import 'api/text.dart';
 import 'api/text_models.dart';
 import 'api/webcam.dart';
@@ -73,12 +74,12 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1838332085;
+  int get rustContentHash => -1311418596;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
         stem: 'oxidant',
-        ioDirectory: '../OxidANT/target/release/',
+        ioDirectory: 'third_party/OxidANT/target/release/',
         webPrefix: 'pkg/',
         wasmBindgenName: 'wasm_bindgen',
       );
@@ -249,6 +250,11 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<List<String>> crateApiTextTextProviders();
+
+  Future<String> crateApiSpeechTranscribeWav({
+    required String path,
+    String? language,
+  });
 
   void crateApiOnnxUseAppModel({required String path});
 
@@ -1600,13 +1606,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "text_providers", argNames: []);
 
   @override
+  Future<String> crateApiSpeechTranscribeWav({
+    required String path,
+    String? language,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(path, serializer);
+          sse_encode_opt_String(language, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 48,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_String,
+        ),
+        constMeta: kCrateApiSpeechTranscribeWavConstMeta,
+        argValues: [path, language],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSpeechTranscribeWavConstMeta =>
+      const TaskConstMeta(
+        debugName: "transcribe_wav",
+        argNames: ["path", "language"],
+      );
+
+  @override
   void crateApiOnnxUseAppModel({required String path}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(path, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 48)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1628,7 +1669,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -1653,7 +1694,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_webcam_status,

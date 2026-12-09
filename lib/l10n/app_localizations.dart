@@ -219,6 +219,72 @@ abstract class AppLocalizations {
   /// **'Detection failed: {message}'**
   String imageDetectionFailed(String message);
 
+  /// No description provided for @speechToTextOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text, on this computer'**
+  String get speechToTextOpen;
+
+  /// No description provided for @speechToTextTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text'**
+  String get speechToTextTitle;
+
+  /// No description provided for @speechToTextHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Record a short clip from the microphone. The Rust core transcribes it here, and the clip is deleted afterwards.'**
+  String get speechToTextHint;
+
+  /// No description provided for @speechToTextRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get speechToTextRecord;
+
+  /// No description provided for @speechToTextStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop and transcribe'**
+  String get speechToTextStop;
+
+  /// No description provided for @speechToTextRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording… speak now'**
+  String get speechToTextRecording;
+
+  /// No description provided for @speechToTextTranscribing.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcribing…'**
+  String get speechToTextTranscribing;
+
+  /// No description provided for @speechToTextTranscript.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcript'**
+  String get speechToTextTranscript;
+
+  /// No description provided for @speechToTextEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No speech was recognised.'**
+  String get speechToTextEmpty;
+
+  /// No description provided for @speechToTextNoMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'No microphone is available.'**
+  String get speechToTextNoMicrophone;
+
+  /// No description provided for @speechToTextFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech to text failed: {message}'**
+  String speechToTextFailed(String message);
+
   /// No description provided for @imageDetectionTitle.
   ///
   /// In en, this message translates to:
