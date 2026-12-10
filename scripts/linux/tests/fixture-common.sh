@@ -108,7 +108,9 @@ fixture_make_apk() {
   local out="$1"
   shift
   python3 - "$out" "$@" <<'PY'
-import sys, zipfile
+import sys
+import zipfile
+
 with zipfile.ZipFile(sys.argv[1], "w") as z:
     for spec in sys.argv[2:]:
         member, _, path = spec.partition("=")
