@@ -28,7 +28,9 @@ for tuple in nvidia:x64 nvidia:arm64 amd:x64; do
   GPU_ARTIFACT_FILES=$(printf '%s\n%s\n%s' "$tarball" "$debfile" "$appimage")
   export GPU_ARTIFACT_FILES
   python3 - "$GPU_ARCHIVE_DIR/candidate.zip" "$tarball" "$debfile" "$appimage" <<'PY'
-import sys, zipfile
+import sys
+import zipfile
+
 with zipfile.ZipFile(sys.argv[1], "w") as archive:
     for name in sys.argv[2:]:
         archive.writestr(name, name.encode())

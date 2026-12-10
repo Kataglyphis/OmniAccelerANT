@@ -81,6 +81,42 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get speechToTextOpen => 'Sprache zu Text, auf diesem Rechner';
+
+  @override
+  String get speechToTextTitle => 'Sprache zu Text';
+
+  @override
+  String get speechToTextHint =>
+      'Nimm einen kurzen Ausschnitt vom Mikrofon auf. Der Rust-Kern schreibt ihn hier ab, danach wird der Ausschnitt gelöscht.';
+
+  @override
+  String get speechToTextRecord => 'Aufnehmen';
+
+  @override
+  String get speechToTextStop => 'Stoppen und abschreiben';
+
+  @override
+  String get speechToTextRecording => 'Aufnahme läuft … jetzt sprechen';
+
+  @override
+  String get speechToTextTranscribing => 'Wird abgeschrieben …';
+
+  @override
+  String get speechToTextTranscript => 'Transkript';
+
+  @override
+  String get speechToTextEmpty => 'Es wurde keine Sprache erkannt.';
+
+  @override
+  String get speechToTextNoMicrophone => 'Kein Mikrofon verfügbar.';
+
+  @override
+  String speechToTextFailed(String message) {
+    return 'Sprache zu Text fehlgeschlagen: $message';
+  }
+
+  @override
   String get imageDetectionTitle => 'Bilderkennung';
 
   @override
