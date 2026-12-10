@@ -1,5 +1,4 @@
-// The clip recorder behind the speech page: the record package gets the 16 kHz WAV config and a new clip file in the
-// temporary directory, and a clip that is already gone is no error.
+// The speech page needs 16 kHz WAV clips, and a clip that is already gone is no error.
 @TestOn('vm')
 library;
 
