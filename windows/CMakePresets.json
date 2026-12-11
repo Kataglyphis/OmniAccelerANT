@@ -126,7 +126,7 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "COMPILER_CACHE": "ccache",
+        "COMPILER_CACHE": "sccache",
         "BUILD_TESTING": "TRUE"
       },
       "condition": {
@@ -147,7 +147,7 @@
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "COMPILER_CACHE": "ccache",
+        "COMPILER_CACHE": "sccache",
         "BUILD_TESTING": "TRUE"
       },
       "condition": {
@@ -168,7 +168,7 @@
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "COMPILER_CACHE": "ccache",
+        "COMPILER_CACHE": "sccache",
         "BUILD_TESTING": "FALSE"
       },
       "condition": {
@@ -189,7 +189,7 @@
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_C_COMPILER": "gcc",
         "CMAKE_CXX_COMPILER": "g++",
-        "COMPILER_CACHE": "ccache",
+        "COMPILER_CACHE": "sccache",
         "BUILD_TESTING": "FALSE"
       },
       "condition": {
