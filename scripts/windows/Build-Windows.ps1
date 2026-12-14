@@ -53,7 +53,7 @@ Import-BuildModule @(
     'WindowsScripts.Shared'     # Resolve-WorkspacePath/-NormalizedPath, sccache + log-retention helpers
     'WindowsBuild.Common'       # build context/log/step primitives, cache env, plugin assertions
     'WindowsToolchain.Common'   # Invoke-ToolchainChecks
-    'WindowsFlutter.Common'     # plugin symlink + permission_handler patches, host artifact sync
+    'WindowsFlutter.Common'     # plugin symlinks, host artifact sync
     'WindowsCMake.Common'       # Remove-BuildRootSafe
     'WindowsGstPlugins.Common'  # Assert-PkgConfigModule
     'WindowsUv.Common'          # Shared uv primitives before their dependents.
@@ -425,8 +425,6 @@ try {
         Invoke-BuildCodeQL -Context $context -Workspace $workspace -ForwardParameters $codeQLForwardParameters -BuildScriptPath $MyInvocation.MyCommand.Path -CodeScanningConfig $codeQLConfig
         exit 0
     }
-
-    Update-PermissionHandlerWindows -Context $context -WorkspaceDir $workspace
 
     # Set by the hub's Invoke-BuildCodeQL: under its tracer sccache's server never exits and the trace never ends.
     $useSccache = [bool](Get-Command "sccache" -ErrorAction SilentlyContinue) -and -not $env:KATAGLYPHIS_NO_SCCACHE

@@ -15958,9 +15958,9 @@
    "ecosystem": "dart",
    "name": "permission_handler_windows",
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
-   "source": "https://github.com/Kataglyphis/flutter-permission-handler.git",
+   "source": "https://pub.dev",
    "texts": [],
-   "version": "0.2.3"
+   "version": "0.2.8"
   },
   {
    "ecosystem": "dart",
@@ -16220,7 +16220,7 @@
   }
  ],
  "inputs": {
-  "pubspec.lock": "0a197da609304be1126edfcd1b095ed6c2611736dbdf76f73ba17d260795b06d",
+  "pubspec.lock": "fe70fd1860103ade2c7cfb60c02414da0a68038ff1edcd9b1d8d6b82bd97ff20",
   "scripts/licenses/cargo-policy.json": "3d4e49a280a7bd362e798ffa73a1ac37d2d5f6071c55b80344c5e7dc49789496",
   "scripts/licenses/native-components.json": "9a25231f57fb0cb0b00f558a77adee803dad476efe8cf804d5a227906c774578",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",

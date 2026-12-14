@@ -23,7 +23,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
-Import-BuildModule @('WindowsScripts.Shared', 'WindowsBuild.Common', 'WindowsFlutter.Common', 'WindowsSourceBuild.Common')
+Import-BuildModule @('WindowsScripts.Shared', 'WindowsBuild.Common', 'WindowsSourceBuild.Common')
 
 # The Debug app installs beside the Release one; a single fixed default sent both to runner\Release.
 if (-not $InstallDir) { $InstallDir = "build\windows\arm64\runner\$Configuration" }
@@ -74,10 +74,6 @@ try {
         Remove-Item Env:CMAKE_TOOLCHAIN_FILE
     }
     Assert-ClangClOnly -BuildDir 'build\windows\arm64'
-
-    # The x64 lane's clang-cl patches to permission_handler_windows (Build-Windows.ps1).
-    $context = New-BuildContext -Workspace $workspace -LogDir 'logs'
-    Update-PermissionHandlerWindows -Context $context -WorkspaceDir $workspace
 
     Enter-VsDevCmdEnvironment -Arch arm64 -HostArch arm64
     # Visual Studio's own LLVM first: it is the clang the STL of that same installation expects.
