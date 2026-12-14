@@ -357,8 +357,7 @@ gate rejects. The 2026-10-12 sweep is in `.git-blame-ignore-revs`.
 ### Tests
 
 What each kind of test proves, how to run it and what is not covered yet:
-[Testing](testing.md). Which lane runs which test: the table in AGENTS.md
-§ *What each lane tests*.
+[Testing](testing.md). Which lane runs which test: [What CI runs](ci-lanes.md#what-each-lane-tests).
 
 ## Documentation Workflow
 
@@ -656,8 +655,17 @@ dispatched or triggered, and a changed archive are refused.
 
 ## Dependency upgrades, in detail
 
-AGENTS.md § 5 (Build, run, test) has the commands and the report-first rule (owner directive
-2026-09-11). How Renovate detects and `--apply` writes is the hub's
+Upgrade submodules and packages through Renovate, never by hand. A run only reports; `-Apply` only
+when the owner asked for it in that turn.
+
+```powershell
+.\scripts\windows\Invoke-Renovate.ps1                      # what is behind
+.\scripts\windows\Invoke-Renovate.ps1 -Apply -DryRun       # the plan
+.\scripts\windows\Invoke-Renovate.ps1 -Apply               # apply the plan
+.\scripts\windows\Invoke-Renovate.ps1 -Recurse             # owned submodules, in place
+```
+
+How Renovate detects and `--apply` writes is the hub's
 [`dependency-updates.md`](../../third_party/ANTfrastructure/docs/dependency-updates.md). This
 repo's part:
 
@@ -669,7 +677,7 @@ repo's part:
 - **`-SubmodulePath` selects exact direct gitlinks** and can take several paths. Use
   `-Managers git-submodules` to avoid selecting other dependency updates. This needs a
   hub pin that supports `--submodule-path` and cannot be combined with `-Recurse`.
-- **Managers default to every manager whose file patterns match this tree** (eight today), so
+- **Managers default to every manager whose file patterns match this tree**, so
   `-Managers` narrows a run rather than enabling one.
 - **A real apply bootstraps an absent pinned hub**, then the shared driver updates selected direct
   submodules to each remote default tip regardless of `.gitmodules branch`. Report and dry-run
@@ -681,12 +689,11 @@ repo's part:
 - **The runner passes `gh`'s token as `GITHUB_COM_TOKEN`** when `gh` is authenticated. A live
   scan now stops before dependency lookup if no GitHub token is available.
 - **`-Recurse` runs the hub's `renovate-fleet.sh --vendored`**: in this one-superproject mount
-  every repo is vendored, so it writes into the submodule worktrees (what follows an `-Apply`:
-  AGENTS.md § 5). This repo's own 135-line submodule walker went on 2026-09-15.
+  every repo is vendored, so it writes into the submodule worktrees. Afterwards commit and push each
+  submodule, then move its gitlinks here.
 
 ## The Linux lanes, run locally
 
-The detail behind the rules in AGENTS.md § 5, moved here on 2026-10-15 to keep AGENTS.md short.
 The evidence behind them, error messages included: § *The Linux lane, locally*.
 
 **Driver and workflow change together.** Each lane entry mirrors its workflow's `extra-args` and
@@ -956,20 +963,16 @@ runs. Why that is safe: § *The CMake format gate*.
 
 ## The web lane's nightly toolchain
 
-Moved here from AGENTS.md on 2026-10-15, which keeps the rule and links this detail.
-
 **The web lane needs the nightly toolchain's `rust-src`.** `flutter_rust_bridge_codegen
 build-web` runs `wasm-pack … -Z build-std=std,panic_abort`, so cargo compiles the standard
 library itself and stops without the component:
 `".../nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/Cargo.lock"
 does not exist, unable to build with the standard library`.
-- **The toolchain is the image's dated nightly** (since 2026-10-01). The lane reads
-  `RUST_NIGHTLY_TOOLCHAIN` from the pinned hub's `versions.env` (`nightly-2026-06-28`
-  today) and passes it to `build-web` as `--wasm-pack-rustup-toolchain`.
+- **The toolchain is the image's dated nightly.** The lane reads
+  `RUST_NIGHTLY_TOOLCHAIN` from the pinned hub's `versions.env` and passes it to `build-web` as `--wasm-pack-rustup-toolchain`.
 - **The image installs that toolchain with both components.** It does not export the
   variable, hence the read from `versions.env`.
-- **The floating `nightly` is not in the image.** Naming it, as the lane did before, made
-  rustup download a fresh channel on every run (web run 36154744073). Installing it over
+- **The floating `nightly` is not in the image.** Naming it makes rustup download a fresh channel on every run. Installing it over
   a present one updates the channel, and on the read-only image layer that update dies
   with `Invalid cross-device link`.
 - **The install step stays, guarded** on the two components being absent. It covers a
@@ -977,18 +980,16 @@ does not exist, unable to build with the standard library`.
 
 ## The Dart gate without a lane
 
-Moved here from AGENTS.md on 2026-10-15, which keeps the rules and links this detail.
-
 **There is no Flutter or Dart SDK on the Windows dev box** (`flutter` is not on `PATH`, and
 there is no host SDK to put there), yet the smallest unit of feedback is not a whole container
 lane: the image carries the SDK at `/opt/flutter`, and running *only* the Dart gate against a
-bind-mounted checkout costs **23 s warm** (measured 2026-09-16; 214 s the first time, which is
-`flutter pub get` populating the cache volume).
+bind-mounted checkout costs about half a minute warm; the first run takes minutes while
+`flutter pub get` fills the cache volume.
 
 ```powershell
 # once: the cache volume must belong to the container's uid, like every other
 # volume this repo mounts — see Invoke-LinuxLane.ps1's chown step. The image
-# does the chown itself: no stock image, not even alpine (owner rule 2026-10-05).
+# does the chown itself: no stock image, not even alpine.
 nerdctl run --rm --platform linux/amd64 --user root --entrypoint chown `
   --mount "type=volume,source=oa-fastloop-pub,target=/vol" `
   ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest -R 1001:1001 /vol
@@ -1038,8 +1039,7 @@ proposal in this repo.
 ### The Linux lane, locally
 
 `scripts/windows/Invoke-LinuxLane.ps1` runs the same image, script and arguments as the Linux
-workflows; AGENTS.md § 5 (Build, run, test) holds the lane table and the rules,
-§ *The Linux lanes, run locally* their detail. Below is the evidence: each cost at least one run
+workflows; AGENTS.md § 5 holds the commands, § *The Linux lanes, run locally* their detail. Below is the evidence: each cost at least one run
 to find, and each has a symptom that names something other than its cause.
 
 **sccache: a volume, and the shared S3 level behind it (2026-10-17).** The native lane runs

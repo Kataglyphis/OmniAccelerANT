@@ -21,7 +21,7 @@
 
 [**Try the app in your browser**](https://kataglyphisinferenceengine.jonasheinle.de/app/) · [Docs](https://kataglyphisinferenceengine.jonasheinle.de)
 
-[![The OmniAccelerANT web app in the browser](images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
+[![The OmniAccelerANT web app in the browser](https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
 
 A Flutter/Dart app on a Rust/C++ inference core with GStreamer camera pipelines, for Windows,
 Linux, Android and the web. It is an end-to-end reference for cross-platform inference on desktop, web
@@ -67,7 +67,7 @@ ObservANT? A release's package installs it:
 | Gates, releases, lanes, upgrades | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
 | Dependency and bridge updates, Renovate | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
-| The other READMEs in the tree | [readmes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/readmes.md) |
+| The docs map and the other READMEs in the tree | [INTRODUCTION.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/INTRODUCTION.md) |
 | Rules for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/AGENTS.md) |
 | Known work | [BACKLOG.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/BACKLOG.md) |
 | Changes | [CHANGELOG.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/CHANGELOG.md) |

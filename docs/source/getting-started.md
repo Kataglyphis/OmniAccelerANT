@@ -1,5 +1,7 @@
 # Getting Started
 
+How to set up a machine, clone the repository, build the app as CI does and run it.
+
 Only want ObservANT? Every [release](https://github.com/Kataglyphis/OmniAccelerANT/releases)
 carries it as a package (`.deb`, AppImage, flatpak, tarball, Windows MSI) with a `SHA256SUMS`;
 [a new camera in five steps](observant.md#installing-it) installs one, with or without
@@ -8,10 +10,9 @@ sudo. Building one yourself is a single script:
 
 ## 1) Prerequisites
 
-**Or skip them:** every Linux CI lane runs in the family image
-`ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest`, which carries Flutter, Rust, GStreamer
+**Or skip them:** every Linux CI lane runs in the family image, which carries Flutter, Rust, GStreamer
 and ONNX Runtime (the Windows lanes use its `:winamd64` twin).
-[AGENTS.md § 5](../../AGENTS.md#5-build-run-test), *The Dart gate in 23 seconds*, runs the tests
+[The Dart gate without a lane](project-operations.md#the-dart-gate-without-a-lane) runs the tests
 in it with nothing installed on the host. The clone below needs no GitHub account: every URL is
 HTTPS.
 
@@ -48,9 +49,9 @@ git submodule update --init --recursive
 
 ## 3) Build the app, as CI does
 
-From the README (2026-10-19). **Every lane runs containerized except the Windows arm64 app
-build, which runs natively on `windows-11-arm`, and a local run invokes the same script CI
-invokes**; commands, presets and switches: [AGENTS.md § 5](../../AGENTS.md#5-build-run-test).
+**Every lane runs containerized except the Windows arm64 app build, which runs natively on
+`windows-11-arm`, and a local run invokes the same script CI invokes.** The commands:
+[AGENTS.md § 5](../../AGENTS.md#5-build-run-test).
 
 | Lane | What CI runs | Locally |
 |---|---|---|
@@ -104,10 +105,8 @@ The web build needs `web/sqlite3.wasm`, and git does not track it. Fetch it once
 bash third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh .
 ```
 
-The fetcher lives in ANTfrastructure, not in a per-app copy, and reads the version and its SHA256
-from ANTfrastructure's `versions.env`. The download is checksum-verified, so a tampered,
-truncated or *wrong-version* asset fails here, not in a browser. A committed copy once did not
-match the version this script claimed to fetch.
+The fetcher reads the version and its SHA256 from the hub's `versions.env`. The download is
+checksum-verified, so a tampered, truncated or wrong-version asset fails here, not in a browser.
 
 It also wants `web/pkg/`, the Rust core built for wasm (generated, gitignored): without it the
 page waits 20 s for the core, then starts without it, and only the About page's Rust demo is
@@ -136,27 +135,14 @@ export PATH="$PATH:$HOME/.pub-cache/bin"
 dhttpd --path doc/api --host 127.0.0.1 --port 8080
 ```
 
-**By hand, without the script** (from the README, 2026-10-19): `scripts/windows/Build-Windows.ps1`
-does this as its "Generate API Docs" step (skip it with `-SkipDocs`). Generate the site into
-`doc/api` with the pub-activated `dartdoc`, **not** the SDK-bundled `dart doc`: dartdoc 9.0.4
-(bundled with several Flutter SDKs, the Windows build image's among them before it moved to
-Flutter 3.47.4) crashes on any Flutter app with a `_stripDocImports` RangeError; ≥ 9.0.9 fixes
-it. Both images now carry the Flutter the hub pins (`FLUTTER_VERSION` in its `versions.env`,
-3.47.7 at this pin), whose bundled `dart doc` the Linux lane's `generate-docs.sh` runs without
-trouble.
+`scripts/windows/Build-Windows.ps1` runs the same build as its "Generate API Docs" step; skip it
+with `-SkipDocs`. On a host whose Flutter bundles a dartdoc older than 9.0.9, which crashes with a
+`_stripDocImports` RangeError, use the pub-activated one:
 
 ```bash
-dart pub global activate dartdoc      # pulls >= 9.0.9
+dart pub global activate dartdoc
 dart pub global run dartdoc --output doc/api
 ```
-
-On PowerShell, the pub-cache `bin` goes on `PATH` like this:
-
-```powershell
-$env:Path += ";$env:USERPROFILE\AppData\Local\Pub\Cache\bin"
-```
-
-Serve it with `dhttpd` as above, then open <http://127.0.0.1:8080>.
 
 ## 7) WSL2 USB passthrough (if needed)
 
@@ -169,7 +155,7 @@ usbipd attach --wsl --busid 1-1.2
 
 Then in WSL, `sudo modprobe uvcvideo` makes it `/dev/video0` (`lsusb` shows it). WebRTC to a
 browser also needs `networkingMode=mirrored` in `%USERPROFILE%\.wslconfig`; both are gone after a
-WSL restart ([AGENTS.md § 4](../../AGENTS.md#4-pitfalls-specific-to-this-project)). NAT mode drops the UDP
+WSL restart. NAT mode drops the UDP
 media while the port mapping looks fine. A `nerdctl pull` of a Docker Hub image can fail on credential
 lookup (`A specified logon session does not exist`). Pull from inside the VM with an empty
 `DOCKER_CONFIG`.
