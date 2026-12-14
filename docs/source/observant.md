@@ -169,7 +169,7 @@ follows.
   all five. The list sits in each camera's `observant.toml`; a new camera goes into all of them.
 - **Two updates, two owners.** ObservANT updates itself nightly from the releases (*Updates from
   the releases*); the boards' operating systems update weekly through ANTfrastructure's Ansible
-  run (`linux/ansible/README.md` there), which reboots a board only when its kernel asks for it.
+  run (`third_party/ANTfrastructure/linux/ansible/README.md` there), which reboots a board only when its kernel asks for it.
   The Pi 4's camera came back by itself after such a reboot on 2026-10-16.
 - **A camera added or moved goes into this table**, with what its `/healthz` says.
 
@@ -385,7 +385,7 @@ them in its own `~/.var/app/…/.local/state`, the Windows ObservANT in
 `%LOCALAPPDATA%\omni-observant`.
 
 The Stream page reads the same `/healthz` every 5 s while it shows, and at once when it comes
-back from another tab (`CatStatusLine` in `lib/Pages/StreamPage/cat_status.dart`). Under the
+back from another tab (`DetectionStatusLine` in `lib/Pages/StreamPage/detection_status.dart`). Under the
 video it puts ObservANT's `name`; "Cat in view", "Cat last seen: 14:32" or "No cat seen yet",
 in English or German; the three latest visits ("Recent visits: 14:32 (3 min) · 11:05 (10
 min)"; one still going on has no stay yet); and from the first visit on the last arrival's
@@ -673,7 +673,7 @@ no `serve.sh`, no container.
 `assets/settings/webrtc_settings.json` is `{"urls": "turn:<host>:3478", "username": "<user>",
 "credential": "<password>"}`, `urls` a string or a list. Chrome refuses every peer connection
 over a TURN URL without both, so an entry missing one is skipped with a log line. The committed
-list stays empty: real credentials go into the served copy, `assets/assets/settings/webrtc_settings.json`
+list stays empty: real credentials go into the served copy, `webrtc_settings.json` in `assets/assets/settings/`
 under the web root (`build/web` before a deploy, `/opt/omni-observant/web` on a board, where a
 package upgrade replaces it), never into a repository. Every viewer's browser receives them, so
 give the relay a user of its own.
@@ -752,7 +752,7 @@ With no box the whole picture is blocks, people included.
 **`test-observant-package.sh` checks all three packages, and CI runs it**: `web.yml`'s
 `observant` jobs, on x64 and arm64, right after packaging. It runs as root in a privileged
 `:latest`, prints one PASS or FAIL per check with its seconds, counts them on the hub's
-`lib/test-harness.sh` and exits 0 only when all pass. A package without `debugutilsbad` reds
+`third_party/ANTfrastructure/linux/scripts/lib/test-harness.sh` and exits 0 only when all pass. A package without `debugutilsbad` reds
 five of its checks. Locally:
 
 ```bash
@@ -780,8 +780,8 @@ unit runs it, with a scrubbed environment as `omni-observant`:
   sandboxed);
 - headless Chrome played the stream over the LAN address;
 - a tab put in the background, its connections then silenced by a proxy that keeps them open
-  and carries nothing (`lib/silencing-proxy.py`, as a sleeping laptop leaves them), plays again
-  after it shows (`lib/cdp-tab-return.mjs`, 2026-10-14);
+  and carries nothing (`scripts/linux/observant/lib/silencing-proxy.py`, as a sleeping laptop leaves them), plays again
+  after it shows (`scripts/linux/observant/lib/cdp-tab-return.mjs`, 2026-10-14);
 - the bundled model found the cats in ANThology's `Summy&Thundy` photo (best score 0.41 since
   2026-10-13, 0.76 before: the portrait photo is bordered into the 4:3 frame now instead of
   stretched, so the cats are smaller), `/healthz` counted the visit and `/snapshot.jpg` served
@@ -798,7 +798,7 @@ unit runs it, with a scrubbed environment as `omni-observant`:
   `main.dart.wasm` was that `.gz` byte for byte;
 - SIGTERM exits 0, and no inference fails on the way out;
 - a first start on a fresh registry still streams when the plugin directory lists
-  `libgstrswebrtc.so` first (a tmpfs bind-mounted over the bundle's `lib/gstreamer-1.0`). An
+  `libgstrswebrtc.so` first (a tmpfs bind-mounted over the bundle's GStreamer plugin directory under `lib/`). An
   in-process registry scan registers webrtcsink before its encoders in that order, its codec list
   stays empty and the stream fails with `No codec available for encoding stream video_0`; which
   order a host gets depends on its filesystem, so the other checks pass or fail by chance. The

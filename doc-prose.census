@@ -3,7 +3,7 @@ AGENTS.md | avg-sentence | 14.9
 AGENTS.md | long-share | 2.8
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 3.8
-AGENTS.md | words | 2999
+AGENTS.md | words | 2998
 README.md | avg-sentence | 12.6
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
@@ -28,8 +28,8 @@ docs/source/camera-performance.md | avg-sentence | 27.6
 docs/source/camera-performance.md | long-share | 29.0
 docs/source/camera-performance.md | ids-per-k | 6.0
 docs/source/camera-performance.md | bold-per-k | 11.0
-docs/source/camera-streaming.md | avg-sentence | 20.7
-docs/source/camera-streaming.md | long-share | 19.7
+docs/source/camera-streaming.md | avg-sentence | 20.5
+docs/source/camera-streaming.md | long-share | 19.4
 docs/source/camera-streaming.md | ids-per-k | 3.9
 docs/source/camera-streaming.md | bold-per-k | 7.9
 docs/source/camera-webrtc.md | avg-sentence | 25.4
@@ -40,8 +40,8 @@ docs/source/esp32.md | avg-sentence | 16.9
 docs/source/esp32.md | long-share | 6.0
 docs/source/esp32.md | ids-per-k | 0.9
 docs/source/esp32.md | bold-per-k | 17.6
-docs/source/getting-started.md | avg-sentence | 15.7
-docs/source/getting-started.md | long-share | 9.1
+docs/source/getting-started.md | avg-sentence | 15.4
+docs/source/getting-started.md | long-share | 8.9
 docs/source/getting-started.md | ids-per-k | 2.0
 docs/source/getting-started.md | bold-per-k | 4.0
 docs/source/install.md | avg-sentence | 14.6
@@ -65,7 +65,7 @@ docs/source/platforms.md | long-share | 18.0
 docs/source/platforms.md | ids-per-k | 8.4
 docs/source/platforms.md | bold-per-k | 10.7
 docs/source/project-operations.md | avg-sentence | 20.5
-docs/source/project-operations.md | long-share | 15.6
+docs/source/project-operations.md | long-share | 15.5
 docs/source/project-operations.md | ids-per-k | 5.7
 docs/source/project-operations.md | bold-per-k | 6.5
 docs/source/support-matrix.md | avg-sentence | 16.0
@@ -76,7 +76,7 @@ docs/source/testing.md | avg-sentence | 24.9
 docs/source/testing.md | long-share | 28.3
 docs/source/testing.md | ids-per-k | 9.6
 docs/source/testing.md | bold-per-k | 5.3
-docs/source/upgrade-guide.md | avg-sentence | 16.7
+docs/source/upgrade-guide.md | avg-sentence | 16.6
 docs/source/upgrade-guide.md | long-share | 11.5
 docs/source/upgrade-guide.md | ids-per-k | 0.0
 docs/source/upgrade-guide.md | bold-per-k | 2.0

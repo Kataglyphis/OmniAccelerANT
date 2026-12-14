@@ -172,12 +172,12 @@ byte for byte.
   `--cargo-home 'third_party/OxidANT=/absolute/path/to/oxidant-cache'`.
   Unspecified workspaces inherit `CARGO_HOME`; missing cached sources make the command fail.
 - **llguidance's crates** come from `scripts/licenses/vendor/llguidance/`: its root and member manifests and
-  `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `cmake/deps.txt` pins), with GenAI's
+  `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `deps.txt` in `cmake/` pins), with GenAI's
   `remove-ring-ref-in-cargo-lock.patch` applied and the lock pruned by Cargo to that workspace. The lock
   carries the hub's security bumps (anyhow 1.0.103, crossbeam-epoch 0.9.20; hub CON333,
-  `shared/upstream/llguidance/`), as the image's GenAI builds it, and `parser/Cargo.toml` drops the unused
+  `shared/upstream/llguidance/`), as the image's GenAI builds it, and `scripts/licenses/vendor/llguidance/parser/Cargo.toml` drops the unused
   `wasm` feature's `instant`. The root is `parser` (package `llguidance`) with feature `rayon`, as
-  GenAI's `corrosion_import_crate` builds it, for the four desktop targets; the `src/lib.rs` files are stubs.
+  GenAI's `corrosion_import_crate` builds it, for the four desktop targets; the `lib.rs` files under their `src/` are stubs.
   After a GenAI pin or the hub's pins move, re-vendor these files and re-apply both bumps.
 - **Crates without a license file** take the original text from their upstream repository,
   vendored under `scripts/licenses/texts/cargo/` and pinned in `scripts/licenses/cargo-policy.json`
@@ -197,8 +197,8 @@ redistributables, listed with their terms' URL; ObservANT's native payload is no
 
 ### The web build's license inventory
 
-The browser app at `/app/` ships its own inventory, `assets/web-licenses/index.json` with its texts in
-`texts-<n>.json` chunks, and its licenses page lists it on the web instead of the native registry.
+The browser app at `/app/` ships its own inventory: `index.json` in `assets/web-licenses/`, with its texts in
+`texts-<n>.json` chunks. Its licenses page lists it on the web instead of the native registry.
 `scripts/licenses/web-license-inventory.py --write --app <dir>` derives it from the files the directory
 ships, then checks it. `omni_web_app_build` runs it on `build/web`, and `build-docs-site.sh` runs it again
 as its last step on `doc/api/app`, so files staged into the app go above that line.
@@ -207,9 +207,9 @@ as its last step on `doc/api/app`, so files staged into the app go above that li
 | --- | --- | --- |
 | Dart packages | the build's `dart2js.d` and `dart2wasm.d` under `.dart_tool/flutter_build/<.last_build_id>/`, mapped to packages by `package_config.json`, plus each `assets/packages/<name>/` | the package's blocks in the shipped `assets/NOTICES`; the SDK's own packages take Flutter's |
 | Flutter web engine | `canvaskit/`, `flutter.js`, the compiled outputs and Flutter's build files | every `NOTICES` block that names no Dart package, one text per project |
-| Rust in wasm | `pkg/oxidant_bg.wasm` and `kataglyphis_vision_core_web_bg.wasm` | the crates whose `wasm_roots` in the native inventory name the module's root, with their texts |
-| ORT Web | `ort/manifest.json` from the hub's `stage-ort-web.py` | each build's `LICENSE`, `ThirdPartyNotices.txt` and probe license, required |
-| Models | `models/manifest.json` from the hub's `mirror-app-models.py`, which `build-docs-site.sh` runs before the inventory | each model's `licenses`, at least one required |
+| Rust in wasm | `oxidant_bg.wasm` in `pkg/` and `kataglyphis_vision_core_web_bg.wasm` | the crates whose `wasm_roots` in the native inventory name the module's root, with their texts |
+| ORT Web | the `manifest.json` in `ort/` from the hub's `stage-ort-web.py` | each build's `LICENSE`, `ThirdPartyNotices.txt` and probe license, required |
+| Models | the `manifest.json` in `models/` from the hub's `mirror-app-models.py`, which `build-docs-site.sh` runs before the inventory | each model's `licenses`, at least one required |
 | Everything else | `scripts/licenses/web-components.json`: the app's files, fonts, `sqlite3.wasm`, `gstwebrtc-api` | pinned upstream texts under `scripts/licenses/texts/web/`, or a text the app ships |
 
 **The gate fails** on a shipped file without an entry, an entry or manifest file that is not shipped,
@@ -260,7 +260,7 @@ bash scripts/linux/run-lint-gates.sh
 
 The same gates the `lint` job of `linux-x64.yml` runs: since 2026-09-15 that job calls
 ANTfrastructure's reusable `lint-gates.yml` with `ratchets: true`, and job and wrapper both run
-the hub's `linux/scripts/run-lint-gates.sh` over this tree with `--exclude third_party
+`third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh` over this tree with `--exclude third_party
 --ratchets`. They used to be `run:` blocks inside the workflow, so a failing merge gate could
 not be reproduced locally at all.
 
@@ -310,7 +310,7 @@ On Windows, the step gets its `uv` command and log callbacks from ANTfrastructur
 | `.pub-cache/`, Linux walk only | pub's download cache, in the tree since `PUB_CACHE` moved to `<repo>/.pub-cache`; the Windows step lists tracked files only, so neither this nor `.venv/` can reach it |
 
 `.cmake-format.yaml` at the root is the consumer copy of ANTfrastructure's canonical config
-(`shared/config/README.md` owns why it is a copy). Refresh it with `pwsh -File
+(`third_party/ANTfrastructure/shared/config/README.md` owns why it is a copy). Refresh it with `pwsh -File
 third_party/ANTfrastructure/shared/config/Sync-SharedConfig.ps1 -RepoRoot . -Write` or `bash
 third_party/ANTfrastructure/shared/config/sync-shared-config.sh --repo-root . --write`, without
 `-Ignore`: what this repo takes is declared in
@@ -380,7 +380,7 @@ pull request. The Linux lane builds no docs (`--run-docs false`);
 `Invoke-LinuxLane.ps1 -Docs` still runs `generate-docs.sh` at the end of a local x64 lane.
 
 **Planned work lives in [`BACKLOG.md`](../../BACKLOG.md)**, in the format ANTfrastructure's
-agentic loop consumes. `docs/source/roadmap.md`, which the README's *Roadmap* pointed at, was
+agentic loop consumes. The roadmap page the README's *Roadmap* pointed at was
 never filled in and was deleted on 2026-09-15; git history keeps it.
 
 ### There is no Sphinx site here
@@ -388,9 +388,9 @@ never filled in and was deleted on 2026-09-15; git history keeps it.
 `docs/source/` is Markdown source for one consumer: the `dart doc` site that
 `scripts/linux/generate-docs.sh` builds, staging each guide listed in its `DARTDOC_BUILD_GUIDES`
 array. Add a guide by adding the file and one array row, never by reviving a second doc
-builder. `docs/Makefile`, `docs/make.bat`, `docs/source/conf.py` and `docs/source/index.rst`
-were `sphinx-quickstart` scaffolding that no lane, workflow or script ever invoked; they were
-deleted on 2026-09-15 and git history keeps them.
+builder. The `sphinx-quickstart` scaffolding (`Makefile` and `make.bat` in `docs/`, `conf.py` and
+`index.rst` in `docs/source/`) was never invoked by a lane, workflow or script. Its files were
+deleted on 2026-09-15, and git history keeps them.
 
 If a Sphinx site is ever wanted, take the shared theme, not the standalone `press` theme the
 deleted `conf.py` named: it lives in [DocumANTation](https://github.com/Kataglyphis/DocumANTation),
@@ -405,7 +405,7 @@ an unpinned root file next to a pinned shared one is exactly the drift that remo
 
 Measured 2026-10-17: **1.5 MiB in 22 tracked binary files**, after the 8-bit app icon and the
 removal of two images nothing referenced (below); 2026-10-12 counted 4.7 MiB and 2026-09-15
-148 MiB. The 0.7 MiB `web/sqlite3.wasm` left it afterwards. The inventory:
+148 MiB. The 0.7 MiB `sqlite3.wasm` in `web/` left it afterwards. The inventory:
 
 | What | Size | Why it is tracked |
 |------|------|-------------------|
@@ -430,17 +430,17 @@ Having to type `-f` is the whole mechanism.
   downloaded those four, about 1.2 MB, before every cold load's first frame;
 - `dummy_assets/` (79.7 MiB, 16 files, two thesis PDFs most of it), the fixture corpus nothing
   read;
-- `assets/videos/funnyandsummy.mp4` (12.3 MiB), in no asset list;
-- `assets/images/barbell.png`, the folder's last file, and the folder's `pubspec.yaml` entry;
-- gstwebrtc-api's demo page `web/javascript/webrtc/index.html` with the UMD build only it
+- `funnyandsummy.mp4` in `assets/videos/` (12.3 MiB), in no asset list;
+- `barbell.png`, the last file in `assets/images/`, and the folder's `pubspec.yaml` entry;
+- gstwebrtc-api's demo page, `index.html` in `web/javascript/webrtc/`, with the UMD build only it
   loaded. Every web build had published both; the app imports the ESM module.
 
-On 2026-10-17 `images/overview.gif` (1.6 MiB) and `images/Engine_logo.png` went too: no README
+On 2026-10-17 `overview.gif` (1.6 MiB) and `Engine_logo.png` left `images/` too: no README
 or page ever showed either.
 
 What the table lists now is load-bearing, and none of it passes 500 KiB. ANTfrastructure's
 `large-files` gate fails on any new data file over that: a new model, scene or document goes to
-ModelANT or AssetANT and is fetched by lock instead. `web/sqlite3.wasm` is fetched too
+ModelANT or AssetANT and is fetched by lock instead. `sqlite3.wasm` in `web/` is fetched too
 ([Getting Started](getting-started.md)).
 
 ## Serving the web build
@@ -457,7 +457,7 @@ dark.
 | Where | Server and config |
 | --- | --- |
 | The ObservANT demo, any board | nginx: `scripts/linux/observant/serve.sh` generates its own nginx.conf |
-| The hosted app, `/app/` on the docs site | Apache over FTP: the hub's [`flutter-web-isolated.htaccess`](../../third_party/ANTfrastructure/docs/docs-sites.md#an-isolated-apps-htaccess) as `app/.htaccess` |
+| The hosted app, `/app/` on the docs site | Apache over FTP: the hub's [`flutter-web-isolated.htaccess`](../../third_party/ANTfrastructure/docs/docs-sites.md#an-isolated-apps-htaccess) as the `.htaccess` in `app/` |
 
 The hosted app is `build-docs-site.sh`'s build with `--base-href /app/`, published with the docs
 ([browser-port.md § Hosting](browser-port.md#hosting)). Its build sets no STUN server: the script
@@ -466,7 +466,7 @@ one. The repository carries no `.htaccess`: the hub's stager copies the template
 workflow's `isolated-apps: app`). The template also sends `Permissions-Policy: camera=(self)` and
 `.mjs` as `text/javascript`.
 
-Two mistakes of the old `web/.htaccess`, deleted 2026-09-16, not to reintroduce: it sent
+The old `.htaccess` in `web/` was deleted 2026-09-16. Two of its mistakes are not to reintroduce: it sent
 `Cross-Origin-Embedder-Policy: credentialless`, which Safari does not implement, and it matched
 `\.(js|wasm|…)$` with `max-age=31536000, immutable`, which covers `main.dart.js`,
 `flutter_bootstrap.js` and `main.dart.wasm`; none is content-hashed, so a redeploy would never
@@ -807,7 +807,7 @@ Failed to translate '<cwd>'` line in the output is noise, not a failed mount.
 **Flutter comes from the image, and this repo does not have an opinion about which version.**
 No Linux lane installs it (the Windows workflows clone it onto the runner for `flutter drive`).
 ANTfrastructure's `flutter_lane_prepare_env`
-([`05-frameworks/flutter/lane-prologue.sh`](../../third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/lane-prologue.sh))
+([`third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/lane-prologue.sh`](../../third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/lane-prologue.sh))
 returns non-zero if `--flutter-dir` holds no `bin/flutter`; otherwise it puts the SDK on `PATH`,
 registers the workspace `safe.directory`, points `PUB_CACHE` at `.pub-cache` and prints the
 `flutter --version` this run got. Whatever the image carries is what gets used: to change the
@@ -1130,7 +1130,7 @@ version the runtime version.
 bash scripts/linux/generate-frb-bindings.sh
 ```
 
-The wrapper runs OxidANT's `scripts/linux/frb-codegen.sh`, the one bridge flag set, which checks
+The wrapper runs `third_party/OxidANT/scripts/linux/frb-codegen.sh`, the one bridge flag set, which checks
 full cross-target locked Cargo metadata and generated Rust/Dart loader, version and content-hash
 agreement. It requires a clean OxidANT checkout matching the index
 gitlink, rejects hidden Git index flags and ignored source inputs, and refuses to

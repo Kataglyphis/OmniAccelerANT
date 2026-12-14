@@ -16,11 +16,11 @@ bash scripts/linux/generate-frb-bindings.sh
 The wrapper requires a clean OxidANT checkout matching the index gitlink and refuses
 to overwrite changed generated files. It also rejects hidden Git index flags and ignored
 files in source input directories; ordinary model downloads and build caches are allowed.
-It then runs OxidANT's `scripts/linux/frb-codegen.sh`, which holds the one bridge input and
+It then runs `third_party/OxidANT/scripts/linux/frb-codegen.sh`, which holds the one bridge input and
 flag set and takes only this app's Rust root and Dart output. That script requires the
 generator at the hub's `FLUTTER_RUST_BRIDGE_VERSION`, full cross-target locked Cargo metadata,
 a loader stem equal to the Rust library name, and matching Rust/Dart versions and content
-hashes. It writes both `lib/src/rust/` and OxidANT's `src/frb_generated.rs`; commit and push
+hashes. It writes both `lib/src/rust/` and `third_party/OxidANT/src/frb_generated.rs`; commit and push
 OxidANT first, then move this repository's gitlink with the hub's
 `pin-antfrastructure-submodule.py --path third_party/OxidANT` and commit the Dart side with it.
 The first run installs cargo-expand 1.0.127 from its checksummed crate; offline generation
