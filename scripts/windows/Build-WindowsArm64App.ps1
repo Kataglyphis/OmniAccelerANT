@@ -6,7 +6,7 @@
     The Flutter half of the Windows arm64 app, built natively on windows-11-arm with clang-cl.
 .DESCRIPTION
     Builds like Build-Windows.ps1, never like `flutter build windows`, whose VS generator compiles with MSVC's cl.
-    Fails when CMake picked any other compiler in either build tree (AGENTS.md § 5, the arm64 lane).
+    Fails when CMake picked any other compiler in either build tree (docs/source/platforms.md § The Windows lanes in detail).
 #>
 [CmdletBinding()]
 param(

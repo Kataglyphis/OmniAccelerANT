@@ -26,7 +26,7 @@ subprojects {
     val newSubprojectBuildDir: Directory = newBuildDir.dir(project.name)
     project.layout.buildDirectory.value(newSubprojectBuildDir)
 }
-// Must stay above evaluationDependsOn — AGENTS.md § 4.
+// Must stay above evaluationDependsOn — docs/source/platforms.md § Android SDK components pinned to the image.
 subprojects {
     afterEvaluate {
         extensions.findByName("android")?.let { ext ->

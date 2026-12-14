@@ -13,7 +13,7 @@ param(
 	# Empty resolves from the hub's versions.env, the image ref's one owner.
 	[string] $Image = '',
 	[string] $BuildMode = 'release',
-	# Empty resolves from pubspec.yaml below — AGENTS.md § 5.
+	# Empty resolves from pubspec.yaml below — docs/source/project-operations.md § The Linux lanes, run locally.
 	[string] $AppName = '',
 	[string] $PackageFormats = 'tar,deb,flatpak,appimage',
 	[string] $InstallPackagingDeps = 'true',
@@ -21,7 +21,7 @@ param(
 	[string] $StrictChecks = 'true',
 	# Local opt-in for a manual android scan; CI sends --run-codeql false, so -CheckParity then differs.
 	[switch] $RunCodeQL,
-	# 'true', as android.yml passes; it needs /dev/kvm in the engine's VM (AGENTS.md § 5), 'false' skips the smoke.
+	# 'true', as android.yml passes; it needs /dev/kvm in the engine's VM (docs/source/testing.md § Why a lane cannot run a test), 'false' skips the smoke.
 	[ValidateSet('true', 'false')]
 	[string] $EmulatorSmoke = 'true',
 	# Local opt-in for generate-docs.sh on x64; CI sends --run-docs false (docs.yml builds the site), so -CheckParity then differs.
@@ -29,10 +29,10 @@ param(
 	[switch] $KeepContainer,
 	# Compare argument VALUES with the lane's workflow, then exit before any container work.
 	[switch] $CheckParity,
-	# Run although another lane's container is up; two lanes on one tree overwrite each other (AGENTS.md § 5).
+	# Run although another lane's container is up; two lanes on one tree overwrite each other (docs/source/project-operations.md § The Linux lanes, run locally).
 	[switch] $Force,
 	[string] $ContainerName = "kataglyphis-linux-lane-$Lane-$Arch",
-	# Named volumes where a Windows bind mount refuses the container uid's renames and removes (AGENTS.md § 5).
+	# Named volumes where a Windows bind mount refuses the container uid's renames and removes (docs/source/project-operations.md § The Linux lanes, run locally).
 	[string[]] $ContainerNativePaths = @(
 		'/workspace/build',
 		'/workspace/.pub-cache',
@@ -334,14 +334,14 @@ Import-BuildModule 'WindowsLaneSccache.Common'
 
 $engine = Resolve-NerdctlExe
 
-# One lane at a time per checkout (AGENTS.md § 5); nerdctl cannot see the Windows build's Stevedore container.
+# One lane at a time per checkout (docs/source/project-operations.md § The Linux lanes, run locally); nerdctl cannot see the Windows build's Stevedore container.
 $busy = @(Get-RunningLinuxLane -Self $ContainerName -Nerdctl $engine)
 if (Test-WindowsBuildActive) { $busy += 'omniaccelerant-agentic-build (a Windows build)' }
 if ($busy.Count -gt 0 -and -not $Force) {
 	throw (Get-LaneConflictMessage -Busy $busy)
 }
 
-# A named volume per write-heavy path, always via the long --mount form (AGENTS.md § 5).
+# A named volume per write-heavy path, always via the long --mount form (docs/source/project-operations.md § The Linux lanes, run locally).
 $volumeArgs = @()
 foreach ($nativePath in $ContainerNativePaths) {
 	$volumeName = "kataglyphis-lane-$Lane-$Arch" + ($nativePath -replace '[^A-Za-z0-9]+', '-')
@@ -389,7 +389,7 @@ Write-Host ''
 
 $laneExitCode = 1
 try {
-	# Windows source path, never the translated /mnt form — AGENTS.md § 5.
+	# Windows source path, never the translated /mnt form — docs/source/project-operations.md § The Linux lanes, run locally.
 	& $engine @engineArgs
 	$laneExitCode = $LASTEXITCODE
 }

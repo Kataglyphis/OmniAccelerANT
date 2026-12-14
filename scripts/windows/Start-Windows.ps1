@@ -131,7 +131,7 @@ function Initialize-MsvcAsanRuntime {
 	if ($null -ne $msAsan) {
 		Copy-Item -LiteralPath $msAsan -Destination (Join-Path $RunnerDir $asanDllName) -Force
 		Write-Host "[Start-Windows] Staged Microsoft ASan runtime: $msAsan"
-		# Prepend, never skip — see AGENTS.md § 4 (ASAN).
+		# Prepend, never skip — see docs/source/platforms.md § Troubleshooting containerized Windows builds.
 		$repoAsanOptions = "alloc_dealloc_mismatch=0:check_malloc_usable_size=0"
 		$env:ASAN_OPTIONS = if ([string]::IsNullOrWhiteSpace($env:ASAN_OPTIONS)) {
 			$repoAsanOptions
