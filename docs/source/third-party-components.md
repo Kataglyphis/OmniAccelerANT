@@ -593,7 +593,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | permission_handler_apple | 9.6.5 | https://pub.dev |
 | permission_handler_html | 0.1.4+1 | https://pub.dev |
 | permission_handler_platform_interface | 4.5.0 | https://pub.dev |
-| permission_handler_windows | 0.2.3 | https://github.com/Kataglyphis/flutter-permission-handler.git |
+| permission_handler_windows | 0.2.8 | https://pub.dev |
 | platform | 3.2.0 | https://pub.dev |
 | plugin_platform_interface | 2.1.8 | https://pub.dev |
 | posix | 6.5.4 | https://pub.dev |
