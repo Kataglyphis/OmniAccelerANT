@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-14 — permission_handler_windows comes from pub.dev again
+
+- The `pubspec_overrides.yaml` git override of `permission_handler_windows` is gone: its fork no longer exists, so
+  `flutter pub get` could not resolve. pub.dev's 0.2.6 and later carry the fork's clang-cl fix (`EncodableValue`
+  around the request results, a `size_t` loop index), so the lock takes 0.2.8 from pub.dev (the owner's decision).
+- Both Windows build scripts stop calling the hub's `Update-PermissionHandlerWindows`; it has nothing to patch in 0.2.6+.
+
 ### 2026-12-14 — Renovate moves the hub pin; the ORT Web loader retries its adapter
 
 - Renovate moves `third_party/ANTfrastructure` from 3c5a45455 to f856f6d54. The sync script refreshes
