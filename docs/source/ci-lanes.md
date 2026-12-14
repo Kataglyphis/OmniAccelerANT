@@ -84,7 +84,7 @@ reaches 0.
 `logs/code-quality/measurements.json` and `queue.md`. `--compare <file>` or
 `--compare previous-develop` grades it: exit 0 is ok, 1 regressed, 2 incomplete.
 `quality-report.toml` declares this repo's lane outputs and metrics; the format is the hub's
-`docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
+`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
 
 A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before new feature work.
 
@@ -92,7 +92,7 @@ A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before n
 grades them against `perf/baseline-<cpu>.json` and refuses a dirty tree, a loaded host or a running
 image chain. It times two-cats p50 and p95 through the release bundle's bridge with
 `--detect-latency`. Run it as a `systemd-run --user` unit. `--update-baseline` rewrites the
-baseline. The rules are the hub's `docs/fleet-health.md` § perf-host.
+baseline. The rules are `third_party/ANTfrastructure/docs/fleet-health.md` § perf-host.
 
 The bench-history keys are `frontend-perf-x64` and `frontend-perf-arm64`, with the artifacts
 `bench-history-frontend-perf-<arch>`. They hold the profile-mode frame timings, graded against the

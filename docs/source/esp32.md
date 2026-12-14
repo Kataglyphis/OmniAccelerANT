@@ -165,7 +165,7 @@ On Linux `serialport` is built **without** its optional libudev feature: port di
 `/sys/class/tty` fallback, so no new native library enters the packaged bundle and the riscv64
 cross lane is unaffected.
 
-The frb surface is `src/api/esp32.rs`:
+The frb surface is `third_party/OxidANT/src/api/esp32.rs`:
 
 | Dart | Rust |
 | --- | --- |
@@ -191,7 +191,7 @@ there.
 
 ### Detections without Dart
 
-`webcam_engine`'s `EngineConfig` has `on_detections`; `api/webcam.rs` installs
+`webcam_engine`'s `EngineConfig` has `on_detections`; `third_party/OxidANT/src/api/webcam.rs` installs
 `api::esp32::notify_detections`, so every inference result is offered to the link on the
 inference thread. `Link::notify_detection` throttles: a change at most every 100 ms, a steady
 count every 250 ms, zero every second. The firmware pulses GPIO2 for 120–300 ms depending on the

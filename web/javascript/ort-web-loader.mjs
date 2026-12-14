@@ -56,14 +56,27 @@ async function requestAdapter(gpu, scope, timeoutMs) {
   }
 }
 
+// A fresh page's first requestAdapter() can answer null while the GPU process starts; the next call gets the adapter.
+const ADAPTER_TRIES = 2;
+
+// Each try waits at most timeoutMs, so the retry adds one wait at most; the tries stop at the first adapter.
+async function adapterWithRetry(gpu, scope, timeoutMs) {
+  let answer = null;
+  for (let tries = 1; tries <= ADAPTER_TRIES; tries++) {
+    answer = { ...(await requestAdapter(gpu, scope, timeoutMs)), adapter_tries: tries };
+    if (answer.adapter) break;
+  }
+  return answer;
+}
+
 /** What the build choice reads: secure context, isolation, JSPI, WebGPU and its adapter. */
 export async function probeCapabilities({ scope = globalThis, adapterTimeoutMs = 5000 } = {}) {
   const wasm = scope.WebAssembly || {};
   const nav = scope.navigator || {};
   const caps = { secure_context: scope.isSecureContext === true, cross_origin_isolated: scope.crossOriginIsolated === true,
     jspi: typeof wasm.Suspending === 'function' && typeof wasm.promising === 'function',
-    webgpu: !!nav.gpu, adapter: null, adapter_error: null, hardware_concurrency: Number(nav.hardwareConcurrency) || 1 };
-  if (caps.secure_context && caps.webgpu) Object.assign(caps, await requestAdapter(nav.gpu, scope, adapterTimeoutMs));
+    webgpu: !!nav.gpu, adapter: null, adapter_error: null, adapter_tries: 0, hardware_concurrency: Number(nav.hardwareConcurrency) || 1 };
+  if (caps.secure_context && caps.webgpu) Object.assign(caps, await adapterWithRetry(nav.gpu, scope, adapterTimeoutMs));
   return caps;
 }
 

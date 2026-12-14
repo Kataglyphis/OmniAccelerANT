@@ -40,20 +40,20 @@ OxidANT's `observant` crate is the only WebRTC producer; a camera added or moved
 ## 2. What ANTfrastructure owns — links only
 
 **Do not restate these procedures here.** Start at
-[`docs/INDEX.md`](third_party/ANTfrastructure/docs/INDEX.md); paths are under
+[`third_party/ANTfrastructure/docs/INDEX.md`](third_party/ANTfrastructure/docs/INDEX.md); paths are under
 `third_party/ANTfrastructure/`.
 
 | Topic | Where |
 | --- | --- |
-| The winamd64 image, Stevedore, isolation, teardown | `docs/windows-builds.md`, `docs/windows-host-setup.md`, `docs/windows-build-lanes.md` |
-| An error message from either lane: symptom → cause → fix | `docs/failure-modes.md` |
-| Bind mount vs tar-pipe, Dev Drive filters, container reuse, sccache and its S3 level | `docs/windows-container-build-performance.md`, `docs/windows-build-resources.md` |
-| Wiring this repo to ANTfrastructure; every checkout on its branch tip | `docs/adopting-in-a-new-project.md` |
-| Linux container builds; Rancher Desktop and an empty bind mount | `docs/linux-build-basics.md`, [`docs/rancher-desktop-linux-containers.md`](third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#an-empty-mount-is-not-a-missing-drive) |
+| The winamd64 image, Stevedore, isolation, teardown | `third_party/ANTfrastructure/docs/windows-builds.md`, `third_party/ANTfrastructure/docs/windows-host-setup.md`, `third_party/ANTfrastructure/docs/windows-build-lanes.md` |
+| An error message from either lane: symptom → cause → fix | `third_party/ANTfrastructure/docs/failure-modes.md` |
+| Bind mount vs tar-pipe, Dev Drive filters, container reuse, sccache and its S3 level | `third_party/ANTfrastructure/docs/windows-container-build-performance.md`, `third_party/ANTfrastructure/docs/windows-build-resources.md` |
+| Wiring this repo to ANTfrastructure; every checkout on its branch tip | `third_party/ANTfrastructure/docs/adopting-in-a-new-project.md` |
+| Linux container builds; Rancher Desktop and an empty bind mount | `third_party/ANTfrastructure/docs/linux-build-basics.md`, [`third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md`](third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#an-empty-mount-is-not-a-missing-drive) |
 | Shell safety, image and tag naming, comments (one line, only the why), searching with `rg` | `third_party/ANTfrastructure/AGENTS.md` |
 | No ghost processes: a background job is a `systemd-run --user --unit=… -p RuntimeMaxSec=…` unit, never `setsid nohup … &`; test fixtures end on their own | `third_party/ANTfrastructure/AGENTS.md` § *Background jobs and test processes (no ghosts)* |
-| Pinned tool provisioning, the Dart gate, the CMake gate and `.cmake-format.yaml` | `linux/scripts/02-toolchain/`, `linux/scripts/05-frameworks/flutter/`, `linux/scripts/lib/code-quality.sh`, `shared/config/README.md` |
-| Branches, CI rounds (`[ci <lane>]`), releases; Renovate; docs sites | [`docs/branch-and-release-strategy.md`](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), `docs/dependency-updates.md`, [`docs/docs-sites.md`](third_party/ANTfrastructure/docs/docs-sites.md) |
+| Pinned tool provisioning, the Dart gate, the CMake gate and `.cmake-format.yaml` | `linux/scripts/02-toolchain/`, `linux/scripts/05-frameworks/flutter/`, `third_party/ANTfrastructure/linux/scripts/lib/code-quality.sh`, `third_party/ANTfrastructure/shared/config/README.md` |
+| Branches, CI rounds (`[ci <lane>]`), releases; Renovate; docs sites | [`third_party/ANTfrastructure/docs/branch-and-release-strategy.md`](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), `third_party/ANTfrastructure/docs/dependency-updates.md`, [`third_party/ANTfrastructure/docs/docs-sites.md`](third_party/ANTfrastructure/docs/docs-sites.md) |
 
 Three upstream facts that bite first:
 
@@ -101,7 +101,7 @@ App and Rust core:
   `class_labels.dart`, never an English copy.
 - Never call `listCameras()` on the Stream page's start: it delays the first frame.
 - Never recreate ANThology's router for a language, theme or breakpoint change.
-- Never duplicate the texture ABI's declarations; OxidANT's `abi/texture.json` generates them.
+- Never duplicate the texture ABI's declarations; `third_party/OxidANT/abi/texture.json` generates them.
 - Pass a Rust `i64` as `PlatformInt64Util.from(...)`; only web catches a bare `int`.
 - Regenerate `lib/src/rust/` with `bash scripts/linux/generate-frb-bindings.sh` in the commit of any
   staged OxidANT pin that changes `src/api`; never with a floating-latest codegen
@@ -175,7 +175,7 @@ Boards ([`camera-streaming.md`](docs/source/camera-webrtc.md#cat-detection-strea
 - A VC4/unicam Pi runs the image only with the host's libcamera; `serve.sh --producer-host` takes an
   IP, never an mDNS name.
 - The ESP32 bridge stays a desktop-only dependency, never in `[dependencies]`. A protocol change
-  touches `crates/esp32-protocol`, `crates/esp32`, `src/api/esp32.rs` and `firmware/esp32-s3`
+  touches `crates/esp32-protocol`, `crates/esp32`, `third_party/OxidANT/src/api/esp32.rs` and `firmware/esp32-s3`
   together.
 - ESP-WHO, the BSP and `cat_detect` move only together.
 
@@ -229,7 +229,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 | G6 over the shipped tree | `check-bundle-closure.sh` | at build, again on the host | at the natives build, again on the device | | |
 | Every pipeline element from the bundled plugins alone (`check-bundle-gst-elements.sh`) | yes | | | | |
 | Bundle gate's mutation suite, the element gate's stub suite | yes | | | | |
-| Script and fixture suites, discovered (`lib/suite-inventory.sh`; 0 unreferenced, a `# suite-runner:` suite runs where that file names it), through `scripts/linux/pre-push-checks.sh --lane`; the push hook runs the same file without the suites that need the image | yes | `test-ort-device.py`, on the runner | | | |
+| Script and fixture suites, discovered (`scripts/linux/lib/suite-inventory.sh`; 0 unreferenced, a `# suite-runner:` suite runs where that file names it), through `scripts/linux/pre-push-checks.sh --lane`; the push hook runs the same file without the suites that need the image | yes | `test-ort-device.py`, on the runner | | | |
 | Dart coverage of `lib/` against a floor (the hub's `check-dart-coverage.sh`), uploaded as `omni-accelerant-linux-<arch>-coverage` for `quality-report.toml` | yes | | | | |
 | Web artefacts: `<title>` vs manifest name, the fetched `sqlite3.wasm` vs its pin and the lock, 8-bit icons (the hub's `check-web-artefacts.py`) | yes | | | | |
 | Plugin C++ format (`check-plugin-cpp-format.sh`) and its planted-deviation suite | yes | | | | |
