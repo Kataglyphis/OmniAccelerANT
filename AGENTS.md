@@ -60,7 +60,7 @@ App and Rust core:
   `class_labels.dart`.
 - Never call `listCameras()` on the Stream page's start: it delays the first frame.
 - Never recreate ANThology's router for a language, theme or breakpoint change.
-- Never duplicate the texture ABI's declarations; OxidANT's `abi/texture.json` generates them.
+- Never duplicate the texture ABI's declarations; `third_party/OxidANT/abi/texture.json` generates them.
 - Pass a Rust `i64` as `PlatformInt64Util.from(...)`; only web catches a bare `int`.
 - Regenerate `lib/src/rust/` with `bash scripts/linux/generate-frb-bindings.sh` in the commit of an
   OxidANT pin that changes `src/api`; never with a floating codegen
@@ -130,7 +130,7 @@ Boards ([camera-webrtc.md](docs/source/camera-webrtc.md#cat-detection-stream-rus
 
 - Give `serve.sh --producer-host` an IP, never an mDNS name; a VC4/unicam Pi needs the host's libcamera.
 - Keep the ESP32 bridge a desktop-only dependency. A protocol change touches `crates/esp32-protocol`,
-  `crates/esp32`, `src/api/esp32.rs` and `firmware/esp32-s3` together.
+  `crates/esp32`, `third_party/OxidANT/src/api/esp32.rs` and `firmware/esp32-s3` together.
 - Move ESP-WHO, the BSP and `cat_detect` only together.
 
 ## 5. Build, run, test

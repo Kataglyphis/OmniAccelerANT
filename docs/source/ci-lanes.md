@@ -56,7 +56,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 | G6 over the shipped tree | `check-bundle-closure.sh` | at build, again on the host | at the natives build, again on the device | | |
 | Every pipeline element from the bundled plugins alone (`check-bundle-gst-elements.sh`) | yes | | | | |
 | Bundle gate's mutation suite, the element gate's stub suite | yes | | | | |
-| Script and fixture suites, discovered (`lib/suite-inventory.sh`; 0 unreferenced, a `# suite-runner:` suite runs where that file names it), through `scripts/linux/pre-push-checks.sh --lane`; the push hook runs the same file without the suites that need the image | yes | `test-ort-device.py`, on the runner | | | |
+| Script and fixture suites, discovered (`scripts/linux/lib/suite-inventory.sh`; 0 unreferenced, a `# suite-runner:` suite runs where that file names it), through `scripts/linux/pre-push-checks.sh --lane`; the push hook runs the same file without the suites that need the image | yes | `test-ort-device.py`, on the runner | | | |
 | Dart coverage of `lib/` against a floor (the hub's `check-dart-coverage.sh`), uploaded as `omni-accelerant-linux-<arch>-coverage` for `quality-report.toml` | yes | | | | |
 | Web artefacts: `<title>` vs manifest name, the fetched `sqlite3.wasm` vs its pin and the lock, 8-bit icons (the hub's `check-web-artefacts.py`) | yes | | | | |
 | Plugin C++ format (`check-plugin-cpp-format.sh`) and its planted-deviation suite | yes | | | | |
@@ -124,7 +124,7 @@ reaches 0.
 `logs/code-quality/measurements.json` and `queue.md`. `--compare <file>` or
 `--compare previous-develop` grades it: exit 0 is ok, 1 regressed, 2 incomplete.
 `quality-report.toml` declares this repo's lane outputs and metrics; the format is the hub's
-`docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
+`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
 
 A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before new feature work.
 
@@ -132,7 +132,7 @@ A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before n
 grades them against `perf/baseline-<cpu>.json` and refuses a dirty tree, a loaded host or a running
 image chain. It times two-cats p50 and p95 through the release bundle's bridge with
 `--detect-latency`. Run it as a `systemd-run --user` unit. `--update-baseline` rewrites the
-baseline. The rules are the hub's `docs/fleet-health.md` § perf-host.
+baseline. The rules are `third_party/ANTfrastructure/docs/fleet-health.md` § perf-host.
 
 The bench-history keys are `frontend-perf-x64` and `frontend-perf-arm64`, with the artifacts
 `bench-history-frontend-perf-<arch>`. They hold the profile-mode frame timings, graded against the

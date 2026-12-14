@@ -39,8 +39,8 @@ For WSL2 camera passthrough, attach the USB device before starting the container
 Windows builds run in the `kataglyphis_beschleuniger:winamd64` image from
 [ANTfrastructure](https://github.com/Kataglyphis/ANTfrastructure), the one CI uses, on
 [Stevedore](https://github.com/slonopotamus/stevedore) (`winget install stevedore`). Set the host
-up with ANTfrastructure's `docs/windows-host-setup.md` (Phase A), apply the post-install fixes in
-its `docs/windows-stevedore-and-docker.md` (§ Stevedore Setup Fixes), and always call Stevedore's
+up with `third_party/ANTfrastructure/docs/windows-host-setup.md` (Phase A), apply the post-install fixes in
+its `third_party/ANTfrastructure/docs/windows-stevedore-and-docker.md` (§ Stevedore Setup Fixes), and always call Stevedore's
 bundled `docker.exe`, never `nerdctl`:
 
 ```powershell
@@ -116,11 +116,11 @@ Run the app on the host after a build:
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| CMake: `Could NOT find PkgConfig` | The winamd64 image bakes `PKG_CONFIG_PATH` + `.pc` files (`C:\runtime\...`); older builds of it shipped **no pkg-config binary**. Fixed in the image: its `Install-ScoopTools.ps1` installs pkg-config (hub `docs/windows-builds.md` § *Toolchain pins and the provenance manifest*) | Pull a current `:winamd64`; a reappearance is an image regression. On an old image: `scoop install pkg-config` in the container (there is no `pkgconf` manifest). |
-| Cargokit: `rustup not found in PATH.` during CMake install | The Flutter plugin `rust_builder` builds its Rust crate via Cargokit, which hard-requires rustup; older image builds were scoop-Rust-only. Fixed in the image: `Install-RustToolchain.ps1` provisions rustup with a default toolchain (hub `docs/windows-builds.md` § *Rust toolchain*) | Pull a current `:winamd64`. On an old image, in the container: `Invoke-WebRequest https://win.rustup.rs/x86_64 -OutFile C:\rustup-init.exe; C:\rustup-init.exe -y --default-toolchain stable --profile minimal`. A rustup **with** a default toolchain is safe; ANTfrastructure's warning targets toolchain-less rustup shims only. |
+| CMake: `Could NOT find PkgConfig` | The winamd64 image bakes `PKG_CONFIG_PATH` + `.pc` files (`C:\runtime\...`); older builds of it shipped **no pkg-config binary**. Fixed in the image: its `Install-ScoopTools.ps1` installs pkg-config (`third_party/ANTfrastructure/docs/windows-builds.md` § *Toolchain pins and the provenance manifest*) | Pull a current `:winamd64`; a reappearance is an image regression. On an old image: `scoop install pkg-config` in the container (there is no `pkgconf` manifest). |
+| Cargokit: `rustup not found in PATH.` during CMake install | The Flutter plugin `rust_builder` builds its Rust crate via Cargokit, which hard-requires rustup; older image builds were scoop-Rust-only. Fixed in the image: `Install-RustToolchain.ps1` provisions rustup with a default toolchain (`third_party/ANTfrastructure/docs/windows-builds.md` § *Rust toolchain*) | Pull a current `:winamd64`. On an old image, in the container: `Invoke-WebRequest https://win.rustup.rs/x86_64 -OutFile C:\rustup-init.exe; C:\rustup-init.exe -y --default-toolchain stable --profile minimal`. A rustup **with** a default toolchain is safe; ANTfrastructure's warning targets toolchain-less rustup shims only. |
 | `PathNotFoundException ... sqlite3.dll.tmp` in `flutter assemble` | Dart's `renameSync`/`copySync` fail (errno 3) in container-layer dirs **and on bind-mounted paths** on this skewed host: the sqlite3 hook downloads fine, then dies on the two-path file op | Junction `.dart_tool` and `build` to fresh **container-local** dirs (`mklink /J`, from inside the container), where Dart ops work. Fallback if junctions are impossible: patch the hook (`renameSync` → direct `openWrite` to the final name). |
 | `lld-link ... mismatch detected for 'RuntimeLibrary'` (Debug preset) | A `/MT` override (root `CMAKE_MSVC_RUNTIME_LIBRARY`, an abseil `/MT` hack, or a C++20 module BMI built `/MT` re-emitting `detect_mismatch` into importers) collides with Flutter's `/MD` | Remove **every** `/MT` override and compile ASAN with `/clang:-shared-libsan` so clang emits dynamic-CRT link directives. Wired up in the upstream module `third_party/ANTfrastructure/cmake/Sanitizers.cmake`, reached via `CMAKE_MODULE_PATH` (the inference core's own copy is retired). Diagnose stray directives with `llvm-readobj --coff-directives <obj>`. |
-| Instrumented app dies instantly `STATUS_ENTRYPOINT_NOT_FOUND` (−1073741511) | The staged `clang_rt.asan_dynamic-x86_64.dll` is LLVM's, but the binary's baked-in thunk imports Microsoft-named allocator forwarders (`__asan_new`, `__asan_delete`, …), or vice-versa | Link **and** stage a matched pair. The Debug preset links Microsoft's thunk+import lib (ANTfrastructure's `cmake/Sanitizers.cmake`, on `CMAKE_MODULE_PATH`, points the link-search at `VC\Tools\MSVC\<ver>\lib\x64`); `Start-Windows.ps1` stages the matching `clang_rt.asan_dynamic-x86_64.dll` from the same MSVC dir. |
+| Instrumented app dies instantly `STATUS_ENTRYPOINT_NOT_FOUND` (−1073741511) | The staged `clang_rt.asan_dynamic-x86_64.dll` is LLVM's, but the binary's baked-in thunk imports Microsoft-named allocator forwarders (`__asan_new`, `__asan_delete`, …), or vice-versa | Link **and** stage a matched pair. The Debug preset links Microsoft's thunk+import lib (`third_party/ANTfrastructure/cmake/Sanitizers.cmake`, on `CMAKE_MODULE_PATH`, points the link-search at `VC\Tools\MSVC\<ver>\lib\x64`); `Start-Windows.ps1` stages the matching `clang_rt.asan_dynamic-x86_64.dll` from the same MSVC dir. |
 | Instrumented app aborts on startup with `bad-free` / `bad-malloc_usable_size` | LLVM's ASan runtime loads after ucrtbase, so CRT/COM startup allocations are unhooked and abort when freed through interceptors | Use **Microsoft's** ASan runtime (VS BuildTools), which tracks Windows heap ownership and passes foreign frees through, plus `ASAN_OPTIONS=alloc_dealloc_mismatch=0:check_malloc_usable_size=0`. This is the shipped Debug-preset config; the full app runs clean under it. |
 | App exits with `STATUS_DLL_NOT_FOUND` (−1073741515) on a host without GStreamer/ONNX installs | `oxidant.dll` links GStreamer and loads ONNX Runtime: `C:\runtime` in the container, `C:\Program Files\gstreamer` + `C:\onnxruntime` on a provisioned host | Stage from the image into the runner: `C:\runtime\bin\*.dll` except `onnxruntime*.dll`/`DirectML.dll` → `runner\...\bin\` (ONNX Runtime is already beside the exe: `Build-Windows.ps1` stages the chain copy and `Start-Windows.ps1` refuses any other, AGENTS.md § 4); `C:\runtime\lib\gstreamer-1.0\` → `runner\...\lib\gstreamer-1.0\` (GStreamer finds plugins relative to its core DLL). `Start-Windows.ps1` puts `runner\bin` on `PATH`. The build's *Bundle Media Runtime DLLs* step already copies `C:\runtime\bin\*.dll` (ORT family excluded) beside the exe and ten capture plugins into `gstreamer-1.0\`. |
 | `git init/clone/checkout` fails with `could not write config file` / `unable to write new index file` inside the container | Same `wcifs` rename/create flakiness in layer dirs | Do git surgery outside the layer zone (fresh `C:\` dirs work), or `git archive | tar -x` trees into place; a bind-mounted workspace avoids it entirely. |
@@ -346,7 +346,7 @@ sccache cannot cache a compile with `-ftime-trace` (run 38711050047's Debug buil
 `Non-cacheable reasons: -ftime-trace 279`, all its C++ units). But that is what keeps a reused
 container safe: the image's sccache 0.18 with clang-cl hashes a C++23 module importer without the
 BMIs it imports, so after an interface edit a warm cache hands back the old object (hub
-`docs/windows-container-build-performance.md` § *sccache on a C++23 modules build*). Take the flag
+`third_party/ANTfrastructure/docs/windows-container-build-performance.md` § *sccache on a C++23 modules build*). Take the flag
 out only once the image's sccache carries mozilla/sccache#2876, or with sccache off for the C++
 units.
 
@@ -578,7 +578,7 @@ The rules are in AGENTS.md § 4; the detail behind each is here.
 ### The Android GStreamer SDK comes from the image
 
 The SDK sits at `/opt/android/gstreamer` as a flat prefix: `gst-android/ndk-build`, `include/` and
-`lib/`. The hub's `linux/Dockerfile.package` sets `ENV GSTREAMER_ROOT_ANDROID=/opt/android/gstreamer`.
+`lib/`. The `third_party/ANTfrastructure/linux/Dockerfile.package` sets `ENV GSTREAMER_ROOT_ANDROID=/opt/android/gstreamer`.
 The plugin accepts both the per-ABI and the flat layout, so the path alone is enough. Without the
 variable, the native plugin's `CMakeLists.txt` stops the Android lane at configure time with
 `GSTREAMER_ROOT_ANDROID must be set`. That error means the image lost its `ENV`. Fix the image; never
@@ -799,7 +799,7 @@ tail.**
 **The agentic loop (adopted 2026-09-13).** `scripts/agentic-loop/` holds the config, both runner
 wrappers (body-mode copies of the hub's templates since 2026-10-19) and the project prompt
 overlays. Engine `opencode`, executor
-`opencode-go/deepseek-v4.1-flash`, planner `opencode-go/glm-5.2`. It runs on the host and builds
+`opencode-go/deepseek-v4.1-flash`, planner `glm-5.2` on `opencode-go`. It runs on the host and builds
 through `scripts/windows/Build-Windows-Container.ps1`, which drives `Build-Windows.ps1` in a
 **reused** Stevedore container (tar-pipe transport, `WindowsContainerBuild.Reuse`, so
 Cargo/sccache/pub caches survive) and always skips docs and MSIX. Tests are `-TestsOnly`: the Dart
@@ -822,7 +822,7 @@ pwsh -File scripts/agentic-loop/Invoke-AgenticLoop.ps1 -ExecutorOnly
 
 The loop does not watch CI and auto-commits with `git add -A`: check whether it is live before
 working interactively in the same tree. The loop itself is ANTfrastructure's:
-[`docs/adopting-in-a-new-project.md` § 4](../../third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#4-the-agentic-loop).
+[`third_party/ANTfrastructure/docs/adopting-in-a-new-project.md` § 4](../../third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#4-the-agentic-loop).
 
 **MSIX packaging** runs only locally, since CI passes `-SkipMsixPackaging`; that is how both
 halves stayed broken unnoticed until 2026-09-03. Why `msix_config.build_windows` is `false` and
@@ -839,7 +839,7 @@ local checkout is the worst case: § *The Windows CI lane and the `$GIT_DIR` lim
 so the lane has three build jobs (and the `ort-runner-suite` Pester job, below):
 - `natives` runs `scripts/windows/Build-WindowsArm64Natives.ps1` in the hub's arm64 container
   lane. It cross-builds `oxidant.dll` with ORT's `directml` feature, as on every Windows target
-  (OxidANT `crates/inference/Cargo.toml`), and stages the VC++ runtime's notice under `runtime\licenses\msvc-runtime` (hub
+  (`third_party/OxidANT/crates/inference/Cargo.toml`), and stages the VC++ runtime's notice under `runtime\licenses\msvc-runtime` (hub
   `Copy-MsvcRuntimeNotice`).
 - `app` builds the Flutter part natively on `windows-11-arm` against those, with clang-cl like
   every other Windows build here: `scripts/windows/Build-WindowsArm64App.ps1`.

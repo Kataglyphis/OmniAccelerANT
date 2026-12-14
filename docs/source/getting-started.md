@@ -99,7 +99,7 @@ v4l2-ctl --device=/dev/video0 --list-formats-ext
 
 ## 5) Run the app (web profile)
 
-The web build needs `web/sqlite3.wasm`, and git does not track it. Fetch it once, and again when the hub's pin moves; without it the page loads and then hangs:
+The web build needs `sqlite3.wasm` in `web/`. Git does not track it. Fetch it once, and again when the hub's pin moves; without it the page loads and then hangs:
 
 ```bash
 bash third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh .
