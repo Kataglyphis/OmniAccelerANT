@@ -1,8 +1,7 @@
 # AGENTS.md
 
-Rules and commands for coding agents and contributors in OmniAccelerANT. The hub owns the family-wide rules:
-reuse the hub before writing a helper, one-line why-comments, `rg`, pull requests against `develop`,
-Renovate, the writing rules, checks in the family image first. Read them in
+Rules and commands for coding agents and contributors in OmniAccelerANT. The hub owns the family-wide rules,
+such as reusing the hub before writing a helper, one-line why-comments, `rg` and Renovate. Read them in
 [rules for every family repository](third_party/ANTfrastructure/AGENTS.md#rules-for-every-family-repository).
 
 ## 1. What this project is
