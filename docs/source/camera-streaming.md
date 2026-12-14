@@ -71,8 +71,8 @@ and OxidANT's git trees. It is DEIM's COCO checkpoint: 80 classes, 4 M parameter
 ## No secure context needed
 
 **The Stream page needs no secure context; only the Rust wasm core wants isolation, and the
-web boots without it.** The page is receive-only gstwebrtc-api JS. `pkg/oxidant_bg.wasm` is a
-threads build whose shared memory Firefox and Safari refuse unless the page is cross-origin
+web boots without it.** The page is receive-only gstwebrtc-api JS. The core's `oxidant_bg.wasm` in `pkg/` is a
+threads build. Firefox and Safari refuse its shared memory unless the page is cross-origin
 isolated (COOP/COEP, honoured only on HTTPS or localhost); Chromium creates it anyway. On web
 `main()` therefore treats a failed `RustLib.init()` as optional (`lib/src/boot/rust_core.dart`):
 the app starts, and only the About page's Rust demo goes dark. No code ever checked
