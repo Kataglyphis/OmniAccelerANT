@@ -5,6 +5,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-14 — local runs go through the CI image, with both sccache levels
+
+- The hub pin moves from f856f6d54 to 0aa933283, whose `run-in-ci-image.sh` mounts the host's sccache S3 key, keeps
+  a named disk-level volume, sets `RUSTC_WRAPPER` and `KATAGLYPHIS_IN_CONTAINER=1` by default; its
+  `run-in-linux-container` action sets the marker in CI, and its git hooks run the lint gates in the CI image.
+- `scripts/linux/run-in-container.sh` runs a command in the CI image on a Linux host through that runner, with the
+  volumes `Invoke-LinuxLane.ps1` uses: build, pub cache, OxidANT's target and `omni-sccache`.
+- `ci-container-run-{native-linux,android,web-linux}.sh` and `agentic-build.sh` refuse a host run through
+  `require_container_run`; the hub's action and `Invoke-LinuxLane.ps1` pass `KATAGLYPHIS_IN_CONTAINER=1`.
+  `test-require-container-run.sh` covers the guard.
+- The four GNU presets in `windows/CMakePresets.json` use sccache instead of ccache.
+
 ### 2026-12-14 — permission_handler_windows comes from pub.dev again
 
 - The `pubspec_overrides.yaml` git override of `permission_handler_windows` is gone: its fork no longer exists, so

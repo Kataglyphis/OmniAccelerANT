@@ -273,7 +273,9 @@ project) carries the one-line version of each.
   later run repeats. AccelerANTgine configured twice in `:latest` missed 21 of 32 such compiles
   the second time (2026-10-16); the lane configures three times (release, the integration test's
   debug, the performance test's profile). Every real source hits and the checks are tiny; raising
-  `SCCACHE_CACHE_SIZE` changed nothing (d8044b1, reverted in 7badf5f).
+  `SCCACHE_CACHE_SIZE` changed nothing (d8044b1, reverted in 7badf5f). Every host runs the same
+  two sccache levels, GCC included: see
+  [ANTfrastructure's sccache standard](../../third_party/ANTfrastructure/docs/sccache-standard.md).
 
 - **A single-arch image tag looks exactly like broken code.** Until 2026-09-04
   `ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest-cross` was amd64-only, so both matrix rows

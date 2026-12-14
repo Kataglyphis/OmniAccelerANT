@@ -8,9 +8,6 @@ extend its canonical owner, passing project-specific values as arguments. For ne
 needed by multiple consumers, create or extend one shared owner module and call it here.
 Keep unique product logic in this repository.
 
-Laid out per the hub's [template](third_party/ANTfrastructure/shared/templates/README.md): what
-holds in another project is linked in § 2.
-
 ## 1. What this project is
 
 A Flutter/Dart app (`lib/`) for Windows, Linux, Android and web, over a Rust core that runs the
@@ -264,8 +261,10 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 ### The Linux lane, locally
 
 `scripts/windows/Invoke-LinuxLane.ps1` runs a lane's script with its workflow's arguments;
-`-CheckParity` diffs the two and starts nothing, so change driver and workflow together
+`-CheckParity` diffs the two, so change driver and workflow together
 ([`project-operations.md`](docs/source/project-operations.md#the-linux-lanes-run-locally)).
+On Linux, `bash scripts/linux/run-in-container.sh <command>` runs it with both sccache levels
+([standard](third_party/ANTfrastructure/docs/sccache-standard.md)); a host run is refused.
 
 | `-Lane` | script | workflow |
 | --- | --- | --- |

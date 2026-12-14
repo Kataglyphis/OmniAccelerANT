@@ -21,6 +21,8 @@ EMULATOR_SMOKE="false"
 
 parse_omni_ci_options ci-container-run-android "$@"
 
+require_container_run
+
 omni_ci_require validate_arch "$MATRIX_ARCH"
 
 omni_ci_require omni_ci_validate_build_mode "$BUILD_MODE"

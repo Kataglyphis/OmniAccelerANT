@@ -8,30 +8,12 @@ sudo. Building one yourself is a single script:
 
 ## 1) Prerequisites
 
-**Or skip them:** every Linux CI lane runs in the family image
-`ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest`, which carries Flutter, Rust, GStreamer
-and ONNX Runtime (the Windows lanes use its `:winamd64` twin).
-[AGENTS.md § 5](../../AGENTS.md#5-build-run-test), *The Dart gate in 23 seconds*, runs the tests
-in it with nothing installed on the host. The clone below needs no GitHub account: every URL is
-HTTPS.
-
-On the host:
-
-- Flutter SDK and Dart in `PATH`
-- Rust toolchain (`rustup`, `cargo`)
-- Docker (optional, recommended for a reproducible setup); on Windows, install
-  [Stevedore](https://github.com/slonopotamus/stevedore) and build with its bundled `docker.exe`
-  and `--isolation process` ([Platforms](platforms.md), ANTfrastructure)
-- GStreamer runtime and tools (`gst-launch-1.0`)
-
-### Verify your tooling
-
-```bash
-flutter --version
-dart --version
-cargo --version
-gst-launch-1.0 --version
-```
+**Every local build, test and lint gate runs in the CI image.** The Linux image
+`ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest` carries Flutter, Rust, GStreamer and ONNX
+Runtime. The Windows lanes use its `:winamd64` twin. The host needs only a container engine:
+Docker or nerdctl on Linux, Rancher Desktop for the Linux lanes on Windows. The Windows build
+needs [Stevedore](https://github.com/slonopotamus/stevedore) with `--isolation process`
+([Platforms](platforms.md)). The clone below needs no GitHub account: every URL is HTTPS.
 
 ## 2) Clone the repository
 
@@ -62,6 +44,10 @@ invokes**; commands, presets and switches: [AGENTS.md § 5](../../AGENTS.md#5-bu
 The Linux entries run through ANTfrastructure's `run-in-linux-container` action in CI and
 Rancher Desktop's `nerdctl` locally; inside the container both are identical, down to the
 argument list. Reproduce a CI failure locally before pushing.
+
+On Linux, `bash scripts/linux/run-in-container.sh <command>` runs a lane or the lint gates in
+the image. It uses both sccache levels, disk and S3
+([standard](../../third_party/ANTfrastructure/docs/sccache-standard.md)). A host run is refused.
 
 The native Linux lane takes an opt-in linker, `Invoke-LinuxLane.ps1 -Env KATAGLYPHIS_LINKER=lld`
 (or `mold`), off in CI; what each buys: [`project-operations.md`](project-operations.md) § *The
