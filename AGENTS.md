@@ -34,7 +34,7 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
 | An error message from a lane: symptom, cause, fix | [failure-modes.md](third_party/ANTfrastructure/docs/failure-modes.md) |
 | Linux containers, Rancher Desktop, an empty bind mount | [linux-build-basics.md](third_party/ANTfrastructure/docs/linux-build-basics.md), [rancher-desktop-linux-containers.md](third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#an-empty-mount-is-not-a-missing-drive) |
 | Lanes, `[ci <lane>]` tokens, releases, docs sites | [branch-and-release-strategy.md](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), [docs-sites.md](third_party/ANTfrastructure/docs/docs-sites.md) |
-| Background jobs and test processes | [hub § no ghosts](third_party/ANTfrastructure/AGENTS.md#background-jobs-and-test-processes-no-ghosts) |
+| Background jobs | [hub § no ghosts](third_party/ANTfrastructure/AGENTS.md#background-jobs-and-test-processes-no-ghosts) |
 | Dependency upgrades | [dependency-updates.md](third_party/ANTfrastructure/docs/dependency-updates.md) |
 
 ## 3. Critical invariant: submodule pins
@@ -43,7 +43,7 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
   `third_party/ANThology`; `git submodule update --checkout --recursive` restores them. A wanted drift moves
   the gitlink and fixes the fallout in the same change.
 - For the newest code, run the hub's `git-sync-branches.sh`, then commit the gitlinks innermost repo first
-  ([adopting § Putting every checkout on its branch](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#putting-every-checkout-on-its-branch)).
+  ([adopting § every checkout on its branch](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#putting-every-checkout-on-its-branch)).
 - `submodule-pins.yml` checks each checkout against its gitlink and each gitlink against its remote.
 - Keep submodule URLs `https://`, never `git@`.
 - OxidANT pins its own ANTfrastructure; a hub bump here does not move it.
@@ -150,7 +150,8 @@ Run every check locally first, in the family image
 | API docs and guides | `bash scripts/linux/generate-docs.sh` | CI image |
 | Renovate report | `.\scripts\windows\Invoke-Renovate.ps1` ([project-operations.md](docs/source/project-operations.md#dependency-upgrades-in-detail)) | CI image |
 
-- Turn on the hooks once per clone: `git config core.hooksPath scripts/git-hooks`.
+- Hooks, once per clone: `git config core.hooksPath scripts/git-hooks`. Stage by name,
+  never `git add -A`.
 - CodeQL runs only on request: `-Lane android -RunCodeQL` or `Build-Windows.ps1 -CodeQL`
   ([project-operations.md](docs/source/project-operations.md#codeql-only-on-request)).
 - Which lane runs which test: [ci-lanes.md § What each lane tests](docs/source/ci-lanes.md#what-each-lane-tests).
