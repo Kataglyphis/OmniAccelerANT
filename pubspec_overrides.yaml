@@ -1,7 +1,0 @@
-# Works around Baseflow/flutter-permission-handler#1518 (clang-cl); drop with Update-PermissionHandlerWindows once 0.2.3 ships.
-dependency_overrides:
-  permission_handler_windows:
-    git:
-      url: https://github.com/Kataglyphis/flutter-permission-handler.git
-      path: permission_handler_windows
-      ref: 3f44660086ae0979a3f6f40d163059e4bdee01c6
