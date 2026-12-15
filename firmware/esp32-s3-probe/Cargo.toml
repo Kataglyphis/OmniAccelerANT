@@ -12,7 +12,7 @@ path = "src/main.rs"
 [dependencies]
 esp-hal = { version = "=1.2.3", features = ["esp32s3", "unstable"] }
 esp-bootloader-esp-idf = { version = "0.6.0", features = ["esp32s3"] }
-esp-backtrace = { version = "0.20.0", features = [
+esp-backtrace = { version = "0.21.0", features = [
     "esp32s3",
     "panic-handler",
     "println",
