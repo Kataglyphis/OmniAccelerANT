@@ -7,7 +7,7 @@ lockfiles and `scripts/licenses/native-components.json`. The texts ship in every
 Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 [project operations](project-operations.md#third-party-license-inventory).
 
-## Native code and data (51)
+## Native code and data (52)
 
 | Component | License | Source | Shipped files |
 | --- | --- | --- | --- |
@@ -15,11 +15,12 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | OxidANT | MIT | https://github.com/Kataglyphis/OxidANT | android: `liboxidant.so`; linux: `liboxidant.so`; windows: `oxidant.dll` |
 | Flutter engine and embedders | BSD-3-Clause | https://github.com/flutter/flutter | android: `libflutter.so`, `libapp.so`; linux: `libflutter_linux_gtk.so`, `libapp.so`; windows: `flutter_windows.dll` |
 | Flutter plugins from pub.dev | see the dart ecosystem | https://pub.dev | android: `libdartjni.so`; linux: `liburl_launcher_linux_plugin.so`, `libfile_saver_plugin.so`, `libfile_selector_linux_plugin.so`; windows: `url_launcher_windows_plugin.dll`, `permission_handler_windows_plugin.dll`, `file_saver_plugin.dll`, `file_selector_windows_plugin.dll` |
-| ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime | android: `libonnxruntime.so`; linux: `libonnxruntime.so`, `libonnxruntime.so.*`, `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so`; windows: `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `onnxruntime_providers_cuda.dll` |
+| ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime | android: `libonnxruntime.so`; linux: `libonnxruntime.so`, `libonnxruntime.so.*`, `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so`; windows: `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `onnxruntime_providers_cuda.dll`, `onnxruntime_providers_dnnl.dll` |
+| oneDNN (oneAPI Deep Neural Network Library) | Apache-2.0 AND BSD-3-Clause AND BSL-1.0 | https://github.com/uxlfoundation/oneDNN | windows: `dnnl.dll` |
 | ONNX Runtime GenAI, with llguidance linked in | MIT | https://github.com/microsoft/onnxruntime-genai | android: `libonnxruntime-genai.so`; linux: `libonnxruntime-genai.so`; windows: `onnxruntime-genai.dll` |
 | ONNX Runtime MIGraphX execution provider plugin (AMD) | MIT | https://github.com/onnxruntime/onnxruntime-ep-amdgpu | linux: `libmigraphx-ep.so` |
 | Microsoft DirectML | LicenseRef-Microsoft-DirectML | https://www.nuget.org/packages/Microsoft.AI.DirectML | windows: `DirectML.dll` |
-| Microsoft Visual C++ runtime | LicenseRef-Microsoft-VC-Redist | https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files | windows: `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`, `msvcp140_*.dll`, `concrt140.dll` |
+| Microsoft Visual C++ runtime | LicenseRef-Microsoft-VC-Redist | https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files | windows: `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`, `msvcp140_*.dll`, `concrt140.dll`, `vcomp140.dll` |
 | SQLite | blessing | https://sqlite.org | android: `libsqlite3.so`; linux: `libsqlite3.so`; windows: `sqlite3.dll`, `sqlite3-3.dll` |
 | GNU C Library | LGPL-2.1-or-later | https://sourceware.org/glibc | linux: `ld-linux-*.so.*`, `libc.so.6`, `libm.so.6`, `libmvec.so.1`, `libpthread.so.0`, `libdl.so.2`, `librt.so.1`, `libresolv.so.2`, `libutil.so.1`, `libanl.so.1`, `libnss_*.so.2` |
 | GCC runtime libraries (libstdc++, libgcc_s) | GPL-3.0-or-later WITH GCC-exception-3.1 | https://gcc.gnu.org | linux: `libstdc++.so.6`, `libgcc_s.so.1` |
@@ -390,10 +391,10 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | same-file | 1.0.6 | Unlicense/MIT | kataglyphis_observant, oxidant |
 | scopeguard | 1.2.0 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, llguidance, oxidant |
 | serde | 1.0.219 | MIT OR Apache-2.0 | llguidance |
-| serde | 1.0.229 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
-| serde_core | 1.0.229 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| serde | 1.0.230 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| serde_core | 1.0.230 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | serde_derive | 1.0.219 | MIT OR Apache-2.0 | llguidance |
-| serde_derive | 1.0.229 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| serde_derive | 1.0.230 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | serde_json | 1.0.140 | MIT OR Apache-2.0 | llguidance |
 | serde_json | 1.0.157 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, oxidant |
 | serde_spanned | 1.1.2 | MIT OR Apache-2.0 | kataglyphis_observant |

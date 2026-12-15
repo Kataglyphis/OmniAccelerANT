@@ -4,7 +4,7 @@
 Describe 'WindowsOrtRunner.Common' {
     BeforeAll {
         . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
-        Import-BuildModule @('WindowsOrtRunner.Common', 'WindowsGpuBuild.Common', 'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common')
+        Import-BuildModule @('WindowsOrtRunner.Common', 'WindowsGpuBuild.Common', 'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common')
         Import-Module (Join-Path $PSScriptRoot '..\..\..\third_party\ANTfrastructure\windows\scripts\tests\TestHarness.psm1') -Function Get-TestScriptAst, Get-TestAstCommands, New-OrtTestPe, New-TestZipFile, Remove-TestDir, Write-TestFileTree -ErrorAction Stop
         # NUL-terminated like a compiler's __FILE__: G6 takes only a whole terminated path as a fingerprint.
         $script:chainSrc = 'C:\temp\onnx-src\onnxruntime\core\session\inference_session.cc'
@@ -61,6 +61,22 @@ Describe 'WindowsOrtRunner.Common' {
             Add-Type -AssemblyName System.IO.Compression.FileSystem
             New-TestZipFile -Path $Path -Member $member -FileValues
             Remove-TestDir -Path $texts
+        }
+        # The amd64 chain's DNNL provider, the oneDNN runtime it loads (which imports the OpenMP runtime) and oneDNN's texts.
+        function Add-CaseDnnl([object] $Case) {
+            $bin = Join-Path $Case.Root 'bin'
+            New-OrtTestPe -Path (Join-Path $bin 'onnxruntime_providers_dnnl.dll') -Import @('dnnl.dll', 'onnxruntime_providers_shared.dll', 'VCRUNTIME140.dll') -Text 'dnnl provider'
+            New-OrtTestPe -Path (Join-Path $bin 'dnnl.dll') -Import @('VCOMP140.DLL', 'VCRUNTIME140.dll', 'KERNEL32.dll') -Text 'oneDNN'
+            Write-TestFileTree -Root (Join-Path $Case.Root 'licenses\onednn') -Files @{ LICENSE = 'Apache-2.0'; 'THIRD-PARTY-PROGRAMS' = 'Xbyak' }
+        }
+        # A VS redist's x64 CRT and OpenMP folders, as Get-MsvcRedistSearchPath returns them.
+        function New-CaseRedist([string] $Name, [switch] $NoOpenMp) {
+            $crt = Join-Path $TestDrive "$Name\redist\x64\Microsoft.VC145.CRT"
+            New-OrtTestPe -Path (Join-Path $crt 'vcruntime140.dll') -Import @('KERNEL32.dll') -Text 'crt'
+            if ($NoOpenMp) { return @($crt) }
+            $omp = Join-Path $TestDrive "$Name\redist\x64\Microsoft.VC145.OpenMP"
+            New-OrtTestPe -Path (Join-Path $omp 'vcomp140.dll') -Import @('KERNEL32.dll') -Text 'openmp'
+            return @($crt, $omp)
         }
         # An image's free-threaded store would join G6's reference set, so each case gets its own, empty one.
         function Invoke-WithOnnxRoot([string] $Root, [scriptblock] $Block) {
@@ -141,6 +157,55 @@ Describe 'WindowsOrtRunner.Common' {
             New-OrtTestPe -Path (Join-Path $c.Runner 'gstreamer-1.0\onnxruntime-genai.dll') -Text 'genai'
             Get-ThrowMessage { Invoke-RunnerOrtProof -RunnerDir $c.Runner } | Should -Match 'STRAY .*onnxruntime-genai'
         }
+    }
+
+    It 'stamps the chain''s DNNL provider and dnnl.dll instead of calling them strays (mutation)' {
+        $c = New-Case 'dnnl-census'
+        Add-CaseDnnl $c
+        Invoke-WithOnnxRoot $c.Root {
+            $copied = @(Copy-ChainOrtBeside -OnnxRoot $c.Root -Destination $c.Runner | ForEach-Object { Split-Path -Leaf $_ })
+            ($copied -contains 'onnxruntime_providers_dnnl.dll' -and $copied -contains 'dnnl.dll') | Should -Be $true
+            Get-ThrowMessage { Invoke-RunnerOrtProof -RunnerDir $c.Runner } | Should -Not -MatchExactly 'STRAY .*(dnnl|providers_dnnl)\.dll'
+        }
+    }
+
+    It 'refuses on a host a changed or missing stamped dnnl.dll, which no ORT-family census hashes (mutation)' {
+        $c = New-Case 'dnnl-stamp'
+        Add-CaseDnnl $c
+        Invoke-WithOnnxRoot $c.Root { $null = Copy-ChainOrtBeside -OnnxRoot $c.Root -Destination $c.Runner }
+        $sha = @{}
+        foreach ($name in 'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll', 'onnxruntime_providers_dnnl.dll', 'dnnl.dll') {
+            $sha[$name] = (Get-FileHash -LiteralPath (Join-Path $c.Runner $name) -Algorithm SHA256).Hash.ToLowerInvariant()
+        }
+        $stamp = [ordered]@{ schema = 'omni-accelerant/ort-runner/4'; sha256 = $sha; licenses = @{} }
+        $stamp | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $c.Runner 'ort-chain-stamp.json') -Encoding utf8
+        New-OrtTestPe -Path (Join-Path $c.Runner 'dnnl.dll') -Import @('VCOMP140.DLL') -Text 'another oneDNN'
+        Get-ThrowMessage { Assert-RunnerOrtStamp -RunnerDir $c.Runner } | Should -Match 'CHANGED .*dnnl\.dll'
+        Remove-Item -LiteralPath (Join-Path $c.Runner 'dnnl.dll')
+        Get-ThrowMessage { Assert-RunnerOrtStamp -RunnerDir $c.Runner } | Should -Match 'MISSING dnnl\.dll'
+    }
+
+    It 'copies vcomp140.dll beside the DNNL files from the OpenMP redist, and refuses a search path without it (mutation)' {
+        $c = New-Case 'dnnl-openmp'
+        Add-CaseDnnl $c
+        Invoke-WithOnnxRoot $c.Root { $null = Copy-ChainOrtBeside -OnnxRoot $c.Root -Destination $c.Runner }
+        $copied = @(Copy-RunnerDnnlRuntime -RunnerDir $c.Runner -SearchDirectory (New-CaseRedist 'dnnl-openmp') | ForEach-Object { Split-Path -Leaf $_ } | Sort-Object)
+        ($copied -join ',') | Should -Be 'vcomp140.dll,vcruntime140.dll'
+        Remove-Item -LiteralPath (Join-Path $c.Runner 'vcomp140.dll')
+        Get-ThrowMessage { Copy-RunnerDnnlRuntime -RunnerDir $c.Runner -SearchDirectory (New-CaseRedist 'dnnl-no-openmp' -NoOpenMp) } | Should -Match 'MISSING .*vcomp140\.dll: dnnl\.dll imports it'
+        $plain = New-Case 'no-dnnl'
+        @(Copy-RunnerDnnlRuntime -RunnerDir $plain.Runner -SearchDirectory (New-CaseRedist 'no-dnnl' -NoOpenMp)).Count | Should -Be 0
+    }
+
+    It 'stages the DNNL runtime from the VS redist after ORT and before the G6 proof (mutation)' {
+        $ast = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\Build-Windows.ps1')
+        $calls = @(Get-TestAstCommands -Ast $ast -Name 'Copy-RunnerDnnlRuntime')
+        $calls.Count | Should -Be 1
+        $calls[0].Extent.Text | Should -Match ([regex]::Escape('-SearchDirectory (Get-MsvcRedistSearchPath -PackageArch x64)'))
+        $staged = @(Get-TestAstCommands -Ast $ast -Name 'Copy-ChainGenAiBeside')
+        $proof = @(Get-TestAstCommands -Ast $ast -Name 'Invoke-RunnerOrtProof' | Where-Object { $_.Extent.Text -match '@proofArgs' })
+        Test-CommandAfter $calls[0] $staged[0] | Should -Be $true
+        Test-CommandAfter $proof[0] $calls[0] | Should -Be $true
     }
 
     It 'requires provider-capable wheel verification before stamping CUDA' {

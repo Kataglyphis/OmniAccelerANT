@@ -118,7 +118,8 @@
     "windows": [
      "onnxruntime.dll",
      "onnxruntime_providers_shared.dll",
-     "onnxruntime_providers_cuda.dll"
+     "onnxruntime_providers_cuda.dll",
+     "onnxruntime_providers_dnnl.dll"
     ]
    },
    "texts": [
@@ -129,6 +130,30 @@
     }
    ],
    "note": "Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime."
+  },
+  {
+   "id": "onednn",
+   "name": "oneDNN (oneAPI Deep Neural Network Library)",
+   "license": "Apache-2.0 AND BSD-3-Clause AND BSL-1.0",
+   "source": "https://github.com/uxlfoundation/oneDNN",
+   "files": {
+    "windows": [
+     "dnnl.dll"
+    ]
+   },
+   "texts": [
+    {
+     "path": "scripts/licenses/texts/native/onednn/LICENSE",
+     "sha256": "dd12452e1ae11e3282271aa5895d8175296b83e936a027209f9399d26a407d0f",
+     "provenance": "https://raw.githubusercontent.com/uxlfoundation/oneDNN/51f9bd790743e313bdecc767d8e6c5cc729e07ab/LICENSE, the v3.0.1 commit ANTfrastructure pins as ORT_DNNL_WINDOWS_COMMIT (fetched 2026-12-15)"
+    },
+    {
+     "path": "scripts/licenses/texts/native/onednn/THIRD-PARTY-PROGRAMS",
+     "sha256": "9117585dfc6b5cd0fafc063312f28a86ec82eb97bf68316dcefcaaa7fc11428e",
+     "provenance": "THIRD-PARTY-PROGRAMS at the same commit (fetched 2026-12-15)"
+    }
+   ],
+   "note": "Only in Windows x64 packages: the chain ONNX Runtime's DNNL execution provider loads it. Xbyak and ittnotify (BSD-3-Clause) and a Boost header (BSL-1.0) are compiled in; THIRD-PARTY-PROGRAMS lists them. The image's own copies of both texts ship under licenses/onednn."
   },
   {
    "id": "onnxruntime-genai",
@@ -204,7 +229,8 @@
      "vcruntime140_1.dll",
      "msvcp140.dll",
      "msvcp140_*.dll",
-     "concrt140.dll"
+     "concrt140.dll",
+     "vcomp140.dll"
     ]
    },
    "texts": [],
