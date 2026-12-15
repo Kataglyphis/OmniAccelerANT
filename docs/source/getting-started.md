@@ -112,17 +112,12 @@ Open `http://127.0.0.1:8080`.
 
 ```bash
 bash scripts/linux/generate-docs.sh
+python3 -m http.server --bind 127.0.0.1 --directory .docs-markdown/html 8080
 ```
 
-Serve generated docs locally:
+That is the whole docs site. Its API reference is under `api/`.
 
-```bash
-dart pub global activate dhttpd
-export PATH="$PATH:$HOME/.pub-cache/bin"
-dhttpd --path doc/api --host 127.0.0.1 --port 8080
-```
-
-`scripts/windows/Build-Windows.ps1` runs the same build as its "Generate API Docs" step; skip it
+`scripts/windows/Build-Windows.ps1` builds the API reference alone as its "Generate API Docs" step; skip it
 with `-SkipDocs`. On a host whose Flutter bundles a dartdoc older than 9.0.9, which crashes with a
 `_stripDocImports` RangeError, use the pub-activated one:
 

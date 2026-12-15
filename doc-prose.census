@@ -39,8 +39,8 @@ docs/source/esp32.md | avg-sentence | 16.9
 docs/source/esp32.md | long-share | 6.0
 docs/source/esp32.md | ids-per-k | 0.9
 docs/source/esp32.md | bold-per-k | 17.6
-docs/source/getting-started.md | avg-sentence | 14.4
-docs/source/getting-started.md | long-share | 7.3
+docs/source/getting-started.md | avg-sentence | 14.3
+docs/source/getting-started.md | long-share | 7.1
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 2.0
 docs/source/install.md | avg-sentence | 14.6
@@ -63,9 +63,9 @@ docs/source/platforms.md | avg-sentence | 20.7
 docs/source/platforms.md | long-share | 17.8
 docs/source/platforms.md | ids-per-k | 8.0
 docs/source/platforms.md | bold-per-k | 10.7
-docs/source/project-operations.md | avg-sentence | 20.4
-docs/source/project-operations.md | long-share | 15.4
-docs/source/project-operations.md | ids-per-k | 5.0
+docs/source/project-operations.md | avg-sentence | 20.2
+docs/source/project-operations.md | long-share | 14.6
+docs/source/project-operations.md | ids-per-k | 4.9
 docs/source/project-operations.md | bold-per-k | 6.4
 docs/source/support-matrix.md | avg-sentence | 16.0
 docs/source/support-matrix.md | long-share | 9.3

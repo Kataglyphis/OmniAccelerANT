@@ -201,7 +201,7 @@ The browser app at `/app/` ships its own inventory: `index.json` in `assets/web-
 `texts-<n>.json` chunks. Its licenses page lists it on the web instead of the native registry.
 `scripts/licenses/web-license-inventory.py --write --app <dir>` derives it from the files the directory
 ships, then checks it. `omni_web_app_build` runs it on `build/web`, and `build-docs-site.sh` runs it again
-as its last step on `doc/api/app`, so files staged into the app go above that line.
+as its last step on the site's `app/`, so files staged into the app go above that line.
 
 | Source | Where the list comes from | Texts |
 | --- | --- | --- |
@@ -361,44 +361,25 @@ What each kind of test proves, how to run it and what is not covered yet:
 
 ## Documentation Workflow
 
-Generate the docs, then preview them:
+Build and preview the site: [Getting Started](getting-started.md#6-build-api-docs).
 
-```bash
-bash scripts/linux/generate-docs.sh
-dhttpd --path doc/api --host 127.0.0.1 --port 8080
-```
+### Publishing
 
-**CI builds and publishes the site in [`docs.yml`](../../.github/workflows/docs.yml)**
-(2026-10-19) through the hub's reusable `build-docs.yml`
-([`docs-sites.md`](../../third_party/ANTfrastructure/docs/docs-sites.md)): it runs
-`scripts/linux/build-docs-site.sh` in the family image, which runs `generate-docs.sh` and then builds the
-web app into `doc/api/app` (see [Serving the web build](#serving-the-web-build)). The workflow adds the
-hub's `.htaccess` and 404 page, puts the isolated-app `.htaccess` into `app/`, fails on a dead internal
-link or anchor in `doc/api`, and uploads the site over FTP on a push to `develop` or `main`, never from a
-pull request. The Linux lane builds no docs (`--run-docs false`);
-`Invoke-LinuxLane.ps1 -Docs` still runs `generate-docs.sh` at the end of a local x64 lane.
+[`docs.yml`](../../.github/workflows/docs.yml) builds and publishes the site through the hub's reusable
+`build-docs.yml` ([docs sites](../../third_party/ANTfrastructure/docs/docs-sites.md)):
 
-**Planned work lives in [`BACKLOG.md`](../../BACKLOG.md)**, in the format ANTfrastructure's
+1. `scripts/linux/build-docs-site.sh` runs `generate-docs.sh` in the family image: the README and the guides
+   as pages, `dart doc` under `api/`.
+2. It builds the web app into the site's `app/` (see [Serving the web build](#serving-the-web-build)).
+3. The workflow adds the `.htaccess` files and the 404 page, and fails on a dead internal link or anchor.
+4. A push to `develop` or `main` uploads the site over FTP; a pull request never does.
+
+The Linux lane builds no docs (`--run-docs false`); `Invoke-LinuxLane.ps1 -Docs` still does, at the end of a
+local x64 lane.
+
+Planned work lives in [`BACKLOG.md`](../../BACKLOG.md), in the format ANTfrastructure's
 agentic loop consumes. The roadmap page the README's *Roadmap* pointed at was
 never filled in and was deleted on 2026-09-15; git history keeps it.
-
-### There is no Sphinx site here
-
-`docs/source/` is Markdown source for one consumer: the `dart doc` site that
-`scripts/linux/generate-docs.sh` builds, staging each guide listed in its `DARTDOC_BUILD_GUIDES`
-array. Add a guide by adding the file and one array row, never by reviving a second doc
-builder. The `sphinx-quickstart` scaffolding (`Makefile` and `make.bat` in `docs/`, `conf.py` and
-`index.rst` in `docs/source/`) was never invoked by a lane, workflow or script. Its files were
-deleted on 2026-09-15, and git history keeps them.
-
-If a Sphinx site is ever wanted, take the shared theme, not the standalone `press` theme the
-deleted `conf.py` named: it lives in [DocumANTation](https://github.com/Kataglyphis/DocumANTation),
-consumers vendor it as `third_party/DocumANTation` and install it through a docs-scoped
-requirements file (`-e ./third_party/DocumANTation/sphinx-kataglyphis-theme`), and `conf.py`
-reduces to `from sphinx_kataglyphis import setup_theme; setup_theme(globals(), ...)`.
-Docs-scoped because the root `requirements.txt` is gone for a reason: it only ever fed the
-cmake-format gate, which now takes its pinned set from the hub (§ *The CMake format gate*), and
-an unpinned root file next to a pinned shared one is exactly the drift that removal closed.
 
 ## Large tracked binaries
 

@@ -22,7 +22,7 @@ OmniAccelerANT is a Flutter frontend over native Rust/C++ inference and GStreame
 | `android/`, `linux/`, `windows/`, `web/` | Platform integration layers (`ios/` and `macos/` hold only generated plugin registrants — neither is a target) |
 | `scripts/` | Build, tooling, and documentation automation |
 | `docs/source/` | Human-authored guide pages included in generated docs |
-| `doc/api/` | Generated API and guide output: `scripts/linux/generate-docs.sh` runs the SDK's `dart doc`, `Build-Windows.ps1` a pub-activated `dartdoc` (see [Getting Started](getting-started.md#6-build-api-docs)) |
+| `.docs-markdown/html/`, `doc/api/` | The generated site and its API reference: `scripts/linux/generate-docs.sh` runs the SDK's `dart doc`, `Build-Windows.ps1` a pub-activated `dartdoc` (see [Getting Started](getting-started.md#6-build-api-docs)) |
 | `packages/kataglyphis_native_inference` | Flutter plugin (Android, Linux, Windows) that bridges native textures (and GStreamer on Android) to Dart; it links no inference library. Plain files and a `pubspec.yaml` path dependency, not a submodule |
 | `third_party/OxidANT` | Rust core (`oxidant` crate), bridged into `lib/src/rust/` by `flutter_rust_bridge` |
 | `third_party/ANTfrastructure` | Shared build images, container actions, and CI helpers |
@@ -50,7 +50,7 @@ What each target and accelerator can do, feature by feature, with the test or ba
 ## Where to Continue
 
 Set up a machine with [Getting Started](getting-started.md); every other guide is in the
-[docs map](../INTRODUCTION.md).
+[README's table](../../README.md#documentation).
 
 ## Literature
 

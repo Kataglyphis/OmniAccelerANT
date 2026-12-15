@@ -53,21 +53,26 @@ ObservANT? A release's package installs it:
 
 | Topic | Read |
 | --- | --- |
-| What it is, literature | [overview.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/overview.md) |
-| What runs where, with its test | [support-matrix.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md) |
-| Install: packages, MSI, MSIX | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
-| Unverified GPU variants, on request | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md#gpu-variants) |
-| Package licences | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md#quality-gates) |
-| Prerequisites, the lanes, the API docs | [getting-started.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md) |
-| Containers, bundles, Android, Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
-| ObservANT, the Rust webcam path, WebRTC | [camera-streaming.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md) |
-| The AI Playground: models, endpoints, GenAI | [ai-playground.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ai-playground.md) |
-| ESP32-S3 companion, camera and shared host toolchain | [esp32.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/esp32.md) |
-| What each test proves, shared PE fixtures | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |
-| Gates, releases, lanes, upgrades | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
+| What it is, the layout, literature | [overview.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/overview.md) |
+| Prerequisites, clone, first run | [getting-started.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md) |
+| A release's packages, the GPU variants | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
+| What runs where, and its test | [support-matrix.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md) |
+| Containers, Windows, Android, Raspberry Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
+| ObservANT in one minute | [camera-streaming.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md) |
+| The installable camera in full | [observant.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md) |
+| ObservANT as a Windows service | [observant-windows.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-windows.md) |
+| The WebRTC pipelines | [camera-webrtc.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-webrtc.md) |
+| The local webcam, without WebRTC | [camera-native.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-native.md) |
+| Benchmarks, and how CI tracks them | [camera-performance.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-performance.md) |
+| Language models: an endpoint, or on the device | [ai-playground.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ai-playground.md) |
+| The browser app: local inference, hosting, tests | [browser-port.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/browser-port.md) |
+| ESP32-S3 companion and camera firmware | [esp32.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/esp32.md) |
+| What each test proves, and the known gaps | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |
+| Every workflow, and which lane runs which test | [ci-lanes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ci-lanes.md) |
+| Gates, releases, local lanes | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
+| Dependency and bridge updates | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
+| Every shipped component | [third-party-components.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/third-party-components.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
-| Dependency and bridge updates, Renovate | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
-| The docs map and the other READMEs in the tree | [INTRODUCTION.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/INTRODUCTION.md) |
 | Rules for agents and contributors | [AGENTS.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/AGENTS.md) |
 | Known work | [BACKLOG.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/BACKLOG.md) |
 | Changes | [CHANGELOG.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/CHANGELOG.md) |

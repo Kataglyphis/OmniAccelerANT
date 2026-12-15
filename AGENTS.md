@@ -166,11 +166,11 @@ Run every check locally first, in the family image
 
 ## 6. Docs owned by this repo
 
-The guides are Markdown in `docs/source/`; [docs/INTRODUCTION.md](docs/INTRODUCTION.md), the site's start
-page, maps them.
+The guides are Markdown in `docs/source/`. The README is the site's start page, and its documentation table
+maps them ([structure](third_party/ANTfrastructure/docs/docs-site-structure.md)).
 
-- A new page joins `DARTDOC_BUILD_GUIDES` in `scripts/linux/generate-docs.sh` and that map.
-- The README is also the `dart doc` site's `index.html`: link with absolute GitHub URLs.
+- A new page gets a row in that table: the row is its card and its place in the sidebar.
+- `dart doc` shows the README too: link with absolute GitHub URLs.
 - `docs/source/support-matrix.md` renders `docs/parity.toml`; regenerate it with the hub's
   `parity_manifest.py --write`. Every cell is a test, an owner-approved n/a or an open backlog row.
 - `run-lint-gates.sh --agents-drift` holds this file to the tree: § 1 names every package, § 5 every
