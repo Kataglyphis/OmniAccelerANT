@@ -247,7 +247,7 @@ dart format --output=none --set-exit-if-changed $(git ls-files -- '*.dart' ':!:r
 **Never `dart format .`**: format the tracked files, as the command above and both lanes do
 (`code_quality_find_dart_files`, `Get-ProjectDartFiles`). Why, with this repo's run 33810449411
 (`Formatted 7404 files (627 changed)`):
-[`code-quality-tooling.md` § *`dart format`: the tracked files, in the floor's style*](../../third_party/ANTfrastructure/docs/code-quality-tooling.md#dart-format-the-tracked-files-in-the-floors-style).
+[`cpp-and-python-tooling.md` § *`dart format`: the tracked files, in the floor's style*](../../third_party/ANTfrastructure/docs/cpp-and-python-tooling.md#dart-format-the-tracked-files-in-the-floors-style).
 The list leaves out `rust_builder/` (Cargokit's 19 files); `flutter/` is untracked and
 `third_party/` holds gitlinks, so `git ls-files` lists neither. `dart analyze` honours the
 `analyzer.exclude` list in `analysis_options.yaml` and is not affected.
