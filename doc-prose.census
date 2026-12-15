@@ -1,9 +1,9 @@
 # <page> | <metric> | <value>: a value may only fall. verify_doc_prose.py --write lowers the rows.
-AGENTS.md | avg-sentence | 14.9
+AGENTS.md | avg-sentence | 14.8
 AGENTS.md | long-share | 2.8
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 3.8
-AGENTS.md | words | 2998
+AGENTS.md | words | 2996
 README.md | avg-sentence | 12.6
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
@@ -40,7 +40,7 @@ docs/source/esp32.md | avg-sentence | 16.9
 docs/source/esp32.md | long-share | 6.0
 docs/source/esp32.md | ids-per-k | 0.9
 docs/source/esp32.md | bold-per-k | 17.6
-docs/source/getting-started.md | avg-sentence | 15.4
+docs/source/getting-started.md | avg-sentence | 15.2
 docs/source/getting-started.md | long-share | 8.9
 docs/source/getting-started.md | ids-per-k | 2.0
 docs/source/getting-started.md | bold-per-k | 4.0
@@ -61,8 +61,8 @@ docs/source/overview.md | long-share | 3.0
 docs/source/overview.md | ids-per-k | 5.0
 docs/source/overview.md | bold-per-k | 9.0
 docs/source/platforms.md | avg-sentence | 20.7
-docs/source/platforms.md | long-share | 18.0
-docs/source/platforms.md | ids-per-k | 8.4
+docs/source/platforms.md | long-share | 17.9
+docs/source/platforms.md | ids-per-k | 8.3
 docs/source/platforms.md | bold-per-k | 10.7
 docs/source/project-operations.md | avg-sentence | 20.5
 docs/source/project-operations.md | long-share | 15.5

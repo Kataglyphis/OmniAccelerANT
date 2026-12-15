@@ -18,6 +18,8 @@ RUN_CODEQL="0"
 
 parse_omni_ci_options ci-container-run-web-linux "$@"
 
+require_container_run
+
 omni_ci_require validate_arch "$MATRIX_ARCH"
 
 STRICT_CHECKS="$(resolve_strict_checks "$STRICT_CHECKS")"

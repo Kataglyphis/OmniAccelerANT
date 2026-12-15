@@ -85,8 +85,9 @@ done
 
 t_case 'web rejects a requested scan that does not exist'
 web="${repo}/scripts/linux/ci/ci-container-run-web-linux.sh"
-t_assert_rc 2 bash "$web" --arch x64 --run-codeql true
-web_error="$(bash "$web" --arch x64 --run-codeql true 2>&1)" || :
+# The marker the CI image's runners set, so the refusal is the lane's and not the host-run guard's.
+t_assert_rc 2 env KATAGLYPHIS_IN_CONTAINER=1 bash "$web" --arch x64 --run-codeql true
+web_error="$(KATAGLYPHIS_IN_CONTAINER=1 bash "$web" --arch x64 --run-codeql true 2>&1)" || :
 t_assert_contains "$web_error" 'implements no CodeQL scan'
 t_assert_rc 0 bash "$web" --run-codeql false --help
 

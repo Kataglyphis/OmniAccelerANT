@@ -373,7 +373,10 @@ $engineArgs = @(
 	'run', '--name', $ContainerName
 ) + $userArgs + $privilegedArgs + $deviceArgs + @(
 	'--platform', $platform
-) + $ciEnvArgs + @($Env | ForEach-Object { '-e'; $_ }) + @(
+) + $ciEnvArgs + @(
+	# The hub's run-in-linux-container action sets it on every lane, outside extra-args; the lane scripts' guard reads it.
+	'-e', 'KATAGLYPHIS_IN_CONTAINER=1'
+) + @($Env | ForEach-Object { '-e'; $_ }) + @(
 	'-v', "${repoRoot}:/workspace"
 ) + $volumeArgs + @(
 	'-w', '/workspace',
