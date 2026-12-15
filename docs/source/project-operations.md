@@ -772,8 +772,8 @@ android and web lanes do not read it.
 **arm64 locally needs QEMU registered once per VM boot**, and an emulated arm64 run produces tar
 and deb, never flatpak or AppImage: bubblewrap and static-PIE fail under `qemu-user`. CI's arm64
 build runs on a real `ubuntu-26.04-arm` runner. The registration, the pull sizes and both error
-messages: [§ *Registering arm64 emulation*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#registering-arm64-emulation-in-ranchers-vm-per-vm-boot)
-and [§ *Emulated arm64 cannot run bubblewrap or static-PIE*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#emulated-arm64-cannot-run-bubblewrap-or-static-pie).
+messages: [§ *QEMU binfmt*](../../third_party/ANTfrastructure/docs/cross-build-verification.md#foreign-arch-execution-needs-qemu-binfmt--registered-without-sudo)
+and [§ *Emulated arm64 cannot run bubblewrap or static-PIE*](../../third_party/ANTfrastructure/docs/linux-containers-on-windows.md#emulated-arm64-cannot-run-bubblewrap-or-static-pie).
 
 **Everything write-heavy must stay off the host mount.** A bind-mounted Windows drive cannot do
 `utime`, `chmod` or `fchmod` for the container uid, and each surfaces as a different, misleading
@@ -801,14 +801,14 @@ host, `(Get-Item pubspec.lock).LastWriteTime = Get-Date`, and rerun; the next ru
 fresh clone never has the skew.
 
 **`-v name:/path` is a bind under Windows nerdctl**
-([§ *`-v name:/path` is a bind*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#-v-namepath-is-a-bind-under-windows-nerdctl); the
+(the
 measurement was this lane's), so `Invoke-LinuxLane.ps1` always spells the mount
 `--mount type=volume,source=…,target=…`. Mounting `build/` makes `flutter clean` log `Device or
 resource busy (errno 16)` on every run: cosmetic.
 
 **A mount that resolves but is empty** is `D:` missing from containerd's own mount namespace, or
 a WSL path where nerdctl wants `D:\…`:
-[§ *An empty mount is not a missing drive*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#an-empty-mount-is-not-a-missing-drive). A `wsl:
+[§ *An empty mount is not a missing drive*](../../third_party/ANTfrastructure/docs/linux-containers-on-windows.md#an-empty-mount-is-not-a-missing-drive). A `wsl:
 Failed to translate '<cwd>'` line in the output is noise, not a failed mount.
 
 **Flutter comes from the image, and this repo does not have an opinion about which version.**
@@ -1073,8 +1073,8 @@ Measured on the Linux host, native lane x64, `-PackageFormats tar -SkipDocs`, 20
 `name=rootless` on a non-Windows host. The two flags the driver passes, why, and both error messages:
 [`linux-build-basics.md` § *A lane under a rootless engine*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#a-lane-under-a-rootless-engine-on-a-linux-host-runs-as-root).
 
-**The android lane needs KVM in Rancher's VM, once per VM boot**
-([§ *KVM in Rancher's VM*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#kvm-in-ranchers-vm-for-the-android-emulator-per-vm-boot));
+**The android lane needs KVM in the Linux VM, once per VM boot**
+([§ *KVM*](../../third_party/ANTfrastructure/docs/consumer-image-contract.md#the-android-emulator-runs-on-amd64-with-kvm));
 without it nerdctl refuses the run with `error stating device path: stat /dev/kvm`. CI's runners
 get the node's mode from `android.yml`'s udev rule; `-EmulatorSmoke false` skips the emulator.
 

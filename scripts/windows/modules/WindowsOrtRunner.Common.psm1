@@ -4,9 +4,11 @@
 
 Set-StrictMode -Version Latest
 
-$script:RunnerOrtFiles = @('onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll', 'onnxruntime-genai.dll')
+# The hub's Copy-ChainOrtBeside always adds the amd64 chain's DNNL provider and the oneDNN runtime it imports.
+$script:RunnerOrtFiles = @('onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll', 'onnxruntime-genai.dll', 'onnxruntime_providers_dnnl.dll', 'dnnl.dll')
+$script:RunnerDnnlFiles = @('onnxruntime_providers_dnnl.dll', 'dnnl.dll')
 $script:RunnerOrtStampName = 'ort-chain-stamp.json'
-$script:RunnerOrtStampSchema = 'omni-accelerant/ort-runner/3'
+$script:RunnerOrtStampSchema = 'omni-accelerant/ort-runner/4'
 $script:RunnerOrtLicenseNames = @('LICENSE', 'ThirdPartyNotices.txt')
 
 function Get-RunnerOrtFatal {
@@ -145,11 +147,21 @@ function Get-RunnerOrtCopyFinding {
     }
 }
 
+function Get-RunnerOrtSidecarFinding {
+    # dnnl.dll is no ORT-family name, so the family census never hashes it.
+    param([Parameter(Mandatory)][string] $RunnerDir, [Parameter(Mandatory)][hashtable] $Stamped)
+    foreach ($name in @($Stamped.Keys | Where-Object { -not (Test-OrtFamilyName -Name $_) })) {
+        $path = Join-Path $RunnerDir $name
+        if (-not (Test-Path -LiteralPath $path -PathType Leaf)) { continue }
+        if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Stamped[$name]) { "CHANGED $path differs from the stamped chain copy" }
+    }
+}
+
 function Get-RunnerOrtStampFinding {
     # G6 runs only over a tree already holding exactly the stamped bytes.
     param([Parameter(Mandatory)][string] $RunnerDir, [Parameter(Mandatory)][hashtable] $Stamped)
     $absent = @($Stamped.Keys | Where-Object { -not (Test-Path -LiteralPath (Join-Path $RunnerDir $_) -PathType Leaf) } | ForEach-Object { "MISSING $_ is stamped but absent from $RunnerDir" })
-    $family = @(Get-RunnerOrtFamilyFinding -RunnerDir $RunnerDir -Stamped $Stamped)
+    $family = @(Get-RunnerOrtFamilyFinding -RunnerDir $RunnerDir -Stamped $Stamped) + @(Get-RunnerOrtSidecarFinding -RunnerDir $RunnerDir -Stamped $Stamped)
     $absent + $family
     if ($absent.Count + $family.Count -eq 0) { Get-RunnerOrtCopyFinding -RunnerDir $RunnerDir -Stamped $Stamped }
 }
@@ -202,6 +214,30 @@ function Resolve-RunnerOrtLicense {
     return $dir
 }
 
+function Copy-RunnerDnnlRuntime {
+    <#
+    .SYNOPSIS
+        Copies the VC++ runtime the staged DNNL provider and dnnl.dll import, vcomp140.dll included, beside them; returns the copies.
+    .DESCRIPTION
+        A runner without the DNNL files gets nothing; an imported vcomp140.dll that no folder holds throws. SearchDirectory is the hub's Get-MsvcRedistSearchPath.
+    #>
+    [CmdletBinding()]
+    [OutputType([string[]])]
+    param([Parameter(Mandatory)][string] $RunnerDir, [Parameter(Mandatory)][string[]] $SearchDirectory)
+
+    $seeds = @($script:RunnerDnnlFiles | ForEach-Object { Join-Path $RunnerDir $_ } | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf })
+    if ($seeds.Count -eq 0) { return [string[]]@() }
+    $copied = @(Copy-PeImportClosure -Path $seeds -SearchDirectory $SearchDirectory -Destination $RunnerDir -Arch amd64)
+    # Copy-PeImportClosure leaves an unfound name to the device, and a clean PC has no OpenMP runtime.
+    foreach ($seed in $seeds) {
+        $openMp = @(Get-PeImportNames -Path $seed -IncludeDelayLoad | Where-Object { $_ -ieq 'vcomp140.dll' })
+        if ($openMp.Count -gt 0 -and -not (Test-Path -LiteralPath (Join-Path $RunnerDir 'vcomp140.dll') -PathType Leaf)) {
+            throw "MISSING $RunnerDir\vcomp140.dll: $(Split-Path -Leaf $seed) imports it, and no folder in $($SearchDirectory -join '; ') held it."
+        }
+    }
+    return [string[]]$copied
+}
+
 function Assert-RunnerOrtOverride {
     <#
     .SYNOPSIS
@@ -224,4 +260,4 @@ function Assert-RunnerOrtOverride {
     }
 }
 
-Export-ModuleMember -Function Invoke-RunnerOrtProof, Assert-RunnerOrtStamp, Resolve-RunnerOrtLicense, Assert-RunnerOrtOverride
+Export-ModuleMember -Function Invoke-RunnerOrtProof, Assert-RunnerOrtStamp, Resolve-RunnerOrtLicense, Copy-RunnerDnnlRuntime, Assert-RunnerOrtOverride

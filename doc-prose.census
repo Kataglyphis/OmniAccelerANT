@@ -3,7 +3,6 @@ AGENTS.md | avg-sentence | 12.7
 AGENTS.md | long-share | 1.1
 AGENTS.md | ids-per-k | 0.0
 AGENTS.md | bold-per-k | 0.0
-AGENTS.md | words | 1472
 README.md | avg-sentence | 12.6
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
@@ -61,8 +60,8 @@ docs/source/overview.md | long-share | 0.0
 docs/source/overview.md | ids-per-k | 1.0
 docs/source/overview.md | bold-per-k | 9.0
 docs/source/platforms.md | avg-sentence | 20.7
-docs/source/platforms.md | long-share | 18.0
-docs/source/platforms.md | ids-per-k | 8.1
+docs/source/platforms.md | long-share | 17.8
+docs/source/platforms.md | ids-per-k | 8.0
 docs/source/platforms.md | bold-per-k | 10.7
 docs/source/project-operations.md | avg-sentence | 20.4
 docs/source/project-operations.md | long-share | 15.4
