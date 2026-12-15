@@ -5,6 +5,23 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-15 — the x64 runner stamps the chain's DNNL files and ships the OpenMP runtime they import
+
+- The images from ANTfrastructure PR #745 build the amd64 chain ORT with the DNNL execution provider, and the hub's
+  `Copy-ChainOrtBeside` always stages `onnxruntime_providers_dnnl.dll` and `dnnl.dll`. G6 called the provider
+  `STRAY … is not a stamped chain file` (hub issue #757), so no `ort-chain-stamp.json` was written either.
+- The runner stamp (`WindowsOrtRunner.Common`, schema `ort-runner/4`) covers both files. `dnnl.dll` is no ORT-family
+  name, so a host re-check hashes it separately.
+- `Copy-RunnerDnnlRuntime` copies what the DNNL files import from the VS redist into the runner, `vcomp140.dll` from
+  `Microsoft.VC*.OpenMP` included, through the hub's `Copy-PeImportClosure` over `Get-MsvcRedistSearchPath`; it
+  refuses a runner whose `dnnl.dll` imports `vcomp140.dll` when no folder holds it. This needs the hub commit that adds
+  `Get-MsvcRedistSearchPath`.
+- A GPU installer proves the DNNL files and `vcomp140.dll` byte for byte like the other runtime files.
+- `native-components.json` lists the DNNL provider under ONNX Runtime, `vcomp140.dll` under the VC++ runtime and a new
+  oneDNN entry with its v3.0.1 `LICENSE` and `THIRD-PARTY-PROGRAMS`.
+- The regenerated inventory also takes serde 1.0.230 from the OxidANT pin c38283ee moved: develop's `--check` failed
+  on that input already.
+
 ### 2026-12-14 — local runs go through the CI image, with both sccache levels
 
 - The hub pin moves from f856f6d54 to 0aa933283, whose `run-in-ci-image.sh` mounts the host's sccache S3 key, keeps

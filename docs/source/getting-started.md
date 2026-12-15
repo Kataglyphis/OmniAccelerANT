@@ -57,7 +57,7 @@ A local Linux lane on a Windows host needs Rancher Desktop's engine, the repo's 
 *containerd's own* mount namespace, and QEMU binfmt registered for an arm64 run. Fixes:
 [`project-operations.md`](project-operations.md) § *The Linux lane, locally*; the reasoning is
 ANTfrastructure's
-[`rancher-desktop-linux-containers.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/rancher-desktop-linux-containers.md).
+[`linux-containers-on-windows.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/linux-containers-on-windows.md).
 The last two are lost on a VM restart, and silently: you get a bind mount that resolves and is
 empty, or an arm64 container running x86-64 binaries.
 
