@@ -383,7 +383,7 @@ never filled in and was deleted on 2026-09-15; git history keeps it.
 
 ## Large tracked binaries
 
-Measured 2026-10-17: **1.5 MiB in 22 tracked binary files**, after the 8-bit app icon and the
+Measured 2026-10-17: 1.5 MiB in 22 tracked binary files, after the 8-bit app icon and the
 removal of two images nothing referenced (below); 2026-10-12 counted 4.7 MiB and 2026-09-15
 148 MiB. The 0.7 MiB `sqlite3.wasm` in `web/` left it afterwards. The inventory:
 
