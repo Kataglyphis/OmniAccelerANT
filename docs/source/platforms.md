@@ -273,7 +273,9 @@ project) carries the one-line version of each.
   later run repeats. AccelerANTgine configured twice in `:latest` missed 21 of 32 such compiles
   the second time (2026-10-16); the lane configures three times (release, the integration test's
   debug, the performance test's profile). Every real source hits and the checks are tiny; raising
-  `SCCACHE_CACHE_SIZE` changed nothing (d8044b1, reverted in 7badf5f).
+  `SCCACHE_CACHE_SIZE` changed nothing (d8044b1, reverted in 7badf5f). Every host runs the same
+  two sccache levels, GCC included: see
+  [ANTfrastructure's sccache standard](../../third_party/ANTfrastructure/docs/sccache-standard.md).
 
 - **A single-arch image tag looks exactly like broken code.** Until 2026-09-04
   `ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest-cross` was amd64-only, so both matrix rows
@@ -634,6 +636,9 @@ rule 2026-09-23). Never copy an ORT into the runner by hand.
   (`WindowsOrtPayload.Common`, this repo's own code until 2026-09-25).
   `Copy-ChainGenAiBeside` then adds the chain's `onnxruntime-genai.dll`, which the ORT staging
   removes as an ORT-family DLL; the runner stamp covers it (2026-11-30).
+  On amd64 the staging also copies the DNNL provider and its oneDNN library; the runner stamp covers both.
+  `Copy-RunnerDnnlRuntime` then copies their VC++ imports from the VS redist, the
+  OpenMP runtime `vcomp140.dll` included.
 - **Proof.** ANTfrastructure's G6 census (`Test-OrtProvenanceTree` in
   `WindowsOrtProvenance.Common`) then proves the whole runner against the image's chain ORT, byte
   for byte, and that every importer finds it beside the exe; the pass is stamped in

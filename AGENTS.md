@@ -32,7 +32,7 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
 | --- | --- |
 | The Windows image, Stevedore, isolation, teardown | [windows-builds.md](third_party/ANTfrastructure/docs/windows-builds.md), [windows-container-build-performance.md](third_party/ANTfrastructure/docs/windows-container-build-performance.md) |
 | An error message from a lane: symptom, cause, fix | [failure-modes.md](third_party/ANTfrastructure/docs/failure-modes.md) |
-| Linux containers, Rancher Desktop, an empty bind mount | [linux-build-basics.md](third_party/ANTfrastructure/docs/linux-build-basics.md), [rancher-desktop-linux-containers.md](third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#an-empty-mount-is-not-a-missing-drive) |
+| Linux containers, WSL containers, an empty bind mount | [linux-build-basics.md](third_party/ANTfrastructure/docs/linux-build-basics.md), [linux-containers-on-windows.md](third_party/ANTfrastructure/docs/linux-containers-on-windows.md#an-empty-mount-is-not-a-missing-drive) |
 | Lanes, `[ci <lane>]` tokens, releases, docs sites | [branch-and-release-strategy.md](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), [docs-sites.md](third_party/ANTfrastructure/docs/docs-sites.md) |
 | Background jobs | [hub § no ghosts](third_party/ANTfrastructure/AGENTS.md#background-jobs-and-test-processes-no-ghosts) |
 | Dependency upgrades | [dependency-updates.md](third_party/ANTfrastructure/docs/dependency-updates.md) |
@@ -141,6 +141,7 @@ Run every check locally first, in the family image
 | Task | Command | Runs in |
 | --- | --- | --- |
 | Native Linux lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1` (`-Arch arm64` needs QEMU) | CI image |
+| Any command with both sccache levels, on Linux ([standard](third_party/ANTfrastructure/docs/sccache-standard.md); a host run is refused) | `bash scripts/linux/run-in-container.sh <command>` | CI image |
 | Android or web lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -Lane android` (or `-Lane web`) | CI image |
 | Check a lane against its workflow | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -CheckParity` | host |
 | Dart gate alone | `pwsh scripts/windows/Invoke-DartChecks.ps1` | CI image |

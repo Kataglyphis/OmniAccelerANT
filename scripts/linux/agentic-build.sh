@@ -5,6 +5,9 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
+# shellcheck source=scripts/linux/lib/cli-common.sh
+source "${SCRIPT_DIR}/lib/cli-common.sh"
+require_container_run
 
 PRESET=""
 while [[ $# -gt 0 ]]; do

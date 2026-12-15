@@ -64,7 +64,7 @@ Import-BuildModule @(
     'WindowsFlutterAot.Common'  # project-local: the installed AOT snapshot matches the current kernel
 )
 # G6 and the hub's chain-ORT staging beside the exe; an older hub pin lacks them.
-try { Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common') } catch {
+try { Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common') } catch {
     throw "This build needs ANTfrastructure's WindowsOrtProvenance.Common (G6) and WindowsOrtPayload.Common (hub commit 73a8dd74 of 2026-09-25, third_party/ANTfrastructure/docs/onnxruntime-single-source.md § The shared Windows glue); move third_party/ANTfrastructure to it or later. ($($_.Exception.Message))"
 }
 
@@ -621,11 +621,13 @@ try {
             $null = Copy-ChainOrtBeside @stage
             # The text generator dlopens GenAI beside the exe; it must follow ORT, whose staging clears it.
             $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $currentBuildDirFull
+            # The flutter build runs without a VS developer shell, so the hub finds the CRT and OpenMP redist itself.
+            $dnnlRuntime = @(Copy-RunnerDnnlRuntime -RunnerDir $currentBuildDirFull -SearchDirectory (Get-MsvcRedistSearchPath -PackageArch x64))
             $proof = Invoke-RunnerOrtProof @proofArgs
             if ($OrtProvider -eq 'directml' -and -not (Test-Path -LiteralPath (Join-Path $currentBuildDirFull 'DirectML.dll') -PathType Leaf)) {
                 throw 'The selected DirectML runtime was not staged beside the runner.'
             }
-            Write-BuildLog -Context $context -Message "Chain ONNX Runtime staged from $env:ONNX_ROOT and proved by G6: $(@($proof.Stamp.sha256.Keys) -join ', ')"
+            Write-BuildLog -Context $context -Message "Chain ONNX Runtime staged from $env:ONNX_ROOT and proved by G6: $(@($proof.Stamp.sha256.Keys) -join ', '); DNNL's VC++ runtime: $(@($dnnlRuntime | ForEach-Object { Split-Path -Leaf $_ }) -join ', ')"
         }
 
         if (-not $SkipTests) {

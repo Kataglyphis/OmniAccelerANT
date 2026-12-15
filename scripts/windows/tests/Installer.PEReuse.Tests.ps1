@@ -47,6 +47,8 @@ BeforeAll {
         foreach ($name in 'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'onnxruntime_providers_cuda.dll', 'ort-chain-stamp.json', 'omni_accelerant.exe', 'oxidant.dll') {
             $text.Contains("'$name'") | Should -Be $true
         }
+        # A GPU package proves the DNNL files and vcomp140.dll byte for byte too, and its provider set includes DNNL.
+        $text.Contains("foreach (`$optional in 'DirectML.dll', 'onnxruntime-genai.dll', 'onnxruntime_providers_dnnl.dll', 'dnnl.dll', 'vcomp140.dll')") | Should -Be $true
         $text.Contains("[ValidateSet('cpu', 'cuda', 'directml')][string]`$OrtProvider = 'cpu'") | Should -Be $true
         $text.Contains("Resolve-BuildModule -Name 'WindowsPackageBinary.Common'") | Should -Be $true
         $text.Contains('"$base-$vendor"') | Should -Be $true
