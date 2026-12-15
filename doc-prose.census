@@ -64,7 +64,7 @@ docs/source/platforms.md | avg-sentence | 20.7
 docs/source/platforms.md | long-share | 17.8
 docs/source/platforms.md | ids-per-k | 8.3
 docs/source/platforms.md | bold-per-k | 10.7
-docs/source/project-operations.md | avg-sentence | 20.5
+docs/source/project-operations.md | avg-sentence | 20.4
 docs/source/project-operations.md | long-share | 15.5
 docs/source/project-operations.md | ids-per-k | 5.7
 docs/source/project-operations.md | bold-per-k | 6.5
