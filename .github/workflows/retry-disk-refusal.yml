@@ -8,6 +8,7 @@ on:
       - 'Web · build \+ test'
       - 'Docs · build \+ publish'
       - 'Android · build \+ test'
+      - 'Nightly · develop when it moved'
     types: [completed]
 
 permissions:

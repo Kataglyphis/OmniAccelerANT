@@ -14,6 +14,21 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `gpu-packages.md` and `licences.md`; dependency and bridge updates moved into `upgrade-guide.md`. Run logs and old
   measurements went; the git history keeps them.
 
+### 2026-12-16 — CI runs in the family's three tiers
+
+- Tier 1 (pull requests into `develop` or `main`, pushes to `develop`): the cheap gates and `linux-x64.yml`,
+  whose clean-host package check moves to the nightly run. Every such workflow gets the family's
+  concurrency group, so a newer push cancels an older run except on `develop`.
+- Tier 2: `nightly.yml` at 01:41 UTC runs `linux-x64.yml` in full, `ort-license-mutations.yml`,
+  `code-quality-report.yml`, the docs site and `windows-x64.yml` when `develop` moved, then `Nightly verdict`.
+- The license mutations and the quality report skip their job on pull requests and pushes. They keep both
+  triggers, on `develop` and `main` only, for the hub's consumer-lanes gate.
+- `docs.yml` builds no site on a pull request or a `develop` push; the nightly run builds it, `main` publishes it.
+- `codeql.yml` scans `actions` and `c-cpp` through the hub's reusable workflow on Sundays and on `main`,
+  in place of GitHub's default setup.
+- `on-request.yml` has a group per run that never cancels, so each lane's own group still decides which request wins.
+- `docs.yml` has a group per ref that never cancels, so a publish never stops half-way.
+
 ### 2026-12-15 — the docs site uses the family's shared builder
 
 - The README shows the newest release in its Release row, by the

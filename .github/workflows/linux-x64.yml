@@ -2,7 +2,7 @@
 
 name: Linux x64 · build + test
 
-# The one lane every push to develop runs; release.yml calls it on main (third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
+# Tier 1 on PR and develop; no push to main, since release.yml calls it there; nightly.yml adds the heavy jobs.
 on:
   push:
     branches: ["develop"]
@@ -11,10 +11,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
-# Its own group per caller (github.workflow is the caller's name when called): a push cannot cancel a release run's lane.
+# Its own group per caller (github.workflow is the caller's name when called); develop's runs are never cancelled.
 concurrency:
   group: linux-x64-${{ github.ref }}-${{ github.workflow }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 # Read-only: the ghcr login uses its own secret, not GITHUB_TOKEN.
 permissions:
@@ -93,7 +93,7 @@ jobs:
           bash scripts/linux/tests/test-frb-codegen-preflight.sh
           python3 scripts/linux/tests/test-frb-codegen-real-git.py
 
-  # No needs: on lint, so a finding cannot skip the tests; keep `with:` flat `key: value` lines for Invoke-LinuxLane.ps1 -CheckParity.
+  # Tier 1's one config, as x64 release runs every app test; no needs: on lint, so a finding cannot skip tests; flat `with:` for -CheckParity.
   build:
     permissions:
       contents: read
@@ -116,6 +116,8 @@ jobs:
   clean-host:
     name: Packages on a clean Ubuntu 26.04 (x64)
     needs: build
+    # Heavy: nightly, dispatch and release.yml's push to main; a PR or develop push stops at the build.
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:

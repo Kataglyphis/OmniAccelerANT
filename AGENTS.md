@@ -162,7 +162,8 @@ Run every check locally first, in the family image
   `on-request.yml`, `release.yml`, `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml`,
   `gpu-receipt.yml`, `docs.yml`, `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`,
   `code-quality-report.yml`, `ort-license-mutations.yml`, `python-refactor.yml`, `renovate-entrypoint.yml`,
-  `submodule-pins.yml`, `retry-disk-refusal.yml`, `firmware.yml`, `android-kotlin.yml`.
+  `submodule-pins.yml`, `retry-disk-refusal.yml`, `firmware.yml`, `android-kotlin.yml`. Plus `nightly.yml`
+  and `codeql.yml`.
 
 ## 6. Docs owned by this repo
 

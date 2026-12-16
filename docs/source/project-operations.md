@@ -134,7 +134,8 @@ a missing package. The block also names every file `omni-observant-update` downl
 
 ## CodeQL, only on request
 
-The scan that traces a build takes hours and never runs in CI. Start it by hand:
+`codeql.yml` scans the workflows and the C++ sources every week and on `main`, without a build. The scan that traces a
+build takes hours and never runs in CI. Start it by hand:
 
 | Where | Command | Languages |
 | --- | --- | --- |
