@@ -39,7 +39,7 @@ docs/source/esp32.md | avg-sentence | 16.9
 docs/source/esp32.md | long-share | 6.0
 docs/source/esp32.md | ids-per-k | 0.9
 docs/source/esp32.md | bold-per-k | 17.6
-docs/source/getting-started.md | avg-sentence | 14.3
+docs/source/getting-started.md | avg-sentence | 14.0
 docs/source/getting-started.md | long-share | 7.1
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 2.0
@@ -63,10 +63,10 @@ docs/source/platforms.md | avg-sentence | 20.7
 docs/source/platforms.md | long-share | 17.8
 docs/source/platforms.md | ids-per-k | 8.0
 docs/source/platforms.md | bold-per-k | 10.7
-docs/source/project-operations.md | avg-sentence | 20.2
-docs/source/project-operations.md | long-share | 14.6
-docs/source/project-operations.md | ids-per-k | 4.9
-docs/source/project-operations.md | bold-per-k | 6.4
+docs/source/project-operations.md | avg-sentence | 10.9
+docs/source/project-operations.md | long-share | 0.0
+docs/source/project-operations.md | ids-per-k | 0.0
+docs/source/project-operations.md | bold-per-k | 1.0
 docs/source/support-matrix.md | avg-sentence | 16.0
 docs/source/support-matrix.md | long-share | 9.3
 docs/source/support-matrix.md | ids-per-k | 6.0
@@ -75,10 +75,10 @@ docs/source/testing.md | avg-sentence | 24.4
 docs/source/testing.md | long-share | 27.8
 docs/source/testing.md | ids-per-k | 0.0
 docs/source/testing.md | bold-per-k | 4.9
-docs/source/upgrade-guide.md | avg-sentence | 16.5
-docs/source/upgrade-guide.md | long-share | 11.5
+docs/source/upgrade-guide.md | avg-sentence | 10.5
+docs/source/upgrade-guide.md | long-share | 0.0
 docs/source/upgrade-guide.md | ids-per-k | 0.0
-docs/source/upgrade-guide.md | bold-per-k | 2.0
+docs/source/upgrade-guide.md | bold-per-k | 1.0
 firmware/esp32-s3-eye/rust_protocol/README.md | avg-sentence | 17.7
 firmware/esp32-s3-eye/rust_protocol/README.md | long-share | 7.1
 firmware/esp32-s3-eye/rust_protocol/README.md | ids-per-k | 0.0

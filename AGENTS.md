@@ -64,7 +64,7 @@ App and Rust core:
 - Pass a Rust `i64` as `PlatformInt64Util.from(...)`; only web catches a bare `int`.
 - Regenerate `lib/src/rust/` with `bash scripts/linux/generate-frb-bindings.sh` in the commit of an
   OxidANT pin that changes `src/api`; never with a floating codegen
-  ([project-operations.md](docs/source/project-operations.md#flutter_rust_bridge-version-mismatch)).
+  ([upgrade-guide.md](docs/source/upgrade-guide.md#flutter_rust_bridge-version-mismatch)).
 - A Rust crate rename changes `kDefaultExternalLibraryLoaderConfig` in `frb_generated.dart`, `[lib] name`
   and `RustDllName`/`RustPluginSubDir` in `Get-WindowsBuildConfig.ps1` together.
 - Fetch models through OxidANT's `models.lock`; never track one or name it in a script
@@ -75,7 +75,7 @@ App and Rust core:
 - Add a camera to [observant.md § Where it runs](docs/source/observant.md#where-it-runs); OxidANT's
   `observant` crate is the only WebRTC producer.
 
-Packages and licences ([project-operations.md](docs/source/project-operations.md#package-license-and-launcher-checks)):
+Packages and licences ([licences.md](docs/source/licences.md#what-each-package-must-carry)):
 
 - Regenerate `assets/licenses/` with `scripts/licenses/generate-third-party-licenses.py --write` after a
   lockfile, gitlink or native-table change; a new shipped native file needs its original text.
@@ -87,7 +87,7 @@ Packages and licences ([project-operations.md](docs/source/project-operations.md
   or a `patchelf` of it ([camera-native.md](docs/source/camera-native.md#linux-gpu-build-selection)).
 - `rust_builder/linux/oxidant-ort-devices.cmake` is the one reader of OxidANT's `ort-devices`.
 - Name GPU candidate artifacts by run attempt; never overwrite one
-  ([project-operations.md](docs/source/project-operations.md#package-license-and-launcher-checks)).
+  ([licences.md](docs/source/licences.md#what-each-package-must-carry)).
 - Derive launcher icons only from `images/logo.svg`.
 - Trust the hub's verdict on ObservANT's flatpak, never `flatpak-builder`'s exit code. Its `--device=all`
   comes through `KATAGLYPHIS_FLATPAK_FINISH_ARGS`.
@@ -149,7 +149,7 @@ Run every check locally first, in the family image
 | Run a Windows build | `.\scripts\windows\Start-Windows.ps1 -Configuration x64-ClangCL-Windows-Release` | Windows host |
 | Lint gates | `bash scripts/linux/run-lint-gates.sh` | host |
 | API docs and guides | `bash scripts/linux/generate-docs.sh` | CI image |
-| Renovate report | `.\scripts\windows\Invoke-Renovate.ps1` ([project-operations.md](docs/source/project-operations.md#dependency-upgrades-in-detail)) | CI image |
+| Renovate report | `.\scripts\windows\Invoke-Renovate.ps1` ([upgrade-guide.md](docs/source/upgrade-guide.md#dependency-upgrades)) | CI image |
 
 - Hooks, once per clone: `git config core.hooksPath scripts/git-hooks`. Stage by name,
   never `git add -A`.
@@ -174,5 +174,4 @@ maps them ([structure](third_party/ANTfrastructure/docs/docs-site-structure.md))
 - `docs/source/support-matrix.md` renders `docs/parity.toml`; regenerate it with the hub's
   `parity_manifest.py --write`. Every cell is a test, an owner-approved n/a or an open backlog row.
 - `run-lint-gates.sh --agents-drift` holds this file to the tree: § 1 names every package, § 5 every
-  workflow and program, the docs build list every page, `BACKLOG.md` every open `LAI-F` ID. Fix a finding
-  by naming the thing.
+  workflow and program, the docs build list every page, `BACKLOG.md` every open `LAI-F` ID.

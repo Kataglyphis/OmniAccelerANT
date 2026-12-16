@@ -234,7 +234,7 @@ Owned elsewhere:
   runs carry both: every format runs `--webcam-check` (a test-pattern frame through the plugin's texture and
   `knt_push_frame`, `ort on` the tuple's provider required) and `--text-check` on the tiny model with the GenAI
   provider, then the CPU when that one is refused; `gpu_hand_results.py` grades them into `results.json`, which
-  `gpu-receipt.yml` requires and uploads beside the unchanged receipt (project-operations.md § *GPU receipts*).
+  `gpu-receipt.yml` requires and uploads beside the unchanged receipt (gpu-packages.md § *GPU receipts*).
   No package can decode on its GPU yet: Linux and Windows NVIDIA lack GenAI's CUDA library, Windows AMD
   `D3D12Core.dll` (both hub CON332), and Linux AMD has no GenAI route (OxidANT, *GenAI on MIGraphX*), so every
   receipt is expected to record a CPU decode and why. Left: the owner's four hand runs; done when a receipt
@@ -274,7 +274,7 @@ Owned elsewhere:
   in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
   file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,
   stages a package only through the hub's `resolve-gpu-producer` and `stage_gpu_artifact.py`; `test-gpu-receipt-promotion.py`
-  dry-runs it with fake receipts (project-operations.md § *GPU receipts*). Since 2026-12-01 only a receipt run the
+  dry-runs it with fake receipts (gpu-packages.md § *GPU receipts*). Since 2026-12-01 only a receipt run the
   owner both dispatched and triggered counts (`pick-gpu-hand-receipt.py`), the owner is the environment's required
   reviewer, and the self-hosted `gpu-profile` jobs are gone. Left: the owner's hand runs. For a
   release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,

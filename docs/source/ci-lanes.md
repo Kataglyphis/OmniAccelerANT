@@ -29,7 +29,7 @@ debugger.
 | `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for |
 | `release.yml` | Every push to `main`; its `gpu-promote` job releases a GPU package only with the newest hand receipt |
 | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | Build unverified GPU candidates (NVIDIA and AMD x64; none for Linux arm64 NVIDIA), on request and from `release.yml` |
-| `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](project-operations.md#gpu-receipts)) |
+| `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |
 | `docs.yml` | Builds and publishes the docs site ([Documentation Workflow](project-operations.md#documentation-workflow)) |
 | `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`, `code-quality-report.yml` | The quality lanes below |
 | `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |

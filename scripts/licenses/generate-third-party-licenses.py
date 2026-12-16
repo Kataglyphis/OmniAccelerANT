@@ -349,7 +349,7 @@ def render_doc(index: dict[str, Any]) -> str:
         "lockfiles and `scripts/licenses/native-components.json`. The texts ship in every package as",
         "`assets/licenses/third-party-licenses.json` and its text files, and the app's licenses page lists them;",
         "Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:",
-        "[project operations](project-operations.md#third-party-license-inventory).",
+        "[licences.md](licences.md#the-third-party-inventory).",
         "",
         f"## Native code and data ({len(groups['native'])})",
         "",

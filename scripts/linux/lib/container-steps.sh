@@ -270,7 +270,7 @@ export_toolchain_env() {
   esac
 }
 
-# Opt-in KATAGLYPHIS_LINKER=lld|mold; after export_toolchain_env, so the probe and the Rust host link use clang (docs/source/project-operations.md § The Linux lanes, run locally).
+# Opt-in KATAGLYPHIS_LINKER=lld|mold; after export_toolchain_env, so the probe and the Rust host link use clang (docs/source/linux-lanes.md).
 setup_linker() {
   antfrastructure_source linux/scripts/lib/linker-select.sh || return 1
   linker_select_env

@@ -29,7 +29,7 @@ if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force
 $null = New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'gstreamer-1.0')
 & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $WorkspaceDir -RunnerDir $runtime
 
-# Target tree off the bind mount (docs/source/project-operations.md § The Linux lanes, run locally); the cross opt-in lets pkg-config read arm64 .pc files.
+# Target tree off the bind mount (docs/source/linux-lanes.md); the cross opt-in lets pkg-config read arm64 .pc files.
 $env:PKG_CONFIG_ALLOW_CROSS = '1'
 # As cargokit's patch does: OxidANT's release profile aborts on a panic, and the app must get it as a Dart exception.
 $env:CARGO_PROFILE_RELEASE_PANIC = 'unwind'

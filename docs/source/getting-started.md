@@ -52,12 +52,12 @@ the image. It uses both sccache levels, disk and S3
 ([standard](../../third_party/ANTfrastructure/docs/sccache-standard.md)). A host run is refused.
 
 The native Linux lane takes an opt-in linker, `Invoke-LinuxLane.ps1 -Env KATAGLYPHIS_LINKER=lld`
-(or `mold`), off in CI; what each buys: [`project-operations.md`](project-operations.md) § *The
-Linux lanes, run locally*.
+(or `mold`), off in CI; what each buys:
+[`linux-lanes.md`](linux-lanes.md#what-the-native-lane-checks).
 
 A local Linux lane on a Windows host needs Rancher Desktop's engine, the repo's drive visible to
 *containerd's own* mount namespace, and QEMU binfmt registered for an arm64 run. Fixes:
-[`project-operations.md`](project-operations.md) § *The Linux lane, locally*; the reasoning is
+[`linux-lanes.md`](linux-lanes.md#when-a-lane-fails); the reasoning is
 ANTfrastructure's
 [`linux-containers-on-windows.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/linux-containers-on-windows.md).
 The last two are lost on a VM restart, and silently: you get a bind mount that resolves and is

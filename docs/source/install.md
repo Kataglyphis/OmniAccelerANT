@@ -73,7 +73,7 @@ the certificate is not in `LocalMachine\TrustedPeople`; more failures:
 [ANTfrastructure's certificate notes](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/windows/scripts/certificates/README.md).
 Start it from the Start menu. Both installers are removed under *Settings* → *Apps*; the MSIX's
 identity is `Kataglyphis.OmniAccelerANT`. A GPU build installs beside it as `OmniAccelerANT NVIDIA` or
-`OmniAccelerANT AMD` ([variant identities](project-operations.md#package-license-and-launcher-checks)).
+`OmniAccelerANT AMD` ([variant identities](gpu-packages.md#the-candidates)).
 
 The MSI and the MSIX are separate installs of the same app; one of them is enough. The Windows lanes
 install both on x64 and arm64, start each from Program Files or its app entry and remove it again (`scripts/windows/Test-OmniAccelerANTInstallers.ps1`).
@@ -145,4 +145,4 @@ The packages above run inference on the CPU. GPU variants are separate, opt-in d
   BACKLOG TP-W3.8.
 
 How the GPU packages are built and checked: [Camera Streaming § *Linux GPU build selection*](camera-native.md#linux-gpu-build-selection)
-and [Project Operations](project-operations.md).
+and [Release Hygiene](project-operations.md#release-hygiene).

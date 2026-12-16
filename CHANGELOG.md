@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-16 — Project Operations is five short pages
+
+- The page of 11,000 words keeps the gates, docs, releases and git hooks. New beside it: `linux-lanes.md`, `web-build.md`,
+  `gpu-packages.md` and `licences.md`; dependency and bridge updates moved into `upgrade-guide.md`. Run logs and old
+  measurements went; the git history keeps them.
+
 ### 2026-12-15 — the docs site uses the family's shared builder
 
 - The README shows the newest release in its Release row, by the

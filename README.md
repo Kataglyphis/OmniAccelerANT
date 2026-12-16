@@ -69,7 +69,11 @@ ObservANT? A release's package installs it:
 | ESP32-S3 companion and camera firmware | [esp32.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/esp32.md) |
 | What each test proves, and the known gaps | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |
 | Every workflow, and which lane runs which test | [ci-lanes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ci-lanes.md) |
-| Gates, releases, local lanes | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
+| Gates, docs, releases, git hooks | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
+| The Linux, web and Android lanes on your machine | [linux-lanes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/linux-lanes.md) |
+| Building and serving the web app | [web-build.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/web-build.md) |
+| GPU packages and their receipts | [gpu-packages.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/gpu-packages.md) |
+| Licence texts in the packages | [licences.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/licences.md) |
 | Dependency and bridge updates | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
 | Every shipped component | [third-party-components.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/third-party-components.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |
