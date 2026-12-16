@@ -17,6 +17,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `docs.yml` builds no site on a pull request or a `develop` push; the nightly run builds it, `main` publishes it.
 - `codeql.yml` scans `actions` and `c-cpp` through the hub's reusable workflow on Sundays and on `main`,
   in place of GitHub's default setup.
+- `on-request.yml` has a group per run that never cancels, so each lane's own group still decides which request wins.
+- `docs.yml` has a group per ref that never cancels, so a publish never stops half-way.
 
 ### 2026-12-15 — the docs site uses the family's shared builder
 

@@ -12,7 +12,10 @@ on:
   workflow_dispatch:
   workflow_call:
 
-# No workflow-level concurrency: cancelling a run would cancel a publish half-way; build-docs.yml groups its jobs itself.
+# A group that never cancels: cancelling a run would cancel a publish half-way; build-docs.yml groups its jobs itself.
+concurrency:
+  group: docs-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: false
 jobs:
   docs:
     uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
