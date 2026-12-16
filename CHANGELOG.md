@@ -7,6 +7,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ### 2026-12-15 — the docs site uses the family's shared builder
 
+- The README shows the newest release in its Release row, by the
+  [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
 - The site is built by the hub's markdown builder (`builder: markdown`, `api: dartdoc`): the README is the start page, its
   documentation table the cards and the sidebar, and the API reference sits under `api/`. It looks and works like every
   other docs site of the family.
