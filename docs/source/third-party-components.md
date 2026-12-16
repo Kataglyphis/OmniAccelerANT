@@ -537,11 +537,11 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | zune-inflate | 0.2.54 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |
 | zune-jpeg | 0.5.15 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |
 
-## Dart packages (123)
+## Dart packages (121)
 
 | Package | Version | Source |
 | --- | --- | --- |
-| anthology | 2.0.0 | path |
+| anthology | 3.0.0 | path |
 | archive | 4.7.1 | https://pub.dev |
 | args | 2.7.0 | https://pub.dev |
 | async | 2.13.1 | https://pub.dev |
@@ -558,7 +558,6 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | csv | 8.0.0 | https://pub.dev |
 | cupertino_icons | 2.0.0 | https://pub.dev |
 | cupertino_ui | 1.1.7 | https://pub.dev |
-| equatable | 3.0.0 | https://pub.dev |
 | fake_async | 1.3.3 | https://pub.dev |
 | ffi | 2.2.0 | https://pub.dev |
 | file | 7.0.1 | https://pub.dev |
@@ -571,7 +570,6 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | file_selector_platform_interface | 2.7.0 | https://pub.dev |
 | file_selector_web | 0.9.5 | https://pub.dev |
 | file_selector_windows | 0.9.3+6 | https://pub.dev |
-| fl_chart | 1.3.2 | https://pub.dev |
 | flutter | 0.0.0 | sdk |
 | flutter_driver | 0.0.0 | sdk |
 | flutter_highlight | 0.7.0 | https://pub.dev |
