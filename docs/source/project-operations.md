@@ -372,7 +372,8 @@ Build and preview the site: [Getting Started](getting-started.md#6-build-api-doc
    as pages, `dart doc` under `api/`.
 2. It builds the web app into the site's `app/` (see [Serving the web build](#serving-the-web-build)).
 3. The workflow adds the `.htaccess` files and the 404 page, and fails on a dead internal link or anchor.
-4. A push to `develop` or `main` uploads the site over FTP; a pull request never does.
+4. A push to `main` uploads the site over FTP. The nightly run builds and checks it without an upload, and a
+   pull request does not build it.
 
 The Linux lane builds no docs (`--run-docs false`); `Invoke-LinuxLane.ps1 -Docs` still does, at the end of a
 local x64 lane.
@@ -542,7 +543,7 @@ validate what it assigns. `test-entry-options.sh` grades the contract, each scri
 
 **Branches, CI rounds and releases** follow the family's rule (owner, 2026-10-15):
 [`branch-and-release-strategy.md`](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
-Here every push to `develop` runs `linux-x64.yml` and `docs.yml`, and `on-request.yml` reads the
+Here every push to `develop` runs `linux-x64.yml` and the gates, `nightly.yml` the heavy lanes, and `on-request.yml` reads the
 `[ci <lane>]` tokens. Between releases `main` trails `develop` by design (416 commits on
 2026-10-05). Neither branch is protected (owner, 2026-10-05).
 
@@ -811,7 +812,9 @@ Android run: § *The Linux lane, locally*.
 
 ## CodeQL, only on request
 
-**CodeQL runs only when asked for, and never in CI (owner directive 2026-09-17).**
+**CodeQL runs only when asked for, and never in CI (owner directive 2026-09-17).** That is the build-traced
+scan below. `codeql.yml` is separate: the hub's build-mode-none scan of `actions` and `c-cpp`, weekly
+and on `main`, in place of GitHub's default setup.
 `scripts/linux/codeql/codeql-android.sh` installs the CLI (`CODEQL_CLI_VERSION` in
 `scripts/linux/tool-pins.env`, unzipped only after the sha256 from the release's checksum file
 matches; x86_64 and aarch64), builds a `--db-cluster` for **c, cpp

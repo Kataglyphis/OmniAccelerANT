@@ -7,7 +7,22 @@ Which lane runs which test: [§ What each lane tests](#what-each-lane-tests).
 
 ## When the lanes run
 
-A push to `develop` runs Linux x64 alone, plus the gates. A change to Windows-, arm64-, Android- or
+CI runs in the family's three tiers
+([nightly](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md#nightly)):
+
+- **Tier 1**, every pull request into `develop` or `main` and every push to `develop`: the cheap gates
+  (`python-static.yml`, `powershell-quality.yml`, `security-audit.yml`, `renovate-entrypoint.yml`,
+  `submodule-pins.yml`) and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
+  every app test. A newer push to a branch or pull request cancels the older run; `develop`'s runs
+  are never cancelled.
+- **Tier 2**, `nightly.yml` at 01:41 UTC when `develop` moved: `linux-x64.yml` with its clean-host
+  package check, `ort-license-mutations.yml`, `code-quality-report.yml`, the full docs site and
+  `windows-x64.yml`. The first two keep push and pull request triggers on `main` and `develop`, where
+  their job skips, because the hub's consumer-lanes gate still asks for them. Its `Nightly verdict` job grades the night.
+- **Tier 3**, every push to `main`: `release.yml` runs every lane, `docs.yml` publishes the site, and
+  `codeql.yml` scans. CodeQL also runs on Sundays at 03:41 UTC.
+
+A change to Windows-, arm64-, Android- or
 web-only code asks for its lane in its commit message: `[ci windows]`, `[ci arm64]`, `[ci android]`,
 `[ci web]` or `[ci all]`. `on-request.yml` reads that token and starts the lanes.
 Its `badges` job then writes each lane's last result to `badges/<lane>.json` on the `gh-pages` branch, and the
@@ -30,7 +45,9 @@ debugger.
 | `release.yml` | Every push to `main`; its `gpu-promote` job releases a GPU package only with the newest hand receipt |
 | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | Build unverified GPU candidates (NVIDIA and AMD x64; none for Linux arm64 NVIDIA), on request and from `release.yml` |
 | `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](project-operations.md#gpu-receipts)) |
-| `docs.yml` | Builds and publishes the docs site ([Documentation Workflow](project-operations.md#documentation-workflow)) |
+| `nightly.yml` | Tier 2: the heavy lanes when `develop` moved, then `Nightly verdict` |
+| `codeql.yml` | CodeQL for `actions` and `c-cpp` through the hub's reusable workflow, weekly and on `main` |
+| `docs.yml` | Builds the docs site nightly and publishes it from `main` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
 | `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`, `code-quality-report.yml` | The quality lanes below |
 | `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |
 | `python-refactor.yml` | An on-demand preview that publishes nothing |
@@ -84,7 +101,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 
 ## Security audit
 
-`security-audit.yml` calls the hub's reusable `security-audit.yml` on push, pull request, Mondays
+`security-audit.yml` calls the hub's reusable `security-audit.yml` in tier 1, on Mondays
 and dispatch. It scans with the hub-pinned osv-scanner:
 
 - both `pubspec.lock` files and `rust_builder/cargokit/build_tool/pubspec.lock`;
@@ -102,7 +119,7 @@ The lint gates enforce the hub's `sha-pin` workflow convention: every third-part
 
 ## Python static analysis
 
-`python-static.yml` calls the hub's reusable `python-static.yml` with `strict: true` on push, PR and
+`python-static.yml` calls the hub's reusable `python-static.yml` with `strict: true` in tier 1 and on
 dispatch. One Ruff finding or ty diagnostic in a tracked `.py` file fails the lane.
 
 Locally: `bash third_party/ANTfrastructure/linux/scripts/python-static.sh --root "$PWD" --strict`.
