@@ -77,7 +77,7 @@ flutter_launcher_icons:
     icon_size: 256
 
 msix_config:
-  # Build-Windows.ps1 owns the build; msix only packages. See docs/source/platforms.md § Windows build-step traps and MSIX packaging.
+  # Build-Windows.ps1 owns the build; msix only packages. See docs/source/windows-builds.md § The app's Windows installers.
   build_windows: false
   display_name: OmniAccelerANT
   publisher_display_name: Kataglyphis

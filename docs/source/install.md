@@ -2,7 +2,7 @@
 
 How to install the OmniAccelerANT app from a [release](https://github.com/Kataglyphis/OmniAccelerANT/releases),
 start it the first time, and get the camera and the AI page going. Only want the camera server?
-That is ObservANT: [a new camera in five steps](observant.md#installing-it). Building the app
+That is ObservANT: [a new camera in four steps](observant-install.md#a-new-camera-in-four-steps). Building the app
 yourself: [Getting Started](getting-started.md).
 
 Every release carries a `SHA256SUMS`. Check a download before installing it:

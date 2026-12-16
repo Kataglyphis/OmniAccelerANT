@@ -90,7 +90,7 @@ $outputDirs = if ($TestsOnly) {
     @('logs', 'build/windows/x64/runner', 'build/windows/x64/plugins', 'build/windows/x64/bin')
 }
 
-# See docs/source/platforms.md § Tar-pipe inbound exclusions
+# See docs/source/windows-builds.md § Tar-pipe inbound exclusions
 $inboundExclude = @(
     '.git/modules', '.git/objects/pack', '.git/objects/??',
     'ephemeral', '.dart_tool', '.venv', 'doc/api', 'third_party/DocumANTation',

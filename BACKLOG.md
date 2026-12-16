@@ -21,9 +21,9 @@ installed and tested on `windows-11-arm` and its MSIX checked (2026-10-16). Thes
 what the owner's goal still lacks.
 
 - [b] **A USB webcam through `camera = "auto"` on amd64 or arm64.** Proven on riscv64:
-  on 2026-10-13 mintberrycrunch's unit found its C270 by itself (`v4l2src /dev/video9 (C270
+  on 2026-10-13 the riscv64 board's unit found its C270 by itself (`v4l2src /dev/video9 (C270
   HD WEBCAM)`), `/healthz` named it and headless Chrome played 767 frames. The test Pi and
-  tabblscatcam have Pi cameras only. Blocked on a UVC camera at an amd64 or arm64 board.
+  the second Pi 5 have Pi cameras only. Blocked on a UVC camera at an amd64 or arm64 board.
   Done when `/healthz` names it there and a browser plays it.
 - [b] **A real cat's arrival on the owner's phone, picture first and video after.** Since
   2026-10-12 the test Pi's ObservANT posts to the owner's Home Assistant, whose automation
@@ -98,8 +98,8 @@ what the owner's goal still lacks.
   - It has no boot service and no Pi camera by design; those stay with the .deb and the
     AppImage.
 
-- [b] **The riscv64 `.deb` is built by hand, on the board.** mintberrycrunch built and runs it
-  (2026-10-13; observant.md § *Field tests on real boards*), but no lane builds or install-tests it:
+- [b] **The riscv64 `.deb` is built by hand, on the board.** the riscv64 board built and runs it
+  (2026-10-13; observant.md § *Where it runs*), but no lane builds or install-tests it:
   GitHub has no riscv64 runner, `test-observant-package.sh` needs the AppImage, the flatpak and a
   Chrome for Testing that riscv64 lacks, and a Raspberry Pi 5 cannot emulate the image (16 KiB
   pages, `third_party/OxidANT/docs/ci.md` § *The riscv64 lane*). A 4 KiB-page host could run
@@ -109,11 +109,11 @@ what the owner's goal still lacks.
 - [b] **A cheaper model, or a cheaper picture.** Measured 2026-10-14 at 01:00, one minute
   each, CPU of the service process:
   - the test Pi (Pi 5, imx219, rotate 180, dark): 3 % of a core, no model run;
-  - tabblscatcam (imx708, rotate 270): 21 %, no model run: resampling the turned picture,
+  - the second Pi 5 (imx708, rotate 270): 21 %, no model run: resampling the turned picture,
     not the model. Since the camera captures 480x360 when turned a quarter (OxidANT
     `capture_size`, 2026-10-14) it is 4 % at night and 10 % by day with 11 model runs a
     minute; by daylight its turned picture is upright, undistorted and bordered as before;
-  - mintberrycrunch (riscv64, C270, lit): 16 % of one of 8 cores, 12 model runs a minute.
+  - the riscv64 board (SpacemiT K3, C270, lit): 16 % of one of 8 cores, 12 model runs a minute.
 
   The model stays at 640x640. Measured 2026-10-15 with ModelANT c9b81a4 (whose `--size` export
   works since) on the 11 real arrival pictures of 2026-10-14, Pi 5, 2 threads, at the

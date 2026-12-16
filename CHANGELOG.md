@@ -5,8 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-### 2026-12-16 — Project Operations is five short pages
+### 2026-12-16 — the long pages are short ones
 
+- ObservANT's page is split too: `observant.md` (what it does), `observant-install.md`, `observant-alerts.md` and
+  `observant-packaging.md`. It names boards, not the machines they are.
 - The page of 11,000 words keeps the gates, docs, releases and git hooks. New beside it: `linux-lanes.md`, `web-build.md`,
   `gpu-packages.md` and `licences.md`; dependency and bridge updates moved into `upgrade-guide.md`. Run logs and old
   measurements went; the git history keeps them.

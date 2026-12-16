@@ -180,4 +180,4 @@ cross-build in the hub's arm64 container. The app builds on `windows-11-arm` wit
 `Build-WindowsArm64App.ps1`, never a plain `flutter build windows`, which picks MSVC. The device runs
 the tests x64 runs.
 
-Both Windows lanes with their measurements: [Platforms](platforms.md#the-windows-lanes-in-detail).
+Both Windows lanes with their measurements: [Platforms](windows-builds.md#the-ci-lanes).

@@ -5,7 +5,7 @@ WebRTC streaming and inference pipelines for Kataglyphis.
 The ObservANT in one minute: A board with a camera runs the `omni-observant`
 service: it finds the camera, looks for cats with a detection model and serves the web app
 on port 8080.
-- Install: [a new camera in five steps](observant.md#installing-it): the release's `.deb` on Debian,
+- Install: [a new camera in four steps](observant-install.md#a-new-camera-in-four-steps): the release's `.deb` on Debian,
   Ubuntu or Raspberry Pi OS (amd64 [from Haswell on](camera-native.md#the-amd64-cpu-floor), arm64; riscv64 builds on the board), or without sudo the
   tarball's `observant --install --user`. It starts at once and at every boot, and updates
   itself from the releases every night.
@@ -13,9 +13,9 @@ on port 8080.
   is there, lists the visits with their pictures and videos, and shows the other ObservANT cameras
   ([The Stream page](observant.md#the-stream-page)).
 - Adjust: the Camera page turns the picture, sets how sure detection must be, renames
-  the camera and marks a spot as "not a cat" ([ObservANT package](observant.md#the-observant-package)).
+  the camera and marks a spot as "not a cat" ([The Camera page](observant.md#the-camera-page)).
 - Get told: `notify_url` sends each arrival to a webhook; Home Assistant turns it into
-  a phone notification with the picture and the video ([Home Assistant](observant.md#home-assistant)).
+  a phone notification with the picture and the video ([Home Assistant](observant-alerts.md#home-assistant)).
 - Check: `/healthz` says whether the camera delivers, and what it saw
   ([Detection, visits and `/healthz`](observant.md#detection-visits-and-healthz)).
 - Configure: `/etc/omni-accelerant/observant.toml` documents every setting you would
@@ -27,7 +27,8 @@ on port 8080.
 
 The other camera pages:
 
-- [The ObservANT package](observant.md): install, cameras, visits, Home Assistant and the Stream page.
+- [The ObservANT package](observant.md): cameras, visits and the web pages. [Install](observant-install.md),
+  [messages](observant-alerts.md), [packaging](observant-packaging.md).
 - [The Windows ObservANT](observant-windows.md).
 - [WebRTC pipelines](camera-webrtc.md) and the native cat detection stream.
 - [Rust-owned webcam inference](camera-native.md), the knt ABI and relocatable Linux bundles.

@@ -47,7 +47,7 @@ pwsh -File scripts/windows/Invoke-LinuxLane.ps1   # the native Linux lane, in th
 It needs `pwsh` 7 and `nerdctl` (Rancher Desktop on Windows). The other lanes, the Windows
 build and the host prerequisites: [Getting Started](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md). Only want
 ObservANT? A release's package installs it:
-[a new camera in five steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md#installing-it).
+[a new camera in four steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-install.md#a-new-camera-in-four-steps).
 
 ## Documentation
 
@@ -57,9 +57,13 @@ ObservANT? A release's package installs it:
 | Prerequisites, clone, first run | [getting-started.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md) |
 | A release's packages, the GPU variants | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
 | What runs where, and its test | [support-matrix.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md) |
-| Containers, Windows, Android, Raspberry Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
+| Containers, Android, Raspberry Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
+| Windows builds, installers, the CI lanes | [windows-builds.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/windows-builds.md) |
 | ObservANT in one minute | [camera-streaming.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md) |
-| The installable camera in full | [observant.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md) |
+| ObservANT: cameras, detection, the web pages | [observant.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md) |
+| Installing and updating ObservANT | [observant-install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-install.md) |
+| Arrival messages, Home Assistant | [observant-alerts.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-alerts.md) |
+| Building and testing its packages | [observant-packaging.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-packaging.md) |
 | ObservANT as a Windows service | [observant-windows.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-windows.md) |
 | The WebRTC pipelines | [camera-webrtc.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-webrtc.md) |
 | The local webcam, without WebRTC | [camera-native.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-native.md) |

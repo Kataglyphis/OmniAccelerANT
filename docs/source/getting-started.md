@@ -3,10 +3,10 @@
 How to set up a machine, clone the repository, build the app as CI does and run it.
 
 Only want ObservANT? Every [release](https://github.com/Kataglyphis/OmniAccelerANT/releases)
-carries it as a package (`.deb`, AppImage, flatpak, tarball, Windows MSI) with a `SHA256SUMS`;
-[a new camera in five steps](observant.md#installing-it) installs one, with or without
+carries it as a package (`.deb`, AppImage, flatpak, tarball, Windows MSI) with a `SHA256SUMS`.
+[A new camera in four steps](observant-install.md#a-new-camera-in-four-steps) installs one, with or without
 sudo. Building one yourself is a single script:
-[Camera Streaming](observant.md#the-observant-package), *The ObservANT package*.
+[Build and test the ObservANT packages](observant-packaging.md#build).
 
 ## 1) Prerequisites
 

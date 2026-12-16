@@ -495,7 +495,7 @@ try {
                 $cmakeArgs += "-DCMAKE_C_FLAGS_DEBUG=/MD /Zi /Ob0 /Od /RTC1 /U_DEBUG /DNDEBUG /D_ITERATOR_DEBUG_LEVEL=0"
             }
 
-            # -ftime-trace also keeps sccache off the C++ units, which would serve stale C++23 module importers (platforms.md).
+            # -ftime-trace also keeps sccache off the C++ units, which would serve stale C++23 module importers (windows-builds.md).
             Write-BuildLog -Context $context -Message "Enabling CMake Configuration Profiling and Clang -ftime-trace..."
             $cmakeArgs += "--profiling-output=$currentCMakeBuildDir\cmake_configure_profile.json"
             $cmakeArgs += "--profiling-format=google-trace"
@@ -646,7 +646,7 @@ try {
         $msixReleaseDir = Resolve-NormalizedPath -Path (Join-Path $buildRoot "windows/x64/runner/Release")
         $hostReleaseDir = Resolve-NormalizedPath -Path (Join-Path $originalBuildRoot "windows/x64/runner/Release")
         foreach ($currentPreset in $presetsToRun) {
-            # CI names no preset; fall back to the default — see docs/source/platforms.md § Selected presets, no MSIX.
+            # CI names no preset; fall back to the default — see docs/source/windows-builds.md § Options.
             $currentPreset = Get-EffectivePreset -Preset $currentPreset
 
             $msixSourceDir = Resolve-NormalizedPath -Path (Join-Path $buildRoot "windows/x64/runner/$currentPreset")
