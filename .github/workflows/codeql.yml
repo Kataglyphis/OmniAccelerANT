@@ -1,0 +1,26 @@
+# Replaces GitHub's default setup: weekly and on every release, with the languages it analysed.
+name: CodeQL
+
+on:
+  schedule:
+    - cron: '41 3 * * 0'
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+# A newer push to main supersedes its scan; develop's runs are never cancelled.
+concurrency:
+  group: codeql-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+
+jobs:
+  analyze:
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/codeql.yml@develop
+    with:
+      languages: actions c-cpp

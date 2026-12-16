@@ -1,6 +1,9 @@
 name: Linux package license mutations
 
-on: [push, pull_request, workflow_dispatch]
+# Heavy, so nightly.yml calls it; pull requests and develop pushes keep their runners for tier 1.
+on:
+  workflow_call:
+  workflow_dispatch:
 
 permissions:
   contents: read

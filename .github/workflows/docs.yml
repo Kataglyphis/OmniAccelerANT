@@ -5,12 +5,12 @@ name: Docs · build + publish
 permissions:
   contents: read
 
+# Nightly builds develop's site and main publishes; no PR job, as the site has no Sphinx conf and linux-x64 analyzes the Dart it renders.
 on:
   push:
-    branches: ["main", "develop"]
-  pull_request:
-    branches: ["main", "develop"]
+    branches: ["main"]
   workflow_dispatch:
+  workflow_call:
 
 # No workflow-level concurrency: cancelling a run would cancel a publish half-way; build-docs.yml groups its jobs itself.
 jobs:

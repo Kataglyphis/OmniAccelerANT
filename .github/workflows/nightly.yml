@@ -1,0 +1,85 @@
+# The hub's template: third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#the-nightly-workflow
+name: Nightly · develop when it moved
+
+on:
+  schedule:
+    # This repository's own minute, so the family's nightly runs do not queue for the same runners.
+    - cron: '41 1 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Run the lanes even when develop did not move.
+        type: boolean
+        default: false
+
+permissions: {}
+
+# One nightly run per ref at a time; a new one waits instead of cancelling a round.
+concurrency:
+  group: nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  changed:
+    permissions:
+      contents: read
+      actions: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/nightly-gate.yml@develop
+    with:
+      force: ${{ inputs.force == true }}
+
+  # Tier 1's jobs plus the clean-host package check; each lane gets the union of what its own jobs ask for.
+  linux-x64:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    permissions:
+      contents: read
+      actions: write
+    uses: ./.github/workflows/linux-x64.yml
+    secrets: inherit
+
+  license-mutations:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/ort-license-mutations.yml
+
+  quality-report:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/code-quality-report.yml
+
+  # Builds and checks the full site; main publishes it, since /app/ waits for a green web lane that runs only on request.
+  docs:
+    needs: [changed, linux-x64]
+    if: needs.changed.outputs.run == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/docs.yml
+    secrets: inherit
+
+  windows-x64:
+    needs: changed
+    if: needs.changed.outputs.run == 'true'
+    permissions:
+      contents: read
+      security-events: write
+      actions: write
+    uses: ./.github/workflows/windows-x64.yml
+    secrets: inherit
+
+  # Never skipped: a skipped required check counts as passed.
+  verdict:
+    name: Nightly verdict
+    needs: [changed, linux-x64, license-mutations, quality-report, docs, windows-x64]
+    if: always()
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - uses: Kataglyphis/ANTfrastructure/.github/actions/nightly-verdict@develop
+        with:
+          needs: ${{ toJSON(needs) }}
