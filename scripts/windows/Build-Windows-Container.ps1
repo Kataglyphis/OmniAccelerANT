@@ -23,7 +23,7 @@
 .PARAMETER Image
   Image override; defaults to the family Windows CI image.
 .PARAMETER Force
-  Build even while a Linux lane rewrites the tree this transfer reads (AGENTS.md § 5).
+  Build even while a Linux lane rewrites the tree this transfer reads (docs/source/project-operations.md § The Linux lanes, run locally).
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -48,7 +48,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
 Import-BuildModule @('WindowsContainerBuild.Reuse', 'WindowsLaneGuard.Common')
 
-# One lane at a time per checkout (AGENTS.md § 5); Invoke-LinuxLane.ps1 guards the other direction.
+# One lane at a time per checkout (docs/source/project-operations.md § The Linux lanes, run locally); Invoke-LinuxLane.ps1 guards the other direction.
 $linuxLanes = @(Get-RunningLinuxLane)
 if ($linuxLanes.Count -gt 0 -and -not $Force) {
     throw (Get-LaneConflictMessage -Busy $linuxLanes)

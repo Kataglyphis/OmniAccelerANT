@@ -4,6 +4,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/fixture-common.sh"
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+# The CMake refuses a host without the image's chain-built GenAI; the pre-push hook reruns a missing prerequisite in the image.
+genai=/usr/local/lib/onnxruntime-genai/lib/libonnxruntime-genai.so
+[ -e "$genai" ] || { printf 'prerequisite missing: %s, from the family image\n' "$genai" >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/project/linux" "$work/project/cargokit/cmake" "$work/ort" "$work/third_party/OxidANT/crates/inference" \

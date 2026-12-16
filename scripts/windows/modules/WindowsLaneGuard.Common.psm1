@@ -1,6 +1,6 @@
 #requires -Version 7.0
 
-# One lane at a time per checkout (AGENTS.md § 5), across nerdctl and Stevedore; callers import the hub's WindowsContainerBuild.Reuse.
+# One lane at a time per checkout (docs/source/project-operations.md § The Linux lanes, run locally), across nerdctl and Stevedore; callers import the hub's WindowsContainerBuild.Reuse.
 
 Set-StrictMode -Version Latest
 
@@ -47,7 +47,7 @@ function Test-WindowsBuildActive {
 function Get-LaneConflictMessage {
     param([Parameter(Mandatory)][string[]] $Busy)
     return ("Another lane is running: $($Busy -join ', '). Two lanes on one checkout overwrite " +
-        "each other's generated files (AGENTS.md § 5). Wait for it to exit, or pass -Force when " +
+        "each other's generated files (docs/source/project-operations.md § The Linux lanes, run locally). Wait for it to exit, or pass -Force when " +
         'you know it is idle.')
 }
 

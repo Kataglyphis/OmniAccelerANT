@@ -22,6 +22,8 @@ STRICT_CHECKS=""
 
 parse_omni_ci_options ci-container-run-native-linux "$@"
 
+require_container_run
+
 omni_ci_require validate_arch "$MATRIX_ARCH"
 
 omni_ci_require validate_non_empty "--app-name" "$APP_NAME"

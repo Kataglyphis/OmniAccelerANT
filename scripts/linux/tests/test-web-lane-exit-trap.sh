@@ -4,6 +4,7 @@ set -uo pipefail
 
 # shellcheck source=scripts/linux/tests/harness-bootstrap.sh
 source "$(dirname "${BASH_SOURCE[0]}")/harness-bootstrap.sh"
+t_skip_unless "node, which runs the lane's browser check" command -v node
 work="$(mktemp -d)"
 trap '[ ! -s "${work}/server.pid" ] || kill "$(cat "${work}/server.pid")" 2>/dev/null; rm -rf "${work}"' EXIT
 
@@ -71,7 +72,7 @@ chmod +x "${work}/bin/"* "${work}/smoke.sh"
 # run_lane [VAR=value...]: the lane from a clean slate; sets rc.
 run_lane() {
   rm -f "${work}/drain" "${work}/server.pid"
-  env "$@" PATH="${work}/bin:${PATH}" WEB_LANE_REAL_ROOT="${KATAGLYPHIS_REPO_ROOT}" WEB_LANE_WORK="${work}" \
+  env "$@" KATAGLYPHIS_IN_CONTAINER=1 PATH="${work}/bin:${PATH}" WEB_LANE_REAL_ROOT="${KATAGLYPHIS_REPO_ROOT}" WEB_LANE_WORK="${work}" \
     bash "${sandbox}/scripts/linux/ci/ci-container-run-web-linux.sh" --arch x64 > "${work}/lane.log" 2>&1 && rc=0 || rc=$?
 }
 

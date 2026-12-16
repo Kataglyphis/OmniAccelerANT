@@ -172,12 +172,12 @@ byte for byte.
   `--cargo-home 'third_party/OxidANT=/absolute/path/to/oxidant-cache'`.
   Unspecified workspaces inherit `CARGO_HOME`; missing cached sources make the command fail.
 - **llguidance's crates** come from `scripts/licenses/vendor/llguidance/`: its root and member manifests and
-  `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `cmake/deps.txt` pins), with GenAI's
+  `Cargo.lock` at 94fa3912 (the commit GenAI v0.19.0's `deps.txt` in `cmake/` pins), with GenAI's
   `remove-ring-ref-in-cargo-lock.patch` applied and the lock pruned by Cargo to that workspace. The lock
   carries the hub's security bumps (anyhow 1.0.103, crossbeam-epoch 0.9.20; hub CON333,
-  `shared/upstream/llguidance/`), as the image's GenAI builds it, and `parser/Cargo.toml` drops the unused
+  `shared/upstream/llguidance/`), as the image's GenAI builds it, and `scripts/licenses/vendor/llguidance/parser/Cargo.toml` drops the unused
   `wasm` feature's `instant`. The root is `parser` (package `llguidance`) with feature `rayon`, as
-  GenAI's `corrosion_import_crate` builds it, for the four desktop targets; the `src/lib.rs` files are stubs.
+  GenAI's `corrosion_import_crate` builds it, for the four desktop targets; the `lib.rs` files under their `src/` are stubs.
   After a GenAI pin or the hub's pins move, re-vendor these files and re-apply both bumps.
 - **Crates without a license file** take the original text from their upstream repository,
   vendored under `scripts/licenses/texts/cargo/` and pinned in `scripts/licenses/cargo-policy.json`
@@ -197,19 +197,19 @@ redistributables, listed with their terms' URL; ObservANT's native payload is no
 
 ### The web build's license inventory
 
-The browser app at `/app/` ships its own inventory, `assets/web-licenses/index.json` with its texts in
-`texts-<n>.json` chunks, and its licenses page lists it on the web instead of the native registry.
+The browser app at `/app/` ships its own inventory: `index.json` in `assets/web-licenses/`, with its texts in
+`texts-<n>.json` chunks. Its licenses page lists it on the web instead of the native registry.
 `scripts/licenses/web-license-inventory.py --write --app <dir>` derives it from the files the directory
 ships, then checks it. `omni_web_app_build` runs it on `build/web`, and `build-docs-site.sh` runs it again
-as its last step on `doc/api/app`, so files staged into the app go above that line.
+as its last step on the site's `app/`, so files staged into the app go above that line.
 
 | Source | Where the list comes from | Texts |
 | --- | --- | --- |
 | Dart packages | the build's `dart2js.d` and `dart2wasm.d` under `.dart_tool/flutter_build/<.last_build_id>/`, mapped to packages by `package_config.json`, plus each `assets/packages/<name>/` | the package's blocks in the shipped `assets/NOTICES`; the SDK's own packages take Flutter's |
 | Flutter web engine | `canvaskit/`, `flutter.js`, the compiled outputs and Flutter's build files | every `NOTICES` block that names no Dart package, one text per project |
-| Rust in wasm | `pkg/oxidant_bg.wasm` and `kataglyphis_vision_core_web_bg.wasm` | the crates whose `wasm_roots` in the native inventory name the module's root, with their texts |
-| ORT Web | `ort/manifest.json` from the hub's `stage-ort-web.py` | each build's `LICENSE`, `ThirdPartyNotices.txt` and probe license, required |
-| Models | `models/manifest.json` from the hub's `mirror-app-models.py`, which `build-docs-site.sh` runs before the inventory | each model's `licenses`, at least one required |
+| Rust in wasm | `oxidant_bg.wasm` in `pkg/` and `kataglyphis_vision_core_web_bg.wasm` | the crates whose `wasm_roots` in the native inventory name the module's root, with their texts |
+| ORT Web | the `manifest.json` in `ort/` from the hub's `stage-ort-web.py` | each build's `LICENSE`, `ThirdPartyNotices.txt` and probe license, required |
+| Models | the `manifest.json` in `models/` from the hub's `mirror-app-models.py`, which `build-docs-site.sh` runs before the inventory | each model's `licenses`, at least one required |
 | Everything else | `scripts/licenses/web-components.json`: the app's files, fonts, `sqlite3.wasm`, `gstwebrtc-api` | pinned upstream texts under `scripts/licenses/texts/web/`, or a text the app ships |
 
 **The gate fails** on a shipped file without an entry, an entry or manifest file that is not shipped,
@@ -247,7 +247,7 @@ dart format --output=none --set-exit-if-changed $(git ls-files -- '*.dart' ':!:r
 **Never `dart format .`**: format the tracked files, as the command above and both lanes do
 (`code_quality_find_dart_files`, `Get-ProjectDartFiles`). Why, with this repo's run 33810449411
 (`Formatted 7404 files (627 changed)`):
-[`code-quality-tooling.md` § *`dart format`: the tracked files, in the floor's style*](../../third_party/ANTfrastructure/docs/code-quality-tooling.md#dart-format-the-tracked-files-in-the-floors-style).
+[`cpp-and-python-tooling.md` § *`dart format`: the tracked files, in the floor's style*](../../third_party/ANTfrastructure/docs/cpp-and-python-tooling.md#dart-format-the-tracked-files-in-the-floors-style).
 The list leaves out `rust_builder/` (Cargokit's 19 files); `flutter/` is untracked and
 `third_party/` holds gitlinks, so `git ls-files` lists neither. `dart analyze` honours the
 `analyzer.exclude` list in `analysis_options.yaml` and is not affected.
@@ -260,7 +260,7 @@ bash scripts/linux/run-lint-gates.sh
 
 The same gates the `lint` job of `linux-x64.yml` runs: since 2026-09-15 that job calls
 ANTfrastructure's reusable `lint-gates.yml` with `ratchets: true`, and job and wrapper both run
-the hub's `linux/scripts/run-lint-gates.sh` over this tree with `--exclude third_party
+`third_party/ANTfrastructure/linux/scripts/run-lint-gates.sh` over this tree with `--exclude third_party
 --ratchets`. They used to be `run:` blocks inside the workflow, so a failing merge gate could
 not be reproduced locally at all.
 
@@ -310,7 +310,7 @@ On Windows, the step gets its `uv` command and log callbacks from ANTfrastructur
 | `.pub-cache/`, Linux walk only | pub's download cache, in the tree since `PUB_CACHE` moved to `<repo>/.pub-cache`; the Windows step lists tracked files only, so neither this nor `.venv/` can reach it |
 
 `.cmake-format.yaml` at the root is the consumer copy of ANTfrastructure's canonical config
-(`shared/config/README.md` owns why it is a copy). Refresh it with `pwsh -File
+(`third_party/ANTfrastructure/shared/config/README.md` owns why it is a copy). Refresh it with `pwsh -File
 third_party/ANTfrastructure/shared/config/Sync-SharedConfig.ps1 -RepoRoot . -Write` or `bash
 third_party/ANTfrastructure/shared/config/sync-shared-config.sh --repo-root . --write`, without
 `-Ignore`: what this repo takes is declared in
@@ -357,55 +357,35 @@ gate rejects. The 2026-10-12 sweep is in `.git-blame-ignore-revs`.
 ### Tests
 
 What each kind of test proves, how to run it and what is not covered yet:
-[Testing](testing.md). Which lane runs which test: the table in AGENTS.md
-§ *What each lane tests*.
+[Testing](testing.md). Which lane runs which test: [What CI runs](ci-lanes.md#what-each-lane-tests).
 
 ## Documentation Workflow
 
-Generate the docs, then preview them:
+Build and preview the site: [Getting Started](getting-started.md#6-build-api-docs).
 
-```bash
-bash scripts/linux/generate-docs.sh
-dhttpd --path doc/api --host 127.0.0.1 --port 8080
-```
+### Publishing
 
-**CI builds and publishes the site in [`docs.yml`](../../.github/workflows/docs.yml)**
-(2026-10-19) through the hub's reusable `build-docs.yml`
-([`docs-sites.md`](../../third_party/ANTfrastructure/docs/docs-sites.md)): it runs
-`scripts/linux/build-docs-site.sh` in the family image, which runs `generate-docs.sh` and then builds the
-web app into `doc/api/app` (see [Serving the web build](#serving-the-web-build)). The workflow adds the
-hub's `.htaccess` and 404 page, puts the isolated-app `.htaccess` into `app/`, fails on a dead internal
-link or anchor in `doc/api`, and uploads the site over FTP on a push to `develop` or `main`, never from a
-pull request. The Linux lane builds no docs (`--run-docs false`);
-`Invoke-LinuxLane.ps1 -Docs` still runs `generate-docs.sh` at the end of a local x64 lane.
+[`docs.yml`](../../.github/workflows/docs.yml) builds and publishes the site through the hub's reusable
+`build-docs.yml` ([docs sites](../../third_party/ANTfrastructure/docs/docs-sites.md)):
 
-**Planned work lives in [`BACKLOG.md`](../../BACKLOG.md)**, in the format ANTfrastructure's
-agentic loop consumes. `docs/source/roadmap.md`, which the README's *Roadmap* pointed at, was
+1. `scripts/linux/build-docs-site.sh` runs `generate-docs.sh` in the family image: the README and the guides
+   as pages, `dart doc` under `api/`.
+2. It builds the web app into the site's `app/` (see [Serving the web build](#serving-the-web-build)).
+3. The workflow adds the `.htaccess` files and the 404 page, and fails on a dead internal link or anchor.
+4. A push to `develop` or `main` uploads the site over FTP; a pull request never does.
+
+The Linux lane builds no docs (`--run-docs false`); `Invoke-LinuxLane.ps1 -Docs` still does, at the end of a
+local x64 lane.
+
+Planned work lives in [`BACKLOG.md`](../../BACKLOG.md), in the format ANTfrastructure's
+agentic loop consumes. The roadmap page the README's *Roadmap* pointed at was
 never filled in and was deleted on 2026-09-15; git history keeps it.
-
-### There is no Sphinx site here
-
-`docs/source/` is Markdown source for one consumer: the `dart doc` site that
-`scripts/linux/generate-docs.sh` builds, staging each guide listed in its `DARTDOC_BUILD_GUIDES`
-array. Add a guide by adding the file and one array row, never by reviving a second doc
-builder. `docs/Makefile`, `docs/make.bat`, `docs/source/conf.py` and `docs/source/index.rst`
-were `sphinx-quickstart` scaffolding that no lane, workflow or script ever invoked; they were
-deleted on 2026-09-15 and git history keeps them.
-
-If a Sphinx site is ever wanted, take the shared theme, not the standalone `press` theme the
-deleted `conf.py` named: it lives in [DocumANTation](https://github.com/Kataglyphis/DocumANTation),
-consumers vendor it as `third_party/DocumANTation` and install it through a docs-scoped
-requirements file (`-e ./third_party/DocumANTation/sphinx-kataglyphis-theme`), and `conf.py`
-reduces to `from sphinx_kataglyphis import setup_theme; setup_theme(globals(), ...)`.
-Docs-scoped because the root `requirements.txt` is gone for a reason: it only ever fed the
-cmake-format gate, which now takes its pinned set from the hub (§ *The CMake format gate*), and
-an unpinned root file next to a pinned shared one is exactly the drift that removal closed.
 
 ## Large tracked binaries
 
-Measured 2026-10-17: **1.5 MiB in 22 tracked binary files**, after the 8-bit app icon and the
+Measured 2026-10-17: 1.5 MiB in 22 tracked binary files, after the 8-bit app icon and the
 removal of two images nothing referenced (below); 2026-10-12 counted 4.7 MiB and 2026-09-15
-148 MiB. The 0.7 MiB `web/sqlite3.wasm` left it afterwards. The inventory:
+148 MiB. The 0.7 MiB `sqlite3.wasm` in `web/` left it afterwards. The inventory:
 
 | What | Size | Why it is tracked |
 |------|------|-------------------|
@@ -430,17 +410,17 @@ Having to type `-f` is the whole mechanism.
   downloaded those four, about 1.2 MB, before every cold load's first frame;
 - `dummy_assets/` (79.7 MiB, 16 files, two thesis PDFs most of it), the fixture corpus nothing
   read;
-- `assets/videos/funnyandsummy.mp4` (12.3 MiB), in no asset list;
-- `assets/images/barbell.png`, the folder's last file, and the folder's `pubspec.yaml` entry;
-- gstwebrtc-api's demo page `web/javascript/webrtc/index.html` with the UMD build only it
+- `funnyandsummy.mp4` in `assets/videos/` (12.3 MiB), in no asset list;
+- `barbell.png`, the last file in `assets/images/`, and the folder's `pubspec.yaml` entry;
+- gstwebrtc-api's demo page, `index.html` in `web/javascript/webrtc/`, with the UMD build only it
   loaded. Every web build had published both; the app imports the ESM module.
 
-On 2026-10-17 `images/overview.gif` (1.6 MiB) and `images/Engine_logo.png` went too: no README
+On 2026-10-17 `overview.gif` (1.6 MiB) and `Engine_logo.png` left `images/` too: no README
 or page ever showed either.
 
 What the table lists now is load-bearing, and none of it passes 500 KiB. ANTfrastructure's
 `large-files` gate fails on any new data file over that: a new model, scene or document goes to
-ModelANT or AssetANT and is fetched by lock instead. `web/sqlite3.wasm` is fetched too
+ModelANT or AssetANT and is fetched by lock instead. `sqlite3.wasm` in `web/` is fetched too
 ([Getting Started](getting-started.md)).
 
 ## Serving the web build
@@ -457,7 +437,7 @@ dark.
 | Where | Server and config |
 | --- | --- |
 | The ObservANT demo, any board | nginx: `scripts/linux/observant/serve.sh` generates its own nginx.conf |
-| The hosted app, `/app/` on the docs site | Apache over FTP: the hub's [`flutter-web-isolated.htaccess`](../../third_party/ANTfrastructure/docs/docs-sites.md#an-isolated-apps-htaccess) as `app/.htaccess` |
+| The hosted app, `/app/` on the docs site | Apache over FTP: the hub's [`flutter-web-isolated.htaccess`](../../third_party/ANTfrastructure/docs/docs-sites.md#an-isolated-apps-htaccess) as the `.htaccess` in `app/` |
 
 The hosted app is `build-docs-site.sh`'s build with `--base-href /app/`, published with the docs
 ([browser-port.md § Hosting](browser-port.md#hosting)). Its build sets no STUN server: the script
@@ -466,7 +446,7 @@ one. The repository carries no `.htaccess`: the hub's stager copies the template
 workflow's `isolated-apps: app`). The template also sends `Permissions-Policy: camera=(self)` and
 `.mjs` as `text/javascript`.
 
-Two mistakes of the old `web/.htaccess`, deleted 2026-09-16, not to reintroduce: it sent
+The old `.htaccess` in `web/` was deleted 2026-09-16. Two of its mistakes are not to reintroduce: it sent
 `Cross-Origin-Embedder-Policy: credentialless`, which Safari does not implement, and it matched
 `\.(js|wasm|…)$` with `max-age=31536000, immutable`, which covers `main.dart.js`,
 `flutter_bootstrap.js` and `main.dart.wasm`; none is content-hashed, so a redeploy would never
@@ -656,8 +636,17 @@ dispatched or triggered, and a changed archive are refused.
 
 ## Dependency upgrades, in detail
 
-AGENTS.md § 5 (Build, run, test) has the commands and the report-first rule (owner directive
-2026-09-11). How Renovate detects and `--apply` writes is the hub's
+Upgrade submodules and packages through Renovate, never by hand. A run only reports; `-Apply` only
+when the owner asked for it in that turn.
+
+```powershell
+.\scripts\windows\Invoke-Renovate.ps1                      # what is behind
+.\scripts\windows\Invoke-Renovate.ps1 -Apply -DryRun       # the plan
+.\scripts\windows\Invoke-Renovate.ps1 -Apply               # apply the plan
+.\scripts\windows\Invoke-Renovate.ps1 -Recurse             # owned submodules, in place
+```
+
+How Renovate detects and `--apply` writes is the hub's
 [`dependency-updates.md`](../../third_party/ANTfrastructure/docs/dependency-updates.md). This
 repo's part:
 
@@ -669,7 +658,7 @@ repo's part:
 - **`-SubmodulePath` selects exact direct gitlinks** and can take several paths. Use
   `-Managers git-submodules` to avoid selecting other dependency updates. This needs a
   hub pin that supports `--submodule-path` and cannot be combined with `-Recurse`.
-- **Managers default to every manager whose file patterns match this tree** (eight today), so
+- **Managers default to every manager whose file patterns match this tree**, so
   `-Managers` narrows a run rather than enabling one.
 - **A real apply bootstraps an absent pinned hub**, then the shared driver updates selected direct
   submodules to each remote default tip regardless of `.gitmodules branch`. Report and dry-run
@@ -681,12 +670,11 @@ repo's part:
 - **The runner passes `gh`'s token as `GITHUB_COM_TOKEN`** when `gh` is authenticated. A live
   scan now stops before dependency lookup if no GitHub token is available.
 - **`-Recurse` runs the hub's `renovate-fleet.sh --vendored`**: in this one-superproject mount
-  every repo is vendored, so it writes into the submodule worktrees (what follows an `-Apply`:
-  AGENTS.md § 5). This repo's own 135-line submodule walker went on 2026-09-15.
+  every repo is vendored, so it writes into the submodule worktrees. Afterwards commit and push each
+  submodule, then move its gitlinks here.
 
 ## The Linux lanes, run locally
 
-The detail behind the rules in AGENTS.md § 5, moved here on 2026-10-15 to keep AGENTS.md short.
 The evidence behind them, error messages included: § *The Linux lane, locally*.
 
 **Driver and workflow change together.** Each lane entry mirrors its workflow's `extra-args` and
@@ -765,8 +753,8 @@ android and web lanes do not read it.
 **arm64 locally needs QEMU registered once per VM boot**, and an emulated arm64 run produces tar
 and deb, never flatpak or AppImage: bubblewrap and static-PIE fail under `qemu-user`. CI's arm64
 build runs on a real `ubuntu-26.04-arm` runner. The registration, the pull sizes and both error
-messages: [§ *Registering arm64 emulation*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#registering-arm64-emulation-in-ranchers-vm-per-vm-boot)
-and [§ *Emulated arm64 cannot run bubblewrap or static-PIE*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#emulated-arm64-cannot-run-bubblewrap-or-static-pie).
+messages: [§ *QEMU binfmt*](../../third_party/ANTfrastructure/docs/cross-build-verification.md#foreign-arch-execution-needs-qemu-binfmt--registered-without-sudo)
+and [§ *Emulated arm64 cannot run bubblewrap or static-PIE*](../../third_party/ANTfrastructure/docs/linux-containers-on-windows.md#emulated-arm64-cannot-run-bubblewrap-or-static-pie).
 
 **Everything write-heavy must stay off the host mount.** A bind-mounted Windows drive cannot do
 `utime`, `chmod` or `fchmod` for the container uid, and each surfaces as a different, misleading
@@ -794,20 +782,20 @@ host, `(Get-Item pubspec.lock).LastWriteTime = Get-Date`, and rerun; the next ru
 fresh clone never has the skew.
 
 **`-v name:/path` is a bind under Windows nerdctl**
-([§ *`-v name:/path` is a bind*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#-v-namepath-is-a-bind-under-windows-nerdctl); the
+(the
 measurement was this lane's), so `Invoke-LinuxLane.ps1` always spells the mount
 `--mount type=volume,source=…,target=…`. Mounting `build/` makes `flutter clean` log `Device or
 resource busy (errno 16)` on every run: cosmetic.
 
 **A mount that resolves but is empty** is `D:` missing from containerd's own mount namespace, or
 a WSL path where nerdctl wants `D:\…`:
-[§ *An empty mount is not a missing drive*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#an-empty-mount-is-not-a-missing-drive). A `wsl:
+[§ *An empty mount is not a missing drive*](../../third_party/ANTfrastructure/docs/linux-containers-on-windows.md#an-empty-mount-is-not-a-missing-drive). A `wsl:
 Failed to translate '<cwd>'` line in the output is noise, not a failed mount.
 
 **Flutter comes from the image, and this repo does not have an opinion about which version.**
 No Linux lane installs it (the Windows workflows clone it onto the runner for `flutter drive`).
 ANTfrastructure's `flutter_lane_prepare_env`
-([`05-frameworks/flutter/lane-prologue.sh`](../../third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/lane-prologue.sh))
+([`third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/lane-prologue.sh`](../../third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/lane-prologue.sh))
 returns non-zero if `--flutter-dir` holds no `bin/flutter`; otherwise it puts the SDK on `PATH`,
 registers the workspace `safe.directory`, points `PUB_CACHE` at `.pub-cache` and prints the
 `flutter --version` this run got. Whatever the image carries is what gets used: to change the
@@ -956,20 +944,16 @@ runs. Why that is safe: § *The CMake format gate*.
 
 ## The web lane's nightly toolchain
 
-Moved here from AGENTS.md on 2026-10-15, which keeps the rule and links this detail.
-
 **The web lane needs the nightly toolchain's `rust-src`.** `flutter_rust_bridge_codegen
 build-web` runs `wasm-pack … -Z build-std=std,panic_abort`, so cargo compiles the standard
 library itself and stops without the component:
 `".../nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/Cargo.lock"
 does not exist, unable to build with the standard library`.
-- **The toolchain is the image's dated nightly** (since 2026-10-01). The lane reads
-  `RUST_NIGHTLY_TOOLCHAIN` from the pinned hub's `versions.env` (`nightly-2026-06-28`
-  today) and passes it to `build-web` as `--wasm-pack-rustup-toolchain`.
+- **The toolchain is the image's dated nightly.** The lane reads
+  `RUST_NIGHTLY_TOOLCHAIN` from the pinned hub's `versions.env` and passes it to `build-web` as `--wasm-pack-rustup-toolchain`.
 - **The image installs that toolchain with both components.** It does not export the
   variable, hence the read from `versions.env`.
-- **The floating `nightly` is not in the image.** Naming it, as the lane did before, made
-  rustup download a fresh channel on every run (web run 36154744073). Installing it over
+- **The floating `nightly` is not in the image.** Naming it makes rustup download a fresh channel on every run. Installing it over
   a present one updates the channel, and on the read-only image layer that update dies
   with `Invalid cross-device link`.
 - **The install step stays, guarded** on the two components being absent. It covers a
@@ -977,18 +961,16 @@ does not exist, unable to build with the standard library`.
 
 ## The Dart gate without a lane
 
-Moved here from AGENTS.md on 2026-10-15, which keeps the rules and links this detail.
-
 **There is no Flutter or Dart SDK on the Windows dev box** (`flutter` is not on `PATH`, and
 there is no host SDK to put there), yet the smallest unit of feedback is not a whole container
 lane: the image carries the SDK at `/opt/flutter`, and running *only* the Dart gate against a
-bind-mounted checkout costs **23 s warm** (measured 2026-09-16; 214 s the first time, which is
-`flutter pub get` populating the cache volume).
+bind-mounted checkout costs about half a minute warm; the first run takes minutes while
+`flutter pub get` fills the cache volume.
 
 ```powershell
 # once: the cache volume must belong to the container's uid, like every other
 # volume this repo mounts — see Invoke-LinuxLane.ps1's chown step. The image
-# does the chown itself: no stock image, not even alpine (owner rule 2026-10-05).
+# does the chown itself: no stock image, not even alpine.
 nerdctl run --rm --platform linux/amd64 --user root --entrypoint chown `
   --mount "type=volume,source=oa-fastloop-pub,target=/vol" `
   ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest -R 1001:1001 /vol
@@ -1038,8 +1020,7 @@ proposal in this repo.
 ### The Linux lane, locally
 
 `scripts/windows/Invoke-LinuxLane.ps1` runs the same image, script and arguments as the Linux
-workflows; AGENTS.md § 5 (Build, run, test) holds the lane table and the rules,
-§ *The Linux lanes, run locally* their detail. Below is the evidence: each cost at least one run
+workflows; AGENTS.md § 5 holds the commands, § *The Linux lanes, run locally* their detail. Below is the evidence: each cost at least one run
 to find, and each has a symptom that names something other than its cause.
 
 **sccache: a volume, and the shared S3 level behind it (2026-10-17).** The native lane runs
@@ -1073,8 +1054,8 @@ Measured on the Linux host, native lane x64, `-PackageFormats tar -SkipDocs`, 20
 `name=rootless` on a non-Windows host. The two flags the driver passes, why, and both error messages:
 [`linux-build-basics.md` § *A lane under a rootless engine*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#a-lane-under-a-rootless-engine-on-a-linux-host-runs-as-root).
 
-**The android lane needs KVM in Rancher's VM, once per VM boot**
-([§ *KVM in Rancher's VM*](../../third_party/ANTfrastructure/docs/rancher-desktop-linux-containers.md#kvm-in-ranchers-vm-for-the-android-emulator-per-vm-boot));
+**The android lane needs KVM in the Linux VM, once per VM boot**
+([§ *KVM*](../../third_party/ANTfrastructure/docs/consumer-image-contract.md#the-android-emulator-runs-on-amd64-with-kvm));
 without it nerdctl refuses the run with `error stating device path: stat /dev/kvm`. CI's runners
 get the node's mode from `android.yml`'s udev rule; `-EmulatorSmoke false` skips the emulator.
 
@@ -1130,7 +1111,7 @@ version the runtime version.
 bash scripts/linux/generate-frb-bindings.sh
 ```
 
-The wrapper runs OxidANT's `scripts/linux/frb-codegen.sh`, the one bridge flag set, which checks
+The wrapper runs `third_party/OxidANT/scripts/linux/frb-codegen.sh`, the one bridge flag set, which checks
 full cross-target locked Cargo metadata and generated Rust/Dart loader, version and content-hash
 agreement. It requires a clean OxidANT checkout matching the index
 gitlink, rejects hidden Git index flags and ignored source inputs, and refuses to

@@ -4,18 +4,3 @@ dartdoc:
     - unresolved-doc-reference
   autoIncludeDependencies: false
   linkToRemote: false
-  categories:
-    overview:
-      markdown: docs/INTRODUCTION.md
-      displayName: Start Here
-    guides:
-      markdown: docs/source/overview.md
-      displayName: Core Guides
-    readmes:
-      markdown: docs/source/readmes.md
-      displayName: Readmes
-    operations:
-      markdown: docs/source/project-operations.md
-      displayName: Operations
-  categoryOrder: [overview, guides, readmes, operations]
-  showUndocumentedCategories: true

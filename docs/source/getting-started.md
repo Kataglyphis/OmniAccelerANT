@@ -1,5 +1,7 @@
 # Getting Started
 
+How to set up a machine, clone the repository, build the app as CI does and run it.
+
 Only want ObservANT? Every [release](https://github.com/Kataglyphis/OmniAccelerANT/releases)
 carries it as a package (`.deb`, AppImage, flatpak, tarball, Windows MSI) with a `SHA256SUMS`;
 [a new camera in five steps](observant.md#installing-it) installs one, with or without
@@ -8,30 +10,12 @@ sudo. Building one yourself is a single script:
 
 ## 1) Prerequisites
 
-**Or skip them:** every Linux CI lane runs in the family image
-`ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest`, which carries Flutter, Rust, GStreamer
-and ONNX Runtime (the Windows lanes use its `:winamd64` twin).
-[AGENTS.md § 5](../../AGENTS.md#5-build-run-test), *The Dart gate in 23 seconds*, runs the tests
-in it with nothing installed on the host. The clone below needs no GitHub account: every URL is
-HTTPS.
-
-On the host:
-
-- Flutter SDK and Dart in `PATH`
-- Rust toolchain (`rustup`, `cargo`)
-- Docker (optional, recommended for a reproducible setup); on Windows, install
-  [Stevedore](https://github.com/slonopotamus/stevedore) and build with its bundled `docker.exe`
-  and `--isolation process` ([Platforms](platforms.md), ANTfrastructure)
-- GStreamer runtime and tools (`gst-launch-1.0`)
-
-### Verify your tooling
-
-```bash
-flutter --version
-dart --version
-cargo --version
-gst-launch-1.0 --version
-```
+**Every local build, test and lint gate runs in the CI image.** The Linux image
+`ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest` carries Flutter, Rust, GStreamer and ONNX
+Runtime. The Windows lanes use its `:winamd64` twin. The host needs only a container engine:
+Docker or nerdctl on Linux, Rancher Desktop for the Linux lanes on Windows. The Windows build
+needs [Stevedore](https://github.com/slonopotamus/stevedore) with `--isolation process`
+([Platforms](platforms.md)). The clone below needs no GitHub account: every URL is HTTPS.
 
 ## 2) Clone the repository
 
@@ -48,9 +32,9 @@ git submodule update --init --recursive
 
 ## 3) Build the app, as CI does
 
-From the README (2026-10-19). **Every lane runs containerized except the Windows arm64 app
-build, which runs natively on `windows-11-arm`, and a local run invokes the same script CI
-invokes**; commands, presets and switches: [AGENTS.md § 5](../../AGENTS.md#5-build-run-test).
+**Every lane runs containerized except the Windows arm64 app build, which runs natively on
+`windows-11-arm`, and a local run invokes the same script CI invokes.** The commands:
+[AGENTS.md § 5](../../AGENTS.md#5-build-run-test).
 
 | Lane | What CI runs | Locally |
 |---|---|---|
@@ -63,6 +47,10 @@ The Linux entries run through ANTfrastructure's `run-in-linux-container` action 
 Rancher Desktop's `nerdctl` locally; inside the container both are identical, down to the
 argument list. Reproduce a CI failure locally before pushing.
 
+On Linux, `bash scripts/linux/run-in-container.sh <command>` runs a lane or the lint gates in
+the image. It uses both sccache levels, disk and S3
+([standard](../../third_party/ANTfrastructure/docs/sccache-standard.md)). A host run is refused.
+
 The native Linux lane takes an opt-in linker, `Invoke-LinuxLane.ps1 -Env KATAGLYPHIS_LINKER=lld`
 (or `mold`), off in CI; what each buys: [`project-operations.md`](project-operations.md) § *The
 Linux lanes, run locally*.
@@ -71,7 +59,7 @@ A local Linux lane on a Windows host needs Rancher Desktop's engine, the repo's 
 *containerd's own* mount namespace, and QEMU binfmt registered for an arm64 run. Fixes:
 [`project-operations.md`](project-operations.md) § *The Linux lane, locally*; the reasoning is
 ANTfrastructure's
-[`rancher-desktop-linux-containers.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/rancher-desktop-linux-containers.md).
+[`linux-containers-on-windows.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/linux-containers-on-windows.md).
 The last two are lost on a VM restart, and silently: you get a bind mount that resolves and is
 empty, or an arm64 container running x86-64 binaries.
 
@@ -98,16 +86,14 @@ v4l2-ctl --device=/dev/video0 --list-formats-ext
 
 ## 5) Run the app (web profile)
 
-The web build needs `web/sqlite3.wasm`, and git does not track it. Fetch it once, and again when the hub's pin moves; without it the page loads and then hangs:
+The web build needs `sqlite3.wasm` in `web/`. Git does not track it. Fetch it once, and again when the hub's pin moves; without it the page loads and then hangs:
 
 ```bash
 bash third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh .
 ```
 
-The fetcher lives in ANTfrastructure, not in a per-app copy, and reads the version and its SHA256
-from ANTfrastructure's `versions.env`. The download is checksum-verified, so a tampered,
-truncated or *wrong-version* asset fails here, not in a browser. A committed copy once did not
-match the version this script claimed to fetch.
+The fetcher reads the version and its SHA256 from the hub's `versions.env`. The download is
+checksum-verified, so a tampered, truncated or wrong-version asset fails here, not in a browser.
 
 It also wants `web/pkg/`, the Rust core built for wasm (generated, gitignored): without it the
 page waits 20 s for the core, then starts without it, and only the About page's Rust demo is
@@ -126,37 +112,19 @@ Open `http://127.0.0.1:8080`.
 
 ```bash
 bash scripts/linux/generate-docs.sh
+python3 -m http.server --bind 127.0.0.1 --directory .docs-markdown/html 8080
 ```
 
-Serve generated docs locally:
+That is the whole docs site. Its API reference is under `api/`.
+
+`scripts/windows/Build-Windows.ps1` builds the API reference alone as its "Generate API Docs" step; skip it
+with `-SkipDocs`. On a host whose Flutter bundles a dartdoc older than 9.0.9, which crashes with a
+`_stripDocImports` RangeError, use the pub-activated one:
 
 ```bash
-dart pub global activate dhttpd
-export PATH="$PATH:$HOME/.pub-cache/bin"
-dhttpd --path doc/api --host 127.0.0.1 --port 8080
-```
-
-**By hand, without the script** (from the README, 2026-10-19): `scripts/windows/Build-Windows.ps1`
-does this as its "Generate API Docs" step (skip it with `-SkipDocs`). Generate the site into
-`doc/api` with the pub-activated `dartdoc`, **not** the SDK-bundled `dart doc`: dartdoc 9.0.4
-(bundled with several Flutter SDKs, the Windows build image's among them before it moved to
-Flutter 3.47.4) crashes on any Flutter app with a `_stripDocImports` RangeError; ≥ 9.0.9 fixes
-it. Both images now carry the Flutter the hub pins (`FLUTTER_VERSION` in its `versions.env`,
-3.47.7 at this pin), whose bundled `dart doc` the Linux lane's `generate-docs.sh` runs without
-trouble.
-
-```bash
-dart pub global activate dartdoc      # pulls >= 9.0.9
+dart pub global activate dartdoc
 dart pub global run dartdoc --output doc/api
 ```
-
-On PowerShell, the pub-cache `bin` goes on `PATH` like this:
-
-```powershell
-$env:Path += ";$env:USERPROFILE\AppData\Local\Pub\Cache\bin"
-```
-
-Serve it with `dhttpd` as above, then open <http://127.0.0.1:8080>.
 
 ## 7) WSL2 USB passthrough (if needed)
 
@@ -169,7 +137,7 @@ usbipd attach --wsl --busid 1-1.2
 
 Then in WSL, `sudo modprobe uvcvideo` makes it `/dev/video0` (`lsusb` shows it). WebRTC to a
 browser also needs `networkingMode=mirrored` in `%USERPROFILE%\.wslconfig`; both are gone after a
-WSL restart ([AGENTS.md § 4](../../AGENTS.md#4-pitfalls-specific-to-this-project)). NAT mode drops the UDP
+WSL restart. NAT mode drops the UDP
 media while the port mapping looks fine. A `nerdctl pull` of a Docker Hub image can fail on credential
 lookup (`A specified logon session does not exist`). Pull from inside the VM with an empty
 `DOCKER_CONFIG`.

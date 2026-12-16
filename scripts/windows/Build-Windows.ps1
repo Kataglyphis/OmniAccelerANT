@@ -53,7 +53,7 @@ Import-BuildModule @(
     'WindowsScripts.Shared'     # Resolve-WorkspacePath/-NormalizedPath, sccache + log-retention helpers
     'WindowsBuild.Common'       # build context/log/step primitives, cache env, plugin assertions
     'WindowsToolchain.Common'   # Invoke-ToolchainChecks
-    'WindowsFlutter.Common'     # plugin symlink + permission_handler patches, host artifact sync
+    'WindowsFlutter.Common'     # plugin symlinks, host artifact sync
     'WindowsCMake.Common'       # Remove-BuildRootSafe
     'WindowsGstPlugins.Common'  # Assert-PkgConfigModule
     'WindowsUv.Common'          # Shared uv primitives before their dependents.
@@ -64,7 +64,7 @@ Import-BuildModule @(
     'WindowsFlutterAot.Common'  # project-local: the installed AOT snapshot matches the current kernel
 )
 # G6 and the hub's chain-ORT staging beside the exe; an older hub pin lacks them.
-try { Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common') } catch {
+try { Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common') } catch {
     throw "This build needs ANTfrastructure's WindowsOrtProvenance.Common (G6) and WindowsOrtPayload.Common (hub commit 73a8dd74 of 2026-09-25, third_party/ANTfrastructure/docs/onnxruntime-single-source.md § The shared Windows glue); move third_party/ANTfrastructure to it or later. ($($_.Exception.Message))"
 }
 
@@ -417,7 +417,7 @@ try {
         }
         foreach ($name in 'SkipBootstrapFlutterBuild', 'SkipFormat', 'SkipTests', 'SkipDocs') { $codeQLForwardParameters[$name] = $true }
 
-        # Scoped like the android scan (AGENTS.md § 5); an older hub pin lacks the parameter.
+        # Scoped like the android scan (docs/source/project-operations.md § CodeQL, only on request); an older hub pin lacks the parameter.
         $codeQLConfig = Join-Path $workspace '.github\codeql\codeql-config.yml'
         if (-not (Get-Command Invoke-BuildCodeQL).Parameters.ContainsKey('CodeScanningConfig')) {
             throw "Invoke-BuildCodeQL has no -CodeScanningConfig in this ANTfrastructure pin; move third_party/ANTfrastructure to hub commit 56df8c81 or later rather than scan unscoped."
@@ -425,8 +425,6 @@ try {
         Invoke-BuildCodeQL -Context $context -Workspace $workspace -ForwardParameters $codeQLForwardParameters -BuildScriptPath $MyInvocation.MyCommand.Path -CodeScanningConfig $codeQLConfig
         exit 0
     }
-
-    Update-PermissionHandlerWindows -Context $context -WorkspaceDir $workspace
 
     # Set by the hub's Invoke-BuildCodeQL: under its tracer sccache's server never exits and the trace never ends.
     $useSccache = [bool](Get-Command "sccache" -ErrorAction SilentlyContinue) -and -not $env:KATAGLYPHIS_NO_SCCACHE
@@ -623,11 +621,13 @@ try {
             $null = Copy-ChainOrtBeside @stage
             # The text generator dlopens GenAI beside the exe; it must follow ORT, whose staging clears it.
             $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $currentBuildDirFull
+            # The flutter build runs without a VS developer shell, so the hub finds the CRT and OpenMP redist itself.
+            $dnnlRuntime = @(Copy-RunnerDnnlRuntime -RunnerDir $currentBuildDirFull -SearchDirectory (Get-MsvcRedistSearchPath -PackageArch x64))
             $proof = Invoke-RunnerOrtProof @proofArgs
             if ($OrtProvider -eq 'directml' -and -not (Test-Path -LiteralPath (Join-Path $currentBuildDirFull 'DirectML.dll') -PathType Leaf)) {
                 throw 'The selected DirectML runtime was not staged beside the runner.'
             }
-            Write-BuildLog -Context $context -Message "Chain ONNX Runtime staged from $env:ONNX_ROOT and proved by G6: $(@($proof.Stamp.sha256.Keys) -join ', ')"
+            Write-BuildLog -Context $context -Message "Chain ONNX Runtime staged from $env:ONNX_ROOT and proved by G6: $(@($proof.Stamp.sha256.Keys) -join ', '); DNNL's VC++ runtime: $(@($dnnlRuntime | ForEach-Object { Split-Path -Leaf $_ }) -join ', ')"
         }
 
         if (-not $SkipTests) {
@@ -646,7 +646,7 @@ try {
         $msixReleaseDir = Resolve-NormalizedPath -Path (Join-Path $buildRoot "windows/x64/runner/Release")
         $hostReleaseDir = Resolve-NormalizedPath -Path (Join-Path $originalBuildRoot "windows/x64/runner/Release")
         foreach ($currentPreset in $presetsToRun) {
-            # CI names no preset; fall back to the default — see AGENTS.md § 5.
+            # CI names no preset; fall back to the default — see docs/source/platforms.md § Selected presets, no MSIX.
             $currentPreset = Get-EffectivePreset -Preset $currentPreset
 
             $msixSourceDir = Resolve-NormalizedPath -Path (Join-Path $buildRoot "windows/x64/runner/$currentPreset")
@@ -722,7 +722,7 @@ try {
     }
 
     Invoke-BuildStep -Context $context -StepName "Delivery Check" -Script {
-        # A green build is not delivery: each preset's runner exe must exist in both trees (AGENTS.md § 5).
+        # A green build is not delivery: each preset's runner exe must exist in both trees (AGENTS.md § 4).
         $missingArtifacts = @()
         foreach ($currentPreset in $presetsToRun) {
             $effectivePreset = Get-EffectivePreset -Preset $currentPreset

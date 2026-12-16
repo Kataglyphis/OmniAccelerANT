@@ -3,8 +3,7 @@
 What each workflow runs, when it runs and what turns it red. The family's trigger rules, tokens and
 release mechanism are the hub's:
 [`branch-and-release-strategy.md`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md).
-Which lane runs which test is the table in AGENTS.md § *What each lane tests*; why a lane cannot run
-a test is in [Testing](testing.md).
+Which lane runs which test: [§ What each lane tests](#what-each-lane-tests).
 
 ## When the lanes run
 
@@ -41,6 +40,47 @@ debugger.
 
 No job profiles on a GPU: there are no self-hosted runners. A GPU package reaches a release only
 through a receipt the owner's account filed.
+
+## What each lane tests
+
+Every test runs on every lane that can host it; a blank cell cannot. Why:
+[Testing § Why a lane cannot run a test](testing.md#why-a-lane-cannot-run-a-test).
+
+| Test | Linux x64 / arm64 | Windows x64 | Windows arm64 | Android | Web |
+| --- | --- | --- | --- | --- | --- |
+| App Dart tests (`test/`) | yes | yes, in the image | yes, arm64 Dart VM | yes | in Chrome |
+| Plugin Dart tests (`packages/kataglyphis_native_inference/test/`) | yes | yes, in the image | yes, arm64 Dart VM | yes | in Chrome |
+| Built app in Chrome, all routes, files and external hosts (`check-web-browser.sh`); its three planted-failure checks | | | | | yes |
+| Plugin gtest (`kataglyphis_native_inference_test`) | yes | built in the image, run on the host | yes, on the device | | |
+| Plugin C ABI (`knt_*`) | `check-knt-abi.sh` | `Test-KntAbi.ps1`, host | `Test-KntAbi.ps1`, device | | |
+| G6 over the shipped tree | `check-bundle-closure.sh` | at build, again on the host | at the natives build, again on the device | | |
+| Every pipeline element from the bundled plugins alone (`check-bundle-gst-elements.sh`) | yes | | | | |
+| Bundle gate's mutation suite, the element gate's stub suite | yes | | | | |
+| Script and fixture suites, discovered (`scripts/linux/lib/suite-inventory.sh`; 0 unreferenced, a `# suite-runner:` suite runs where that file names it), through `scripts/linux/pre-push-checks.sh --lane`; the push hook runs the same file without the suites that need the image | yes | `test-ort-device.py`, on the runner | | | |
+| Dart coverage of `lib/` against a floor (the hub's `check-dart-coverage.sh`), uploaded as `omni-accelerant-linux-<arch>-coverage` for `quality-report.toml` | yes | | | | |
+| Web artefacts: `<title>` vs manifest name, the fetched `sqlite3.wasm` vs its pin and the lock, 8-bit icons (the hub's `check-web-artefacts.py`) | yes | | | | |
+| Plugin C++ format (`check-plugin-cpp-format.sh`) and its planted-deviation suite | yes | | | | |
+| Import walk | (the closure gate) | host, `-Standalone` | device | | |
+| Launch smoke, 20 s | under Xvfb, on the host's and the bundled glibc, and the app flatpak | host | device | | |
+| Integration test (`integration_test/simple_test.dart`) | under Xvfb | `flutter drive` against the clang-cl app | `flutter drive` (the Debug app) | | |
+| Webcam frame through `knt_push_frame` (`integration_test/webcam_frame_test.dart`) | under Xvfb, test pattern | `flutter drive`, test pattern (`desktop_test.dart`) | `flutter drive`, test pattern (`desktop_test.dart`) | | |
+| The native Images page finds two cats in OxidANT's `two_cats.jpg` through `detectRgba` (`integration_test/image_detection_test.dart`) | under Xvfb | `flutter drive` (`desktop_test.dart`) | `flutter drive` (`desktop_test.dart`) | | |
+| Text generation (`integration_test/text_generate_test.dart`): the tiny model's `defg` and schema answer `7`, a changed archive refused, SmolLM2-135M downloaded and its `Paris`, the request body | under Xvfb | `flutter drive` (`desktop_test.dart`, models from `-TextModels`) | `flutter drive`, schema case skipped until hub LAI-H2 | | |
+| The agent loop (`integration_test/agent_test.dart`): scripted read, approved and denied acts in order; the tiny model's forced read | under Xvfb | `flutter drive` (`desktop_test.dart`) | `flutter drive`, tiny case skipped until hub LAI-H2 | | |
+| Frame timings in profile mode (`integration_test/performance_test.dart`, `flutter drive --profile`), against the median of the last 20 default-branch runs (the hub's `frontend-perf-report` action, bench-history key `frontend-perf-x64`, declared in `quality-report.toml` for fleet-health) | x64, under Xvfb | | | | |
+| Pester (`scripts/windows/tests`) | | `windows-2025` | `windows-11-arm` | | |
+| Plugin JVM test | | | | yes | |
+| APK ABI gate (`check-apk-abi.sh`) and its synthetic-APK suite | | | | yes | |
+| `liboxidant`'s rustc stamp (`check-rust-toolchain.sh`) and its suite | yes | | | yes, in the APK | |
+| APK on the emulator, 20 s (`check-apk-on-emulator.sh`) and its stub suite | | | | yes, API 35 x86_64 + ARM translation, on KVM | |
+| The real ObservANT packagers on a fixture lock naming another model (`test-observant-fixture-lock.sh`, `Test-ObservANTFixtureLock.ps1`); not the flatpak's model files, the fixture MSI or MSIX | | | | | in `web.yml`'s `observant-*` jobs |
+| ObservANT .deb, AppImage and flatpak install checks (`test-observant-package.sh`) | | | | | in `web.yml`'s `observant` jobs, x64 and arm64 |
+| ObservANT MSI install checks (`Test-ObservANTWindows.ps1`) | | | | | x64 in `web.yml`'s `observant-windows` job, in `:winamd64`; arm64 on `windows-11-arm` after the hub's arch gate (`observant-windows-arm64-test`) |
+| ObservANT MSIX package checks (`Test-ObservANTMsix.ps1`, without `-Install`) | | | | | in `web.yml`'s `observant-windows` jobs, in `:winamd64` and `:winarm64` |
+| The app's MSI and MSIX: installed, started from Program Files and the app entry, `--onnx-check`, `--detect-check` and `--text-check` on the tiny model, removed (`Test-OmniAccelerANTInstallers.ps1`) | | host, after `Package-OmniAccelerANT.ps1` | device, the same | | |
+| `.deb`, AppImage and tarball on a bare `ubuntu-26.04` runner, 20 s under Xvfb, then `--text-check` on the tiny model and `--detect-check` with two cats (the hub's `clean-host-package-check`) | yes | | | | |
+| Browser inference: the worker's fallbacks (`test-web-inference-fallbacks.sh`), the fake camera (`check-web-camera.sh`), two cats (`test-web-image-detection.sh`), the playground's model (`test-web-text-generation.sh`) | | | | | yes, in Chrome, CPU and SwiftShader |
+| GPU candidates, CPU only: image runtime and package proofs (`verify-gpu-candidate.sh`), clean-host `--onnx-check` and AMD's `migraphx` refusal; Windows runner re-proof, `--onnx-check`, MSI and MSIX with the CPU | x64, `linux-gpu-candidates.yml` | `windows-gpu-candidates.yml` | | | |
 
 ## Security audit
 
@@ -84,7 +124,7 @@ reaches 0.
 `logs/code-quality/measurements.json` and `queue.md`. `--compare <file>` or
 `--compare previous-develop` grades it: exit 0 is ok, 1 regressed, 2 incomplete.
 `quality-report.toml` declares this repo's lane outputs and metrics; the format is the hub's
-`docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
+`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
 
 A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before new feature work.
 
@@ -92,7 +132,7 @@ A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before n
 grades them against `perf/baseline-<cpu>.json` and refuses a dirty tree, a loaded host or a running
 image chain. It times two-cats p50 and p95 through the release bundle's bridge with
 `--detect-latency`. Run it as a `systemd-run --user` unit. `--update-baseline` rewrites the
-baseline. The rules are the hub's `docs/fleet-health.md` § perf-host.
+baseline. The rules are `third_party/ANTfrastructure/docs/fleet-health.md` § perf-host.
 
 The bench-history keys are `frontend-perf-x64` and `frontend-perf-arm64`, with the artifacts
 `bench-history-frontend-perf-<arch>`. They hold the profile-mode frame timings, graded against the

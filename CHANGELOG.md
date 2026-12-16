@@ -5,12 +5,67 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-### 2026-12-09 — speech to text on Linux: a clip, transcribed on this computer
+### 2026-12-16 — speech to text on Linux: a clip, transcribed on this computer
 
 - The AI page links to a speech page, Linux only for now. It records a 16 kHz, mono, 16-bit WAV clip with the `record`
   package (on Linux that runs `parecord` and `ffmpeg`) and shows the transcript that the Rust core's `transcribeWav`
   returns: Whisper base on the CPU, from OxidANT's `kataglyphis_speech`. The clip is deleted after the answer.
 - Windows, the browser and Android follow once each is verified, in the owner's order.
+
+### 2026-12-15 — the docs site uses the family's shared builder
+
+- The README shows the newest release in its Release row, by the
+  [family's versioning rule](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/versioning.md).
+- The site is built by the hub's markdown builder (`builder: markdown`, `api: dartdoc`): the README is the start page, its
+  documentation table the cards and the sidebar, and the API reference sits under `api/`. It looks and works like every
+  other docs site of the family.
+- The README's documentation table is the only map of the guides; `docs/INTRODUCTION.md` is gone. A guide moves from
+  `guide-<name>.html` to `docs/source/<name>.html`; the web app stays at `/app/`.
+
+### 2026-12-15 — the x64 runner stamps the chain's DNNL files and ships the OpenMP runtime they import
+
+- The images from ANTfrastructure PR #745 build the amd64 chain ORT with the DNNL execution provider, and the hub's
+  `Copy-ChainOrtBeside` always stages `onnxruntime_providers_dnnl.dll` and `dnnl.dll`. G6 called the provider
+  `STRAY … is not a stamped chain file` (hub issue #757), so no `ort-chain-stamp.json` was written either.
+- The runner stamp (`WindowsOrtRunner.Common`, schema `ort-runner/4`) covers both files. `dnnl.dll` is no ORT-family
+  name, so a host re-check hashes it separately.
+- `Copy-RunnerDnnlRuntime` copies what the DNNL files import from the VS redist into the runner, `vcomp140.dll` from
+  `Microsoft.VC*.OpenMP` included, through the hub's `Copy-PeImportClosure` over `Get-MsvcRedistSearchPath`; it
+  refuses a runner whose `dnnl.dll` imports `vcomp140.dll` when no folder holds it. This needs the hub commit that adds
+  `Get-MsvcRedistSearchPath`.
+- A GPU installer proves the DNNL files and `vcomp140.dll` byte for byte like the other runtime files.
+- `native-components.json` lists the DNNL provider under ONNX Runtime, `vcomp140.dll` under the VC++ runtime and a new
+  oneDNN entry with its v3.0.1 `LICENSE` and `THIRD-PARTY-PROGRAMS`.
+- The regenerated inventory also takes serde 1.0.230 from the OxidANT pin c38283ee moved: develop's `--check` failed
+  on that input already.
+
+### 2026-12-14 — local runs go through the CI image, with both sccache levels
+
+- The hub pin moves from f856f6d54 to 0aa933283, whose `run-in-ci-image.sh` mounts the host's sccache S3 key, keeps
+  a named disk-level volume, sets `RUSTC_WRAPPER` and `KATAGLYPHIS_IN_CONTAINER=1` by default; its
+  `run-in-linux-container` action sets the marker in CI, and its git hooks run the lint gates in the CI image.
+- `scripts/linux/run-in-container.sh` runs a command in the CI image on a Linux host through that runner, with the
+  volumes `Invoke-LinuxLane.ps1` uses: build, pub cache, OxidANT's target and `omni-sccache`.
+- `ci-container-run-{native-linux,android,web-linux}.sh` and `agentic-build.sh` refuse a host run through
+  `require_container_run`; the hub's action and `Invoke-LinuxLane.ps1` pass `KATAGLYPHIS_IN_CONTAINER=1`.
+  `test-require-container-run.sh` covers the guard.
+- The four GNU presets in `windows/CMakePresets.json` use sccache instead of ccache.
+
+### 2026-12-14 — permission_handler_windows comes from pub.dev again
+
+- The `pubspec_overrides.yaml` git override of `permission_handler_windows` is gone: its fork no longer exists, so
+  `flutter pub get` could not resolve. pub.dev's 0.2.6 and later carry the fork's clang-cl fix (`EncodableValue`
+  around the request results, a `size_t` loop index), so the lock takes 0.2.8 from pub.dev (the owner's decision).
+- Both Windows build scripts stop calling the hub's `Update-PermissionHandlerWindows`; it has nothing to patch in 0.2.6+.
+
+### 2026-12-14 — Renovate moves the hub pin; the ORT Web loader retries its adapter
+
+- Renovate moves `third_party/ANTfrastructure` from 3c5a45455 to f856f6d54. The sync script refreshes
+  `web/javascript/ort-web-loader.mjs`: a first `requestAdapter()` that answers null is tried once more, and the
+  probe reports `adapter_tries`.
+- The hub's agents-drift gate now checks that every backtick path in `AGENTS.md` and the guides exists. The
+  guides name hub and OxidANT files by their `third_party/` path, generated and deployed files by name and
+  directory, and the Stream page's status line by its current file.
 
 ### 2026-12-08 — the playground's stream is proved on a fake server, cross-origin
 

@@ -142,7 +142,7 @@ for file in "${lib_files[@]}"; do
   fi
 done
 
-# flatpak puts the runner in /app/bin and the libs in /app/lib, hence $ORIGIN/../lib (AGENTS.md § 5).
+# flatpak puts the runner in /app/bin and the libs in /app/lib, hence $ORIGIN/../lib (docs/source/camera-native.md § Relocatable Linux bundles).
 mapfile -t root_programs < <(bundle_root_programs "$BUNDLE_DIR")
 for file in "${root_programs[@]}"; do
   if readelf -h "$file" >/dev/null 2>&1 && ! runpath_has_token "$file" '$ORIGIN/../lib'; then

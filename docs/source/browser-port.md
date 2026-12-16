@@ -56,7 +56,7 @@ proxy worker does not work with the WebGPU provider.
   The hub's loader check speaks the same protocol (`--worker`).
 - The worker imports the hub's loader from `web/javascript/ort-web-loader.mjs`, a copy the `shared-config` gate
   holds to the hub's file (row `web-ort-loader-mjs`). Its base is its own parent directory, so the app's `ort/`
-  sits beside `inference/`. `plan` reads only `ort/manifest.json`; `load` fetches and checks the build once per
+  sits beside `inference/`. `plan` reads only the `manifest.json` in `ort/`; `load` fetches and checks the build once per
   worker, and a failed load may be retried.
 - A worker whose script or import fails answers `worker-failed`, a step without an answer in five minutes
   `timeout`. The next step after `worker-failed` starts a new worker.
@@ -67,7 +67,7 @@ proxy worker does not work with the WebGPU provider.
   `OffscreenCanvas` to RGBA, then runs OxidANT's `vision_core_web` from `web/vision/`: `Preprocessor(640, 640,
   'stretch')`, ORT, `decode` with the 80 classes, `classNames()` for the labels. It answers with the boxes in the
   image's pixels, the ms of each step, and the provenance with `model` and the session's node placements.
-- The model comes from `models/manifest.json` beside `ort/`, the hub mirror's web manifest. The worker checks the
+- The model comes from the `manifest.json` in `models/`, beside `ort/`, the hub mirror's web manifest. The worker checks the
   size and SHA-256 with `crypto.subtle` before ORT sees the bytes, and keeps them in Cache Storage under their
   path, which holds the hash. A missing model answers `model-missing`, other bytes `model-hash-mismatch`.
 - `detectFrame` carries a camera frame as `{request, frame}`, the frame an `ImageBitmap` that is transferred.
@@ -80,9 +80,9 @@ proxy worker does not work with the WebGPU provider.
   class filter offers the worker's `classNames` and filters the answer; its threshold goes with each frame.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
-- `omni_web_app_build` builds `web/vision/` with OxidANT's `scripts/linux/vision-core-web.sh`, which also checks
+- `omni_web_app_build` builds `web/vision/` with `third_party/OxidANT/scripts/linux/vision-core-web.sh`, which also checks
   ModelANT's contract on the wasm module in node against the native results. It builds `web/text/` the same way with
-  OxidANT's `scripts/linux/text-web.sh`, which checks the tokenizer's prompt ids against native and GenAI.
+  `third_party/OxidANT/scripts/linux/text-web.sh`, which checks the tokenizer's prompt ids against native and GenAI.
 - The text steps: `planText` reads only the two manifests and answers the model's name, its download size, the
   build it would get and the device's memory (`navigator.deviceMemory`, iOS). `loadText` fetches every file of the
   `genai` entry its `model` names, else the manifest's first, checks each SHA-256, keeps them in Cache Storage, renders the chat template with
@@ -99,12 +99,12 @@ proxy worker does not work with the WebGPU provider.
 
 | Piece | Repo |
 | --- | --- |
-| ORT Web per build, staged with a manifest of hashes and its license texts | hub `linux/scripts/lib/stage-ort-web.py` |
+| ORT Web per build, staged with a manifest of hashes and its license texts | `third_party/ANTfrastructure/linux/scripts/lib/stage-ort-web.py` |
 | The ORT-Web loader: build choice, capability probe, provenance JSON | hub `shared/web/` |
 | A browser harness for ORT Web in headless Chrome, with detector parity | hub |
 | The isolated-app `.htaccess` template and its test | hub |
 | Header asserts in the live check | hub |
-| The model mirror from the locks, with a web manifest | hub `linux/scripts/lib/mirror-app-models.py`, called by `build-docs-site.sh` |
+| The model mirror from the locks, with a web manifest | `third_party/ANTfrastructure/linux/scripts/lib/mirror-app-models.py`, called by `build-docs-site.sh` |
 | `vision_core` as wasm, the COCO names, later the tokenizer and generation loop | OxidANT |
 | The Dart backend, the worker binding, the pages, the provenance panel, translations, the web license part, the `/app/` build | here |
 
@@ -214,7 +214,7 @@ length and the backend sit under a collapsed *Advanced*.
   cancels the running answer, and the answer streams token by token.
 - The worker runs the hub's `ort-web-generate.mjs` (shared asset `web-ort-generate-mjs`): KV cache, greedy decoding
   at temperature 0, seeded sampling above it, the end tokens and stop strings. Each turn goes through OxidANT's
-  `WebChat` (`text/text-web-agent.mjs`): tokenizer, chat template, think split, stops and tool calls.
+  `WebChat` (`third_party/OxidANT/crates/text_web/js/text-web-agent.mjs`, served from the app's `text/`): tokenizer, chat template, think split, stops and tool calls.
 - A JSON schema or a forced tool call runs under llguidance. The `done` reply carries the turn's `tool_calls`.
 - The Agent tab runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
 - The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
@@ -280,7 +280,7 @@ TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-
 
 - The frames come from OxidANT's `kataglyphis_esp32_proto_web`, the desktop's protocol crate as wasm.
   `omni_esp32_proto_web` builds it into `web/esp32/` after OxidANT's replay against native.
-- The link keeps the desktop's rules from OxidANT `crates/esp32/src/link.rs`. It opens at 115200 baud and greets
+- The link keeps the desktop's rules from `third_party/OxidANT/crates/esp32/src/link.rs`. It opens at 115200 baud and greets
   every 500 ms until the board's `Hello`. Six seconds without a frame end it. Events are the same `Esp32Event` JSON.
 - Web Serial lists no ports. *Add a board* opens the browser's chooser; a granted port is `serial:<index>` of
   `navigator.serial.getPorts()`. A dismissed chooser changes nothing.
@@ -306,8 +306,8 @@ the site and `/app/` as they were (hub `await-green-jobs`). The docs start page 
 picture or a short video.
 
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
-into `doc/api/app` and mirrors its models into `doc/api/app/models/`. `docs.yml` passes `isolated-apps: app`,
-so the hub's stager copies the template into `app/.htaccess` before the link gate. It also passes `live-url`, so
+into the site's `app/` and mirrors its models into `app/models/`. `docs.yml` passes `isolated-apps: app`,
+so the hub's stager copies the template into `app/` as its `.htaccess` before the link gate. It also passes `live-url`, so
 the hub's `live-check` job runs `check-live-site.js <site>/app/ --isolated` after each publish: the isolation
 headers, a boot without console errors, every published file answered with 200, and each mirrored model's bytes
 by SHA-256. By hand in the CI image:
@@ -340,7 +340,7 @@ stays unchanged.
 ## Tests
 
 - The endpoint's tool calls: `scripts/linux/tests/test-endpoint-tool-calls.sh` replays the hub's
-  `shared/contracts/openai-tool-calls.json` through `endpoint-generate.mjs` in node. It covers the request body, whole
+  `third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json` through `endpoint-generate.mjs` in node. It covers the request body, whole
   answers and streams. A reader that drops, merges or reorders a call fails it.
 - **Detector parity**: DEIM on `two_cats.jpg` in each ORT build, against the native ORT CPU run, with the
   tolerances of the hub's `compare_detector_parity.py`, run CPU, GPU, then GPU again. The old rule holds too:

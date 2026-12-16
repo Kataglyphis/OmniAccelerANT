@@ -80,7 +80,7 @@ resolve_repo_root() {
   fi
 }
 
-# pubspec.yaml's package name is the single source of truth — AGENTS.md § 5.
+# pubspec.yaml's package name is the single source of truth — docs/source/project-operations.md § The Linux lanes, run locally.
 resolve_app_name() {
   local lib_dir pubspec name
   lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -93,4 +93,17 @@ resolve_app_name() {
   done
   echo "[Error] could not read 'name:' from pubspec.yaml" >&2
   return 1
+}
+
+# Lanes run in the CI image: run-in-container.sh, Invoke-LinuxLane.ps1 and the workflows set the marker, a host run stops here.
+require_container_run() {
+  if [[ "${KATAGLYPHIS_IN_CONTAINER:-}" == 1 ]]; then
+    return 0
+  fi
+  local root script
+  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+  script="$(cd "$(dirname "$0")" && pwd)/${0##*/}"
+  printf 'Error: %s runs in the CI image only: scripts/linux/run-in-container.sh bash %s ...\n' \
+    "${0##*/}" "${script#"${root}/"}" >&2
+  exit 2
 }

@@ -95,7 +95,7 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 The bundled GStreamer plugins must include the capture source: the build's DLL-bundling step
 stages `gstmediafoundation.dll`/`gstwinks.dll` + GStreamer core DLLs into the runner.
 `mfvideosrc` comes from the image's own GStreamer, which ANTfrastructure's
-`windows/scripts/build/Build-GstreamerFromSource.ps1` builds with
+`third_party/ANTfrastructure/windows/scripts/build/Build-GstreamerFromSource.ps1` builds with
 `-Dgst-plugins-bad:mediafoundation=enabled`.
 
 ## Linux GPU build selection
@@ -114,7 +114,7 @@ loads into the CPU build, and OxidANT registers it under the name `MIGraphX`
 The AMD launcher preloads the bundle's `libgcc_s.so.1` (`bundle-loader.sh --gcc-unwinder`): the Flutter
 engine exports its own `_Unwind_*`, which ends the exception ROCm throws and catches while MIGraphX
 loads in `std::terminate`
-([hub failure mode](../../third_party/ANTfrastructure/docs/failure-modes.md#a-flutter-app-on-rocm-aborts-with-filesystem_error)).
+([hub failure mode](../../third_party/ANTfrastructure/docs/linux-cross-failures.md#a-flutter-app-on-rocm-aborts-with-filesystem_error)).
 `rust_builder/linux/ort-device.cmake` asks the pinned hub for the module's name and place. The
 plugin build resolves the same runtime and sets the provider as the app's default
 device. A conflicting `ONNXRUNTIME_ROOT` fails configuration; an explicit
@@ -198,7 +198,7 @@ host runtime.
 outside the library, and return their documented error codes (`-1` bad arguments, `-2`
 unknown texture id). Bad arguments are a null buffer, a zero side, or a size whose RGBA byte
 count does not fit `size_t`, such as 2^31 x 2^31; both plugins' gtests hold them to that
-through `shared/texture_abi_cases.inc`. The script's Windows twin, `scripts/windows/Test-KntAbi.ps1`, loads the plugin
+through `packages/kataglyphis_native_inference/shared/texture_abi_cases.inc`. The script's Windows twin, `scripts/windows/Test-KntAbi.ps1`, loads the plugin
 DLL into `pwsh` on the device: `windows-x64.yml` runs it on the host after the container
 build, `windows-arm64.yml` on `windows-11-arm`.
 
@@ -266,7 +266,7 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
   chain ORT by path first, so GenAI's own run path to the image's ORT is never used. The
   `:latest-nvidia` GenAI has no `$ORIGIN` and keeps its bytes, so `check-bundle-closure.sh` gives
   the census of every GPU bundle the launcher's `--library-path lib/glibc:lib`, as for AMD;
-- **the 15 MB detector model** at `data/resources/models/deim_dfine_n_coco.onnx`, with its
+- **the 15 MB detector model** as `deim_dfine_n_coco.onnx` in the bundle's `data/resources/models/`, with its
   license and notice, fetched and checked from OxidANT's `models.lock`
   ([The detection model](camera-streaming.md#the-detection-model)): the standard model, bundled by default
   (owner decision 2026-10-01). `KATAGLYPHIS_BUNDLE_MODEL=0` drops it for an artifact that then
