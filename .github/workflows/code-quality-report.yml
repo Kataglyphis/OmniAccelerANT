@@ -1,12 +1,20 @@
 name: Linux x64 · code quality measurements
 
-# Heavy, so nightly.yml calls it; pull requests and develop pushes keep their runners for tier 1.
+# Tier 1 while the hub's consumer-lanes gate requires this lane on push and pull_request.
 on:
-  workflow_call:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# A newer push to a branch or PR supersedes its run; develop's runs are never cancelled.
+concurrency:
+  group: code-quality-report-${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 jobs:
   report:

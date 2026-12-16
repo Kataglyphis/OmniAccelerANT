@@ -10,9 +10,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Tier 1 (pull requests into `develop` or `main`, pushes to `develop`): the cheap gates and `linux-x64.yml`,
   whose clean-host package check moves to the nightly run. Every such workflow gets the family's
   concurrency group, so a newer push cancels an older run except on `develop`.
-- Tier 2: `nightly.yml` at 01:41 UTC runs `linux-x64.yml` in full, `ort-license-mutations.yml`,
-  `code-quality-report.yml`, the docs site and `windows-x64.yml` when `develop` moved, then `Nightly verdict`.
-  The license mutations and the quality report no longer run on every push and pull request.
+- Tier 2: `nightly.yml` at 01:41 UTC runs `linux-x64.yml` in full, the docs site and `windows-x64.yml` when
+  `develop` moved, then `Nightly verdict`.
+- `ort-license-mutations.yml` and `code-quality-report.yml` run on pull requests and pushes to `develop` or
+  `main`, no longer on every branch push: the hub's consumer-lanes gate still requires both events.
 - `docs.yml` builds no site on a pull request or a `develop` push; the nightly run builds it, `main` publishes it.
 - `codeql.yml` scans `actions` and `c-cpp` through the hub's reusable workflow on Sundays and on `main`,
   in place of GitHub's default setup.

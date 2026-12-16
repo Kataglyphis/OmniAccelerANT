@@ -38,20 +38,6 @@ jobs:
     uses: ./.github/workflows/linux-x64.yml
     secrets: inherit
 
-  license-mutations:
-    needs: changed
-    if: needs.changed.outputs.run == 'true'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/ort-license-mutations.yml
-
-  quality-report:
-    needs: changed
-    if: needs.changed.outputs.run == 'true'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/code-quality-report.yml
-
   # Builds and checks the full site; main publishes it, since /app/ waits for a green web lane that runs only on request.
   docs:
     needs: [changed, linux-x64]
@@ -74,7 +60,7 @@ jobs:
   # Never skipped: a skipped required check counts as passed.
   verdict:
     name: Nightly verdict
-    needs: [changed, linux-x64, license-mutations, quality-report, docs, windows-x64]
+    needs: [changed, linux-x64, docs, windows-x64]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5

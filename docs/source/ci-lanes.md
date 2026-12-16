@@ -12,12 +12,11 @@ CI runs in the family's three tiers
 
 - **Tier 1**, every pull request into `develop` or `main` and every push to `develop`: the cheap gates
   (`python-static.yml`, `powershell-quality.yml`, `security-audit.yml`, `renovate-entrypoint.yml`,
-  `submodule-pins.yml`) and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
+  `submodule-pins.yml`, `ort-license-mutations.yml`, `code-quality-report.yml`) and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
   every app test. A newer push to a branch or pull request cancels the older run; `develop`'s runs
   are never cancelled.
 - **Tier 2**, `nightly.yml` at 01:41 UTC when `develop` moved: `linux-x64.yml` with its clean-host
-  package check, `ort-license-mutations.yml`, `code-quality-report.yml`, the full docs site and
-  `windows-x64.yml`. Its `Nightly verdict` job grades the night.
+  package check, the full docs site and `windows-x64.yml`. Its `Nightly verdict` job grades the night.
 - **Tier 3**, every push to `main`: `release.yml` runs every lane, `docs.yml` publishes the site, and
   `codeql.yml` scans. CodeQL also runs on Sundays at 03:41 UTC.
 
@@ -48,7 +47,7 @@ debugger.
 | `codeql.yml` | CodeQL for `actions` and `c-cpp` through the hub's reusable workflow, weekly and on `main` |
 | `docs.yml` | Builds the docs site nightly and publishes it from `main` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
 | `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`, `code-quality-report.yml` | The quality lanes below |
-| `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation, nightly |
+| `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |
 | `python-refactor.yml` | An on-demand preview that publishes nothing |
 | `renovate-entrypoint.yml` | Checks the Renovate wrapper and its config; it never applies an upgrade |
 | `submodule-pins.yml` | Runs the hub's pin suite when a gitlink moves |
@@ -140,7 +139,7 @@ reaches 0.
 `logs/code-quality/measurements.json` and `queue.md`. `--compare <file>` or
 `--compare previous-develop` grades it: exit 0 is ok, 1 regressed, 2 incomplete.
 `quality-report.toml` declares this repo's lane outputs and metrics; the format is the hub's
-`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI, nightly.
+`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
 
 A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before new feature work.
 
