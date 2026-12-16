@@ -13,6 +13,7 @@ antfrastructure_source linux/scripts/tests/synthetic-elf-fixture.sh || exit 1
 # shellcheck source=scripts/linux/lib/bundle-runtime.sh
 source "${TESTS_DIR}/../lib/bundle-runtime.sh"
 GATE="${TESTS_DIR}/../check-bundle-closure.sh"
+# The synthetic bundles hold x64's plugin set; --arch x64 keeps an arm64 host from asking for libcamera.
 PY="$(command -v python3 || command -v python)"
 
 _work="$(mktemp -d)"
@@ -31,8 +32,8 @@ _bundle() {
   for plugin in "${GST_BUNDLED_PLUGIN_NAMES[@]}"; do _elf "${root}/lib/gstreamer-1.0/libgst${plugin}.so" "" ""; done
   printf '%s' "${root}"
 }
-_gate() { KATAGLYPHIS_ORT_PROVIDER='' bash "${GATE}" --bundle-dir "$1" --ort-reference "${_ref}/lib" 2>&1; }
-_gate_rc() { KATAGLYPHIS_ORT_PROVIDER='' t_rc bash "${GATE}" --bundle-dir "$1" --ort-reference "${_ref}/lib"; }
+_gate() { KATAGLYPHIS_ORT_PROVIDER='' bash "${GATE}" --arch x64 --bundle-dir "$1" --ort-reference "${_ref}/lib" 2>&1; }
+_gate_rc() { KATAGLYPHIS_ORT_PROVIDER='' t_rc bash "${GATE}" --arch x64 --bundle-dir "$1" --ort-reference "${_ref}/lib"; }
 
 _ref="${_work}/ref"
 _elf "${_ref}/lib/libonnxruntime.so.1" "" "" "${CHAIN_SRC}" OrtGetApiBase
@@ -138,8 +139,8 @@ _elf "${_cuda}/omni_accelerant.bin" '' ''
 chmod +x "${_cuda}/omni_accelerant.bin"
 mkdir -p "${_cuda}/lib/glibc"
 fixture_gpu_launcher "${_cuda}/omni_accelerant"
-_cuda_gate() { KATAGLYPHIS_ORT_PROVIDER='' bash "${GATE}" --bundle-dir "$1" --ort-reference "${_cuda_ref}/lib" 2>&1; }
-_cuda_gate_rc() { KATAGLYPHIS_ORT_PROVIDER='' t_rc bash "${GATE}" --bundle-dir "$1" --ort-reference "${_cuda_ref}/lib"; }
+_cuda_gate() { KATAGLYPHIS_ORT_PROVIDER='' bash "${GATE}" --arch x64 --bundle-dir "$1" --ort-reference "${_cuda_ref}/lib" 2>&1; }
+_cuda_gate_rc() { KATAGLYPHIS_ORT_PROVIDER='' t_rc bash "${GATE}" --arch x64 --bundle-dir "$1" --ort-reference "${_cuda_ref}/lib"; }
 t_assert_contains "$(bash "${_census}" --reference "${_cuda_ref}/lib" "${_cuda}" 2>&1)" "UNRESOLVED   /lib/libonnxruntime-genai.so" \
   "the fixture needs the option: alone the census cannot resolve GenAI's ORT"
 t_assert_eq 0 "$(_cuda_gate_rc "${_cuda}")" "CUDA closure with GenAI"

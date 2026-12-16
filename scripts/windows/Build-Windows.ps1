@@ -417,7 +417,7 @@ try {
         }
         foreach ($name in 'SkipBootstrapFlutterBuild', 'SkipFormat', 'SkipTests', 'SkipDocs') { $codeQLForwardParameters[$name] = $true }
 
-        # Scoped like the android scan (AGENTS.md § 5); an older hub pin lacks the parameter.
+        # Scoped like the android scan (docs/source/project-operations.md § CodeQL, only on request); an older hub pin lacks the parameter.
         $codeQLConfig = Join-Path $workspace '.github\codeql\codeql-config.yml'
         if (-not (Get-Command Invoke-BuildCodeQL).Parameters.ContainsKey('CodeScanningConfig')) {
             throw "Invoke-BuildCodeQL has no -CodeScanningConfig in this ANTfrastructure pin; move third_party/ANTfrastructure to hub commit 56df8c81 or later rather than scan unscoped."
@@ -646,7 +646,7 @@ try {
         $msixReleaseDir = Resolve-NormalizedPath -Path (Join-Path $buildRoot "windows/x64/runner/Release")
         $hostReleaseDir = Resolve-NormalizedPath -Path (Join-Path $originalBuildRoot "windows/x64/runner/Release")
         foreach ($currentPreset in $presetsToRun) {
-            # CI names no preset; fall back to the default — see AGENTS.md § 5.
+            # CI names no preset; fall back to the default — see docs/source/platforms.md § Selected presets, no MSIX.
             $currentPreset = Get-EffectivePreset -Preset $currentPreset
 
             $msixSourceDir = Resolve-NormalizedPath -Path (Join-Path $buildRoot "windows/x64/runner/$currentPreset")
@@ -722,7 +722,7 @@ try {
     }
 
     Invoke-BuildStep -Context $context -StepName "Delivery Check" -Script {
-        # A green build is not delivery: each preset's runner exe must exist in both trees (AGENTS.md § 5).
+        # A green build is not delivery: each preset's runner exe must exist in both trees (AGENTS.md § 4).
         $missingArtifacts = @()
         foreach ($currentPreset in $presetsToRun) {
             $effectivePreset = Get-EffectivePreset -Preset $currentPreset

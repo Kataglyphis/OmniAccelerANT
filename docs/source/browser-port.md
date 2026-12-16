@@ -306,7 +306,7 @@ the site and `/app/` as they were (hub `await-green-jobs`). The docs start page 
 picture or a short video.
 
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
-into `doc/api/app` and mirrors its models into `doc/api/app/models/`. `docs.yml` passes `isolated-apps: app`,
+into the site's `app/` and mirrors its models into `app/models/`. `docs.yml` passes `isolated-apps: app`,
 so the hub's stager copies the template into `app/` as its `.htaccess` before the link gate. It also passes `live-url`, so
 the hub's `live-check` job runs `check-live-site.js <site>/app/ --isolated` after each publish: the isolation
 headers, a boot without console errors, every published file answered with 200, and each mirrored model's bytes

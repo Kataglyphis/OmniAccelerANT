@@ -80,7 +80,7 @@ resolve_repo_root() {
   fi
 }
 
-# pubspec.yaml's package name is the single source of truth — AGENTS.md § 5.
+# pubspec.yaml's package name is the single source of truth — docs/source/project-operations.md § The Linux lanes, run locally.
 resolve_app_name() {
   local lib_dir pubspec name
   lib_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

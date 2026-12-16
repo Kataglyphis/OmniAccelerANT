@@ -143,3 +143,6 @@ web/esp32/kataglyphis_esp32_proto_web*
 # A test that aborts a child on purpose leaves these where it ran; one was committed by accident.
 core.[0-9]*
 vgcore.*
+
+# The docs site the hub's markdown builder stages and builds.
+.docs-markdown/

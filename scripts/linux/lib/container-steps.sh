@@ -208,7 +208,7 @@ run_cmake_format_check() {
   if [[ ! -f .cmake-format.yaml ]]; then
     echo "Error: no .cmake-format.yaml at the repo root; without it cmake-format silently" >&2
     echo "       falls back to its built-in defaults. Restore the consumer copy with" >&2
-    echo "       ANTfrastructure shared/config/Sync-SharedConfig.ps1 -Write (AGENTS.md § 5)." >&2
+    echo "       ANTfrastructure shared/config/Sync-SharedConfig.ps1 -Write (docs/source/project-operations.md § The CMake format gate)." >&2
     return 1
   fi
 
@@ -239,7 +239,7 @@ run_cmake_format_check() {
   code_quality_run_cmake_format --check "${cmake_files[@]}"
 }
 
-# AGENTS.md § 4.
+# docs/source/platforms.md § Image gaps and image-tag history.
 setup_compiler_cache() {
   antfrastructure_source linux/scripts/01-core/compiler-cache.sh
   setup_sccache
@@ -252,7 +252,7 @@ setup_compiler_cache() {
   fi
 }
 
-# The image's clang cfg selects the source-built GCC; verified, as an older image links the distro one (AGENTS.md § 4).
+# The image's clang cfg selects the source-built GCC; verified, as an older image links the distro one (docs/source/platforms.md § Android and cross-toolchain constraints).
 export_toolchain_env() {
   export CC=clang CXX=clang++
   antfrastructure_source linux/scripts/01-core/cross-gcc.sh || return 1
@@ -270,7 +270,7 @@ export_toolchain_env() {
   esac
 }
 
-# Opt-in KATAGLYPHIS_LINKER=lld|mold; after export_toolchain_env, so the probe and the Rust host link use clang (AGENTS.md § 5).
+# Opt-in KATAGLYPHIS_LINKER=lld|mold; after export_toolchain_env, so the probe and the Rust host link use clang (docs/source/project-operations.md § The Linux lanes, run locally).
 setup_linker() {
   antfrastructure_source linux/scripts/lib/linker-select.sh || return 1
   linker_select_env

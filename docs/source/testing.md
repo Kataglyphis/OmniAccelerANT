@@ -2,8 +2,8 @@
 
 What each test in OmniAccelerANT and OxidANT (the Rust core) proves, the rules that keep a green
 run honest, how to run them, and what is not covered yet.
-Which lane runs which test is AGENTS.md § *What each lane tests*; this page is the why behind
-that table (written after the test audit of 2026-10-15).
+Which lane runs which test is the table in [What CI runs](ci-lanes.md#what-each-lane-tests); this
+page is the why behind it.
 
 ## What runs, and what it proves
 
@@ -17,7 +17,7 @@ that table (written after the test audit of 2026-10-15).
 | End-to-end | `scripts/linux/observant/test-observant-package.sh`, `scripts/windows/observant/Test-ObservANTWindows.ps1` | The installed .deb, AppImage, flatpak and MSI start, answer every endpoint, detect, notify, and a real headless Chrome plays at least 200 frames of the stream | `web.yml`'s `observant` jobs; the Windows arm64 MSI on `windows-11-arm` |
 | Browser inference | `test-web-inference-fallbacks.sh`, `check-web-camera.sh`, `test-web-image-detection.sh`, `test-web-text-generation.sh`, `test-web-serial-link.sh`, `test-endpoint-tool-calls.sh` (`scripts/linux/`, `tests/`) | The worker's fallback reasons, the fake camera, refused cameras, two cats from the built app's worker on the CPU build and SwiftShader's WebGPU, and the playground's model loading, streaming, cancelling, refusing a schema and refusing a changed byte ([browser-port.md § *Tests*](browser-port.md#tests)); the Device page's Web Serial link over a stand-in port, in node ([§ *The ESP32 over Web Serial*](browser-port.md#the-esp32-over-web-serial)) | The web lane, in Chrome and node |
 | GPU candidates | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | The packages carry the chain ORT, its texts and the locked model and run the detector with the CPU; an AMD package refuses `migraphx` without ROCm. Nothing about a GPU: the GPU profile is the owner's hand run ([project-operations.md § *GPU receipts*](project-operations.md#gpu-receipts)) | On request, and from a `release.yml` dry run, Linux and Windows x64 |
-| Clean host | the `clean-host` job of `linux-x64.yml` and `linux-arm64.yml` (ANTfrastructure's `clean-host-package-check`) | The `.deb` installs with apt on a bare Ubuntu 26.04, every ELF it installs resolves, and the app stays up 20 s under Xvfb from the `.deb`, the AppImage and the unpacked tarball; then each decodes the lane's tiny GenAI model with `--text-check` and finds the two cats with `--detect-check` (2026-11-30). Inside the image every library exists, so only a bare host shows a missing one: its first run caught the `.deb` lacking `libegl1` (2026-10-16) | Linux x64 and arm64, on the bare runner after the lane |
+| Clean host | the `clean-host` job of `linux-x64.yml` and `linux-arm64.yml` (ANTfrastructure's `clean-host-package-check`) | The `.deb` installs with apt on a bare Ubuntu 26.04, every ELF it installs resolves, and the app stays up 20 s under Xvfb from the `.deb`, the AppImage and the unpacked tarball; then each decodes the lane's tiny GenAI model with `--text-check` and finds the two cats with `--detect-check`. Inside the image every library exists, so only a bare host shows a missing one: its first run caught the `.deb` lacking `libegl1` | Linux x64 and arm64, on the bare runner after the lane |
 | Performance | `integration_test/performance_test.dart`; OxidANT's Criterion benches | The app's frame build times at start, page switches and resizes; what a frame costs before the model, and a whole detection | Linux x64 (Flutter); OxidANT's Linux lanes |
 | Gate suites | `scripts/linux/tests/`, OxidANT's `scripts/linux/tests/`, `scripts/windows/tests/` | The CI gates themselves: each suite plants the failure its gate exists for and expects it to go red | The lanes' code-quality batches, OxidANT's lint workflow, the Pester jobs |
 
@@ -32,7 +32,7 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
 
 ## What the app's Dart suite checks
 
-From the README (2026-10-19). `test/` checks, among the rest:
+`test/` checks, among the rest:
 - every main page laid out at phone, tablet and desktop size, on a phone with its system font at
   150 % and 200 %, and on a desktop at 200 %, with the real font (`app_layout_test.dart`, using
   ANThology's dev-only `anthology_test_support` package);
@@ -69,15 +69,13 @@ From the README (2026-10-19). `test/` checks, among the rest:
   (`bootstrap_settings_test.dart`).
 
 The SQLite line, the boot overlay, the locale helpers, the footer list and the routing helpers are
-ANThology's since 2026-10-21, and so are their tests. The sqlite3 wasm against the lock, the icons
+ANThology's, and so are their tests. The sqlite3 wasm against the lock, the icons
 and the title are the hub's `check-web-artefacts.py`, which the native lane runs after fetching that
 wasm; the web lane fetches it too and fails a build without it.
 
 The native Linux lane measures how much of `lib/` these reach (without the generated bridge and
 localizations) and fails below a floor of 96 % (`--min` in `lane-native-linux.sh`, stated once
-and moved up as tests are added; the hub's `check-dart-coverage.sh`). Measured: 96.5 % on 2026-10-13 (62 %
-the morning before, ahead of the native Stream page and Rust camera view tests), 97.2 % on
-2026-10-16. A file no test imports is not in the report at all. The web-only files are tested in
+and moved up as tests are added; the hub's `check-dart-coverage.sh`). A file no test imports is not in the report at all. The web-only files are tested in
 Chrome and stay outside the figure (*Known gaps* below).
 
 The lane copies the report to `logs/coverage/lcov.info` before `flutter clean` deletes `build/`,
@@ -118,8 +116,8 @@ Windows and a Linux host are in
 - **Mutation testing checks the checks.** Coverage says a line ran, not that a test would notice
   it change. cargo-mutants plants small bugs one at a time (a flipped comparison, a deleted
   branch, a constant return) and reruns the tests. Caught in ObservANT, at first → now:
-  - network-facing code (`web.rs`, `static_files.rs`): about 84 % of 145 compiling mutants on
-    2026-10-15 → 142 after tests for every gap it named;
+  - network-facing code (`web.rs`, `static_files.rs`): about 84 % of 145 compiling mutants → 142
+    after tests for every gap it named;
   - arrival logic (`motion.rs`, `presence.rs`, `status.rs`): about 92 % → 375 of 379;
   - camera choice, config and webhook (`camera.rs`, `config.rs`, `notify.rs`): about 90 % → 134
     of 145;
@@ -129,20 +127,16 @@ Windows and a Linux host are in
     needs a real camera or a loaded model.
 
   What is left elsewhere changes nothing a client can see, or reads a real camera device, which
-  no CI host has. How to run it: OxidANT's AGENTS.md.
-- **A new test proves it can fail.** Each gate and property added on 2026-10-15 was run against a
-  planted bug first: `..` let through the path check, an unclamped range end, a route no page
+  no CI host has. How to run it: OxidANT's [testing.md](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/testing.md#coverage-and-mutation-testing).
+- **A new test proves it can fail.** Each new gate and property is run against a planted bug first. Examples: `..` let through the path check, an unclamped range end, a route no page
   answers, a skipped ctest test, a slowdown in the perf reports. A test that stays green against
   its own bug is not added.
 
 ## Why a lane cannot run a test
 
-The notes under AGENTS.md's lane table, moved here on 2026-10-15.
-
 - Android and Web build no desktop runner, so the desktop rows do not apply; Android adds the
-  plugin's JVM test and the emulator run. The image carries the emulator and Chrome (hub CON50,
-  owner 2026-10-01); `android.yml` opens `/dev/kvm` to the container and boots the AVD with
-  `android-avd.sh` (since 2026-10-06).
+  plugin's JVM test and the emulator run. The image carries the emulator and Chrome; `android.yml` opens `/dev/kvm` to the container and
+  boots the AVD with `android-avd.sh`.
 - ObservANT checks live with ObservANT packages, which only `web.yml` builds, since they wrap its
   web build. They run as root in `:latest` and drive headless Chrome against the installed
   service. The MSI's run in `:winamd64` as ContainerAdministrator, where a `webrtcsrc` viewer
@@ -159,11 +153,10 @@ The notes under AGENTS.md's lane table, moved here on 2026-10-15.
   check the packaged app trees.
 - The plugin's C++ format gate needs only the sources, so one lane grades them for every
   platform; Windows has no C++ format step. The coverage floor is the same kind of check: one
-  lane's `flutter test --coverage` measures the same Dart everywhere. Since 2026-10-15 that is the
-  Dart gate's own test run (the hub's `flutter_checks.sh --coverage`), not a second one, which had
-  cost 55 s on every push.
+  lane's `flutter test --coverage` measures the same Dart everywhere. That is the Dart gate's own test run
+  (the hub's `flutter_checks.sh --coverage`), not a second one.
 - The rustc stamp lives in an ELF `.comment`, which a Windows PE does not have. The web lane
-  builds its wasm with `build-web` and the dated nightly it names (AGENTS.md § 4), not Cargokit.
+  builds its wasm with `build-web` and the image's dated nightly, not Cargokit.
 - The clean-host job is Linux's: the Windows lanes already check the runner outside `:winamd64`
   (C ABI, import walk, launch smoke), Android's run is the emulator's, and the web lane's
   packages are ObservANT's, whose checks install them as well. A Debian 13 start is checked by
@@ -184,15 +177,15 @@ The notes under AGENTS.md's lane table, moved here on 2026-10-15.
   `defg`, and on a missing model directory, which must exit 1; `test-text-check.sh` holds the wiring (recipes
   `consumer.omni-text-check-*`). The lane uploads the model and `two_cats.jpg` as `omni-accelerant-linux-<arch>-clean-host-fixtures` for
   the clean-host job.
-- The web lane runs both Dart suites in Chrome since 2026-10-05 (`--test-platform chrome` to the
+- The web lane runs both Dart suites in Chrome (`--test-platform chrome` to the
   hub's gate); the VM-only files are `@TestOn('vm')` and still run on every native lane. Chrome
   still *compiles* them, so a VM-only test must compile for web too: a plain `int` for a Rust
-  `i64` field failed web run 38255398872 (AGENTS.md § 4, `PlatformInt64Util.from`).
+  `i64` field fails the web run (`PlatformInt64Util.from`).
   `flutter test --platform chrome` in `:latest` shows it before a push.
 - Every lane runs the plugin's Dart tests through the same strict gate as the app's:
   `run_flutter_common_checks` on Linux, *Plugin Flutter Tests* in `Build-Windows.ps1`,
   `Invoke-FlutterTests.ps1` on arm64.
-- **When a lane runs** is the family's rule (owner, 2026-10-15):
+- **When a lane runs** is the family's rule:
   [`branch-and-release-strategy.md`](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
   A push to `develop` runs Linux x64 alone, so a test that only another column runs is proved by
   asking for that lane: `[ci windows]`, `[ci arm64]`, `[ci android]`, `[ci web]` or `[ci all]` in
@@ -224,7 +217,7 @@ compiles every test file for Chrome, the VM-only ones too (§ *Why a lane cannot
 
 ## The WebRTC view in Chrome
 
-`webrtc_view_test.dart` and `webrtc_view_first_view_test.dart` (2026-10-20) run `webrtc_view.dart`
+`webrtc_view_test.dart` and `webrtc_view_first_view_test.dart` run `webrtc_view.dart`
 on the real gstwebrtc-api: a hybrid isolate reads the build `web/index.html` imports, so a new
 version is tested as it ships. Only ObservANT is stood in for, by
 `test/support/gst_signalling_stand_in.js`: a WebSocket that speaks the gst-plugins-rs signalling
@@ -235,7 +228,7 @@ with its credentials; none when none are set; a TURN entry without them dropped,
 refuse), a camera leaving and coming back, lost signalling, an offer Chrome rejects, a session that
 cannot start, a session the camera ends while still announced (caught by its frozen picture), a
 hidden tab, a remount, the control data channel and the 30 s keep-alive. Of 22 bugs planted in the
-view on 2026-10-20 (a stream never attached, a callback dropped, the frame reports cut, the tab's
+view (a stream never attached, a callback dropped, the frame reports cut, the tab's
 visibility unwired), 21 fail them. The one left crashes where `createConsumerSession` returns
 `null` and ends the same: gstwebrtc-api returns `null` only between a socket's close and the
 disconnect it announces next, and swallows a listener's exception.
@@ -256,34 +249,25 @@ flutter test --platform chrome test/webrtc_view_test.dart test/webrtc_view_first
 
 ## Known gaps
 
-As found on 2026-10-15, so a green run is read for what it is:
+So a green run is read for what it is:
 
-- **Tarpaulin skipped feature-gated Rust code** (`crates/media`, the webcam engine) until
-  OxidANT dropped its features on 2026-10-20; its coverage report is OxidANT's (its AGENTS.md).
 - **The native plugin's Android C++ is barely tested:** one JVM test on Android, nothing for the
   Android GStreamer glue. The two desktop textures run one set of cases against the texture C ABI,
-  `packages/kataglyphis_native_inference/shared/texture_abi_cases.inc`, each through a small
-  adapter in its own gtest (since 2026-11-14): the colour before a frame, the `knt_push_frame`
-  codes and registry, and a pushed frame shown at its own size with its alpha as sent, the
-  Windows rule the owner chose on 2026-11-13. Windows adds its method-call gtests.
+  `packages/kataglyphis_native_inference/shared/texture_abi_cases.inc`. Each runs through a small
+  adapter in its own gtest: the colour before a frame, the `knt_push_frame`
+  codes and registry, and a pushed frame shown at its own size with its alpha as sent. Windows adds its method-call gtests.
 - **Web-only Dart is outside the coverage figure.** `webrtc_view.dart` and the other files behind
   `dart.library.js_interop` (`*_web.dart`, the gstwebrtc interop) never load on the VM, and
   `flutter test --platform chrome --coverage` runs the tests, writes no lcov and exits 1 (Flutter
-  3.47.6), so their Chrome tests count towards no floor. `webrtc_view.dart` has them since
-  2026-10-20 (§ *The WebRTC view in Chrome*); measured once through Chrome's V8 coverage, they run
+  3.47.6), so their Chrome tests count towards no floor. `webrtc_view.dart` has them (§ *The WebRTC view in Chrome*); measured once through Chrome's V8 coverage, they run
   218 of its 221 mapped lines, all but overlay texts for a stage that never shows them.
   `observant_api_web.dart`, through which the Camera page reads and saves ObservANT's settings, has
-  a Chrome-only test since 2026-10-15 (`observant_api_web_test.dart`, `@TestOn('browser')`): it
+  a Chrome-only test (`observant_api_web_test.dart`, `@TestOn('browser')`): it
   swaps the page's `fetch` for a fake and checks each request's URL, method, header, JSON body and
   timeout, and that an error status or a failed request reads as nothing. `web_endpoint.dart`, the
-  AI Playground's `fetch`, has one since 2026-11-12 (`web_endpoint_test.dart`); what it reads from a
+  AI Playground's `fetch`, has one (`web_endpoint_test.dart`); what it reads from a
   reply is plain Dart, which the VM tests run and the figure counts.
-- **ANThology's own tests run in its repository only** (on the VM, and in Chrome since
-  2026-10-21), and a third of its `lib/` files have none. Its sortable table, behind the blog overview here and four lists on the website, got its
-  first tests on 2026-10-15, and they found three sorting bugs.
-- **Windows demands the model since 2026-10-21** (OxidANT `8cbfa62c`): `Invoke-DebugTests.ps1`
-  fetches it and sets `KATAGLYPHIS_REQUIRE_MODEL`. The riscv64 lane fetches and demands it since
-  2026-10-15.
+- **ANThology's own tests run in its repository only** (on the VM and in Chrome), and a third of its `lib/` files have none.
 
 ## Latency on a quiet host
 

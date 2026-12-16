@@ -20,6 +20,8 @@ elements() {
   shift
   local -a vars=() args=()
   for arg in "$@"; do if [[ "$arg" == *=* ]]; then vars+=("$arg"); else args+=("$arg"); fi; done
+  # x64 unless a case names its arch: the gate's default is the host's, and an arm64 host adds libcamerasrc.
+  [[ " ${args[*]-} " == *" --arch "* ]] || args+=(--arch x64)
   env GST_INSPECT="${work}/gst-inspect" ${vars[@]+"${vars[@]}"} bash "${gate}" --bundle-dir "${bundle}" ${args[@]+"${args[@]}"} 2>&1 | tee "${work}/out"
 }
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The docs site with the browser app: dart doc into doc/api, then the web app into doc/api/app. See docs/source/browser-port.md#hosting
+# The docs site with the browser app: generate-docs.sh, then the web app into its app/. See docs/source/browser-port.md#hosting
 set -euo pipefail
 
 _docs_site_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -10,7 +10,7 @@ source "${_docs_site_dir}/lib/web-app-build.sh"
 # shellcheck source=scripts/linux/observant/lib/locked-model.sh
 source "${_docs_site_dir}/observant/lib/locked-model.sh"
 
-SITE_DIR="doc/api"
+SITE_DIR=".docs-markdown/html"
 APP_DIR="${SITE_DIR}/app"
 MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"
 TEXT_MODELS_LOCK="scripts/web/text-models.lock"

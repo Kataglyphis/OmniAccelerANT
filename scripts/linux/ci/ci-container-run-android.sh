@@ -30,7 +30,7 @@ omni_ci_require omni_ci_validate_build_mode "$BUILD_MODE"
 
 omni_ci_require validate_non_empty "--app-name" "$APP_NAME"
 
-# Strict, as in lane-android.sh: a failing Dart check reds this lane like the others (AGENTS.md § 5).
+# Strict, as in lane-android.sh: a failing Dart check reds this lane like the others (docs/source/project-operations.md § Gate strictness and the git hooks).
 STRICT_CHECKS="1"
 
 REPO_ROOT="$(resolve_repo_root /workspace)"

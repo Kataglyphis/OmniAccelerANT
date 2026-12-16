@@ -20,7 +20,7 @@ on:
         required: true
         type: string
       app-name:
-        description: Explicit on purpose - it keeps CI independent of a host's pwd (AGENTS.md § 5).
+        description: Explicit on purpose - it keeps CI independent of a host's pwd (docs/source/project-operations.md § The Linux lanes, run locally).
         required: true
         type: string
       flutter-dir:

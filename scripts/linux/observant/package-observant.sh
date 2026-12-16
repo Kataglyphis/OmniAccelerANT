@@ -86,7 +86,7 @@ if [ -z "${producer}" ]; then
 fi
 [ -x "${producer}" ] || { printf 'producer not executable: %s\n' "${producer}" >&2; exit 1; }
 
-# Container-native work dir: the bind mount cannot chmod for the container uid (AGENTS.md § 5).
+# Container-native work dir: the bind mount cannot chmod for the container uid (docs/source/project-operations.md § The Linux lanes, run locally).
 work="$(mktemp -d /tmp/observant-work.XXXXXX)"
 trap 'rm -rf "${work}"' EXIT
 bundle="${work}/bundle"

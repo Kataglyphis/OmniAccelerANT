@@ -29,7 +29,7 @@ cd "$REPO_ROOT"
 require_cmd flutter
 require_cmd dart
 
-# The hub's pub get + format + analyze + test plus the plugin's Dart tests, strict like every lane (AGENTS.md § 5).
+# The hub's pub get + format + analyze + test plus the plugin's Dart tests, strict like every lane (docs/source/project-operations.md § Gate strictness and the git hooks).
 run_flutter_common_checks true
 check_flutter_launcher_artifacts
 

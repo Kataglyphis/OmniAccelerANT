@@ -6,7 +6,7 @@ Runs ONLY the Dart gate (format, analyze, test) in the lane's container image.
 
 .DESCRIPTION
 Uses the image's /opt/flutter SDK (~23 s warm) to iterate; only Invoke-LinuxLane.ps1 is the real verdict.
-No CMake gate, native build, packaging, Rust or wasm here. See AGENTS.md § 5.
+No CMake gate, native build, packaging, Rust or wasm here. See docs/source/project-operations.md § The Dart gate without a lane.
 
 .PARAMETER Fix
 Format in place instead of failing on unformatted files.
@@ -36,7 +36,7 @@ param(
 	# Empty resolves from the hub's versions.env, the image ref's one owner.
 	[string] $Image = '',
 	[string] $Platform = 'linux/amd64',
-	# A named volume: the bind mount cannot do pub's rename out of .pub-cache/_temp (AGENTS.md § 5).
+	# A named volume: the bind mount cannot do pub's rename out of .pub-cache/_temp (docs/source/project-operations.md § The Linux lanes, run locally).
 	[string] $PubCacheVolume = 'omni-dart-checks-pubcache',
 	# wslc pilots hub CON62: faster bind mounts, but no --platform, so x64 images only.
 	[ValidateSet('nerdctl', 'wslc')]

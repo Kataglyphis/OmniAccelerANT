@@ -1,8 +1,9 @@
 # Lane outputs and repo metrics for the hub's quality-report.sh, which holds no repo specifics.
 schema_version = 1
 
+# The site is the hub's markdown builder: the README is its index and links every docs/ page.
 [docs]
-build_list = "scripts/linux/generate-docs.sh"
+build_list = "README.md"
 source = "docs/source"
 
 # Target x feature parity: the hub's agents-drift gate checks the manifest and the page rendered from it.

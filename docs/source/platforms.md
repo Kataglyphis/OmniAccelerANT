@@ -575,7 +575,7 @@ The rules are in AGENTS.md § 4; the measurements that produced them are here.
 
 ## Build pitfalls in detail
 
-Moved here from AGENTS.md on 2026-10-15, which keeps the rule and links this detail.
+The rules are in AGENTS.md § 4; the detail behind each is here.
 
 ### The Android GStreamer SDK comes from the image
 
@@ -736,7 +736,7 @@ needed it (`readelf -d` over its 44 shared objects).
 
 ## The Windows lanes in detail
 
-Moved here from AGENTS.md on 2026-10-15, which keeps the rules and links this detail.
+The rules are in AGENTS.md § 4; the detail behind them is here.
 
 Windows builds run containerized, and **CI runs the exact same script**:
 [`windows-x64.yml`](../../.github/workflows/windows-x64.yml) calls `Build-Windows.ps1` through

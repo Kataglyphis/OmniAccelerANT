@@ -4,6 +4,7 @@ set -uo pipefail
 
 # shellcheck source=scripts/linux/tests/harness-bootstrap.sh
 source "$(dirname "${BASH_SOURCE[0]}")/harness-bootstrap.sh"
+t_skip_unless "node, which runs the lane's browser check" command -v node
 work="$(mktemp -d)"
 trap '[ ! -s "${work}/server.pid" ] || kill "$(cat "${work}/server.pid")" 2>/dev/null; rm -rf "${work}"' EXIT
 

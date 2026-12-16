@@ -17,8 +17,10 @@ jobs:
   docs:
     uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
     with:
+      # The first upload of a moved API reference is thousands of files, and a cut-off upload starts over.
+      publish-timeout-minutes: 180
       command: bash scripts/linux/build-docs-site.sh
-      site-dir: doc/api
+      site-dir: .docs-markdown/html
       isolated-apps: app
       # Owner rule: /app/ publishes after a green pipeline; a [ci all] round runs about four hours.
       await-green: true
