@@ -1,12 +1,12 @@
 name: Linux x64 · code quality measurements
 
-# Tier 1 while the hub's consumer-lanes gate requires this lane on push and pull_request.
 on:
   push:
     branches: [main, develop]
   pull_request:
     branches: [main, develop]
   workflow_dispatch:
+  workflow_call:
 
 permissions:
   contents: read
@@ -18,6 +18,8 @@ concurrency:
 
 jobs:
   report:
+    # Heavy: nightly, dispatch and release.yml's push to main; the push and PR triggers stay for the hub's consumer-lanes gate.
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     uses: Kataglyphis/ANTfrastructure/.github/workflows/code-quality-report.yml@develop
     with:
       quality-report: true

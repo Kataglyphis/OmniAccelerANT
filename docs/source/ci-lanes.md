@@ -12,11 +12,13 @@ CI runs in the family's three tiers
 
 - **Tier 1**, every pull request into `develop` or `main` and every push to `develop`: the cheap gates
   (`python-static.yml`, `powershell-quality.yml`, `security-audit.yml`, `renovate-entrypoint.yml`,
-  `submodule-pins.yml`, `ort-license-mutations.yml`, `code-quality-report.yml`) and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
+  `submodule-pins.yml`) and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
   every app test. A newer push to a branch or pull request cancels the older run; `develop`'s runs
   are never cancelled.
 - **Tier 2**, `nightly.yml` at 01:41 UTC when `develop` moved: `linux-x64.yml` with its clean-host
-  package check, the full docs site and `windows-x64.yml`. Its `Nightly verdict` job grades the night.
+  package check, `ort-license-mutations.yml`, `code-quality-report.yml`, the full docs site and
+  `windows-x64.yml`. The first two keep push and pull request triggers on `main` and `develop`, where
+  their job skips, because the hub's consumer-lanes gate still asks for them. Its `Nightly verdict` job grades the night.
 - **Tier 3**, every push to `main`: `release.yml` runs every lane, `docs.yml` publishes the site, and
   `codeql.yml` scans. CodeQL also runs on Sundays at 03:41 UTC.
 
