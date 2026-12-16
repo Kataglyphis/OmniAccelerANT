@@ -14,7 +14,7 @@ On a bare host install the generator first, at the version `third_party/OxidANT/
 `cargo install --locked --version 2.13.0 flutter_rust_bridge_codegen`.
 
 The wrapper needs a clean OxidANT checkout and does not overwrite changed generated files. It writes two sides:
-`lib/src/rust/` here and `src/frb_generated.rs` in OxidANT. Commit and push OxidANT first, then move the gitlink
+`lib/src/rust/` here and `third_party/OxidANT/src/frb_generated.rs`. Commit and push OxidANT first, then move the gitlink
 (AGENTS.md § 3) and commit the Dart side with it.
 
 Two gates keep the pair fresh. OxidANT's lane regenerates its Rust side and fails on a difference. Here the
