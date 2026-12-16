@@ -9,7 +9,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - ObservANT's page is split too: `observant.md` (what it does), `observant-install.md`, `observant-alerts.md` and
   `observant-packaging.md`. It names boards, not the machines they are.
-- The page of 11,000 words keeps the gates, docs, releases and git hooks. New beside it: `linux-lanes.md`, `web-build.md`,
+- `platforms.md` keeps Linux, Android, Raspberry Pi and the web; `windows-builds.md` has everything about Windows.
+- The Project Operations page keeps the gates, docs, releases and git hooks. New beside it: `linux-lanes.md`, `web-build.md`,
   `gpu-packages.md` and `licences.md`; dependency and bridge updates moved into `upgrade-guide.md`. Run logs and old
   measurements went; the git history keeps them.
 
