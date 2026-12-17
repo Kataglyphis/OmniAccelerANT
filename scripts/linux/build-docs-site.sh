@@ -19,7 +19,9 @@ WEBRTC_SETTINGS="assets/settings/webrtc_settings.json"
 # hosted_webrtc_settings <file>: the settings without STUN servers; the public app asks no third party for a visitor's address.
 hosted_webrtc_settings() {
 	python3 -I - "$1" <<'PY'
-import json, sys
+import json
+import sys
+
 path = sys.argv[1]
 with open(path, encoding="utf-8") as f:
     settings = json.load(f)

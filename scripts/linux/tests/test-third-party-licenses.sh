@@ -95,9 +95,11 @@ python3 - "${repo}/scripts/licenses/native-components.json" "$work/table.json" <
 import json
 import sys
 
-table = json.load(open(sys.argv[1], encoding="utf-8"))
+with open(sys.argv[1], encoding="utf-8") as src:
+    table = json.load(src)
 table["components"] = [c for c in table["components"] if c["id"] != "gstreamer"]
-json.dump(table, open(sys.argv[2], "w", encoding="utf-8"))
+with open(sys.argv[2], "w", encoding="utf-8") as dst:
+    json.dump(table, dst)
 PY
 rm "$work/linux/unnamed-elf"
 t_assert_fails python3 "$coverage" --platform linux --table "$work/table.json" "$work/linux"

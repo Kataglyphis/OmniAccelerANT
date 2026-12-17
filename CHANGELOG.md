@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-16 — speech to text on Linux: a clip, transcribed on this computer
+
+- The AI page links to a speech page, Linux only for now. It records a 16 kHz, mono, 16-bit WAV clip with the `record`
+  package (on Linux that runs `parecord` and `ffmpeg`) and shows the transcript that the Rust core's `transcribeWav`
+  returns: Whisper base on the CPU, from OxidANT's `kataglyphis_speech`. The clip is deleted after the answer.
+- Windows, the browser and Android follow once each is verified, in the owner's order.
+
 ### 2026-12-16 — the long pages are short ones
 
 - ObservANT's page is split too: `observant.md` (what it does), `observant-install.md`, `observant-alerts.md` and

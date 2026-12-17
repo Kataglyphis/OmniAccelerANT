@@ -10,6 +10,7 @@ import 'api/agent.dart';
 import 'api/esp32.dart';
 import 'api/onnx.dart';
 import 'api/simple.dart';
+import 'api/speech.dart';
 import 'api/text.dart';
 import 'api/text_models.dart';
 import 'api/webcam.dart';

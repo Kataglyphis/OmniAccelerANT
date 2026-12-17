@@ -11,6 +11,38 @@
     }
    ]
   },
+  "candle-nn@0.11.1": {
+   "files": [
+    {
+     "root": "workspace",
+     "path": ".omni-cargo-licenses/candle-nn@0.11.1/LICENSE-MIT",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+     "provenance": "https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e69e82/LICENSE-MIT (the published crate has no license file)"
+    },
+    {
+     "root": "workspace",
+     "path": ".omni-cargo-licenses/candle-nn@0.11.1/LICENSE-APACHE",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+     "provenance": "https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e69e82/LICENSE-APACHE (the published crate has no license file)"
+    }
+   ]
+  },
+  "candle-transformers@0.11.1": {
+   "files": [
+    {
+     "root": "workspace",
+     "path": ".omni-cargo-licenses/candle-transformers@0.11.1/LICENSE-MIT",
+     "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3",
+     "provenance": "https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e69e82/LICENSE-MIT (the published crate has no license file)"
+    },
+    {
+     "root": "workspace",
+     "path": ".omni-cargo-licenses/candle-transformers@0.11.1/LICENSE-APACHE",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+     "provenance": "https://github.com/huggingface/candle/blob/59f8e903ca80a32ea7f8514b39748fc979e69e82/LICENSE-APACHE (the published crate has no license file)"
+    }
+   ]
+  },
   "dart-sys@4.1.5": {
    "files": [
     {
@@ -194,6 +226,16 @@
    ]
   },
   "kataglyphis_esp32_proto_web@3.0.0": {
+   "files": [
+    {
+     "root": "workspace",
+     "path": "LICENSE",
+     "sha256": "586ec400195558a35f3895d08f8e089f3de6206ab8512fe58d6e4b47fb342e7b",
+     "provenance": "OxidANT workspace LICENSE (license.workspace = true)"
+    }
+   ]
+  },
+  "kataglyphis_speech@3.0.0": {
    "files": [
     {
      "root": "workspace",

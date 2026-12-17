@@ -35,6 +35,8 @@ dependencies:
   permission_handler: ^13.0.2
   # Link opens ObservANT's /arrival.mp4 in a new tab; ANThology already resolves it.
   url_launcher: ^6.3.2
+  # Linux speech to text records its clip with it, which runs parecord and ffmpeg at run time.
+  record: ^7.2.0
 
   # Floor = the hub's SQLITE3_WASM_VERSION: the fetched web/sqlite3.wasm is that release's build, so the Dart side may not resolve older.
   sqlite3: ^3.9.3

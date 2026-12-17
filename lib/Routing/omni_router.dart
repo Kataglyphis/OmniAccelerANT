@@ -11,6 +11,7 @@ import 'package:anthology/app_attributes.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
+import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
 
 /// All OmniAccelerANT routes, each paired with its [StatefulBranchInfoProvider]; the footer, blog and error pages come from ANThology's helpers.
@@ -93,6 +94,11 @@ class OmniRoutes extends RoutesCreator {
               footer: getFooter(appAttributes),
               appAttributes: appAttributes,
             ),
+        if (data.any((c) => c.getRoutingName() == speechToTextRoute))
+          SpeechToTextPage(
+            footer: getFooter(appAttributes),
+            appAttributes: appAttributes,
+          ),
       ], data),
       ...errorPagesWithConfigs(appAttributes),
     ];

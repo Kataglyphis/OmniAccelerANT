@@ -9,6 +9,8 @@ import 'package:anthology/my_two_cents_config.dart';
 import 'package:anthology/Pages/simple_page_config.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
+import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:omni_accelerant/app_target.dart';
 import 'package:anthology/Routing/screen_configurations.dart';
 
@@ -52,6 +54,8 @@ class OmniScreenConfigurations extends ScreenConfigurations
       BlockOverviewPageConfig(),
       if (imageDetectionTargets.contains(target))
         const SimplePageConfig(imageDetectionRoute),
+      if (speechToTextAvailableFor(target, defaultTargetPlatform))
+        const SimplePageConfig(speechToTextRoute),
     ];
   }
 }

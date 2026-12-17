@@ -30,8 +30,10 @@ done
 printf 'license\n' > "$work/bundle/licenses/onnxruntime/LICENSE"
 printf 'notices\n' > "$work/bundle/licenses/onnxruntime/ThirdPartyNotices.txt"
 python3 - "$work" <<'PY'
+import sys
+import zipfile
 from pathlib import Path
-import sys, zipfile
+
 root = Path(sys.argv[1])
 with zipfile.ZipFile(root / 'wheels/onnxruntime_fixture-1.whl', 'w') as wheel:
     for path in (root / 'bundle/lib').iterdir():

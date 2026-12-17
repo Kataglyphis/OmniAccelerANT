@@ -9,7 +9,10 @@ trap 'rm -rf "${work}"' EXIT
 
 bash "${publish}" "${work}" web=success linux-arm64=failure gpu-win=skipped
 python3 -I - "${work}/badges" <<'PY'
-import json, pathlib, sys
+import json
+import pathlib
+import sys
+
 badges = pathlib.Path(sys.argv[1])
 web = json.loads((badges / "web.json").read_text(encoding="utf-8"))
 assert web["schemaVersion"] == 1 and web["label"] == "On request · Web", web
