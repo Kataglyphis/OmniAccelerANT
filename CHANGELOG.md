@@ -5,6 +5,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-17 — Cargokit re-synced from upstream
+
+- `rust_builder/cargokit/` is fzyzcjy/cargokit at `6f7144d1`, which its `README` now names. Upstream carries the Gradle 9
+  `ExecOperations` port and the `windows-arm64` target, so those two local patches are gone; it also brings the
+  16 KB Android page size, riscv64 and HarmonyOS targets, toolchain alias resolution and the glibc option.
+- Kept as local patches: the toolchain rustup resolves and a version pin counted as installed, the release `panic=unwind`,
+  `CARGOKIT_PREBUILT_DIR`, the `project.layout` build directory, the `android-37.0` compile SDK, the POSIX
+  `build_pod.sh`, the `process` block in `resolve_symlinks.ps1` and Renovate's `build_tool` versions
+  ([platforms.md](docs/source/platforms.md#cargokits-rust-toolchain)).
+
 ### 2026-12-17 — the hooks by absolute path
 
 - `AGENTS.md` and `project-operations.md` set `core.hooksPath` by absolute path, `"$(git rev-parse --show-toplevel)/scripts/git-hooks"`: the hub's lint gates warn that a relative one runs no hook in a linked worktree.
