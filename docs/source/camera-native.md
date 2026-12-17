@@ -71,7 +71,7 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 - **Rust source selection:** `mfvideosrc` (Media Foundation) first, then `ksvideosrc`,
   then `autovideosrc`; `videotestsrc` for containers/CI (no camera). `mfvideosrc` needs the
   `mediafoundation` GStreamer plugin **and** a Windows *client* host (Server Core has no
-  Media Foundation platform: `platforms.md`, the `mediafoundation` row); without it the
+  Media Foundation platform); without it the
   pipeline falls back to `ksvideosrc`.
 - **Inference:** `ort` (ONNX Runtime) is loaded via `load-dynamic`
   (`ORT_DYLIB_PATH` → next-to-exe → `C:\runtime\lib\onnxruntime-source\bin`),

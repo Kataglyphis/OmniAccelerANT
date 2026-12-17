@@ -239,7 +239,7 @@ run_cmake_format_check() {
   code_quality_run_cmake_format --check "${cmake_files[@]}"
 }
 
-# docs/source/platforms.md § Image gaps and image-tag history.
+# docs/source/platforms.md § When the image is at fault.
 setup_compiler_cache() {
   antfrastructure_source linux/scripts/01-core/compiler-cache.sh
   setup_sccache
@@ -252,7 +252,7 @@ setup_compiler_cache() {
   fi
 }
 
-# The image's clang cfg selects the source-built GCC; verified, as an older image links the distro one (docs/source/platforms.md § Android and cross-toolchain constraints).
+# The image's clang cfg selects the source-built GCC; verified, as an older image links the distro one.
 export_toolchain_env() {
   export CC=clang CXX=clang++
   antfrastructure_source linux/scripts/01-core/cross-gcc.sh || return 1
@@ -270,7 +270,7 @@ export_toolchain_env() {
   esac
 }
 
-# Opt-in KATAGLYPHIS_LINKER=lld|mold; after export_toolchain_env, so the probe and the Rust host link use clang (docs/source/project-operations.md § The Linux lanes, run locally).
+# Opt-in KATAGLYPHIS_LINKER=lld|mold; after export_toolchain_env, so the probe and the Rust host link use clang (docs/source/linux-lanes.md).
 setup_linker() {
   antfrastructure_source linux/scripts/lib/linker-select.sh || return 1
   linker_select_env

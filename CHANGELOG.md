@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-16 — the long pages are short ones
+
+- ObservANT's page is split too: `observant.md` (what it does), `observant-install.md`, `observant-alerts.md` and
+  `observant-packaging.md`. It names boards, not the machines they are.
+- `platforms.md` keeps Linux, Android, Raspberry Pi and the web; `windows-builds.md` has everything about Windows.
+- The Project Operations page keeps the gates, docs, releases and git hooks. New beside it: `linux-lanes.md`, `web-build.md`,
+  `gpu-packages.md` and `licences.md`; dependency and bridge updates moved into `upgrade-guide.md`. Run logs and old
+  measurements went; the git history keeps them.
+
 ### 2026-12-16 — CI runs in the family's three tiers
 
 - Tier 1 (pull requests into `develop` or `main`, pushes to `develop`): the cheap gates and `linux-x64.yml`,

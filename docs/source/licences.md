@@ -1,0 +1,74 @@
+# Licences in the packages
+
+Every package carries the project's licence and the texts of what it ships. A package check fails when one is missing.
+The list itself: [Third-party components](third-party-components.md).
+
+## What each package must carry
+
+| Text | Where it ships | Checked by |
+| --- | --- | --- |
+| The project `LICENSE` | Flutter's `NOTICES` (`NOTICES.Z` in the APK) | Every package check, in the finished package |
+| ONNX Runtime's licence and notices | Every desktop package | The match with the image's wheel, below |
+| Native and Rust texts | `assets/licenses/third-party-licenses.json` and its text files | Byte comparison per package |
+| Dart package texts | Flutter's `NOTICES`, shown on the app's licences page | Flutter |
+
+AppImages are checked on their own architecture. MSI file names are resolved from each installer, and an ambiguous
+name fails.
+
+**The ONNX Runtime match.** The packaged runtime must equal exactly one wheel of the image, directly or after the
+target's `strip`. That wheel's licence and notices go into the package. No match, two matches or a changed text fail.
+
+- Linux: `ORT_CHAIN_WHEEL_DIR` replaces `/opt/onnxruntime-wheels`, and `STRIP` names the target's strip tool.
+- Windows: the MSI and MSIX are packed on the CI host, which has no wheels. `Invoke-RunnerOrtProof` therefore
+  proves the match in the image and records hashes in `ort-chain-stamp.json`. On the host,
+  `Resolve-RunnerOrtLicense` proves the stamp again. It guards against stale copies, not against forgery.
+
+## The third-party inventory
+
+`scripts/licenses/generate-third-party-licenses.py` writes it from the native table
+(`scripts/licenses/native-components.json`), the Rust crates of every shipped target and `pubspec.lock`.
+
+- **After a lockfile, submodule or native-table change** run it with `--write`. It needs `cargo` and the crate
+  sources. `--check` is the offline gate of the Linux and Android lanes.
+- **Offline:** `--offline`, plus `--cargo-home 'third_party/OxidANT=/path/to/cache'` for a workspace with its own cache.
+- **Crates without a licence file** take the upstream text from `scripts/licenses/texts/cargo/`, pinned by URL and
+  SHA-256 in `scripts/licenses/cargo-policy.json`. Native texts work the same way under `scripts/licenses/texts/native/`.
+- **A new library** needs an entry and its text before it ships: `scripts/licenses/check-native-coverage.py` fails
+  packaging on a `.so`, ELF, `.dll`, `.exe` or `.lib` without a component.
+
+**llguidance's crates** come from `scripts/licenses/vendor/llguidance/`, a copy of the manifests and lock that GenAI
+builds with, including the hub's security bumps. After a GenAI pin or one of those bumps moves, copy the files again
+and apply both bumps. The `lib.rs` files there are stubs.
+
+**Not covered:** code linked statically or header-only is listed by hand. Source offers for LGPL components are
+not produced. DirectML and the Visual C++ runtime are proprietary, listed with their terms' URL. ObservANT's native
+files have no coverage gate yet.
+
+## The web build's inventory
+
+The browser app ships its own list in `assets/web-licenses/`, and its licences page shows that one.
+`scripts/licenses/web-license-inventory.py --write --app <dir>` derives it from the files in the directory and then
+checks it. `omni_web_app_build` runs it, and `build-docs-site.sh` runs it again as its last step, so files staged into
+the app go above that line.
+
+| Source | Where the list comes from | Texts |
+| --- | --- | --- |
+| Dart packages | `dart2js.d` and `dart2wasm.d` of the build, mapped by `package_config.json` | The package's block in `assets/NOTICES` |
+| Flutter web engine | `canvaskit/`, `flutter.js`, the compiled outputs | Every `NOTICES` block that names no Dart package |
+| Rust in wasm | `oxidant_bg.wasm` and `kataglyphis_vision_core_web_bg.wasm` | The crates whose `wasm_roots` name the module |
+| ORT Web | `manifest.json` in `ort/`, from the hub's `stage-ort-web.py` | Each build's licence and notices |
+| Models | `manifest.json` in `models/`, from the hub's [`mirror-app-models.py`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#mirroring-an-apps-models) | At least one licence per model |
+| Everything else | `scripts/licenses/web-components.json` | Pinned texts in `scripts/licenses/texts/web/` |
+
+It fails on a shipped file without an entry, an entry without a file, bytes that differ from a manifest, a package
+without a text and a changed pinned text. It then writes nothing. `.ht*` files are never served, so they are not listed.
+
+The build does not say which libraries CanvasKit links, so the engine entry carries every engine notice. A crate's
+wasm list is Cargo's resolution, not a link map.
+
+## Launcher icons from one logo
+
+`images/logo.svg` is the source, and `assets/icons/kataglyphis_app_icon.svg` stays a byte copy of it.
+`flutter_launcher_icons` renders every platform's icons from the 1024 px PNG. `scripts/linux/check-brand-icons.py`
+compares the web, Android, Windows and README rasters with that PNG, so a foreign or mirrored icon fails. Nothing
+compares the step from SVG to PNG.

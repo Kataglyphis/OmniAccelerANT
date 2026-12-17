@@ -2,70 +2,67 @@
 
 ## Flutter/Rust Bridge Regeneration
 
-Regenerate the bindings whenever a Rust function signature, struct, enum or module exposed to
-Dart changes.
+Regenerate the bindings when the `flutter_rust_bridge` version moves, or when a Rust function, struct, enum or module
+that Dart sees changes. Run it in the `:latest` image, which has the right generator:
 
 ```bash
-# Match the codegen to the `flutter_rust_bridge` pin in
-# third_party/OxidANT/Cargo.toml (`=2.13.0` today). A floating latest writes
-# bindings the Rust runtime then refuses at load time.
-cargo install --locked --version 2.13.0 flutter_rust_bridge_codegen
+git add third_party/OxidANT      # after a pin move: the wrapper compares the checkout with the index
 bash scripts/linux/generate-frb-bindings.sh
 ```
 
-The wrapper requires a clean OxidANT checkout matching the index gitlink and refuses
-to overwrite changed generated files. It also rejects hidden Git index flags and ignored
-files in source input directories; ordinary model downloads and build caches are allowed.
-It then runs `third_party/OxidANT/scripts/linux/frb-codegen.sh`, which holds the one bridge input and
-flag set and takes only this app's Rust root and Dart output. That script requires the
-generator at the hub's `FLUTTER_RUST_BRIDGE_VERSION`, full cross-target locked Cargo metadata,
-a loader stem equal to the Rust library name, and matching Rust/Dart versions and content
-hashes. It writes both `lib/src/rust/` and `third_party/OxidANT/src/frb_generated.rs`; commit and push
-OxidANT first, then move this repository's gitlink with the hub's
-`pin-antfrastructure-submodule.py --path third_party/OxidANT` and commit the Dart side with it.
-The first run installs cargo-expand 1.0.127 from its checksummed crate; offline generation
-also requires the full locked cross-platform Cargo cache.
+On a bare host install the generator first, at the version `third_party/OxidANT/Cargo.toml` pins and never at latest:
+`cargo install --locked --version 2.13.0 flutter_rust_bridge_codegen`.
 
-Two gates keep the pair fresh. OxidANT's `fmt-clippy` step regenerates its Rust side and fails
-when it differs from the commit. Here, the `frb-bindings` job in `linux-x64.yml` runs
-`verify-frb-bindings.py` over the committed `lib/src/rust/frb_generated.dart` and the pinned
-`third_party/OxidANT/src/frb_generated.rs` on every push. It compares the loader stem,
-generator version and content hash; it does not regenerate, so it cannot see an API change
-that neither side picked up. OxidANT's step covers that.
+The wrapper needs a clean OxidANT checkout and does not overwrite changed generated files. It writes two sides:
+`lib/src/rust/` here and `third_party/OxidANT/src/frb_generated.rs`. Commit and push OxidANT first, then move the gitlink
+(AGENTS.md § 3) and commit the Dart side with it.
+
+Two gates keep the pair fresh. OxidANT's lane regenerates its Rust side and fails on a difference. Here the
+`frb-bindings` job compares the loader name, generator version and content hash of both files. It does not regenerate.
+
+### flutter_rust_bridge Version Mismatch
+
+```text
+oxidant's codegen version (2.11.1) should be the same as runtime version (2.12.0)
+```
+
+The generated bindings and the `flutter_rust_bridge` package in `pubspec.lock` have different versions. Regenerate as
+above, then rebuild, on Windows in the build container (AGENTS.md § 5). If the error stays, the container kept an old
+snapshot: start a new one with `Build-Windows-Container.ps1 -FreshContainer`.
+
+The version moves in three places together: OxidANT's `Cargo.toml`, the hub's `FLUTTER_RUST_BRIDGE_VERSION` and this
+app's `pubspec.lock`.
 
 ## Dependency Upgrades
 
-**Flutter, Rust and the bridge's codegen come from the build image**, not from this repo: their
-versions are the hub's pins in `third_party/ANTfrastructure/linux/scripts/01-core/versions.env`
-(`FLUTTER_VERSION`, the Rust toolchains, `FLUTTER_RUST_BRIDGE_VERSION`). Moving one means a new
-image, then the hub pin here.
+Flutter, Rust and the bridge's generator come from the build image. Their versions are the hub's, in
+`third_party/ANTfrastructure/linux/scripts/01-core/versions.env`. A new version means a new image, then the hub pin here.
 
-**Submodules and manifests go through Renovate**, report first:
-`scripts/linux/renovate-local.sh` on Linux, `scripts\windows\Invoke-Renovate.ps1` on Windows
-([Project Operations](project-operations.md#dependency-upgrades-in-detail)).
-A real `--apply` initializes a missing pinned hub and moves each direct submodule to its remote
-default branch. The Windows wrapper forwards an exact submodule selection when the pinned hub
-supports it.
+**Submodules and packages go through Renovate, never by hand.** A run only reports. Use `-Apply` when the owner asked
+for it.
 
-Recommended order:
-
-1. One ecosystem at a time: Dart/Flutter, then Rust, then platform tooling.
-2. Static checks and tests after each step.
-3. Regenerate the docs and check for broken links and pages.
-
-When upgrading `flutter_rust_bridge` on the Flutter side, the image's
-`FLUTTER_RUST_BRIDGE_VERSION` must move with it: the web lane installs the codegen only when the
-image has none, so it would build with the old one. Also run this in the Rust project,
-`third_party/OxidANT`, its own repository: commit there, then move the gitlink here (AGENTS.md
-§ 3):
-
-```bash
-cargo upgrade --pinned --package flutter_rust_bridge
+```powershell
+.\scripts\windows\Invoke-Renovate.ps1                      # what is behind
+.\scripts\windows\Invoke-Renovate.ps1 -Apply -DryRun       # the plan
+.\scripts\windows\Invoke-Renovate.ps1 -Apply               # apply the plan
+.\scripts\windows\Invoke-Renovate.ps1 -Recurse             # the submodules' own dependencies, in place
 ```
+
+On Linux call `scripts/linux/renovate-local.sh`. How it finds and writes updates:
+[the hub's page](../../third_party/ANTfrastructure/docs/dependency-updates.md).
+
+- One submodule: `-SubmodulePath third_party/OxidANT -Managers git-submodules`. It does not combine with `-Recurse`.
+- `-Managers` narrows a run. Without it every manager runs whose files exist here.
+- `-Apply` moves a submodule to the tip of its default branch, whatever `.gitmodules` says. It fetches a missing hub
+  checkout; a report does not.
+- `-Recurse` writes into the submodules' working trees. Commit and push each one, then move its gitlink here.
+- Sign `gh` in first: without a GitHub token a scan stops.
+
+Upgrade one ecosystem at a time: Dart, then Rust, then the platform tools. Run the checks after each.
 
 ## Validation Checklist
 
 - [ ] `flutter analyze` passes
-- [ ] Relevant tests pass
+- [ ] The relevant tests pass
 - [ ] `bash scripts/linux/generate-docs.sh` succeeds
-- [ ] Streaming examples still run on at least one target device
+- [ ] Streaming still runs on at least one target device

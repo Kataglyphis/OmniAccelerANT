@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Wraps the hub's Renovate CLI runner. See docs/source/project-operations.md § Dependency upgrades, in detail
+# Wraps the hub's Renovate CLI runner. See docs/source/upgrade-guide.md § Dependency Upgrades
 
 _renovate_local_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/linux/lib/antfrastructure.sh

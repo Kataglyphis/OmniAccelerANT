@@ -64,7 +64,7 @@ App and Rust core:
 - Pass a Rust `i64` as `PlatformInt64Util.from(...)`; only web catches a bare `int`.
 - Regenerate `lib/src/rust/` with `bash scripts/linux/generate-frb-bindings.sh` in the commit of an
   OxidANT pin that changes `src/api`; never with a floating codegen
-  ([project-operations.md](docs/source/project-operations.md#flutter_rust_bridge-version-mismatch)).
+  ([upgrade-guide.md](docs/source/upgrade-guide.md#flutter_rust_bridge-version-mismatch)).
 - A Rust crate rename changes `kDefaultExternalLibraryLoaderConfig` in `frb_generated.dart`, `[lib] name`
   and `RustDllName`/`RustPluginSubDir` in `Get-WindowsBuildConfig.ps1` together.
 - Fetch models through OxidANT's `models.lock`; never track one or name it in a script
@@ -72,10 +72,10 @@ App and Rust core:
 - Move `version:` and `msix_config.msix_version` in `pubspec.yaml` together, the MSIX's fourth field at 0.
   Never rename `omniIndexedDbName` or `omniSqliteDatabasePath`. `test/pinned_artefacts_test.dart` pins them.
 - Take routes only from `lib/app_pages.dart`.
-- Add a camera to [observant.md § Where it runs](docs/source/observant.md#where-it-runs); OxidANT's
+- Add a new kind of board to [observant.md](docs/source/observant.md#where-it-runs); OxidANT's
   `observant` crate is the only WebRTC producer.
 
-Packages and licences ([project-operations.md](docs/source/project-operations.md#package-license-and-launcher-checks)):
+Packages and licences ([licences.md](docs/source/licences.md#what-each-package-must-carry)):
 
 - Regenerate `assets/licenses/` with `scripts/licenses/generate-third-party-licenses.py --write` after a
   lockfile, gitlink or native-table change; a new shipped native file needs its original text.
@@ -87,12 +87,12 @@ Packages and licences ([project-operations.md](docs/source/project-operations.md
   or a `patchelf` of it ([camera-native.md](docs/source/camera-native.md#linux-gpu-build-selection)).
 - `rust_builder/linux/oxidant-ort-devices.cmake` is the one reader of OxidANT's `ort-devices`.
 - Name GPU candidate artifacts by run attempt; never overwrite one
-  ([project-operations.md](docs/source/project-operations.md#package-license-and-launcher-checks)).
+  ([licences.md](docs/source/licences.md#what-each-package-must-carry)).
 - Derive launcher icons only from `images/logo.svg`.
 - Trust the hub's verdict on ObservANT's flatpak, never `flatpak-builder`'s exit code. Its `--device=all`
   comes through `KATAGLYPHIS_FLATPAK_FINISH_ARGS`.
 - Never set `GST_REGISTRY_FORK=no` for an ObservANT bundle with webrtcsink
-  ([observant.md](docs/source/observant.md#tests)).
+  ([observant-packaging.md](docs/source/observant-packaging.md#rules)).
 
 Scripts and tests:
 
@@ -111,20 +111,20 @@ Scripts and tests:
 
 Image, toolchains and Windows ([platforms.md](docs/source/platforms.md#build-pitfalls-in-detail)):
 
-- Fix an image gap in the image; never bring back a workaround, `--gcc-toolchain` or a
+- Fix an image gap in the image. Never bring back a workaround, `--gcc-toolchain` or a
   `GSTREAMER_ROOT_ANDROID` probe.
 - Pin Android SDK components to the image in `android/build.gradle.kts`; the APK is arm64-v8a only.
 - Build `liboxidant` with OxidANT's rustup toolchain, never a floating `stable`; keep Cargokit's local
   patches when you bump it.
 - Keep the Rust manifest path counted from the resolved plugin dir on Linux and the unresolved one on Windows.
 - Use the image's dated nightly in the web lane, never `nightly`; never `cargo install --force` the codegen.
-- Never override `/MT`: ASAN works only against Microsoft's runtime
-  ([platforms.md](docs/source/platforms.md#troubleshooting-containerized-windows-builds)).
+- Never set `/MT`. ASAN works only against Microsoft's runtime
+  ([windows-builds.md](docs/source/windows-builds.md#troubleshooting-containerized-windows-builds)).
 - Build Windows in the `:winamd64` container, never on the host. Trust `failedSteps` in
   `logs/build-summary-*.json`, not the log tail. Each preset installs into its own `runner\<preset>\`.
 - Junction `.dart_tool` and `build` to container-local dirs: Dart file ops fail on bind mounts.
 - `WindowsAppRunner.Common` and `Invoke-CmakeConfigureAndBuild` are not reused on purpose
-  ([platforms.md](docs/source/platforms.md#windows-pieces-deliberately-not-reused)).
+  ([windows-builds.md](docs/source/windows-builds.md#windows-pieces-deliberately-not-reused)).
 
 Boards ([camera-webrtc.md](docs/source/camera-webrtc.md#cat-detection-stream-rust-native), [esp32.md](docs/source/esp32.md)):
 
@@ -145,11 +145,11 @@ Run every check locally first, in the family image
 | Android or web lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -Lane android` (or `-Lane web`) | CI image |
 | Check a lane against its workflow | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -CheckParity` | host |
 | Dart gate alone | `pwsh scripts/windows/Invoke-DartChecks.ps1` | CI image |
-| Windows build | `scripts/windows/Build-Windows.ps1`, in `:winamd64` ([platforms.md](docs/source/platforms.md#containerized-build-stevedore-recommended)) | Windows image |
+| Windows build | `scripts/windows/Build-Windows.ps1`, in `:winamd64` ([windows-builds.md](docs/source/windows-builds.md#build-in-the-container)) | Windows image |
 | Run a Windows build | `.\scripts\windows\Start-Windows.ps1 -Configuration x64-ClangCL-Windows-Release` | Windows host |
 | Lint gates | `bash scripts/linux/run-lint-gates.sh` | host |
 | API docs and guides | `bash scripts/linux/generate-docs.sh` | CI image |
-| Renovate report | `.\scripts\windows\Invoke-Renovate.ps1` ([project-operations.md](docs/source/project-operations.md#dependency-upgrades-in-detail)) | CI image |
+| Renovate report | `.\scripts\windows\Invoke-Renovate.ps1` ([upgrade-guide.md](docs/source/upgrade-guide.md#dependency-upgrades)) | CI image |
 
 - Hooks, once per clone: `git config core.hooksPath scripts/git-hooks`. Stage by name,
   never `git add -A`.
@@ -175,5 +175,4 @@ maps them ([structure](third_party/ANTfrastructure/docs/docs-site-structure.md))
 - `docs/source/support-matrix.md` renders `docs/parity.toml`; regenerate it with the hub's
   `parity_manifest.py --write`. Every cell is a test, an owner-approved n/a or an open backlog row.
 - `run-lint-gates.sh --agents-drift` holds this file to the tree: § 1 names every package, § 5 every
-  workflow and program, the docs build list every page, `BACKLOG.md` every open `LAI-F` ID. Fix a finding
-  by naming the thing.
+  workflow and program, the docs build list every page, `BACKLOG.md` every open `LAI-F` ID.

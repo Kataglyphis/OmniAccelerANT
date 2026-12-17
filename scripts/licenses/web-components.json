@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "scope": "Files the browser app at /app/ ships that no build output describes. Dart packages come from the build's depfiles and NOTICES, wasm crates from the native inventory, ORT Web from ort/manifest.json and models from models/manifest.json; see docs/source/project-operations.md#the-web-builds-license-inventory.",
+ "scope": "Files the browser app at /app/ ships that no build output describes. Dart packages come from the build's depfiles and NOTICES, wasm crates from the native inventory, ORT Web from ort/manifest.json and models from models/manifest.json; see docs/source/licences.md#the-web-builds-inventory.",
  "components": [
   {
    "id": "omni-accelerant",

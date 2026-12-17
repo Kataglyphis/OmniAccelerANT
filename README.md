@@ -47,7 +47,7 @@ pwsh -File scripts/windows/Invoke-LinuxLane.ps1   # the native Linux lane, in th
 It needs `pwsh` 7 and `nerdctl` (Rancher Desktop on Windows). The other lanes, the Windows
 build and the host prerequisites: [Getting Started](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md). Only want
 ObservANT? A release's package installs it:
-[a new camera in five steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md#installing-it).
+[a new camera in four steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-install.md#a-new-camera-in-four-steps).
 
 ## Documentation
 
@@ -57,9 +57,13 @@ ObservANT? A release's package installs it:
 | Prerequisites, clone, first run | [getting-started.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md) |
 | A release's packages, the GPU variants | [install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/install.md) |
 | What runs where, and its test | [support-matrix.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md) |
-| Containers, Windows, Android, Raspberry Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
+| Containers, Android, Raspberry Pi, web | [platforms.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/platforms.md) |
+| Windows builds, installers, the CI lanes | [windows-builds.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/windows-builds.md) |
 | ObservANT in one minute | [camera-streaming.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-streaming.md) |
-| The installable camera in full | [observant.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md) |
+| ObservANT: cameras, detection, the web pages | [observant.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md) |
+| Installing and updating ObservANT | [observant-install.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-install.md) |
+| Arrival messages, Home Assistant | [observant-alerts.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-alerts.md) |
+| Building and testing its packages | [observant-packaging.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-packaging.md) |
 | ObservANT as a Windows service | [observant-windows.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-windows.md) |
 | The WebRTC pipelines | [camera-webrtc.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-webrtc.md) |
 | The local webcam, without WebRTC | [camera-native.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-native.md) |
@@ -69,7 +73,11 @@ ObservANT? A release's package installs it:
 | ESP32-S3 companion and camera firmware | [esp32.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/esp32.md) |
 | What each test proves, and the known gaps | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |
 | Every workflow, and which lane runs which test | [ci-lanes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ci-lanes.md) |
-| Gates, releases, local lanes | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
+| Gates, docs, releases, git hooks | [project-operations.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/project-operations.md) |
+| The Linux, web and Android lanes on your machine | [linux-lanes.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/linux-lanes.md) |
+| Building and serving the web app | [web-build.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/web-build.md) |
+| GPU packages and their receipts | [gpu-packages.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/gpu-packages.md) |
+| Licence texts in the packages | [licences.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/licences.md) |
 | Dependency and bridge updates | [upgrade-guide.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/upgrade-guide.md) |
 | Every shipped component | [third-party-components.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/third-party-components.md) |
 | Quality reports, Ruff, ty, PowerShell checks | [quality tooling](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/code-quality-tooling.md) |

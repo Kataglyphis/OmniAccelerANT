@@ -44,7 +44,7 @@ debugger.
 | `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for |
 | `release.yml` | Every push to `main`; its `gpu-promote` job releases a GPU package only with the newest hand receipt |
 | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | Build unverified GPU candidates (NVIDIA and AMD x64; none for Linux arm64 NVIDIA), on request and from `release.yml` |
-| `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](project-operations.md#gpu-receipts)) |
+| `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |
 | `nightly.yml` | Tier 2: the heavy lanes when `develop` moved, then `Nightly verdict` |
 | `codeql.yml` | CodeQL for `actions` and `c-cpp` through the hub's reusable workflow, weekly and on `main` |
 | `docs.yml` | Builds the docs site nightly and publishes it from `main` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
@@ -197,4 +197,4 @@ cross-build in the hub's arm64 container. The app builds on `windows-11-arm` wit
 `Build-WindowsArm64App.ps1`, never a plain `flutter build windows`, which picks MSVC. The device runs
 the tests x64 runs.
 
-Both Windows lanes with their measurements: [Platforms](platforms.md#the-windows-lanes-in-detail).
+Both Windows lanes with their measurements: [Platforms](windows-builds.md#the-ci-lanes).
