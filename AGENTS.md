@@ -151,11 +151,12 @@ Run every check locally first, in the family image
 | API docs and guides | `bash scripts/linux/generate-docs.sh` | CI image |
 | Renovate report | `.\scripts\windows\Invoke-Renovate.ps1` ([upgrade-guide.md](docs/source/upgrade-guide.md#dependency-upgrades)) | CI image |
 
-- Hooks, once per clone: `git config core.hooksPath scripts/git-hooks`. Stage by name,
+- Hooks, once per clone:
+  `git config core.hooksPath "$(git rev-parse --show-toplevel)/scripts/git-hooks"`. Stage by name,
   never `git add -A`.
 - CodeQL runs only on request: `-Lane android -RunCodeQL` or `Build-Windows.ps1 -CodeQL`
   ([project-operations.md](docs/source/project-operations.md#codeql-only-on-request)).
-- Which lane runs which test: [ci-lanes.md § What each lane tests](docs/source/ci-lanes.md#what-each-lane-tests).
+- Tests per lane: [ci-lanes.md](docs/source/ci-lanes.md#what-each-lane-tests).
 - Programs: `omni_accelerant` (the app), `omni-esp32s3` and `omni-esp32s3-probe` (firmware).
 - Workflows, each described in [ci-lanes.md](docs/source/ci-lanes.md#workflows): `linux-x64.yml`,
   `linux-arm64.yml`, `reusable-linux.yml`, `windows-x64.yml`, `windows-arm64.yml`, `android.yml`, `web.yml`,
