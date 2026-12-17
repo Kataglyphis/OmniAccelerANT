@@ -6724,14 +6724,14 @@
    "texts": [
     {
      "name": "package/LICENSE",
-     "provenance": "crates.io hyper@1.12.0",
+     "provenance": "crates.io hyper@1.13.1",
      "sha256": "2d01890414494742ba4a509fcec8efa40f6d8be22cbd72be7cff08d6fda4ec89"
     }
    ],
    "used_by": [
     "kataglyphis_observant"
    ],
-   "version": "1.12.0",
+   "version": "1.13.1",
    "wasm_roots": [
     "kataglyphis_observant"
    ]
@@ -17188,7 +17188,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "05f58a4ba5c92241b8119ab923d6a8063aa0f9de19fbb2a9ae07e630528a6b48"
+  "third_party/OxidANT/Cargo.lock": "7a2e3a1b29130d0abb6f569aa61bf91b3ef40255ab1b9b872d7d25636a337d50"
  },
  "schema": 1,
  "text_files": [

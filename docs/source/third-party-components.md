@@ -243,7 +243,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | httparse | 1.10.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | httpdate | 1.0.3 | MIT OR Apache-2.0 | kataglyphis_observant |
 | hyper-util | 0.1.22 | MIT | kataglyphis_observant |
-| hyper | 1.12.0 | MIT | kataglyphis_observant |
+| hyper | 1.13.1 | MIT | kataglyphis_observant |
 | ident_case | 1.0.1 | MIT/Apache-2.0 | kataglyphis_text_web, oxidant |
 | image-webp | 0.2.4 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | image | 0.25.10 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
