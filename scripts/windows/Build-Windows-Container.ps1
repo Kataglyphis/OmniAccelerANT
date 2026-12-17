@@ -23,7 +23,7 @@
 .PARAMETER Image
   Image override; defaults to the family Windows CI image.
 .PARAMETER Force
-  Build even while a Linux lane rewrites the tree this transfer reads (docs/source/project-operations.md § The Linux lanes, run locally).
+  Build even while a Linux lane rewrites the tree this transfer reads (docs/source/linux-lanes.md).
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param(
@@ -48,7 +48,7 @@ $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
 Import-BuildModule @('WindowsContainerBuild.Reuse', 'WindowsLaneGuard.Common')
 
-# One lane at a time per checkout (docs/source/project-operations.md § The Linux lanes, run locally); Invoke-LinuxLane.ps1 guards the other direction.
+# One lane at a time per checkout (docs/source/linux-lanes.md); Invoke-LinuxLane.ps1 guards the other direction.
 $linuxLanes = @(Get-RunningLinuxLane)
 if ($linuxLanes.Count -gt 0 -and -not $Force) {
     throw (Get-LaneConflictMessage -Busy $linuxLanes)
@@ -90,7 +90,7 @@ $outputDirs = if ($TestsOnly) {
     @('logs', 'build/windows/x64/runner', 'build/windows/x64/plugins', 'build/windows/x64/bin')
 }
 
-# See docs/source/platforms.md § Tar-pipe inbound exclusions
+# See docs/source/windows-builds.md § Tar-pipe inbound exclusions
 $inboundExclude = @(
     '.git/modules', '.git/objects/pack', '.git/objects/??',
     'ephemeral', '.dart_tool', '.venv', 'doc/api', 'third_party/DocumANTation',

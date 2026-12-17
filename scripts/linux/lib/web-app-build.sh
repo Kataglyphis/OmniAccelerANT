@@ -73,7 +73,7 @@ omni_web_app_build() {
     --release \
     --rust-root third_party/OxidANT \
     --wasm-pack-rustup-toolchain "$OMNI_WEB_NIGHTLY" || return 1
-  # Local CanvasKit, or an offline LAN host renders blank. See docs/source/project-operations.md § The web lane's CanvasKit source
+  # Local CanvasKit, or an offline LAN host renders blank. See docs/source/web-build.md § The web lane's CanvasKit source
   flutter_build_web --wasm --no-web-resources-cdn "$@" || return 1
   python3 "$(antfrastructure_path linux/scripts/05-frameworks/flutter/fetch-fallback-fonts.py)" \
     --dest build/web/fallback-fonts || return 1

@@ -208,7 +208,7 @@ jobs:
           HAND_NAME: ${{ steps.names.outputs.hand }}
         run: |
           python3 -I scripts/linux/pick-gpu-hand-receipt.py "$RUNNER_TEMP/hand-runs.json" --owner "$OWNER" || {
-            echo "::error::No hand receipt $HAND_NAME filed by $OWNER for run $GITHUB_RUN_ID; this run cannot promote that package (docs/source/project-operations.md, GPU receipts)."
+            echo "::error::No hand receipt $HAND_NAME filed by $OWNER for run $GITHUB_RUN_ID; this run cannot promote that package (docs/source/gpu-packages.md, GPU receipts)."
             exit 1
           }
       - name: Download the hand receipt

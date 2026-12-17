@@ -22,7 +22,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | ESP32 device | Linux and Windows over Rust `serialport` | Web Serial in Chromium over HTTPS or localhost, a refusal elsewhere: see [The ESP32 over Web Serial](#the-esp32-over-web-serial) | Open: the link from a browser detection to the board | Medium: USB serial only in desktop Chromium |
 | Storage | Files | The playground uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
 | Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
-| Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [project operations](project-operations.md#the-web-builds-license-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
+| Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [licences.md](licences.md#the-web-builds-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
 | Provenance | One line, "backend on provider" | Nothing about local inference | A panel: see [Provenance](#provenance) | Medium |
 | Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads. `stream_page.dart`, `rust_webcam_view.dart` and `device_page.dart` have no `AppLocalizations` yet | Low |
 | About, blog, legal pages | Work | Work; `check-web-browser.sh` visits every route | No change. The About page's Rust `greet()` needs the core | Low |
@@ -300,9 +300,9 @@ Tests:
 The docs site is Apache, filled over FTP, and allows `.htaccess` with `Header` and `AddType`. The app is
 built and uploaded in this repo's docs job, as BeschleunigerBallett publishes its `/webgpu-demo`
 ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#proving-a-webgpu-page)).
-It publishes on a push to develop or main once every other run of the commit is green and the web lane's
-`web / Flutter web build`, which runs the browser suites, passed at that commit. A push without `[ci web]` leaves
-the site and `/app/` as they were (hub `await-green-jobs`). The docs start page links it with a
+It publishes on a push to main once every other run of the commit is green and the web lane's
+`web / Flutter web build`, which runs the browser suites, passed at that commit; `release.yml` runs it. Without
+it the site and `/app/` stay as they were (hub `await-green-jobs`). The docs start page links it with a
 picture or a short video.
 
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
