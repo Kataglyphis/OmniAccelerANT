@@ -36,7 +36,7 @@ Each of these holds the Android build together. Change one only with a green And
 | Keep `org.jetbrains.kotlin.android` declared with `apply false` in `settings.gradle.kts` | Flutter stops: the Kotlin that the Android plugin brings is older than its minimum |
 | Never lower Kotlin for CodeQL's Java scan | The app no longer builds. The scan leaves Java out instead |
 | `android.newDsl=false` stays | Flutter's Gradle plugin needs the old types |
-| Keep the patches in `rust_builder/cargokit/gradle/plugin.gradle` | Gradle 9 and Android API 37 break upstream's version |
+| Keep the patches in `rust_builder/cargokit/gradle/plugin.gradle` | Android API 37 breaks upstream's version, and Gradle deprecates its `project.buildDir` |
 | The app clears Flutter's ABI list for `kataglyphisAbi` | The APK ships extra slices without the native plugin |
 
 ### Android SDK components pinned to the image
@@ -109,13 +109,21 @@ build ends in `PathNotFoundException: … OxidANT/Cargo.toml`.
 
 ### Cargokit's Rust toolchain
 
-`rust_builder/cargokit/` is a copy with local patches. Keep all of them when you update it:
+`rust_builder/cargokit/` is a copy of [fzyzcjy/cargokit](https://github.com/fzyzcjy/cargokit). flutter_rust_bridge
+takes it from there. Its `README` names the commit. Re-sync from upstream, then re-apply each local patch:
 
 - It builds with the toolchain that rustup resolves for OxidANT, never with a floating `stable`, and accepts a version such
   as `1.98.1` as installed (`builder.dart`, `rustup.dart`).
 - Release and profile builds unwind a Rust panic (`CARGO_PROFILE_RELEASE_PANIC=unwind`), so Dart gets an exception instead of
   a dead process.
 - `CARGOKIT_PREBUILT_DIR` takes a finished library and skips Cargo. The Windows arm64 lane uses it.
+- `rust_builder/cargokit/gradle/plugin.gradle` reads the build directory through `project.layout`.
+- It keeps only the major of a compile SDK such as `android-37.0`.
+- `rust_builder/cargokit/build_pod.sh` is POSIX `sh`. The podspecs run it with `sh`.
+- `rust_builder/cargokit/cmake/resolve_symlinks.ps1` has a `process` block for the PowerShell checks.
+- The `build_tool` pubspec and its lock take Renovate's versions.
+
+Upstream has the Gradle 9 `ExecOperations` port and the `windows-arm64` target. Neither is a patch now.
 
 `scripts/linux/check-rust-toolchain.sh` reads the version out of the finished library and fails on another one.
 

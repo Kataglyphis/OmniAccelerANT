@@ -1,5 +1,6 @@
 /// This is copied from Cargokit (which is the official way to use it currently)
 /// Details: https://fzyzcjy.github.io/flutter_rust_bridge/manual/integrate/builtin
+/// Upstream: https://github.com/fzyzcjy/cargokit at 6f7144d192b04075acd73af2656cdebb1d3e4055; each local change says "Local patch".
 
 Experimental repository to provide glue for seamlessly integrating cargo build
 with flutter plugins and packages.

@@ -17,12 +17,8 @@ class CargoKitExtension {
 
 abstract class CargoKitBuildTask extends DefaultTask {
 
-    private final ExecOperations execOperations
-
     @Inject
-    CargoKitBuildTask(ExecOperations execOperations) {
-        this.execOperations = execOperations
-    }
+    abstract ExecOperations getExecOperations()
 
     @Input
     String buildMode
@@ -104,7 +100,7 @@ class CargoKitPlugin implements Plugin<Project> {
    private Plugin _findFlutterPlugin(Map projects) {
         for (project in projects) {
             for (plugin in project.value.getPlugins()) {
-                if (plugin.class.name == "com.flutter.gradle.FlutterPlugin") {
+                if (plugin.class.name == "com.flutter.gradle.FlutterPlugin" || plugin.class.name == "FlutterPlugin") {
                     return plugin;
                 }
             }
@@ -127,6 +123,7 @@ class CargoKitPlugin implements Plugin<Project> {
             return;
         }
 
+        // Local patch: Gradle deprecates project.buildDir for the layout API.
         def buildDirPath = project.layout.buildDirectory.get().asFile.absolutePath
         def cargoBuildDir = "${buildDirPath}/build"
 
@@ -142,7 +139,12 @@ class CargoKitPlugin implements Plugin<Project> {
             def jniLibs = project.android.sourceSets.maybeCreate(buildType).jniLibs;
             jniLibs.srcDir(new File(cargoOutputDir))
 
-            def platforms = com.flutter.gradle.FlutterPluginUtils.getTargetPlatforms(project).collect()
+            def List<String> platforms
+            try {
+                platforms = com.flutter.gradle.FlutterPluginUtils.getTargetPlatforms(project).collect()
+            } catch (Exception ignored) {
+                platforms = plugin.getTargetPlatforms().collect()
+            }
 
             // Same thing addFlutterDependencies does in flutter.gradle
             if (buildType == "debug") {
@@ -171,7 +173,7 @@ class CargoKitPlugin implements Plugin<Project> {
                     sdkDirectory = plugin.project.android.sdkDirectory
                     minSdkVersion = plugin.project.android.defaultConfig.minSdkVersion.apiLevel as int
                     // "android-36" up to API 36, "android-37.0" from 37 on (minor SDK
-                    // versions): keep the major only. Local patch, like the Gradle 9 port.
+                    // versions): keep the major only. Local patch, like the buildDirectory port.
                     compileSdkVersion = plugin.project.android.compileSdkVersion.substring(8).tokenize('.')[0] as int
                     targetPlatforms = platforms
                     pluginFile = CargoKitPlugin.file
