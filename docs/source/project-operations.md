@@ -152,7 +152,8 @@ build takes hours and never runs in CI. Start it by hand:
 ## Gate strictness and the git hooks
 
 Two hooks run CI's first gates on your machine. Enable them once per clone with
-`git config core.hooksPath scripts/git-hooks`. They call the
+`git config core.hooksPath "$(git rev-parse --show-toplevel)/scripts/git-hooks"`. The path is absolute
+because a linked worktree finds no relative hooks directory. They call the
 [hub's hooks](../../third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#the-git-hooks-by-reference).
 
 | Hook | What it runs | Time on a Raspberry Pi 5 |

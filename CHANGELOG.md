@@ -5,6 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-17 — the hooks by absolute path
+
+- `AGENTS.md` and `project-operations.md` set `core.hooksPath` by absolute path, `"$(git rev-parse --show-toplevel)/scripts/git-hooks"`: the hub's lint gates warn that a relative one runs no hook in a linked worktree.
+
 ### 2026-12-16 — speech to text on Linux: a clip, transcribed on this computer
 
 - The AI page links to a speech page, Linux only for now. It records a 16 kHz, mono, 16-bit WAV clip with the `record`
