@@ -78,6 +78,7 @@ only, such as `build`, use `-ExcludeRootEntries`. `.git` keeps its index, becaus
 | git cannot write its files in the container | Work in a fresh folder on `C:\`, outside the image's folders |
 | `.plugin_symlinks … is not an existing directory` | Delete `windows\flutter\ephemeral` and `.dart_tool`, then build again |
 | `dartjni.dll` needs `jvm.dll` | CMake found a JDK. Configure from scratch; `windows/CMakeLists.txt` switches JNI off |
+| `windows/cmake/FixRecordWindows.cmake` warns that it is no longer needed | A plugin release fixed the line. Delete the file, its `include` and its test |
 
 ## ONNX Runtime in the Windows runner
 

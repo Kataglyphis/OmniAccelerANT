@@ -72,6 +72,7 @@ add_subdirectory("runner")
 # Disable JNI discovery so the optional plugin cannot bundle a JVM-dependent desktop DLL.
 set(CMAKE_DISABLE_FIND_PACKAGE_JNI TRUE)
 include(flutter/generated_plugins.cmake)
+include(cmake/FixRecordWindows.cmake)
 
 # Installation: support files sit next to the executable so it also runs in place from Visual Studio.
 set(BUILD_BUNDLE_DIR "$<TARGET_FILE_DIR:${BINARY_NAME}>")
