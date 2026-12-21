@@ -88,8 +88,7 @@ jobs:
             --env
             SCCACHE_CACHE_SIZE=2500M
 
-      # Only what the version gate let the build fill; an image with an older sccache leaves .ci-cache empty.
-      # hashFiles() sees only GITHUB_WORKSPACE; this lane builds in D:\ws, so it was always empty and nothing was ever saved.
+      # Not hashFiles(): it sees only GITHUB_WORKSPACE, never D:\ws. An image with an older sccache leaves .ci-cache empty.
       - name: Look for compiler cache entries
         id: cache-entries
         if: always()
