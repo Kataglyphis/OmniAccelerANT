@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-21 — the Windows lane saves its compiler cache
+
+- `windows-x64.yml` asked `hashFiles()` whether the build had filled `D:\ws\.ci-cache`. That function sees only the workspace
+  on the runner, so the answer was always no and the cache was never saved. A step now looks in the directory itself.
+
 ### 2026-12-17 — Cargokit re-synced from upstream
 
 - `rust_builder/cargokit/` is fzyzcjy/cargokit at `6f7144d1`, which its `README` now names. Upstream carries the Gradle 9
