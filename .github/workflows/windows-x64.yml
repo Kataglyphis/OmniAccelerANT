@@ -89,10 +89,18 @@ jobs:
             SCCACHE_CACHE_SIZE=2500M
 
       # Only what the version gate let the build fill; an image with an older sccache leaves .ci-cache empty.
+      # hashFiles() sees only GITHUB_WORKSPACE; this lane builds in D:\ws, so it was always empty and nothing was ever saved.
+      - name: Look for compiler cache entries
+        id: cache-entries
+        if: always()
+        run: |
+          $entry = Get-ChildItem -LiteralPath '${{ steps.prep.outputs.workspace }}\.ci-cache\sccache' -Recurse -File -ErrorAction Ignore | Select-Object -First 1
+          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "found=$(if ($entry) { 'true' } else { 'false' })"
+
       - name: Save compiler cache
         if: >-
           ${{ always() && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-          && hashFiles(format('{0}/.ci-cache/sccache/**', steps.prep.outputs.workspace)) != '' }}
+          && steps.cache-entries.outputs.found == 'true' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.prep.outputs.workspace }}\.ci-cache
