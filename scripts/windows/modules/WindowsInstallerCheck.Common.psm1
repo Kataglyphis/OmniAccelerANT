@@ -14,10 +14,16 @@ function Resolve-OneFile {
 function Get-CheckedMsixView {
     <#
     .SYNOPSIS
-        Asserts the MSIX's signer, then returns its manifest, entries, foundation namespace table and Identity node.
+        Asserts the MSIX's signer and the -testcert.cer beside it, then returns its manifest, entries, foundation namespace table and Identity node.
     #>
     param([Parameter(Mandatory)][string] $Path, [Parameter(Mandatory)][string] $Publisher)
-    Assert-Test -Name "it is signed by $Publisher" { (Get-AuthenticodeSignature -LiteralPath $Path).SignerCertificate.Subject -eq $Publisher }
+    $signer = (Get-AuthenticodeSignature -LiteralPath $Path).SignerCertificate
+    Assert-Test -Name "it is signed by $Publisher" { $signer.Subject -eq $Publisher }
+    $cer = $Path -replace '\.msix$', '-testcert.cer'
+    if (Test-Path -LiteralPath $cer) {
+        # A user trusts this file to install the package, so it must be the signer's.
+        Assert-Test -Name 'the -testcert.cer beside it is its signer' { (Get-PfxCertificate -FilePath $cer).Thumbprint -eq $signer.Thumbprint }
+    }
     $facts = Get-MsixArchiveInfo -Path $Path
     $ns = [System.Xml.XmlNamespaceManager]::new($facts.Manifest.NameTable)
     $ns.AddNamespace('m', 'http://schemas.microsoft.com/appx/manifest/foundation/windows10')

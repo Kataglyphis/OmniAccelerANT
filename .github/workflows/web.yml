@@ -215,14 +215,12 @@ jobs:
             -Photo
             C:\ws\third_party\ANThology\assets\images\cats\*.png
 
-      # Server Core cannot deploy an MSIX, so CI reads the package: signature, startup task, alias, firewall rules, payload.
-      - name: Check the MSIX
-        uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-windows-container@develop
-        with:
-          file: C:\ws\scripts\windows\observant\Test-ObservANTMsix.ps1
-          file-args: |
-            -Msix
-            C:\ws\out\omni-observant-*-windows-x64.msix
+      # On the runner itself, since the container's Server Core cannot deploy an MSIX.
+      - name: Test the MSIX
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: |
+          & ./scripts/windows/observant/Test-ObservANTMsix.ps1 -Msix 'out\omni-observant-*-windows-x64.msix' -Install
+          if ($LASTEXITCODE) { throw "$LASTEXITCODE MSIX check(s) failed" }
 
       # A fresh container; the real packager, without MSI or MSIX, must follow a lock naming another model.
       - name: Package from a fixture lock
@@ -288,16 +286,6 @@ jobs:
             ${{ steps.prep.outputs.workspace }}/out/omni-observant-*-windows-*.zip
           if-no-files-found: error
 
-      # Server Core cannot deploy an MSIX, so CI reads the package: signature, startup task, alias, firewall rules, payload.
-      - name: Check the MSIX
-        uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-windows-container@develop
-        with:
-          target-arch: arm64
-          file: C:\ws\scripts\windows\observant\Test-ObservANTMsix.ps1
-          file-args: |
-            -Msix
-            C:\ws\out\omni-observant-*-windows-arm64.msix
-
   # On real arm64 Windows: every binary arm64, then the MSI test the x64 package passes in :winamd64.
   observant-windows-arm64-test:
     name: ObservANT install test (windows-11-arm)
@@ -337,3 +325,9 @@ jobs:
         run: |
           & ./scripts/windows/observant/Test-ObservANTWindows.ps1 -Msi 'out\omni-observant-*-windows-arm64.msi' -Photo 'third_party\ANThology\assets\images\cats\*.png'
           if ($LASTEXITCODE) { throw "$LASTEXITCODE install check(s) failed" }
+
+      - name: Test the MSIX
+        if: ${{ !cancelled() }}
+        run: |
+          & ./scripts/windows/observant/Test-ObservANTMsix.ps1 -Msix 'out\omni-observant-*-windows-arm64.msix' -Install
+          if ($LASTEXITCODE) { throw "$LASTEXITCODE MSIX check(s) failed" }

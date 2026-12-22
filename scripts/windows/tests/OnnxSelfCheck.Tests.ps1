@@ -176,7 +176,7 @@ class Probe {
         $conditional.Count | Should -Be 1
         $run = [scriptblock]::Create($conditional[0].Extent.Text)
         Set-Variable -Name selfCheck -Value $script:check
-        Set-Variable -Name installed -Value ([pscustomobject]@{ InstallLocation = $script:dir })
+        Set-Variable -Name installed -Value $script:dir
         Set-Variable -Name CheckOnnx -Value $true
         $script:assertionCount = 0
         $script:assertionPassed = 0

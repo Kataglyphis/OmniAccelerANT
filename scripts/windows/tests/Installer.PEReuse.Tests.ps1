@@ -72,7 +72,7 @@ Describe 'Installer shared Windows checks' {
         Import-Module (Join-Path $PSScriptRoot 'OmniTestFixtures.psm1') -Force
         . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
         Import-BuildModule @('WindowsTargetArch.Common', 'WindowsSmokeTest.Common')
-        Import-Module (Join-Path $PSScriptRoot '..\..\..\third_party\ANTfrastructure\windows\scripts\tests\TestHarness.psm1') -Function Get-TestScriptAst, Get-TestAstCommands, Assert-TestAstCommand, Get-TestFunctionNames, New-TestPeFile -ErrorAction Stop
+        Import-Module (Join-Path $PSScriptRoot '..\..\..\third_party\ANTfrastructure\windows\scripts\tests\TestHarness.psm1') -Function Get-TestScriptAst, Get-TestAstCommands, Assert-TestAstCommand, Get-TestFunctionNames, New-TestPeFile, New-TestZipFile -ErrorAction Stop
     }
 
     It 'parses and calls the shared target facts and PE reader' {
@@ -103,6 +103,32 @@ Describe 'Installer shared Windows checks' {
             $ast = Get-SiblingScriptAst $relative
             Get-ScriptCommandCount $ast 'Invoke-Msiexec' | Should -Be 2
             Get-ScriptCommandCount $ast 'Start-Process' 'msiexec' | Should -Be 0
+        }
+    }
+
+    It 'installs and removes both MSIX packages through the hub''s check' {
+        foreach ($relative in 'Test-OmniAccelerANTInstallers.ps1', 'observant/Test-ObservANTMsix.ps1') {
+            $ast = Get-SiblingScriptAst $relative
+            Get-ScriptCommandCount $ast 'Assert-MsixInstall' | Should -Be 1
+            foreach ($own in 'Add-AppxPackage', 'Remove-AppxPackage', 'Import-Certificate') { Get-ScriptCommandCount $ast $own | Should -Be 0 }
+        }
+    }
+
+    It 'refuses a -testcert.cer that did not sign the MSIX beside it' {
+        Import-BuildModule @('WindowsMsix.Signing', 'WindowsInstallerCheck.Common')
+        # Pester mocks a command only where it exists, and this one is Windows' own.
+        if (-not (Get-Command Get-AuthenticodeSignature -ErrorAction Ignore)) { function global:Get-AuthenticodeSignature { param([string]$LiteralPath) $LiteralPath } }
+        $msix = Join-Path $TestDrive 'app.msix'
+        New-TestZipFile -Path $msix -Member @{ 'AppxManifest.xml' = '<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"><Identity Name="App" /></Package>' }
+        foreach ($name in 'signer', 'other') { $null = New-TestSigningCertificate -Subject 'CN=Pub' -PfxPath "$TestDrive/$name.pfx" -CerPath "$TestDrive/$name.cer" }
+        $signature = [pscustomobject]@{ SignerCertificate = Get-PfxCertificate -FilePath "$TestDrive/signer.cer" }
+        Mock -ModuleName WindowsInstallerCheck.Common Get-AuthenticodeSignature { $signature }.GetNewClosure()
+        foreach ($case in @{ Cer = 'signer'; Verdict = '2 0' }, @{ Cer = 'other'; Verdict = '1 1' }) {
+            Copy-Item -LiteralPath "$TestDrive/$($case.Cer).cer" -Destination "$TestDrive/app-testcert.cer"
+            Initialize-SmokeTestRun
+            (Get-CheckedMsixView -Path $msix -Publisher 'CN=Pub').Identity.GetAttribute('Name') | Should -Be 'App'
+            $summary = Get-SmokeTestSummary
+            "$($summary.Passed) $($summary.Failed)" | Should -Be $case.Verdict
         }
     }
 

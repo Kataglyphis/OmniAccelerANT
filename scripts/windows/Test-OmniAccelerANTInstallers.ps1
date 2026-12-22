@@ -6,11 +6,11 @@
     Each check prints PASS or FAIL; the exit code is the number of failures. The MSI's app starts through
     Test-LaunchSmoke.ps1 from Program Files without any PATH help, as the Start menu shortcut starts it, so every DLL it
     loads at start must sit beside it or in Windows. The MSIX is read for its signature, identity and architecture,
-    installed once its test certificate is trusted, started through its app entry and removed again.
+    installed, started through its app entry and removed again; Assert-MsixInstall allows that on a hosted runner only.
 .PARAMETER Msi
     The omni-accelerant-<version>-windows-<arch>.msi; a wildcard naming exactly one file works too.
 .PARAMETER Msix
-    The matching .msix; its -testcert.cer must sit beside it unless -Publisher's certificate is trusted already.
+    The matching .msix; a -testcert.cer beside it must be its signer's.
 .PARAMETER Arch
     x64 or arm64: the machine every installed binary must be built for.
 .PARAMETER OrtProvider
@@ -99,33 +99,26 @@ Assert-Test -Name 'the MSIX contains the model and its notices' {
     @($modelFiles | Where-Object { $entries -cnotcontains "resources/models/$_" }).Count -eq 0
 }
 
-$cer = $Msix -replace '\.msix$', '-testcert.cer'
-$trusted = $null
-if (Test-Path -LiteralPath $cer) { $trusted = Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' }
-try {
-    Assert-Test -Name 'Add-AppxPackage installs it' { Add-AppxPackage -Path $Msix; [bool](Get-AppxPackage -Name $identityName) }
-    $installed = Get-AppxPackage -Name $identityName
-    if ($installed) {
+Assert-Test -Name 'Windows installs it, and removes it again' {
+    Assert-MsixInstall -Msix $Msix -Check {
+        param($installed)
         Assert-Test -Name "it starts through its app entry and is alive after $Seconds s" {
             Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exeName)) -ErrorAction SilentlyContinue | Stop-Process -Force
-            Start-Process "shell:AppsFolder\$($installed.PackageFamilyName)!OmniAccelerANT"
+            Start-Process "shell:AppsFolder\$((Get-AppxPackage -Name $identityName).PackageFamilyName)!OmniAccelerANT"
             Start-Sleep -Seconds $Seconds
             $running = @(Get-Process -Name ([IO.Path]::GetFileNameWithoutExtension($exeName)) -ErrorAction SilentlyContinue |
-                    Where-Object { $_.Path -and $_.Path.StartsWith($installed.InstallLocation, [StringComparison]::OrdinalIgnoreCase) })
+                    Where-Object { $_.Path -and $_.Path.StartsWith($installed, [StringComparison]::OrdinalIgnoreCase) })
             $running | Stop-Process -Force
             $running.Count -ge 1
         }
         if ($CheckOnnx) {
             Assert-Test -Name 'the installed MSIX runs the bundled model on ONNX Runtime CPU' {
-                & $selfCheck -AppDir $installed.InstallLocation -DetectImage $DetectImage -TextModel $TextModel
+                & $selfCheck -AppDir $installed -DetectImage $DetectImage -TextModel $TextModel
                 $true
             }
         }
-        Remove-AppxPackage -Package $installed.PackageFullName
-        Assert-Test -Name 'Remove-AppxPackage removes it' { -not (Get-AppxPackage -Name $identityName) }
     }
-} finally {
-    if ($trusted) { Remove-Item -LiteralPath "Cert:\LocalMachine\TrustedPeople\$($trusted.Thumbprint)" -ErrorAction SilentlyContinue }
+    $true
 }
 
 $failed = (Get-SmokeTestSummary).Failed

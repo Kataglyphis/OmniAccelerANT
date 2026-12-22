@@ -4,9 +4,8 @@
     Checks the Windows ObservANT MSIX: its signature and manifest anywhere, and with -Install the installed package too.
 .DESCRIPTION
     Each check prints PASS or FAIL; the exit code is the number of failures. The static half reads the package itself,
-    so it runs in :winamd64, where AppX deployment does not work. -Install needs a Windows desktop host whose
-    LocalMachine\TrustedPeople already trusts the signing certificate (Package-ObservANT.ps1 writes a test one beside
-    the package); it installs for the current user, runs the omni-observant alias, and removes the package again.
+    so it runs in :winamd64, where AppX deployment does not work. -Install needs a hosted Windows runner
+    (Assert-MsixInstall); it installs for the current user, runs the omni-observant alias, and removes the package again.
 .PARAMETER Msix
     The omni-observant-<version>-windows-<arch>.msix; a wildcard naming exactly one file works too.
 .PARAMETER Publisher
@@ -21,7 +20,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
 Import-BuildModule 'WindowsSmokeTest.Common'
-Import-BuildModule 'WindowsInstallerCheck.Common'
+Import-BuildModule @('WindowsPackageInstall.Common', 'WindowsInstallerCheck.Common')
 Initialize-SmokeTestRun
 
 $packageName = 'Kataglyphis.OmniAccelerANTObservANT'
@@ -61,35 +60,36 @@ if (-not $Install) {
 }
 
 Write-Host '=== installed for this user ==='
-Add-AppxPackage -Path $Msix
-$pkg = Get-AppxPackage -Name $packageName
-Assert-Test -Name 'Add-AppxPackage installs it' { $pkg -and $pkg.Status -eq 'Ok' }
 $alias = Join-Path $env:LOCALAPPDATA 'Microsoft\WindowsApps\omni-observant.exe'
-Assert-Test -Name 'the omni-observant alias is on PATH' { Test-Path $alias }
-$exeInPackage = Join-Path $pkg.InstallLocation 'kataglyphis_observant.exe'
-if ((Get-Service MpsSvc -ErrorAction SilentlyContinue).Status -eq 'Running') {
-    Assert-Test -Name 'Windows Firewall carries its two inbound rules' {
-        $rules = @(Get-NetFirewallApplicationFilter -Program $exeInPackage -ErrorAction SilentlyContinue | Get-NetFirewallRule |
-                Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' })
-        foreach ($r in $rules) { Write-Host "      rule: $($r.DisplayName) profile=$($r.Profile) $(($r | Get-NetFirewallPortFilter | ForEach-Object { "$($_.Protocol) $($_.LocalPort)" }) -join ', ')" }
-        $rules.Count -ge 2
+Assert-Test -Name 'Windows installs it, and removes it again' {
+    Assert-MsixInstall -Msix $Msix -Check {
+        param($installed)
+        $pkg = Get-AppxPackage -Name $packageName
+        Assert-Test -Name 'Windows calls the package ready to use' { $pkg.Status -eq 'Ok' }
+        Assert-Test -Name 'the omni-observant alias is on PATH' { Test-Path $alias }
+        if ((Get-Service MpsSvc -ErrorAction SilentlyContinue).Status -eq 'Running') {
+            Assert-Test -Name 'Windows Firewall carries its two inbound rules' {
+                $rules = @(Get-NetFirewallApplicationFilter -Program (Join-Path $installed 'kataglyphis_observant.exe') -ErrorAction SilentlyContinue |
+                        Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Allow' })
+                foreach ($r in $rules) { Write-Host "      rule: $($r.DisplayName) profile=$($r.Profile) $(($r | Get-NetFirewallPortFilter | ForEach-Object { "$($_.Protocol) $($_.LocalPort)" }) -join ', ')" }
+                $rules.Count -ge 2
+            }
+        }
+        $taskKey = "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\$($pkg.PackageFamilyName)\ObservANTAtLogon"
+        Write-Host "      startup task state: $(if (Test-Path $taskKey) { (Get-ItemProperty $taskKey).State } else { 'not registered yet' })"
+
+        $proc = Start-Process -FilePath $alias -ArgumentList '--camera', 'test', '--inference', 'off' -PassThru -WindowStyle Minimized
+        $null = Assert-Healthz -Label 'started through the alias, it answers /healthz'
+        $running = Get-Process kataglyphis_observant -ErrorAction SilentlyContinue | Select-Object -First 1
+        $foreign = @(Select-ForeignModule -Process $running -Root $installed, $env:SystemRoot)
+        if ($foreign) { Write-Host "      outside: $($foreign -join ', ')" }
+        Assert-Test -Name 'it loads modules only from its package and Windows' { $running -and $foreign.Count -eq 0 }
+        Get-Process kataglyphis_observant -ErrorAction SilentlyContinue | Stop-Process -Force
+        if ($proc -and -not $proc.HasExited) { $proc.Kill() }
     }
+    $true
 }
-$taskKey = "HKCU:\Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\SystemAppData\$($pkg.PackageFamilyName)\ObservANTAtLogon"
-Write-Host "      startup task state: $(if (Test-Path $taskKey) { (Get-ItemProperty $taskKey).State } else { 'not registered yet' })"
-
-$proc = Start-Process -FilePath $alias -ArgumentList '--camera', 'test', '--inference', 'off' -PassThru -WindowStyle Minimized
-$null = Assert-Healthz -Label 'started through the alias, it answers /healthz'
-$running = Get-Process kataglyphis_observant -ErrorAction SilentlyContinue | Select-Object -First 1
-$foreign = @(Select-ForeignModule -Process $running -Root $pkg.InstallLocation, $env:SystemRoot)
-if ($foreign) { Write-Host "      outside: $($foreign -join ', ')" }
-Assert-Test -Name 'it loads modules only from its package and Windows' { $running -and $foreign.Count -eq 0 }
-Get-Process kataglyphis_observant -ErrorAction SilentlyContinue | Stop-Process -Force
-if ($proc -and -not $proc.HasExited) { $proc.Kill() }
-
-Write-Host '=== removed ==='
-Remove-AppxPackage -Package $pkg.PackageFullName
-Assert-Test -Name 'Remove-AppxPackage leaves no package and no alias' { -not (Get-AppxPackage -Name $packageName) -and -not (Test-Path $alias) }
+Assert-Test -Name 'the alias goes with the package' { -not (Test-Path $alias) }
 $failed = (Get-SmokeTestSummary).Failed
 Write-Host "$failed failure(s)"
 exit $failed
