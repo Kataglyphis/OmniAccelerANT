@@ -51,6 +51,9 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   InferenceProbe? _probe;
   ImageDetection? _detection;
   bool _running = false;
+  bool _opening = false;
+  // An open and a frame loop belong to one turn; the next start or stop leaves them behind.
+  int _turn = 0;
   List<String> _labels = const <String>[];
 
   @override
@@ -72,67 +75,107 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The shell keeps a left tab mounted with its tickers off: the camera must not run behind another page.
+    if (!TickerMode.valuesOf(context).enabled && (_opening || _size != null)) {
+      unawaited(_stop());
+    }
+  }
+
+  @override
   void dispose() {
     _settings.removeListener(_redraw);
     if (widget.settings == null) _settings.dispose();
-    _running = false;
+    _endTurn();
     unawaited(_camera.close());
     super.dispose();
   }
 
+  void _endTurn() {
+    _turn++;
+    _running = false;
+  }
+
   Future<void> _start([String? deviceId]) async {
+    if (_opening) return;
     final unavailable = _camera.unavailable;
     if (unavailable != null) {
       setState(() => _refused = CameraRefused(unavailable));
       return;
     }
-    _running = false;
+    _endTurn();
+    final turn = _turn;
+    setState(() => _opening = true);
     try {
       final size = await _camera.open(deviceId);
-      final devices = await _camera.list();
-      if (!mounted) return;
+      final devices = size == null
+          ? const <CameraDevice>[]
+          : await _camera.list();
+      // Left, hidden or stopped while the camera opened: it must not stay on.
+      if (size == null || !mounted || turn != _turn) {
+        await _camera.close();
+        return;
+      }
       setState(() {
         _size = size;
         _devices = devices;
         _deviceId = deviceId ?? (devices.isEmpty ? null : devices.first.id);
         _refused = null;
         _rate.reset();
+        _running = true;
       });
+      unawaited(_loop(turn));
     } on CameraRefused catch (refused) {
-      if (mounted) setState(() => _refused = refused);
-      return;
+      if (mounted && turn == _turn) setState(() => _refused = refused);
+    } on Object catch (error) {
+      await _camera.close();
+      if (mounted && turn == _turn) {
+        setState(() {
+          _size = null;
+          _refused = CameraRefused(CameraRefusal.other, '$error');
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _opening = false);
     }
-    _running = true;
-    unawaited(_loop());
   }
 
   // The next frame goes only after the last answer, so a slow build lowers the rate instead of queueing frames.
-  Future<void> _loop() async {
-    while (_running && mounted) {
-      final frame = await _camera.grab();
-      if (frame == null) {
-        await Future<void>.delayed(const Duration(milliseconds: 50));
-        continue;
-      }
-      final probe = await widget.backend.detectFrame(
-        frame,
-        threshold: _settings.scoreThreshold,
-      );
-      if (!_running || !mounted) return;
-      setState(() {
-        _probe = probe;
-        if (probe.detection != null) {
-          _detection = probe.detection;
-          _rate.add(_clock.elapsed);
-        } else {
-          _running = false;
+  Future<void> _loop(int turn) async {
+    try {
+      while (turn == _turn && mounted) {
+        final frame = await _camera.grab();
+        if (frame == null) {
+          await Future<void>.delayed(const Duration(milliseconds: 50));
+          continue;
         }
+        final probe = await widget.backend.detectFrame(
+          frame,
+          threshold: _settings.scoreThreshold,
+        );
+        if (turn != _turn || !mounted) return;
+        setState(() {
+          _probe = probe;
+          if (probe.detection != null) {
+            _detection = probe.detection;
+            _rate.add(_clock.elapsed);
+          } else {
+            _endTurn();
+          }
+        });
+      }
+    } on Object catch (error) {
+      if (turn != _turn || !mounted) return;
+      setState(() {
+        _endTurn();
+        _probe = InferenceProbe.refused('camera', '$error');
       });
     }
   }
 
   Future<void> _stop() async {
-    _running = false;
+    _endTurn();
     await _camera.close();
     if (mounted) setState(() => _size = null);
   }
@@ -171,7 +214,7 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
             if (size == null)
               FilledButton.icon(
                 key: const Key('camera-start'),
-                onPressed: () => _start(),
+                onPressed: _opening ? null : () => _start(),
                 icon: const Icon(Icons.videocam_outlined),
                 label: Text(l10n.cameraDetectionStart),
               )
@@ -193,7 +236,7 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
                       child: Text(device.name),
                     ),
                 ],
-                onChanged: (id) => _start(id),
+                onChanged: _opening ? null : (id) => _start(id),
               ),
           ],
         ),

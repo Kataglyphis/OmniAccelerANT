@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omni_accelerant/src/camera/local_camera.dart';
@@ -55,6 +57,29 @@ void main() {
     rate.reset();
     expect(rate.fps, 0);
   });
+
+  test(
+    'a later open or close stops the stream an earlier request still brings',
+    () async {
+      final List<String> stopped = <String>[];
+      final HeldStream<String> held = HeldStream<String>(stopped.add);
+      final Completer<String> first = Completer<String>();
+      final Future<String?> overtaken = held.open(() => first.future);
+      expect(await held.open(() async => 'second'), 'second');
+      first.complete('first');
+      expect(await overtaken, isNull);
+      expect(stopped, <String>['first']);
+      expect(held.stream, 'second');
+
+      final Completer<String> third = Completer<String>();
+      final Future<String?> closedOver = held.open(() => third.future);
+      held.close();
+      third.complete('third');
+      expect(await closedOver, isNull);
+      expect(stopped, <String>['first', 'second', 'third']);
+      expect(held.stream, isNull);
+    },
+  );
 
   test(
     'the native build has no browser camera and refuses to open one',
