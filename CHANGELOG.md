@@ -14,6 +14,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — only valid addresses from another camera
+
+- The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
+  broke the page. It now uses only plain `http://` or `https://` origins, each once.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
@@ -34,6 +39,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The Pester suites run at the hub's `PESTER_VERSION` instead of a copied 6.2.0. `windows-arm64.yml`'s
   `ort-runner-suite` job is now ANTfrastructure's `cmake-product-pester.yml` on `windows-11-arm`. The x64 lane's suite
   step drops its `version:` line, and its named model-lock step reads the pin from the hub's `versions.env`.
+
+### 2026-12-22 — Android gives the video window back
+
+- Each new video texture on Android kept the native window of the one before, for example when the camera page tried a
+  failed start again. The plugin now stops the old pipeline and releases its window first.
+- `test-android-gstreamer-native.sh` compiles the plugin's Android pipeline code for Linux and runs it on real
+  GStreamer, with stand-ins for Android's window, log and JNI strings.
 
 ### 2026-12-22 — a finer look, from ANThology
 
@@ -70,6 +82,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
   `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
+
+### 2026-12-22 — the browser's ESP32 page recovers by itself
+
+- The list of boards follows plugging in and out, and why a link ended stays on screen.
+- A link that ends by itself frees its serial port at once. A late frame no longer shows it as connected again.
+- When a module fails to load, the next click loads it again; before, only reloading the page did.
 
 ### 2026-12-21 — googletest is pinned in the hub
 

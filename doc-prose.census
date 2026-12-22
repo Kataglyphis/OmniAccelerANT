@@ -15,10 +15,10 @@ docs/source/ai-playground.md | avg-sentence | 18.1
 docs/source/ai-playground.md | long-share | 12.8
 docs/source/ai-playground.md | ids-per-k | 1.0
 docs/source/ai-playground.md | bold-per-k | 3.0
-docs/source/browser-port.md | avg-sentence | 15.6
-docs/source/browser-port.md | long-share | 5.9
+docs/source/browser-port.md | avg-sentence | 15.5
+docs/source/browser-port.md | long-share | 5.8
 docs/source/browser-port.md | ids-per-k | 0.0
-docs/source/browser-port.md | bold-per-k | 3.0
+docs/source/browser-port.md | bold-per-k | 2.9
 docs/source/camera-native.md | avg-sentence | 22.2
 docs/source/camera-native.md | long-share | 22.2
 docs/source/camera-native.md | ids-per-k | 6.4
@@ -43,9 +43,9 @@ docs/source/getting-started.md | avg-sentence | 13.7
 docs/source/getting-started.md | long-share | 4.7
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 2.0
-docs/source/install.md | avg-sentence | 14.6
-docs/source/install.md | long-share | 3.6
-docs/source/install.md | ids-per-k | 3.0
+docs/source/install.md | avg-sentence | 14.0
+docs/source/install.md | long-share | 1.8
+docs/source/install.md | ids-per-k | 2.0
 docs/source/install.md | bold-per-k | 21.0
 docs/source/observant-windows.md | avg-sentence | 18.6
 docs/source/observant-windows.md | long-share | 15.4
@@ -67,8 +67,8 @@ docs/source/project-operations.md | avg-sentence | 11.0
 docs/source/project-operations.md | long-share | 0.0
 docs/source/project-operations.md | ids-per-k | 0.0
 docs/source/project-operations.md | bold-per-k | 1.0
-docs/source/support-matrix.md | avg-sentence | 16.0
-docs/source/support-matrix.md | long-share | 9.3
+docs/source/support-matrix.md | avg-sentence | 15.8
+docs/source/support-matrix.md | long-share | 9.1
 docs/source/support-matrix.md | ids-per-k | 6.0
 docs/source/support-matrix.md | bold-per-k | 23.0
 docs/source/testing.md | avg-sentence | 24.4
