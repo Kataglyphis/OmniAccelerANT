@@ -1341,4 +1341,114 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get detectionNone => 'Nothing found';
+
+  @override
+  String get profilingNav => 'Profiling';
+
+  @override
+  String get profilingTitle => 'Where the time goes';
+
+  @override
+  String get profilingHint =>
+      'Start recording, open the page you want to measure, then come back here. Recording takes a little time itself. The release build contains none of this.';
+
+  @override
+  String get profilingRecord => 'Record';
+
+  @override
+  String get profilingStop => 'Stop';
+
+  @override
+  String get profilingExport => 'Export trace';
+
+  @override
+  String profilingRecording(int seconds) {
+    return 'Recording, $seconds s';
+  }
+
+  @override
+  String profilingRecorded(int seconds) {
+    return 'Recorded $seconds s';
+  }
+
+  @override
+  String get profilingEmpty => 'Nothing recorded yet.';
+
+  @override
+  String profilingExportFailed(String message) {
+    return 'The trace could not be saved: $message';
+  }
+
+  @override
+  String get profilingFrames => 'Frames drawn';
+
+  @override
+  String get profilingOverBudget => 'Frames over budget';
+
+  @override
+  String profilingBudget(String time) {
+    return 'Budget $time';
+  }
+
+  @override
+  String get profilingDetectionMedian => 'Camera model, median';
+
+  @override
+  String get profilingFps => 'Camera frames per second';
+
+  @override
+  String get profilingFirstToken => 'First token, last answer';
+
+  @override
+  String get profilingTokensPerSecond => 'Tokens per second, last answer';
+
+  @override
+  String get profilingFrameChart => 'Frame times';
+
+  @override
+  String get profilingFrameAxis =>
+      'Frames, oldest first; each point shows the slowest';
+
+  @override
+  String get profilingDetectionChart => 'Model time per camera frame';
+
+  @override
+  String get profilingDetectionAxis =>
+      'Camera frames, oldest first; each point shows the slowest';
+
+  @override
+  String get profilingSteps => 'Time per step';
+
+  @override
+  String get profilingStep => 'Step';
+
+  @override
+  String get profilingCount => 'Count';
+
+  @override
+  String get profilingMedian => 'Median';
+
+  @override
+  String get profilingP90 => '90th percentile';
+
+  @override
+  String get profilingP99 => '99th percentile';
+
+  @override
+  String get profilingMax => 'Longest';
+
+  @override
+  String get profilingTotal => 'Total';
+
+  @override
+  String get profilingStepUiBuild => 'Interface: build a frame';
+
+  @override
+  String get profilingStepRaster => 'Interface: draw a frame';
+
+  @override
+  String get profilingStepDetection => 'Camera: run the model';
+
+  @override
+  String get profilingStepAnswer => 'Language model: whole answer';
 }

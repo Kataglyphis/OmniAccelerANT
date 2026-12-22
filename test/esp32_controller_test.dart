@@ -106,6 +106,32 @@ void main() {
     },
   );
 
+  test('the list follows a board that is plugged out and in again', () async {
+    final (FakeEsp32Api api, Esp32Controller controller) = await _connected();
+    api.events.add(esp32Event('disconnected', text: 'device lost'));
+    api.ports = const <Esp32Device>[];
+    api.portEvents.add(null);
+    await _settle();
+    expect(controller.devices, isEmpty);
+    expect(controller.selectedPath, isNull);
+    expect(controller.error, 'device lost', reason: 'why the link ended stays');
+
+    api.ports = <Esp32Device>[esp32Port('/dev/ttyACM0')];
+    api.portEvents.add(null);
+    await _settle();
+    expect(controller.selectedPath, '/dev/ttyACM0');
+    expect(controller.loading, isFalse);
+  });
+
+  test('a disposed controller no longer watches the ports', () async {
+    final FakeEsp32Api api = FakeEsp32Api();
+    final Esp32Controller controller = Esp32Controller(api: api);
+    expect(api.portEvents.hasListener, isTrue);
+    controller.dispose();
+    await _settle();
+    expect(api.portEvents.hasListener, isFalse);
+  });
+
   test('refresh is loading until the ports arrive', () async {
     final FakeEsp32Api api = FakeEsp32Api()
       ..pendingList = Completer<List<Esp32Device>>();

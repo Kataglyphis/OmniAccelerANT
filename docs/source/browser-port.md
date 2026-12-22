@@ -281,16 +281,22 @@ TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-
 - The frames come from OxidANT's `kataglyphis_esp32_proto_web`, the desktop's protocol crate as wasm.
   `omni_esp32_proto_web` builds it into `web/esp32/` after OxidANT's replay against native.
 - The link keeps the desktop's rules from `third_party/OxidANT/crates/esp32/src/link.rs`. It opens at 115200 baud and greets
-  every 500 ms until the board's `Hello`. Six seconds without a frame end it. Events are the same `Esp32Event` JSON.
+  every 500 ms until the board's `Hello`. Six seconds without a frame end it. A link that ends frees its port.
+  Events are the same `Esp32Event` JSON.
 - Web Serial lists no ports. *Add a board* opens the browser's chooser; a granted port is `serial:<index>` of
   `navigator.serial.getPorts()`. A dismissed chooser changes nothing.
+- Plugging a board in or out shifts those indexes. The page then lists the ports anew, on the browser's `connect` and
+  `disconnect` events.
+- A module that failed to load is loaded again on the next click. Chromium keeps a failed import for good. Each retry
+  therefore has its own address (`?retry=1`).
 - Firefox, Safari and plain-HTTP origins have no Web Serial, so the page shows a refusal there. The board's own
   page is plain HTTP, so its rail has no Device page.
 
 Tests:
 
 - `scripts/linux/tests/test-web-serial-link.sh` runs the module in node with the real wasm and a stand-in port.
-  It covers the handshake, split frames after boot noise, telemetry, commands, and both disconnects.
+  It covers the handshake, split frames after boot noise, telemetry, commands, both disconnects with the freed port,
+  a load that is tried again and the watch on the ports.
 - `test/esp32_web_messages_test.dart` checks the JSON both sides read.
 - `test/device_page_test.dart` checks the refusal and the chooser.
 - The hand test with a board runs in Chromium.

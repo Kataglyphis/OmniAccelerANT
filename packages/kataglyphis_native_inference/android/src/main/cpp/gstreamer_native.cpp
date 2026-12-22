@@ -571,6 +571,9 @@ extern "C" JNIEXPORT jboolean JNICALL
   Java_com_example_kataglyphis_1native_1inference_GStreamerNative_create(JNIEnv *env, jclass /*clazz*/, jobject surface)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
+    // A page that tries again makes a new texture; the pipeline drawing on the old window goes before the window does.
+    release_pipeline_unlocked();
+    release_window_unlocked();
     if (!surface) {
         setLastError("Surface is null");
         return JNI_FALSE;

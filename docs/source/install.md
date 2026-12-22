@@ -136,13 +136,11 @@ The packages above run inference on the CPU. GPU variants are separate, opt-in d
   an AMD package ROCm (`libmigraphx_c.so.3`, `libamdhip64.so.7`). Neither has a flatpak. Linux arm64
   NVIDIA has no package (owner, 2026-11-30).
 - **The default device is the variant's.** `KATAGLYPHIS_ORT_DEVICE` takes `cpu`, `auto` or the
-  variant's own provider (`cuda`, `migraphx`, `directml`); any other value stops the app, on Windows
-  with *Invalid or unavailable KATAGLYPHIS_ORT_DEVICE for this GPU package.* On a card the CUDA build
+  variant's own provider (`cuda`, `migraphx`, `directml`). Any other value stops the app. On Windows it
+  says *Invalid or unavailable KATAGLYPHIS_ORT_DEVICE for this GPU package.* On a card the CUDA build
   has no kernels for (an RTX 20xx today), `cuda` fails naming the card: set `auto` or `cpu`.
-- **On Windows they share the CPU package's identity today**: the same install folder, MSI upgrade
-  code and MSIX identity. Remove the installed variant before installing another. A product identity
-  per variant, so CPU, NVIDIA and AMD install side by side, is decided (owner, 2026-11-30) and open as
-  BACKLOG TP-W3.8.
+- **On Windows each variant is its own product.** It has its own folder, MSI upgrade code and MSIX
+  identity. CPU, NVIDIA and AMD install side by side.
 
 How the GPU packages are built and checked: [Camera Streaming § *Linux GPU build selection*](camera-native.md#linux-gpu-build-selection)
 and [Release Hygiene](project-operations.md#release-hygiene).

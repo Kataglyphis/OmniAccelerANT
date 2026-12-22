@@ -426,16 +426,16 @@
  {
   "id": "consumer.omni-page-routes-from-the-table",
   "target": "scripts/linux/app-page-routes.sh",
-  "find": "s|^    route: '\\(/[A-Za-z]*\\)',\\r\\?\\$|\\1|p",
-  "replace": "s|^    route: '\\(/[a-z]*\\)',\\r\\?\\$|\\1|p",
+  "find": "route: '\\(/[A-Za-z]*\\)',\\r\\?\\$|\\2|p",
+  "replace": "route: '\\(/[a-z]*\\)',\\r\\?\\$|\\2|p",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "The web check must read every rail route, or a camel-case page such as /aiPlayground silently loses coverage."
  },
  {
   "id": "consumer.omni-page-routes-crlf",
   "target": "scripts/linux/app-page-routes.sh",
-  "find": "',\\r\\?\\$|\\1|p\"",
-  "replace": "',\\$|\\1|p\"",
+  "find": "',\\r\\?\\$|\\2|p\"",
+  "replace": "',\\$|\\2|p\"",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "A Windows checkout reads lib/app_pages.dart with CRLF endings; the local web lane then found no routes."
  },
@@ -446,6 +446,22 @@
   "replace": "(1)",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "A target's rail drops the pages whose runsOn line leaves it out; else the web check visits /device, which the web build does not route (TP-W9.1)."
+ },
+ {
+  "id": "consumer.omni-page-routes-conditional",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "s|^    \\(  \\)\\?route: ",
+  "replace": "s|^    \\(x\\)\\?route: ",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A page behind an `if`, such as the profiling page, is indented further and must still be read."
+ },
+ {
+  "id": "consumer.omni-page-routes-conditional-target",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "/^    (  )?runsOn: /",
+  "replace": "/^    runsOn: /",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A page behind an `if` keeps its runsOn; else the web check visits the desktop-only profiling page."
  },
  {
   "id": "consumer.omni-web-check-reads-the-table",

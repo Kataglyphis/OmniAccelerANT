@@ -1,0 +1,140 @@
+import 'dart:collection';
+import 'dart:developer' show Timeline;
+import 'dart:ui' show FramePhase, FrameTiming;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
+
+/// Whether this build measures itself: every build but release, whose tree shaking drops what only this guards.
+const bool profilingAvailable = !kReleaseMode;
+
+/// What a span measured; each is a row of the page's table and a track of the exported trace.
+enum ProfileStep { uiBuild, raster, detection, answer }
+
+/// One measured step on the Timeline clock, which FrameTiming shares: the engine takes its clock from Dart.
+@immutable
+class ProfileSpan {
+  const ProfileSpan(
+    this.step, {
+    required this.startUs,
+    required this.durationUs,
+    this.args = const <String, num>{},
+  });
+
+  final ProfileStep step;
+  final int startUs;
+  final int durationUs;
+
+  /// Figures that belong to the span, such as a frame number or tokens per second.
+  final Map<String, num> args;
+}
+
+/// Keeps the newest spans of a recording. Off until [start], so nothing is measured that nobody asked for.
+class ProfilingRecorder {
+  ProfilingRecorder({this.capacity = 60000, this.now = _timelineNow});
+
+  /// The app's recorder: one recording runs across the pages it measures.
+  static final ProfilingRecorder instance = ProfilingRecorder();
+
+  static int _timelineNow() => Timeline.now;
+
+  final int capacity;
+
+  /// Microseconds on the Timeline clock.
+  final int Function() now;
+
+  final ListQueue<ProfileSpan> _spans = ListQueue<ProfileSpan>();
+  bool _recording = false;
+  int _startedUs = 0;
+  int _stoppedUs = 0;
+
+  bool get recording => _recording;
+
+  /// How long the running or the last recording has lasted.
+  Duration get elapsed =>
+      Duration(microseconds: (_recording ? now() : _stoppedUs) - _startedUs);
+
+  List<ProfileSpan> get spans => List<ProfileSpan>.unmodifiable(_spans);
+
+  void start() {
+    if (_recording) return;
+    _spans.clear();
+    _startedUs = now();
+    _recording = true;
+    SchedulerBinding.instance.addTimingsCallback(addFrames);
+  }
+
+  void stop() {
+    if (!_recording) return;
+    _recording = false;
+    _stoppedUs = now();
+    SchedulerBinding.instance.removeTimingsCallback(addFrames);
+  }
+
+  void add(ProfileSpan span) {
+    if (!_recording) return;
+    if (_spans.length == capacity) _spans.removeFirst();
+    _spans.add(span);
+  }
+
+  /// A frame's build and raster run on two threads; the engine reports frames late, so older ones are left out.
+  void addFrames(List<FrameTiming> frames) {
+    for (final FrameTiming frame in frames) {
+      final int build = frame.timestampInMicroseconds(FramePhase.buildStart);
+      if (build < _startedUs) continue;
+      final Map<String, num> args = <String, num>{'frame': frame.frameNumber};
+      add(
+        ProfileSpan(
+          ProfileStep.uiBuild,
+          startUs: build,
+          durationUs: frame.buildDuration.inMicroseconds,
+          args: args,
+        ),
+      );
+      add(
+        ProfileSpan(
+          ProfileStep.raster,
+          startUs: frame.timestampInMicroseconds(FramePhase.rasterStart),
+          durationUs: frame.rasterDuration.inMicroseconds,
+          args: args,
+        ),
+      );
+    }
+  }
+
+  /// One processed camera frame: the core times the model, and the span ends when its event arrives.
+  void addDetection(
+    double inferenceMs, {
+    required double fps,
+    required int detections,
+  }) {
+    final int durationUs = (inferenceMs * 1000).round();
+    add(
+      ProfileSpan(
+        ProfileStep.detection,
+        startUs: now() - durationUs,
+        durationUs: durationUs,
+        args: <String, num>{'fps': fps, 'detections': detections},
+      ),
+    );
+  }
+
+  /// One answer of the language model, from the question sent at [sentUs] to its last token.
+  void addAnswer(
+    int sentUs, {
+    required double timeToFirstTokenMs,
+    required int tokens,
+    required double tokensPerSecond,
+  }) => add(
+    ProfileSpan(
+      ProfileStep.answer,
+      startUs: sentUs,
+      durationUs: now() - sentUs,
+      args: <String, num>{
+        'time_to_first_token_ms': timeToFirstTokenMs,
+        'tokens': tokens,
+        'tokens_per_second': tokensPerSecond,
+      },
+    ),
+  );
+}

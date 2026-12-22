@@ -2216,6 +2216,204 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing found'**
   String get detectionNone;
+
+  /// No description provided for @profilingNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiling'**
+  String get profilingNav;
+
+  /// No description provided for @profilingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the time goes'**
+  String get profilingTitle;
+
+  /// No description provided for @profilingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Start recording, open the page you want to measure, then come back here. Recording takes a little time itself. The release build contains none of this.'**
+  String get profilingHint;
+
+  /// No description provided for @profilingRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get profilingRecord;
+
+  /// No description provided for @profilingStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get profilingStop;
+
+  /// No description provided for @profilingExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export trace'**
+  String get profilingExport;
+
+  /// No description provided for @profilingRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording, {seconds} s'**
+  String profilingRecording(int seconds);
+
+  /// No description provided for @profilingRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded {seconds} s'**
+  String profilingRecorded(int seconds);
+
+  /// No description provided for @profilingEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing recorded yet.'**
+  String get profilingEmpty;
+
+  /// No description provided for @profilingExportFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The trace could not be saved: {message}'**
+  String profilingExportFailed(String message);
+
+  /// No description provided for @profilingFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames drawn'**
+  String get profilingFrames;
+
+  /// No description provided for @profilingOverBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames over budget'**
+  String get profilingOverBudget;
+
+  /// No description provided for @profilingBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {time}'**
+  String profilingBudget(String time);
+
+  /// No description provided for @profilingDetectionMedian.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera model, median'**
+  String get profilingDetectionMedian;
+
+  /// No description provided for @profilingFps.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera frames per second'**
+  String get profilingFps;
+
+  /// No description provided for @profilingFirstToken.
+  ///
+  /// In en, this message translates to:
+  /// **'First token, last answer'**
+  String get profilingFirstToken;
+
+  /// No description provided for @profilingTokensPerSecond.
+  ///
+  /// In en, this message translates to:
+  /// **'Tokens per second, last answer'**
+  String get profilingTokensPerSecond;
+
+  /// No description provided for @profilingFrameChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Frame times'**
+  String get profilingFrameChart;
+
+  /// No description provided for @profilingFrameAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames, oldest first; each point shows the slowest'**
+  String get profilingFrameAxis;
+
+  /// No description provided for @profilingDetectionChart.
+  ///
+  /// In en, this message translates to:
+  /// **'Model time per camera frame'**
+  String get profilingDetectionChart;
+
+  /// No description provided for @profilingDetectionAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera frames, oldest first; each point shows the slowest'**
+  String get profilingDetectionAxis;
+
+  /// No description provided for @profilingSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per step'**
+  String get profilingSteps;
+
+  /// No description provided for @profilingStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Step'**
+  String get profilingStep;
+
+  /// No description provided for @profilingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Count'**
+  String get profilingCount;
+
+  /// No description provided for @profilingMedian.
+  ///
+  /// In en, this message translates to:
+  /// **'Median'**
+  String get profilingMedian;
+
+  /// No description provided for @profilingP90.
+  ///
+  /// In en, this message translates to:
+  /// **'90th percentile'**
+  String get profilingP90;
+
+  /// No description provided for @profilingP99.
+  ///
+  /// In en, this message translates to:
+  /// **'99th percentile'**
+  String get profilingP99;
+
+  /// No description provided for @profilingMax.
+  ///
+  /// In en, this message translates to:
+  /// **'Longest'**
+  String get profilingMax;
+
+  /// No description provided for @profilingTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get profilingTotal;
+
+  /// No description provided for @profilingStepUiBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface: build a frame'**
+  String get profilingStepUiBuild;
+
+  /// No description provided for @profilingStepRaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Interface: draw a frame'**
+  String get profilingStepRaster;
+
+  /// No description provided for @profilingStepDetection.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: run the model'**
+  String get profilingStepDetection;
+
+  /// No description provided for @profilingStepAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Language model: whole answer'**
+  String get profilingStepAnswer;
 }
 
 class _AppLocalizationsDelegate

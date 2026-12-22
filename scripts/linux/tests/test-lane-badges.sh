@@ -15,7 +15,7 @@ import sys
 
 badges = pathlib.Path(sys.argv[1])
 web = json.loads((badges / "web.json").read_text(encoding="utf-8"))
-assert web["schemaVersion"] == 1 and web["label"] == "On request · Web", web
+assert web["schemaVersion"] == 1 and web["label"] == "Web", web
 assert web["message"].startswith("passed ") and web["color"] == "brightgreen", web
 failed = json.loads((badges / "linux-arm64.json").read_text(encoding="utf-8"))
 assert failed["message"].startswith("failed ") and failed["color"] == "red", failed

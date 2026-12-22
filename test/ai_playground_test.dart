@@ -32,6 +32,7 @@ import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/app_target.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 
 const TextEvent _done = TextEvent(
   toolCalls: <TextToolCall>[],
@@ -387,6 +388,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Paris.', findRichText: true), findsOneWidget);
     expect(find.textContaining('3 tokens'), findsOneWidget);
+  });
+
+  test('a finished answer is a span of a running recording', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    ProfilingRecorder.instance.start();
+    addTearDown(ProfilingRecorder.instance.stop);
+    final client = _FakeClient();
+    final controller = AiPlaygroundController(client: client);
+    addTearDown(controller.dispose);
+
+    controller.send('Where is the capital?');
+    client.answer(<String>['Paris.']);
+    await pumpEventQueue();
+
+    final ProfileSpan span = ProfilingRecorder.instance.spans.singleWhere(
+      (ProfileSpan span) => span.step == ProfileStep.answer,
+    );
+    expect(span.args, <String, num>{
+      'time_to_first_token_ms': 40,
+      'tokens': 3,
+      'tokens_per_second': 150,
+    });
   });
 
   test('the figures carry the thinking count, and none is zero', () {

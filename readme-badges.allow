@@ -1,2 +1,19 @@
-# readme-badges: workflows exempt from a README badge, one file name per line.
-# Empty on purpose: workflow_call-only workflows are skipped already, and every other one has a badge.
+# readme-badges: workflows without a README badge, one file name per line. A badge shows a workflow's own runs only.
+# These lanes run inside others; their badge is the endpoint one, which shows the last result whoever started it.
+android.yml
+linux-arm64.yml
+linux-gpu-candidates.yml
+web.yml
+windows-arm64.yml
+windows-gpu-candidates.yml
+windows-x64.yml
+# Nightly runs these on develop, and its badge shows them.
+code-quality-report.yml
+docs.yml
+ort-license-mutations.yml
+# Started by hand for one task, or by another run's failure: no state of develop.
+android-kotlin.yml
+firmware.yml
+gpu-receipt.yml
+python-refactor.yml
+retry-disk-refusal.yml

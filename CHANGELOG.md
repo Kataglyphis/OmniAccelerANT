@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — a profiling page in debug and profile builds
+
+- The desktop rail has a *Profiling* page in debug and profile builds. It records each frame's build and raster time,
+  the camera model's time per processed frame and each playground answer, shows them as charts and a table per step
+  (median, 90th and 99th percentile, longest, total) and exports a Chrome trace for ui.perfetto.dev.
+- Release builds hold neither the page nor its recorder. `scripts/linux/check-no-profiling.sh` looks for its marker in
+  the release `libapp.so` and APK, and as the positive control in the performance test's profile build.
+- `app-page-routes.sh` also reads a page that the table adds behind an `if`.
+
 ### 2026-12-22 — a server address may end in a slash in the web chat
 
 - The web build asked for `//v1/chat/completions` when the server's address ended in `/`, which many servers refuse.
@@ -13,6 +22,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
+
+### 2026-12-22 — only valid addresses from another camera
+
+- The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
+  broke the page. It now uses only plain `http://` or `https://` origins, each once.
 
 ### 2026-12-22 — lock file maintenance
 
@@ -34,6 +48,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The Pester suites run at the hub's `PESTER_VERSION` instead of a copied 6.2.0. `windows-arm64.yml`'s
   `ort-runner-suite` job is now ANTfrastructure's `cmake-product-pester.yml` on `windows-11-arm`. The x64 lane's suite
   step drops its `version:` line, and its named model-lock step reads the pin from the hub's `versions.env`.
+
+### 2026-12-22 — Android gives the video window back
+
+- Each new video texture on Android kept the native window of the one before, for example when the camera page tried a
+  failed start again. The plugin now stops the old pipeline and releases its window first.
+- `test-android-gstreamer-native.sh` compiles the plugin's Android pipeline code for Linux and runs it on real
+  GStreamer, with stand-ins for Android's window, log and JNI strings.
 
 ### 2026-12-22 — a finer look, from ANThology
 
@@ -75,10 +96,28 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
   this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
 
+### 2026-12-22 — every Pester run takes the hub's version
+
+- `linux-x64.yml` and `windows-gpu-candidates.yml` run Pester at the hub's `PESTER_VERSION`. They had copied 6.2.0, and
+  the hub has been at 6.3.0 since 2026-12-07.
+
+### 2026-12-22 — the Windows CMake presets inherit the hub's bases
+
+- `windows/CMakePresets.json` includes ANTfrastructure's `KataglyphisPresets.json`, as the two C++ engines do. The six
+  Windows presets keep every resolved value: the hub's preset census and CMake's own cache are the same as before.
+- The nine `linux-*` presets are gone, with the build, test, package and workflow presets on them. Nothing used them,
+  since Flutter builds Linux from `linux/`.
+
 ### 2026-12-21 — the MSI size reader is the hub's
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
   `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
+
+### 2026-12-22 — the browser's ESP32 page recovers by itself
+
+- The list of boards follows plugging in and out, and why a link ended stays on screen.
+- A link that ends by itself frees its serial port at once. A late frame no longer shows it as connected again.
+- When a module fails to load, the next click loads it again; before, only reloading the page did.
 
 ### 2026-12-21 — googletest is pinned in the hub
 
@@ -104,6 +143,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `CARGOKIT_PREBUILT_DIR`, the `project.layout` build directory, the `android-37.0` compile SDK, the POSIX
   `build_pod.sh`, the `process` block in `resolve_symlinks.ps1` and Renovate's `build_tool` versions
   ([platforms.md](docs/source/platforms.md#cargokits-rust-toolchain)).
+
+### 2026-12-22 — every lane runs once a week, and has one badge
+
+- Linux arm64, Windows, Android, web and the GPU candidates run every Saturday, not only when a commit asks.
+- The README shows one badge per lane, with the result and date of its last run on `develop`. Some lanes had two that
+  disagreed: a workflow's own badge never sees the runs that `on-request.yml` or the nightly start.
 
 ### 2026-12-17 — the hooks by absolute path
 

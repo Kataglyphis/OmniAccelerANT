@@ -141,13 +141,6 @@ what the owner's goal still lacks.
   for a stream with the usage last (owner decision, replacing LAI-F2's whole answer); the reader is tested on a fake
   transport and a fake fetch, but nobody read a cross-origin body as it arrived. Next: one run in a real browser
   against a real endpoint with CORS (owner). Done when a real server's answer appears word by word and Stop ends it. 2026-12-08, the owner's decision: the fake server now. `test-web-endpoint-stream.js` runs the reader in Chrome, cross-origin, against a fake OpenAI server with CORS: thirty words arrive over 3.5 s, the first at 124 ms, and a stop after five words ends the answer as cancelled and closes the request. Waiting for the owner: the real server.
-- [x] **A thinking model's reasoning can be read** (M, ★). It is counted and hidden on web and on native builds;
-  the audit puts a collapsed view last, and it needs a widget in ANThology. Native builds get the count as
-  `done`'s `thinkingChars`, and a reply without words ends as the `noAnswer` failure. Done when the page shows
-  the count, and the text on request. 2026-12-08: the count is shown (`N characters of thinking` in the figures
-  line, ANThology #16), and ANThology's `ChatThinking` shows a text collapsed. Left: the text itself. OxidANT's
-  splitter counts thinking and drops it, and `TextEvent` has no field for it. The text needs an OxidANT field,
-  regenerated bindings, the worker's events and the endpoint path. Done 2026-12-08: the text reaches the app (OxidANT #86, OmniAccelerANT #89) and the collapsed view shows it. Left: the web path is proven by the next web lane, which rebuilds the wasm.
 - **llguidance accepts the hub tiny model's tokenizer** (probe 2026-11-01, GenAI 0.17.0 in
   `:latest` 7d4d4129). `set_guidance("json_schema", ...)` loaded on both the tiny model and
   SmolLM2-135M; a schema with `maxLength`, no extra properties and fixed whitespace makes the tiny
@@ -192,7 +185,8 @@ accelerators. The owner's decisions of 2026-11-30, which override older wording 
 
 Owned elsewhere:
 
-- TP-W1.7's image half (espup and ESP-IDF in the image): hub CON309.
+- TP-W1.7's image half (espup and ESP-IDF in the image): hub CON309. Once `:latest` carries `/opt/esp32`, `firmware.yml`
+  gets its push trigger back after one green hand run.
 - TP-W2.1's GPU half (CUDA GenAI for NVIDIA, D3D12Core for DirectML): hub CON332; GenAI's relative run path: hub
   CON307.
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
@@ -206,8 +200,6 @@ Owned elsewhere:
   `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.
 - TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
-- TP-W4.2's Images half, `detect_rgba_on` on a named device that reports its engine and model: OxidANT 3f7300b9 and
-  19097cd8 (done, 2026-12-03; the pin before them had only `detect_rgba`, with no device, engine or model).
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308. This repo's half is done (2026-12-08):
   `test-endpoint-tool-calls.sh` replays the contract's 20 endpoint cases through `endpoint-generate.mjs`. The
@@ -239,20 +231,6 @@ Owned elsewhere:
   `D3D12Core.dll` (both hub CON332), and Linux AMD has no GenAI route (OxidANT, *GenAI on MIGraphX*), so every
   receipt is expected to record a CPU decode and why. Left: the owner's four hand runs; done when a receipt
   carries both results with the decode on the GPU, or the owner accepts the CPU decode until CON332. Blocked: the owner's four GPU hand runs (hardware); it depends on TP-W3.1.
-- [x] **TP-W1.9: parity cells without a row of their own** (S, ★★). `docs/parity.toml` cells no other row closes:
-  the blank-frame half of C2 on the web build (`test-web-image-detection.sh`) and on the ObservANT package, and C9
-  (the ESP32 reaction) on Android. Done when each is a test or an owner-approved n/a.
-- [x] **TP-W1.7: a firmware lane** (M, ★★). Build `firmware/esp32-s3`, `firmware/esp32-s3-probe` and the
-  `firmware/esp32-s3-eye` app in CI from the image (`scripts/linux/esp32/`). Depends on hub CON309. Done when a push
-  that breaks any of the three firmware builds fails the lane.
-  2026-12-08, in source: `firmware.yml` builds `firmware/esp32-s3` and `firmware/esp32-s3-probe` in the image (`--locked`;
-  `esp32-s3`'s Cargo.lock was stale and is updated). Proved in a container from `:latest` after the installer: both trees
-  finished. Open: the EYE app. Its ESP-WHO lock pins esp-dl 3.2.4, its patches target 3.3.13, and the C++ build fails on
-  `RGB565BE`. Decision for the owner: esp-dl 3.3.13 with a repo-owned lock, or the patches for 3.2.4. Then `FIRMWARE_EYE=1`
-  joins the lane.
-  Done 2026-12-08, the owner's decision: esp-dl 3.2.4 with ESP-WHO's lock (BSP 5.0.2, esp32-camera 2.1.4). The
-  EYE app builds in the image with that lock, and the 3.3.13 patches are gone. The lane builds all three trees. The
-  image proof is a manual run of firmware.yml after the image rebuild; the push trigger returns with it.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
@@ -289,43 +267,13 @@ Owned elsewhere:
   runner without the runtime: the refusal must name a missing library the package does not ship
   (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
   first `[ci gpu-lin]` run green on the real packages, and the same for the Windows GPU installers. Blocked: the first [ci gpu-lin] run on the real packages and the Windows GPU installers (GPU runners).
-- [x] **TP-W3.8: a Windows product identity per GPU variant** (S, ★★). Done 2026-12-02: `Get-WindowsInstallerIdentity`
-  (`WindowsGpuBuild.Common.psm1`) gives each variant its MSI UpgradeCode, product name, folders, registry key and MSIX
-  identity (`Kataglyphis.OmniAccelerANT`, `.NVIDIA`, `.AMD`); the CPU UpgradeCode is unchanged. Proof: in `:winamd64`,
-  the real `.wxs` and manifest over a fixture app built all three MSI and MSIX with distinct UpgradeCode, ProductCode
-  and identity, the three MSIs installed side by side and each removed alone; `GpuBuild.Tests.ps1`'s three identity
-  cases (mutation-checked) and `test/pinned_artefacts_test.dart`. Not run: MSIX side by side (no AppX deployment in a
-  container, and no lane installs two variants) and a real GPU package (`windows-gpu-candidates.yml`).
-- [x] **TP-W4.2: an EP picker and chip on the Stream, AI and Images pages** (M, ★★★). Stream and AI are in
-  (OxidANT pin 540fa528): the Stream page's *Device* picker probes `inferenceDevices()` on a click, never on start,
-  and sends `WebcamStreamConfig.device`; the AI page offers only `textProviders()`; both chip the running engine,
-  and an ObservANT line chips `/healthz`'s `backend` and `execution_provider` (`lib/src/inference/execution_providers.dart`;
-  `test/execution_providers_test.dart`, `test/rust_webcam_view_test.dart`, `test/ai_playground_test.dart`,
-  `test/detection_status_test.dart`). The Images, Stream and AI chips name the model (OxidANT 19097cd8's `detect_rgba_on`
-  and f1cd0677's `DetectionEvent.model`; `test/native_image_detection_page_test.dart`, `test/rust_webcam_view_test.dart`,
-  `integration_test/webcam_frame_test.dart`). The AI chip names the chat's model directory or the agent's local model.
-  Done 2026-12-03: the ObservANT line names the model too (OxidANT 30886b8f's `/healthz` `model`;
-  `test/detection_status_test.dart`), so every chip names it. The Dart gate passes with the pin on 30886b8f (584 tests).
 - [b] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
   runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere. Blocked: the owner's DirectML receipts on NVIDIA, AMD and Snapdragon (hardware).
-- [x] **TP-W4.4: an EP choice for the browser's detector** (S, ★★). The AI page offers Auto, WebGPU and CPU; the
-  Images page and the browser camera take whatever the worker plans. The worker already takes a `build` for
-  detection. Done when both offer Auto, WebGPU and CPU, a refusal names why, and the chip shows what ran.
-  Done 2026-12-06: both pages share one picker and keep the choice between them (`detector_backend_picker.dart`);
-  a new choice starts a fresh worker, which resolves it as the text model's (`test/image_detection_page_test.dart`,
-  `test/browser_camera_section_test.dart`, `test/inference_backend_web_test.dart`). In the image's Chrome the real
-  worker ran Auto and CPU on the CPU build, WebGPU on JSPI, and refused WebGPU without an adapter by name.
-- [x] **TP-W5.2: browser camera controls** (S, ★★★). A threshold slider and a class filter from `classNames()` (the
-  browser has neither; native is single-select, `rust_webcam_view.dart`); detection moves onto the camera page.
-  Depends on TP-W9.2. Done when the Chrome camera suite filters by class and threshold. Done 2026-12-06: the worker's
-  `classNames` op names the classes, the browser camera has TP-W9.2's `DetectionControls` and sits on the Stream page
-  (`BrowserCameraSection`), no longer on Images; `check-web-camera.sh` runs `test/browser_camera_web_test.dart` on
-  Chrome's fake camera, which filters by class and threshold.
 - [b] **TP-W5.3: detection on Android** (L, ★★). The image's Android ORT with XNNPACK (OxidANT TP-W5.3), an appsink
-  tee in the plugin, `DetectionEvent`s into the shared view (`lib/src/camera_view/`, TP-W9.2; Android's F2 cell); the
+  tee in the plugin, `DetectionEvent`s into the shared view (`lib/src/camera_view/`; Android's F2 cell); the
   camera is a preview today. Done when the emulator check reports `ort on xnnpack` (or `cpu`) for a test-pattern
   frame.
   2026-12-07: the tee, `latestFrame`, the APK's ORT and detector, and the emulator check's `frame detection:` line
@@ -358,16 +306,6 @@ Owned elsewhere:
   Windows lanes, which runs none of its tests yet (TP-W2.2). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
   read tool (2026-12-02, `test-web-text-generation.sh`). Left: the Windows lanes, and one Qwen3-0.6B run per
   accelerator. Blocked: the Windows lanes and one Qwen3-0.6B run per accelerator (CI runners and GPUs).
-- [x] **TP-W6.11: the web agent on a configured endpoint** (S-M, ★★). Done 2026-12-02: with no browser model loaded
-  the worker runs OxidANT's `agentRun` on the hub's `endpoint-generate.mjs` (hub CON339, OxidANT's `advanceMessages`);
-  the loaded model wins, and the panel names who answered. Proof: `test-web-text-generation.sh` in the image, the
-  endpoint run before any model loads (`step>tool_call>approval_needed>tool_result>step>piece>piece>done`);
-  `test/agent_mode_test.dart`, `test/browser_text_test.dart`, `test/text_engine_web_test.dart`. Not run against a
-  real server or across origins (CORS is the server's).
-- [x] **TP-W6.12: the Stream page shows `/ask`'s act and who answered** (S, ★★). Done 2026-12-02: `approval_needed`
-  (a 202 or its NDJSON line) shows the act with Approve and Deny, which go to `/ask/approve`; under an answer the
-  panel names `answered_by` and `model`. Proof: `test/visit_questions_test.dart`'s three `/ask's act` cases. Not
-  run against a real ObservANT.
 - [b] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The worker loads `qwen3_0_6b` by `model`
   with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image); the browser test checks the call, never
   token ids, since ORT Web's wasm parts from native at token 85. The OxidANT pin carries `kataglyphis_text_web`'s
@@ -393,79 +331,12 @@ Owned elsewhere:
   Chromium, Firefox and WebKit (`test-web-capture-engines.sh`, the hub's `--engine`, ANTfrastructure #611). It skips
   with a notice on an image without Playwright, so the first image rebuild with it proves the three engines. Left: the
   node suites (`check-web-browser.sh`, the CDP checks) still run in Chrome only, and the mobile hand check is the owner's.
-- [x] **TP-W8.4: storage for the 141 MB model** (S, ★★). `navigator.storage.persist()`, `estimate()` before the
-  download, and a quota error named on the page. Done when a Chrome test with a small quota shows the error.
-  Done 2026-12-08: the worker refuses with `storage-quota` before the first byte, and the page asks `persist()`.
-  `test-web-text-generation.sh` loads under a 1 kB quota in Chrome: refused, no model fetched. The quota comes from a
-  module that stubs `estimate()`, since this Chrome ignores CDP's `Storage.overrideQuotaForOrigin`. The panel test
-  checks the page's wording.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
-- [x] **TP-W8.7: the board's own page runs the browser features or hides them** (M, ★★). ORT Web, the model mirror
-  and HTTPS on the ObservANT page, or the pages that need them hidden there. Done when the board page shows no dead
-  page. Done 2026-12-06 by hiding: both ObservANT packages stamp `<meta name="omni-host" content="observant">` into
-  the page, which makes it the `board` target (`lib/app_target.dart`), whose rail and router leave out the AI and
-  Images pages (`test/app_layout_test.dart`, `test/host_marker_web_test.dart`, `test-observant-package.sh`).
-- [x] **TP-W8.10: the browser features on the board's own page** (M, ★). ORT Web and the model mirror in the
-  ObservANT package, served over HTTPS so the loader can verify them. Done when the board page shows its AI and
-  Images pages, and they detect and chat there as on the docs site. Done 2026-12-08 (owner's decision): the board page keeps the AI and Images pages hidden, as TP-W8.7 does.
 - [b] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
   packages serve the same web build as `/app/` at that tag. Owner 2026-12-08: the release comes after the image rebuild, so the packages carry the proven web build.
-- [x] **TP-W9.1: navigation by capability** (M, ★★). Availability per page in `lib/app_pages.dart`, linked routes
-  (Images) included; `app_layout_test` per `TargetPlatformVariant` and `check-web-browser.sh` assert each target's
-  page set. Done when no target shows a dead page.
-- [x] **TP-W9.2: one camera view** (L, ★★). A shared controller, one painter (`DetectionOverlayPainter` and the
-  Images page's `_BoxesPainter` merged), one stats and provenance widget for the local, browser and remote backends;
-  shared widgets go to ANThology. Done when the three backends render through the same widgets. Done 2026-12-06:
-  `lib/src/camera_view/` holds `DetectionSettings` (threshold and classes; `WebcamControl` extends it),
-  `DetectionFrame`, one `DetectionOverlayPainter`, `DetectionStats` and `DetectionControls` (a multi-class filter,
-  empty keeps every class, as the core's `classes` does). The native webcam, the browser's camera, both Images pages
-  and ObservANT's WebRTC picture and engine chip render through them; `test/camera_view_test.dart` and an assertion
-  per backend's test pin it. The move into ANThology waits for a second app that needs the widgets.
-- [x] **TP-W9.3: translate the native pages** (M, ★★). A source test fails on a `Text('…')` literal under
-  `lib/Pages`. Done when the test passes and German shows on every page. Done 2026-12-03:
-  `test/no_hard_coded_page_text_test.dart` passes; the 14 literals and the two counted texts (`no frames for … s`,
-  `… classes`) go through ARB keys with German values in `app_de.arb`. The device and webcam test harnesses get the
-  localization delegates, and the Stream test finds its buttons by their localized text.
-- [x] **TP-W9.4: shared status and error widgets on theme tokens** (M, ★★). Owner repo: ANThology. Done when the
-  Stream, AI and Images pages use them. Done 2026-12-07: ANThology's `StatusLine` and `StatusNotice` take a
-  tone and its colours from the theme (ANThology #14). The three pages draw their errors, warnings and
-  states with them; `test/status_widgets_use_test.dart` fails a fixed hue or the raw error role there.
-- [x] **TP-W9.5: accessibility guideline tests** (M, ★★). In `registerAppLayoutTests`, both themes (ANThology's
-  test support and this repo), plus a screen-reader summary of the detections. Done when the guideline tests run on
-  every page.
-- [x] **TP-W9.6: one settings model** (M, ★★). Drop the dead `video` block of `assets/settings/webrtc_settings.json`,
-  one detection-settings model, saved appearance, the OS language by default (with ANThology). Done when theme and
-  language survive a restart. Done 2026-12-06: `lib/settings/saved_settings.dart` keeps brightness, colour, language
-  and both cameras' `DetectionSettings` (TP-W9.2) in one `app_settings` store (`lib/src/storage/text_store.dart`: a
-  file natively, local storage on the web; the playground's store moved onto it with the same file and key). The
-  shell's handlers are wrapped, so ANThology needed no change; `?lang=`, then the saved language, then the OS's
-  languages on every target. The `video` block is gone. `test/saved_settings_test.dart` restarts the app and finds
-  the theme and language it left.
-- [x] **TP-W9.7: developer demos behind a switch** (S, ★★). greet, the SQLite check and "GStreamer Controls". Done
-  when a default start shows none of them. Done 2026-12-03: `developerDemos` (`lib/src/developer_demos.dart`, set by
-  `--dart-define=OMNI_DEVELOPER_DEMOS=true`) hides the three; `test/developer_demos_test.dart` pins the default, and the
-  five GStreamer-control tests in `test/stream_page_native_test.dart` skip unless the switch is on (all 19 pass with it).
 - TP-W10.2, GPU host versions in the docs: TP-W3.3.
-- [x] **TP-W10.4: "Hailo: experimental" in the matrix, then the adoption design** (S, ★). Done when the matrix and a
-  Hailo section state the owner's decisions. Done 2026-12-08: the owner chose "experimental, x64 opt-in". The
-  support matrix's *Outside the matrix* names it, and `platforms.md` § *Hailo* states the rules and what adoption
-  waits for (TP-W7.2 to TP-W7.4).
-- [x] **TP-W10.5: an agentic workload page** (S, ★★). Tools, consent, the loop and the model are in
-  `ai-playground.md` § *Agent mode* (2026-12-01). Left: the contract rows in hub `docs/language-ai.md`. Depends on hub
-  CON308.
-  Done 2026-12-08: the hub's `docs/language-ai.md` names the agent loop's contract rows, each with its test in
-  `crates/text/tests/agent.rs` (ANTfrastructure #610).
 
-- [x] **TP-W10.7: badges for the on-request runs; split camera-streaming.md** (S, ★). Done when the README shows a
-  badge for each on-request lane's last run and camera-streaming.md's parts are separate pages in
-  `generate-docs.sh`'s page list.
-  2026-12-08: camera-streaming.md is split into six pages (`observant.md`, `observant-windows.md`,
-  `camera-webrtc.md`, `camera-native.md`, `camera-performance.md` and the overview), each in the page list, with
-  every link moved. 2026-12-08: the per-lane badges are in. `on-request.yml`'s `badges` job writes each lane's last
-  result to `badges/<lane>.json` on the new `gh-pages` branch (empty state committed), and the README's *On request*
-  badges read it through shields.io. The job runs on develop only. Proof: the next `[ci <lane>]` run on develop
-  writes its file; until then each badge says "no run yet" (owner's decision).
 - [b] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP. Blocked: a Snapdragon X with DirectML and QNN (hardware).
 - [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load
@@ -655,15 +526,6 @@ measured* is computed. Rows are in order of impact, then size, the blocked ones 
 `android/`, `linux/` or `windows/` is the plugin's, under `packages/kataglyphis_native_inference/`; a bare Dart file
 name is under `lib/Pages/StreamPage/`.
 
-- [x] **Android: PLAYING as a requirement, and a faster Kotlin loop** (S, ★). The emulator check proves since
-  2026-11-21 that the plugin loads, initialises GStreamer and recovers from a source's `bus error` (run 44909804182:
-  `ahcsrc` missing, `autovideosrc`'s fake source fails, `videotestsrc` plays), and the Dart suite names
-  `command_failed`. Since 2026-11-28 the check requires a `play set_state(PLAYING): SUCCESS` in a 45 s window, which
-  covers two failing sources at 15 s each (`gstreamer_native.cpp:500-502`), and prints when it first came (run
-  46132772625: 10:24:26.298). Left: a dispatch-only workflow that compiles the Kotlin and runs its JVM test without
-  the APK; its Gradle command is untested and its time not measured. Done 2026-12-08: `android-kotlin.yml` (dispatch
-  only) runs `scripts/linux/ci/kotlin-loop.sh`; the plugin's JVM test passed in the image in 144 s without the APK (PR #91).
-
 - [ ] **On Android a camera that dies still shows "Playing"** (M, ★★). Read from the code, on no device. After the
   start nothing reads the GStreamer bus: `android/src/main/cpp/gstreamer_native.cpp` reads it only inside a failing
   call (686, 706, 750), `logBusMessages` (117-150) has no caller, and "Playing" is Dart's own bool. The lifecycle is
@@ -674,7 +536,7 @@ name is under `lib/Pages/StreamPage/`.
   which reaches Dart as the existing play error instead of "Playing", and the texts say 15 s. Next: a
   `state` method that returns the pipeline state and drains the bus errors, asked every 2 s while the page says
   Playing; a stop on `AppLifecycleState.paused` and the last pipeline again on `resumed`; no `g_mutex` across a
-  wait. Stays fixed by Dart tests on a faked `state` and by the emulator check of the first row.
+  wait. Stays fixed by Dart tests on a faked `state` and by the emulator check (`check-apk-on-emulator.sh`).
 
 ## Open — oxidation roadmap
 
