@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — newer OxidANT and ANThology
+
+- Renovate's submodule update for OxidANT and ANThology. The new OxidANT brings AWS-LC (its TLS now uses `aws-lc-rs`)
+  and tract 0.23.11, so the third-party licence list is regenerated and `cargo-policy.json` takes over OxidANT's
+  reviewed entries and licence texts for them.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
