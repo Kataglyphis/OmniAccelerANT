@@ -189,7 +189,7 @@ stage_ort_wheel_licenses "$BUNDLE_DIR"
 if [[ "$GPU_RUNTIME_KIND" == migraphx ]]; then
   # No wheel carries the plugin: the image's module, unpatched, and the texts beside it in the image are its proof.
   ort_assert_plugin_module "$BUNDLE_DIR/$GPU_RUNTIME_MODULE"
-  # shellcheck source=third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh
-  source "$REPO_ROOT/third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh"
-  stage_amdgpu_ep_notices "$BUNDLE_DIR"
+  # The hub never writes over notices, and a second run on the same bundle must not keep old ones.
+  rm -rf -- "$BUNDLE_DIR/licenses/onnxruntime-ep-amdgpu"
+  stage_plugin_ep_notices "$(ort_amdgpu_ep_root)" "$BUNDLE_DIR/licenses/onnxruntime-ep-amdgpu"
 fi

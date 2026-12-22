@@ -159,6 +159,39 @@ await check('an unplugged board is a disconnect with the reason', async ({ fake,
   assert.match(events.at(-1).text, /read failed: .*device lost/);
 });
 
+await check('a lost link frees the port, and a late frame does not bring it back', async ({ fake, link, events, advance }) => {
+  fake.board(frame(hello));
+  await settle();
+  fake.board(frame(hello, 1));
+  advance(serial.IDLE_MS);
+  await settle();
+  assert.deepEqual(events.map((e) => e.kind), ['hello', 'disconnected']);
+  assert.equal(link.connected, false);
+  assert.ok(fake.port.closed, 'the port stayed open for no one');
+});
+
+{
+  const attempts = [];
+  const load = serial.keep(async (attempt) => {
+    attempts.push(attempt);
+    if (attempt === 0) throw new Error('offline');
+    return 'module';
+  });
+  await assert.rejects(load(), /offline/);
+  assert.deepEqual(await Promise.all([load(), load()]), ['module', 'module'], 'a failed load was kept');
+  assert.deepEqual(attempts, [0, 1], 'a load that worked ran again');
+  passed++;
+}
+
+{
+  const browser = new EventTarget();
+  let changes = 0;
+  serial.watchPorts(() => changes++, browser);
+  for (const type of ['connect', 'disconnect']) browser.dispatchEvent(new Event(type));
+  assert.equal(changes, 2, 'a board plugged in or out went unnoticed');
+  passed++;
+}
+
 {
   const fake = fakePort();
   const events = [];

@@ -309,4 +309,25 @@ void main() {
     }
     expect(plugin.calls, <String>['set camera', 'play', 'pause', 'stop']);
   });
+
+  test(
+    'a page that goes before any start, or after a stop, sends nothing',
+    () async {
+      pipeline.dispose();
+      await settle();
+      expect(plugin.calls, isEmpty);
+
+      final PluginPipelineController stopped = PluginPipelineController(
+        sources: <String>['camera'],
+        launchLine: (String source) => source,
+        commands: plugin,
+      );
+      await stopped.start();
+      await stopped.stop();
+      plugin.calls.clear();
+      stopped.dispose();
+      await settle();
+      expect(plugin.calls, isEmpty);
+    },
+  );
 }

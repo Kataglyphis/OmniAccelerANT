@@ -17,6 +17,9 @@ abstract class Esp32Api {
   /// Asks the user for a port; false when they dismissed the chooser.
   Future<bool> requestPort();
 
+  /// An event for every board plugged in or out, where the platform reports them (Web Serial).
+  Stream<void> get portChanges;
+
   Future<List<Esp32Device>> listDevices();
 
   Stream<Esp32Event> connect(String path);
@@ -50,6 +53,9 @@ class RustEsp32Api implements Esp32Api {
   Future<bool> requestPort() async => false;
 
   @override
+  Stream<void> get portChanges => const Stream<void>.empty();
+
+  @override
   Future<List<Esp32Device>> listDevices() => esp32ListDevices();
 
   @override
@@ -77,9 +83,15 @@ class RustEsp32Api implements Esp32Api {
 
 /// Owns the port choice and the event stream; the page only renders it.
 class Esp32Controller extends ChangeNotifier {
-  Esp32Controller({Esp32Api? api}) : _api = api ?? defaultEsp32Api();
+  Esp32Controller({Esp32Api? api}) : _api = api ?? defaultEsp32Api() {
+    _portChanges = _api.portChanges.listen((_) async {
+      await _listPorts();
+      _notify();
+    });
+  }
 
   final Esp32Api _api;
+  late final StreamSubscription<void> _portChanges;
 
   List<Esp32Device> devices = const <Esp32Device>[];
   String? selectedPath;
@@ -133,6 +145,13 @@ class Esp32Controller extends ChangeNotifier {
     loading = true;
     error = null;
     _notify();
+    await _listPorts();
+    loading = false;
+    _notify();
+  }
+
+  /// The ports as they are now. Why a link ended stays on screen, as unplugging the board causes both.
+  Future<void> _listPorts() async {
     try {
       final List<Esp32Device> found = await _api.listDevices();
       devices = found;
@@ -149,9 +168,6 @@ class Esp32Controller extends ChangeNotifier {
       }
     } catch (e) {
       error = 'Could not list serial ports: $e';
-    } finally {
-      loading = false;
-      _notify();
     }
   }
 
@@ -272,6 +288,7 @@ class Esp32Controller extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_portChanges.cancel());
     final StreamSubscription<Esp32Event>? subscription = _subscription;
     if (subscription != null) unawaited(subscription.cancel());
     try {

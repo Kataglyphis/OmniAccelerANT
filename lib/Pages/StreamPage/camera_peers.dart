@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
 import 'package:omni_accelerant/Pages/StreamPage/poll_gate.dart';
+import 'package:omni_accelerant/Pages/StreamPage/remote/observant_address.dart';
 import 'package:omni_accelerant/utils/json_utils.dart';
 import 'package:url_launcher/link.dart';
 
@@ -94,14 +95,14 @@ class _CameraPeersState extends State<CameraPeers> {
         _stopped = true;
       } else if (status != null) {
         _knowsPeers = true;
-        peers = status.peers;
+        peers = _origins(status.peers);
         // An ObservANT camera without peers has no overview to refresh.
         _stopped = peers.isEmpty;
       }
     }
     final answers = await Future.wait([
       for (final peer in peers)
-        fetchOrNull(() => widget.fetchFrom('${_origin(peer)}/healthz')),
+        fetchOrNull(() => widget.fetchFrom('$peer/healthz')),
     ]);
     if (!mounted) {
       return;
@@ -120,9 +121,12 @@ class _CameraPeersState extends State<CameraPeers> {
     });
   }
 
-  /// [peer] without a trailing slash, as an origin is written.
-  static String _origin(String peer) =>
-      peer.endsWith('/') ? peer.substring(0, peer.length - 1) : peer;
+  /// Each listed peer that is an http or https origin, once; a server may name anything, and each is asked and linked.
+  static List<String> _origins(List<String> listed) => <String>{
+    for (final peer in listed)
+      if (checkObservantAddress(peer) case ObservantAddressValid(:final origin))
+        '$origin',
+  }.toList();
 
   @override
   Widget build(BuildContext context) {
@@ -158,11 +162,9 @@ class _CameraPeersState extends State<CameraPeers> {
           children: [
             for (final peer in _peers)
               _PeerCard(
-                origin: _origin(peer),
+                origin: peer,
                 status: _status[peer],
-                picture: widget.picture(
-                  '${_origin(peer)}/snapshot.jpg?n=$_tick',
-                ),
+                picture: widget.picture('$peer/snapshot.jpg?n=$_tick'),
                 line: switch (_status[peer]) {
                   final status? => detectionLine(l10n, status, now, locale),
                   null => (

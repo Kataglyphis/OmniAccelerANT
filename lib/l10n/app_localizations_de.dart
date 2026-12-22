@@ -1359,4 +1359,114 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get detectionNone => 'Nichts gefunden';
+
+  @override
+  String get profilingNav => 'Profiling';
+
+  @override
+  String get profilingTitle => 'Wohin die Zeit geht';
+
+  @override
+  String get profilingHint =>
+      'Starte die Aufzeichnung, öffne die Seite, die du messen willst, und komm dann hierher zurück. Die Aufzeichnung kostet selbst etwas Zeit. Die Release-Version enthält nichts davon.';
+
+  @override
+  String get profilingRecord => 'Aufzeichnen';
+
+  @override
+  String get profilingStop => 'Stoppen';
+
+  @override
+  String get profilingExport => 'Trace exportieren';
+
+  @override
+  String profilingRecording(int seconds) {
+    return 'Aufzeichnung läuft, $seconds s';
+  }
+
+  @override
+  String profilingRecorded(int seconds) {
+    return '$seconds s aufgezeichnet';
+  }
+
+  @override
+  String get profilingEmpty => 'Noch nichts aufgezeichnet.';
+
+  @override
+  String profilingExportFailed(String message) {
+    return 'Die Trace konnte nicht gespeichert werden: $message';
+  }
+
+  @override
+  String get profilingFrames => 'Gezeichnete Frames';
+
+  @override
+  String get profilingOverBudget => 'Frames über dem Budget';
+
+  @override
+  String profilingBudget(String time) {
+    return 'Budget $time';
+  }
+
+  @override
+  String get profilingDetectionMedian => 'Kameramodell, Median';
+
+  @override
+  String get profilingFps => 'Kamerabilder pro Sekunde';
+
+  @override
+  String get profilingFirstToken => 'Erstes Token, letzte Antwort';
+
+  @override
+  String get profilingTokensPerSecond => 'Tokens pro Sekunde, letzte Antwort';
+
+  @override
+  String get profilingFrameChart => 'Frame-Zeiten';
+
+  @override
+  String get profilingFrameAxis =>
+      'Frames, älteste zuerst; jeder Punkt zeigt den langsamsten';
+
+  @override
+  String get profilingDetectionChart => 'Modellzeit je Kamerabild';
+
+  @override
+  String get profilingDetectionAxis =>
+      'Kamerabilder, älteste zuerst; jeder Punkt zeigt das langsamste';
+
+  @override
+  String get profilingSteps => 'Zeit je Schritt';
+
+  @override
+  String get profilingStep => 'Schritt';
+
+  @override
+  String get profilingCount => 'Anzahl';
+
+  @override
+  String get profilingMedian => 'Median';
+
+  @override
+  String get profilingP90 => '90. Perzentil';
+
+  @override
+  String get profilingP99 => '99. Perzentil';
+
+  @override
+  String get profilingMax => 'Längste';
+
+  @override
+  String get profilingTotal => 'Summe';
+
+  @override
+  String get profilingStepUiBuild => 'Oberfläche: Frame aufbauen';
+
+  @override
+  String get profilingStepRaster => 'Oberfläche: Frame zeichnen';
+
+  @override
+  String get profilingStepDetection => 'Kamera: Modell rechnen';
+
+  @override
+  String get profilingStepAnswer => 'Sprachmodell: ganze Antwort';
 }

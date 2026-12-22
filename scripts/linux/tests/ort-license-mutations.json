@@ -426,16 +426,16 @@
  {
   "id": "consumer.omni-page-routes-from-the-table",
   "target": "scripts/linux/app-page-routes.sh",
-  "find": "s|^    route: '\\(/[A-Za-z]*\\)',\\r\\?\\$|\\1|p",
-  "replace": "s|^    route: '\\(/[a-z]*\\)',\\r\\?\\$|\\1|p",
+  "find": "route: '\\(/[A-Za-z]*\\)',\\r\\?\\$|\\2|p",
+  "replace": "route: '\\(/[a-z]*\\)',\\r\\?\\$|\\2|p",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "The web check must read every rail route, or a camel-case page such as /aiPlayground silently loses coverage."
  },
  {
   "id": "consumer.omni-page-routes-crlf",
   "target": "scripts/linux/app-page-routes.sh",
-  "find": "',\\r\\?\\$|\\1|p\"",
-  "replace": "',\\$|\\1|p\"",
+  "find": "',\\r\\?\\$|\\2|p\"",
+  "replace": "',\\$|\\2|p\"",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "A Windows checkout reads lib/app_pages.dart with CRLF endings; the local web lane then found no routes."
  },
@@ -446,6 +446,22 @@
   "replace": "(1)",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "A target's rail drops the pages whose runsOn line leaves it out; else the web check visits /device, which the web build does not route (TP-W9.1)."
+ },
+ {
+  "id": "consumer.omni-page-routes-conditional",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "s|^    \\(  \\)\\?route: ",
+  "replace": "s|^    \\(x\\)\\?route: ",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A page behind an `if`, such as the profiling page, is indented further and must still be read."
+ },
+ {
+  "id": "consumer.omni-page-routes-conditional-target",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "/^    (  )?runsOn: /",
+  "replace": "/^    runsOn: /",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A page behind an `if` keeps its runsOn; else the web check visits the desktop-only profiling page."
  },
  {
   "id": "consumer.omni-web-check-reads-the-table",
@@ -530,7 +546,7 @@
  {
   "id": "consumer.omni-amd-closure-notices",
   "target": "scripts/linux/bundle-runtime-closure.sh",
-  "find": "  stage_amdgpu_ep_notices \"$BUNDLE_DIR\"",
+  "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$BUNDLE_DIR/licenses/onnxruntime-ep-amdgpu\"",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-gpu-host-runtime.sh",
   "why": "An AMD bundle must carry the plugin's licence texts and provenance."
@@ -546,7 +562,7 @@
  {
   "id": "consumer.omni-amd-package-texts-are-the-images",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  verify_amdgpu_ep_notices \"$bundle\" || return 1",
+  "find": "  verify_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$bundle/licenses/onnxruntime-ep-amdgpu\" || return 1",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "A finished AMD package's plugin texts must be the image's."
@@ -584,12 +600,12 @@
   "why": "An AMD AppImage gets the same payload proof as the tar and the DEB."
  },
  {
-  "id": "consumer.omni-amd-texts-read-this-hub",
-  "target": "scripts/linux/lib/gpu-script-common.sh",
-  "find": "  export KATAGLYPHIS_REPO_ROOT=\"$repo\" ANTFRASTRUCTURE_DIR=\"${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}\"",
+  "id": "consumer.omni-amd-closure-runs-twice",
+  "target": "scripts/linux/bundle-runtime-closure.sh",
+  "find": "  rm -rf -- \"$BUNDLE_DIR/licenses/onnxruntime-ep-amdgpu\"",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "OxidANT's text helper must resolve this repo's hub pin, not a hub nested in OxidANT."
+  "test": "bash scripts/linux/tests/test-gpu-host-runtime.sh",
+  "why": "The closure must run twice on one bundle, and the second run must not keep an old plugin text."
  },
  {
   "id": "consumer.omni-amd-image-module-required",
@@ -602,7 +618,7 @@
  {
   "id": "consumer.omni-amd-image-texts-required",
   "target": "scripts/linux/check-gpu-image-runtime.sh",
-  "find": "  stage_amdgpu_ep_notices \"$work/plugin\"",
+  "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$work/plugin\"",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An AMD candidate build must stop on an image without the plugin's texts and provenance."

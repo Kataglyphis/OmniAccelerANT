@@ -18,6 +18,7 @@ import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 
 const MethodChannel _plugin = NativeInferenceChannel.channel;
@@ -194,6 +195,27 @@ void main() {
     expect(rust.stops, stopsBefore + 1);
     expect(rust.session!.hasListener, isFalse);
     expect(find.textContaining('Stopped'), findsOneWidget);
+  });
+
+  testWidgets('a running recording takes each processed camera frame', (
+    WidgetTester tester,
+  ) async {
+    ProfilingRecorder.instance.start();
+    addTearDown(ProfilingRecorder.instance.stop);
+    await _pump(tester);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+
+    rust.session!.add(_event(boxes: 2, fps: 29.5, ms: 12.3));
+    await tester.pump();
+    final ProfileSpan span = ProfilingRecorder.instance.spans.singleWhere(
+      (ProfileSpan span) => span.step == ProfileStep.detection,
+    );
+    expect(span.durationUs, 12300);
+    expect(span.args, <String, num>{'fps': 29.5, 'detections': 2});
+
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
   });
 
   testWidgets(

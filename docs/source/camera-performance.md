@@ -43,6 +43,14 @@ because its `initState` enumerated cameras synchronously. Without the flag the s
 still splits a frame into BUILD, LAYOUT, PAINT, SEMANTICS and garbage collection. A DevTools
 *Export timeline* file reads the same way.
 
+The app also shows its own times in debug and profile builds. The *Profiling*
+page in the desktop rail records how long each frame takes to build and to draw, how long the
+camera model needs per frame and how long each playground answer takes. It shows them as charts
+and a table per step, and it can export a trace for the Perfetto viewer. Press *Record*, use the
+page you want to measure and come back; the camera keeps running meanwhile. Release builds hold
+neither the page nor its recorder. `check-no-profiling.sh` proves that on the release snapshot and
+the APK, with the profile build of the performance test as the positive control.
+
 **Two tools measure what the boards really do**, which no runner can. Repeat them after a
 change that could cost time there, and compare with the baseline below.
 
@@ -84,3 +92,105 @@ What it says:
   instead of `skwasm` (1.54 MB), since without a secure context the browser has no
   `ImageDecoder` (*What a browser downloads* under *The Stream page*), and without
   cross-origin isolation it renders on one thread.
+
+## Comparing boards fairly
+
+ObservANT gives the model two threads on every board (`inference_threads`). So the baseline compares equal settings. It
+does not show each board's best, because a Raspberry Pi 5 has four cores and the K3 has eight X100 cores. This table
+does. All rows run DEIM-D-FINE-N on our own ONNX Runtime build. The K3 rows are from December 2026, the Pi 5 row is the
+baseline's:
+
+| Time per run | 1 thread | 2 threads | 4 threads | 7 threads | 8 threads |
+| --- | --- | --- | --- | --- | --- |
+| K3, in the service | 1026 ms | 597 ms | 358 ms | 281 ms | 297 ms |
+| K3, the model alone | 1002 ms | 579 ms | 333 ms | 244 ms | 232 ms |
+| Pi 5, the model alone | 420 ms | 258 ms | 265 ms | | |
+
+- With two threads each, the Pi 5 is 1.8 times as fast in the service: 332 against 597 ms.
+- With the best setting of each, the boards are about level: 281 ms on the K3, 332 ms on the Pi 5.
+- The Pi 5 was not measured again, and its service was measured with two threads only.
+- The two builds are not equally tuned. Our riscv64 build turns on ONNX Runtime's blocked convolution kernels, as a
+  part of `onnxruntime_USE_RVV`. The Arm switch, `onnxruntime_USE_ARM_NEON_NCHWC`, is off by default, and our arm64 build
+  does not set it. So a Pi 5 may become faster. Nobody has measured it yet.
+- Power is measured on the K3 only (*What the K3 draws*), and prices are not compared.
+- Each K3 value is the median of four runs, taken while the live camera used less than 30 % of a core. A busy camera
+  disturbs the X100 cores: the model alone then took up to 407 ms with eight threads. The A100 cores stayed at 101 ms.
+
+`BENCH_THREADS="1 2 4 8" scripts/linux/observant/bench/model.sh cats.jpg model.onnx` repeats the service row on any
+board. Compare boards only with the same ObservANT release, model and picture. The baseline's idle and viewer rows
+compare two setups, not two chips: the K3 has a USB webcam, and the Pi 5 boards have Raspberry Pi cameras.
+
+## The K3's AI cores
+
+The K3 also has eight A100 cores, made for AI. ObservANT does not use them yet. A benchmark shows what they could bring,
+with eight threads on one still picture:
+
+| ONNX Runtime | Cores | Time per run |
+| --- | --- | --- |
+| Our build | X100 | 232 ms |
+| Our build | A100 | 719 ms |
+| SpacemiT's build and provider | A100 | 204 ms |
+| SpacemiT's build and provider, model in half precision | A100 | 100 ms |
+
+- At its best the A100 group is 2.3 times as fast as the X100 group, 100 against 232 ms.
+- Our build runs on the A100 cores, but it needs three times as long as on the X100 cores. It has no code for SpacemiT's
+  AI instructions. Every thread also has to register itself through `/proc/set_ai_thread` first.
+- SpacemiT's build is slow on the X100 cores: about 333 ms. Never take it as the CPU side of a comparison.
+- Half precision does not help our build: 252 ms on the X100 cores.
+- All rows give the same three detections, and no score moves by more than 0.01. This is one picture, not an accuracy
+  test.
+- The provider's rows use X100 cores too: up to four threads run the operators that it leaves over.
+
+One command prints this table on the board. The two conversions before it run on a PC, with the model that ObservANT
+downloads:
+
+```bash
+convert="uv run --python 3.13 --with onnx --with onnxconverter-common scripts/linux/observant/bench/half_precision.py"
+$convert model.onnx full.onnx --keep-single
+$convert model.onnx half.onnx
+scripts/linux/observant/bench/k3-ai-cores.sh cats.jpg full.onnx half.onnx
+```
+
+The board needs ObservANT, Ubuntu 26.04 with `python3-numpy` and `python3-pil`, and a C compiler. The script installs
+nothing: it fetches SpacemiT's packages by checksum into a temporary folder. Add `-- --threads 1 2 4 8` for more thread
+counts.
+
+Four things to know about SpacemiT's provider (`spacemit-ort` 2.0.9):
+
+- It fits one ONNX Runtime. It loads into SpacemiT's build `1.24.2+spacemit.a2`. With `1.31.1+spacemit.a0` the import
+  stops at an undefined symbol, because it uses ONNX Runtime's internal C++ functions. It also needs `libspert.so.1` from
+  SpacemiT's `spine-runtime`.
+- A plugin is on the way. SpacemiT [says in its source](https://github.com/spacemit-com/onnxruntime/commit/ce7a3f633390fe1b852d897cb538fb813a2c59f1)
+  that the provider now loads into an unchanged ONNX Runtime 1.31.1 through the standard plugin interface. The hub pins
+  that version. The published 2.0.9 cannot do it yet.
+- The unchanged model crashes it. Two of the model's `Clip` operators have no upper limit. With a limit filled in the
+  model runs, and its results stay the same. `half_precision.py` fills it in, and `--keep-single` does only that.
+- Long load is unproven. Another K3 CoM260 owner [reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17)
+  after minutes on all eight A100 cores. These runs lasted seconds and showed none.
+
+## What the K3 draws
+
+A smart plug measures the whole board, with its power supply, fan and webcam. The model ran without a break on one still
+picture. The live camera rested meanwhile:
+
+| Load | Power | Time per run | Energy per run |
+| --- | --- | --- | --- |
+| None | 13 W | | |
+| Our build, two X100 cores | 17 W | 577 ms | 9.9 J |
+| Our build, eight X100 cores | 25 W | 234 ms | 5.7 J |
+| SpacemiT's provider, A100 cores | 22 W | 204 ms | 4.5 J |
+| SpacemiT's provider, A100 cores, model in half precision | 22 W | 100 ms | 2.2 J |
+
+- One detection takes the A100 cores 2.2 J at best, and the X100 cores 5.7 J. The A100 cores draw a little less, and they
+  finish much sooner.
+- The board draws 13 W at rest. Without them, it is 0.8 J against 2.7 J.
+- Every value comes from at least three runs of 12 seconds. The live camera then used less than 30 % of a core.
+- **Compare the rows, not the watts.** This plug was never calibrated. It shows 295 V, and the socket has about 230 V. So
+  its watts may be off too, but by the same factor in every row.
+
+`plug_power.py` runs a command and averages the watts that a plug with Tasmota shows meanwhile. It only reads the plug.
+It warns when the voltage is impossible:
+
+```bash
+scripts/linux/observant/bench/plug_power.py PLUG --settle 25 -- ssh BOARD BENCH_THREADS=2 ./model.sh cats.jpg model.onnx
+```

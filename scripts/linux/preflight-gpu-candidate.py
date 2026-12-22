@@ -139,11 +139,6 @@ def validate(root: Path) -> str:
 
     oxidant = root / "third_party/OxidANT"
     require_text(oxidant / "crates/inference/src/ort_plugin_eps.rs", 'root_variable: "ORT_AMDGPU_EP_ROOT"')
-    require_text(
-        oxidant / "scripts/linux/lib/ort-runtime-bundle.sh",
-        "stage_amdgpu_ep_notices()",
-        "verify_amdgpu_ep_notices()",
-    )
     hub = root / "third_party/ANTfrastructure/linux/scripts"
     packaging = hub / "06-packaging"
     require_text(
@@ -154,6 +149,8 @@ def validate(root: Path) -> str:
         "ort_amdgpu_ep_dir()",
         "ort_python_provider_file()",
         "ort_assert_plugin_module()",
+        "stage_plugin_ep_notices()",
+        "verify_plugin_ep_notices()",
     )
     require_text(packaging / "check-ort-provenance.sh", "--library-path")
     require_text(
