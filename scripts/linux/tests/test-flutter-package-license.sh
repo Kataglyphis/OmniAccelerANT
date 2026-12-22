@@ -89,15 +89,15 @@ printf 'Package: omni-accelerant\nVersion: 1.2.3\nArchitecture: amd64\nMaintaine
 write_flutter_notice "$work/deb/opt/omni-accelerant/data/flutter_assets/NOTICES.Z"
 copy_inventory "$work/deb/opt/omni-accelerant/data/flutter_assets"
 dpkg-deb --root-owner-group --build "$work/deb" "$work/omni-accelerant_1.2.3_amd64.deb" >/dev/null
-app_packaging_package_linux_bundle_deb() { return 0; }
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" t_assert_ok package_deb_with_project_license x64 Omni-AccelerANT
+app_packaging_package_linux_bundle_deb() { APP_PACKAGING_ARTIFACT="$work/omni-accelerant_1.2.3_amd64.deb" APP_PACKAGING_PREFIX=opt/omni-accelerant; }
+t_assert_ok package_deb_with_project_license x64 Omni-AccelerANT
 printf wrong > "$work/deb/opt/omni-accelerant/licenses/onnxruntime/ThirdPartyNotices.txt"
 dpkg-deb --root-owner-group --build "$work/deb" "$work/omni-accelerant_1.2.3_amd64.deb" >/dev/null
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT
+t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT
 cp "$APP_PACKAGING_BUNDLE_DIR/licenses/onnxruntime/ThirdPartyNotices.txt" "$work/deb/opt/omni-accelerant/licenses/onnxruntime/"
 printf wrong > "$work/deb/opt/omni-accelerant/data/flutter_assets/NOTICES.Z"
 dpkg-deb --root-owner-group --build "$work/deb" "$work/omni-accelerant_1.2.3_amd64.deb" >/dev/null
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT
+t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT
 unset -f app_packaging_package_linux_bundle_deb
 
 t_case 'tar packaging checks the completed archive'
@@ -105,25 +105,36 @@ mkdir -p "$work/tar/Omni-AccelerANT-bundle/data/flutter_assets" "$work/tar/Omni-
 cp -a "$APP_PACKAGING_BUNDLE_DIR/licenses/onnxruntime" "$work/tar/Omni-AccelerANT-bundle/licenses/"
 cp "$work/deb/opt/omni-accelerant/data/flutter_assets/NOTICES.Z" "$work/tar/Omni-AccelerANT-bundle/data/flutter_assets/NOTICES.Z"
 copy_inventory "$work/tar/Omni-AccelerANT-bundle/data/flutter_assets"
-app_packaging_package_linux_bundle_tar() { tar -C "$work/tar" -czf "$work/out/Omni-AccelerANT-linux-x64.tar.gz" Omni-AccelerANT-bundle; }
+app_packaging_package_linux_bundle_tar() {
+  APP_PACKAGING_ARTIFACT="$work/out/Omni-AccelerANT-linux-x64.tar.gz" APP_PACKAGING_PREFIX=Omni-AccelerANT-bundle
+  tar -C "$work/tar" -czf "$APP_PACKAGING_ARTIFACT" "$APP_PACKAGING_PREFIX"
+}
 cd "$work" || exit 1
-APP_PACKAGING_VERSION=1.2.3 t_assert_fails package_tar_with_project_license x64 Omni-AccelerANT
+t_assert_fails package_tar_with_project_license x64 Omni-AccelerANT
 write_flutter_notice "$work/tar/Omni-AccelerANT-bundle/data/flutter_assets/NOTICES.Z"
-APP_PACKAGING_VERSION=1.2.3 t_assert_ok package_tar_with_project_license x64 Omni-AccelerANT
+t_assert_ok package_tar_with_project_license x64 Omni-AccelerANT
 printf wrong > "$work/tar/Omni-AccelerANT-bundle/licenses/onnxruntime/ThirdPartyNotices.txt"
-APP_PACKAGING_VERSION=1.2.3 t_assert_fails package_tar_with_project_license x64 Omni-AccelerANT
+t_assert_fails package_tar_with_project_license x64 Omni-AccelerANT
 
-t_case 'the native AppImage and Flatpak paths are checked after packaging'
-app_packaging_package_linux_bundle_appimage() { return 0; }
-verify_flutter_appimage_license() { if [ "$1" = "$work/omni-accelerant-1.2.3-x86_64.AppImage" ] && [ "$2" = x64 ] && [ "$3" = 'usr/lib/omni-accelerant/data/flutter_assets/NOTICES.Z' ] && [ "${APPIMAGE_FAILURE:-0}" = 0 ]; then return 0; fi; return 1; }
-verify_ort_wheel_appimage_licenses() { if [ "$1" = "$work/omni-accelerant-1.2.3-x86_64.AppImage" ] && [ "$2" = "$APP_PACKAGING_BUNDLE_DIR" ] && [ "$3" = x64 ] && [ "$4" = 'usr/lib/omni-accelerant' ] && [ "${ORT_FAILURE:-0}" = 0 ]; then return 0; fi; return 1; }
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" t_assert_ok package_appimage_with_project_license x64 Omni-AccelerANT
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" APPIMAGE_FAILURE=1 t_assert_fails package_appimage_with_project_license x64 Omni-AccelerANT
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" ORT_FAILURE=1 t_assert_fails package_appimage_with_project_license x64 Omni-AccelerANT
-app_packaging_package_linux_bundle_flatpak() { return 0; }
-verify_flutter_package_license() { if [ "$1" = "$work/omni-accelerant-1.2.3.flatpak" ] && [ "$2" = '*flutter_assets/NOTICES.Z' ]; then return 0; fi; return 1; }
-verify_ort_wheel_package_licenses() { if [ "$1" = "$work/omni-accelerant-1.2.3.flatpak" ] && [ "$2" = "$APP_PACKAGING_BUNDLE_DIR" ] && [ "$3" = 'files/lib/omni-accelerant' ]; then return 0; fi; return 1; }
-APP_PACKAGING_VERSION=1.2.3 APP_PACKAGING_OUT_DIR="$work" t_assert_ok package_with_project_license flatpak x64 Omni-AccelerANT
+t_case 'an AppImage and a Flatpak take the same checks as every other format'
+cp "$APP_PACKAGING_BUNDLE_DIR/licenses/onnxruntime/ThirdPartyNotices.txt" "$work/tar/Omni-AccelerANT-bundle/licenses/onnxruntime/"
+cat > "$work/omni.AppImage" <<'IMAGE'
+#!/usr/bin/env bash
+set -euo pipefail
+[ "$*" = --appimage-extract ]
+mkdir -p squashfs-root/usr/lib
+cp -a "$APPIMAGE_BUNDLE" squashfs-root/usr/lib/omni-accelerant
+[ -z "${WITHOUT:-}" ] || rm -r "squashfs-root/usr/lib/omni-accelerant/$WITHOUT"
+IMAGE
+chmod +x "$work/omni.AppImage"
+export APPIMAGE_BUNDLE="$work/tar/Omni-AccelerANT-bundle"
+app_packaging_package_linux_bundle_appimage() { APP_PACKAGING_ARTIFACT="$work/omni.AppImage" APP_PACKAGING_PREFIX=usr/lib/omni-accelerant; }
+t_assert_ok package_appimage_with_project_license x64 Omni-AccelerANT
+WITHOUT=data/flutter_assets/NOTICES.Z t_assert_fails package_appimage_with_project_license x64 Omni-AccelerANT
+WITHOUT="data/flutter_assets/${inventory[-1]}" t_assert_fails package_appimage_with_project_license x64 Omni-AccelerANT
+WITHOUT=licenses/onnxruntime/LICENSE t_assert_fails package_appimage_with_project_license x64 Omni-AccelerANT
+app_packaging_package_linux_bundle_flatpak() { return 7; }
+t_assert_eq 7 "$(t_rc package_with_project_license flatpak x64 Omni-AccelerANT)" 'a failed packager is not followed by a check of the package before'
 package_source="$(cat "${script_dir}/../package-linux.sh")"
 observant_source="$(cat "${script_dir}/../observant/package-observant.sh")"
 bundle_source="$(cat "${script_dir}/../bundle-runtime-closure.sh")"
@@ -132,13 +143,13 @@ t_assert_contains "$package_source" 'package_with_project_license flatpak "$@"'
 t_assert_contains "$package_source" 'tar) packager=package_tar_with_project_license'
 t_assert_contains "$package_source" 'appimage) packager=package_appimage_with_project_license'
 t_assert_contains "$observant_source" 'verify_flutter_package_license "${out_dir}/${package}-${version}-linux-${deb_arch}.tar.gz"'
-t_assert_contains "$observant_source" 'verify_flutter_appimage_license "${appimage_file}"'
+t_assert_contains "$observant_source" 'verify_flutter_package_license "${appimage_file}"'
 t_assert_contains "$observant_source" 'verify_flutter_package_license "${flatpak_file}"'
 t_assert_contains "$bundle_source" 'stage_ort_wheel_licenses "$BUNDLE_DIR"'
 t_assert_contains "$observant_source" 'stage_ort_wheel_licenses "${bundle}"'
 t_assert_contains "$observant_source" 'verify_ort_wheel_package_licenses "${deb_file}"'
 t_assert_contains "$observant_source" 'verify_ort_wheel_package_licenses "${out_dir}/${package}-${version}-linux-${deb_arch}.tar.gz"'
-t_assert_contains "$observant_source" 'verify_ort_wheel_appimage_licenses "${appimage_file}"'
+t_assert_contains "$observant_source" 'verify_ort_wheel_package_licenses "${appimage_file}"'
 t_assert_contains "$observant_source" 'verify_ort_wheel_package_licenses "${flatpak_file}"'
 t_assert_contains "$producer_source" 'stage_ort_wheel_licenses /out'
 t_assert_contains "$producer_source" 'verify_ort_wheel_package_licenses /out /out .'

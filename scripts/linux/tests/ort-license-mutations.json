@@ -10,18 +10,10 @@
  {
   "id": "consumer.omni-ort-archive",
   "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "  verify_ort_wheel_package_licenses \"$output\" \"$bundle\" \"$prefix\"",
+  "find": "  verify_ort_wheel_package_licenses \"$APP_PACKAGING_ARTIFACT\" \"$bundle\" \"$APP_PACKAGING_PREFIX\"",
   "replace": "  return 0",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "Every built tar, deb and flatpak retains the original notices."
- },
- {
-  "id": "consumer.omni-ort-appimage",
-  "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "      verify_ort_wheel_appimage_licenses \"$output\" \"$bundle\" \"$arch\" \"usr/lib/${package}\"",
-  "replace": "      return 0",
-  "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
-  "why": "The built AppImage retains the original notices."
  },
  {
   "id": "consumer.observant-ort-stage",
@@ -50,7 +42,7 @@
  {
   "id": "consumer.observant-ort-appimage",
   "target": "scripts/linux/observant/package-observant.sh",
-  "find": "verify_ort_wheel_appimage_licenses \"${appimage_file}\" \"${bundle}\" \"$(uname -m)\" .",
+  "find": "verify_ort_wheel_package_licenses \"${appimage_file}\" \"${bundle}\" .",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The ObservANT AppImage checks both original notices."
@@ -82,7 +74,7 @@
  {
   "id": "consumer.omni-license-verifier",
   "target": "scripts/linux/lib/flutter-package-license.sh",
-  "find": "  python3 \"$verifier\" \"$artifact\" \"${_license_args[@]}\"",
+  "find": "  bash \"$verifier\" \"$package\" \"${rules[@]}\"",
   "replace": "  return 0",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
@@ -90,16 +82,8 @@
  {
   "id": "consumer.omni-archive-license",
   "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "  verify_flutter_package_license \"$output\" '*flutter_assets/NOTICES.Z'",
+  "find": "  verify_flutter_package_license \"$APP_PACKAGING_ARTIFACT\" '*flutter_assets/NOTICES.Z'",
   "replace": "  return 0",
-  "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
-  "why": "The Flutter artifact and launcher checks must remain effective."
- },
- {
-  "id": "consumer.omni-appimage-license",
-  "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "      verify_flutter_appimage_license \"$output\" \"$arch\" \"usr/lib/${package}/data/flutter_assets/NOTICES.Z\"",
-  "replace": "      return 0",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
  },
@@ -138,7 +122,7 @@
  {
   "id": "consumer.observant-appimage-license",
   "target": "scripts/linux/observant/package-observant.sh",
-  "find": "verify_flutter_appimage_license \"${appimage_file}\" \"$(uname -m)\" 'web/assets/NOTICES'",
+  "find": "verify_flutter_package_license \"${appimage_file}\" '*web/assets/NOTICES'",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
@@ -218,8 +202,8 @@
  {
   "id": "consumer.omni-third-party-assets",
   "target": "scripts/linux/lib/flutter-package-license.sh",
-  "find": "  printf '%s\\n%s\\n' \"$1=${KATAGLYPHIS_REPO_ROOT}/LICENSE\" \"$requires\"",
-  "replace": "  printf '%s\\n' \"$1=${KATAGLYPHIS_REPO_ROOT}/LICENSE\"",
+  "find": "    printf '%s=%s\\n' \"${notices%NOTICES*}${asset}\" \"${KATAGLYPHIS_REPO_ROOT}/${asset}\"",
+  "replace": "    :",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "Every package carries the third-party inventory assets."
  },
