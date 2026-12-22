@@ -44,6 +44,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   text, and the command palette filters as you type where it used to throw.
 - The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
 
+### 2026-12-22 — the browser camera turns off when you leave it
+
+- The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
+  or press Start twice while the browser is still asking, and switching cameras no longer runs two detection loops.
+- A camera that fails to open, or to give a frame, now says why instead of stopping without a word.
+
 ### 2026-12-22 — the GPU installer profile extracts through the hub
 
 - `profile_gpu_installers.py` checks and extracts the MSI and MSIX with the hub's `windows_installer_payload.py`, and
