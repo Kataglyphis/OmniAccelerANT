@@ -40,7 +40,16 @@ function Test-TextOrder {
 }
 
 function Get-GpuChainDllName {
-    'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'onnxruntime_providers_cuda.dll', 'DirectML.dll'
+    'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'onnxruntime_providers_cuda.dll', 'DirectML.dll', 'onnxruntime_providers_dnnl.dll'
+}
+
+function New-GpuImagePe([string] $Path, [byte] $Marker, [bool] $Arm = $false) {
+    $bytes = [byte[]]::new(256)
+    $bytes[0x3c] = 0x80; $bytes[0x80] = 0x50; $bytes[0x81] = 0x45
+    if ($Arm) { $bytes[0x84] = 0x64; $bytes[0x85] = 0xaa }
+    else { $bytes[0x84] = 0x64; $bytes[0x85] = 0x86 }
+    $bytes[0xf0] = $Marker
+    [IO.File]::WriteAllBytes($Path, $bytes)
 }
 
 function New-GpuOxidantFixture {
@@ -50,4 +59,4 @@ function New-GpuOxidantFixture {
     Set-Content -LiteralPath (Join-Path $Oxidant 'crates\inference\Cargo.toml') -Value @('[package.metadata.kataglyphis]', 'ort-devices = ["cuda", "directml"]')
 }
 
-Export-ModuleMember -Function Test-TextOrder, Get-CommandTextCount, Test-CommandAfter, Get-ThrowMessage, Test-TextBefore, Get-GpuChainDllName, New-GpuOxidantFixture
+Export-ModuleMember -Function Test-TextOrder, Get-CommandTextCount, Test-CommandAfter, Get-ThrowMessage, Test-TextBefore, Get-GpuChainDllName, New-GpuImagePe, New-GpuOxidantFixture

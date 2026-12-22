@@ -132,6 +132,15 @@ String _stop(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
         .stopButton;
 
+/// The line under the picture: the pipeline's phase in words.
+String _status(WidgetTester tester) => tester
+    .widget<Text>(find.byKey(const Key('playback-status'), skipOffstage: false))
+    .data!;
+
+String _stopped(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
+        .cameraStopped;
+
 String _openSettings(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
         .openSettingsButton;
@@ -299,7 +308,7 @@ void main() {
     await tester.tap(find.text(_stop(tester)));
     await tester.pump();
     expect(plugin.methods, <String>['stop']);
-    expect(find.text('Paused'), findsOneWidget);
+    expect(_status(tester), _stopped(tester));
 
     await unmountApp(tester);
   }, variant: android);
@@ -372,7 +381,7 @@ void main() {
 
       await tester.tap(find.text('Pause'));
       await tester.pump();
-      expect(find.text('Play/Pause error: pause refused'), findsOneWidget);
+      expect(find.textContaining('pause refused'), findsOneWidget);
       expect(find.text('Playing'), findsOneWidget);
 
       await unmountApp(tester);
@@ -387,8 +396,11 @@ void main() {
       await pumpGranted(tester, plugin);
 
       expect(plugin.methods, <String>['create', 'setPipeline']);
-      expect(find.text('Pipeline error: setPipeline refused'), findsOneWidget);
-      expect(find.text('Paused'), findsOneWidget);
+      expect(
+        find.text('This video source does not work: setPipeline refused'),
+        findsOneWidget,
+      );
+      expect(_status(tester), _stopped(tester));
 
       await unmountApp(tester);
     },
@@ -406,7 +418,10 @@ void main() {
     await tester.tap(find.text('Camera (ahc2src)'));
     await tester.pump();
     expect(plugin.methods, isNot(contains('diagnose')));
-    expect(find.text('Pipeline error: no element "ahc2src"'), findsOneWidget);
+    expect(
+      find.text('This video source does not work: no element "ahc2src"'),
+      findsOneWidget,
+    );
 
     await unmountApp(tester);
   }, variant: android);

@@ -54,9 +54,12 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
   name field send, a refused change, and the page off an ObservANT camera (`camera_settings_test.dart`);
 - the Stream page's calls to the plugin, its camera fallback, its buttons and its error
   messages, on Android (camera permission included) and the rest, against a fake plugin
-  (`stream_page_native_test.dart`); Windows and Linux handing the camera to the Rust view by
-  target (`stream_page_rust_test.dart`); and the Rust camera view's calls to the core, against
-  a fake core (`rust_webcam_view_test.dart`);
+  (`stream_page_native_test.dart`);
+- overlapping presses and late answers, against that page's pipeline controller
+  (`plugin_pipeline_controller_test.dart`);
+- Windows and Linux handing the camera to the Rust view by target
+  (`stream_page_rust_test.dart`), and that view's calls to the core, against a fake core
+  (`rust_webcam_view_test.dart`);
 - the GStreamer pipeline strings, which otherwise fail only on a machine with a camera
   (`gstreamer_pipeline_builder_test.dart`);
 - the settings files: a malformed key named in the error, the web's signalling URL resolved

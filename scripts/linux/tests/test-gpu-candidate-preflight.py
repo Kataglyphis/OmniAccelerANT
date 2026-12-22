@@ -44,21 +44,25 @@ class CandidatePreflightTests(unittest.TestCase):
             "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs",
             'root_variable: "ORT_AMDGPU_EP_ROOT",',
         )
-        self.write(
-            "third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh",
-            "stage_amdgpu_ep_notices()\nverify_amdgpu_ep_notices()",
-        )
         base = "third_party/ANTfrastructure/linux/scripts/"
         self.write(
             base + "06-packaging/ort-runtime-bundle.sh",
             "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()\n"
             "ORT_AMDGPU_EP_MODULE=libmigraphx-ep.so\nort_amdgpu_ep_dir()\n"
-            "ort_python_provider_file()\nort_assert_plugin_module()",
+            "ort_python_provider_file()\nort_assert_plugin_module()\n"
+            "stage_plugin_ep_notices()",
         )
         self.write(base + "06-packaging/check-ort-provenance.sh", "--library-path")
         self.write(
-            base + "06-packaging/ort-package-proof.sh",
-            "ort_package_collect_libraries()\nort_package_verify_notices()\nort_wheel_proof_args()\n--require-unstripped",
+            base + "06-packaging/ort-package-proof.sh", "ort_package_verify_gpu_tree()"
+        )
+        self.write(
+            base + "lib/gpu-profile-env.sh",
+            "gpu_package_env()\ngpu_package_only()\ngpu_package_open()",
+        )
+        self.write(
+            "third_party/ANTfrastructure/shared/python/verify_locked_files.py",
+            "--before-staging",
         )
         self.write(
             base + "06-packaging/elf-closure.sh", "--direct-only --reject-source-root"
@@ -66,10 +70,6 @@ class CandidatePreflightTests(unittest.TestCase):
         self.write(base + "06-packaging/bundle-loader.sh", "--external-library-path\n--gcc-unwinder")
         self.write(
             base + "06-packaging/stage-ort-wheel-licenses.py", "--require-unstripped"
-        )
-        self.write(
-            base + "06-packaging/verify-ort-appimage-payload.sh",
-            "ort_wheel_proof_args ort_assert_no_bundled_host_runtime --nvidia-core",
         )
         self.write(
             base + "01-core/versions.env",
@@ -100,8 +100,8 @@ class CandidatePreflightTests(unittest.TestCase):
         dart = "lib/src/rust/frb_generated.dart"
         self.write(dart, "int get rustContentHash => 1413895636;")
         self.write(
-            "third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh",
-            "gpu_without_migraphx_overrides()",
+            "third_party/ANTfrastructure/shared/python/gpu_artifact_metadata.py",
+            "class Contract",
         )
         self.write(
             "third_party/ANTfrastructure/shared/python/verify_ort_profile.py",
@@ -109,7 +109,7 @@ class CandidatePreflightTests(unittest.TestCase):
         )
         self.write(
             "third_party/ANTfrastructure/shared/python/compare_detector_parity.py",
-            "--pairwise",
+            'nargs="+"',
         )
         VALIDATE_PROFILE(self.root)
         for contents in (
@@ -124,13 +124,13 @@ class CandidatePreflightTests(unittest.TestCase):
         self.write(dart, "int get rustContentHash => 1413895636;")
         self.write(
             "third_party/ANTfrastructure/shared/python/compare_detector_parity.py",
-            "no pairwise support",
+            "one GPU result only",
         )
-        with self.assertRaisesRegex(ValueError, "--pairwise"):
+        with self.assertRaisesRegex(ValueError, "nargs"):
             VALIDATE_PROFILE(self.root)
         self.write(
             "third_party/ANTfrastructure/shared/python/compare_detector_parity.py",
-            "--pairwise",
+            'nargs="+"',
         )
         self.write(
             "third_party/ANTfrastructure/shared/python/verify_ort_profile.py",
@@ -194,26 +194,38 @@ class CandidatePreflightTests(unittest.TestCase):
     def test_pins_without_the_plugin_module_support_fail_closed(self):
         packaging = "third_party/ANTfrastructure/linux/scripts/06-packaging/"
         plugin = "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs"
-        texts = "third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh"
         for relative, contents, message in (
             (plugin, "no plugin row", "ORT_AMDGPU_EP_ROOT"),
-            (texts, "stage_amdgpu_ep_notices()", "verify_amdgpu_ep_notices"),
             (
                 packaging + "ort-runtime-bundle.sh",
                 "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()",
                 "ORT_AMDGPU_EP_MODULE=",
             ),
+            (
+                packaging + "ort-runtime-bundle.sh",
+                (
+                    "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()\n"
+                    "ORT_AMDGPU_EP_MODULE=libmigraphx-ep.so\nort_amdgpu_ep_dir()\n"
+                    "ort_python_provider_file()\nort_assert_plugin_module()"
+                ),
+                "stage_plugin_ep_notices",
+            ),
             (packaging + "check-ort-provenance.sh", "no option", "--library-path"),
             (packaging + "bundle-loader.sh", "--external-library-path", "--gcc-unwinder"),
             (
-                packaging + "verify-ort-appimage-payload.sh",
-                "ort_wheel_proof_args ort_assert_no_bundled_host_runtime",
-                "--nvidia-core",
+                packaging + "ort-package-proof.sh",
+                "ort_package_collect_libraries()",
+                "ort_package_verify_gpu_tree",
             ),
             (
-                packaging + "ort-package-proof.sh",
-                "ort_package_collect_libraries()\nort_package_verify_notices()\nort_wheel_proof_args()",
-                "--require-unstripped",
+                "third_party/ANTfrastructure/shared/python/verify_locked_files.py",
+                "",
+                "--before-staging",
+            ),
+            (
+                "third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh",
+                "gpu_package_env()\ngpu_package_only()",
+                "gpu_package_open",
             ),
         ):
             with self.subTest(relative=relative):

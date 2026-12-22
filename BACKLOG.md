@@ -123,6 +123,18 @@ what the owner's goal still lacks.
   of a core, so the time is not worth the cats. `fps = 15` in a board's `observant.toml`
   still halves the capture cost at once, at a less smooth stream. Blocked on the owner: 15 fps
   or not.
+- [b] **ObservANT on the K3's AI cores** (L, ★★). At best the model needs 100 ms there against 232 ms on the X100 cores
+  (`docs/source/camera-performance.md` § *The K3's AI cores*). Our ONNX Runtime runs there too, but needs 719 ms. It has
+  no code for SpacemiT's AI instructions. SpacemiT's provider has it. The published 2.0.9 loads only into SpacemiT's own
+  1.24.2 build. The next one is to load into an unchanged 1.31.1 as a plugin, and the hub pins that version. Then the
+  hub's riscv64 image can take it like its other plugin providers. Meanwhile, run the A100 cores for a day on the board,
+  since another owner reports stalls under long load. Done when the service on the K3 reports a `model_ms` near 100 with
+  the same visits. Blocked on SpacemiT: it has not published the plugin.
+- [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
+  at every thread count. Only the K3 was measured that way. Done when `docs/source/camera-performance.md` § *Comparing
+  boards fairly* has a Pi 5 and a Pi 4 row from the same release. Two switches of ONNX Runtime are off in the hub's build
+  and worth a run of their own: `onnxruntime_USE_ARM_NEON_NCHWC` on a Pi 5, and `onnxruntime_USE_RVV_ZVFH` with the
+  half-precision model on the K3's X100 cores. Blocked on the owner: access to the boards.
 - [b] **A board's speed is watched only by hand** (S, ★★). `scripts/linux/observant/bench/model.sh` and
   `viewer.sh` measure a board when someone runs them, against the baseline of 2026-10-14
   (camera-streaming.md, *Measuring performance*); the one `--perf-host` baseline is a desktop's
@@ -502,11 +514,9 @@ Owned elsewhere:
   Under WSL on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so the card run takes native Linux:
   the owner runs it under Ubuntu on that machine. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
   there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
-  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. Three stand-ins go
-  when the hub owns them (hub CON256 i, j): OxidANT's `stage_amdgpu_ep_notices` and `verify_amdgpu_ep_notices`,
-  called through `gpu_source_plugin_texts`; `verify_tree` on the extracted AMD AppImage instead of the hub's
-  `verify-ort-appimage-payload.sh`, which asks for exact wheel bytes; and `GPU_AMD_PLUGIN_MODULE`, the module name
-  repeated for the clean-host job. Blocked: an AMD card with the plugin module (hardware).
+  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
+  stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
+  Blocked: an AMD card with the plugin module (hardware).
 
 - [b] **CUDA still loads through the in-tree provider** (S, ★★). TP-W3.6. Owner, 2026-11-12: only AMD moves now. The hub's
   contract says the classic CUDA append is gone on the new NVIDIA image (hub CON256 f), and the published
@@ -537,17 +547,6 @@ name is under `lib/Pages/StreamPage/`.
   `state` method that returns the pipeline state and drains the bus errors, asked every 2 s while the page says
   Playing; a stop on `AppLifecycleState.paused` and the last pipeline again on `resumed`; no `g_mutex` across a
   wait. Stays fixed by Dart tests on a faked `state` and by the emulator check (`check-apk-on-emulator.sh`).
-
-- [ ] **The plugin pipeline's state machine is widget code** (L, ★★). `stream_page.dart` keeps the pipeline state and
-  the fallback chain in the page's `State` with `setState` (91-99, 217-324). There is no busy guard: two source
-  presses overlap, the first one's `play()` then fails with `command_failed`, and its fallback can override the second
-  choice (217-284). Each test of it boots the whole app and waits 1 s of real time
-  (`test/support/stream_page_app.dart:25-29`). First step: only this pipeline moves into a pure-Dart `PluginPipelineController`, a `ChangeNotifier`
-  over an `invoke` function with the phases idle, starting, playing, paused and failed, a busy guard and a typed
-  problem. The web controller (`stream_controller.dart`) and `RustWebcamView` stay as they are; one status widget
-  and its l10n keys for all three can follow. Stays fixed by controller tests with `fake_async` (overlapping
-  requests, a stop during a start) and a source test that fails on `invokeMethod(` under `lib/Pages`, beside
-  `test/plugin_channel_test.dart`'s `MethodChannel(` check (the typed `NativeInferenceChannel`, ca862f3).
 
 ## Open — oxidation roadmap
 
