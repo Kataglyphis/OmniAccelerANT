@@ -98,6 +98,14 @@ Describe 'Installer shared Windows checks' {
 
     It 'uses the hub assertion runner in all three installer checks' { Assert-InstallerChecksUseHubRunner }
 
+    It 'installs and removes both MSIs through the hub''s msiexec call' {
+        foreach ($relative in 'Test-OmniAccelerANTInstallers.ps1', 'observant/Test-ObservANTWindows.ps1') {
+            $ast = Get-SiblingScriptAst $relative
+            Get-ScriptCommandCount $ast 'Invoke-Msiexec' | Should -Be 2
+            Get-ScriptCommandCount $ast 'Start-Process' 'msiexec' | Should -Be 0
+        }
+    }
+
     It 'reads both MSIX manifests through the shared archive reader' {
         @(Get-Command Get-MsixArchiveInfo -ErrorAction SilentlyContinue).Count | Should -Be 1
         foreach ($relative in 'Test-OmniAccelerANTInstallers.ps1', 'observant/Test-ObservANTMsix.ps1') {

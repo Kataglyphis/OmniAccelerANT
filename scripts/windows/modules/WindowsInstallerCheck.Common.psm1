@@ -54,41 +54,6 @@ function Select-ForeignModule {
         })
 }
 
-function Install-MsiSilently {
-    <#
-    .SYNOPSIS
-        msiexec /i with a verbose log, asserted to succeed; returns the process so a caller can show the log on failure.
-    #>
-    param([Parameter(Mandatory)][string] $Msi, [Parameter(Mandatory)][string] $LogPath)
-    $process = Start-Process msiexec.exe -ArgumentList '/i', "`"$Msi`"", '/qn', '/l*v', "`"$LogPath`"" -Wait -PassThru
-    Assert-Test -Name 'msiexec installs it silently' { $process.ExitCode -eq 0 }
-    return $process
-}
-
-function Uninstall-MsiSilently {
-    param([Parameter(Mandatory)][string] $Msi)
-    return Start-Process msiexec.exe -ArgumentList '/x', "`"$Msi`"", '/qn' -Wait -PassThru
-}
-
-# Rows of the MSI's own tables, through the Windows Installer COM API, read-only.
-function Get-MsiRow {
-    param([string]$Path, [string]$Query)
-    $installer = New-Object -ComObject WindowsInstaller.Installer
-    $db = $installer.GetType().InvokeMember('OpenDatabase', 'InvokeMethod', $null, $installer, @($Path, 0))
-    $view = $db.GetType().InvokeMember('OpenView', 'InvokeMethod', $null, $db, @($Query))
-    $null = $view.GetType().InvokeMember('Execute', 'InvokeMethod', $null, $view, $null)
-    try {
-        while ($record = $view.GetType().InvokeMember('Fetch', 'InvokeMethod', $null, $view, $null)) {
-            $count = $record.GetType().InvokeMember('FieldCount', 'GetProperty', $null, $record, $null)
-            , @(1..$count | ForEach-Object { $record.GetType().InvokeMember('StringData', 'GetProperty', $null, $record, $_) })
-        }
-    } finally {
-        $null = $view.GetType().InvokeMember('Close', 'InvokeMethod', $null, $view, $null)
-        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($view)
-        $null = [Runtime.InteropServices.Marshal]::ReleaseComObject($db)
-    }
-}
-
 function Wait-Healthz {
     <#
     .SYNOPSIS
@@ -103,4 +68,4 @@ function Wait-Healthz {
     return $null
 }
 
-Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsixIdentity, Assert-Healthz, Install-MsiSilently, Uninstall-MsiSilently, Get-MsiRow, Wait-Healthz
+Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsixIdentity, Assert-Healthz, Wait-Healthz

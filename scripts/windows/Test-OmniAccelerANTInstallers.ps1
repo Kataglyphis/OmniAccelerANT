@@ -39,7 +39,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
 Import-BuildModule @('WindowsTargetArch.Common', 'WindowsSmokeTest.Common')
-Import-BuildModule @('WindowsInstallerCheck.Common', 'WindowsGpuBuild.Common')
+Import-BuildModule @('WindowsMsiLicense.Common', 'WindowsPackageInstall.Common', 'WindowsInstallerCheck.Common', 'WindowsGpuBuild.Common')
 Initialize-SmokeTestRun
 $identity = Get-WindowsInstallerIdentity -Provider $OrtProvider -IdentityName (Get-PubspecMsixIdentityName -RepoRoot (Join-Path $PSScriptRoot '..\..'))
 $product = $identity.ProductName
@@ -60,7 +60,7 @@ Assert-Test -Name "it is $product with UpgradeCode $($identity.UpgradeCode)" {
     (& $read 'ProductName') -ceq $product -and (& $read 'UpgradeCode') -eq "{$($identity.UpgradeCode)}"
 }
 $log = Join-Path $env:TEMP "omni-accelerant-msi-$PID.log"
-$p = Install-MsiSilently -Msi $Msi -LogPath $log
+Assert-Test -Name 'msiexec installs it silently' { Invoke-Msiexec -ArgumentList '/i', "`"$Msi`"" -Log $log; $true }
 Assert-Test -Name "it installs into $prefix, oxidant.dll beside the exe and no bin\" {
     (Test-Path -LiteralPath (Join-Path $prefix $exeName)) -and (Test-Path -LiteralPath (Join-Path $prefix 'oxidant.dll')) -and
     -not (Test-Path -LiteralPath (Join-Path $prefix 'bin'))
@@ -84,9 +84,10 @@ if ($CheckOnnx) {
         $true
     }
 }
-$u = Uninstall-MsiSilently -Msi $Msi
-Assert-Test -Name 'msiexec removes it silently, and the exe with it' { $u.ExitCode -eq 0 -and -not (Test-Path -LiteralPath (Join-Path $prefix $exeName)) }
-if ($p.ExitCode -ne 0 -and (Test-Path -LiteralPath $log)) { Get-Content -LiteralPath $log -Tail 40 | ForEach-Object { Write-Host "      $_" } }
+Assert-Test -Name 'msiexec removes it silently, and the exe with it' {
+    Invoke-Msiexec -ArgumentList '/x', "`"$Msi`"" -Log $log
+    -not (Test-Path -LiteralPath (Join-Path $prefix $exeName))
+}
 
 Write-Host "=== the MSIX: $Msix ==="
 $view = Get-CheckedMsixView -Path $Msix -Publisher $Publisher

@@ -21,6 +21,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
+### 2026-12-22 — the MSI checks use the hub's installer helpers
+
+- `Test-OmniAccelerANTInstallers.ps1` and `Test-ObservANTWindows.ps1` run `msiexec` and read an MSI's tables through
+  ANTfrastructure's shared modules. The copies here are gone.
+- A failed uninstall now prints the end of its log, as a failed install did.
+
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
 - `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
