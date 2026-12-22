@@ -44,7 +44,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-android-avd.sh start
+# An arm64 app reads two cores in /proc/cpuinfo here; if sysfs has more, the image's ONNX Runtime dies as it loads (TP-W5.3).
+AVD_CORES=2 android-avd.sh start
 # -g grants the camera, so the Stream page's start runs the plugin's create, its JNI and gst_init.
 "$adb" -s "$serial" install -r -g --abi arm64-v8a "$apk"
 

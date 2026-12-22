@@ -886,5 +886,13 @@
   "replace": "        if False:\n",
   "test": "python3 -I scripts/linux/tests/test-gpu-profile-metadata.py",
   "why": "A card run's evidence counts only for the candidate upload it was made from."
+ },
+ {
+  "id": "consumer.omni-emulator-two-cores",
+  "target": "scripts/linux/check-apk-on-emulator.sh",
+  "find": "AVD_CORES=2 android-avd.sh start",
+  "replace": "android-avd.sh start",
+  "test": "bash scripts/linux/tests/test-check-apk-on-emulator.sh",
+  "why": "With more cores than an arm64 app reads in /proc/cpuinfo, the image's ONNX Runtime kills the app as it loads."
  }
 ]

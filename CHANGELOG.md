@@ -16,6 +16,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
+### The Android lane's emulator has two cores
+
+- The app died there while `libonnxruntime.so` loaded. An arm64 app reads two cores in `/proc/cpuinfo` on that emulator,
+  and with more in sysfs the image's ONNX Runtime writes through a null pointer (ANTfrastructure#1033).
+
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
 - `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
