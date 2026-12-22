@@ -138,8 +138,7 @@ class ProfilePackagePreflightTests(unittest.TestCase):
                 "initial": 130,
                 "tar": 10,
                 "deb": 20,
-                "image": 130,
-                "extract": 90,
+                "appimage": 130,
                 "runtime": 0,
                 "launch": 60,
             }

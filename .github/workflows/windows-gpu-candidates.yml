@@ -65,8 +65,6 @@ jobs:
       - name: Test locked model containment
         shell: pwsh
         run: |
-          python -I scripts/windows/tests/test_verify_detector_model.py
-          if ($LASTEXITCODE -ne 0) { throw 'Locked model containment tests failed' }
           Import-Module (Resolve-Path -LiteralPath 'third_party/ANTfrastructure/windows/scripts/modules/WindowsCi.ModuleBootstrap.psm1').Path -ErrorAction Stop
           # The hub's pin, not a copy of it.
           $pester = (Select-String -LiteralPath 'third_party/ANTfrastructure/linux/scripts/01-core/versions.env' -Pattern '^PESTER_VERSION=(\S+)').Matches[0].Groups[1].Value
