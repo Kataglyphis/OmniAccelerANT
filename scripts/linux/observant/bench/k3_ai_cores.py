@@ -2,6 +2,7 @@
 """Time ONNX detectors on a SpacemiT K3: our ONNX Runtime on both kinds of cores, and SpacemiT's on the AI cores."""
 
 import argparse
+import importlib
 import json
 import platform
 import statistics
@@ -11,32 +12,28 @@ import tempfile
 import threading
 import time
 from pathlib import Path
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    import numpy as np
+from typing import Any
 
 PROVIDER = "SpaceMITExecutionProvider"
 ENGINES = {"ours, X100": "cpu", "ours, A100": "ai", "SpacemiT, A100": PROVIDER}
 CAT, SURE = 15, 0.4
 
 
-def load_picture(path: str) -> "np.ndarray":
+# The board brings NumPy, Pillow and SpacemiT's packages, so a static import fails the strict Python lane.
+def load_picture(path: str) -> Any:
     """Read a prepared .npy input, or prepare a picture as the detectors expect it: RGB, 0 to 1, 640 x 640."""
-    import numpy as np
-
+    np = importlib.import_module("numpy")
     if path.endswith(".npy"):
         return np.load(path)
-    from PIL import Image
-
-    picture = Image.open(path).convert("RGB").resize((640, 640), Image.Resampling.BILINEAR)
+    image = importlib.import_module("PIL.Image")
+    picture = image.open(path).convert("RGB").resize((640, 640), image.Resampling.BILINEAR)
     return (np.asarray(picture, dtype=np.float32) / 255.0).transpose(2, 0, 1)[None]
 
 
 def run_provider(model: str, picture: str, threads: int, seconds: float) -> None:
     """Time one model on SpacemiT's provider in this process and print the result as JSON."""
-    import onnxruntime as ort
-    import spacemit_ort  # noqa: F401  registers the provider
+    ort = importlib.import_module("onnxruntime")
+    importlib.import_module("spacemit_ort")  # registers the provider
 
     # The provider has its own threads; ONNX Runtime's threads take the operators it leaves over.
     options = ort.SessionOptions()
@@ -104,8 +101,7 @@ def main() -> int:
         run_provider(args.model[0], args.picture, args.threads[0], args.seconds)
         return 0
 
-    import numpy as np
-
+    np = importlib.import_module("numpy")
     print(f"kernel {platform.release()}\n{'model':14s} {'ONNX Runtime, cores':20s} {'version':20s} threads    median     min     max runs  cats, busy cores")
     status, reference = 0, None
     with tempfile.TemporaryDirectory() as work:
