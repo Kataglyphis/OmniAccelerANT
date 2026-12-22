@@ -67,7 +67,7 @@ def loader(fmt, vendor):
     directory = {
         "tar": f"{root}/tar/{variant}-bundle/lib",
         "deb": f"{root}/deb/opt/{variant}/lib",
-        "appimage": f"{root}/image-tmp/appimage_extracted_{'a' * 32}/usr/lib/{variant}/lib",
+        "appimage": f"{root}/appimage-tmp/appimage_extracted_{'a' * 32}/usr/lib/{variant}/lib",
     }[fmt]
     return f"      99: calling init: {directory}/libonnxruntime.so.1\n".encode()
 

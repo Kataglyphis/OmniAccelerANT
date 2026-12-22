@@ -150,7 +150,7 @@ function Assert-WindowsGpuDependencies {
     & cmake "-DOMNI_WINDOWS_ORT_PROVIDER=$Provider" '-DFLUTTER_TARGET_PLATFORM=windows-x64' "-DOXIDANT_DIR=$OxidantDir" -P $check
     if ($LASTEXITCODE -ne 0) { throw "OxidANT does not support strict $Provider selection." }
 
-    foreach ($entry in @(@('Copy-ChainOrtBeside', 'RequiredProvider'), @('Get-ChainOrtRuntimeFile', 'Name'), @('Copy-OrtWheelLicenses', 'ProviderDll'))) {
+    foreach ($entry in @(@('Copy-ChainOrtBeside', 'RequiredProvider'), @('Assert-ChainOrtGpuRuntime', 'WheelDir'), @('Copy-OrtWheelLicenses', 'ProviderDll'))) {
         $command = Get-Command $entry[0] -ErrorAction SilentlyContinue
         if (-not $command -or -not $command.Parameters.ContainsKey($entry[1])) {
             throw "The pinned ANTfrastructure needs $($entry[0]) -$($entry[1]) for GPU staging and wheel verification."
@@ -159,14 +159,6 @@ function Assert-WindowsGpuDependencies {
     if ($Provider -eq 'directml' -and -not (Get-Command Copy-OrtWheelLicenses).Parameters.ContainsKey('DirectMlDll')) {
         throw 'The pinned ANTfrastructure needs Copy-OrtWheelLicenses -DirectMlDll for DirectML wheel verification.'
     }
-}
-
-function Get-WindowsGpuRuntimeName {
-    # Core first: the image proof passes the first entry to the wheel match as the core DLL.
-    param([Parameter(Mandatory)][string] $Provider)
-    'onnxruntime.dll'
-    'onnxruntime_providers_shared.dll'
-    if ($Provider -eq 'cuda') { 'onnxruntime_providers_cuda.dll' } else { 'DirectML.dll' }
 }
 
 function Assert-WindowsGpuBuild {
@@ -181,7 +173,7 @@ function Assert-WindowsGpuBuild {
     if ($Provider -eq 'cpu') { return }
     Assert-WindowsGpuDependencies -Provider $Provider -Workspace $Workspace -OxidantDir $OxidantDir
     if ([string]::IsNullOrWhiteSpace($OnnxRoot)) { throw 'GPU builds require ONNX_ROOT to name the chain runtime.' }
-    foreach ($name in Get-WindowsGpuRuntimeName -Provider $Provider) { $null = Get-ChainOrtRuntimeFile -OnnxRoot $OnnxRoot -Name $name }
+    foreach ($name in Get-ChainOrtGpuRuntimeName -Provider $Provider -OnnxRoot $OnnxRoot) { $null = Get-ChainOrtRuntimeFile -OnnxRoot $OnnxRoot -Name $name }
 }
 
 function Assert-WindowsGpuImage {
@@ -191,28 +183,10 @@ function Assert-WindowsGpuImage {
         [Parameter(Mandatory)][string] $Workspace,
         [Parameter(Mandatory)][string] $OxidantDir,
         [Parameter(Mandatory)][string] $OnnxRoot,
-        [Parameter(Mandatory)][string] $WheelDir,
-        [string] $ScratchRoot = [IO.Path]::GetTempPath()
+        [Parameter(Mandatory)][string] $WheelDir
     )
-    $Provider = $Provider.ToLowerInvariant()
     Assert-WindowsGpuBuild -Provider $Provider -Workspace $Workspace -OxidantDir $OxidantDir -OnnxRoot $OnnxRoot
-    $files = @(Get-WindowsGpuRuntimeName -Provider $Provider | ForEach-Object { Get-ChainOrtRuntimeFile -OnnxRoot $OnnxRoot -Name $_ })
-    $null = Assert-PeTargetMachine -Path $files -Arch 'amd64' -Context 'Windows GPU inputs require x64'
-    $parent = (Resolve-Path -LiteralPath $ScratchRoot -ErrorAction Stop).ProviderPath
-    if (-not (Test-Path -LiteralPath $parent -PathType Container)) { throw "Scratch root is not a directory: $parent" }
-    $scratch = Join-Path $parent "omni-gpu-image-proof-$([guid]::NewGuid().ToString('N'))"
-    $null = New-Item -ItemType Directory -Path $scratch -ErrorAction Stop
-    try {
-        $licenseArgs = @{ OrtDll = $files[0]; WheelDir = $WheelDir; Destination = $scratch }
-        $licenseArgs.ProviderDll = if ($Provider -eq 'cuda') { [string[]]@($files[1], $files[2]) } else { [string[]]@($files[1]) }
-        if ($Provider -eq 'directml') { $licenseArgs.DirectMlDll = $files[2] }
-        $null = Copy-OrtWheelLicenses @licenseArgs
-    } finally {
-        $resolved = (Resolve-Path -LiteralPath $scratch -ErrorAction Stop).ProviderPath
-        $prefix = $parent.TrimEnd([IO.Path]::DirectorySeparatorChar, [IO.Path]::AltDirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
-        if (-not $resolved.StartsWith($prefix, [StringComparison]::OrdinalIgnoreCase)) { throw "Invalid GPU proof scratch directory: $resolved" }
-        Remove-Item -LiteralPath $resolved -Recurse -Force
-    }
+    $null = Assert-ChainOrtGpuRuntime -Provider $Provider -OnnxRoot $OnnxRoot -WheelDir $WheelDir
 }
 
 Export-ModuleMember -Function Assert-WindowsGpuBuild, Assert-WindowsGpuDependencies, Assert-WindowsGpuImage, Assert-WindowsGpuPackagingMode, Assert-WindowsInstallerCandidate, Assert-WindowsGpuDelivery, Get-WindowsInstallerIdentity, Get-PubspecMsixIdentityName

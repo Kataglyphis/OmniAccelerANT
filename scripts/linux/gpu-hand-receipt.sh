@@ -74,7 +74,7 @@ export GPU_VENDOR=$vendor GPU_ARCH=x64 GITHUB_OUTPUT="$root/metadata.out"
 python3 -I "$GPU_SCRIPT_DIR/gpu-profile-metadata.py" resolve "$root/metadata/omni-gpu-metadata.json"
 artifact_id=$(sed -n 's/^artifact_id=//p' "$GITHUB_OUTPUT")
 artifact_digest=$(sed -n 's/^artifact_digest=//p' "$GITHUB_OUTPUT")
-files=$(sed -n '/^files<<OMNI_PACKAGE_FILES$/,/^OMNI_PACKAGE_FILES$/{/OMNI_PACKAGE_FILES$/d;p}' "$GITHUB_OUTPUT")
+files=$(sed -n '/^files<<GPU_PACKAGE_FILES$/,/^GPU_PACKAGE_FILES$/{/GPU_PACKAGE_FILES$/d;p}' "$GITHUB_OUTPUT")
 unset GITHUB_OUTPUT
 listed=$(gh api "repos/$repository/actions/runs/$run_id/artifacts?per_page=100&name=$candidate" \
   --jq '.artifacts[] | select(.expired | not) | [(.id | tostring), .digest, .workflow_run.head_sha] | @tsv')

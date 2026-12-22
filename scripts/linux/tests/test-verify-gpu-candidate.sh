@@ -14,12 +14,11 @@ fixture_workdir
 fixture_repo="$work/repo"
 verifier="$fixture_repo/scripts/linux/verify-gpu-candidate.sh"
 mkdir -p "$work/out" "$work/wheels" "$work/bundle/lib" "$work/bundle/licenses/onnxruntime" \
-  "$work/bundle/data/resources/models" "$fixture_repo/scripts/linux" "$fixture_repo/scripts/windows" \
+  "$work/bundle/data/resources/models" "$fixture_repo/scripts/linux" \
   "$fixture_repo/third_party/OxidANT/resources/models"
 mkdir -p "$fixture_repo/scripts/linux/lib"
 cp "$repo/scripts/linux/lib/gpu-script-common.sh" "$fixture_repo/scripts/linux/lib/"
 cp "$repo/scripts/linux/verify-gpu-candidate.sh" "$verifier"
-cp "$repo/scripts/windows/verify_detector_model.py" "$fixture_repo/scripts/windows/"
 export ANTFRASTRUCTURE_DIR="${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}"
 fixture_write_models "$work/bundle/data/resources/models"
 fixture_lock_models "$work/bundle/data/resources/models" "$fixture_repo/third_party/OxidANT/resources/models/models.lock"

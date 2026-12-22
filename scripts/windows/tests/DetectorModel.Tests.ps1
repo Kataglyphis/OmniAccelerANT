@@ -4,7 +4,7 @@ Describe 'Windows detector model staging' {
     BeforeAll {
         $script:stage = Join-Path $PSScriptRoot '..\Stage-DetectorModel.ps1'
         $script:root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-        $script:shared = Join-Path $script:root 'third_party\ANTfrastructure\linux\scripts\lib\fetch-data-lock.py'
+        $script:shared = @('linux\scripts\lib\fetch-data-lock.py', 'shared\python\verify_locked_files.py')
         $script:names = @('fixture_detector.onnx', 'fixture_detector.LICENSE', 'fixture_detector.NOTICE')
     }
 
@@ -13,12 +13,15 @@ Describe 'Windows detector model staging' {
         $script:workspace = Join-Path $TestDrive 'workspace'
         $script:runner = Join-Path $TestDrive 'runner'
         $script:source = Join-Path $TestDrive 'source'
-        $fetch = Join-Path $script:workspace 'third_party\ANTfrastructure\linux\scripts\lib'
         $lockDir = Join-Path $script:workspace 'third_party\OxidANT\resources\models'
-        foreach ($dir in $script:runner, $script:source, $fetch, $lockDir) {
+        foreach ($dir in $script:runner, $script:source, $lockDir) {
             New-Item -ItemType Directory -Force -Path $dir | Out-Null
         }
-        Copy-Item -LiteralPath $script:shared -Destination (Join-Path $fetch 'fetch-data-lock.py')
+        foreach ($file in $script:shared) {
+            $target = Join-Path $script:workspace "third_party\ANTfrastructure\$file"
+            New-Item -ItemType Directory -Force -Path (Split-Path -Parent $target) | Out-Null
+            Copy-Item -LiteralPath (Join-Path $script:root "third_party\ANTfrastructure\$file") -Destination $target
+        }
         $env:KATAGLYPHIS_MODEL_CACHE = Join-Path $TestDrive 'cache'
         $script:lock = Join-Path $lockDir 'models.lock'
         $rows = foreach ($name in $script:names) {
