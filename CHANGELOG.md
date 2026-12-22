@@ -67,6 +67,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
   broke the page. It now uses only plain `http://` or `https://` origins, each once.
 
+### 2026-12-22 — newer OxidANT and ANThology
+
+- The pins of OxidANT and ANThology move. The new OxidANT brings AWS-LC (its TLS now uses `aws-lc-rs`)
+  and tract 0.23.11, so the third-party licence list is regenerated and `cargo-policy.json` takes over OxidANT's
+  reviewed entries and licence texts for them.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
