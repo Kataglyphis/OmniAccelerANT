@@ -65,6 +65,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   text, and the command palette filters as you type where it used to throw.
 - The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
 
+### 2026-12-22 — the full run's web and arm64 findings
+
+- The weekly run of all lanes found two tests that Chrome cannot run: one reads source files with `dart:io`, the other
+  expected no serial port where Chrome has Web Serial. Both name their platform now, and a test on every pull request
+  finds a file that reads through `dart:io` without saying so.
+- The arm64 packages work on a clean Ubuntu, but their check failed on `libcamera`, which stays the host's on purpose.
+  The workflow names it, and the hub's action lets it pass.
+
 ### 2026-12-22 — the browser camera turns off when you leave it
 
 - The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
