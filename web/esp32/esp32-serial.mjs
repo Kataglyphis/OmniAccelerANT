@@ -8,16 +8,25 @@ export const IDLE_MS = 6000;
 export const ESPRESSIF_VID = 0x303a;
 const TELEMETRY_BUTTON_DOWN = 1;
 
-let protocolModule;
-
-/// OxidANT's protocol module, loaded once from beside this file.
-async function protocol() {
-  protocolModule ??= import('./kataglyphis_esp32_proto_web.js').then(async (module) => {
-    await module.default();
-    return module;
-  });
-  return protocolModule;
+/// Keeps what `load(attempt)` gives; a failed load is forgotten, so the next call tries again.
+export function keep(load) {
+  let result = null;
+  let attempt = 0;
+  return () => {
+    result ??= load(attempt++).catch((error) => {
+      result = null;
+      throw error;
+    });
+    return result;
+  };
 }
+
+/// OxidANT's protocol module, beside this file; Chromium never asks a failed address again, so a retry has its own.
+const protocol = keep(async (attempt) => {
+  const module = await import(`./kataglyphis_esp32_proto_web.js${attempt > 0 ? `?retry=${attempt}` : ''}`);
+  await module.default();
+  return module;
+});
 
 /// Whether this browser offers Web Serial at all: Firefox and Safari do not, nor an insecure origin.
 export function available() {
@@ -28,6 +37,11 @@ export function available() {
 export async function ports(serial = navigator.serial) {
   const granted = await serial.getPorts();
   return JSON.stringify(granted.map((port, index) => deviceOf(port.getInfo(), index)));
+}
+
+/// Calls `onChange` when a granted board is plugged in or out: the ports are numbered anew then.
+export function watchPorts(onChange, serial = navigator.serial) {
+  for (const type of ['connect', 'disconnect']) serial.addEventListener(type, () => onChange());
 }
 
 export function deviceOf(info, index) {
@@ -176,6 +190,8 @@ export class Link {
   }
 
   push(bytes) {
+    // What was still on its way when the link was lost must not bring it back.
+    if (this.closed) return;
     try {
       this.decoder.push(bytes);
     } catch {
@@ -199,13 +215,21 @@ export class Link {
     this.connected = false;
     clearInterval(this.timer);
     if (reason) {
+      // As on the desktop, a lost link gives its port back at once.
+      this.close();
       const event = empty('disconnected');
       event.text = reason;
       this.onEvent(event);
     }
   }
 
-  async close() {
+  /// Ends the link and frees the port; every call gives the same promise.
+  close() {
+    this.closing ??= this.release();
+    return this.closing;
+  }
+
+  async release() {
     this.end(null);
     await this.reader?.cancel().catch(() => {});
     await this.reading?.catch(() => {});
