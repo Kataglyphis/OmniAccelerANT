@@ -147,8 +147,8 @@ static void *measure(void *raw) {
     if (++runs == 0) until = now_ms() + setting->seconds * 1e3;
   }
   qsort(times, runs, sizeof *times, by_size);
-  printf("RESULT {\"version\": \"%s\", \"ms\": %.1f, \"min\": %.1f, \"max\": %.1f, \"runs\": %d, \"cats\": [", version, times[runs / 2], times[0],
-         times[runs - 1], runs);
+  printf("RESULT {\"onnx_runtime\": \"%s\", \"ms\": %.1f, \"ms_p95\": %.1f, \"ms_min\": %.1f, \"ms_max\": %.1f, \"runs\": %d, \"cats\": [",
+         version, times[runs / 2], times[runs * 95 / 100], times[0], times[runs - 1], runs);
   print_cats(output);
   printf("]}\n");
   fflush(stdout);

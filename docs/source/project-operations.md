@@ -79,14 +79,30 @@ Build and preview the site: [Getting Started](getting-started.md#6-build-api-doc
 
 Planned work lives in [`BACKLOG.md`](../../BACKLOG.md).
 
+## Slide decks
+
+`slides/spacemit-k3/` holds a PowerPoint deck in Markdown, with speaker notes. It shows the RISC-V board and its
+[two benchmarks](k3-benchmarks.md). The numbers come from the CSV files of that page, so change both together. A checkout
+of [DocumANTation](https://github.com/Kataglyphis/DocumANTation) builds the deck in its own image:
+
+```bash
+DECK_DIR="$PWD/slides/spacemit-k3" DECK_NAME=SpacemiT-K3-OmniAccelerANT STRICT_WARNINGS=1 \
+  bash path/to/DocumANTation/scripts/build_in_container.sh deck
+```
+
+The deck lands in `out/`, which Git ignores. DocumANTation's *Deck components* page has the syntax. The text to speak
+in a video is in `slides/spacemit-k3-video-script.md`. Keep decks out of `docs/`: every Markdown file there becomes a
+page of the docs site.
+
 ## Large tracked binaries
 
-Only two images are tracked on purpose:
+Only these images are tracked on purpose:
 
 | File | Why |
 | --- | --- |
 | `assets/icons/kataglyphis_app_icon.png` | Every platform's icons are rendered from it, so it stays at 1024 px |
 | `images/web-app.png` | The picture of the hosted app in the README, made by `scripts/linux/web-app-screenshot.js` |
+| The pictures in `slides/spacemit-k3/` | Real pictures from the board for the slides |
 
 - `.gitignore` leaves out media, archives, documents and model weights. Add a file the app really ships with
   `git add -f` and give it a row above.

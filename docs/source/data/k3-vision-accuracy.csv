@@ -1,0 +1,6 @@
+model,cores,pictures,average_precision,average_precision_50,average_precision_cats
+deim-32bit,X100,500,46.8,63.8,86.2
+deim-16bit,X100,500,46.8,63.9,86.0
+deim-32bit,A100,500,46.8,63.8,86.2
+deim-16bit,A100,500,46.7,63.8,85.5
+deim-32bit,PC,500,46.8,63.8,86.2

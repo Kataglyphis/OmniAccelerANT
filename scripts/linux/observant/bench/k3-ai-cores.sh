@@ -4,18 +4,19 @@ set -euo pipefail
 
 if [[ $# -lt 2 || "$1" == "-h" || "$1" == "--help" ]]; then
   printf 'usage: %s PICTURE MODEL.onnx... [-- --threads 1 2 4 8]  (PICTURE: .npy, or an image with python3-pil)\n' "$0"
+  printf '       %s --python SCRIPT.py [ARGUMENTS]  (any script, with SpacemiT'"'"'s ONNX Runtime)\n' "$0"
   exit 2
 fi
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 our_library="${ORT_LIBRARY:-/opt/omni-observant/lib/libonnxruntime.so.1}"
-picture="$1"
+first="$1"
 shift
 models=()
-while [[ $# -gt 0 && "$1" != "--" ]]; do
+while [[ "${first}" != --python && $# -gt 0 && "$1" != "--" ]]; do
   models+=("$1")
   shift
 done
-[[ $# -eq 0 ]] || shift
+[[ "${first}" == --python || $# -eq 0 ]] || shift
 
 stop() {
   printf '%s\n' "$1" >&2
@@ -46,7 +47,10 @@ fetch https://raw.githubusercontent.com/microsoft/onnxruntime/v1.20.1/include/on
 python3 -m zipfile -e "${work}/ort.whl" "${work}/site"
 python3 -m zipfile -e "${work}/provider.whl" "${work}/site"
 tar -xzf "${work}/runtime.tar.gz" -C "${work}"
+export PYTHONPATH="${work}/site${PYTHONPATH:+:${PYTHONPATH}}" LD_LIBRARY_PATH="${work}/${runtime}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}"
+if [[ "${first}" == --python ]]; then
+  python3 "$@"
+  exit
+fi
 cc -O2 -Wall -I "${work}" -o "${work}/ort_cores" "${here}/ort_cores.c" -ldl -lpthread
-
-PYTHONPATH="${work}/site${PYTHONPATH:+:${PYTHONPATH}}" LD_LIBRARY_PATH="${work}/${runtime}/lib${LD_LIBRARY_PATH:+:${LD_LIBRARY_PATH}}" \
-  python3 "${here}/k3_ai_cores.py" "${models[@]}" --picture "${picture}" --ort-cores "${work}/ort_cores" --our-library "${our_library}" "$@"
+python3 "${here}/k3_ai_cores.py" "${models[@]}" --picture "${first}" --ort-cores "${work}/ort_cores" --our-library "${our_library}" "$@"
