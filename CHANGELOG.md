@@ -5,10 +5,9 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-### 2026-12-22 — the catalog model tests have time to download
+### 2026-12-22 — a server address may end in a slash in the web chat
 
-- The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
-  nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
+- The web build asked for `//v1/chat/completions` when the server's address ended in `/`, which many servers refuse.
 
 ### 2026-12-22 — a failed Approve or Deny keeps the question
 
@@ -19,6 +18,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
   regenerated for the new versions.
+
+### 2026-12-22 — the catalog model tests have time to download
+
+- The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
+  nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
 
 ### 2026-12-22 — the container wrapper is the hub's template
 
