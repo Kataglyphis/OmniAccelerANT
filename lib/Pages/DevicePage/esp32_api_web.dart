@@ -10,11 +10,13 @@ import 'package:web/web.dart' as web;
 
 import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
 import 'package:omni_accelerant/Pages/DevicePage/esp32_web_messages.dart';
+import 'package:omni_accelerant/src/retried_load.dart';
 import 'package:omni_accelerant/src/rust/api/esp32.dart';
 
 extension type _Esp32Module._(JSObject _) implements JSObject {
   external JSPromise<JSString> ports();
   external JSPromise<JSBoolean> requestPort();
+  external void watchPorts(JSFunction onChange);
   external JSPromise<JSAny?> connect(JSString path, JSFunction onEvent);
   external void send(JSString messageJson);
   external JSPromise<JSAny?> disconnect();
@@ -34,19 +36,30 @@ class WebSerialException implements Exception {
 Esp32Api defaultEsp32Api() => WebSerialEsp32Api();
 
 class WebSerialEsp32Api implements Esp32Api {
-  Future<_Esp32Module>? _module;
+  late final RetriedLoad<_Esp32Module> _load = RetriedLoad<_Esp32Module>(
+    _import,
+  );
 
   /// The module once loaded: the commands are synchronous, as the desktop bridge's are.
   _Esp32Module? _loaded;
   StreamController<Esp32Event>? _events;
+  final StreamController<void> _portChanges =
+      StreamController<void>.broadcast();
   int _nextPing = 1;
 
-  Future<_Esp32Module> _load() => _module ??= importModule(
-    Uri.parse(web.document.baseURI)
-        .resolve('esp32/esp32-serial.mjs')
-        .toString()
-        .toJS,
-  ).toDart.then((JSObject module) => _loaded = module as _Esp32Module);
+  /// Chromium never asks an address again whose import failed, so each retry has one of its own.
+  Future<_Esp32Module> _import(int attempt) async {
+    final Uri address = Uri.parse(
+      web.document.baseURI,
+    ).resolve('esp32/esp32-serial.mjs${attempt > 0 ? '?retry=$attempt' : ''}');
+    final _Esp32Module module =
+        await importModule('$address'.toJS).toDart as _Esp32Module;
+    module.watchPorts((() => _portChanges.add(null)).toJS);
+    return _loaded = module;
+  }
+
+  @override
+  Stream<void> get portChanges => _portChanges.stream;
 
   @override
   bool get available =>
@@ -99,7 +112,7 @@ class WebSerialEsp32Api implements Esp32Api {
   Future<void> disconnect() async {
     final StreamController<Esp32Event>? events = _events;
     _events = null;
-    if (_module == null) return;
+    if (!_load.started) return;
     await _call((await _load()).disconnect());
     await events?.close();
   }

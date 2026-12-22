@@ -240,6 +240,8 @@ export async function generate({ endpoint, messages, tools = [], tool_choice = '
       piece(read);
     }
   } catch (error) {
+    // A refused answer leaves nothing to read; without this the server goes on generating it.
+    abort.abort();
     if (error instanceof TextGenerationError) throw error;
     if (cut === 'timeout') throw new TextGenerationError('endpoint_timed_out', `${url}: no whole answer in ${timeoutMillis} ms`);
     if (!cut) throw new TextGenerationError('endpoint_unreachable', `${url}: ${(error && error.message) || error}`);

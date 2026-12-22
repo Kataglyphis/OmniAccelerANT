@@ -81,6 +81,7 @@ Not applicable, with the approval:
 - **Linux arm64 NVIDIA:** not supported (owner, 2026-11-30). It has no lane and no release.
 - **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column. Their package checks are in
   [The ObservANT package](observant-packaging.md#tests).
-- **The ESP32 firmware** is a C9 peer, not an app target. Its CI build is TP-W1.7.
+- **The ESP32 firmware** is a C9 peer, not an app target. `firmware.yml` builds it. That lane is started by hand
+  until the CI image carries the toolchains.
 - Hailo is experimental, as the owner decided. It gets a column once a device has run it; see
   [Hailo](platforms.md#hailo).

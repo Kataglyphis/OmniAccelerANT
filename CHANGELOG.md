@@ -31,10 +31,21 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `scripts/linux/observant/bench/half_precision.py` writes the half-precision model and fills in the `Clip` limits that
   SpacemiT's provider needs.
 
+### 2026-12-22 — only valid addresses from another camera
+
+- The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
+  broke the page. It now uses only plain `http://` or `https://` origins, each once.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
   regenerated for the new versions.
+
+### 2026-12-22 — the web chat ends a request it refuses
+
+- When a server's answer is refused, such as an error chunk or a line over the limit, the web chat now aborts the
+  request. Before, the response stayed open and the server went on generating. The fix is ANTfrastructure's; the hub
+  pin and the copied `web/javascript/endpoint-generate.mjs` move to it.
 
 ### 2026-12-22 — the container wrapper is the hub's template
 
@@ -55,11 +66,22 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   text, and the command palette filters as you type where it used to throw.
 - The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
 
+### 2026-12-22 — the browser camera turns off when you leave it
+
+- The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
+  or press Start twice while the browser is still asking, and switching cameras no longer runs two detection loops.
+- A camera that fails to open, or to give a frame, now says why instead of stopping without a word.
+
 ### 2026-12-22 — the GPU installer profile extracts through the hub
 
 - `profile_gpu_installers.py` checks and extracts the MSI and MSIX with the hub's `windows_installer_payload.py`, and
   both GPU scripts run processes through `windows_gpu_process.py`. `gpu_process.py`, its test and the profiler's own
   ZIP and disk checks are gone. The hub's MSI extraction also quotes a target path with spaces, which this copy did not.
+
+### 2026-12-22 — the catalog model tests have time to download
+
+- The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
+  nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
 
 ### 2026-12-22 — the CI-image guard is the hub's
 
@@ -70,6 +92,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
   `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
+
+### 2026-12-22 — the browser's ESP32 page recovers by itself
+
+- The list of boards follows plugging in and out, and why a link ended stays on screen.
+- A link that ends by itself frees its serial port at once. A late frame no longer shows it as connected again.
+- When a module fails to load, the next click loads it again; before, only reloading the page did.
 
 ### 2026-12-21 — googletest is pinned in the hub
 
