@@ -54,6 +54,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
   `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
 
+### 2026-12-22 — the browser's ESP32 page recovers by itself
+
+- The list of boards follows plugging in and out, and why a link ended stays on screen.
+- A link that ends by itself frees its serial port at once. A late frame no longer shows it as connected again.
+- When a module fails to load, the next click loads it again; before, only reloading the page did.
+
 ### 2026-12-21 — googletest is pinned in the hub
 
 - Both plugin test builds take googletest from the hub's `cmake/FamilyDependencies.cmake`, the same release archive and

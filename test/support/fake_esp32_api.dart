@@ -36,6 +36,12 @@ class FakeEsp32Api implements Esp32Api {
   @override
   bool get canRequestPort => canRequestPortValue;
 
+  /// A board plugged in or out, which Web Serial reports: a test adds one after changing [ports].
+  final StreamController<void> portEvents = StreamController<void>.broadcast();
+
+  @override
+  Stream<void> get portChanges => portEvents.stream;
+
   @override
   Future<bool> requestPort() async {
     portRequests++;
