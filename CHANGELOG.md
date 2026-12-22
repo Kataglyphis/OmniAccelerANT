@@ -140,6 +140,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `linux-x64.yml` and `windows-gpu-candidates.yml` run Pester at the hub's `PESTER_VERSION`. They had copied 6.2.0, and
   the hub has been at 6.3.0 since 2026-12-07.
 
+### 2026-12-22 — profile builds measure the Rust core
+
+- `flutter run --profile` builds OxidANT with Cargo's `profile` profile instead of `release`. The code is as optimised as
+  before, and it can carry the timing probes that the *Profiling* page shows for each camera frame.
+
 ### 2026-12-22 — the Windows CMake presets inherit the hub's bases
 
 - `windows/CMakePresets.json` includes ANTfrastructure's `KataglyphisPresets.json`, as the two C++ engines do. The six
