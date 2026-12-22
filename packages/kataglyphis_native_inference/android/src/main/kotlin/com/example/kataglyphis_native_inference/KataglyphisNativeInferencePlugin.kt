@@ -152,7 +152,7 @@ class KataglyphisNativeInferencePlugin :
             val failure = outcome.exceptionOrNull()?.let { throwable ->
                 Log.e("KataglyphisGStreamer", "$command failed", throwable)
 
-                // The bus error lives only in getLastError(); stream_page.dart's fallback keys on "command_failed".
+                // The bus error lives only in getLastError(); the app's PluginPipelineController falls back on "command_failed".
                 val nativeDetails = runCatching { GStreamerNative.getLastError() }.getOrNull()
                 listOfNotNull(throwable.message, nativeDetails)
                     .joinToString("\n")

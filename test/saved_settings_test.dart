@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -30,6 +31,19 @@ Future<void> _settle(WidgetTester tester) async {
     );
     await tester.pump(const Duration(milliseconds: 50));
   }
+}
+
+/// Waits for [done], which began under the fake clock: only a pump lets it go on, so `runAsync` alone may wait forever.
+Future<void> _finish(WidgetTester tester, Future<void> done) async {
+  bool finished = false;
+  unawaited(done.whenComplete(() => finished = true));
+  for (int i = 0; i < 1000 && !finished; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    );
+    await tester.pump();
+  }
+  expect(finished, isTrue, reason: 'nothing was saved within 10 s');
 }
 
 MaterialApp _materialApp(WidgetTester tester) =>
@@ -182,7 +196,7 @@ void main() {
     await _settle(tester);
     expect(_materialApp(tester).themeMode, ThemeMode.light);
     expect(_materialApp(tester).locale, other);
-    await tester.runAsync(() => first.saved);
+    await _finish(tester, first.saved);
 
     // A restart: a new widget tree from what the store holds.
     await tester.pumpWidget(const SizedBox());

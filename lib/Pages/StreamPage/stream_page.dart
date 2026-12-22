@@ -16,6 +16,7 @@ import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectorLabels;
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
+import 'package:omni_accelerant/Pages/StreamPage/plugin_pipeline_controller.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 // Stub on native, the WebRTC view on web.
@@ -92,31 +93,25 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   int get textureWidth => widget.webrtcSettings.texture.width;
   int get textureHeight => widget.webrtcSettings.texture.height;
 
-  bool _isPlaying = false;
-
   /// Android's detector on the plugin's frames (TP-W5.3); it runs while the picture plays.
   final AndroidFrameDetection _detection = AndroidFrameDetection();
+
+  /// Android's pipeline on the plugin; no other platform plays one.
+  late final PluginPipelineController _pipeline = PluginPipelineController(
+    sources: sourceCandidatesFor(defaultTargetPlatform),
+    launchLine: (String source) => _pipelineBuilder.build(source),
+  )..addListener(_pipelineChanged);
 
   /// Class names for the boxes, read once from the Rust core when the first box is drawn.
   late final List<String> _labels = detectorLabels();
 
-  /// The pipeline that last played and its source: Stop releases the plugin's pipeline, so Play has to set it again.
-  String? _lastPipeline;
-  String? _lastSource;
-  bool _stopped = false;
-  String? _errorMessage;
   _StartProblem? _startProblem;
   String _textureFailure = '';
-  late final String _defaultNativeSource;
 
   // Android settings from webrtcSettings
   int get _androidWidth => widget.webrtcSettings.android.width;
   int get _androidHeight => widget.webrtcSettings.android.height;
   int get _androidFps => widget.webrtcSettings.android.fps;
-
-  /// This platform's fallback chain — see [kSourceCandidates].
-  List<String> get _sourceCandidates =>
-      sourceCandidatesFor(defaultTargetPlatform);
 
   int get _targetTextureWidth => _isAndroid ? _androidWidth : textureWidth;
   int get _targetTextureHeight => _isAndroid ? _androidHeight : textureHeight;
@@ -142,7 +137,6 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
-    _defaultNativeSource = _pickDefaultSource();
     WidgetsBinding.instance.addObserver(this);
     textureId = _initNativeIfNeeded();
   }
@@ -158,12 +152,18 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   void _retryStart() {
     setState(() {
       _startProblem = null;
-      _errorMessage = null;
       textureId = _initNativeIfNeeded();
     });
   }
 
-  String _pickDefaultSource() => _sourceCandidates.first;
+  void _pipelineChanged() {
+    if (_pipeline.phase == PluginPipelinePhase.playing) {
+      unawaited(_detection.start());
+    } else {
+      _detection.stop();
+    }
+    setState(() {});
+  }
 
   Future<int?> _initNativeIfNeeded() async {
     // The Rust view creates the plugin's single texture itself; a second create would race it.
@@ -203,10 +203,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
             _textureFailed('the plugin answered no texture id');
             return null;
           }
-          await _setPipeline(
-            _pipelineBuilder.build(_defaultNativeSource),
-            source: _defaultNativeSource,
-          );
+          if (mounted) await _pipeline.start(_pipeline.sources.first);
           return id;
         })
         .catchError((Object e) {
@@ -224,128 +221,11 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     });
   }
 
-  Future<void> _setPipeline(String pipelineString, {String? source}) async {
-    try {
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = null;
-      });
-
-      if (_isPlaying) {
-        await NativeInferenceChannel.stop();
-      }
-
-      await NativeInferenceChannel.setPipeline(pipelineString);
-      await NativeInferenceChannel.play();
-
-      _lastPipeline = pipelineString;
-      _lastSource = source;
-      _stopped = false;
-      if (!mounted) return;
-      setState(() {
-        _isPlaying = true;
-      });
-      unawaited(_detection.start());
-
-      debugPrint('Pipeline set and playing: $pipelineString');
-    } on PlatformException catch (e) {
-      debugPrint('setPipeline failed: $e');
-      final message = e.message ?? '';
-      final bool missingElement =
-          message.contains('no element') || message.contains('not found');
-      // A missing element or failed state change falls back, from a source on the chain only: a button off it reports its own error.
-      final bool shouldRetry =
-          source != null &&
-          _sourceCandidates.contains(source) &&
-          (missingElement || e.code == 'command_failed');
-
-      if (shouldRetry) {
-        final String? diag = await NativeInferenceChannel.diagnose().catchError(
-          (_) => null,
-        );
-        if (diag != null && diag.isNotEmpty) {
-          debugPrint('GStreamer diagnose:\n$diag');
-        }
-
-        final String? nextSource = nextSourceAfter(source, _sourceCandidates);
-        if (nextSource != null) {
-          debugPrint(
-            missingElement
-                ? 'Pipeline "$source" missing an element; trying "$nextSource"'
-                : 'Pipeline "$source" failed; trying "$nextSource"',
-          );
-          await _setPipeline(
-            _pipelineBuilder.build(nextSource),
-            source: nextSource,
-          );
-          return;
-        }
-      }
-
-      if (!mounted) return;
-      setState(() {
-        // Name every source tried; `e.message` is only the last failure.
-        _errorMessage = shouldRetry
-            ? 'No video source worked (tried: ${_sourceCandidates.join(', ')}). '
-                  'Last error: ${e.message}'
-            : 'Pipeline error: ${e.message}';
-        _isPlaying = false;
-      });
-    }
-  }
-
-  Future<void> _togglePlayPause() async {
-    try {
-      if (_isPlaying) {
-        await NativeInferenceChannel.pause();
-        _detection.stop();
-        if (!mounted) return;
-        setState(() {
-          _isPlaying = false;
-        });
-      } else if (_stopped && _lastPipeline != null) {
-        // After Stop the plugin has no pipeline: a bare play failed with "play failed" for good.
-        await _setPipeline(_lastPipeline!, source: _lastSource);
-      } else {
-        await NativeInferenceChannel.play();
-        if (!mounted) return;
-        unawaited(_detection.start());
-        setState(() {
-          _isPlaying = true;
-        });
-      }
-    } on PlatformException catch (e) {
-      debugPrint('togglePlayPause failed: $e');
-      if (!mounted) return;
-      setState(() {
-        _errorMessage = 'Play/Pause error: ${e.message}';
-      });
-    }
-  }
-
-  Future<void> _stopPipeline() async {
-    try {
-      await NativeInferenceChannel.stop();
-      _detection.stop();
-      _stopped = true;
-      if (!mounted) return;
-      setState(() {
-        _isPlaying = false;
-      });
-    } on PlatformException catch (e) {
-      debugPrint('stop failed: $e');
-    }
-  }
-
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     _detection.dispose();
-    if (_usePluginPipeline) {
-      NativeInferenceChannel.stop().catchError(
-        (e) => debugPrint('stop on dispose failed: $e'),
-      );
-    }
+    if (_usePluginPipeline) _pipeline.dispose();
     super.dispose();
   }
 
@@ -469,7 +349,8 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 10,
             children: <Widget>[
-              if (_errorMessage != null) _buildErrorMessage(_errorMessage!),
+              if (_pipeline.problem case final PluginPipelineProblem problem)
+                _buildErrorMessage(_problemText(problem)),
               _buildTextureWidget(),
               _buildPlaybackStatus(),
               _buildDetectionStatus(),
@@ -489,6 +370,19 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   }
 
   Widget _buildErrorMessage(String message) => StatusNotice.error(message);
+
+  String _problemText(PluginPipelineProblem problem) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    return switch (problem.fault) {
+      // Every source tried is named; the detail is only the last failure.
+      PluginPipelineFault.noSource => l10n.streamNoSourceWorked(
+        _pipeline.sources.join(', '),
+        problem.detail,
+      ),
+      PluginPipelineFault.source => l10n.streamSourceFailed(problem.detail),
+      PluginPipelineFault.command => l10n.streamCommandFailed(problem.detail),
+    };
+  }
 
   Widget _buildTextureWidget() {
     return FutureBuilder<int?>(
@@ -575,14 +469,20 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   );
 
   Widget _buildPlaybackStatus() {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final (String text, StatusTone tone) = switch (_pipeline.phase) {
+      PluginPipelinePhase.starting => (l10n.streamStarting, StatusTone.neutral),
+      PluginPipelinePhase.playing => (l10n.streamPlaying, StatusTone.success),
+      PluginPipelinePhase.paused => (l10n.streamPaused, StatusTone.warning),
+      PluginPipelinePhase.idle => (l10n.cameraStopped, StatusTone.warning),
+      PluginPipelinePhase.failed => (l10n.cameraStopped, StatusTone.error),
+    };
     return Text(
-      _isPlaying ? 'Playing' : 'Paused',
+      text,
+      key: const Key('playback-status'),
       style: TextStyle(
         fontWeight: FontWeight.bold,
-        color: statusColors(
-          context,
-          _isPlaying ? StatusTone.success : StatusTone.warning,
-        ).foreground,
+        color: statusColors(context, tone).foreground,
       ),
     );
   }
@@ -595,19 +495,23 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   }
 
   Widget _buildPlaybackControls() {
+    final PluginPipelinePhase phase = _pipeline.phase;
+    final bool playing = phase == PluginPipelinePhase.playing;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 10,
       children: [
         ElevatedButton.icon(
-          icon: Icon(_isPlaying ? Icons.pause : Icons.play_arrow),
-          label: Text(_isPlaying ? 'Pause' : 'Play'),
-          onPressed: _togglePlayPause,
+          icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+          label: Text(playing ? 'Pause' : 'Play'),
+          onPressed: phase == PluginPipelinePhase.starting
+              ? null
+              : _pipeline.toggle,
         ),
         ElevatedButton.icon(
           icon: const Icon(Icons.stop),
           label: Text(AppLocalizations.of(context)!.stopButton),
-          onPressed: _stopPipeline,
+          onPressed: _pipeline.stop,
         ),
       ],
     );
@@ -650,8 +554,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     return OutlinedButton.icon(
       icon: Icon(icon),
       label: Text(label),
-      onPressed: () =>
-          _setPipeline(_pipelineBuilder.build(source), source: source),
+      onPressed: () => _pipeline.start(source),
     );
   }
 
