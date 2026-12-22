@@ -35,6 +35,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The app died there while `libonnxruntime.so` loaded. An arm64 app reads two cores in `/proc/cpuinfo` on that emulator,
   and with more in sysfs the image's ONNX Runtime writes through a null pointer (ANTfrastructure#1033).
+- With two cores the app stays up, and its detector ran on that emulator for the first time: `ort on xnnpack` (run
+  51187118110, TP-W5.3). What Android's camera page still lacks is TP-W5.10.
 
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 

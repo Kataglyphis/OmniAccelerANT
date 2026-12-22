@@ -284,14 +284,11 @@ Owned elsewhere:
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere. Blocked: the owner's DirectML receipts on NVIDIA, AMD and Snapdragon (hardware).
-- [b] **TP-W5.3: detection on Android** (L, ★★). The image's Android ORT with XNNPACK (OxidANT TP-W5.3), an appsink
-  tee in the plugin, `DetectionEvent`s into the shared view (`lib/src/camera_view/`; Android's F2 cell); the
-  camera is a preview today. Done when the emulator check reports `ort on xnnpack` (or `cpu`) for a test-pattern
-  frame.
-  2026-12-07: the tee, `latestFrame`, the APK's ORT and detector, and the emulator check's `frame detection:` line
-  are built. 2026-12-22: the Android lane ran (51139575813), and the app died on its emulator while `libonnxruntime.so`
-  loaded: the cpuinfo inside fails where sysfs has more cores than the two an arm64 app reads in `/proc/cpuinfo`
-  (ANTfrastructure#1033). The emulator has two cores since then. Blocked: the `frame detection:` line of the next run.
+- [ ] **TP-W5.10: Android's camera page catches up with the desktop's** (M, ★★). The picture, the boxes and the engine's
+  name are there, proven on the lane's emulator (run 51187118110). Missing: the class picker and the score threshold
+  (C4), the device choice (C6), the frame rate and the time per frame (C7), the Images page (C8), and a check that the
+  APK's detector finds both cats of `two_cats.jpg`, as `--detect-check` does on the desktops (C2). Done when each of
+  these cells of `docs/parity.toml` has a test.
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
