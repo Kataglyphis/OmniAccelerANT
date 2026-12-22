@@ -1,0 +1,233 @@
+// Android's pipeline controller against a plugin whose answers the test gives, in the order it chooses.
+import 'dart:async';
+
+import 'package:flutter/services.dart' show PlatformException;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:omni_accelerant/Pages/StreamPage/plugin_pipeline_controller.dart';
+
+/// Records every call and answers it as [answer] says; by default at once.
+class _Plugin implements PluginPipelineCommands {
+  final List<String> calls = <String>[];
+  Future<void> Function(String call) answer = (_) async {};
+
+  Future<void> _call(String call) {
+    calls.add(call);
+    return answer(call);
+  }
+
+  @override
+  Future<void> setPipeline(String launchLine) => _call('set $launchLine');
+  @override
+  Future<void> play() => _call('play');
+  @override
+  Future<void> pause() => _call('pause');
+  @override
+  Future<void> stop() => _call('stop');
+  @override
+  Future<String?> diagnose() async {
+    await _call('diagnose');
+    return 'plugins: none';
+  }
+}
+
+PlatformException _failed(String message) =>
+    PlatformException(code: 'command_failed', message: message);
+
+void main() {
+  late _Plugin plugin;
+  late PluginPipelineController pipeline;
+  late List<PluginPipelinePhase> phases;
+
+  setUp(() {
+    plugin = _Plugin();
+    phases = <PluginPipelinePhase>[];
+    pipeline = PluginPipelineController(
+      sources: <String>['camera', 'auto', 'test'],
+      launchLine: (String source) => source,
+      commands: plugin,
+    );
+    pipeline.addListener(() => phases.add(pipeline.phase));
+  });
+
+  /// Lets every answer given so far reach the controller.
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  test('a source that fails hands over to the next one of the chain', () async {
+    plugin.answer = (String call) async {
+      if (call == 'set camera') throw _failed('no camera');
+    };
+    await pipeline.start('camera');
+    expect(plugin.calls, <String>[
+      'set camera',
+      'diagnose',
+      'set auto',
+      'play',
+    ]);
+    expect(phases, <PluginPipelinePhase>[
+      PluginPipelinePhase.starting,
+      PluginPipelinePhase.playing,
+    ]);
+    expect(pipeline.problem, isNull);
+
+    // Stop released the pipeline: play starts what played last, without the source that failed.
+    await pipeline.stop();
+    expect(pipeline.phase, PluginPipelinePhase.idle);
+    plugin.calls.clear();
+    await pipeline.toggle();
+    expect(plugin.calls, <String>['set auto', 'play']);
+    expect(pipeline.phase, PluginPipelinePhase.playing);
+  });
+
+  test(
+    'when no source plays, it keeps the last reason and can start again',
+    () async {
+      plugin.answer = (String call) async {
+        if (call != 'diagnose') throw _failed('no $call');
+      };
+      await pipeline.start('camera');
+      expect(pipeline.phase, PluginPipelinePhase.failed);
+      expect(pipeline.problem, (
+        fault: PluginPipelineFault.noSource,
+        detail: 'no set test',
+      ));
+
+      plugin
+        ..answer = ((_) async {})
+        ..calls.clear();
+      await pipeline.toggle();
+      expect(plugin.calls, <String>['stop', 'set camera', 'play']);
+      expect(pipeline.problem, isNull);
+    },
+  );
+
+  test('a source outside the chain reports its own failure', () async {
+    plugin.answer = (_) async => throw _failed('no such element');
+    await pipeline.start('other');
+    expect(plugin.calls, <String>['set other']);
+    expect(pipeline.problem, (
+      fault: PluginPipelineFault.source,
+      detail: 'no such element',
+    ));
+  });
+
+  test(
+    'the second of two presses wins, and the first starts nothing more',
+    () async {
+      final Completer<void> camera = Completer<void>();
+      plugin.answer = (String call) =>
+          call == 'set camera' ? camera.future : Future<void>.value();
+      final Future<void> first = pipeline.start('camera');
+      final Future<void> second = pipeline.start('test');
+      camera.complete();
+      await Future.wait(<Future<void>>[first, second]);
+      expect(plugin.calls, <String>['set camera', 'stop', 'set test', 'play']);
+      expect(pipeline.phase, PluginPipelinePhase.playing);
+    },
+  );
+
+  test(
+    'the first press fails late: no fallback overrides the second',
+    () async {
+      final Completer<void> camera = Completer<void>();
+      plugin.answer = (String call) =>
+          call == 'set camera' ? camera.future : Future<void>.value();
+      final Future<void> first = pipeline.start('camera');
+      await pipeline.start('test');
+      camera.completeError(_failed('no camera'));
+      await first;
+      expect(plugin.calls, <String>['set camera', 'stop', 'set test', 'play']);
+      expect(pipeline.phase, PluginPipelinePhase.playing);
+      expect(pipeline.problem, isNull);
+    },
+  );
+
+  test('a stop during a start ends it, whatever the start answers', () async {
+    final Completer<void> camera = Completer<void>();
+    plugin.answer = (String call) =>
+        call == 'set camera' ? camera.future : Future<void>.value();
+    final Future<void> start = pipeline.start('camera');
+    await pipeline.toggle();
+    expect(plugin.calls, <String>[
+      'set camera',
+    ], reason: 'nothing to pause yet');
+    await pipeline.stop();
+    camera.complete();
+    await start;
+    await settle();
+    expect(plugin.calls, <String>['set camera', 'stop']);
+    expect(pipeline.phase, PluginPipelinePhase.idle);
+  });
+
+  test('a stop refused during a start leaves no endless "starting"', () async {
+    final Completer<void> camera = Completer<void>();
+    plugin.answer = (String call) => switch (call) {
+      'set camera' => camera.future,
+      _ => Future<void>.error(_failed('$call refused')),
+    };
+    final Future<void> start = pipeline.start('camera');
+    await pipeline.stop();
+    camera.complete();
+    await start;
+    expect(pipeline.phase, PluginPipelinePhase.failed);
+    expect(pipeline.problem, (
+      fault: PluginPipelineFault.command,
+      detail: 'stop refused',
+    ));
+  });
+
+  test('a refused pause or play is told and changes nothing', () async {
+    await pipeline.start('camera');
+    plugin.answer = (String call) async => throw _failed('$call refused');
+    await pipeline.toggle();
+    expect(pipeline.phase, PluginPipelinePhase.playing);
+    expect(pipeline.problem?.detail, 'pause refused');
+
+    plugin.answer = (_) async {};
+    await pipeline.toggle();
+    expect(pipeline.phase, PluginPipelinePhase.paused);
+    expect(pipeline.problem, isNull);
+
+    plugin.answer = (String call) async => throw _failed('$call refused');
+    await pipeline.toggle();
+    expect(pipeline.phase, PluginPipelinePhase.paused);
+    expect(pipeline.problem?.detail, 'play refused');
+  });
+
+  test('a page that goes stops the pipeline and hears nothing more', () async {
+    final Completer<void> camera = Completer<void>();
+    plugin.answer = (String call) => switch (call) {
+      'set camera' => camera.future,
+      'stop' => Future<void>.error(_failed('already gone')),
+      _ => Future<void>.value(),
+    };
+    final Future<void> start = pipeline.start('camera');
+    phases.clear();
+    pipeline.dispose();
+    camera.complete();
+    await start;
+    await settle();
+    expect(plugin.calls, <String>['set camera', 'stop']);
+    expect(phases, isEmpty);
+  });
+
+  test(
+    'a page that goes before any start, or after a stop, sends nothing',
+    () async {
+      pipeline.dispose();
+      await settle();
+      expect(plugin.calls, isEmpty);
+
+      final PluginPipelineController stopped = PluginPipelineController(
+        sources: <String>['camera'],
+        launchLine: (String source) => source,
+        commands: plugin,
+      );
+      await stopped.start();
+      await stopped.stop();
+      plugin.calls.clear();
+      stopped.dispose();
+      await settle();
+      expect(plugin.calls, isEmpty);
+    },
+  );
+}

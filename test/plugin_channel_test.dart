@@ -85,7 +85,10 @@ void main() {
         .listSync(recursive: true)
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))
-        .where((f) => _read(f.path).contains('MethodChannel('))
+        .where(
+          (f) =>
+              _read(f.path).contains(RegExp(r'MethodChannel\(|invokeMethod')),
+        )
         .map((f) => f.path)
         .toList();
     expect(named, isEmpty);

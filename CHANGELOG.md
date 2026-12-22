@@ -100,6 +100,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   both GPU scripts run processes through `windows_gpu_process.py`. `gpu_process.py`, its test and the profiler's own
   ZIP and disk checks are gone. The hub's MSI extraction also quotes a target path with spaces, which this copy did not.
 
+### 2026-12-22 — on Android the last press on the Stream page wins
+
+- Two quick presses on video sources no longer fight: the first one's failure used to replace the second choice. A
+  stop during a slow start ends it too.
+- The line under the picture says *Starting* and *Stopped*, not only *Playing* and *Paused*. It and the pipeline's
+  error messages are translated.
+- `PluginPipelineController` holds the pipeline's state and its fallback, which were the page's own code. Its tests
+  need neither the app nor real time.
+
 ### 2026-12-22 — the catalog model tests have time to download
 
 - The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the

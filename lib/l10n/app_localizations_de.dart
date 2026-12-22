@@ -1313,6 +1313,30 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese APK enthält keinen Detektor, daher wird nichts erkannt';
 
   @override
+  String get streamStarting => 'Startet';
+
+  @override
+  String get streamPlaying => 'Läuft';
+
+  @override
+  String get streamPaused => 'Angehalten';
+
+  @override
+  String streamNoSourceWorked(String sources, String error) {
+    return 'Keine Videoquelle hat funktioniert (versucht: $sources). Letzter Fehler: $error';
+  }
+
+  @override
+  String streamSourceFailed(String error) {
+    return 'Diese Videoquelle funktioniert nicht: $error';
+  }
+
+  @override
+  String streamCommandFailed(String error) {
+    return 'Der Player hat nicht reagiert: $error';
+  }
+
+  @override
   String get cameraStopped => 'Gestoppt';
 
   @override
