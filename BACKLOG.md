@@ -289,7 +289,9 @@ Owned elsewhere:
   camera is a preview today. Done when the emulator check reports `ort on xnnpack` (or `cpu`) for a test-pattern
   frame.
   2026-12-07: the tee, `latestFrame`, the APK's ORT and detector, and the emulator check's `frame detection:` line
-  are built. Still to do: the emulator run on the Android lane (this host has no KVM). Blocked: the emulator check's `frame detection:` line from CI; run 47900007163 is still queued on GitHub.
+  are built. 2026-12-22: the Android lane ran (51139575813), and the app died on its emulator while `libonnxruntime.so`
+  loaded: the cpuinfo inside fails where sysfs has more cores than the two an arm64 app reads in `/proc/cpuinfo`
+  (ANTfrastructure#1033). The emulator has two cores since then. Blocked: the `frame detection:` line of the next run.
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's

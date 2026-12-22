@@ -420,14 +420,18 @@ void main() {
     await tester.pump();
     expect(plugin.methods, <String>['stop']);
 
+    // In a split screen the return can end here, with the focus in the other app.
     <AppLifecycleState>[
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
-      AppLifecycleState.resumed,
     ].forEach(tester.binding.handleAppLifecycleStateChanged);
     await tester.pump();
     expect(plugin.methods, <String>['stop', 'setPipeline', 'play']);
     expect(find.text('Playing'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(plugin.methods, hasLength(3), reason: 'it plays already');
 
     await unmountApp(tester);
   }, variant: android);

@@ -141,14 +141,15 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     textureId = _initNativeIfNeeded();
   }
 
-  /// Back in the app the picture goes on, and a start the permission stopped is tried again.
+  /// Back on the screen the picture goes on, and a start the permission stopped is tried again.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!_usePluginPipeline) return;
     if (state == AppLifecycleState.paused) _pipeline.background();
-    if (state == AppLifecycleState.resumed) {
-      _pipeline.foreground();
-      if (_startProblem != null) _retryStart();
+    // Every return passes through here; `resumed` needs the focus, which another app can keep in a split screen.
+    if (state == AppLifecycleState.inactive) _pipeline.foreground();
+    if (state == AppLifecycleState.resumed && _startProblem != null) {
+      _retryStart();
     }
   }
 

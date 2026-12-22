@@ -75,6 +75,15 @@ class PluginPipelineController extends ChangeNotifier {
 
   /// The source that played last; before the first one plays, the one asked for.
   String? _source;
+
+  /// The source of the last choice, which a stand-in from the chain does not change.
+  String? _chosen;
+
+  /// What has played once: no test picture stands in for a camera that another app holds for a while.
+  final Set<String> _played = <String>{};
+
+  /// Whether the last press was to play. A failure does not change it, nor does the plugin's answer.
+  bool _wanted = false;
   int _request = 0;
   Timer? _checks;
 
@@ -88,6 +97,8 @@ class PluginPipelineController extends ChangeNotifier {
   Future<void> start([String? source]) async {
     final String first = source ?? _source ?? sources.first;
     _source = first;
+    _chosen = source ?? _chosen ?? first;
+    _wanted = true;
     // Such as a texture that only now is ready: Android gives an app in the background no camera.
     if (_startOnReturn != null) {
       _startOnReturn = true;
@@ -119,16 +130,14 @@ class PluginPipelineController extends ChangeNotifier {
   /// The app left the screen: other apps get the camera, and [foreground] starts again what was to play.
   void background() {
     if (_startOnReturn != null) return;
-    _startOnReturn =
-        _phase != PluginPipelinePhase.idle &&
-        _phase != PluginPipelinePhase.paused;
+    _startOnReturn = _wanted;
     if (_phase != PluginPipelinePhase.idle) unawaited(stop());
   }
 
   void foreground() {
     final bool wanted = _startOnReturn ?? false;
     _startOnReturn = null;
-    if (wanted) unawaited(start());
+    if (wanted) unawaited(start(_chosen));
   }
 
   @override
@@ -145,6 +154,7 @@ class PluginPipelineController extends ChangeNotifier {
     if (request != _request) return;
     if (failure == null) {
       _source = source;
+      _played.add(source);
       debugPrint('Pipeline playing: ${_launchLine(source)}');
       _become(PluginPipelinePhase.playing);
       return;
@@ -178,10 +188,11 @@ class PluginPipelineController extends ChangeNotifier {
     }
   }
 
-  /// A missing element or a failed state change is worth another source, but only for a source on the chain.
+  /// A missing element or a failed state change is worth another source, but only for one on the chain that never played.
   bool _fallsBack(String source, PlatformException failure) {
     final String message = failure.message ?? '';
     return sources.contains(source) &&
+        !_played.contains(source) &&
         (failure.code == 'command_failed' ||
             message.contains('no element') ||
             message.contains('not found'));
@@ -192,6 +203,7 @@ class PluginPipelineController extends ChangeNotifier {
     PluginPipelinePhase then,
   ) async {
     final int request = ++_request;
+    _wanted = then == PluginPipelinePhase.playing;
     try {
       await send();
       if (request == _request) _become(then);
@@ -217,6 +229,8 @@ class PluginPipelineController extends ChangeNotifier {
       reason = _detail(error);
     }
     if (reason == null || request != _request) return;
+    // Sent while a stop or a pause was under way, and answered after it.
+    if (_phase != PluginPipelinePhase.playing) return;
     debugPrint('The pipeline gives no more pictures: $reason');
     _request++;
     _become(PluginPipelinePhase.failed, (

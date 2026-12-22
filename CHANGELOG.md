@@ -143,7 +143,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - While the page says *Playing* it asks the plugin every 2 s whether pictures still come. An error, the end of the
   source or 5 s without a frame ends that with a message and *Retry*. Android's camera source tells nobody when another
   app takes the camera, so the silence is the only sign.
-- In the background the page gives the camera back, and it starts again when the app returns.
+- In the background the page gives the camera back, and it starts again when the app returns. If another app still holds
+  it then, the page says so and offers *Retry*; no test picture takes the place of a camera that has played.
 - Leaving the page during a slow start no longer freezes the app for up to 15 s. A stop or another source ends such a
   start at once, too.
 

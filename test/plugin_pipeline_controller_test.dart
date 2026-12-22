@@ -277,6 +277,28 @@ void main() {
     pipeline.dispose();
   });
 
+  testWidgets('a check sent during a stop does not make it a failure', (
+    WidgetTester tester,
+  ) async {
+    await pipeline.start('camera');
+    final Completer<void> stopped = Completer<void>();
+    final Completer<String?> check = Completer<String?>();
+    plugin
+      ..answer = ((_) => stopped.future)
+      ..pictures = () => check.future;
+    final Future<void> stop = pipeline.stop();
+    await tester.pump(PluginPipelineController.checkEvery);
+    expect(plugin.calls.last, 'check 5 s');
+    // The plugin answers in the order it was asked.
+    stopped.complete();
+    await stop;
+    check.complete('no pipeline');
+    await tester.pump();
+    expect(pipeline.phase, PluginPipelinePhase.idle);
+    expect(pipeline.problem, isNull);
+    pipeline.dispose();
+  });
+
   test('in the background the camera is free, and the return plays', () async {
     await pipeline.start('test');
     plugin.calls.clear();
@@ -294,6 +316,81 @@ void main() {
     await settle();
     expect(plugin.calls, <String>['stop', 'set camera', 'play']);
     expect(pipeline.phase, PluginPipelinePhase.playing);
+  });
+
+  Future<void> leaveAndReturn() async {
+    pipeline.background();
+    await settle();
+    pipeline.foreground();
+    await settle();
+  }
+
+  test(
+    'a camera that does not open again is told, and the next return finds it',
+    () async {
+      await pipeline.start('camera');
+      plugin
+        ..answer = ((String call) async {
+          if (call == 'set camera') throw _failed('camera in use');
+        })
+        ..calls.clear();
+      await leaveAndReturn();
+      expect(plugin.calls, <String>[
+        'stop',
+        'set camera',
+      ], reason: 'no test picture');
+      expect(pipeline.phase, PluginPipelinePhase.failed);
+      expect(pipeline.problem, (
+        fault: PluginPipelineFault.source,
+        detail: 'camera in use',
+      ));
+
+      plugin
+        ..answer = ((_) async {})
+        ..calls.clear();
+      await leaveAndReturn();
+      expect(plugin.calls, <String>['stop', 'set camera', 'play']);
+      expect(pipeline.phase, PluginPipelinePhase.playing);
+    },
+  );
+
+  test(
+    'a camera that another app held at first is tried on the return',
+    () async {
+      plugin.answer = (String call) async {
+        if (call == 'set camera') throw _failed('camera in use');
+      };
+      await pipeline.start('camera');
+      expect(plugin.calls.last, 'play', reason: 'the next of the chain plays');
+      plugin
+        ..answer = ((_) async {})
+        ..calls.clear();
+      await leaveAndReturn();
+      expect(plugin.calls, <String>['stop', 'set camera', 'play']);
+    },
+  );
+
+  test('a stop or a pause under way holds on the return', () async {
+    for (final Future<void> Function() press in <Future<void> Function()>[
+      pipeline.stop,
+      pipeline.toggle,
+    ]) {
+      plugin.answer = (_) async {};
+      await pipeline.start('camera');
+      final Completer<void> slow = Completer<void>();
+      plugin
+        ..answer = ((_) => slow.future)
+        ..calls.clear();
+      final Future<void> pressed = press();
+      pipeline.background();
+      slow.complete();
+      await pressed;
+      await settle();
+      pipeline.foreground();
+      await settle();
+      expect(plugin.calls, isNot(contains('set camera')));
+      expect(pipeline.phase, PluginPipelinePhase.idle);
+    }
   });
 
   test('what a user paused or stopped stays so on the return', () async {
