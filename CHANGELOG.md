@@ -5,6 +5,17 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the GPU package checks run on the hub's functions
+
+- `verify-gpu-candidate.sh`, `profile-gpu-packages.sh` and `gpu-profile-metadata.py` use ANTfrastructure's checks for
+  finished packages. All three formats now go through one proof and one loop.
+- A packaged program sees no inherited `KATAGLYPHIS_*`, `ORT_*`, `MIGRAPHX_*` or `GST_*` setting at all. Before, a list
+  named the ones to clear.
+- `verify_detector_model.py` is gone: the hub's `verify_locked_files.py` checks the model files. It checks every file
+  that OxidANT's `models.lock` pins, not only the first model's three.
+- `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
+  `DirectML.dll`, and it needs no scratch folder.
+
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
 - `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
@@ -28,6 +39,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
+
+### 2026-12-22 — the emulator check shows how the app crashed
+
+- When the app dies on the emulator, the check prints how its crash report begins: the signal, the abort message and the
+  crashed thread. It printed the last 80 lines, and those are the other threads' stacks.
 
 ### 2026-12-22 — a board's power, measured at the wall
 

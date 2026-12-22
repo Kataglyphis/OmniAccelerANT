@@ -106,15 +106,13 @@ def validate_profile_contract(root: Path) -> None:
             "Rust and Dart bridge bindings are not the same generated pair"
         )
     hub = root / "third_party/ANTfrastructure"
-    require_text(
-        hub / "linux/scripts/lib/gpu-profile-env.sh", "gpu_without_migraphx_overrides()"
-    )
+    require_text(hub / "shared/python/gpu_artifact_metadata.py", "class Contract")
     require_text(
         hub / "shared/python/verify_ort_profile.py",
         "--min-runs",
         '"migraphx": "MIGraphX"',
     )
-    require_text(hub / "shared/python/compare_detector_parity.py", "--pairwise")
+    require_text(hub / "shared/python/compare_detector_parity.py", 'nargs="+"')
 
 
 def validate(root: Path) -> str:
@@ -150,25 +148,19 @@ def validate(root: Path) -> str:
         "ort_python_provider_file()",
         "ort_assert_plugin_module()",
         "stage_plugin_ep_notices()",
-        "verify_plugin_ep_notices()",
     )
     require_text(packaging / "check-ort-provenance.sh", "--library-path")
+    require_text(packaging / "ort-package-proof.sh", "ort_package_verify_gpu_tree()")
+    require_text(hub.parents[1] / "shared/python/verify_locked_files.py", "--before-staging")
     require_text(
-        packaging / "ort-package-proof.sh",
-        "ort_package_collect_libraries()",
-        "ort_package_verify_notices()",
-        "ort_wheel_proof_args()",
-        "--require-unstripped",
+        hub / "lib/gpu-profile-env.sh",
+        "gpu_package_env()",
+        "gpu_package_only()",
+        "gpu_package_open()",
     )
     require_text(packaging / "elf-closure.sh", "--direct-only", "--reject-source-root")
     require_text(packaging / "bundle-loader.sh", "--external-library-path", "--gcc-unwinder")
     require_text(packaging / "stage-ort-wheel-licenses.py", "--require-unstripped")
-    require_text(
-        packaging / "verify-ort-appimage-payload.sh",
-        "ort_wheel_proof_args",
-        "ort_assert_no_bundled_host_runtime",
-        "--nvidia-core",
-    )
     versions = hub / "01-core/versions.env"
     try:
         values = re.findall(
