@@ -97,6 +97,14 @@ t_case "a PLAYING before the last bus error does not excuse it"
 t_assert_rc 1 emulator STUB_LOGCAT="${healthy}I KataglyphisGStreamer: play set_state(PLAYING): SUCCESS\nE KataglyphisGStreamer: bus error: late\n"
 t_case "the app is gone after the wait"
 t_assert_rc 1 emulator STUB_PID=
+t_case "a dead app's report shows how its crash began, not only the other threads' stacks"
+tombstone="F DEBUG   : Cmdline: ${pkg}\nF DEBUG   : signal 6 (SIGABRT)\nF DEBUG   : Abort message: 'no such model'\nF DEBUG   :   #00 pc 0001 libfirst.so\n"
+others="$(seq 300 | sed 's/.*/F DEBUG   :   #01 pc 0002 libother.so\\n/' | tr -d '\n')"
+report="$(emulator STUB_PID= STUB_LOGCAT="${healthy}F DEBUG   : Cmdline: com.android.other\n${tombstone}${others}" 2>&1)"
+t_assert_contains "${report}" "Abort message: 'no such model'"
+t_assert_contains "${report}" 'libfirst.so'
+t_assert_rc 1 grep -q 'com.android.other' <<< "${report}"
+t_assert_contains "${report}" 'I flutter : frame detection: ort on xnnpack'
 t_case "the app crashed in Java while a pid lingers"
 t_assert_rc 1 emulator STUB_LOGCAT="E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: ${pkg}, PID: 4242\n"
 t_case "the app took a fatal signal"

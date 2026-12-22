@@ -29,6 +29,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — the emulator check shows how the app crashed
+
+- When the app dies on the emulator, the check prints how its crash report begins: the signal, the abort message and the
+  crashed thread. It printed the last 80 lines, and those are the other threads' stacks.
+
 ### 2026-12-22 — a board's power, measured at the wall
 
 - `scripts/linux/observant/bench/plug_power.py` runs a command and averages what a smart plug with Tasmota shows
