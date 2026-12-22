@@ -27,6 +27,3 @@ concurrency:
 jobs:
   pins:
     uses: Kataglyphis/ANTfrastructure/.github/workflows/submodule-pins.yml@develop
-    with:
-      # Pinned so a hub default change cannot move the lane: the pin suite runs under the image's Pester.
-      pester-version: '6.2.0'

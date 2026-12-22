@@ -9,6 +9,20 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
   nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
+### 2026-12-22 — lock file maintenance
+
+- Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
+  regenerated for the new versions.
+
+### 2026-12-22 — the container wrapper is the hub's template
+
+- `scripts/linux/run-in-container.sh` is ANTfrastructure's `run-in-container-sh` template, declared in
+  `.antfrastructure-shared.manifest` so the shared-config check compares it. Only its `RUN_IN_CONTAINER_ARGS` line is
+  this repository's: the `omni-build`, `omni-pub-cache`, `omni-oxidant-target` and `omni-sccache` volumes, as before.
+- `submodule-pins.yml` stops pinning Pester 6.2.0; the hub's workflow reads `PESTER_VERSION` from its `versions.env`.
+- The Pester suites run at the hub's `PESTER_VERSION` instead of a copied 6.2.0. `windows-arm64.yml`'s
+  `ort-runner-suite` job is now ANTfrastructure's `cmake-product-pester.yml` on `windows-11-arm`. The x64 lane's suite
+  step drops its `version:` line, and its named model-lock step reads the pin from the hub's `versions.env`.
 
 ### 2026-12-22 — a finer look, from ANThology
 

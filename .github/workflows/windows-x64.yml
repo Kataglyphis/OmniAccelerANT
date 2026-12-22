@@ -337,14 +337,15 @@ jobs:
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-pester-suite@develop
         with:
           path: scripts/windows/tests
-          version: '6.2.0'
 
       # The suite above prints totals only; this one's case names are the model-lock proof.
       - name: Model file names follow the lock (named)
         shell: pwsh
         run: |
           Import-Module (Resolve-Path -LiteralPath 'third_party/ANTfrastructure/windows/scripts/modules/WindowsCi.ModuleBootstrap.psm1').Path -ErrorAction Stop
-          $null = Install-PinnedPowerShellModule -Name Pester -Version '6.2.0' -SkipPublisherCheck
-          Import-Module Pester -RequiredVersion 6.2.0 -ErrorAction Stop
+          # The hub's pin, as the suite above runs it, not a copy of it.
+          $pester = (Select-String -LiteralPath 'third_party/ANTfrastructure/linux/scripts/01-core/versions.env' -Pattern '^PESTER_VERSION=(\S+)').Matches[0].Groups[1].Value
+          $null = Install-PinnedPowerShellModule -Name Pester -Version $pester -SkipPublisherCheck
+          Import-Module Pester -RequiredVersion $pester -ErrorAction Stop
           $result = Invoke-Pester -Path scripts/windows/tests/DetectorModelFile.Tests.ps1 -PassThru
           if ($result.FailedCount -ne 0 -or $result.FailedContainersCount -ne 0 -or $result.PassedCount -ne 4) { throw 'Model file name fixtures failed or did not all run' }
