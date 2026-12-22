@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the generated localizations follow Flutter 3.50.2
+
+- `lib/l10n/app_localizations.dart` is the file Flutter 3.50.2 writes. Before, `flutter pub get` on the next CI image
+  changed the tracked file, and the image's acceptance refuses a consumer that changes its own sources.
+
 ### 2026-12-22 — the GPU package checks run on the hub's functions
 
 - `verify-gpu-candidate.sh`, `profile-gpu-packages.sh` and `gpu-profile-metadata.py` use ANTfrastructure's checks for
@@ -15,6 +20,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   that OxidANT's `models.lock` pins, not only the first model's three.
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
+
+### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
+
+- `web.yml` installs the ObservANT MSIX on the x64 runner and on `windows-11-arm`, starts it through its alias and
+  removes it. Until now CI only read the package, since a container cannot install one.
+- `Test-OmniAccelerANTInstallers.ps1`, `Test-ObservANTWindows.ps1` and `Test-ObservANTMsix.ps1` install and remove
+  through ANTfrastructure's shared modules. The copies here are gone.
+- `Test-ObservANTMsix.ps1 -Install` therefore runs on a hosted runner only, no longer on a desktop.
+- A `-testcert.cer` that did not sign the MSIX beside it fails the check.
+- A failed uninstall now prints the end of its log, as a failed install did.
 
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
@@ -61,6 +76,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   on the X100 cores, 100 ms for SpacemiT's provider on the A100 cores. ObservANT still runs on the X100 cores.
 - `scripts/linux/observant/bench/half_precision.py` writes the half-precision model and fills in the `Clip` limits that
   SpacemiT's provider needs.
+
+### 2026-12-22 — the Linux Pester run needs no image
+
+- The pull request job that runs the Windows scripts' tests on Linux checks out the repository on the bare runner. It
+  pulled the 39 GB family image first: nine minutes for a test run of ten seconds.
 
 ### 2026-12-22 — only valid addresses from another camera
 
