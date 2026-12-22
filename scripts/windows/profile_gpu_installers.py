@@ -9,23 +9,13 @@ import re
 import shutil
 import subprocess
 import sys
-import tempfile
-import zipfile
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gpu_process import run_process
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "third_party/ANTfrastructure/shared/python"))
 
-FLOOR = 15 * 1024**3 + 512 * 1024**2
-CUSHION = 1024**3
-MAX_EXPANDED = 4 * 1024**3
-
-
-def require_space(directory: Path, size: int) -> None:
-    if size <= 0 or size > MAX_EXPANDED:
-        raise ValueError("expanded size is outside the 4 GiB limit")
-    if shutil.disk_usage(directory).free - size < FLOOR + CUSHION:
-        raise ValueError("insufficient disk space for payload and 15.5 GiB floor")
+# ty resolves no import through the path above, so a static import fails the strict Python lane.
+payload = importlib.import_module("windows_installer_payload")
+run_process = importlib.import_module("windows_gpu_process").run_process
 
 
 def installer_names(names: list[str], vendor: str) -> list[str]:
@@ -46,25 +36,6 @@ def installer_names(names: list[str], vendor: str) -> list[str]:
     return sorted(names)
 
 
-def inspect_zip(path: Path, directory: Path) -> tuple[list[str], int]:
-    with zipfile.ZipFile(path) as archive:
-        entries = archive.infolist()
-        if not entries or any(
-            item.filename.startswith("/")
-            or "\\" in item.filename
-            or ":" in item.filename
-            or ".." in PurePosixPath(item.filename).parts
-            for item in entries
-        ):
-            raise ValueError("unsafe or empty package ZIP")
-        names = [item.filename for item in entries]
-        if len({name.casefold() for name in names}) != len(names):
-            raise ValueError("duplicate package ZIP entry")
-        total = sum(item.file_size for item in entries)
-    require_space(directory, total)
-    return names, total
-
-
 def payload_root(directory: Path) -> Path:
     executables = list(directory.rglob("omni_accelerant.exe"))
     if len(executables) != 1:
@@ -75,7 +46,9 @@ def payload_root(directory: Path) -> Path:
 def run_verifier(
     root: Path, device: str, index: str, evidence: Path, repo: Path
 ) -> None:
-    require_space(evidence.parent, 1)
+    payload.require_space(
+        evidence.parent, 1, floor=payload.DEFAULT_FLOOR, cushion=payload.DEFAULT_CUSHION, limit=payload.DEFAULT_MAX_EXPANDED
+    )
     evidence.mkdir()
     env = os.environ.copy()
     env["RUNNER_TEMP"] = str(evidence)
@@ -90,7 +63,7 @@ def run_verifier(
         index,
     ]
     run_process(command, timeout=900, env=env)
-    if shutil.disk_usage(evidence).free < FLOOR:
+    if shutil.disk_usage(evidence).free < payload.DEFAULT_FLOOR:
         raise ValueError("verifier output crossed the required disk floor")
 
 
@@ -140,50 +113,20 @@ def profile(
     names = installer_names([path.name for path in packages.iterdir()], vendor)
     msi = packages / next(name for name in names if name.endswith(".msi"))
     msix = packages / next(name for name in names if name.endswith(".msix"))
-    powershell = shutil.which("pwsh")
-    if not powershell:
-        raise ValueError("PowerShell 7 is required on the GPU runner")
-    size_script = repo / "scripts/windows/Get-MsiPayloadSize.ps1"
-    size = int(
-        subprocess.check_output(
-            [
-                powershell,
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                str(size_script),
-                str(msi),
-            ],
-            text=True,
-            timeout=30,
-        ).strip()
-    )
-    require_space(evidence, size)
     model = evidence / "text-model"
     subprocess.run(
         [sys.executable, "-I", str(repo / "third_party/ANTfrastructure/linux/scripts/lib/tiny-genai-model.py"),
          "--out", str(model)],
         check=True, stdout=subprocess.DEVNULL, timeout=120,
     )
-    with tempfile.TemporaryDirectory(prefix="omni-gpu-payload-", dir=evidence) as temp:
-        root = Path(temp) / "msi"
-        root.mkdir()
-        msiexec = Path(os.environ["SystemRoot"]) / "System32/msiexec.exe"
-        run_process(
-            [str(msiexec), "/a", str(msi), f"TARGETDIR={root}", "/qn", "/norestart"],
-            timeout=180,
-        )
-        run_verifier(root, device, index, evidence / "msi", repo)
-        run_app_checks(root, vendor, device, index, model, evidence / "msi", repo)
-    inspect_zip(msix, evidence)
-    with tempfile.TemporaryDirectory(prefix="omni-gpu-payload-", dir=evidence) as temp:
-        root = Path(temp) / "msix"
-        root.mkdir()
-        with zipfile.ZipFile(msix) as archive:
-            archive.extractall(root)
-        run_verifier(root, device, index, evidence / "msix", repo)
-        run_app_checks(root, vendor, device, index, model, evidence / "msix", repo)
+    size_script = repo / "third_party/ANTfrastructure/windows/scripts/diagnostics/Get-MsiPayloadSize.ps1"
+    for name, extracted in (
+        ("msi", payload.msi_payload(msi, evidence, size_script)),
+        ("msix", payload.msix_payload(msix, evidence)),
+    ):
+        with extracted as root:
+            run_verifier(root, device, index, evidence / name, repo)
+            run_app_checks(root, vendor, device, index, model, evidence / name, repo)
     write_results(evidence, vendor, repo)
 
 
@@ -197,7 +140,7 @@ def main() -> None:
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
     if args.mode == "plan":
-        names, size = inspect_zip(args.path, args.evidence)
+        names, size = payload.inspect_zip(args.path, args.evidence)
         print(
             json.dumps(
                 {"files": installer_names(names, args.vendor), "expanded_bytes": size}

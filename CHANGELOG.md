@@ -5,6 +5,46 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — a finer look, from ANThology
+
+- The app takes ANThology's `editorialTheme`, still seeded by the chosen colour: flat surfaces with hairline outlines,
+  tighter headings, one corner radius, 44 px buttons, slim scrollbars, and on a phone only the selected page's label.
+- Every page fades in and rises a little when it is opened, and keeps its state and scroll position.
+- A long page offers a button back to its top. The footer's links take 48 px taps, a footer heading wraps at large
+  text, and the command palette filters as you type where it used to throw.
+- The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
+
+### 2026-12-22 — the GPU installer profile extracts through the hub
+
+- `profile_gpu_installers.py` checks and extracts the MSI and MSIX with the hub's `windows_installer_payload.py`, and
+  both GPU scripts run processes through `windows_gpu_process.py`. `gpu_process.py`, its test and the profiler's own
+  ZIP and disk checks are gone. The hub's MSI extraction also quotes a target path with spaces, which this copy did not.
+
+### 2026-12-22 — the CI-image guard is the hub's
+
+- The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
+  this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
+
+### 2026-12-21 — the MSI size reader is the hub's
+
+- `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
+  `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
+
+### 2026-12-21 — googletest is pinned in the hub
+
+- Both plugin test builds take googletest from the hub's `cmake/FamilyDependencies.cmake`, the same release archive and
+  digest as before. The hub moves to `3c88216`.
+
+### 2026-12-21 — the Windows app compiles again
+
+- `record_windows` 2.4.0 relies on an implicit conversion that Flutter's `encodable_value.h` declares explicit, and clang-cl
+  refuses it. `windows/cmake/FixRecordWindows.cmake` compiles a corrected copy and warns once a release no longer needs it.
+
+### 2026-12-21 — the Windows lane saves its compiler cache
+
+- `windows-x64.yml` asked `hashFiles()` whether the build had filled `D:\ws\.ci-cache`. That function sees only the workspace
+  on the runner, so the answer was always no and the cache was never saved. A step now looks in the directory itself.
+
 ### 2026-12-17 — Cargokit re-synced from upstream
 
 - `rust_builder/cargokit/` is fzyzcjy/cargokit at `6f7144d1`, which its `README` now names. Upstream carries the Gradle 9

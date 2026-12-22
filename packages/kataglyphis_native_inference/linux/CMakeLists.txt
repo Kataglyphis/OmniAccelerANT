@@ -96,14 +96,9 @@ if(${include_${PROJECT_NAME}_tests})
     set(TEST_RUNNER "${PROJECT_NAME}_test")
     enable_testing()
 
-    # Add the Google Test dependency; EXCLUDE_FROM_ALL, so only the test target builds it.
-    include(FetchContent)
-    # The release asset, not a generated archive: GitHub publishes its digest, and uploaded bytes do not change.
-    FetchContent_Declare(
-      googletest
-      URL https://github.com/google/googletest/releases/download/v1.18.0/googletest-1.18.0.tar.gz
-      URL_HASH SHA256=6e3191c1455468b3fc35a417fb565c1c5071aee1b7e7f85e30cf48a98d37d8b5
-      EXCLUDE_FROM_ALL)
+    # The hub pins googletest; EXCLUDE_FROM_ALL, so only the test target builds it.
+    include(FamilyDependencies)
+    kataglyphis_declare_dependencies(googletest)
     # A normal variable, so this googletest installs nothing into the bundle and leaves the cache alone.
     set(INSTALL_GTEST OFF)
 

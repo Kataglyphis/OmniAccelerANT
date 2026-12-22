@@ -4,7 +4,6 @@
 
 import importlib.util
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -39,7 +38,7 @@ class ProfileInstallers(unittest.TestCase):
             package.writestr("resources/", b"")
             package.writestr("omni_accelerant.exe", b"MSIX fixture")
 
-    def test_selected_vendor_names_and_measured_space(self):
+    def test_selected_vendor_names(self):
         self.assertEqual(PROFILE.installer_names(self.names, "amd"), sorted(self.names))
         for vendor, names in (
             ("nvidia", self.names),
@@ -47,22 +46,6 @@ class ProfileInstallers(unittest.TestCase):
         ):
             with self.subTest(vendor=vendor), self.assertRaises(ValueError):
                 PROFILE.installer_names(names, vendor)
-        archive = self.root / "candidate.zip"
-        with zipfile.ZipFile(archive, "w") as output:
-            for name in self.names:
-                output.write(self.packages / name, name)
-        names, size = PROFILE.inspect_zip(archive, self.root)
-        self.assertEqual(set(names), set(self.names))
-        self.assertGreater(size, 0)
-        with (
-            mock.patch.object(
-                PROFILE.shutil,
-                "disk_usage",
-                return_value=mock.Mock(free=PROFILE.FLOOR + PROFILE.CUSHION),
-            ),
-            self.assertRaises(ValueError),
-        ):
-            PROFILE.inspect_zip(archive, self.root)
 
     def test_msi_and_msix_profile_sequentially_and_cleanup(self):
         seen = []
@@ -70,20 +53,14 @@ class ProfileInstallers(unittest.TestCase):
         evidence.mkdir()
 
         def fake_extract(command, **_kwargs):
-            target = Path(
-                next(
-                    value.split("=", 1)[1]
-                    for value in command
-                    if value.startswith("TARGETDIR=")
-                )
-            )
+            target = Path(command.split('TARGETDIR="', 1)[1].split('"', 1)[0])
             (target / "omni_accelerant.exe").write_bytes(b"fixture")
 
         def fake_profile(root, device, index, output, repo):
             self.assertTrue((root / "omni_accelerant.exe").is_file())
             self.assertEqual((device, index, repo), ("directml", "2", ROOT))
             self.assertEqual(output.name, root.name)
-            self.assertEqual(len(list(evidence.glob("omni-gpu-payload-*"))), 1)
+            self.assertEqual(len(list(evidence.glob("gpu-installer-payload-*"))), 1)
             seen.append(root.name)
 
         def fake_checks(root, vendor, device, index, model, output, repo):
@@ -99,7 +76,7 @@ class ProfileInstallers(unittest.TestCase):
         with (
             mock.patch.object(PROFILE.shutil, "which", return_value="pwsh.exe"),
             mock.patch.object(PROFILE.subprocess, "check_output", return_value="100"),
-            mock.patch.object(PROFILE, "run_process", side_effect=fake_extract),
+            mock.patch.object(PROFILE.payload, "run_process", side_effect=fake_extract),
             mock.patch.object(PROFILE, "run_verifier", side_effect=fake_profile),
             mock.patch.object(PROFILE, "run_app_checks", side_effect=fake_checks),
             mock.patch.object(PROFILE, "write_results", side_effect=fake_results),
@@ -107,7 +84,7 @@ class ProfileInstallers(unittest.TestCase):
         ):
             PROFILE.profile(self.packages, "amd", "directml", "2", ROOT, evidence)
         self.assertEqual(seen, ["msi", "checks msi", "msix", "checks msix", "results"])
-        self.assertEqual(list(evidence.glob("omni-gpu-payload-*")), [])
+        self.assertEqual(list(evidence.glob("gpu-installer-payload-*")), [])
 
     def test_app_checks_run_the_gpu_and_fall_back_to_a_cpu_decode(self):
         stage = self.root / "payload/app"
@@ -149,37 +126,6 @@ class ProfileInstallers(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 PROFILE.profile(self.packages, vendor, device, index, ROOT, self.root)
-
-    @unittest.skipUnless(
-        os.name == "nt" and shutil.which("pwsh"),
-        "builds its MSI through the Windows Installer COM object",
-    )
-    def test_real_msi_file_table_size_without_installation(self):
-        # The hub's fixture writes a File table of 123 + 472 bytes and requires 595 from this reader as from its own.
-        fixture = (
-            ROOT
-            / "third_party/ANTfrastructure/windows/scripts/tests"
-            / "Test-WindowsInstallerPayloadFixture.ps1"
-        )
-        pwsh = shutil.which("pwsh")
-        if pwsh is None:
-            self.skipTest("pwsh left PATH after the skip check")
-        result = subprocess.run(
-            [
-                pwsh,
-                "-NoProfile",
-                "-NonInteractive",
-                "-File",
-                str(fixture),
-                "-AdditionalReader",
-                str(ROOT / "scripts/windows/Get-MsiPayloadSize.ps1"),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Windows MSI payload fixture passed", result.stdout)
 
 
 if __name__ == "__main__":
