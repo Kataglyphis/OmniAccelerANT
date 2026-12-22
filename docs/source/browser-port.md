@@ -24,7 +24,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
 | Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [licences.md](licences.md#the-web-builds-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
 | Provenance | One line, "backend on provider" | Nothing about local inference | A panel: see [Provenance](#provenance) | Medium |
-| Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads. `stream_page.dart`, `rust_webcam_view.dart` and `device_page.dart` have no `AppLocalizations` yet | Low |
+| Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads | Low |
 | About, blog, legal pages | Work | Work; `check-web-browser.sh` visits every route | No change. The About page's Rust `greet()` needs the core | Low |
 | Rust core (flutter_rust_bridge) | Must load | Optional, with a timeout; Firefox and Safari do not load it without isolation | Browser inference never needs the core | High |
 | `text_embed` | No Dart caller | None | Out of scope until a page uses it | Low |

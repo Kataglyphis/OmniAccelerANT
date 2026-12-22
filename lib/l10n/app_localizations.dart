@@ -2151,6 +2151,42 @@ abstract class AppLocalizations {
   /// **'This APK ships no detector, so nothing is detected'**
   String get streamDetectionNoModel;
 
+  /// No description provided for @streamStarting.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting'**
+  String get streamStarting;
+
+  /// No description provided for @streamPlaying.
+  ///
+  /// In en, this message translates to:
+  /// **'Playing'**
+  String get streamPlaying;
+
+  /// No description provided for @streamPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get streamPaused;
+
+  /// No description provided for @streamNoSourceWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'No video source worked (tried: {sources}). Last error: {error}'**
+  String streamNoSourceWorked(String sources, String error);
+
+  /// No description provided for @streamSourceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This video source does not work: {error}'**
+  String streamSourceFailed(String error);
+
+  /// No description provided for @streamCommandFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The player did not follow: {error}'**
+  String streamCommandFailed(String error);
+
   /// No description provided for @cameraStopped.
   ///
   /// In en, this message translates to:
