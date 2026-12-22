@@ -19,6 +19,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the container-guard test starts the lane scripts
+
+- The test that every lane entry refuses a host run starts each script now, through ANTfrastructure's
+  `t_assert_container_only`. Before, it searched them for the call.
+
 ### 2026-12-22 — one licence check for every package
 
 - Windows: every licence text of the app folder must be in the ZIP, the MSI and the MSIX. Before, ObservANT's ZIP was
