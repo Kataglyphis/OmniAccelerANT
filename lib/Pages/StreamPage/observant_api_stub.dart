@@ -11,6 +11,9 @@ String observantUrl(String path) => path;
 /// Only the web build asks an explicit ObservANT address.
 Widget? remoteObservantPanel() => null;
 
+/// Nor does a native build have the public site's line for one.
+Widget? remoteObservantTile(List<Widget> camera) => null;
+
 class _NoObservant implements ObservantApi {
   const _NoObservant();
 

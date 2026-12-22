@@ -10,8 +10,9 @@ import 'support/fake_remote_browser.dart';
 
 Future<RemoteObservantController> _pump(
   WidgetTester tester,
-  FakeRemoteBrowser browser,
-) async {
+  FakeRemoteBrowser browser, {
+  Widget Function(RemoteObservantController controller)? build,
+}) async {
   final controller = RemoteObservantController(browser);
   await tester.pumpWidget(
     MaterialApp(
@@ -24,7 +25,9 @@ Future<RemoteObservantController> _pump(
       locale: const Locale('en'),
       home: Scaffold(
         body: SingleChildScrollView(
-          child: RemoteObservantPanel(controller: controller),
+          child:
+              build?.call(controller) ??
+              RemoteObservantPanel(controller: controller),
         ),
       ),
     ),
@@ -134,6 +137,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(browser.saved, isNull);
     expect(find.textContaining('No address set'), findsOneWidget);
+  });
+
+  group('the public site', () {
+    Widget tile(RemoteObservantController controller) => RemoteObservantTile(
+      controller: controller,
+      camera: const <Widget>[Text('visits')],
+    );
+
+    testWidgets('keeps the address behind a line, and asks nothing before', (
+      tester,
+    ) async {
+      final browser = FakeRemoteBrowser();
+      await _pump(tester, browser, build: tile);
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.text('Connect your ObservANT camera'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('into a cat camera'), findsOneWidget);
+      expect(
+        find.textContaining('No address set'),
+        findsNothing,
+        reason: 'no ObservANT serves the public site',
+      );
+      expect(find.text('visits'), findsNothing);
+      expect(browser.probed, isEmpty);
+
+      await _connect(tester, 'http://192.168.1.20:8080');
+      expect(find.textContaining('Connected to Futtertrog'), findsOneWidget);
+      expect(find.text('visits'), findsOneWidget);
+    });
+
+    testWidgets('opens on a saved address, and shows no camera that is down', (
+      tester,
+    ) async {
+      final browser = FakeRemoteBrowser(saved: 'http://192.168.1.20:8080')
+        ..answer = (_) async => const ProbeTimeout();
+      await _pump(tester, browser, build: tile);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(find.textContaining('did not answer within'), findsOneWidget);
+      expect(find.text('visits'), findsNothing);
+    });
   });
 
   testWidgets('each invalid address names its own problem', (tester) async {

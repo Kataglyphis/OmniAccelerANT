@@ -12,12 +12,16 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 /// The AI page's route, as the rail's table spells it.
 const String aiPlaygroundRoute = '/aiPlayground';
 
+/// The camera page's route, as the rail's table spells it.
+const String streamRoute = '/stream';
+
 /// The Images page's route: off the rail, which has no room for a seventh entry on a phone.
 const String imageDetectionRoute = '/imageDetection';
 
 /// The targets that run the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
 const Set<AppTarget> imageDetectionTargets = <AppTarget>{
   AppTarget.web,
+  AppTarget.hosted,
   AppTarget.desktop,
 };
 

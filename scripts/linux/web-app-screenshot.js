@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-app-screenshot.js <URL> <out.png> [--size WxH] [--settle-ms N]: images/web-app.png in headless Chrome, the cookie notice pre-dismissed. See docs/source/project-operations.md
+// web-app-screenshot.js <URL> <out.png> [--size WxH] [--settle-ms N] [--tap X,Y]: images/web-app.png in headless Chrome, the cookie notice pre-dismissed. See docs/source/project-operations.md
 'use strict';
 
 const fs = require('node:fs');
@@ -22,12 +22,15 @@ function parseArgs(argv) {
       [opts.width, opts.height] = String(argv[++i]).split('x').map(Number);
     } else if (argv[i] === '--settle-ms') {
       opts.settleMs = Number(argv[++i]);
+    } else if (argv[i] === '--tap') {
+      opts.tap = String(argv[++i]).split(',').map(Number);
     } else {
       opts.rest.push(argv[i]);
     }
   }
-  if (opts.rest.length !== 2 || !/^https?:\/\//.test(opts.rest[0])) fail('usage: web-app-screenshot.js <URL> <out.png> [--size WxH] [--settle-ms N]');
+  if (opts.rest.length !== 2 || !/^https?:\/\//.test(opts.rest[0])) fail('usage: web-app-screenshot.js <URL> <out.png> [--size WxH] [--settle-ms N] [--tap X,Y]');
   if (![opts.width, opts.height, opts.settleMs].every((n) => Number.isInteger(n) && n >= 0)) fail('--size takes WxH and --settle-ms a whole number');
+  if (opts.tap && (opts.tap.length !== 2 || !opts.tap.every(Number.isFinite))) fail('--tap takes X,Y in pixels');
   [opts.url, opts.out] = opts.rest;
   return opts;
 }
@@ -53,6 +56,13 @@ async function main() {
     if (!ready) fail(`no ${READY} after ${READY_MS} ms: the app never started`);
     // Fonts and the first frames arrive after Flutter's view does.
     await sleep(opts.settleMs);
+    if (opts.tap) {
+      const [x, y] = opts.tap;
+      for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 });
+      // Off the button again, then as long as the answer may take.
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 1, y: 1 });
+      await sleep(opts.settleMs);
+    }
     const shot = await send('Page.captureScreenshot', { format: 'png' });
     fs.writeFileSync(opts.out, Buffer.from(shot.result.data, 'base64'));
     process.stdout.write(`web-app-screenshot: ${opts.url} -> ${opts.out} (${opts.width}x${opts.height})\n`);

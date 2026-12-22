@@ -322,13 +322,21 @@ by SHA-256. By hand in the CI image:
 `node third_party/ANTfrastructure/linux/scripts/check-live-site.js <site>/app/ --isolated`, and
 `curl -sI` on `/app/` and on `/app/main.dart.wasm`.
 
-The hosted build passes `--dart-define=OMNI_START_ROUTE=/aiPlayground`. The static host has no ObservANT, and the
-camera page would call `/healthz` and the `/webrtc-ws` signalling socket there, so the app opens on the local-AI page.
+The hosted build passes `--dart-define=OMNI_START_ROUTE=/aiPlayground`, which makes it the `hosted` target. No
+ObservANT serves the static host, so three things differ from the web build:
+
+- The app opens on the local-AI page.
+- `/stream` is `HostedStreamPage`, the rail's *Camera*: detection on the visitor's own camera. It opens no signalling
+  socket and asks for no `/healthz`. The ObservANT address waits in a closed line below; once it answers, the line shows
+  that camera's status, visits and figures.
+- ObservANT's settings have no page.
+
 `?lang=en` or `?lang=de` before the `#` picks the starting language, for example `/app/?lang=en#/aiPlayground`.
 Without it, the app starts in the browser's first language it offers, otherwise in its first one; the language
 menu changes it afterwards.
 `scripts/linux/web-app-screenshot.js <URL> images/web-app.png` takes the README's picture in the CI image. It sets
-the consent cookie first, so the cookie notice stays hidden as it does for a returning visitor.
+the consent cookie first, so the cookie notice stays hidden as it does for a returning visitor. `--tap X,Y` taps there
+first and waits again: the README's picture is the Images page after its example was tried.
 
 `/app/.htaccess` comes from the hub's template for isolated apps and sets:
 

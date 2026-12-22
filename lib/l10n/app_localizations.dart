@@ -1689,6 +1689,18 @@ abstract class AppLocalizations {
   /// **'Denied: {name}'**
   String visitQuestionsDenied(String name);
 
+  /// The public site's line that opens the address field.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your ObservANT camera'**
+  String get observantHostedTitle;
+
+  /// Above the address field on the public site, whose visitors may not know ObservANT.
+  ///
+  /// In en, this message translates to:
+  /// **'ObservANT turns a small computer with a camera into a cat camera. If one runs in your home, enter its address, such as http://catcam.local:8080.'**
+  String get observantHostedHelp;
+
   /// Heading of the Stream page's panel for an explicit ObservANT address (web only).
   ///
   /// In en, this message translates to:
@@ -1863,11 +1875,23 @@ abstract class AppLocalizations {
   /// **'Your camera'**
   String get cameraDetectionTitle;
 
+  /// What the camera page does, shown before the camera is on.
+  ///
+  /// In en, this message translates to:
+  /// **'The model finds people, animals and things live in your camera\'s picture. The picture stays in this browser.'**
+  String get cameraDetectionHint;
+
   /// No description provided for @cameraDetectionStart.
   ///
   /// In en, this message translates to:
   /// **'Detect on my camera'**
   String get cameraDetectionStart;
+
+  /// Beside the live picture until the first frame has been looked at.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model. The first time takes a moment.'**
+  String get cameraDetectionLoading;
 
   /// No description provided for @cameraDetectionStop.
   ///

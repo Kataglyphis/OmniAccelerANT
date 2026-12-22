@@ -125,6 +125,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   details*.
 - Every page that draws boxes names them in the page's language. Two names at the same corner stand one under the other;
   they used to cover each other.
+- On the public site the rail starts with *Camera*: detection on the visitor's own camera. The figures and filters stand
+  beside the picture, and until the first frame has been looked at the page says that the model loads. The page used to
+  open on an ObservANT address and a stream that nothing there could send. Whoever has an ObservANT at home connects it
+  in a closed line below. Its settings are no longer on that site's rail, for they work only on the camera's own page.
+- The Images page leads to the live camera with *Detect on my camera*.
 - An error says what happened and what to do, with the technical message small under it. When the browser's model
   cannot be planned, *Try again* asks once more.
 - Fixed: with Qwen3 saved as the browser's model, a late answer for SmolLM2 could show SmolLM2's size.

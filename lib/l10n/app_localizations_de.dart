@@ -982,6 +982,13 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get observantHostedTitle => 'Deine ObservANT-Kamera verbinden';
+
+  @override
+  String get observantHostedHelp =>
+      'ObservANT macht aus einem kleinen Rechner mit Kamera eine Katzenkamera. Läuft eine bei dir zu Hause, trage hier ihre Adresse ein, etwa http://catcam.local:8080.';
+
+  @override
   String get observantAddressTitle => 'ObservANT-Adresse';
 
   @override
@@ -1104,7 +1111,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cameraDetectionTitle => 'Deine Kamera';
 
   @override
+  String get cameraDetectionHint =>
+      'Das Modell erkennt Personen, Tiere und Gegenstände live im Bild deiner Kamera. Das Bild bleibt in diesem Browser.';
+
+  @override
   String get cameraDetectionStart => 'Auf meiner Kamera erkennen';
+
+  @override
+  String get cameraDetectionLoading =>
+      'Das Modell wird geladen. Beim ersten Mal dauert das einen Moment.';
 
   @override
   String get cameraDetectionStop => 'Kamera stoppen';

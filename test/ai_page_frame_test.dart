@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
 /// The AI pages reduced to their heading, in a router of their own.
@@ -24,8 +25,19 @@ GoRouter _router(String at) => GoRouter(
     ),
     GoRoute(
       path: imageDetectionRoute,
-      builder: (_, _) => const AiPageHeader(mode: AiMode.images),
+      builder: (_, _) => const Column(
+        children: <Widget>[
+          AiPageHeader(mode: AiMode.images),
+          DetectionStage(
+            hint: '',
+            pickLabel: 'Pick',
+            onPick: null,
+            onExample: null,
+          ),
+        ],
+      ),
     ),
+    GoRoute(path: streamRoute, builder: (_, _) => const Text('camera page')),
     GoRoute(
       path: speechToTextRoute,
       builder: (_, _) => const AiPageHeader(mode: AiMode.speech),
@@ -90,6 +102,17 @@ void main() {
     await tester.tap(find.text('Chat'));
     await tester.pumpAndSettle();
     expect((at(), _shown(tester)), (aiPlaygroundRoute, AiMode.chat));
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('from the Images page one button leads to the live camera', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+    await _pump(tester, imageDetectionRoute);
+    await tester.tap(find.byKey(const Key('detection-camera')));
+    await tester.pumpAndSettle();
+    expect(find.text('camera page'), findsOneWidget);
     debugDefaultTargetPlatformOverride = null;
   });
 
