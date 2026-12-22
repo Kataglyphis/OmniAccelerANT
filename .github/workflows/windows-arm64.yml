@@ -272,21 +272,9 @@ jobs:
           -AppDir $env:APP_DIR
           -TextModels (Join-Path $env:RUNNER_TEMP 'text-models')
 
-  # The x64 lane's Pester suite on the arm64 pwsh; byte fixtures, so it needs neither the natives nor a build.
+  # The x64 lane's Pester suite on the arm64 pwsh, through the hub's Pester lane; byte fixtures need no natives or build.
   ort-runner-suite:
     name: Runner ONNX Runtime glue (Pester, windows-11-arm)
-    runs-on: windows-11-arm
-    timeout-minutes: 15
-    steps:
-      # Top-level submodules suffice: the suite imports G6 from the hub via Resolve-BuildModule.ps1.
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          submodules: true
-
-      - name: Pester suite (scripts/windows/tests)
-        uses: Kataglyphis/ANTfrastructure/.github/actions/run-pester-suite@develop
-        with:
-          path: scripts/windows/tests
-          version: '6.2.0'
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/cmake-product-pester.yml@develop
+    with:
+      runs-on: windows-11-arm
