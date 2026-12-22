@@ -24,9 +24,10 @@ CI runs in the family's three tiers
 
 A change to Windows-, arm64-, Android- or
 web-only code asks for its lane in its commit message: `[ci windows]`, `[ci arm64]`, `[ci android]`,
-`[ci web]` or `[ci all]`. `on-request.yml` reads that token and starts the lanes.
-Its `badges` job then writes each lane's last result to `badges/<lane>.json` on the `gh-pages` branch, and the
-README's *On request* badges show it. Only develop's runs write it (`scripts/linux/ci/publish-lane-badges.sh`).
+`[ci web]` or `[ci all]`. `on-request.yml` reads that token and starts the lanes. Every Saturday at 05:41 UTC
+it runs all of them unasked, so none breaks unseen until the release.
+Its `badges` job then writes each lane's last result to `badges/<lane>.json` on the `gh-pages` branch, where the
+README's lane badges read it. Only develop's runs write it (`scripts/linux/ci/publish-lane-badges.sh`).
 
 `main` moves only by the owner's fast-forward, and every push to it is a release (`release.yml`).
 This repo's release steps: [Release Hygiene](project-operations.md#release-hygiene).
@@ -41,7 +42,7 @@ debugger.
 | `linux-x64.yml`, `linux-arm64.yml` | The native Linux lane per architecture; both call `reusable-linux.yml`. `linux-x64.yml` also runs the `frb-bindings` job and the agents-drift gate |
 | `windows-x64.yml`, `windows-arm64.yml` | The Windows lanes ([below](#the-windows-x64-lane)) |
 | `android.yml`, `web.yml` | The Android and web lanes; `web.yml` also runs the ObservANT package jobs |
-| `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for |
+| `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for; every lane on Saturdays |
 | `release.yml` | Every push to `main`; its `gpu-promote` job releases a GPU package only with the newest hand receipt |
 | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | Build unverified GPU candidates (NVIDIA and AMD x64; none for Linux arm64 NVIDIA), on request and from `release.yml` |
 | `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |

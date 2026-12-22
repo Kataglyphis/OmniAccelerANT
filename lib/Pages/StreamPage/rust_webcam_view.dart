@@ -16,6 +16,7 @@ import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 
 /// What the newest inference event said; empty while no session runs.
 @immutable
@@ -189,6 +190,13 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       (event) {
         if (!mounted) return;
         _events++;
+        if (profilingAvailable) {
+          ProfilingRecorder.instance.addDetection(
+            event.inferenceMs,
+            fps: event.fps,
+            detections: event.detections.length,
+          );
+        }
         _boxes.value = _overlayOf(event.detections);
         _live.value = _Live(
           detections: event.detections.length,

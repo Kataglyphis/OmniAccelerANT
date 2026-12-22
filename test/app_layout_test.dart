@@ -21,6 +21,8 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
     '/stream',
     '/device',
     '/aiPlayground',
+    // Debug and profile builds only, and tests run in debug.
+    '/profiling',
     '/landingPage',
     '/aboutMe',
   ],

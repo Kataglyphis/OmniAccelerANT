@@ -43,6 +43,14 @@ because its `initState` enumerated cameras synchronously. Without the flag the s
 still splits a frame into BUILD, LAYOUT, PAINT, SEMANTICS and garbage collection. A DevTools
 *Export timeline* file reads the same way.
 
+The app also shows its own times in debug and profile builds. The *Profiling*
+page in the desktop rail records how long each frame takes to build and to draw, how long the
+camera model needs per frame and how long each playground answer takes. It shows them as charts
+and a table per step, and it can export a trace for the Perfetto viewer. Press *Record*, use the
+page you want to measure and come back; the camera keeps running meanwhile. Release builds hold
+neither the page nor its recorder. `check-no-profiling.sh` proves that on the release snapshot and
+the APK, with the profile build of the performance test as the positive control.
+
 **Two tools measure what the boards really do**, which no runner can. Repeat them after a
 change that could cost time there, and compare with the baseline below.
 

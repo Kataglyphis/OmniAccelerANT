@@ -7,10 +7,12 @@ import 'package:omni_accelerant/Pages/AboutMePage/about_me_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/camera_settings_page.dart';
 import 'package:omni_accelerant/Pages/DevicePage/device_page.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 
 /// Builds one navigation page from the shared footer and the app's attributes.
 typedef AppPageBuilder = Widget Function(
@@ -105,6 +107,18 @@ final List<AppPage> appPages = <AppPage>[
     build: (footer, app, blog) =>
         AiPlaygroundPage(footer: footer, appAttributes: app),
   ),
+  // Debug and profile builds only; release tree-shakes the page and everything only it uses.
+  if (profilingAvailable)
+    AppPage(
+      route: '/profiling',
+      icon: Icons.speed_outlined,
+      selectedIcon: Icons.speed,
+      label: (l10n) => l10n.profilingNav,
+      // Android and the web follow with their own measurements.
+      runsOn: {AppTarget.desktop},
+      build: (footer, app, blog) =>
+          ProfilingPage(footer: footer, appAttributes: app),
+    ),
   AppPage(
     route: '/landingPage',
     icon: Icons.house_outlined,
