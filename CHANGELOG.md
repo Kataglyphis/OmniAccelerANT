@@ -73,6 +73,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   regenerate it. `licences-follow-renovate.yml` now commits the new list to Renovate's branch. The checks of that commit
   start with *Approve workflows to run* on the pull request.
 
+### 2026-12-22 — the local Dart check formats packages/ too
+
+- `Invoke-DartChecks.ps1` left out `packages/`, so a lane refused a file that the local check had passed.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list

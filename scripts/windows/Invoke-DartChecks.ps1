@@ -73,10 +73,10 @@ if (-not $Image) {
 }
 
 $formatCmd = if ($Fix) {
-	'dart format lib test integration_test test_driver'
+	'dart format lib test integration_test test_driver packages'
 } else {
 	# Not `dart format .`: it ignores analysis_options.yaml and rewrites third_party/ (AGENTS.md § 4).
-	'dart format --output=none --set-exit-if-changed lib test integration_test test_driver'
+	'dart format --output=none --set-exit-if-changed lib test integration_test test_driver packages'
 }
 
 $selected = @(
