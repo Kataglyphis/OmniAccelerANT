@@ -191,6 +191,17 @@ Matcher _failure(Object reason) =>
 
 void main() {
   group('the request', () {
+    test('a base URL that ends in / names the same path', () async {
+      final endpoint = _answering(<String>[
+        _whole(<String, Object?>{'content': 'Twice.'}),
+      ]);
+      await _collect(
+        EndpointChat(endpoint.post)
+            .complete(_settings.copyWith(baseUrl: '$_base//'), _hi),
+      );
+      expect(endpoint.posted.single.url, '$_base/v1/chat/completions');
+    });
+
     test('the chat body is POSTed to /v1/chat/completions', () async {
       final endpoint = _answering(<String>[
         _whole(<String, Object?>{'content': 'Twice.'}),

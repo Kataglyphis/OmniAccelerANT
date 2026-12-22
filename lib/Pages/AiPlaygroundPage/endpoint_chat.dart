@@ -228,7 +228,8 @@ class EndpointChat {
     String request,
     _Run run,
   ) => post(
-    '${settings.baseUrl}/v1/chat/completions',
+    // As the native client does: `http://host/` must not ask for `//v1`.
+    '${settings.baseUrl.replaceFirst(RegExp(r'/+$'), '')}/v1/chat/completions',
     <String, String>{
       'content-type': 'application/json',
       if (settings.apiKey.isNotEmpty)
