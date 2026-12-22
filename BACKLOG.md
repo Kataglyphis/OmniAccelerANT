@@ -724,6 +724,13 @@ CON294.
 
 ## Open — waiting on the owner
 
+- [b] **The docs build stays red until `:latest` is published again** (S, ★★★). Since 2026-12-07 the
+  hub's `stage-ort-web.py` takes only a schema 3 ONNX Runtime Web receipt. `:latest`
+  (`sha256:abb3030d…`, built 2026-11-26) still carries schema 2, so the docs build stops at
+  `ORT-WEB-STAGE FAIL: … not a schema 3 receipt` (nightly run 50947467090). No change here can fix it.
+  Blocked on whoever publishes the hub's `:latest` manifest. Done when `:latest` carries a schema 3
+  receipt and the docs run on `develop` is green.
+
 - [b] **False arrivals on the test Pi: nearly gone, one mark left.** On 2026-10-12 and 13 a drying rack at
   the bottom edge of the test Pi's frame made dozens of "visits" a day at 0.26 to 0.65, each
   with a clip encode, and one reached the phone. Since 2026-10-14 two fixes are in place:

@@ -5,11 +5,19 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-### 2026-12-22 — the browser camera turns off when you leave it
+### 2026-12-22 — a server address may end in a slash in the web chat
 
-- The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
-  or press Start twice while the browser is still asking, and switching cameras no longer runs two detection loops.
-- A camera that fails to open, or to give a frame, now says why instead of stopping without a word.
+- The web build asked for `//v1/chat/completions` when the server's address ended in `/`, which many servers refuse.
+
+### 2026-12-22 — a failed Approve or Deny keeps the question
+
+- When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
+  can be answered again. A camera that no longer waits for it says so and the card goes.
+
+### 2026-12-22 — lock file maintenance
+
+- Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
+  regenerated for the new versions.
 
 ### 2026-12-22 — the container wrapper is the hub's template
 
@@ -29,6 +37,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - A long page offers a button back to its top. The footer's links take 48 px taps, a footer heading wraps at large
   text, and the command palette filters as you type where it used to throw.
 - The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
+
+### 2026-12-22 — the browser camera turns off when you leave it
+
+- The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
+  or press Start twice while the browser is still asking, and switching cameras no longer runs two detection loops.
+- A camera that fails to open, or to give a frame, now says why instead of stopping without a word.
 
 ### 2026-12-22 — the GPU installer profile extracts through the hub
 
