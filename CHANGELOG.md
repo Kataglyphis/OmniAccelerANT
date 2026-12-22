@@ -29,6 +29,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   AppImage had its own path, which unpacked the image again for each of its nine texts. Now two calls do.
 - The packager names the file it wrote. `package_with_project_license` no longer works out four file names itself.
 
+### 2026-12-22 — the Windows detector parity check is the hub's
+
+- `check_gpu_detector_parity.py` names the app's executable and its command line. ANTfrastructure's
+  `check_detector_parity.py` checks the package's model files, photo, runtime and adapter and makes the runs.
+
 ### 2026-12-22 — the generated localizations follow Flutter 3.50.2
 
 - `lib/l10n/app_localizations.dart` is the file Flutter 3.50.2 writes. Before, `flutter pub get` on the next CI image
