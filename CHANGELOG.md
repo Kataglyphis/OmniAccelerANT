@@ -21,6 +21,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
+### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
+
+- `web.yml` installs the ObservANT MSIX on the x64 runner and on `windows-11-arm`, starts it through its alias and
+  removes it. Until now CI only read the package, since a container cannot install one.
+- `Test-OmniAccelerANTInstallers.ps1`, `Test-ObservANTWindows.ps1` and `Test-ObservANTMsix.ps1` install and remove
+  through ANTfrastructure's shared modules. The copies here are gone.
+- `Test-ObservANTMsix.ps1 -Install` therefore runs on a hosted runner only, no longer on a desktop.
+- A `-testcert.cer` that did not sign the MSIX beside it fails the check.
+- A failed uninstall now prints the end of its log, as a failed install did.
+
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
 - `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
