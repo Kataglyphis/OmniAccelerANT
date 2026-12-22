@@ -67,6 +67,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
   broke the page. It now uses only plain `http://` or `https://` origins, each once.
 
+### 2026-12-22 — the licence list follows Renovate
+
+- A pull request that moves a lock file or the OxidANT pin made the shipped licence list stale, and a person had to
+  regenerate it. `licences-follow-renovate.yml` now commits the new list to Renovate's branch. The checks of that commit
+  start with *Approve workflows to run* on the pull request.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list

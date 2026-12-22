@@ -17,3 +17,5 @@ firmware.yml
 gpu-receipt.yml
 python-refactor.yml
 retry-disk-refusal.yml
+# Runs on Renovate's own branches: no state of develop.
+licences-follow-renovate.yml

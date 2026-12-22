@@ -53,6 +53,7 @@ debugger.
 | `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |
 | `python-refactor.yml` | An on-demand preview that publishes nothing |
 | `renovate-entrypoint.yml` | Checks the Renovate wrapper and its config; it never applies an upgrade |
+| `licences-follow-renovate.yml` | Commits the regenerated [licence list](licences.md#the-third-party-inventory) to a Renovate branch that made it stale |
 | `submodule-pins.yml` | Runs the hub's pin suite when a gitlink moves |
 | `retry-disk-refusal.yml` | Re-runs a job that was refused for runner disk |
 
