@@ -676,17 +676,6 @@ name is under `lib/Pages/StreamPage/`.
   Playing; a stop on `AppLifecycleState.paused` and the last pipeline again on `resumed`; no `g_mutex` across a
   wait. Stays fixed by Dart tests on a faked `state` and by the emulator check of the first row.
 
-- [ ] **The plugin pipeline's state machine is widget code** (L, ★★). `stream_page.dart` keeps the pipeline state and
-  the fallback chain in the page's `State` with `setState` (91-99, 217-324). There is no busy guard: two source
-  presses overlap, the first one's `play()` then fails with `command_failed`, and its fallback can override the second
-  choice (217-284). Each test of it boots the whole app and waits 1 s of real time
-  (`test/support/stream_page_app.dart:25-29`). First step: only this pipeline moves into a pure-Dart `PluginPipelineController`, a `ChangeNotifier`
-  over an `invoke` function with the phases idle, starting, playing, paused and failed, a busy guard and a typed
-  problem. The web controller (`stream_controller.dart`) and `RustWebcamView` stay as they are; one status widget
-  and its l10n keys for all three can follow. Stays fixed by controller tests with `fake_async` (overlapping
-  requests, a stop during a start) and a source test that fails on `invokeMethod(` under `lib/Pages`, beside
-  `test/plugin_channel_test.dart`'s `MethodChannel(` check (the typed `NativeInferenceChannel`, ca862f3).
-
 ## Open — oxidation roadmap
 
 The owner's decisions of 2026-11-21 on the oxidation review (D1 to D17, all as recommended): this app keeps
