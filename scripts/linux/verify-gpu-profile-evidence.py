@@ -38,12 +38,12 @@ def load_module(name, path):
     return module
 
 
-def read_object(path, unique, stage):
+def read_object(path, stage):
     with stage.open_regular(path) as stream:
         payload = stream.read(65537)
     if len(payload) > 65536:
         raise ValueError("invalid metadata file")
-    return json.loads(payload, object_pairs_hook=unique)
+    return json.loads(payload, object_pairs_hook=stage.receipt.unique_object)
 
 
 def require_equal(actual, expected, label):
@@ -55,18 +55,15 @@ def checked_metadata(repo, args, stage):
     meta = load_module(
         "omni_profile_metadata", repo / "scripts/linux/gpu-profile-metadata.py"
     )
-    expected = meta.identity()
-    candidate = read_object(args.candidate_metadata, meta.unique, stage)
-    evidence = read_object(args.evidence_metadata, meta.unique, stage)
-    meta.validate(candidate, expected, False)
-    meta.validate(evidence, expected, True)
-    for key in (*meta.IDENTITY, "artifact_id", "files"):
-        require_equal(evidence[key], candidate[key], key)
-    require_equal(
-        evidence["artifact_digest"].removeprefix("sha256:"),
-        candidate["artifact_digest"].removeprefix("sha256:"),
-        "candidate digest",
+    run = meta.metadata.identity()
+    candidate, evidence = (
+        meta.metadata.validate(read_object(path, stage), run, contract)
+        for path, contract in (
+            (args.candidate_metadata, meta.CANDIDATE),
+            (args.evidence_metadata, meta.EVIDENCE),
+        )
     )
+    meta.require_same_upload(evidence, candidate)
     require_equal(candidate["artifact_id"], args.candidate_id, "candidate ID")
     require_equal(
         candidate["artifact_digest"].removeprefix("sha256:"),
@@ -184,7 +181,7 @@ def verify_loader_traces(path, fmt, vendor, mode):
     locations = {
         "tar": rf"tar/{re.escape(variant)}-bundle/lib",
         "deb": rf"deb/opt/{re.escape(variant)}/lib",
-        "appimage": rf"image-tmp/appimage_extracted_[0-9a-f]{{32}}/usr/lib/{re.escape(variant)}/lib",
+        "appimage": rf"appimage-tmp/appimage_extracted_[0-9a-f]{{32}}/usr/lib/{re.escape(variant)}/lib",
     }
     pattern = re.compile(
         rf"^/(?:[^/\r\n]+/)*omni-gpu-packages\.[^/\r\n]+/{locations[fmt]}/libonnxruntime\.so(?:\.[0-9]+)*$"
@@ -219,19 +216,11 @@ def verify_profiles(shared, root, vendor):
                 "--min-runs",
                 "2",
             )
-        for left, right, pairwise in (
-            ("cpu-1", "cpu-2", False),
-            ("cpu-1", "gpu-1", False),
-            ("cpu-1", "gpu-2", False),
-            ("gpu-1", "gpu-2", True),
-        ):
-            tail = ("--pairwise",) if pairwise else ()
-            run(
-                shared / "compare_detector_parity.py",
-                path / f"{left}.json",
-                path / f"{right}.json",
-                *tail,
-            )
+        results = ("cpu-1", "cpu-2", "gpu-1", "gpu-2")
+        run(
+            shared / "compare_detector_parity.py",
+            *(path / f"{name}.json" for name in results),
+        )
 
 
 def verify_candidate_archive(stage, archive, candidate, root):

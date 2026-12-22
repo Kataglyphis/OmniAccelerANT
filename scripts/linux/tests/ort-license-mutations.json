@@ -552,52 +552,36 @@
   "why": "An AMD bundle must carry the plugin's licence texts and provenance."
  },
  {
-  "id": "consumer.omni-amd-package-module-is-the-images",
+  "id": "consumer.omni-package-runtime-proof",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  ort_assert_plugin_module \"$bundle/lib/$ORT_AMDGPU_EP_MODULE\" || return 1",
-  "replace": "  :",
+  "find": "  ort_package_verify_gpu_tree --plugin-notices \"$bundle/licenses/onnxruntime-ep-amdgpu\" \\\n",
+  "replace": "  : \\\n",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "A finished AMD package's plugin module must be the image's, byte for byte."
+  "why": "Every finished package's runtime, plugin module and texts go through the hub's proof."
  },
  {
   "id": "consumer.omni-amd-package-texts-are-the-images",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  verify_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$bundle/licenses/onnxruntime-ep-amdgpu\" || return 1",
-  "replace": "  :",
+  "find": "  ort_package_verify_gpu_tree --plugin-notices \"$bundle/licenses/onnxruntime-ep-amdgpu\" \\\n",
+  "replace": "  ort_package_verify_gpu_tree \\\n",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "A finished AMD package's plugin texts must be the image's."
  },
  {
-  "id": "consumer.omni-amd-package-no-in-tree-provider",
+  "id": "consumer.omni-package-model-is-the-locked-one",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "    [[ ! -e \"$file\" ]] || { echo 'An AMD package carries an in-tree ONNX Runtime provider' >&2; return 1; }",
-  "replace": "    :",
+  "find": "  python3 -I \"$repo/scripts/windows/verify_detector_model.py\" \"$hub/lib/fetch-data-lock.py\" \\\n",
+  "replace": "  : \\\n",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "A finished AMD package with an in-tree provider must be refused, even one a wheel matches."
+  "why": "Every finished package carries the locked detector model and its notices."
  },
  {
-  "id": "consumer.omni-amd-core-is-the-stripped-twin",
+  "id": "consumer.omni-appimage-tree",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "    modules=(\"$ORT_AMDGPU_EP_MODULE\") exact=()",
-  "replace": "    modules=(\"$ORT_AMDGPU_EP_MODULE\")",
+  "find": "verify_format appimage \"$GPU_IMAGE\" \"usr/lib/$GPU_VARIANT\"",
+  "replace": ":",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "An AMD package's CPU core is the wheel's library stripped; asking for exact bytes refuses every real package."
- },
- {
-  "id": "consumer.omni-nvidia-core-is-the-wheels-bytes",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  local -a libs=() cores=(libonnxruntime.so) modules=(libonnxruntime_providers_shared.so libonnxruntime_providers_cuda.so) exact=(--require-unstripped)",
-  "replace": "  local -a libs=() cores=(libonnxruntime.so) modules=(libonnxruntime_providers_shared.so libonnxruntime_providers_cuda.so) exact=()",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "An NVIDIA package must still carry its wheel's exact bytes."
- },
- {
-  "id": "consumer.omni-amd-appimage-tree",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  verify_tree \"$work/appimage-tree/squashfs-root\" \"$work/appimage-tree/squashfs-root/usr/lib/$variant\"",
-  "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "An AMD AppImage gets the same payload proof as the tar and the DEB."
+  "why": "An AppImage gets the same payload proof as the tar and the DEB."
  },
  {
   "id": "consumer.omni-amd-closure-runs-twice",
@@ -698,8 +682,8 @@
  {
   "id": "consumer.omni-amd-profile-unsets-plugin-root",
   "target": "scripts/linux/profile-gpu-candidate.sh",
-  "find": "    -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u ORT_AMDGPU_EP_ROOT -u KATAGLYPHIS_ONNX_BACKEND -u KATAGLYPHIS_ORT_DEVICE",
-  "replace": "    -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u KATAGLYPHIS_ONNX_BACKEND -u KATAGLYPHIS_ORT_DEVICE",
+  "find": "  start=(gpu_package_env ",
+  "replace": "  start=(gpu_without_migraphx_overrides env ",
   "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
   "why": "The card profile must run the package's own plugin module, not one a host variable names."
  },
@@ -842,34 +826,26 @@
  {
   "id": "consumer.omni-nvidia-core-bare-soname",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "cores=(libonnxruntime.so) modules=",
-  "replace": "cores=(libonnxruntime.so libonnxruntime.so.1) modules=",
+  "find": "cores=(libonnxruntime.so)\n",
+  "replace": "cores=(libonnxruntime.so libonnxruntime.so.1)\n",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An NVIDIA bundle stages only the bare soname ort dlopens; requiring .so.1 refused every real candidate."
  },
  {
   "id": "consumer.omni-amd-core-versioned-soname",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": " exact=() cores+=(libonnxruntime.so.1)\n",
-  "replace": " exact=()\n",
+  "find": "[[ \"$GPU_PROVIDER\" == cuda ]] || cores+=(libonnxruntime.so.1)",
+  "replace": ":",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "AMD's plugin module imports libonnxruntime.so.1; an AMD bundle without it cannot load the module."
  },
  {
-  "id": "consumer.omni-nvidia-appimage-bare-core",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  bash \"$hub/verify-ort-appimage-payload.sh\" --nvidia-core libonnxruntime.so \"$image\" \"$arch\" \\\n",
-  "replace": "  bash \"$hub/verify-ort-appimage-payload.sh\" \"$image\" \"$arch\" \\\n",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "The NVIDIA AppImage ships only the bare soname; without the option the hub check refuses every real candidate."
- },
- {
-  "id": "consumer.omni-preflight-nvidia-core",
+  "id": "consumer.omni-preflight-package-proof",
   "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "        \"ort_assert_no_bundled_host_runtime\",\n        \"--nvidia-core\",\n",
-  "replace": "        \"ort_assert_no_bundled_host_runtime\",\n",
+  "find": "    require_text(packaging / \"ort-package-proof.sh\", \"ort_package_verify_gpu_tree()\")\n",
+  "replace": "",
   "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "No image is pulled for a hub whose AppImage check cannot take the bare core."
+  "why": "No image is pulled for a hub without the proof every finished package goes through."
  },
  {
   "id": "consumer.omni-nvidia-packaged-bundle-by-provider",
@@ -906,9 +882,17 @@
  {
   "id": "consumer.omni-gpu-profile-collects-results",
   "target": "scripts/linux/profile-gpu-packages.sh",
-  "find": "python3 -I \"$script_dir/gpu_hand_results.py\" collect \"$evidence\" --tuple \"linux-$vendor-$arch\"",
+  "find": "python3 -I \"$GPU_SCRIPT_DIR/gpu_hand_results.py\" collect \"$evidence\" --tuple \"linux-$2-$3\"",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
   "why": "The webcam and decode providers are graded across the formats and filed beside the receipt (TP-W1.5)."
+ },
+ {
+  "id": "consumer.omni-gpu-evidence-names-its-candidate",
+  "target": "scripts/linux/gpu-profile-metadata.py",
+  "find": "        if left != right:\n",
+  "replace": "        if False:\n",
+  "test": "python3 -I scripts/linux/tests/test-gpu-profile-metadata.py",
+  "why": "A card run's evidence counts only for the candidate upload it was made from."
  }
 ]

@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the GPU package checks run on the hub's functions
+
+- `verify-gpu-candidate.sh`, `profile-gpu-packages.sh` and `gpu-profile-metadata.py` use ANTfrastructure's checks for
+  finished packages. All three formats now go through one proof and one loop.
+- A packaged program sees no inherited `KATAGLYPHIS_*`, `ORT_*`, `MIGRAPHX_*` or `GST_*` setting at all. Before, a list
+  named the ones to clear.
+
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
 - `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also

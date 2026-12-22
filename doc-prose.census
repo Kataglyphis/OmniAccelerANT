@@ -19,9 +19,9 @@ docs/source/browser-port.md | avg-sentence | 15.5
 docs/source/browser-port.md | long-share | 5.8
 docs/source/browser-port.md | ids-per-k | 0.0
 docs/source/browser-port.md | bold-per-k | 2.9
-docs/source/camera-native.md | avg-sentence | 22.2
+docs/source/camera-native.md | avg-sentence | 22.1
 docs/source/camera-native.md | long-share | 22.2
-docs/source/camera-native.md | ids-per-k | 6.4
+docs/source/camera-native.md | ids-per-k | 6.1
 docs/source/camera-native.md | bold-per-k | 7.8
 docs/source/camera-performance.md | avg-sentence | 16.7
 docs/source/camera-performance.md | long-share | 9.3
