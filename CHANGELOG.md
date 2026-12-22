@@ -77,6 +77,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
   nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
 
+### 2026-12-22 — on Android the Stream page notices a camera that stops
+
+- While the page says *Playing* it asks the plugin every 2 s whether pictures still come. An error, the end of the
+  source or 5 s without a frame ends that with a message and *Retry*. Android's camera source tells nobody when another
+  app takes the camera, so the silence is the only sign.
+- In the background the page gives the camera back, and it starts again when the app returns.
+- Leaving the page during a slow start no longer freezes the app for up to 15 s. A stop or another source ends such a
+  start at once, too.
+
 ### 2026-12-22 — the CI-image guard is the hub's
 
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;

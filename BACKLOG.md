@@ -664,18 +664,6 @@ name is under `lib/Pages/StreamPage/`.
   the APK; its Gradle command is untested and its time not measured. Done 2026-12-08: `android-kotlin.yml` (dispatch
   only) runs `scripts/linux/ci/kotlin-loop.sh`; the plugin's JVM test passed in the image in 144 s without the APK (PR #91).
 
-- [ ] **On Android a camera that dies still shows "Playing"** (M, ★★). Read from the code, on no device. After the
-  start nothing reads the GStreamer bus: `android/src/main/cpp/gstreamer_native.cpp` reads it only inside a failing
-  call (686, 706, 750), `logBusMessages` (117-150) has no caller, and "Playing" is Dart's own bool. The lifecycle is
-  watched only to retry a start the camera permission stopped (`didChangeAppLifecycleState`, 091d3bf), so nothing
-  stops the pipeline in the background. Closing the activity during a slow start can
-  freeze it for up to 15 s: `onDetachedFromEngine` disposes on the platform thread and waits for `g_mutex`, which a
-  waiting `setPipeline` holds. The first step is done (2026-11-16): `play()` answers false when its wait runs out,
-  which reaches Dart as the existing play error instead of "Playing", and the texts say 15 s. Next: a
-  `state` method that returns the pipeline state and drains the bus errors, asked every 2 s while the page says
-  Playing; a stop on `AppLifecycleState.paused` and the last pipeline again on `resumed`; no `g_mutex` across a
-  wait. Stays fixed by Dart tests on a faked `state` and by the emulator check of the first row.
-
 ## Open — oxidation roadmap
 
 The owner's decisions of 2026-11-21 on the oxidation review (D1 to D17, all as recommended): this app keeps

@@ -2187,6 +2187,12 @@ abstract class AppLocalizations {
   /// **'The player did not follow: {error}'**
   String streamCommandFailed(String error);
 
+  /// No description provided for @streamDied.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture stopped: {error}'**
+  String streamDied(String error);
+
   /// No description provided for @cameraStopped.
   ///
   /// In en, this message translates to:

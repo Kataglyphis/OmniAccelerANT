@@ -352,6 +352,7 @@
   "streamNoSourceWorked": "Keine Videoquelle hat funktioniert (versucht: {sources}). Letzter Fehler: {error}",
   "streamSourceFailed": "Diese Videoquelle funktioniert nicht: {error}",
   "streamCommandFailed": "Der Player hat nicht reagiert: {error}",
+  "streamDied": "Das Bild ist stehen geblieben: {error}",
   "cameraStopped": "Gestoppt",
   "detectionFound": "{count} gefunden",
   "@detectionFound": { "placeholders": { "count": { "type": "int" } } },

@@ -141,11 +141,14 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     textureId = _initNativeIfNeeded();
   }
 
-  /// Back from the system settings, a start the permission stopped is tried again.
+  /// Back in the app the picture goes on, and a start the permission stopped is tried again.
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed && _startProblem != null) {
-      _retryStart();
+    if (!_usePluginPipeline) return;
+    if (state == AppLifecycleState.paused) _pipeline.background();
+    if (state == AppLifecycleState.resumed) {
+      _pipeline.foreground();
+      if (_startProblem != null) _retryStart();
     }
   }
 
@@ -351,6 +354,8 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
             children: <Widget>[
               if (_pipeline.problem case final PluginPipelineProblem problem)
                 _buildErrorMessage(_problemText(problem)),
+              if (_pipeline.phase == PluginPipelinePhase.failed)
+                _buildRetry(_pipeline.start),
               _buildTextureWidget(),
               _buildPlaybackStatus(),
               _buildDetectionStatus(),
@@ -371,6 +376,11 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
 
   Widget _buildErrorMessage(String message) => StatusNotice.error(message);
 
+  Widget _buildRetry(VoidCallback retry) => ElevatedButton(
+    onPressed: retry,
+    child: Text(AppLocalizations.of(context)!.retryButton),
+  );
+
   String _problemText(PluginPipelineProblem problem) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     return switch (problem.fault) {
@@ -381,6 +391,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       ),
       PluginPipelineFault.source => l10n.streamSourceFailed(problem.detail),
       PluginPipelineFault.command => l10n.streamCommandFailed(problem.detail),
+      PluginPipelineFault.died => l10n.streamDied(problem.detail),
     };
   }
 
@@ -575,10 +586,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
         Wrap(
           spacing: 8,
           children: [
-            ElevatedButton(
-              onPressed: _retryStart,
-              child: Text(AppLocalizations.of(context)!.retryButton),
-            ),
+            _buildRetry(_retryStart),
             if (_startProblem == _StartProblem.permissionForever)
               OutlinedButton(
                 onPressed: openAppSettings,

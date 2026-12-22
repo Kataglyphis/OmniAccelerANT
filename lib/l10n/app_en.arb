@@ -695,6 +695,8 @@
   "@streamSourceFailed": {"placeholders": {"error": {"type": "String"}}},
   "streamCommandFailed": "The player did not follow: {error}",
   "@streamCommandFailed": {"placeholders": {"error": {"type": "String"}}},
+  "streamDied": "The picture stopped: {error}",
+  "@streamDied": {"placeholders": {"error": {"type": "String"}}},
   "cameraStopped": "Stopped",
   "detectionFound": "{count} found",
   "@detectionFound": { "placeholders": { "count": { "type": "int" } } },

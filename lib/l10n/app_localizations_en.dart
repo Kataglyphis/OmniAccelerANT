@@ -1324,6 +1324,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String streamDied(String error) {
+    return 'The picture stopped: $error';
+  }
+
+  @override
   String get cameraStopped => 'Stopped';
 
   @override
