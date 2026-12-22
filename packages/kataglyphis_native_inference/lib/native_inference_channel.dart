@@ -180,8 +180,8 @@ abstract final class NativeInferenceChannel {
   static Future<String?> diagnose() => channel.invokeMethod<String>('diagnose');
 
   /// Why the playing pipeline gives no more pictures, such as [silence] without one; null while they come (Android).
-  static Future<String?> pipelineFailure(Duration silence) => channel
-      .invokeMethod<String>('pipelineFailure', silence.inMilliseconds);
+  static Future<String?> pipelineFailure(Duration silence) =>
+      channel.invokeMethod<String>('pipelineFailure', silence.inMilliseconds);
 
   static Future<void> setColor(int r, int g, int b) =>
       channel.invokeMethod<void>('setColor', <int>[r, g, b]);
