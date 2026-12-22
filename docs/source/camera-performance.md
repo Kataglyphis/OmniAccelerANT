@@ -55,6 +55,11 @@ page. The Rust core times them (`crates/probes` in OxidANT). It does not see GSt
 conversion and scaling, nor the upload to the graphics card. Windows arm64 shows no parts, because
 its core is a prebuilt release library.
 
+The page also names the app's threads by the processor time they used. That covers what no probe
+times, such as GStreamer's own threads. Two charts show the processor and memory use of the app and
+the machine, and the graphics card's load. NVIDIA's driver library tells the card's figures. For
+other cards it is `amdgpu` on Linux and WMI on Windows.
+
 Release builds hold neither the page nor its recorder nor the core's probes. `check-no-profiling.sh`
 proves that on the release libraries and the APK. The profile build of the performance test is the
 positive control.

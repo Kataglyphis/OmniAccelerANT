@@ -2,18 +2,18 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-/// One line of a [ProfilingChart]: a value in milliseconds per sample, oldest first.
+/// One line of a [ProfilingChart]: a value per sample, oldest first.
 @immutable
 class ChartSeries {
   const ChartSeries({
     required this.label,
     required this.color,
-    required this.valuesMs,
+    required this.values,
   });
 
   final String label;
   final Color color;
-  final List<double> valuesMs;
+  final List<double> values;
 }
 
 /// The largest value of each of at most [buckets] slices, so a long recording keeps its spikes.
@@ -47,7 +47,8 @@ double gridStep(double top) {
           : 10);
 }
 
-const double _gutter = 56;
+/// Room for the axis labels, up to one like `10,000 MiB`.
+const double _gutter = 68;
 
 /// Lines over sample order, with an optional dashed limit and a crosshair under the pointer.
 class ProfilingChart extends StatefulWidget {
@@ -56,7 +57,7 @@ class ProfilingChart extends StatefulWidget {
     required this.series,
     required this.axisLabel,
     required this.format,
-    this.limitMs,
+    this.limit,
     this.limitLabel,
     this.height = 180,
   });
@@ -64,9 +65,9 @@ class ProfilingChart extends StatefulWidget {
   final List<ChartSeries> series;
   final String axisLabel;
 
-  /// Words a value in milliseconds for the axis, the limit and the pointer's readout.
-  final String Function(double ms) format;
-  final double? limitMs;
+  /// Words a value for the axis, the limit and the pointer's readout.
+  final String Function(double value) format;
+  final double? limit;
   final String? limitLabel;
   final double height;
 
@@ -85,7 +86,7 @@ class _ProfilingChartState extends State<ProfilingChart> {
         final double plot = math.max(constraints.maxWidth - _gutter, 1);
         final List<List<double>> lines = <List<double>>[
           for (final ChartSeries series in widget.series)
-            bucketMax(series.valuesMs, plot ~/ 2),
+            bucketMax(series.values, plot ~/ 2),
         ];
         final int length = lines.fold(
           0,
@@ -130,7 +131,7 @@ class _ProfilingChartState extends State<ProfilingChart> {
                         series.color,
                     ],
                     index: index,
-                    limitMs: widget.limitMs,
+                    limit: widget.limit,
                     limitLabel: widget.limitLabel,
                     format: widget.format,
                     grid: theme.colorScheme.outlineVariant,
@@ -182,7 +183,7 @@ class _LinePainter extends CustomPainter {
     required this.lines,
     required this.colors,
     required this.index,
-    required this.limitMs,
+    required this.limit,
     required this.limitLabel,
     required this.format,
     required this.grid,
@@ -195,9 +196,9 @@ class _LinePainter extends CustomPainter {
   final List<List<double>> lines;
   final List<Color> colors;
   final int? index;
-  final double? limitMs;
+  final double? limit;
   final String? limitLabel;
-  final String Function(double ms) format;
+  final String Function(double value) format;
   final Color grid;
   final Color axis;
   final Color surface;
@@ -206,9 +207,10 @@ class _LinePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final double? limit = this.limit;
     final double top = <double>[
       for (final List<double> line in lines) ...line,
-      limitMs ?? 0,
+      limit ?? 0,
       1,
     ].reduce(math.max);
     final double step = gridStep(top);
@@ -220,7 +222,7 @@ class _LinePainter extends CustomPainter {
       size.width,
       size.height - 2,
     );
-    double y(double ms) => plot.bottom - ms / axisTop * plot.height;
+    double y(double value) => plot.bottom - value / axisTop * plot.height;
     final int length = lines.fold(
       0,
       (int most, List<double> line) => math.max(most, line.length),
@@ -238,7 +240,6 @@ class _LinePainter extends CustomPainter {
     }
     canvas.drawLine(plot.bottomLeft, plot.bottomRight, Paint()..color = axis);
 
-    final double? limit = limitMs;
     if (limit != null) {
       final Paint dash = Paint()
         ..color = text.color!

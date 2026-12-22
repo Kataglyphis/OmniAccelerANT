@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
+import 'package:omni_accelerant/src/rust/api/profiling.dart'
+    show LoadSample, ThreadLoad;
 
 FrameTiming _frame(int number, {required int buildStartUs}) => FrameTiming(
   vsyncStart: buildStartUs - 100,
@@ -229,6 +231,50 @@ void main() {
     ]);
   });
 
+  test('the trace draws the load as counters and lists the threads', () {
+    final Map<String, dynamic> trace = jsonDecode(
+      chromeTrace(
+        const <ProfileSpan>[],
+        load: const <LoadSample>[
+          LoadSample(
+            atUs: 10.4,
+            appCpu: 12.5,
+            machineCpu: 40,
+            appMemoryMib: 300,
+            gpu: 75,
+            gpuMemoryMib: 2048,
+          ),
+          LoadSample(atUs: 20, appCpu: 1, appMemoryMib: 301),
+        ],
+        threads: const <ThreadLoad>[
+          ThreadLoad(name: 'worker', threads: 2, cpuMs: 900, coreShare: 90),
+        ],
+      ),
+    ) as Map<String, dynamic>;
+    final List<dynamic> counters = <dynamic>[
+      for (final dynamic event in trace['traceEvents'] as List<dynamic>)
+        if ((event as Map<String, dynamic>)['ph'] == 'C')
+          (event['name'], event['ts'], event['args'].toString()),
+    ];
+    expect(counters, <Object>[
+      ('CPU, percent of all cores', 10, '{app: 12.5, machine: 40.0}'),
+      ('Memory, MiB', 10, '{app: 300.0, graphics card: 2048.0}'),
+      ('Graphics card, percent', 10, '{all programs: 75.0}'),
+      ('CPU, percent of all cores', 20, '{app: 1.0}'),
+      ('Memory, MiB', 20, '{app: 301.0}'),
+    ]);
+    expect(
+      (trace['otherData'] as Map<String, dynamic>)['cpu_time_by_thread_name'],
+      <Map<String, Object>>[
+        <String, Object>{
+          'name': 'worker',
+          'threads': 2,
+          'cpu_ms': 900.0,
+          'percent_of_a_core': 90.0,
+        },
+      ],
+    );
+  });
   test('the trace times each span', () {
     final Map<String, dynamic> trace = jsonDecode(
       chromeTrace(<ProfileSpan>[

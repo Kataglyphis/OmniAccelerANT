@@ -746,5 +746,21 @@
   "profilingPartPreprocess": "Prepare the input",
   "profilingPartModel": "Run the model",
   "profilingPartPostprocess": "Read the output",
-  "profilingPartDelivery": "Hand it over to the app"
+  "profilingPartDelivery": "Hand it over to the app",
+  "profilingAppCpu": "Processor, this app, mean",
+  "profilingCard": "Graphics card, mean",
+  "profilingThreads": "Which threads of the app compute",
+  "profilingThreadsHint": "In percent of one processor core, over the whole recording. The names are the system's own.",
+  "profilingThreadDetail": "{time} of CPU time in {threads, plural, =1{one thread} other{{threads} threads}}",
+  "@profilingThreadDetail": {"placeholders": {"time": {"type": "String"}, "threads": {"type": "int"}}},
+  "profilingUnnamedThreads": "Without a name",
+  "profilingOtherThreads": "All others",
+  "profilingLoad": "Load, in percent of the whole machine",
+  "profilingLoadApp": "Processor, this app",
+  "profilingLoadMachine": "Processor, all programs",
+  "profilingLoadCard": "Graphics card, all programs",
+  "profilingLoadAxis": "One sample a second, oldest first; each point shows the highest",
+  "profilingMemory": "Memory",
+  "profilingMemoryApp": "This app",
+  "profilingMemoryCard": "Graphics card, all programs"
 }

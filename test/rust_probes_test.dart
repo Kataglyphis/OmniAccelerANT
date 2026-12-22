@@ -11,6 +11,8 @@ class _Core {
   double clock = 0;
   final List<bool> recordings = <bool>[];
   final List<rust.StageSpan> pending = <rust.StageSpan>[];
+  final List<rust.LoadSample> pendingLoad = <rust.LoadSample>[];
+  List<rust.ThreadLoad> threads = <rust.ThreadLoad>[];
 
   void measure(
     rust.PipelineStage stage,
@@ -35,6 +37,12 @@ class _Core {
       pending.clear();
       return spans;
     },
+    drainLoad: () {
+      final List<rust.LoadSample> load = pendingLoad.toList();
+      pendingLoad.clear();
+      return load;
+    },
+    threads: () => threads,
   );
 }
 
@@ -71,6 +79,53 @@ void main() {
     core.measure(rust.PipelineStage.publish, 700);
     await tester.pump(const Duration(seconds: 1));
     expect(recorder.spans, hasLength(2));
+  });
+
+  test('load samples move onto the recorder\'s clock, with the threads', () {
+    final _Core core = _Core()..clock = 400;
+    final ProfilingRecorder recorder = ProfilingRecorder(
+      now: () => 10000,
+      sources: <ProfilingSource>[RustProbes(api: core.api)],
+    )..start();
+    core
+      ..pendingLoad.add(
+        const rust.LoadSample(
+          atUs: 1500,
+          appCpu: 12.5,
+          machineCpu: 40,
+          appMemoryMib: 300,
+          gpu: 75,
+          gpuMemoryMib: 2048,
+        ),
+      )
+      ..threads = <rust.ThreadLoad>[
+        const rust.ThreadLoad(
+          name: 'worker',
+          threads: 2,
+          cpuMs: 900,
+          coreShare: 90,
+        ),
+      ];
+    recorder.stop();
+    expect(
+      recorder.load.single,
+      const rust.LoadSample(
+        atUs: 11100,
+        appCpu: 12.5,
+        machineCpu: 40,
+        appMemoryMib: 300,
+        gpu: 75,
+        gpuMemoryMib: 2048,
+      ),
+    );
+    expect(recorder.threads.single.name, 'worker');
+
+    recorder.start();
+    expect(recorder.load, isEmpty, reason: 'a new recording starts empty');
+    expect(recorder.threads, isEmpty);
+    recorder.stop();
+    recorder.addLoad(core.pendingLoad, core.threads);
+    expect(recorder.threads, isEmpty, reason: 'nothing records any more');
   });
 
   test('every stage has a step of its own', () {

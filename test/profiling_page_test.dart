@@ -15,6 +15,7 @@ import 'package:anthology/constants.dart';
 import 'package:anthology/user_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
@@ -24,6 +25,8 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
+import 'package:omni_accelerant/src/rust/api/profiling.dart'
+    show LoadSample, ThreadLoad;
 
 /// Keeps what the page offers for saving, or refuses it with [error].
 class _Files extends Fake implements FileActions {
@@ -323,6 +326,78 @@ void main() {
       lessThanOrEqualTo(tester.getTopLeft(model).dy),
       reason: 'a phone has no room for the name beside its bar',
     );
+  });
+
+  testWidgets('the load shows who computes, and how busy the machine is', (
+    WidgetTester tester,
+  ) async {
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
+    addTearDown(recorder.stop);
+    await _pump(tester, recorder: recorder);
+    expect(find.byType(LoadSections), findsNothing);
+
+    recorder.addLoad(
+      const <LoadSample>[
+        LoadSample(
+          atUs: 0,
+          appCpu: 10,
+          machineCpu: 40,
+          appMemoryMib: 300,
+          gpu: 60,
+          gpuMemoryMib: 2048,
+        ),
+        LoadSample(atUs: 1000000, appCpu: 20, appMemoryMib: 310),
+      ],
+      <ThreadLoad>[
+        const ThreadLoad(
+          name: 'worker',
+          threads: 4,
+          cpuMs: 1800,
+          coreShare: 90,
+        ),
+        const ThreadLoad(name: '', threads: 1, cpuMs: 900, coreShare: 45),
+        for (int i = 0; i < LoadSections.namedThreads; i++)
+          ThreadLoad(name: 'small $i', threads: 1, cpuMs: 20, coreShare: 1),
+      ],
+    );
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Time per step'), findsNothing, reason: 'no spans yet');
+    expect(find.text('Processor, this app, mean'), findsOneWidget);
+    expect(find.text('15.0 %'), findsOneWidget);
+    expect(find.text('60.0 %'), findsOneWidget, reason: 'the card\'s mean');
+
+    expect(find.text('worker'), findsOneWidget);
+    expect(find.text('Without a name'), findsOneWidget);
+    expect(find.text('small 9'), findsOneWidget);
+    expect(find.text('small 10'), findsNothing);
+    expect(find.text('All others'), findsOneWidget);
+    expect(find.text('2.0 %'), findsOneWidget, reason: 'two others of 1 %');
+    expect(find.byTooltip('1.8 s of CPU time in 4 threads'), findsOneWidget);
+
+    final List<ProfilingChart> charts = tester
+        .widgetList<ProfilingChart>(find.byType(ProfilingChart))
+        .toList();
+    expect(
+      charts.first.series.map((s) => (s.label, s.values.join(' '))),
+      <(String, String)>[
+        ('Processor, this app', '10.0 20.0'),
+        ('Processor, all programs', '40.0 40.0'),
+        ('Graphics card, all programs', '60.0 60.0'),
+      ],
+    );
+    expect(charts.last.series, hasLength(2));
+    expect(charts.last.format(2048), '2,048 MiB');
+  });
+
+  test('a figure no sample has draws no line', () {
+    const List<LoadSample> load = <LoadSample>[
+      LoadSample(atUs: 0, appCpu: 1, appMemoryMib: 1),
+      LoadSample(atUs: 1, appCpu: 2, appMemoryMib: 1, gpu: 7),
+      LoadSample(atUs: 2, appCpu: 3, appMemoryMib: 1),
+    ];
+    expect(loadLine(load, (s) => s.machineCpu), isNull);
+    expect(loadLine(load, (s) => s.gpu), <double>[7, 7, 7]);
+    expect(loadLine(load, (s) => s.appCpu), <double>[1, 2, 3]);
   });
 
   test('a long series keeps the largest value of each slice', () {

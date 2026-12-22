@@ -7,7 +7,7 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `from`
 
 /// The literal a release build must not hold, which the app's release check looks for; empty in release.
 String profilingMarker() =>
@@ -23,6 +23,61 @@ double profilingClockUs() =>
 /// Every span recorded since the last call.
 List<StageSpan> profilingDrain() =>
     RustLib.instance.api.crateApiProfilingProfilingDrain();
+
+/// Every load sample since the last call.
+List<LoadSample> profilingDrainLoad() =>
+    RustLib.instance.api.crateApiProfilingProfilingDrainLoad();
+
+/// The app's threads by name, the busiest first.
+List<ThreadLoad> profilingThreads() =>
+    RustLib.instance.api.crateApiProfilingProfilingThreads();
+
+/// What the app, the machine and its first graphics card used at one moment; one a second while recording.
+class LoadSample {
+  /// On [`profiling_clock_us`]'s clock, like the spans.
+  final double atUs;
+
+  /// In percent of all cores together, like the machine's.
+  final double appCpu;
+
+  /// None where the system keeps it to itself, as Android does.
+  final double? machineCpu;
+  final double appMemoryMib;
+
+  /// In percent, whoever uses the card; None without a driver that tells.
+  final double? gpu;
+  final double? gpuMemoryMib;
+
+  const LoadSample({
+    required this.atUs,
+    required this.appCpu,
+    this.machineCpu,
+    required this.appMemoryMib,
+    this.gpu,
+    this.gpuMemoryMib,
+  });
+
+  @override
+  int get hashCode =>
+      atUs.hashCode ^
+      appCpu.hashCode ^
+      machineCpu.hashCode ^
+      appMemoryMib.hashCode ^
+      gpu.hashCode ^
+      gpuMemoryMib.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LoadSample &&
+          runtimeType == other.runtimeType &&
+          atUs == other.atUs &&
+          appCpu == other.appCpu &&
+          machineCpu == other.machineCpu &&
+          appMemoryMib == other.appMemoryMib &&
+          gpu == other.gpu &&
+          gpuMemoryMib == other.gpuMemoryMib;
+}
 
 /// A stage of one camera frame's way through the core, as `kataglyphis_probes` names it.
 enum PipelineStage { capture, display, preprocess, model, postprocess, publish }
@@ -54,4 +109,36 @@ class StageSpan {
           startUs == other.startUs &&
           durationUs == other.durationUs &&
           frame == other.frame;
+}
+
+/// The CPU time of the app's threads of one name since the recording began.
+class ThreadLoad {
+  /// Linux keeps the first 15 characters.
+  final String name;
+  final int threads;
+  final double cpuMs;
+
+  /// In percent of one core.
+  final double coreShare;
+
+  const ThreadLoad({
+    required this.name,
+    required this.threads,
+    required this.cpuMs,
+    required this.coreShare,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^ threads.hashCode ^ cpuMs.hashCode ^ coreShare.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ThreadLoad &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          threads == other.threads &&
+          cpuMs == other.cpuMs &&
+          coreShare == other.coreShare;
 }

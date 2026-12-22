@@ -2474,6 +2474,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hand it over to the app'**
   String get profilingPartDelivery;
+
+  /// No description provided for @profilingAppCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor, this app, mean'**
+  String get profilingAppCpu;
+
+  /// No description provided for @profilingCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card, mean'**
+  String get profilingCard;
+
+  /// No description provided for @profilingThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Which threads of the app compute'**
+  String get profilingThreads;
+
+  /// No description provided for @profilingThreadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In percent of one processor core, over the whole recording. The names are the system\'s own.'**
+  String get profilingThreadsHint;
+
+  /// No description provided for @profilingThreadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} of CPU time in {threads, plural, =1{one thread} other{{threads} threads}}'**
+  String profilingThreadDetail(String time, int threads);
+
+  /// No description provided for @profilingUnnamedThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a name'**
+  String get profilingUnnamedThreads;
+
+  /// No description provided for @profilingOtherThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'All others'**
+  String get profilingOtherThreads;
+
+  /// No description provided for @profilingLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load, in percent of the whole machine'**
+  String get profilingLoad;
+
+  /// No description provided for @profilingLoadApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor, this app'**
+  String get profilingLoadApp;
+
+  /// No description provided for @profilingLoadMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor, all programs'**
+  String get profilingLoadMachine;
+
+  /// No description provided for @profilingLoadCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card, all programs'**
+  String get profilingLoadCard;
+
+  /// No description provided for @profilingLoadAxis.
+  ///
+  /// In en, this message translates to:
+  /// **'One sample a second, oldest first; each point shows the highest'**
+  String get profilingLoadAxis;
+
+  /// No description provided for @profilingMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get profilingMemory;
+
+  /// No description provided for @profilingMemoryApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app'**
+  String get profilingMemoryApp;
+
+  /// No description provided for @profilingMemoryCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card, all programs'**
+  String get profilingMemoryCard;
 }
 
 class _AppLocalizationsDelegate

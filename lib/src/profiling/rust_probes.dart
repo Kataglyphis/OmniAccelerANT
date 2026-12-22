@@ -10,6 +10,8 @@ typedef ProbeApi = ({
   void Function({required bool recording}) setRecording,
   double Function() clockUs,
   List<rust.StageSpan> Function() drain,
+  List<rust.LoadSample> Function() drainLoad,
+  List<rust.ThreadLoad> Function() threads,
 });
 
 final ProbeApi _coreApi = (
@@ -17,9 +19,11 @@ final ProbeApi _coreApi = (
   setRecording: rust.profilingSetRecording,
   clockUs: rust.profilingClockUs,
   drain: rust.profilingDrain,
+  drainLoad: rust.profilingDrainLoad,
+  threads: rust.profilingThreads,
 );
 
-/// The Rust core's stage spans, moved into the recorder while it records and placed on its clock.
+/// The Rust core's stage spans and load samples, moved into the recorder while it records and placed on its clock.
 class RustProbes implements ProfilingSource {
   RustProbes({this.interval = const Duration(milliseconds: 500), ProbeApi? api})
     : _api = api ?? _coreApi;
@@ -62,7 +66,19 @@ class RustProbes implements ProfilingSource {
         ),
       );
     }
+    final List<rust.LoadSample> load = _api.drainLoad();
+    if (load.isEmpty) return;
+    recorder.addLoad(load.map(_onRecordersClock), _api.threads());
   }
+
+  rust.LoadSample _onRecordersClock(rust.LoadSample sample) => rust.LoadSample(
+    atUs: sample.atUs + _offsetUs,
+    appCpu: sample.appCpu,
+    machineCpu: sample.machineCpu,
+    appMemoryMib: sample.appMemoryMib,
+    gpu: sample.gpu,
+    gpuMemoryMib: sample.gpuMemoryMib,
+  );
 
   static ProfileStep _step(rust.PipelineStage stage) => switch (stage) {
     rust.PipelineStage.capture => ProfileStep.capture,

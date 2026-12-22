@@ -5,6 +5,8 @@ import 'dart:ui' show FramePhase, FrameTiming;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:omni_accelerant/src/profiling/rust_probes.dart';
+import 'package:omni_accelerant/src/rust/api/profiling.dart'
+    show LoadSample, ThreadLoad;
 
 /// Whether this build measures itself: every build but release, whose tree shaking drops what only this guards.
 const bool profilingAvailable = !kReleaseMode;
@@ -86,6 +88,8 @@ class ProfilingRecorder {
   final List<ProfilingSource> sources;
 
   final ListQueue<ProfileSpan> _spans = ListQueue<ProfileSpan>();
+  final List<LoadSample> _load = <LoadSample>[];
+  List<ThreadLoad> _threads = const <ThreadLoad>[];
   bool _recording = false;
   int _startedUs = 0;
   int _stoppedUs = 0;
@@ -98,9 +102,17 @@ class ProfilingRecorder {
 
   List<ProfileSpan> get spans => List<ProfileSpan>.unmodifiable(_spans);
 
+  /// What the app and the machine used, a sample a second; empty without the Rust core's probes.
+  List<LoadSample> get load => List<LoadSample>.unmodifiable(_load);
+
+  /// The CPU time of the app's threads up to the last of [load], the busiest first.
+  List<ThreadLoad> get threads => _threads;
+
   void start() {
     if (_recording) return;
     _spans.clear();
+    _load.clear();
+    _threads = const <ThreadLoad>[];
     _startedUs = now();
     _recording = true;
     SchedulerBinding.instance.addTimingsCallback(addFrames);
@@ -123,6 +135,13 @@ class ProfilingRecorder {
     if (!_recording) return;
     if (_spans.length == capacity) _spans.removeFirst();
     _spans.add(span);
+  }
+
+  /// Newer samples, and what each thread has computed since the recording began.
+  void addLoad(Iterable<LoadSample> samples, List<ThreadLoad> threads) {
+    if (!_recording) return;
+    _load.addAll(samples);
+    _threads = threads;
   }
 
   /// A frame's build and raster run on two threads; the engine reports frames late, so older ones are left out.

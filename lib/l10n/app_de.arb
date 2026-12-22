@@ -401,5 +401,20 @@
   "profilingPartPreprocess": "Eingabe vorbereiten",
   "profilingPartModel": "Modell rechnen",
   "profilingPartPostprocess": "Ausgabe lesen",
-  "profilingPartDelivery": "An die App übergeben"
+  "profilingPartDelivery": "An die App übergeben",
+  "profilingAppCpu": "Prozessor, diese App, Mittel",
+  "profilingCard": "Grafikkarte, Mittel",
+  "profilingThreads": "Welche Threads der App rechnen",
+  "profilingThreadsHint": "In Prozent eines Prozessorkerns, über die ganze Aufzeichnung. Die Namen stammen vom System.",
+  "profilingThreadDetail": "{time} Rechenzeit in {threads, plural, =1{einem Thread} other{{threads} Threads}}",
+  "profilingUnnamedThreads": "Ohne Namen",
+  "profilingOtherThreads": "Alle übrigen",
+  "profilingLoad": "Auslastung, in Prozent des ganzen Rechners",
+  "profilingLoadApp": "Prozessor, diese App",
+  "profilingLoadMachine": "Prozessor, alle Programme",
+  "profilingLoadCard": "Grafikkarte, alle Programme",
+  "profilingLoadAxis": "Eine Messung je Sekunde, älteste zuerst; jeder Punkt zeigt die höchste",
+  "profilingMemory": "Speicher",
+  "profilingMemoryApp": "Diese App",
+  "profilingMemoryCard": "Grafikkarte, alle Programme"
 }

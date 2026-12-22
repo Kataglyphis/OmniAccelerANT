@@ -7,12 +7,15 @@ import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
+import 'package:omni_accelerant/src/rust/api/profiling.dart' show LoadSample;
 
 /// Where the time goes in debug and profile builds, over one recording of the [ProfilingRecorder].
 class ProfilingPage extends StatefulWidget {
@@ -86,7 +89,13 @@ class _ProfilingPageState extends State<ProfilingPage> {
         .replaceAll(':', '-');
     try {
       await files.saveBytes(
-        utf8.encode(chromeTrace(_recorder.spans)),
+        utf8.encode(
+          chromeTrace(
+            _recorder.spans,
+            load: _recorder.load,
+            threads: _recorder.threads,
+          ),
+        ),
         'omni-profile-$stamp.json',
         'application/json',
       );
@@ -102,6 +111,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
     final List<ProfileSpan> spans = _recorder.spans;
+    final bool empty = spans.isEmpty && _recorder.load.isEmpty;
     final int seconds = _recorder.elapsed.inSeconds;
     return SinglePage(
       footer: widget.footer,
@@ -142,17 +152,17 @@ class _ProfilingPageState extends State<ProfilingPage> {
                         ),
                       ),
                       OutlinedButton.icon(
-                        onPressed: spans.isEmpty ? null : _export,
+                        onPressed: empty ? null : _export,
                         icon: const Icon(Icons.download),
                         label: Text(l10n.profilingExport),
                       ),
                       if (_recorder.recording)
                         Text(l10n.profilingRecording(seconds))
-                      else if (spans.isNotEmpty)
+                      else if (!empty)
                         Text(l10n.profilingRecorded(seconds)),
                     ],
                   ),
-                  if (spans.isEmpty)
+                  if (empty)
                     Text(l10n.profilingEmpty)
                   else
                     ..._results(context, spans),
@@ -202,6 +212,18 @@ class _ProfilingPageState extends State<ProfilingPage> {
     final ProfileSpan? camera = steps[ProfileStep.detection]!.lastOrNull;
     final ProfileSpan? answer = steps[ProfileStep.answer]!.lastOrNull;
     final CameraPipeline? pipeline = CameraPipeline.of(spans);
+    final List<LoadSample> load = _recorder.load;
+    Widget? mean(
+      String label,
+      double? Function(LoadSample) figure,
+    ) => switch (loadLine(load, figure)) {
+      final List<double> values => _Tile(
+        label: label,
+        value:
+            '${number.format(values.reduce((a, b) => a + b) / values.length)} %',
+      ),
+      null => null,
+    };
 
     return <Widget>[
       Wrap(
@@ -245,39 +267,41 @@ class _ProfilingPageState extends State<ProfilingPage> {
               value: number.format(answer.args['tokens_per_second']),
             ),
           ],
+          ?mean(l10n.profilingAppCpu, (s) => s.appCpu),
+          ?mean(l10n.profilingCard, (s) => s.gpu),
         ],
       ),
       if (frames > 0)
-        _Section(
+        ProfilingSection(
           title: l10n.profilingFrameChart,
           child: ProfilingChart(
             series: <ChartSeries>[
               ChartSeries(
                 label: l10n.profilingStepUiBuild,
                 color: buildColor,
-                valuesMs: millis(ProfileStep.uiBuild),
+                values: millis(ProfileStep.uiBuild),
               ),
               ChartSeries(
                 label: l10n.profilingStepRaster,
                 color: rasterColor,
-                valuesMs: millis(ProfileStep.raster),
+                values: millis(ProfileStep.raster),
               ),
             ],
-            limitMs: budgetMs,
+            limit: budgetMs,
             limitLabel: l10n.profilingBudget(time(budgetMs)),
             axisLabel: l10n.profilingFrameAxis,
             format: time,
           ),
         ),
       if (camera != null)
-        _Section(
+        ProfilingSection(
           title: l10n.profilingDetectionChart,
           child: ProfilingChart(
             series: <ChartSeries>[
               ChartSeries(
                 label: l10n.profilingStepDetection,
                 color: detectionColor,
-                valuesMs: millis(ProfileStep.detection),
+                values: millis(ProfileStep.detection),
               ),
             ],
             axisLabel: l10n.profilingDetectionAxis,
@@ -290,45 +314,53 @@ class _ProfilingPageState extends State<ProfilingPage> {
           color: detectionColor,
           format: time,
         ),
-      _Section(
-        title: l10n.profilingSteps,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: <DataColumn>[
-              DataColumn(label: Text(l10n.profilingStep)),
-              for (final String column in <String>[
-                l10n.profilingCount,
-                l10n.profilingMedian,
-                l10n.profilingP90,
-                l10n.profilingP99,
-                l10n.profilingMax,
-                l10n.profilingTotal,
-              ])
-                DataColumn(label: Text(column), numeric: true),
-            ],
-            rows: <DataRow>[
-              for (final ProfileStep step in ProfileStep.values)
-                if (StepStats.of(steps[step]!.map((s) => s.durationUs))
-                    case final StepStats stats)
-                  DataRow(
-                    cells: <DataCell>[
-                      DataCell(Text(_stepName(l10n, step))),
-                      DataCell(Text('${stats.count}')),
-                      for (final int us in <int>[
-                        stats.medianUs,
-                        stats.p90Us,
-                        stats.p99Us,
-                        stats.maxUs,
-                        stats.totalUs,
-                      ])
-                        DataCell(Text(time(us / 1000))),
-                    ],
-                  ),
-            ],
+      if (load.isNotEmpty)
+        LoadSections(
+          load: load,
+          threads: _recorder.threads,
+          colors: (app: buildColor, machine: rasterColor, card: detectionColor),
+          time: time,
+        ),
+      if (spans.isNotEmpty)
+        ProfilingSection(
+          title: l10n.profilingSteps,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: DataTable(
+              columns: <DataColumn>[
+                DataColumn(label: Text(l10n.profilingStep)),
+                for (final String column in <String>[
+                  l10n.profilingCount,
+                  l10n.profilingMedian,
+                  l10n.profilingP90,
+                  l10n.profilingP99,
+                  l10n.profilingMax,
+                  l10n.profilingTotal,
+                ])
+                  DataColumn(label: Text(column), numeric: true),
+              ],
+              rows: <DataRow>[
+                for (final ProfileStep step in ProfileStep.values)
+                  if (StepStats.of(steps[step]!.map((s) => s.durationUs))
+                      case final StepStats stats)
+                    DataRow(
+                      cells: <DataCell>[
+                        DataCell(Text(_stepName(l10n, step))),
+                        DataCell(Text('${stats.count}')),
+                        for (final int us in <int>[
+                          stats.medianUs,
+                          stats.p90Us,
+                          stats.p99Us,
+                          stats.maxUs,
+                          stats.totalUs,
+                        ])
+                          DataCell(Text(time(us / 1000))),
+                      ],
+                    ),
+              ],
+            ),
           ),
         ),
-      ),
     ];
   }
 
@@ -362,7 +394,7 @@ class _PipelineSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     String time(int us) => format(us / 1000);
-    return _Section(
+    return ProfilingSection(
       title: l10n.profilingPipeline,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -433,26 +465,4 @@ class _Tile extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    ),
-  );
 }

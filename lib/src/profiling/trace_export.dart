@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
+import 'package:omni_accelerant/src/rust/api/profiling.dart'
+    show LoadSample, ThreadLoad;
 
 /// The literal a release binary must not hold; scripts/linux/check-no-profiling.sh reads it from this line.
 const String profilingMarker = 'omni-profiling-trace-v1';
@@ -35,10 +37,39 @@ int _trackOf(ProfileStep step) =>
       ((String, Set<ProfileStep>) track) => track.$2.contains(step),
     );
 
+/// A counter at one moment, which the viewer draws as a line for each of [values].
+Map<String, Object> _counter(
+  String name,
+  double atUs,
+  Map<String, double> values,
+) => <String, Object>{
+  'name': name,
+  'ph': 'C',
+  'pid': 1,
+  'ts': atUs.round(),
+  'args': values,
+};
+
 /// Chrome Trace Event JSON, which ui.perfetto.dev and chrome://tracing open.
-String chromeTrace(Iterable<ProfileSpan> spans) => jsonEncode(<String, Object>{
+String chromeTrace(
+  Iterable<ProfileSpan> spans, {
+  Iterable<LoadSample> load = const <LoadSample>[],
+  Iterable<ThreadLoad> threads = const <ThreadLoad>[],
+}) => jsonEncode(<String, Object>{
   'displayTimeUnit': 'ms',
-  'otherData': <String, String>{'producer': profilingMarker},
+  'otherData': <String, Object>{
+    'producer': profilingMarker,
+    if (threads.isNotEmpty)
+      'cpu_time_by_thread_name': <Map<String, Object>>[
+        for (final ThreadLoad thread in threads)
+          <String, Object>{
+            'name': thread.name,
+            'threads': thread.threads,
+            'cpu_ms': thread.cpuMs,
+            'percent_of_a_core': thread.coreShare,
+          },
+      ],
+  },
   'traceEvents': <Map<String, Object>>[
     for (final (int i, (String name, _)) in _tracks.indexed)
       <String, Object>{
@@ -59,5 +90,19 @@ String chromeTrace(Iterable<ProfileSpan> spans) => jsonEncode(<String, Object>{
         'dur': span.durationUs,
         'args': span.args,
       },
+    for (final LoadSample sample in load) ...<Map<String, Object>>[
+      _counter('CPU, percent of all cores', sample.atUs, <String, double>{
+        'app': sample.appCpu,
+        'machine': ?sample.machineCpu,
+      }),
+      _counter('Memory, MiB', sample.atUs, <String, double>{
+        'app': sample.appMemoryMib,
+        'graphics card': ?sample.gpuMemoryMib,
+      }),
+      if (sample.gpu case final double gpu)
+        _counter('Graphics card, percent', sample.atUs, <String, double>{
+          'all programs': gpu,
+        }),
+    ],
   ],
 });

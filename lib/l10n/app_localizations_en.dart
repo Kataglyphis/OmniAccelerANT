@@ -1483,4 +1483,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilingPartDelivery => 'Hand it over to the app';
+
+  @override
+  String get profilingAppCpu => 'Processor, this app, mean';
+
+  @override
+  String get profilingCard => 'Graphics card, mean';
+
+  @override
+  String get profilingThreads => 'Which threads of the app compute';
+
+  @override
+  String get profilingThreadsHint =>
+      'In percent of one processor core, over the whole recording. The names are the system\'s own.';
+
+  @override
+  String profilingThreadDetail(String time, int threads) {
+    String _temp0 = intl.Intl.pluralLogic(
+      threads,
+      locale: localeName,
+      other: '$threads threads',
+      one: 'one thread',
+    );
+    return '$time of CPU time in $_temp0';
+  }
+
+  @override
+  String get profilingUnnamedThreads => 'Without a name';
+
+  @override
+  String get profilingOtherThreads => 'All others';
+
+  @override
+  String get profilingLoad => 'Load, in percent of the whole machine';
+
+  @override
+  String get profilingLoadApp => 'Processor, this app';
+
+  @override
+  String get profilingLoadMachine => 'Processor, all programs';
+
+  @override
+  String get profilingLoadCard => 'Graphics card, all programs';
+
+  @override
+  String get profilingLoadAxis =>
+      'One sample a second, oldest first; each point shows the highest';
+
+  @override
+  String get profilingMemory => 'Memory';
+
+  @override
+  String get profilingMemoryApp => 'This app';
+
+  @override
+  String get profilingMemoryCard => 'Graphics card, all programs';
 }

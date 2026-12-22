@@ -69,6 +69,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `record_windows` 2.4.0 relies on an implicit conversion that Flutter's `encodable_value.h` declares explicit, and clang-cl
   refuses it. `windows/cmake/FixRecordWindows.cmake` compiles a corrected copy and warns once a release no longer needs it.
 
+### 2026-12-22 — the profiling page names the threads that compute, and shows the machine's load
+
+- The *Profiling* page ranks the app's threads by processor time, GStreamer's and the model's included, in percent
+  of one core.
+- Two charts follow the processor, the graphics card and the memory over the recording, a sample a second. The
+  exported trace has them as counters.
+- OxidANT samples them in debug and profile builds. NVIDIA's driver library tells the card's load, on Linux and
+  Windows alike.
+
 ### 2026-12-22 — the profiling page follows a camera frame through the core
 
 - With the camera on, the *Profiling* page shows where a frame's time goes, from its capture to its result on the
