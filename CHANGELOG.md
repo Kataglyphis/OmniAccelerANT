@@ -40,6 +40,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `ort-runner-suite` job is now ANTfrastructure's `cmake-product-pester.yml` on `windows-11-arm`. The x64 lane's suite
   step drops its `version:` line, and its named model-lock step reads the pin from the hub's `versions.env`.
 
+### 2026-12-22 — Android gives the video window back
+
+- Each new video texture on Android kept the native window of the one before, for example when the camera page tried a
+  failed start again. The plugin now stops the old pipeline and releases its window first.
+- `test-android-gstreamer-native.sh` compiles the plugin's Android pipeline code for Linux and runs it on real
+  GStreamer, with stand-ins for Android's window, log and JNI strings.
+
 ### 2026-12-22 — a finer look, from ANThology
 
 - The app takes ANThology's `editorialTheme`, still seeded by the chosen colour: flat surfaces with hairline outlines,
