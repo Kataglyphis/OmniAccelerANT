@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — a profiling page in debug and profile builds
+
+- The desktop rail has a *Profiling* page in debug and profile builds. It records each frame's build and raster time,
+  the camera model's time per processed frame and each playground answer, shows them as charts and a table per step
+  (median, 90th and 99th percentile, longest, total) and exports a Chrome trace for ui.perfetto.dev.
+- Release builds hold neither the page nor its recorder. `scripts/linux/check-no-profiling.sh` looks for its marker in
+  the release `libapp.so` and APK, and as the positive control in the performance test's profile build.
+- `app-page-routes.sh` also reads a page that the table adds behind an `if`.
+
 ### 2026-12-22 — a failed Approve or Deny keeps the question
 
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it

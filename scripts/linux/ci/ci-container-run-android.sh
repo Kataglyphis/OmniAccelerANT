@@ -66,6 +66,9 @@ if maybe_truthy "$RUN_CODEQL"; then
   check_native_license_coverage "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" android
   bash "$REPO_ROOT/scripts/linux/check-apk-abi.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
   bash "$REPO_ROOT/scripts/linux/check-rust-toolchain.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
+  if [[ "$BUILD_MODE" == "release" ]]; then
+    bash "$REPO_ROOT/scripts/linux/check-no-profiling.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
+  fi
 
   if [[ "$BUILD_MODE" == "release" ]]; then
     app_packaging_package_android_apk_outputs_tar "$MATRIX_ARCH" "$APP_NAME"

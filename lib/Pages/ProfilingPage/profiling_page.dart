@@ -1,0 +1,379 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
+import 'package:anthology/Media/Files/file_actions.dart';
+import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/app_attributes.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
+import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
+import 'package:omni_accelerant/src/profiling/trace_export.dart';
+
+/// Where the time goes in debug and profile builds, over one recording of the [ProfilingRecorder].
+class ProfilingPage extends StatefulWidget {
+  const ProfilingPage({
+    super.key,
+    required this.appAttributes,
+    required this.footer,
+    this.recorder,
+    this.refresh = const Duration(milliseconds: 500),
+  });
+
+  final AppAttributes appAttributes;
+  final Footer footer;
+
+  /// Injected by widget tests; the app records with [ProfilingRecorder.instance].
+  final ProfilingRecorder? recorder;
+
+  /// How often a running recording is shown; drawing it costs frame time too.
+  final Duration refresh;
+
+  @override
+  State<ProfilingPage> createState() => _ProfilingPageState();
+}
+
+class _ProfilingPageState extends State<ProfilingPage> {
+  late final ProfilingRecorder _recorder =
+      widget.recorder ?? ProfilingRecorder.instance;
+  Timer? _timer;
+  bool _visible = true;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_recorder.recording) _follow();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The shell keeps every page alive; an off-screen one must not rebuild into the frames it measures.
+    _visible = TickerMode.valuesOf(context).enabled;
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  void _follow() => _timer = Timer.periodic(widget.refresh, (_) {
+    if (_visible) setState(() {});
+  });
+
+  void _toggle() => setState(() {
+    if (_recorder.recording) {
+      _recorder.stop();
+      _timer?.cancel();
+    } else {
+      _recorder.start();
+      _follow();
+    }
+  });
+
+  Future<void> _export() async {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final FileActions files = FileActionsScope.of(context);
+    final String stamp = DateTime.now()
+        .toIso8601String()
+        .substring(0, 19)
+        .replaceAll(':', '-');
+    try {
+      await files.saveBytes(
+        utf8.encode(chromeTrace(_recorder.spans)),
+        'omni-profile-$stamp.json',
+        'application/json',
+      );
+    } on Object catch (error) {
+      messenger.showSnackBar(
+        SnackBar(content: Text(l10n.profilingExportFailed('$error'))),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ThemeData theme = Theme.of(context);
+    final List<ProfileSpan> spans = _recorder.spans;
+    final int seconds = _recorder.elapsed.inSeconds;
+    return SinglePage(
+      footer: widget.footer,
+      appAttributes: widget.appAttributes,
+      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
+      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 960),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 16,
+                children: <Widget>[
+                  Text(
+                    l10n.profilingTitle,
+                    style: theme.textTheme.headlineSmall,
+                  ),
+                  Text(l10n.profilingHint),
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: <Widget>[
+                      FilledButton.icon(
+                        onPressed: _toggle,
+                        icon: Icon(
+                          _recorder.recording
+                              ? Icons.stop
+                              : Icons.fiber_manual_record,
+                        ),
+                        label: Text(
+                          _recorder.recording
+                              ? l10n.profilingStop
+                              : l10n.profilingRecord,
+                        ),
+                      ),
+                      OutlinedButton.icon(
+                        onPressed: spans.isEmpty ? null : _export,
+                        icon: const Icon(Icons.download),
+                        label: Text(l10n.profilingExport),
+                      ),
+                      if (_recorder.recording)
+                        Text(l10n.profilingRecording(seconds))
+                      else if (spans.isNotEmpty)
+                        Text(l10n.profilingRecorded(seconds)),
+                    ],
+                  ),
+                  if (spans.isEmpty)
+                    Text(l10n.profilingEmpty)
+                  else
+                    ..._results(context, spans),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _results(BuildContext context, List<ProfileSpan> spans) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final bool dark = Theme.of(context).brightness == Brightness.dark;
+    // Categorical blue, orange and aqua, checked for colour-blind separation on both card surfaces.
+    final Color buildColor = dark
+        ? const Color(0xFF338CED)
+        : const Color(0xFF257DE0);
+    final Color rasterColor = dark
+        ? const Color(0xFFE76624)
+        : const Color(0xFFF47230);
+    final Color detectionColor = dark
+        ? const Color(0xFF00A888)
+        : const Color(0xFF00B894);
+    final double refreshRate = View.of(context).display.refreshRate;
+    final double budgetMs = 1000 / (refreshRate > 1 ? refreshRate : 60);
+    final NumberFormat number = NumberFormat('#,##0.0', l10n.localeName);
+    String time(double ms) => ms >= 1000
+        ? '${number.format(ms / 1000)} s'
+        : '${number.format(ms)} ms';
+    final Map<ProfileStep, List<ProfileSpan>> steps =
+        <ProfileStep, List<ProfileSpan>>{
+          for (final ProfileStep step in ProfileStep.values)
+            step: <ProfileSpan>[],
+        };
+    for (final ProfileSpan span in spans) {
+      steps[span.step]!.add(span);
+    }
+    List<double> millis(ProfileStep step) => <double>[
+      for (final ProfileSpan span in steps[step]!) span.durationUs / 1000,
+    ];
+    final int frames = steps[ProfileStep.uiBuild]!.length;
+    final int late = framesOverBudget(spans, (budgetMs * 1000).round());
+    final ProfileSpan? camera = steps[ProfileStep.detection]!.lastOrNull;
+    final ProfileSpan? answer = steps[ProfileStep.answer]!.lastOrNull;
+
+    return <Widget>[
+      Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: <Widget>[
+          if (frames > 0) ...<Widget>[
+            _Tile(label: l10n.profilingFrames, value: '$frames'),
+            _Tile(
+              label: l10n.profilingOverBudget,
+              value: '$late (${number.format(100 * late / frames)} %)',
+            ),
+          ],
+          if (camera != null) ...<Widget>[
+            _Tile(
+              label: l10n.profilingDetectionMedian,
+              value: time(
+                StepStats.of(
+                      steps[ProfileStep.detection]!.map((s) => s.durationUs),
+                    )!.medianUs /
+                    1000,
+              ),
+            ),
+            _Tile(
+              label: l10n.profilingFps,
+              value: number.format(camera.args['fps']),
+            ),
+          ],
+          if (answer != null) ...<Widget>[
+            _Tile(
+              label: l10n.profilingFirstToken,
+              value: time(answer.args['time_to_first_token_ms']!.toDouble()),
+            ),
+            _Tile(
+              label: l10n.profilingTokensPerSecond,
+              value: number.format(answer.args['tokens_per_second']),
+            ),
+          ],
+        ],
+      ),
+      if (frames > 0)
+        _Section(
+          title: l10n.profilingFrameChart,
+          child: ProfilingChart(
+            series: <ChartSeries>[
+              ChartSeries(
+                label: l10n.profilingStepUiBuild,
+                color: buildColor,
+                valuesMs: millis(ProfileStep.uiBuild),
+              ),
+              ChartSeries(
+                label: l10n.profilingStepRaster,
+                color: rasterColor,
+                valuesMs: millis(ProfileStep.raster),
+              ),
+            ],
+            limitMs: budgetMs,
+            limitLabel: l10n.profilingBudget(time(budgetMs)),
+            axisLabel: l10n.profilingFrameAxis,
+            format: time,
+          ),
+        ),
+      if (camera != null)
+        _Section(
+          title: l10n.profilingDetectionChart,
+          child: ProfilingChart(
+            series: <ChartSeries>[
+              ChartSeries(
+                label: l10n.profilingStepDetection,
+                color: detectionColor,
+                valuesMs: millis(ProfileStep.detection),
+              ),
+            ],
+            axisLabel: l10n.profilingDetectionAxis,
+            format: time,
+          ),
+        ),
+      _Section(
+        title: l10n.profilingSteps,
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: DataTable(
+            columns: <DataColumn>[
+              DataColumn(label: Text(l10n.profilingStep)),
+              for (final String column in <String>[
+                l10n.profilingCount,
+                l10n.profilingMedian,
+                l10n.profilingP90,
+                l10n.profilingP99,
+                l10n.profilingMax,
+                l10n.profilingTotal,
+              ])
+                DataColumn(label: Text(column), numeric: true),
+            ],
+            rows: <DataRow>[
+              for (final ProfileStep step in ProfileStep.values)
+                if (StepStats.of(steps[step]!.map((s) => s.durationUs))
+                    case final StepStats stats)
+                  DataRow(
+                    cells: <DataCell>[
+                      DataCell(Text(_stepName(l10n, step))),
+                      DataCell(Text('${stats.count}')),
+                      for (final int us in <int>[
+                        stats.medianUs,
+                        stats.p90Us,
+                        stats.p99Us,
+                        stats.maxUs,
+                        stats.totalUs,
+                      ])
+                        DataCell(Text(time(us / 1000))),
+                    ],
+                  ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  String _stepName(AppLocalizations l10n, ProfileStep step) => switch (step) {
+    ProfileStep.uiBuild => l10n.profilingStepUiBuild,
+    ProfileStep.raster => l10n.profilingStepRaster,
+    ProfileStep.detection => l10n.profilingStepDetection,
+    ProfileStep.answer => l10n.profilingStepAnswer,
+  };
+}
+
+/// One headline figure.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            Text(value, style: theme.textTheme.headlineSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _Section extends StatelessWidget {
+  const _Section({required this.title, required this.child});
+
+  final String title;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          Text(title, style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          child,
+        ],
+      ),
+    ),
+  );
+}

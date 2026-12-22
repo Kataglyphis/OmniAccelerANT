@@ -7,7 +7,7 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
 routes="$(bash "$reader")"
-for route in /stream /cameraSettings /device /aiPlayground /landingPage /aboutMe; do
+for route in /stream /cameraSettings /device /aiPlayground /profiling /landingPage /aboutMe; do
   grep -qxF -e "$route" <<<"$routes" || { echo "FAIL: $route is not read from the table" >&2; exit 1; }
 done
 
@@ -34,6 +34,14 @@ printf "    route: '/a',\n    runsOn: {AppTarget.desktop},\n    route: '/b',\r\n
 [ "$(bash "$reader" "$work/targets.dart" web | tr '\n' ' ')" = '/b /c ' ] || { echo 'FAIL: a runsOn line does not narrow the web rail' >&2; exit 1; }
 [ "$(bash "$reader" "$work/targets.dart" desktop | tr '\n' ' ')" = '/a /b /c ' ] || { echo 'FAIL: a page lost a target its runsOn names' >&2; exit 1; }
 [ "$(bash "$reader" "$work/targets.dart" mobile)" = /b ] || { echo 'FAIL: a page without runsOn must run everywhere' >&2; exit 1; }
+
+printf "    route: '/a',\n  if (flag)\n    AppPage(\n      route: '/cond',\n      runsOn: {AppTarget.desktop},\n    route: '/z',\n" > "$work/cond.dart"
+[ "$(bash "$reader" "$work/cond.dart" | tr '\n' ' ')" = '/a /cond /z ' ] || { echo 'FAIL: a page behind an if is not read' >&2; exit 1; }
+[ "$(bash "$reader" "$work/cond.dart" web | tr '\n' ' ')" = '/a /z ' ] || { echo 'FAIL: a page behind an if lost its runsOn' >&2; exit 1; }
+if grep -qxF -e /profiling <<<"$web"; then
+  echo 'FAIL: the web rail lists the desktop-only profiling page' >&2
+  exit 1
+fi
 
 caller="$root/scripts/linux/check-web-browser.sh"
 grep -qF -e 'app-page-routes.sh' "$caller" || { echo 'FAIL: the web check does not read the table' >&2; exit 1; }
