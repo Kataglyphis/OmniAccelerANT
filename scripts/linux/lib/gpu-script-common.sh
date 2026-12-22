@@ -41,12 +41,3 @@ gpu_deb_field_is() {
   if [[ "$(dpkg-deb --field "$1" "$2")" == "$3" ]]; then return 0; fi
   return 1
 }
-
-# gpu_source_plugin_texts: OxidANT owns the AMD plugin's licence texts until the hub does; the exports keep its resolver on this repo's hub pin.
-gpu_source_plugin_texts() {
-  local repo
-  repo="$(cd "$GPU_SCRIPT_DIR/../.." && pwd)" || return 1
-  export KATAGLYPHIS_REPO_ROOT="$repo" ANTFRASTRUCTURE_DIR="${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}"
-  # shellcheck source=third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh
-  source "$repo/third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh"
-}

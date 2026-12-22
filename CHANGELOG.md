@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the AMD plugin's licence texts come from the hub
+
+- `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
+  refuse links, empty files and anything extra beside the texts.
+- In an AMD package the texts now sit in `licenses/onnxruntime-ep-amdgpu/licenses/`, beside `provenance.txt`.
+
 ### 2026-12-22 — a profiling page in debug and profile builds
 
 - The desktop rail has a *Profiling* page in debug and profile builds. It records each frame's build and raster time,
@@ -22,6 +28,23 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
+
+### 2026-12-22 — a board's power, measured at the wall
+
+- `scripts/linux/observant/bench/plug_power.py` runs a command and averages what a smart plug with Tasmota shows
+  meanwhile. It only reads the plug, and it warns when the plug was never calibrated.
+- On the SpacemiT K3 one detection takes the A100 cores 2.2 J, and the X100 cores 5.7 J. The whole board draws 13 W at
+  rest (`docs/source/camera-performance.md`, *What the K3 draws*).
+
+### 2026-12-22 — fair board comparisons, and the SpacemiT K3's AI cores
+
+- `scripts/linux/observant/bench/model.sh` takes thread counts in `BENCH_THREADS`. ObservANT uses two threads on every
+  board, so the published times compared equal settings, not each board's best. With seven threads the K3 needs 281 ms
+  instead of 597 ms, about as long as a Raspberry Pi 5 (`docs/source/camera-performance.md`, *Comparing boards fairly*).
+- `scripts/linux/observant/bench/k3-ai-cores.sh` times a detector on both kinds of K3 cores: 232 ms for our ONNX Runtime
+  on the X100 cores, 100 ms for SpacemiT's provider on the A100 cores. ObservANT still runs on the X100 cores.
+- `scripts/linux/observant/bench/half_precision.py` writes the half-precision model and fills in the `Clip` limits that
+  SpacemiT's provider needs.
 
 ### 2026-12-22 — only valid addresses from another camera
 

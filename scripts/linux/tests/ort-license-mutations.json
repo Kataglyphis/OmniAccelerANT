@@ -546,7 +546,7 @@
  {
   "id": "consumer.omni-amd-closure-notices",
   "target": "scripts/linux/bundle-runtime-closure.sh",
-  "find": "  stage_amdgpu_ep_notices \"$BUNDLE_DIR\"",
+  "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$BUNDLE_DIR/licenses/onnxruntime-ep-amdgpu\"",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-gpu-host-runtime.sh",
   "why": "An AMD bundle must carry the plugin's licence texts and provenance."
@@ -562,7 +562,7 @@
  {
   "id": "consumer.omni-amd-package-texts-are-the-images",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  verify_amdgpu_ep_notices \"$bundle\" || return 1",
+  "find": "  verify_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$bundle/licenses/onnxruntime-ep-amdgpu\" || return 1",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "A finished AMD package's plugin texts must be the image's."
@@ -600,12 +600,12 @@
   "why": "An AMD AppImage gets the same payload proof as the tar and the DEB."
  },
  {
-  "id": "consumer.omni-amd-texts-read-this-hub",
-  "target": "scripts/linux/lib/gpu-script-common.sh",
-  "find": "  export KATAGLYPHIS_REPO_ROOT=\"$repo\" ANTFRASTRUCTURE_DIR=\"${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}\"",
+  "id": "consumer.omni-amd-closure-runs-twice",
+  "target": "scripts/linux/bundle-runtime-closure.sh",
+  "find": "  rm -rf -- \"$BUNDLE_DIR/licenses/onnxruntime-ep-amdgpu\"",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "OxidANT's text helper must resolve this repo's hub pin, not a hub nested in OxidANT."
+  "test": "bash scripts/linux/tests/test-gpu-host-runtime.sh",
+  "why": "The closure must run twice on one bundle, and the second run must not keep an old plugin text."
  },
  {
   "id": "consumer.omni-amd-image-module-required",
@@ -618,7 +618,7 @@
  {
   "id": "consumer.omni-amd-image-texts-required",
   "target": "scripts/linux/check-gpu-image-runtime.sh",
-  "find": "  stage_amdgpu_ep_notices \"$work/plugin\"",
+  "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$work/plugin\"",
   "replace": "  :",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An AMD candidate build must stop on an image without the plugin's texts and provenance."

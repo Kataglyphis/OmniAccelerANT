@@ -161,10 +161,8 @@ fixture_refuses_logged "$work/stripped.log" 'expected one wheel' 'stripped NVIDI
 # The AMD leg runs on every host: it asks the hub's AppImage verifier nothing, and the fixture image root stands in for the rocm image.
 amd=omni-accelerant-amd
 image_ep="$work/image-ep"
-mkdir -p "$fixture_repo/third_party/OxidANT/scripts/linux/lib" "$image_ep/lib" "$image_ep/licenses/onnxruntime-ep-amdgpu" \
+mkdir -p "$image_ep/lib" "$image_ep/licenses/onnxruntime-ep-amdgpu" \
   "$image_ep/licenses/fmt" "$work/amd-bundle/lib" "$work/amd-bundle/licenses" "$work/cpu-prefix/lib" "$work/cpu-prefix/include"
-cp "$repo/third_party/OxidANT/scripts/linux/lib/"{ort-runtime-bundle.sh,antfrastructure.sh,renovate-git-mode.sh,gpu-check-common.sh} \
-  "$fixture_repo/third_party/OxidANT/scripts/linux/lib/"
 printf 'int plugin(void) { return 23; }\n' > "$work/plugin.c"
 cc -shared -fPIC "$work/plugin.c" -o "$image_ep/lib/libmigraphx-ep.so"
 printf 'plugin license\n' > "$image_ep/licenses/onnxruntime-ep-amdgpu/LICENSE"
@@ -178,7 +176,7 @@ mkdir -p "$work/no-plugin/lib"
 fixture_refuses_logged "$work/no-plugin.log" 'This image has no MIGraphX plugin module' 'an image without the plugin module passed' \
   env ORT_LIB_LOCATION="$work/cpu-prefix/lib" ORT_AMDGPU_EP_ROOT="$work/no-plugin" bash "$repo/scripts/linux/check-gpu-image-runtime.sh" migraphx
 mv "$image_ep/provenance.txt" "$work/provenance.keep"
-fixture_refuses_logged "$work/no-texts.log" 'no licence texts or provenance' 'an image without the plugin provenance passed' \
+fixture_refuses_logged "$work/no-texts.log" 'missing, empty or linked plugin provenance' 'an image without the plugin provenance passed' \
   env ORT_LIB_LOCATION="$work/cpu-prefix/lib" bash "$repo/scripts/linux/check-gpu-image-runtime.sh" migraphx
 mv "$work/provenance.keep" "$image_ep/provenance.txt"
 # The CPU prefix is no CUDA runtime, and a stripped core is not the GPU wheel's bytes.
@@ -190,8 +188,7 @@ cp "$image_ep/lib/libmigraphx-ep.so" "$work/amd-bundle/lib/"
 cp -a "$work/bundle/licenses/onnxruntime" "$work/amd-bundle/licenses/"
 cp -a "$work/bundle/data" "$work/amd-bundle/"
 mkdir -p "$work/amd-bundle/licenses/onnxruntime-ep-amdgpu"
-cp -R "$image_ep/licenses/." "$work/amd-bundle/licenses/onnxruntime-ep-amdgpu/"
-cp "$image_ep/provenance.txt" "$work/amd-bundle/licenses/onnxruntime-ep-amdgpu/"
+cp -a "$image_ep/licenses" "$image_ep/provenance.txt" "$work/amd-bundle/licenses/onnxruntime-ep-amdgpu/"
 mkdir -p "$work/amd-tar" "$work/amd-deb/DEBIAN" "$work/amd-deb/opt" "$work/amd-appimage/usr/lib"
 amd_tar="$work/amd-tar/$amd-bundle" amd_deb="$work/amd-deb/opt/$amd" amd_image="$work/amd-appimage/usr/lib/$amd"
 # amd_pack: rebuilds the three AMD candidates from their trees; the stub AppImage copies its tree when asked to extract.
@@ -223,7 +220,7 @@ IMAGE
 export FIXTURE_AMD_APPDIR="$work/amd-appimage"
 amd_reset
 bash "$verifier" amd x64 >/dev/null
-# As the lane calls it, with no hub named: OxidANT's text helper must still read this repo's hub, never a nested one.
+# As the lane calls it, with no hub named.
 ln -s "$ANTFRASTRUCTURE_DIR" "$fixture_repo/third_party/ANTfrastructure"
 env -u ANTFRASTRUCTURE_DIR -u KATAGLYPHIS_REPO_ROOT bash "$verifier" amd x64 >/dev/null
 # amd_refuses <needle> <message>: the verifier must fail and say needle; the trees are clean again afterwards.
@@ -238,10 +235,10 @@ rm "$amd_deb/lib/libmigraphx-ep.so"
 amd_refuses 'missing or linked plugin MIGraphX EP' 'a DEB without the plugin module passed'
 printf x >> "$amd_image/lib/libmigraphx-ep.so"
 amd_refuses "is not the image's" 'a patched AppImage plugin module passed'
-printf changed > "$amd_image/licenses/onnxruntime-ep-amdgpu/fmt/LICENSE"
-amd_refuses "MIGraphX plugin texts are not the image's" 'a changed AppImage plugin text passed'
+printf changed > "$amd_image/licenses/onnxruntime-ep-amdgpu/licenses/fmt/LICENSE"
+amd_refuses "licenses is not the plugin root's" 'a changed AppImage plugin text passed'
 rm "$amd_tar/licenses/onnxruntime-ep-amdgpu/provenance.txt"
-amd_refuses "MIGraphX plugin texts are not the image's" 'a tar without the plugin provenance passed'
+amd_refuses 'missing or linked plugin provenance' 'a tar without the plugin provenance passed'
 cp "$work/bundle/lib/libonnxruntime_providers_shared.so" "$amd_deb/lib/"
 amd_refuses 'An AMD package carries an in-tree ONNX Runtime provider' 'an AMD DEB with an in-tree provider passed'
 cp "$image_ep/lib/libmigraphx-ep.so" "$amd_tar/lib/libamdhip64.so.7"
