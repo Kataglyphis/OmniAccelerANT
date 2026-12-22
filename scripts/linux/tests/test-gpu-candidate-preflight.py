@@ -44,16 +44,13 @@ class CandidatePreflightTests(unittest.TestCase):
             "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs",
             'root_variable: "ORT_AMDGPU_EP_ROOT",',
         )
-        self.write(
-            "third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh",
-            "stage_amdgpu_ep_notices()\nverify_amdgpu_ep_notices()",
-        )
         base = "third_party/ANTfrastructure/linux/scripts/"
         self.write(
             base + "06-packaging/ort-runtime-bundle.sh",
             "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()\n"
             "ORT_AMDGPU_EP_MODULE=libmigraphx-ep.so\nort_amdgpu_ep_dir()\n"
-            "ort_python_provider_file()\nort_assert_plugin_module()",
+            "ort_python_provider_file()\nort_assert_plugin_module()\n"
+            "stage_plugin_ep_notices()\nverify_plugin_ep_notices()",
         )
         self.write(base + "06-packaging/check-ort-provenance.sh", "--library-path")
         self.write(
@@ -194,14 +191,21 @@ class CandidatePreflightTests(unittest.TestCase):
     def test_pins_without_the_plugin_module_support_fail_closed(self):
         packaging = "third_party/ANTfrastructure/linux/scripts/06-packaging/"
         plugin = "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs"
-        texts = "third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh"
         for relative, contents, message in (
             (plugin, "no plugin row", "ORT_AMDGPU_EP_ROOT"),
-            (texts, "stage_amdgpu_ep_notices()", "verify_amdgpu_ep_notices"),
             (
                 packaging + "ort-runtime-bundle.sh",
                 "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()",
                 "ORT_AMDGPU_EP_MODULE=",
+            ),
+            (
+                packaging + "ort-runtime-bundle.sh",
+                (
+                    "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()\n"
+                    "ORT_AMDGPU_EP_MODULE=libmigraphx-ep.so\nort_amdgpu_ep_dir()\n"
+                    "ort_python_provider_file()\nort_assert_plugin_module()"
+                ),
+                "stage_plugin_ep_notices",
             ),
             (packaging + "check-ort-provenance.sh", "no option", "--library-path"),
             (packaging + "bundle-loader.sh", "--external-library-path", "--gcc-unwinder"),

@@ -16,9 +16,10 @@ exact=(--require-unstripped)
 if [[ "$provider" == migraphx ]]; then
   exact=()
   # No wheel carries the plugin: the package checks compare a package's module and texts with these.
-  gpu_source_plugin_texts
+  # shellcheck source=/dev/null
+  source "$hub/ort-runtime-bundle.sh"
   [[ -f "$(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE" ]] || gpu_die 1 "This image has no MIGraphX plugin module at $(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE"
-  stage_amdgpu_ep_notices "$work/plugin"
+  stage_plugin_ep_notices "$(ort_amdgpu_ep_root)" "$work/plugin"
 else
   names+=(libonnxruntime_providers_shared.so libonnxruntime_providers_cuda.so)
 fi

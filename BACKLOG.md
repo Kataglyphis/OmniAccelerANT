@@ -502,11 +502,9 @@ Owned elsewhere:
   Under WSL on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so the card run takes native Linux:
   the owner runs it under Ubuntu on that machine. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
   there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
-  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. Three stand-ins go
-  when the hub owns them (hub CON256 i, j): OxidANT's `stage_amdgpu_ep_notices` and `verify_amdgpu_ep_notices`,
-  called through `gpu_source_plugin_texts`; `verify_tree` on the extracted AMD AppImage instead of the hub's
-  `verify-ort-appimage-payload.sh`, which asks for exact wheel bytes; and `GPU_AMD_PLUGIN_MODULE`, the module name
-  repeated for the clean-host job. Blocked: an AMD card with the plugin module (hardware).
+  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
+  stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
+  Blocked: an AMD card with the plugin module (hardware).
 
 - [b] **CUDA still loads through the in-tree provider** (S, ★★). TP-W3.6. Owner, 2026-11-12: only AMD moves now. The hub's
   contract says the classic CUDA append is gone on the new NVIDIA image (hub CON256 f), and the published

@@ -12,7 +12,6 @@ hub="${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}/linux/scripts/06-
 source "$hub/ort-runtime-bundle.sh"
 # shellcheck source=/dev/null
 source "$hub/ort-package-proof.sh"
-if [[ "$provider" == migraphx ]]; then gpu_source_plugin_texts; fi
 variant="omni-accelerant-$vendor"
 shopt -s nullglob
 tarballs=("out/$variant-linux-$arch.tar.gz")
@@ -40,7 +39,7 @@ verify_detector_model() {
 verify_plugin_module() {
   local bundle="$1" file
   ort_assert_plugin_module "$bundle/lib/$ORT_AMDGPU_EP_MODULE" || return 1
-  verify_amdgpu_ep_notices "$bundle" || return 1
+  verify_plugin_ep_notices "$(ort_amdgpu_ep_root)" "$bundle/licenses/onnxruntime-ep-amdgpu" || return 1
   for file in "$bundle"/lib/libonnxruntime_providers_*; do
     [[ ! -e "$file" ]] || { echo 'An AMD package carries an in-tree ONNX Runtime provider' >&2; return 1; }
   done
@@ -75,7 +74,7 @@ verify_tree "$work/tar" "$work/tar/${variant}-bundle"
 verify_tree "$work/deb" "$work/deb/opt/$variant"
 image="$(realpath -e "${images[0]}")"
 if [[ "$vendor" == amd ]]; then
-  # The hub's AppImage verifier asks for the wheel's exact bytes, which no stripped CPU core has (hub BACKLOG CON256 i).
+  # The tar's and the DEB's proof again: the hub's AppImage verifier leaves out the plugin's texts and the model.
   mkdir "$work/appimage-tree"
   (cd "$work/appimage-tree" && "$image" --appimage-extract > /dev/null)
   verify_tree "$work/appimage-tree/squashfs-root" "$work/appimage-tree/squashfs-root/usr/lib/$variant"
