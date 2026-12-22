@@ -1,9 +1,12 @@
-# The lanes a push to develop does not run on its own, when a commit message asks: [ci <lane>] (third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
+# The lanes a push to develop does not run on its own: weekly, or when a commit message asks: [ci <lane>] (third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
 name: On request · [ci <lane>] in a commit message
 
 on:
   push:
     branches: ["develop"]
+  schedule:
+    # Saturdays, after the night's lanes: a lane nobody asks for would break unseen until the release.
+    - cron: '41 5 * * 6'
   workflow_dispatch:
     inputs:
       lanes:
@@ -19,10 +22,10 @@ concurrency:
   group: on-request-${{ github.run_id }}
   cancel-in-progress: false
 jobs:
-  # Skipped, so no runner starts, unless a dispatch or a commit of the push carries "[ci " (contains() ignores case).
+  # A push starts no runner unless one of its commits carries "[ci " (contains() ignores case).
   request:
     name: Which lanes
-    if: github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.message, ' '), '[ci ')
+    if: github.event_name != 'push' || contains(join(github.event.commits.*.message, ' '), '[ci ')
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     outputs:
@@ -33,7 +36,7 @@ jobs:
         uses: Kataglyphis/ANTfrastructure/.github/actions/requested-lanes@develop
         with:
           lanes: linux-arm64 windows-x64 windows-arm64 android web gpu-lin gpu-win
-          request: ${{ inputs.lanes }}
+          request: ${{ github.event_name == 'schedule' && 'all' || inputs.lanes }}
 
   # Each calling job grants what its lane's jobs ask for; less makes GitHub reject the whole run.
   linux-arm64:

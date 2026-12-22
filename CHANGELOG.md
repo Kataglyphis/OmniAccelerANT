@@ -114,6 +114,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `build_pod.sh`, the `process` block in `resolve_symlinks.ps1` and Renovate's `build_tool` versions
   ([platforms.md](docs/source/platforms.md#cargokits-rust-toolchain)).
 
+### 2026-12-22 — every lane runs once a week, and has one badge
+
+- Linux arm64, Windows, Android, web and the GPU candidates run every Saturday, not only when a commit asks.
+- The README shows one badge per lane, with the result and date of its last run on `develop`. Some lanes had two that
+  disagreed: a workflow's own badge never sees the runs that `on-request.yml` or the nightly start.
+
 ### 2026-12-17 — the hooks by absolute path
 
 - `AGENTS.md` and `project-operations.md` set `core.hooksPath` by absolute path, `"$(git rev-parse --show-toplevel)/scripts/git-hooks"`: the hub's lint gates warn that a relative one runs no hook in a linked worktree.
