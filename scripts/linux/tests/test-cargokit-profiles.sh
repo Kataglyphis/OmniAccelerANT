@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# cargokit's builder.dart per Flutter mode: its Cargo profile, its output directory and its panic strategy.
-# A source check: a re-sync from upstream drops the local patches, and upstream builds a profile app as release.
+# cargokit's Cargo profile and panic strategy per Flutter mode: a re-sync from upstream drops these local patches.
 set -uo pipefail
 
 # shellcheck source=scripts/linux/tests/harness-bootstrap.sh
