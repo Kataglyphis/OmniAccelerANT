@@ -60,6 +60,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `linux-x64.yml` and `windows-gpu-candidates.yml` run Pester at the hub's `PESTER_VERSION`. They had copied 6.2.0, and
   the hub has been at 6.3.0 since 2026-12-07.
 
+### 2026-12-22 — the Windows CMake presets inherit the hub's bases
+
+- `windows/CMakePresets.json` includes ANTfrastructure's `KataglyphisPresets.json`, as the two C++ engines do. The six
+  Windows presets keep every resolved value: the hub's preset census and CMake's own cache are the same as before.
+- The nine `linux-*` presets are gone, with the build, test, package and workflow presets on them. Nothing used them,
+  since Flutter builds Linux from `linux/`.
+
 ### 2026-12-21 — the MSI size reader is the hub's
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
