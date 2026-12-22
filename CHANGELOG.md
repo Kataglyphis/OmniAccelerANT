@@ -19,8 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
-### 2026-12-22 — one licence check for every Linux package
+### 2026-12-22 — one licence check for every package
 
+- Windows: every licence text of the app folder must be in the ZIP, the MSI and the MSIX. Before, ObservANT's ZIP was
+  checked for ONNX Runtime's texts only, and the CPU packages never for the detector model's terms.
+- ObservANT ships the Visual C++ runtime's terms in `licenses/msvc-runtime/`. They were missing. The app has had them
+  since November.
 - The app's and ObservANT's packagers check each format with ANTfrastructure's `verify-package-licenses.sh`. The
   AppImage had its own path, which unpacked the image again for each of its nine texts. Now two calls do.
 - The packager names the file it wrote. `package_with_project_license` no longer works out four file names itself.

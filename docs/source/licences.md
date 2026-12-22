@@ -11,9 +11,10 @@ The list itself: [Third-party components](third-party-components.md).
 | ONNX Runtime's licence and notices | Every desktop package | The match with the image's wheel, below |
 | Native and Rust texts | `assets/licenses/third-party-licenses.json` and its text files | Byte comparison per package |
 | Dart package texts | Flutter's `NOTICES`, shown on the app's licences page | Flutter |
+| The Visual C++ runtime's terms | `licenses/msvc-runtime/` in every Windows package | Comparison with the app folder |
 
-AppImages are checked on their own architecture. MSI file names are resolved from each installer, and an ambiguous
-name fails.
+AppImages are checked on their own architecture. On Windows the app folder is checked against the repository first.
+Then the ZIP, the MSI and the MSIX must carry every licence text of that folder, each at its own path.
 
 **The ONNX Runtime match.** The packaged runtime must equal exactly one wheel of the image, directly or after the
 target's `strip`. That wheel's licence and notices go into the package. No match, two matches or a changed text fail.

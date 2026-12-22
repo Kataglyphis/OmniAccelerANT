@@ -29,8 +29,8 @@ param(
 . (Join-Path $PSScriptRoot 'Initialize-EntryScript.ps1')
 $repoRoot = Get-EntryRepoRoot
 Import-BuildModule @('WindowsBuild.Common', 'WindowsMsix.Common', 'WindowsMsix.Signing', 'WindowsAppInstallers.Common',
-    'WindowsMsiLicense.Common', 'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common',
-    'WindowsOrtRunner.Common', 'WindowsGpuBuild.Common', 'WindowsThirdPartyLicense.Common')
+    'WindowsCrossBundle.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsOrtProvenance.Common',
+    'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtRunner.Common', 'WindowsGpuBuild.Common', 'WindowsThirdPartyLicense.Common')
 
 # The GPU runtime and app bytes both installers must carry unchanged from the proven runner.
 function Get-GpuPackageFile {
@@ -78,7 +78,7 @@ $null = New-Item -ItemType Directory -Force -Path $work
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')
 $installer = Join-Path $PSScriptRoot 'installer'
 # The host has no wheel store: the build matched the texts in the image and stamped them with the DLL.
-$ortLicenses = Resolve-RunnerOrtLicense -RunnerDir $AppDir
+$null = Resolve-RunnerOrtLicense -RunnerDir $AppDir
 $gpuFiles = @()
 if ($OrtProvider -ne 'cpu') {
     $gpuFiles = @(Get-GpuPackageFile -RunnerDir $AppDir -Provider $OrtProvider)
@@ -86,14 +86,14 @@ if ($OrtProvider -ne 'cpu') {
 }
 Assert-NativeLicenseCoverage -Path $AppDir -RepoRoot $repoRoot
 $plan = New-AppInstallerPlan -AppDir $AppDir -Arch $Arch -OutBase $base -WorkDir $work -RepoRoot $repoRoot `
-    -Notice '*flutter_assets/NOTICES.Z' -OrtLicenseDirectory $ortLicenses
+    -Notice 'data/flutter_assets/NOTICES.Z'
 
 New-AppMsi -Context $context -Plan $plan -ExeName 'omni_accelerant.exe' -WxsFile (Join-Path $installer 'omni-accelerant.wxs') `
     -ProductName $identity.ProductName -Version $version -WixVariables @{ UpgradeCode = $identity.UpgradeCode }
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 if ($gpuFiles.Count -gt 0) {
     $gpuPaths = @($gpuFiles | ForEach-Object { Join-Path $AppDir $_ })
-    $gpuMsiIds = @('exe0') + @($gpuPaths | Select-Object -Skip 1 | ForEach-Object { Get-WixSourceFileId -WixPath $plan.Fragment -SourcePath $_ })
+    $gpuMsiIds = @(Get-MsiInstalledFileId -Path "$base.msi" -RelativePath $gpuFiles -RootDirectoryId APPLICATIONFOLDER)
     Assert-PackageBinary -Path "$base.msi" -Member $gpuMsiIds -SourcePath $gpuPaths
     & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $repoRoot -RunnerDir $AppDir -VerifyOnly
     Assert-PackageOrtProviderSet -Path "$base.msi" -Expected $gpuFiles -Label 'MSI' -RootDirectoryId APPLICATIONFOLDER -RootDirectoryName $identity.ProductName

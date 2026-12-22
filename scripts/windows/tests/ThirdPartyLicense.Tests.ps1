@@ -10,6 +10,15 @@ BeforeAll {
         try { foreach ($name in $Member.Keys) { $null = [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $Member[$name], $name) } }
         finally { $archive.Dispose() }
     }
+    function Write-LicenseFixtureFile([string] $Path, [string] $Text) {
+        $null = [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($Path))
+        [IO.File]::WriteAllText($Path, $Text)
+    }
+    # An app folder with a NOTICES that holds the project LICENSE among others, and the third-party inventory.
+    function New-LicenseFixtureApp([string] $Path, [string] $RepoRoot, [string[]] $Asset) {
+        Write-LicenseFixtureFile -Path (Join-Path $Path 'web/assets/NOTICES') -Text "a package's terms`n---`n$([IO.File]::ReadAllText((Join-Path $RepoRoot 'LICENSE')))"
+        foreach ($item in $Asset) { Write-LicenseFixtureFile -Path (Join-Path $Path "web/assets/$item") -Text ([IO.File]::ReadAllText((Join-Path $RepoRoot $item))) }
+    }
 }
 
 Describe 'WindowsThirdPartyLicense.Common' {
@@ -52,65 +61,78 @@ Describe 'WindowsThirdPartyLicense.Common' {
         Get-ThrowMessage { Assert-NativeLicenseCoverage -Path $payload -RepoRoot $script:repoRoot } | Should -Be ''
     }
 
-    It 'requires every inventory file in an archive, byte for byte' {
-        $good = Join-Path $script:work 'good.zip'
-        $bare = Join-Path $script:work 'bare.zip'
-        $all = @{}
-        foreach ($asset in $script:assets) { $all["data/flutter_assets/$asset"] = Join-Path $script:repoRoot $asset }
-        New-LicenseFixtureZip -Path $good -Member $all
-        New-LicenseFixtureZip -Path $bare -Member @{ "data/flutter_assets/$($script:assets[0])" = (Join-Path $script:repoRoot $script:assets[0]) }
-        Get-ThrowMessage { Assert-ThirdPartyLicensePackage -Path $good -RepoRoot $script:repoRoot -Asset $script:assets } | Should -Be ''
-        Get-ThrowMessage { Assert-ThirdPartyLicensePackage -Path $bare -RepoRoot $script:repoRoot -Asset $script:assets } | Should -Match 'license verification failed'
+    It 'requires the project LICENSE and every inventory file in the app folder (mutation)' {
+        $app = Join-Path $script:work 'folder'
+        New-LicenseFixtureApp -Path $app -RepoRoot $script:repoRoot -Asset $script:assets
+        $check = { Assert-AppFolderLicense -Path $app -RepoRoot $script:repoRoot -Notice 'web/assets/NOTICES' 2>$null }
+        Get-ThrowMessage $check | Should -Be ''
+        foreach ($member in @('web/assets/NOTICES') + @($script:assets | ForEach-Object { "web/assets/$_" })) {
+            $file = Join-Path $app $member
+            $text = [IO.File]::ReadAllText($file)
+            [IO.File]::WriteAllText($file, 'another text')
+            Get-ThrowMessage $check | Should -Match 'license verification failed' -Because "$member changed"
+            [IO.File]::WriteAllText($file, $text)
+        }
     }
 
-    Context 'the licence check every installer passes (WindowsAppInstallers.Common)' {
+    Context 'the licence check every package passes (WindowsAppInstallers.Common)' {
         BeforeAll {
-            Import-BuildModule @('WindowsOrtLicense.Common', 'WindowsAppInstallers.Common')
-            $script:ortDir = Join-Path $script:work 'ort'
-            $null = New-Item -ItemType Directory -Force -Path $script:ortDir
-            foreach ($name in 'LICENSE', 'ThirdPartyNotices.txt') { Set-Content -LiteralPath (Join-Path $script:ortDir $name) -Value "fixture ONNX Runtime $name" }
-            $script:web = New-AppInstallerPlan -AppDir $script:work -Arch x64 -OutBase (Join-Path $script:work 'web-1.0.0-windows-x64') -WorkDir $script:work `
-                -RepoRoot $script:repoRoot -Notice '*web/assets/NOTICES' -OrtLicenseDirectory $script:ortDir
-            $script:license = Join-Path $script:repoRoot 'LICENSE'
+            Import-BuildModule @('WindowsCrossBundle.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppInstallers.Common')
+            $script:app = Join-Path $script:work 'app'
+            New-LicenseFixtureApp -Path $script:app -RepoRoot $script:repoRoot -Asset $script:assets
+            $script:texts = [ordered]@{
+                'licenses/onnxruntime/LICENSE' = 'ONNX Runtime terms'; 'licenses/onnxruntime/ThirdPartyNotices.txt' = 'its notices'
+                'licenses/msvc-runtime/Redist.txt' = 'runtime terms'; 'share/omni-observant/model.NOTICE' = 'where the model is from'
+            }
+            foreach ($name in $script:texts.Keys) { Write-LicenseFixtureFile -Path (Join-Path $script:app $name) -Text $script:texts[$name] }
+            Write-LicenseFixtureFile -Path (Join-Path $script:app 'vcruntime140.dll') -Text 'the runtime'
+            $script:planOptions = @{
+                AppDir = $script:app; Arch = 'x64'; OutBase = Join-Path $script:work 'web-1.0.0-windows-x64'; WorkDir = $script:work
+                RepoRoot = $script:repoRoot; Notice = 'web/assets/NOTICES'
+            }
+            $options = $script:planOptions
+            $script:plan = New-AppInstallerPlan @options
         }
 
-        It 'names both installers, the MSI fragment and the shipped inventory once' {
+        It 'names both installers, the MSI fragment and every text of the app folder' {
             $expected = @('web-1.0.0-windows-x64.msi', 'web-1.0.0-windows-x64.msix', 'msi-payload-files.wxs') | ForEach-Object { Join-Path $script:work $_ }
-            "$($script:web.Msi)|$($script:web.Msix)|$($script:web.Fragment)" | Should -Be ($expected -join '|')
-            ($script:web.Asset -join ',') | Should -Be ($script:assets -join ',')
+            "$($script:plan.Msi)|$($script:plan.Msix)|$($script:plan.Fragment)" | Should -Be ($expected -join '|')
+            $texts = @('web/assets/NOTICES') + @($script:assets | ForEach-Object { "web/assets/$_" }) + @($script:texts.Keys)
+            (@($script:plan.Text.Keys) | Sort-Object) -join ',' | Should -Be (($texts | Sort-Object) -join ',')
         }
 
-        It 'accepts an archive with all three licence sets and refuses one without any of them (mutation)' {
-            $members = @{ 'web/assets/NOTICES' = $script:license }
-            foreach ($asset in $script:assets) { $members["web/assets/$asset"] = Join-Path $script:repoRoot $asset }
-            foreach ($name in 'LICENSE', 'ThirdPartyNotices.txt') { $members["licenses/onnxruntime/$name"] = Join-Path $script:ortDir $name }
-            $package = Join-Path $script:work 'fixture.msix'
-            New-LicenseFixtureZip -Path $package -Member $members
-            Get-ThrowMessage { Assert-AppInstallerLicense -Plan $script:web -Path $package } | Should -Be ''
-            foreach ($missing in 'web/assets/NOTICES', "web/assets/$($script:assets[0])", 'licenses/onnxruntime/ThirdPartyNotices.txt') {
-                $short = $members.Clone()
-                $short.Remove($missing)
-                New-LicenseFixtureZip -Path $package -Member $short
-                Get-ThrowMessage { Assert-AppInstallerLicense -Plan $script:web -Path $package } | Should -Match 'license verification failed'
+        It 'plans nothing for a folder without the project LICENSE in its NOTICES (mutation)' {
+            $bare = $script:planOptions.Clone()
+            $bare.AppDir = Join-Path $script:work 'bare'
+            $null = New-Item -ItemType Directory -Force -Path $bare.AppDir
+            Get-ThrowMessage { New-AppInstallerPlan @bare 2>$null } | Should -Match 'license verification failed'
+        }
+
+        It 'accepts a ZIP and an MSIX with every text and refuses one without any of them (mutation)' {
+            foreach ($case in @{ Name = 'app.msix'; Prefix = '' }, @{ Name = 'app.zip'; Prefix = 'omni-observant/' }) {
+                $package = Join-Path $script:work $case.Name
+                $check = { Assert-AppInstallerLicense -Plan $script:plan -Path $package -Prefix $case.Prefix 2>$null }
+                $all = @{}
+                foreach ($file in Get-ChildItem -LiteralPath $script:app -Recurse -File) { $all[$case.Prefix + [IO.Path]::GetRelativePath($script:app, $file.FullName).Replace('\', '/')] = $file.FullName }
+                New-LicenseFixtureZip -Path $package -Member $all
+                Get-ThrowMessage $check | Should -Be ''
+                foreach ($text in $script:plan.Text.Keys) {
+                    $short = $all.Clone()
+                    $short.Remove($case.Prefix + $text)
+                    New-LicenseFixtureZip -Path $package -Member $short
+                    Get-ThrowMessage $check | Should -Match 'license verification failed|ships only with its notice' -Because "$($case.Name) lacks $text"
+                }
             }
         }
 
-        It 'sends an MSI and an MSIX to the hub checks each needs (mutation)' {
+        It 'looks an MSI up below its program folder (mutation)' {
             $module = 'WindowsAppInstallers.Common'
-            foreach ($name in 'Assert-MsiPackageLicense', 'Assert-PackageLicense', 'Assert-ThirdPartyLicensePackage', 'Assert-OrtWheelLicensesInPackage') { Mock -ModuleName $module $name {} }
-            $desktop = $script:web.PSObject.Copy()
-            $desktop.Notice = '*flutter_assets/NOTICES.Z'
-            Assert-AppInstallerLicense -Plan $desktop -Path $desktop.Msi
-            Assert-AppInstallerLicense -Plan $script:web -Path $script:web.Msix
-            Should -Invoke -CommandName Assert-MsiPackageLicense -ModuleName $module -Exactly -Times 1 -Scope It
-            Should -Invoke -CommandName Assert-MsiPackageLicense -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $FileName $LicensePath" -ceq "$($desktop.Msi) NOTICES.Z $script:license" }
-            Should -Invoke -CommandName Assert-PackageLicense -ModuleName $module -Exactly -Times 1 -Scope It
-            Should -Invoke -CommandName Assert-PackageLicense -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $Pattern $LicensePath" -ceq "$($script:web.Msix) *web/assets/NOTICES $script:license" }
-            Should -Invoke -CommandName Assert-ThirdPartyLicensePackage -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $script:RepoRoot $MemberPrefix $Asset" -ceq "$($desktop.Msi) $script:repoRoot *flutter_assets/ $script:assets" }
-            Should -Invoke -CommandName Assert-ThirdPartyLicensePackage -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $script:RepoRoot $MemberPrefix $Asset" -ceq "$($script:web.Msix) $script:repoRoot *web/assets/ $script:assets" }
-            Should -Invoke -CommandName Assert-OrtWheelLicensesInPackage -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $LicenseDirectory $Format $WixPath" -ceq "$($desktop.Msi) $script:ortDir msi $($desktop.Fragment)" }
-            Should -Invoke -CommandName Assert-OrtWheelLicensesInPackage -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $LicenseDirectory $Format" -ceq "$($script:web.Msix) $script:ortDir archive" }
+            Mock -ModuleName $module Assert-PackageMsvcRuntimeNotice { }
+            Mock -ModuleName $module Assert-PackageLicenses { }
+            Assert-AppInstallerLicense -Plan $script:plan -Path $script:plan.Msi
+            $redist = Join-Path $script:app 'licenses/msvc-runtime/Redist.txt'
+            Should -Invoke -CommandName Assert-PackageMsvcRuntimeNotice -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $RedistText" -ceq "$($script:plan.Msi) $redist" }
+            Should -Invoke -CommandName Assert-PackageLicenses -ModuleName $module -Exactly -Times 1 -Scope It -ParameterFilter { "$Path $MsiRoot" -ceq "$($script:plan.Msi) APPLICATIONFOLDER" -and $Text -eq $script:plan.Text }
         }
     }
-
 }

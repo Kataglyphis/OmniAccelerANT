@@ -25,23 +25,18 @@ function Assert-NativeLicenseCoverage {
     if ($LASTEXITCODE -ne 0) { throw "a native file in $Path has no third-party license entry" }
 }
 
-function Assert-ThirdPartyLicensePackage {
+function Assert-AppFolderLicense {
     <#
     .SYNOPSIS
-        Checks every inventory file byte for byte in an MSI (by file name) or an archive (under MemberPrefix).
+        Fails unless an app folder has the project LICENSE in Flutter's NOTICES and every inventory file beside it.
+    .PARAMETER Notice
+        NOTICES as a path in the app folder.
     #>
-    param(
-        [Parameter(Mandatory)][string] $Path,
-        [Parameter(Mandatory)][string] $RepoRoot,
-        [Parameter(Mandatory)][string[]] $Asset,
-        [string] $MemberPrefix = '*flutter_assets/'
-    )
-    $isMsi = [IO.Path]::GetExtension($Path) -ieq '.msi'
-    foreach ($item in $Asset) {
-        $license = Join-Path $RepoRoot $item
-        if ($isMsi) { Assert-MsiPackageLicense -Path $Path -FileName (Split-Path $item -Leaf) -LicensePath $license }
-        else { Assert-PackageLicense -Path $Path -Pattern "$MemberPrefix$item" -LicensePath $license }
-    }
+    param([Parameter(Mandatory)][string] $Path, [Parameter(Mandatory)][string] $RepoRoot, [Parameter(Mandatory)][string] $Notice)
+    $texts = [ordered]@{ $Notice = Join-Path $RepoRoot 'LICENSE' }
+    $folder = $Notice.Substring(0, $Notice.LastIndexOf('/') + 1)
+    foreach ($asset in Get-ThirdPartyLicenseAsset -RepoRoot $RepoRoot) { $texts["$folder$asset"] = Join-Path $RepoRoot $asset }
+    Assert-PackageLicenses -Path $Path -Text $texts
 }
 
-Export-ModuleMember -Function Get-ThirdPartyLicenseAsset, Assert-NativeLicenseCoverage, Assert-ThirdPartyLicensePackage
+Export-ModuleMember -Function Get-ThirdPartyLicenseAsset, Assert-NativeLicenseCoverage, Assert-AppFolderLicense
