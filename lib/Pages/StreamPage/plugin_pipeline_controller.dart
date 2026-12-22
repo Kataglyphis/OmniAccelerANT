@@ -99,7 +99,8 @@ class PluginPipelineController extends ChangeNotifier {
   @override
   void dispose() {
     _request++;
-    unawaited(_stopQuietly());
+    // Idle, the plugin holds nothing; a platform without the plugin never leaves it, and would only answer an error.
+    if (_phase != PluginPipelinePhase.idle) unawaited(_stopQuietly());
     super.dispose();
   }
 
