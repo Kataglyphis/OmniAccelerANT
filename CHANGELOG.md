@@ -14,6 +14,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — a board's power, measured at the wall
+
+- `scripts/linux/observant/bench/plug_power.py` runs a command and averages what a smart plug with Tasmota shows
+  meanwhile. It only reads the plug, and it warns when the plug was never calibrated.
+
 ### 2026-12-22 — fair board comparisons, and the SpacemiT K3's AI cores
 
 - `scripts/linux/observant/bench/model.sh` takes thread counts in `BENCH_THREADS`. ObservANT uses two threads on every
