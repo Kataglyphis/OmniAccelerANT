@@ -6,6 +6,7 @@ import 'package:anthology/Pages/Footer/default_footer_pages.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Pages/Footer/open_source_licenses_page.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
+import 'package:anthology/Widgets/Motion/page_entrance.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/constants.dart';
@@ -187,6 +188,17 @@ Future<void> _pumpPage(
   await tester.pumpAndSettle();
 }
 
+// Inline: a Chrome test serves no app assets to rootBundle.
+WebRTCSettings _webrtcSettings() =>
+    WebRTCSettings.fromJsonFile(<String, dynamic>{
+      'signalingServerUrl': '/webrtc-ws',
+      'reconnectionTimeoutMs': 5000,
+      'stunServers': <String>[],
+      'turnServers': <String>[],
+      'texture': <String, int>{'width': 640, 'height': 480},
+      'android': <String, int>{'width': 320, 'height': 240, 'fps': 15},
+    });
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -283,17 +295,7 @@ void main() {
   });
 
   test('the licences route shows the web inventory only on the web', () {
-    // Inline: a Chrome test serves no app assets to rootBundle.
-    final WebRTCSettings webrtcSettings = WebRTCSettings.fromJsonFile(
-      <String, dynamic>{
-        'signalingServerUrl': '/webrtc-ws',
-        'reconnectionTimeoutMs': 5000,
-        'stunServers': <String>[],
-        'turnServers': <String>[],
-        'texture': <String, int>{'width': 640, 'height': 480},
-        'android': <String, int>{'width': 320, 'height': 240, 'fps': 15},
-      },
-    );
+    final WebRTCSettings webrtcSettings = _webrtcSettings();
     final AppAttributes appAttributes = _appAttributes();
     Widget licencesPage(bool web) {
       final OmniRoutes routes = OmniRoutes(
@@ -317,5 +319,22 @@ void main() {
 
     expect(licencesPage(true), isA<WebLicensesPage>());
     expect(licencesPage(false), isA<OpenSourceLicensesPage>());
+  });
+
+  test('every routed page fades in and rises when it is opened', () {
+    final OmniRoutes routes = OmniRoutes(
+      blogDependentAppAttributes: OmniBlogDependentAppAttributes(
+        blogDependentScreenConfigurations: OmniScreenConfigurations(
+          blogPageConfigs: const [],
+          target: AppTarget.web,
+        ),
+        blockSettings: const [],
+        webrtcSettings: _webrtcSettings(),
+      ),
+    );
+    expect(
+      routes.getAllPagesWithConfigs(_appAttributes()).map((page) => page.$1),
+      everyElement(isA<PageEntrance>()),
+    );
   });
 }
