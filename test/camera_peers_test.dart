@@ -102,6 +102,33 @@ void main() {
     },
   );
 
+  testWidgets(
+    'only a plain http or https origin is asked, pictured and linked',
+    (tester) async {
+      final asked = <String>[];
+      await _pump(
+        tester,
+        () async =>
+            '{"ok":true,"name":"Büro","peers":["http://[bad","javascript:alert(1)",'
+            '"http://me:secret@10.0.0.4","http://10.0.0.5/x?y=1","ws://10.0.0.6",'
+            '"http://10.0.0.2:8080/","http://10.0.0.2:8080"],'
+            '"cat":{"in_view":false,"last_seen":null,"visits":0,"recent":[]}}',
+        const {'http://10.0.0.2:8080/healthz': _trough},
+        asked: asked,
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+      expect(asked, ['http://10.0.0.2:8080/healthz']);
+      expect(
+        [
+          for (final l in tester.widgetList<Link>(find.byType(Link)))
+            '${l.uri}',
+        ],
+        ['http://10.0.0.2:8080/#/stream'],
+      );
+      await tester.pumpWidget(const SizedBox());
+    },
+  );
   testWidgets('the overview refreshes on its interval', (tester) async {
     final others = <String, String?>{'http://10.0.0.2:8080/healthz': null};
     await _pump(tester, () async => _own, others);

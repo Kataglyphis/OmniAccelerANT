@@ -14,6 +14,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — only valid addresses from another camera
+
+- The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
+  broke the page. It now uses only plain `http://` or `https://` origins, each once.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
