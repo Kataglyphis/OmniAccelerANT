@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the CI-image guard is the hub's
+
+- The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
+  this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
+
 ### 2026-12-21 — the MSI size reader is the hub's
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's

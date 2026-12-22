@@ -95,15 +95,6 @@ resolve_app_name() {
   return 1
 }
 
-# Lanes run in the CI image: run-in-container.sh, Invoke-LinuxLane.ps1 and the workflows set the marker, a host run stops here.
-require_container_run() {
-  if [[ "${KATAGLYPHIS_IN_CONTAINER:-}" == 1 ]]; then
-    return 0
-  fi
-  local root script
-  root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
-  script="$(cd "$(dirname "$0")" && pwd)/${0##*/}"
-  printf 'Error: %s runs in the CI image only: scripts/linux/run-in-container.sh bash %s ...\n' \
-    "${0##*/}" "${script#"${root}/"}" >&2
-  exit 2
-}
+# Lanes run in the CI image: the hub's require_container_run stops a host run.
+source "$(dirname "${BASH_SOURCE[0]}")/antfrastructure.sh"
+antfrastructure_source linux/scripts/lib/container-guard.sh

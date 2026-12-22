@@ -87,7 +87,8 @@ chmod +x "${_work}/stub/grep"
 t_assert_eq 1 "$(PATH="${_work}/stub:${PATH}" _gate_rc "${_plain}")" "read error = census, which finds nothing"
 
 t_case "a hub without G6 is a failure that names the hub doc, never a skip"
-mkdir -p "${_work}/old-hub"
+mkdir -p "${_work}/old-hub/linux/scripts/lib"
+printf 'require_container_run() { :; }\n' > "${_work}/old-hub/linux/scripts/lib/container-guard.sh"
 t_assert_eq 1 "$(ANTFRASTRUCTURE_DIR="${_work}/old-hub" _gate_rc "${_green}")" "old hub"
 t_assert_contains "$(ANTFRASTRUCTURE_DIR="${_work}/old-hub" _gate "${_green}")" \
   "third_party/ANTfrastructure/docs/onnxruntime-single-source.md" "the pointer resolves from this repo"
