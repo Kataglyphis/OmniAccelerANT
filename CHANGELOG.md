@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — lock file maintenance
+
+- Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
+  regenerated for the new versions.
+
 ### 2026-12-22 — a finer look, from ANThology
 
 - The app takes ANThology's `editorialTheme`, still seeded by the chosen colour: flat surfaces with hairline outlines,
