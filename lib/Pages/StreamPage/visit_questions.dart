@@ -137,8 +137,8 @@ class VisitQuestionsController extends ChangeNotifier {
     };
     final streamed = stream;
     return streamed == null
-        ? _run(shown, _approvePath, body, _readAnswer)
-        : _runStreamed(shown, _approvePath, body, streamed);
+        ? _run(shown, _approvePath, body, _readAnswer, held: waiting)
+        : _runStreamed(shown, _approvePath, body, streamed, held: waiting);
   }
 
   String? _readAnswer(Map<String, dynamic> json) {
@@ -172,25 +172,32 @@ class VisitQuestionsController extends ChangeNotifier {
     (json) => json['summary'] == null ? noVisits : _text(json['summary']),
   );
 
+  /// No answer, or a refusal. An approval that reached nobody, or a camera too busy for it, leaves [held] waiting; the
+  /// camera takes a run off its list before it answers, so a call it no longer holds is a 409 and drops the card.
+  void _unanswered(int? status, String? reason, VisitApproval? held) {
+    failure = VisitQuestionFailure(reason);
+    if (status == null || status == 503) approval = held;
+    _end(null);
+  }
+
   Future<void> _run(
     String shown,
     String path,
     Map<String, Object> body,
-    String? Function(Map<String, dynamic> json) read,
-  ) async {
+    String? Function(Map<String, dynamic> json) read, {
+    VisitApproval? held,
+  }) async {
     final cancel = _begin(shown, goesOn: path == _approvePath);
     if (cancel == null) return;
     final reply = await post(path, body, cancel: cancel.future);
     if (cancel.isCompleted) {
       _end(null);
     } else if (reply == null) {
-      failure = const VisitQuestionFailure(null);
-      _end(null);
+      _unanswered(null, null, held);
     } else if (reply.status == 202) {
       _waits(reply.body);
     } else if (reply.status != 200) {
-      failure = VisitQuestionFailure(reply.body);
-      _end(null);
+      _unanswered(reply.status, reply.body, held);
     } else {
       _answered(reply.body, read);
     }
@@ -219,16 +226,14 @@ class VisitQuestionsController extends ChangeNotifier {
     String shown,
     String path,
     Map<String, Object> body,
-    VisitQuestionStream streamed,
-  ) async {
+    VisitQuestionStream streamed, {
+    VisitApproval? held,
+  }) async {
     final cancel = _begin(shown, goesOn: path == _approvePath);
     if (cancel == null) return;
     final reply = await streamed(path, body, cancel: cancel.future);
     if (cancel.isCompleted) return _end(null);
-    if (reply == null) {
-      failure = const VisitQuestionFailure(null);
-      return _end(null);
-    }
+    if (reply == null) return _unanswered(null, null, held);
     if (reply.status == 200 && reply.lines) {
       return _readLines(reply.body, cancel);
     }
@@ -242,10 +247,7 @@ class VisitQuestionsController extends ChangeNotifier {
     }
     if (cancel.isCompleted) return _end(null);
     if (reply.status == 202) return _waits(text);
-    if (reply.status != 200) {
-      failure = VisitQuestionFailure(text);
-      return _end(null);
-    }
+    if (reply.status != 200) return _unanswered(reply.status, text, held);
     _answered(text, _readAnswer);
   }
 

@@ -9,6 +9,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
   nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
+
+### 2026-12-22 — a failed Approve or Deny keeps the question
+
+- When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
+  can be answered again. A camera that no longer waits for it says so and the card goes.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
