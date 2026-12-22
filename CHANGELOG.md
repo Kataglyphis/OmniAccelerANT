@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the container wrapper is the hub's template
+
+- `scripts/linux/run-in-container.sh` is ANTfrastructure's `run-in-container-sh` template, declared in
+  `.antfrastructure-shared.manifest` so the shared-config check compares it. Only its `RUN_IN_CONTAINER_ARGS` line is
+  this repository's: the `omni-build`, `omni-pub-cache`, `omni-oxidant-target` and `omni-sccache` volumes, as before.
+- `submodule-pins.yml` stops pinning Pester 6.2.0; the hub's workflow reads `PESTER_VERSION` from its `versions.env`.
+- The hub pin moves to `f9ab5df`, the first commit with the template and that default.
+
 ### 2026-12-22 — a finer look, from ANThology
 
 - The app takes ANThology's `editorialTheme`, still seeded by the chosen colour: flat surfaces with hairline outlines,
