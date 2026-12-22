@@ -1,28 +1,10 @@
 #!/usr/bin/env bash
-# Linux hosts' lane runner; the hub's runner adds the S3 sccache level, RUSTC_WRAPPER and KATAGLYPHIS_IN_CONTAINER.
+# run-in-container.sh <command...>: the CI image with named volumes, as Invoke-LinuxLane.ps1 mounts them, since a bind mount refuses the container user's renames.
 set -euo pipefail
-
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-# shellcheck source=scripts/linux/lib/antfrastructure.sh
+# shellcheck source=lib/antfrastructure.sh
 source "${SCRIPT_DIR}/lib/antfrastructure.sh"
-
-usage() {
-  cat <<'EOF'
-Usage: scripts/linux/run-in-container.sh <command...>
-
-Runs <command> in the CI image with the checkout at /workspace, through ANTfrastructure's
-run-in-ci-image.sh, e.g.:
-  scripts/linux/run-in-container.sh bash scripts/linux/run-lint-gates.sh
-EOF
-}
-
-[[ $# -gt 0 && "$1" != -h && "$1" != --help ]] || { usage >&2; exit 2; }
-REPO_ROOT="$(cd "${SCRIPT_DIR}/../.." && pwd)"
-
-# Named volumes, as Invoke-LinuxLane.ps1 mounts them: a bind mount refuses the container user's renames there.
-antfrastructure_exec linux/scripts/run-in-ci-image.sh "${REPO_ROOT}" \
-  --volume omni-build:/workspace/build \
-  --volume omni-pub-cache:/workspace/.pub-cache \
-  --volume omni-oxidant-target:/workspace/third_party/OxidANT/target \
-  --volume omni-sccache:/var/cache/sccache \
-  -- "$@"
+[[ $# -gt 0 && "$1" != -h && "$1" != --help ]] || { echo "usage: run-in-container.sh <command...>" >&2; exit 2; }
+# This repo's named volumes, not the runner's checkout-named default, so every clone of it shares each cache.
+RUN_IN_CONTAINER_ARGS=(--volume omni-build:/workspace/build --volume omni-pub-cache:/workspace/.pub-cache --volume omni-oxidant-target:/workspace/third_party/OxidANT/target --volume omni-sccache:/var/cache/sccache)
+antfrastructure_exec linux/scripts/run-in-ci-image.sh "${KATAGLYPHIS_REPO_ROOT}" "${RUN_IN_CONTAINER_ARGS[@]}" -- "$@"
