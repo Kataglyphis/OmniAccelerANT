@@ -2370,7 +2370,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilingStepDetection.
   ///
   /// In en, this message translates to:
-  /// **'Camera: run the model'**
+  /// **'Camera: detection as the app gets it'**
   String get profilingStepDetection;
 
   /// No description provided for @profilingStepAnswer.
@@ -2378,6 +2378,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language model: whole answer'**
   String get profilingStepAnswer;
+
+  /// No description provided for @profilingStepCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: copy the picture'**
+  String get profilingStepCapture;
+
+  /// No description provided for @profilingStepDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: copy it into the video texture'**
+  String get profilingStepDisplay;
+
+  /// No description provided for @profilingStepPreprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: prepare the input'**
+  String get profilingStepPreprocess;
+
+  /// No description provided for @profilingStepModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: run'**
+  String get profilingStepModel;
+
+  /// No description provided for @profilingStepPostprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: read the output'**
+  String get profilingStepPostprocess;
+
+  /// No description provided for @profilingStepPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: hand over the result'**
+  String get profilingStepPublish;
+
+  /// No description provided for @profilingLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera to app, median'**
+  String get profilingLatency;
+
+  /// No description provided for @profilingPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'A camera frame on its way to the app'**
+  String get profilingPipeline;
+
+  /// No description provided for @profilingPipelineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Median over {frames, plural, =1{one frame} other{{frames} frames}}. Each bar starts where the one above ended.'**
+  String profilingPipelineHint(int frames);
+
+  /// No description provided for @profilingPartCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the picture'**
+  String get profilingPartCapture;
+
+  /// No description provided for @profilingPartTexture.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy it into the video texture'**
+  String get profilingPartTexture;
+
+  /// No description provided for @profilingPartWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for the model'**
+  String get profilingPartWaiting;
+
+  /// No description provided for @profilingPartPreprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare the input'**
+  String get profilingPartPreprocess;
+
+  /// No description provided for @profilingPartModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the model'**
+  String get profilingPartModel;
+
+  /// No description provided for @profilingPartPostprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the output'**
+  String get profilingPartPostprocess;
+
+  /// No description provided for @profilingPartDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand it over to the app'**
+  String get profilingPartDelivery;
 }
 
 class _AppLocalizationsDelegate

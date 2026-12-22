@@ -24,21 +24,42 @@ ProfileSpan _span(ProfileStep step, int durationUs, {int frame = 0}) =>
       args: <String, num>{'frame': frame},
     );
 
+/// One camera frame's spans, as the core and the arriving result leave them: 27 ms from the camera to the app.
+List<ProfileSpan> _way(int frame, {int startUs = 1000, bool texture = true}) {
+  ProfileSpan span(ProfileStep step, int offsetUs, int durationUs) =>
+      ProfileSpan(
+        step,
+        startUs: startUs + offsetUs,
+        durationUs: durationUs,
+        args: <String, num>{'frame': frame},
+      );
+  return <ProfileSpan>[
+    // The result arrives before the core's spans do: they move over in batches.
+    span(ProfileStep.detection, 7000, 20000),
+    span(ProfileStep.capture, 0, 1000),
+    if (texture) span(ProfileStep.display, 1100, 900),
+    span(ProfileStep.preprocess, 5000, 3000),
+    span(ProfileStep.model, 8000, 15000),
+    span(ProfileStep.postprocess, 23000, 2000),
+    span(ProfileStep.publish, 25000, 100),
+  ];
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('nothing is kept before the start or after the stop', () {
     int clock = 10000;
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock);
-    recorder.addDetection(5, fps: 30, detections: 1);
+    recorder.addDetection(5, frame: 1, fps: 30, detections: 1);
     expect(recorder.spans, isEmpty);
     recorder.start();
     addTearDown(recorder.stop);
-    recorder.addDetection(5, fps: 30, detections: 1);
+    recorder.addDetection(5, frame: 1, fps: 30, detections: 1);
     clock = 12000;
     recorder.stop();
     recorder.stop();
-    recorder.addDetection(5, fps: 30, detections: 1);
+    recorder.addDetection(5, frame: 1, fps: 30, detections: 1);
     final ProfileSpan span = recorder.spans.single;
     expect(
       (span.step, span.startUs, span.durationUs),
@@ -141,7 +162,74 @@ void main() {
     );
   });
 
-  test('the trace names a track per step and times each span', () {
+  test('a camera frame\'s parts add up to its whole way', () {
+    final CameraPipeline pipeline = CameraPipeline.of(<ProfileSpan>[
+      ..._way(1),
+      _span(ProfileStep.uiBuild, 5000, frame: 1),
+    ])!;
+    expect(
+      pipeline.parts.map((part, stats) => MapEntry(part, stats.medianUs)),
+      <CameraPart, int>{
+        CameraPart.capture: 1000,
+        CameraPart.texture: 1000,
+        CameraPart.waiting: 3000,
+        CameraPart.preprocess: 3000,
+        CameraPart.model: 15000,
+        CameraPart.postprocess: 2000,
+        CameraPart.delivery: 2000,
+      },
+    );
+    expect(pipeline.total.medianUs, 27000);
+  });
+
+  test('without a video texture the frame waits from its capture on', () {
+    final CameraPipeline pipeline = CameraPipeline.of(_way(1, texture: false))!;
+    expect(pipeline.parts.keys, isNot(contains(CameraPart.texture)));
+    expect(pipeline.parts[CameraPart.waiting]!.medianUs, 4000);
+    expect(pipeline.total.medianUs, 27000);
+  });
+
+  test('only frames measured on their whole way count', () {
+    expect(CameraPipeline.of(const <ProfileSpan>[]), isNull);
+    // The model skips frames it is too busy for; those end at the texture.
+    expect(CameraPipeline.of(_way(1).sublist(1, 3)), isNull);
+    // A second session starts at frame 1 again: its capture and the first one's model run are no way.
+    final CameraPipeline pipeline = CameraPipeline.of(<ProfileSpan>[
+      ..._way(1),
+      ..._way(2),
+      ..._way(2, startUs: 900000).sublist(1, 3),
+    ])!;
+    expect(pipeline.total.count, 1);
+  });
+
+  test('the trace has a track per thread, and every step is on one', () {
+    final Map<String, dynamic> trace = jsonDecode(
+      chromeTrace(<ProfileSpan>[
+        for (final ProfileStep step in ProfileStep.values) _span(step, 1),
+      ]),
+    ) as Map<String, dynamic>;
+    final List<Map<String, dynamic>> events =
+        (trace['traceEvents'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final Map<int, List<String>> steps = <int, List<String>>{
+      for (final Map<String, dynamic> event in events)
+        if (event['ph'] == 'M') event['tid'] as int: <String>[],
+    };
+    for (final Map<String, dynamic> event in events) {
+      if (event['ph'] == 'X') {
+        steps[event['tid']]!.add(event['name'] as String);
+      }
+    }
+    expect(steps.values, <List<String>>[
+      <String>['uiBuild'],
+      <String>['raster'],
+      <String>['capture', 'display'],
+      <String>['preprocess', 'model', 'postprocess', 'publish'],
+      <String>['detection'],
+      <String>['answer'],
+    ]);
+  });
+
+  test('the trace times each span', () {
     final Map<String, dynamic> trace = jsonDecode(
       chromeTrace(<ProfileSpan>[
         const ProfileSpan(
@@ -154,11 +242,6 @@ void main() {
     ) as Map<String, dynamic>;
     expect(trace['otherData'], <String, dynamic>{'producer': profilingMarker});
     final List<dynamic> events = trace['traceEvents'] as List<dynamic>;
-    expect(events, hasLength(ProfileStep.values.length + 1));
-    expect(
-      events.take(ProfileStep.values.length).map((e) => (e as Map)['ph']),
-      everyElement('M'),
-    );
     expect(events.last, <String, dynamic>{
       'name': 'raster',
       'cat': 'omni',

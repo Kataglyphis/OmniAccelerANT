@@ -193,6 +193,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
         if (profilingAvailable) {
           ProfilingRecorder.instance.addDetection(
             event.inferenceMs,
+            frame: event.frameSequence.toInt(),
             fps: event.fps,
             detections: event.detections.length,
           );

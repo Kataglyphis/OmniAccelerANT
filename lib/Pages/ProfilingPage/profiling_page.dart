@@ -8,6 +8,7 @@ import 'package:anthology/app_attributes.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
@@ -180,9 +181,11 @@ class _ProfilingPageState extends State<ProfilingPage> {
     final double refreshRate = View.of(context).display.refreshRate;
     final double budgetMs = 1000 / (refreshRate > 1 ? refreshRate : 60);
     final NumberFormat number = NumberFormat('#,##0.0', l10n.localeName);
-    String time(double ms) => ms >= 1000
-        ? '${number.format(ms / 1000)} s'
-        : '${number.format(ms)} ms';
+    String time(double ms) => switch (ms) {
+      >= 1000 => '${number.format(ms / 1000)} s',
+      > 0 && < 1 => '${(ms * 1000).round()} µs',
+      _ => '${number.format(ms)} ms',
+    };
     final Map<ProfileStep, List<ProfileSpan>> steps =
         <ProfileStep, List<ProfileSpan>>{
           for (final ProfileStep step in ProfileStep.values)
@@ -198,6 +201,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
     final int late = framesOverBudget(spans, (budgetMs * 1000).round());
     final ProfileSpan? camera = steps[ProfileStep.detection]!.lastOrNull;
     final ProfileSpan? answer = steps[ProfileStep.answer]!.lastOrNull;
+    final CameraPipeline? pipeline = CameraPipeline.of(spans);
 
     return <Widget>[
       Wrap(
@@ -225,6 +229,11 @@ class _ProfilingPageState extends State<ProfilingPage> {
               label: l10n.profilingFps,
               value: number.format(camera.args['fps']),
             ),
+            if (pipeline != null)
+              _Tile(
+                label: l10n.profilingLatency,
+                value: time(pipeline.total.medianUs / 1000),
+              ),
           ],
           if (answer != null) ...<Widget>[
             _Tile(
@@ -275,6 +284,12 @@ class _ProfilingPageState extends State<ProfilingPage> {
             format: time,
           ),
         ),
+      if (pipeline != null)
+        _PipelineSection(
+          pipeline: pipeline,
+          color: detectionColor,
+          format: time,
+        ),
       _Section(
         title: l10n.profilingSteps,
         child: SingleChildScrollView(
@@ -320,8 +335,72 @@ class _ProfilingPageState extends State<ProfilingPage> {
   String _stepName(AppLocalizations l10n, ProfileStep step) => switch (step) {
     ProfileStep.uiBuild => l10n.profilingStepUiBuild,
     ProfileStep.raster => l10n.profilingStepRaster,
+    ProfileStep.capture => l10n.profilingStepCapture,
+    ProfileStep.display => l10n.profilingStepDisplay,
+    ProfileStep.preprocess => l10n.profilingStepPreprocess,
+    ProfileStep.model => l10n.profilingStepModel,
+    ProfileStep.postprocess => l10n.profilingStepPostprocess,
+    ProfileStep.publish => l10n.profilingStepPublish,
     ProfileStep.detection => l10n.profilingStepDetection,
     ProfileStep.answer => l10n.profilingStepAnswer,
+  };
+}
+
+/// Where a camera frame's time goes between the camera and the app, one bar per part.
+class _PipelineSection extends StatelessWidget {
+  const _PipelineSection({
+    required this.pipeline,
+    required this.color,
+    required this.format,
+  });
+
+  final CameraPipeline pipeline;
+  final Color color;
+  final String Function(double ms) format;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    String time(int us) => format(us / 1000);
+    return _Section(
+      title: l10n.profilingPipeline,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: <Widget>[
+          Text(l10n.profilingPipelineHint(pipeline.total.count)),
+          ValueBars(
+            bars: <ValueBar>[
+              for (final MapEntry<CameraPart, StepStats>(
+                    key: CameraPart part,
+                    value: StepStats stats,
+                  )
+                  in pipeline.parts.entries)
+                (
+                  label: _partName(l10n, part),
+                  value: stats.medianUs / 1000,
+                  detail:
+                      '${l10n.profilingP90}: ${time(stats.p90Us)}\n'
+                      '${l10n.profilingP99}: ${time(stats.p99Us)}\n'
+                      '${l10n.profilingMax}: ${time(stats.maxUs)}',
+                ),
+            ],
+            color: color,
+            format: format,
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _partName(AppLocalizations l10n, CameraPart part) => switch (part) {
+    CameraPart.capture => l10n.profilingPartCapture,
+    CameraPart.texture => l10n.profilingPartTexture,
+    CameraPart.waiting => l10n.profilingPartWaiting,
+    CameraPart.preprocess => l10n.profilingPartPreprocess,
+    CameraPart.model => l10n.profilingPartModel,
+    CameraPart.postprocess => l10n.profilingPartPostprocess,
+    CameraPart.delivery => l10n.profilingPartDelivery,
   };
 }
 

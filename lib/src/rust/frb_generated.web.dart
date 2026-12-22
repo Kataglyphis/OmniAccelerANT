@@ -9,6 +9,7 @@
 import 'api/agent.dart';
 import 'api/esp32.dart';
 import 'api/onnx.dart';
+import 'api/profiling.dart';
 import 'api/simple.dart';
 import 'api/speech.dart';
 import 'api/text.dart';
@@ -211,6 +212,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<StageSpan> dco_decode_list_stage_span(dynamic raw);
+
+  @protected
   List<TextMessage> dco_decode_list_text_message(dynamic raw);
 
   @protected
@@ -257,6 +261,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  PipelineStage dco_decode_pipeline_stage(dynamic raw);
+
+  @protected
+  StageSpan dco_decode_stage_span(dynamic raw);
 
   @protected
   TextEvent dco_decode_text_event(dynamic raw);
@@ -530,6 +540,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<StageSpan> sse_decode_list_stage_span(SseDeserializer deserializer);
+
+  @protected
   List<TextMessage> sse_decode_list_text_message(SseDeserializer deserializer);
 
   @protected
@@ -588,6 +601,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  PipelineStage sse_decode_pipeline_stage(SseDeserializer deserializer);
+
+  @protected
+  StageSpan sse_decode_stage_span(SseDeserializer deserializer);
 
   @protected
   TextEvent sse_decode_text_event(SseDeserializer deserializer);
@@ -932,6 +951,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_stage_span(
+    List<StageSpan> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_text_message(
     List<TextMessage> self,
     SseSerializer serializer,
@@ -999,6 +1024,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_pipeline_stage(PipelineStage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_stage_span(StageSpan self, SseSerializer serializer);
 
   @protected
   void sse_encode_text_event(TextEvent self, SseSerializer serializer);

@@ -1423,8 +1423,64 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profilingStepRaster => 'Interface: draw a frame';
 
   @override
-  String get profilingStepDetection => 'Camera: run the model';
+  String get profilingStepDetection => 'Camera: detection as the app gets it';
 
   @override
   String get profilingStepAnswer => 'Language model: whole answer';
+
+  @override
+  String get profilingStepCapture => 'Camera: copy the picture';
+
+  @override
+  String get profilingStepDisplay => 'Camera: copy it into the video texture';
+
+  @override
+  String get profilingStepPreprocess => 'Model: prepare the input';
+
+  @override
+  String get profilingStepModel => 'Model: run';
+
+  @override
+  String get profilingStepPostprocess => 'Model: read the output';
+
+  @override
+  String get profilingStepPublish => 'Camera: hand over the result';
+
+  @override
+  String get profilingLatency => 'Camera to app, median';
+
+  @override
+  String get profilingPipeline => 'A camera frame on its way to the app';
+
+  @override
+  String profilingPipelineHint(int frames) {
+    String _temp0 = intl.Intl.pluralLogic(
+      frames,
+      locale: localeName,
+      other: '$frames frames',
+      one: 'one frame',
+    );
+    return 'Median over $_temp0. Each bar starts where the one above ended.';
+  }
+
+  @override
+  String get profilingPartCapture => 'Copy the picture';
+
+  @override
+  String get profilingPartTexture => 'Copy it into the video texture';
+
+  @override
+  String get profilingPartWaiting => 'Wait for the model';
+
+  @override
+  String get profilingPartPreprocess => 'Prepare the input';
+
+  @override
+  String get profilingPartModel => 'Run the model';
+
+  @override
+  String get profilingPartPostprocess => 'Read the output';
+
+  @override
+  String get profilingPartDelivery => 'Hand it over to the app';
 }

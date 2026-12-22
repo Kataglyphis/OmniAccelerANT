@@ -4,12 +4,37 @@ import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:omni_accelerant/src/profiling/rust_probes.dart';
 
 /// Whether this build measures itself: every build but release, whose tree shaking drops what only this guards.
 const bool profilingAvailable = !kReleaseMode;
 
-/// What a span measured; each is a row of the page's table and a track of the exported trace.
-enum ProfileStep { uiBuild, raster, detection, answer }
+/// What a span measured; each is a row of the page's table. Only the Rust core's probes measure the camera steps from
+/// [capture] to [publish].
+enum ProfileStep {
+  uiBuild,
+  raster,
+
+  /// The camera's sample copied into a frame.
+  capture,
+
+  /// That frame copied into the video texture, on the same thread.
+  display,
+
+  /// The frame resized and normalised into the model's input.
+  preprocess,
+  model,
+
+  /// The model's output decoded and filtered.
+  postprocess,
+
+  /// The result handed to the history, the agent's hook and the app.
+  publish,
+
+  /// The three model steps together, as the core reports them with each result; placed at its arrival.
+  detection,
+  answer,
+}
 
 /// One measured step on the Timeline clock, which FrameTiming shares: the engine takes its clock from Dart.
 @immutable
@@ -27,14 +52,30 @@ class ProfileSpan {
 
   /// Figures that belong to the span, such as a frame number or tokens per second.
   final Map<String, num> args;
+
+  int get endUs => startUs + durationUs;
+}
+
+/// Another part of the app that measures while a recording runs, such as the Rust core.
+abstract interface class ProfilingSource {
+  void start(ProfilingRecorder recorder);
+
+  /// Hands over what it still holds; the recorder keeps recording until every source has stopped.
+  void stop(ProfilingRecorder recorder);
 }
 
 /// Keeps the newest spans of a recording. Off until [start], so nothing is measured that nobody asked for.
 class ProfilingRecorder {
-  ProfilingRecorder({this.capacity = 60000, this.now = _timelineNow});
+  ProfilingRecorder({
+    this.capacity = 60000,
+    this.now = _timelineNow,
+    this.sources = const <ProfilingSource>[],
+  });
 
   /// The app's recorder: one recording runs across the pages it measures.
-  static final ProfilingRecorder instance = ProfilingRecorder();
+  static final ProfilingRecorder instance = ProfilingRecorder(
+    sources: <ProfilingSource>[RustProbes()],
+  );
 
   static int _timelineNow() => Timeline.now;
 
@@ -42,6 +83,7 @@ class ProfilingRecorder {
 
   /// Microseconds on the Timeline clock.
   final int Function() now;
+  final List<ProfilingSource> sources;
 
   final ListQueue<ProfileSpan> _spans = ListQueue<ProfileSpan>();
   bool _recording = false;
@@ -62,10 +104,16 @@ class ProfilingRecorder {
     _startedUs = now();
     _recording = true;
     SchedulerBinding.instance.addTimingsCallback(addFrames);
+    for (final ProfilingSource source in sources) {
+      source.start(this);
+    }
   }
 
   void stop() {
     if (!_recording) return;
+    for (final ProfilingSource source in sources) {
+      source.stop(this);
+    }
     _recording = false;
     _stoppedUs = now();
     SchedulerBinding.instance.removeTimingsCallback(addFrames);
@@ -105,6 +153,7 @@ class ProfilingRecorder {
   /// One processed camera frame: the core times the model, and the span ends when its event arrives.
   void addDetection(
     double inferenceMs, {
+    required int frame,
     required double fps,
     required int detections,
   }) {
@@ -114,7 +163,11 @@ class ProfilingRecorder {
         ProfileStep.detection,
         startUs: now() - durationUs,
         durationUs: durationUs,
-        args: <String, num>{'fps': fps, 'detections': detections},
+        args: <String, num>{
+          'frame': frame,
+          'fps': fps,
+          'detections': detections,
+        },
       ),
     );
   }

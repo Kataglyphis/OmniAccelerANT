@@ -17,10 +17,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
+import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
 
 /// Keeps what the page offers for saving, or refuses it with [error].
@@ -54,7 +56,7 @@ void _measure(ProfilingRecorder recorder) {
           frameNumber: i,
         ),
     ])
-    ..addDetection(12.5, fps: 29.5, detections: 2)
+    ..addDetection(12.5, frame: 7, fps: 29.5, detections: 2)
     ..addAnswer(
       -1999000,
       timeToFirstTokenMs: 120,
@@ -254,6 +256,73 @@ void main() {
     await mouse.moveTo(Offset.zero);
     await tester.pump();
     expect(_readout('Interface: build a frame'), findsNothing);
+  });
+
+  testWidgets('the core\'s spans show a camera frame\'s way to the app', (
+    WidgetTester tester,
+  ) async {
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
+    addTearDown(recorder.stop);
+    _measure(recorder);
+    await _pump(tester, recorder: recorder);
+    expect(find.byType(ValueBars), findsNothing);
+
+    // The frame whose result arrived at 0.
+    for (final (ProfileStep step, int startUs, int durationUs)
+        in const <(ProfileStep, int, int)>[
+          (ProfileStep.capture, -27000, 1000),
+          (ProfileStep.display, -25900, 900),
+          (ProfileStep.preprocess, -22000, 3000),
+          (ProfileStep.model, -19000, 15000),
+          (ProfileStep.postprocess, -4000, 2000),
+          (ProfileStep.publish, -2000, 100),
+        ]) {
+      recorder.add(
+        ProfileSpan(
+          step,
+          startUs: startUs,
+          durationUs: durationUs,
+          args: const <String, num>{'frame': 7},
+        ),
+      );
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Camera to app, median'), findsOneWidget);
+    expect(find.text('27.0 ms'), findsOneWidget);
+    expect(find.textContaining('Median over one frame.'), findsOneWidget);
+    expect(find.text('100 µs'), findsWidgets, reason: 'the hand-over');
+
+    final Finder bars = find.descendant(
+      of: find.byType(ValueBars),
+      matching: find.byType(Container),
+    );
+    expect(bars, findsNWidgets(CameraPart.values.length));
+    final Finder model = bars.at(CameraPart.model.index);
+    expect(
+      tester.getSize(model).width /
+          tester.getSize(bars.at(CameraPart.waiting.index)).width,
+      moreOrLessEquals(5),
+      reason: '15 ms against 3 ms',
+    );
+    expect(
+      find.byTooltip(
+        '90th percentile: 15.0 ms\n99th percentile: 15.0 ms\nLongest: 15.0 ms',
+      ),
+      findsOneWidget,
+    );
+
+    final Finder name = find.text('Run the model');
+    expect(
+      tester.getTopRight(name).dx,
+      lessThanOrEqualTo(tester.getTopLeft(model).dx),
+    );
+    tester.view.physicalSize = const Size(420, 4000);
+    await tester.pump();
+    expect(
+      tester.getBottomLeft(name).dy,
+      lessThanOrEqualTo(tester.getTopLeft(model).dy),
+      reason: 'a phone has no room for the name beside its bar',
+    );
   });
 
   test('a long series keeps the largest value of each slice', () {

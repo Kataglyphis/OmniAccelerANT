@@ -47,9 +47,17 @@ The app also shows its own times in debug and profile builds. The *Profiling*
 page in the desktop rail records how long each frame takes to build and to draw, how long the
 camera model needs per frame and how long each playground answer takes. It shows them as charts
 and a table per step, and it can export a trace for the Perfetto viewer. Press *Record*, use the
-page you want to measure and come back; the camera keeps running meanwhile. Release builds hold
-neither the page nor its recorder. `check-no-profiling.sh` proves that on the release snapshot and
-the APK, with the profile build of the performance test as the positive control.
+page you want to measure and come back; the camera keeps running meanwhile.
+
+With the camera on, the page splits a frame's way into its parts: capture, handing it to the video
+texture, waiting for the model, preparing it, running the model, reading the result and reaching the
+page. The Rust core times them (`crates/probes` in OxidANT). It does not see GStreamer's own
+conversion and scaling, nor the upload to the graphics card. Windows arm64 shows no parts, because
+its core is a prebuilt release library.
+
+Release builds hold neither the page nor its recorder nor the core's probes. `check-no-profiling.sh`
+proves that on the release libraries and the APK. The profile build of the performance test is the
+positive control.
 
 **Two tools measure what the boards really do**, which no runner can. Repeat them after a
 change that could cost time there, and compare with the baseline below.

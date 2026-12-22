@@ -69,6 +69,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `record_windows` 2.4.0 relies on an implicit conversion that Flutter's `encodable_value.h` declares explicit, and clang-cl
   refuses it. `windows/cmake/FixRecordWindows.cmake` compiles a corrected copy and warns once a release no longer needs it.
 
+### 2026-12-22 — the profiling page follows a camera frame through the core
+
+- With the camera on, the *Profiling* page shows where a frame's time goes, from its capture to its result on the
+  page: seven parts, each with its median, and the slower tenth and hundredth under the pointer. The exported trace has
+  a track for each thread.
+- OxidANT's `crates/probes` measures them in debug and profile builds. `check-no-profiling.sh` now also reads
+  `liboxidant.so`, in the release bundle and the APK.
+
 ### 2026-12-21 — the Windows lane saves its compiler cache
 
 - `windows-x64.yml` asked `hashFiles()` whether the build had filled `D:\ws\.ci-cache`. That function sees only the workspace

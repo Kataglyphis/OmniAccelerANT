@@ -1436,8 +1436,65 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingStepRaster => 'Oberfläche: Frame zeichnen';
 
   @override
-  String get profilingStepDetection => 'Kamera: Modell rechnen';
+  String get profilingStepDetection =>
+      'Kamera: Erkennung, wie die App sie bekommt';
 
   @override
   String get profilingStepAnswer => 'Sprachmodell: ganze Antwort';
+
+  @override
+  String get profilingStepCapture => 'Kamera: Bild kopieren';
+
+  @override
+  String get profilingStepDisplay => 'Kamera: in die Videotextur kopieren';
+
+  @override
+  String get profilingStepPreprocess => 'Modell: Eingabe vorbereiten';
+
+  @override
+  String get profilingStepModel => 'Modell: rechnen';
+
+  @override
+  String get profilingStepPostprocess => 'Modell: Ausgabe lesen';
+
+  @override
+  String get profilingStepPublish => 'Kamera: Ergebnis übergeben';
+
+  @override
+  String get profilingLatency => 'Kamera bis App, Median';
+
+  @override
+  String get profilingPipeline => 'Ein Kamerabild auf dem Weg in die App';
+
+  @override
+  String profilingPipelineHint(int frames) {
+    String _temp0 = intl.Intl.pluralLogic(
+      frames,
+      locale: localeName,
+      other: '$frames Bilder',
+      one: 'ein Bild',
+    );
+    return 'Median über $_temp0. Jeder Balken beginnt, wo der darüber endet.';
+  }
+
+  @override
+  String get profilingPartCapture => 'Bild kopieren';
+
+  @override
+  String get profilingPartTexture => 'In die Videotextur kopieren';
+
+  @override
+  String get profilingPartWaiting => 'Auf das Modell warten';
+
+  @override
+  String get profilingPartPreprocess => 'Eingabe vorbereiten';
+
+  @override
+  String get profilingPartModel => 'Modell rechnen';
+
+  @override
+  String get profilingPartPostprocess => 'Ausgabe lesen';
+
+  @override
+  String get profilingPartDelivery => 'An die App übergeben';
 }
