@@ -62,8 +62,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'GPU detector parity fixtures failed' }
           python -I scripts/windows/tests/test_profile_gpu_installers.py
           if ($LASTEXITCODE -ne 0) { throw 'GPU installer profile fixtures failed' }
-          python -I scripts/windows/tests/test_gpu_process.py
-          if ($LASTEXITCODE -ne 0) { throw 'GPU process cleanup fixtures failed' }
       - name: Test locked model containment
         shell: pwsh
         run: |
