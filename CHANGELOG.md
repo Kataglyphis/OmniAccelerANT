@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the generated localizations follow Flutter 3.50.2
+
+- `lib/l10n/app_localizations.dart` is the file Flutter 3.50.2 writes. Before, `flutter pub get` on the next CI image
+  changed the tracked file, and the image's acceptance refuses a consumer that changes its own sources.
+
 ### 2026-12-22 — the GPU package checks run on the hub's functions
 
 - `verify-gpu-candidate.sh`, `profile-gpu-packages.sh` and `gpu-profile-metadata.py` use ANTfrastructure's checks for
