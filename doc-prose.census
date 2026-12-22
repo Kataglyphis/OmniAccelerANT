@@ -43,9 +43,9 @@ docs/source/getting-started.md | avg-sentence | 13.7
 docs/source/getting-started.md | long-share | 4.7
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 2.0
-docs/source/install.md | avg-sentence | 14.6
-docs/source/install.md | long-share | 3.6
-docs/source/install.md | ids-per-k | 3.0
+docs/source/install.md | avg-sentence | 14.0
+docs/source/install.md | long-share | 1.8
+docs/source/install.md | ids-per-k | 2.0
 docs/source/install.md | bold-per-k | 21.0
 docs/source/observant-windows.md | avg-sentence | 18.6
 docs/source/observant-windows.md | long-share | 15.4
@@ -67,8 +67,8 @@ docs/source/project-operations.md | avg-sentence | 11.0
 docs/source/project-operations.md | long-share | 0.0
 docs/source/project-operations.md | ids-per-k | 0.0
 docs/source/project-operations.md | bold-per-k | 1.0
-docs/source/support-matrix.md | avg-sentence | 16.0
-docs/source/support-matrix.md | long-share | 9.3
+docs/source/support-matrix.md | avg-sentence | 15.8
+docs/source/support-matrix.md | long-share | 9.1
 docs/source/support-matrix.md | ids-per-k | 6.0
 docs/source/support-matrix.md | bold-per-k | 23.0
 docs/source/testing.md | avg-sentence | 24.4
