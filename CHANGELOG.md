@@ -67,6 +67,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `scripts/linux/observant/bench/half_precision.py` writes the half-precision model and fills in the `Clip` limits that
   SpacemiT's provider needs.
 
+### 2026-12-22 — the Linux Pester run needs no image
+
+- The pull request job that runs the Windows scripts' tests on Linux checks out the repository on the bare runner. It
+  pulled the 39 GB family image first: nine minutes for a test run of ten seconds.
+
 ### 2026-12-22 — only valid addresses from another camera
 
 - The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
