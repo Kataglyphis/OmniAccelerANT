@@ -517,7 +517,8 @@ void main() {
 class _LinesCamera {
   _LinesCamera(this.replies);
 
-  final List<List<Map<String, Object?>>> replies;
+  /// `null` is a request that got no reply.
+  final List<List<Map<String, Object?>>?> replies;
   final List<(String, Map<String, Object>)> asked =
       <(String, Map<String, Object>)>[];
 
@@ -528,6 +529,7 @@ class _LinesCamera {
   }) async {
     asked.add((path, body));
     final lines = replies.removeAt(0);
+    if (lines == null) return null;
     return (
       status: 200,
       lines: true,
@@ -544,6 +546,11 @@ const Map<String, Object?> _waiting = <String, Object?>{
   'name': 'set_observant_settings',
   'arguments': '{"rotate":90}',
 };
+
+final _Reply _asksToTurn = (
+  status: 202,
+  body: jsonEncode(<String, Object?>{'approval_needed': _waiting}),
+);
 
 void _approvalTests() {
   group("/ask's act and who answered", () {
@@ -636,6 +643,88 @@ void _approvalTests() {
       );
       await questions.decide('again', approve: true);
       expect(camera.asked.length, 2, reason: 'no act waits any more');
+    });
+
+    test('an approval that got no reply keeps the act waiting', () async {
+      final camera = _Camera(<_Reply?>[
+        _asksToTurn,
+        null,
+        _answer('Turned.', '2 visits'),
+      ]);
+      final questions = _controller(camera);
+      await questions.ask('Turn it');
+      await questions.decide('Approved', approve: true);
+      expect(questions.failure, isNotNull);
+      expect(questions.approval?.callId, 'c1');
+      await questions.decide('Approved again', approve: true);
+      expect(camera.posted.last.$2['call_id'], 'c1');
+      expect((questions.approval, questions.failure), (null, null));
+      expect(questions.messages.last.text, 'Turned.');
+    });
+
+    test(
+      'a busy camera keeps the act; a call it no longer holds drops it',
+      () async {
+        final camera = _Camera(<_Reply?>[
+          _asksToTurn,
+          (status: 503, body: 'still answering another question'),
+          (status: 409, body: 'no question waits for that call'),
+          _asksToTurn,
+          (status: 502, body: 'the model gave no answer'),
+        ]);
+        final questions = _controller(camera);
+        await questions.ask('Turn it');
+        await questions.decide('Approved', approve: true);
+        expect(questions.approval?.callId, 'c1');
+        await questions.decide('Approved', approve: true);
+        expect(questions.approval, isNull);
+        expect(questions.failure?.reason, 'no question waits for that call');
+        // The camera takes a run off its list before it answers: any other refusal has used it up.
+        await questions.ask('Turn it');
+        await questions.decide('Denied', approve: false);
+        expect(questions.approval, isNull);
+      },
+    );
+
+    test(
+      'a streamed approval that got no reply keeps the act waiting',
+      () async {
+        final camera = _LinesCamera(<List<Map<String, Object?>>?>[
+          <Map<String, Object?>>[
+            <String, Object?>{'approval_needed': _waiting},
+          ],
+          null,
+        ]);
+        final questions = VisitQuestionsController(
+          post: _Camera(<_Reply?>[]).post,
+          stream: camera.stream,
+          language: 'en',
+          now: () => _now,
+        );
+        await questions.ask('Turn it');
+        await questions.decide('Approved', approve: true);
+        expect(questions.approval?.callId, 'c1');
+      },
+    );
+
+    testWidgets('the card stays when the camera cannot be reached', (
+      tester,
+    ) async {
+      final camera = _Camera(<_Reply?>[_asksToTurn, null]);
+      await _pump(tester, camera);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ask about the visits'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Turn it');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pumpAndSettle();
+      final approve = find.byKey(const ValueKey<String>('visitApprove'));
+      await tester.ensureVisible(approve);
+      await tester.tap(approve);
+      await tester.pumpAndSettle();
+      expect(camera.posted.length, 2);
+      expect(approve, findsOneWidget);
     });
 
     testWidgets(
