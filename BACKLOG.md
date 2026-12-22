@@ -123,6 +123,18 @@ what the owner's goal still lacks.
   of a core, so the time is not worth the cats. `fps = 15` in a board's `observant.toml`
   still halves the capture cost at once, at a less smooth stream. Blocked on the owner: 15 fps
   or not.
+- [b] **ObservANT on the K3's AI cores** (L, ★★). At best the model needs 100 ms there against 232 ms on the X100 cores
+  (`docs/source/camera-performance.md` § *The K3's AI cores*). Our ONNX Runtime runs there too, but needs 719 ms. It has
+  no code for SpacemiT's AI instructions. SpacemiT's provider has it. The published 2.0.9 loads only into SpacemiT's own
+  1.24.2 build. The next one is to load into an unchanged 1.31.1 as a plugin, and the hub pins that version. Then the
+  hub's riscv64 image can take it like its other plugin providers. Meanwhile, run the A100 cores for a day on the board,
+  since another owner reports stalls under long load. Done when the service on the K3 reports a `model_ms` near 100 with
+  the same visits. Blocked on SpacemiT: it has not published the plugin.
+- [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
+  at every thread count. Only the K3 was measured that way. Done when `docs/source/camera-performance.md` § *Comparing
+  boards fairly* has a Pi 5 and a Pi 4 row from the same release. Two switches of ONNX Runtime are off in the hub's build
+  and worth a run of their own: `onnxruntime_USE_ARM_NEON_NCHWC` on a Pi 5, and `onnxruntime_USE_RVV_ZVFH` with the
+  half-precision model on the K3's X100 cores. Blocked on the owner: access to the boards.
 - [b] **A board's speed is watched only by hand** (S, ★★). `scripts/linux/observant/bench/model.sh` and
   `viewer.sh` measure a board when someone runs them, against the baseline of 2026-10-14
   (camera-streaming.md, *Measuring performance*); the one `--perf-host` baseline is a desktop's
