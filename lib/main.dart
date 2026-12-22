@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:anthology/Boot/boot_overlay.dart';
 import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
+import 'package:anthology/Theme/editorial_theme.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/app_shell.dart';
 import 'package:anthology/blog_page_config.dart';
@@ -178,6 +179,7 @@ class App extends StatelessWidget {
     final int? seed = kept?.colorSeed;
     return KataglyphisAppShell<OmniBootstrapData>(
       loadBootstrapData: loadAppSettings,
+      themeBuilder: editorialTheme,
       initialThemeMode: kept?.themeMode ?? ThemeMode.dark,
       initialColorSeed: seed == null
           ? ColorSeed.baseColor

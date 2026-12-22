@@ -9,6 +9,7 @@ import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:anthology/Routing/router_creater.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
+import 'package:anthology/Widgets/Motion/page_entrance.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
 import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
@@ -72,7 +73,7 @@ class OmniRoutes extends RoutesCreator {
     final screens =
         blogDependentAppAttributes.blogDependentScreenConfigurations;
     final data = screens.getDataPagesConfig();
-    return [
+    final List<(Widget, StatefulBranchInfoProvider)> pages = [
       ..._getNavBarPagesAndConfigs(appAttributes),
       ...footerPagesWithConfigs(appAttributes),
       ...blogPagesWithConfigs(appAttributes, screens.getBlogPagesConfig()),
@@ -101,6 +102,10 @@ class OmniRoutes extends RoutesCreator {
           ),
       ], data),
       ...errorPagesWithConfigs(appAttributes),
+    ];
+    return <(Widget, StatefulBranchInfoProvider)>[
+      for (final (Widget page, StatefulBranchInfoProvider config) in pages)
+        (PageEntrance(child: page), config),
     ];
   }
 

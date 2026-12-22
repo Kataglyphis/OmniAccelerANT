@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — a finer look, from ANThology
+
+- The app takes ANThology's `editorialTheme`, still seeded by the chosen colour: flat surfaces with hairline outlines,
+  tighter headings, one corner radius, 44 px buttons, slim scrollbars, and on a phone only the selected page's label.
+- Every page fades in and rises a little when it is opened, and keeps its state and scroll position.
+- A long page offers a button back to its top. The footer's links take 48 px taps, a footer heading wraps at large
+  text, and the command palette filters as you type where it used to throw.
+- The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
+
 ### 2026-12-22 — the CI-image guard is the hub's
 
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
