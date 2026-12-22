@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
   regenerated for the new versions.
 
+### 2026-12-22 — the web chat ends a request it refuses
+
+- When a server's answer is refused, such as an error chunk or a line over the limit, the web chat now aborts the
+  request. Before, the response stayed open and the server went on generating. The fix is ANTfrastructure's; the hub
+  pin and the copied `web/javascript/endpoint-generate.mjs` move to it.
+
 ### 2026-12-22 — the container wrapper is the hub's template
 
 - `scripts/linux/run-in-container.sh` is ANTfrastructure's `run-in-container-sh` template, declared in
@@ -38,6 +44,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   text, and the command palette filters as you type where it used to throw.
 - The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
 
+### 2026-12-22 — the browser camera turns off when you leave it
+
+- The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
+  or press Start twice while the browser is still asking, and switching cameras no longer runs two detection loops.
+- A camera that fails to open, or to give a frame, now says why instead of stopping without a word.
+
 ### 2026-12-22 — the GPU installer profile extracts through the hub
 
 - `profile_gpu_installers.py` checks and extracts the MSI and MSIX with the hub's `windows_installer_payload.py`, and
@@ -52,6 +64,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   error messages are translated.
 - `PluginPipelineController` holds the pipeline's state and its fallback, which were the page's own code. Its tests
   need neither the app nor real time.
+
+### 2026-12-22 — the catalog model tests have time to download
+
+- The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
+  nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
 
 ### 2026-12-22 — the CI-image guard is the hub's
 

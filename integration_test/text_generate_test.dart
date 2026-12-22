@@ -59,6 +59,9 @@ void _tarEntry(
     ..add(Uint8List((512 - data.length % 512) % 512));
 }
 
+// These tests fetch a released model and load it: longer than the 30 s default on a Windows Debug build.
+const _catalogDownload = Timeout(Duration(minutes: 5));
+
 /// The directory as `<name>.tgz`, packed as ModelANT packs a release: every file below `<name>/`.
 Uint8List _tgz(String dir, String name) {
   final out = BytesBuilder();
@@ -259,6 +262,7 @@ void main() {
       expect((playground.failure, playground.error), (null, null));
       expect(answer, contains('Paris'));
     },
+    timeout: _catalogDownload,
   );
 
   // ModelANT's tool-calling-v1 case `weather-in-paris`, run by the app: the catalog's Qwen3-0.6B, greedy (TP-W6.6).
@@ -320,7 +324,7 @@ void main() {
     expect(jsonDecode(done.toolCalls.single.arguments), <String, Object?>{
       'city': 'Paris',
     });
-  });
+  }, timeout: _catalogDownload);
 
   test(
     'the playground sends seed, response_format and stop to the endpoint',

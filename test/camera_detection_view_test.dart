@@ -28,6 +28,12 @@ class _FakeCamera implements LocalCamera {
   int closed = 0;
   bool _open = false;
 
+  /// Holds the next open back until the test completes it, as a permission prompt does.
+  Completer<void>? gate;
+  Object? openError;
+  Object? grabError;
+  bool get isOpen => _open;
+
   @override
   String get viewType => 'fake-camera';
 
@@ -41,13 +47,20 @@ class _FakeCamera implements LocalCamera {
   Future<CameraSize> open(String? deviceId) async {
     final refused = refusal;
     if (refused != null) throw CameraRefused(refused, 'by the test');
+    final failure = openError;
+    if (failure != null) throw failure;
     opened.add(deviceId);
+    await gate?.future;
     _open = true;
     return const CameraSize(640, 480);
   }
 
   @override
-  Future<CameraFrame?> grab() async => _open ? const _Frame() : null;
+  Future<CameraFrame?> grab() async {
+    final failure = grabError;
+    if (failure != null) throw failure;
+    return _open ? const _Frame() : null;
+  }
 
   @override
   Future<void> close() async {
@@ -313,5 +326,154 @@ void main() {
     await tester.pump();
     expect(find.textContaining('timeout: slow'), findsOneWidget);
     expect(backend.frames, hasLength(1), reason: 'a refusal ends the loop');
+  });
+
+  testWidgets('a second Start while the camera opens is ignored', (
+    tester,
+  ) async {
+    final camera = _FakeCamera()..gate = Completer<void>();
+    final backend = _FrameBackend();
+    await tester.pumpWidget(
+      _host(
+        CameraDetectionView(
+          backend: backend,
+          camera: camera,
+          video: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    expect(camera.opened, [null]);
+    camera.gate!.complete();
+    await tester.pump();
+    await tester.pump();
+    expect(backend.frames, hasLength(1), reason: 'one loop');
+    await tester.tap(find.byKey(const Key('camera-stop')));
+    await tester.pump();
+  });
+
+  testWidgets('leaving the page while the camera opens turns it off', (
+    tester,
+  ) async {
+    final camera = _FakeCamera()..gate = Completer<void>();
+    await tester.pumpWidget(
+      _host(
+        CameraDetectionView(
+          backend: _FrameBackend(),
+          camera: camera,
+          video: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    await tester.pumpWidget(_host(const SizedBox()));
+    camera.gate!.complete();
+    await tester.pump();
+    expect(camera.isOpen, isFalse);
+  });
+
+  testWidgets('a page the shell hides turns the camera off', (tester) async {
+    final camera = _FakeCamera();
+    final backend = _FrameBackend();
+    final shown = ValueNotifier<bool>(true);
+    addTearDown(shown.dispose);
+    await tester.pumpWidget(
+      _host(
+        ValueListenableBuilder<bool>(
+          valueListenable: shown,
+          builder: (context, enabled, child) =>
+              TickerMode(enabled: enabled, child: child!),
+          child: CameraDetectionView(
+            backend: backend,
+            camera: camera,
+            video: const SizedBox(),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    await tester.pump();
+    shown.value = false;
+    await tester.pump();
+    await tester.pump();
+    expect(camera.isOpen, isFalse);
+    expect(find.byKey(const Key('camera-start')), findsOneWidget);
+    backend.frames.single.complete(_cat(5));
+    await tester.pump();
+    expect(backend.frames, hasLength(1), reason: 'the loop ended');
+  });
+
+  testWidgets('switching the camera leaves one frame loop', (tester) async {
+    final camera = _FakeCamera();
+    final backend = _FrameBackend();
+    await tester.pumpWidget(
+      _host(
+        CameraDetectionView(
+          backend: backend,
+          camera: camera,
+          video: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('camera-device')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Camera 2').last);
+    await tester.pumpAndSettle();
+    expect(camera.opened, [null, 'b']);
+    expect(backend.frames, hasLength(2));
+    backend.frames.first.complete(_cat(5));
+    await tester.pump();
+    await tester.pump();
+    expect(backend.frames, hasLength(2), reason: 'the first loop ended');
+    await tester.tap(find.byKey(const Key('camera-stop')));
+    await tester.pump();
+  });
+
+  testWidgets('a camera that fails to open says why and stays off', (
+    tester,
+  ) async {
+    final camera = _FakeCamera()..openError = StateError('the video stalled');
+    await tester.pumpWidget(
+      _host(
+        CameraDetectionView(
+          backend: _FrameBackend(),
+          camera: camera,
+          video: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('the video stalled'), findsOneWidget);
+    expect(find.byKey(const Key('camera-start')), findsOneWidget);
+    expect(camera.closed, 1);
+  });
+
+  testWidgets('a frame that cannot be read ends the loop and says why', (
+    tester,
+  ) async {
+    final camera = _FakeCamera()..grabError = StateError('no picture');
+    await tester.pumpWidget(
+      _host(
+        CameraDetectionView(
+          backend: _FrameBackend(),
+          camera: camera,
+          video: const SizedBox(),
+        ),
+      ),
+    );
+    await tester.tap(find.byKey(const Key('camera-start')));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('no picture'), findsOneWidget);
   });
 }

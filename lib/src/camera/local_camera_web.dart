@@ -23,7 +23,13 @@ final web.HTMLVideoElement _video = web.HTMLVideoElement()
   ..setAttribute('playsinline', 'true');
 
 class _BrowserCamera implements LocalCamera {
-  web.MediaStream? _stream;
+  final HeldStream<web.MediaStream> _held = HeldStream<web.MediaStream>((
+    web.MediaStream stream,
+  ) {
+    for (final web.MediaStreamTrack track in stream.getTracks().toDart) {
+      track.stop();
+    }
+  });
 
   @override
   CameraRefusal? get unavailable {
@@ -71,19 +77,22 @@ class _BrowserCamera implements LocalCamera {
   }
 
   @override
-  Future<CameraSize> open(String? deviceId) async {
+  Future<CameraSize?> open(String? deviceId) async {
     final CameraRefusal? missing = unavailable;
     if (missing != null) throw CameraRefused(missing);
-    await close();
+    // No await before the request is held: a close() right after this call has to overtake it.
+    _off();
     final JSAny video = deviceId == null || deviceId.isEmpty
         ? true.toJS
         : <String, Object?>{
             'deviceId': <String, Object?>{'exact': deviceId},
           }.jsify()!;
-    final web.MediaStream stream = await _getUserMedia(
-      web.MediaStreamConstraints(video: video, audio: false.toJS),
+    final web.MediaStream? stream = await _held.open(
+      () => _getUserMedia(
+        web.MediaStreamConstraints(video: video, audio: false.toJS),
+      ),
     );
-    _stream = stream;
+    if (stream == null) return null;
     _video.srcObject = stream;
     await _video.play().toDart;
     return CameraSize(_video.videoWidth, _video.videoHeight);
@@ -91,19 +100,17 @@ class _BrowserCamera implements LocalCamera {
 
   @override
   Future<CameraFrame?> grab() async {
-    if (_stream == null || _video.videoWidth == 0) return null;
+    if (_held.stream == null || _video.videoWidth == 0) return null;
     return WebCameraFrame(await web.window.createImageBitmap(_video).toDart);
   }
 
   @override
-  Future<void> close() async {
-    final web.MediaStream? stream = _stream;
-    _stream = null;
-    if (stream == null) return;
-    for (final web.MediaStreamTrack track in stream.getTracks().toDart) {
-      track.stop();
-    }
-    _video.srcObject = null;
+  Future<void> close() async => _off();
+
+  void _off() {
+    // Only the camera that holds the stream clears the page's one `<video>`.
+    if (_held.stream != null) _video.srcObject = null;
+    _held.close();
   }
 }
 

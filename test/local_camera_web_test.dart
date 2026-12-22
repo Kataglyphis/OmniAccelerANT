@@ -36,7 +36,7 @@ void main() {
     () async {
       final LocalCamera camera = createLocalCamera();
       expect(camera.viewType, isNotEmpty);
-      final CameraSize size = await camera.open(null);
+      final CameraSize size = (await camera.open(null))!;
       expect(size.width, greaterThan(0));
       expect(size.height, greaterThan(0));
       final List<CameraDevice> cameras = await camera.list();
@@ -54,7 +54,7 @@ void main() {
         isNotNull,
         reason: 'no frame in 2.5 s from the fake camera',
       );
-      final CameraSize again = await camera.open(cameras.first.id);
+      final CameraSize again = (await camera.open(cameras.first.id))!;
       expect(
         again.width,
         size.width,
@@ -66,6 +66,24 @@ void main() {
         isNull,
         reason: 'a closed camera gives no frame',
       );
+    },
+    skip: _fakeCamera ? false : 'needs check-web-camera.sh and its fake camera',
+  );
+
+  test(
+    'a close or a second open while the camera opens stops the first stream',
+    () async {
+      final LocalCamera camera = createLocalCamera();
+      final Future<CameraSize?> closedOver = camera.open(null);
+      await camera.close();
+      expect(await closedOver, isNull);
+      expect(await camera.grab(), isNull, reason: 'the camera stayed on');
+
+      final Future<CameraSize?> overtaken = camera.open(null);
+      final Future<CameraSize?> latest = camera.open(null);
+      expect(await overtaken, isNull);
+      expect(await latest, isNotNull);
+      await camera.close();
     },
     skip: _fakeCamera ? false : 'needs check-web-camera.sh and its fake camera',
   );
