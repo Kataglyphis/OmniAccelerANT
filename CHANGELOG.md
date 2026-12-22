@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the AMD plugin's licence texts come from the hub
+
+- `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
+  refuse links, empty files and anything extra beside the texts.
+- In an AMD package the texts now sit in `licenses/onnxruntime-ep-amdgpu/licenses/`, beside `provenance.txt`.
+
 ### 2026-12-22 — a profiling page in debug and profile builds
 
 - The desktop rail has a *Profiling* page in debug and profile builds. It records each frame's build and raster time,

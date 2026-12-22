@@ -127,7 +127,10 @@ TAIL
   }
   amd_closure_tail
   cmp "$work/image-ep/provenance.txt" "$work/amd/licenses/onnxruntime-ep-amdgpu/provenance.txt"
-  cmp "$work/image-ep/licenses/onnxruntime-ep-amdgpu/LICENSE" "$work/amd/licenses/onnxruntime-ep-amdgpu/onnxruntime-ep-amdgpu/LICENSE"
+  cmp "$work/image-ep/licenses/onnxruntime-ep-amdgpu/LICENSE" "$work/amd/licenses/onnxruntime-ep-amdgpu/licenses/onnxruntime-ep-amdgpu/LICENSE"
+  touch "$work/amd/licenses/onnxruntime-ep-amdgpu/licenses/stale"
+  amd_closure_tail
+  [[ ! -e "$work/amd/licenses/onnxruntime-ep-amdgpu/licenses/stale" ]] || { echo 'A second closure run kept a stale plugin text' >&2; exit 1; }
   printf x >> "$work/amd/lib/libmigraphx-ep.so"
   fixture_refuses_logged "$work/patched.log" "is not the image's" 'A patched plugin module passed the closure' amd_closure_tail
   cp "$work/image-ep/lib/libmigraphx-ep.so" "$work/amd/lib/"

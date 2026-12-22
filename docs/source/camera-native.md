@@ -124,15 +124,15 @@ backend to ORT, so an ORT failure does not silently select tract. A GPU package 
 The device name on the Stream page stays `migraphx`.
 
 **What an AMD package carries.** The chain CPU core (both sonames), the image's plugin module,
-unpatched, and the image's plugin tree as `licenses/onnxruntime-ep-amdgpu/` (the plugin's
-`LICENSE` and `LICENSES`, the texts of the libraries its build takes in, `provenance.txt`).
+unpatched, and the image's plugin texts in `licenses/onnxruntime-ep-amdgpu/`: `licenses/` (the plugin's
+`LICENSE` and `LICENSES`, the texts of the libraries its build takes in) and `provenance.txt`.
 OxidANT looks for the module in `$ORT_AMDGPU_EP_ROOT/lib` when that variable is not empty and
 the file exists, then beside the ONNX Runtime it loaded, which is `bundle/lib`. The module has
 no run path and must stay the image's bytes, so:
 
 - `bundle-runtime-closure.sh` gives it no `$ORIGIN`, compares it with the image's module after
-  every other step (`ort_assert_plugin_module`) and stages the texts with OxidANT's
-  `stage_amdgpu_ep_notices`;
+  every other step (`ort_assert_plugin_module`) and stages the texts with the hub's
+  `stage_plugin_ep_notices`;
 - `check-bundle-closure.sh` hands the hub's census `--library-path lib/glibc:lib`, the path the
   GPU launcher gives the loader on both of its start paths (`verify_gpu_host_launchers` reads
   both lines first);
