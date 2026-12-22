@@ -25,8 +25,8 @@ verify_format() {
   local bundle="$GPU_PACKAGE_ROOT/$3"
   ort_package_verify_gpu_tree --plugin-notices "$bundle/licenses/onnxruntime-ep-amdgpu" \
     "$GPU_PROVIDER" "$GPU_PACKAGE_ROOT" "$bundle/lib" "$bundle/licenses/onnxruntime" "${cores[@]}"
-  python3 -I "$repo/scripts/windows/verify_detector_model.py" "$hub/lib/fetch-data-lock.py" \
-    "$repo/third_party/OxidANT/resources/models/models.lock" "$bundle/data/resources/models" --root "$GPU_PACKAGE_ROOT"
+  python3 -I "$hub/../../shared/python/verify_locked_files.py" --root "$GPU_PACKAGE_ROOT" \
+    --directory "$bundle/data/resources/models" --lock "$repo/third_party/OxidANT/resources/models/models.lock"
   rm -rf -- "$GPU_PACKAGE_ROOT"
 }
 

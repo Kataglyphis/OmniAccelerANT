@@ -400,14 +400,6 @@
   "why": "The release lane fails when a missing model passes the text check."
  },
  {
-  "id": "consumer.omni-model-name-from-lock",
-  "target": "scripts/windows/verify_detector_model.py",
-  "find": "stem = model.removesuffix(\".onnx\")",
-  "replace": "stem = \"deim_dfine_n_coco\"",
-  "test": "python3 -I scripts/windows/tests/test_verify_detector_model.py",
-  "why": "The notices follow the model the lock names, so a fixture lock naming another file still verifies."
- },
- {
   "id": "consumer.omni-runtime-model-is-the-only-onnx",
   "target": "packages/kataglyphis_native_inference/linux/runtime_paths.cc",
   "find": "return count == 1 ? found : std::string{};",
@@ -570,7 +562,7 @@
  {
   "id": "consumer.omni-package-model-is-the-locked-one",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  python3 -I \"$repo/scripts/windows/verify_detector_model.py\" \"$hub/lib/fetch-data-lock.py\" \\\n",
+  "find": "  python3 -I \"$hub/../../shared/python/verify_locked_files.py\" --root \"$GPU_PACKAGE_ROOT\" \\\n",
   "replace": "  : \\\n",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "Every finished package carries the locked detector model and its notices."

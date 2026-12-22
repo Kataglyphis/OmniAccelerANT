@@ -61,6 +61,10 @@ class CandidatePreflightTests(unittest.TestCase):
             "gpu_package_env()\ngpu_package_only()\ngpu_package_open()",
         )
         self.write(
+            "third_party/ANTfrastructure/shared/python/verify_locked_files.py",
+            "--before-staging",
+        )
+        self.write(
             base + "06-packaging/elf-closure.sh", "--direct-only --reject-source-root"
         )
         self.write(base + "06-packaging/bundle-loader.sh", "--external-library-path\n--gcc-unwinder")
@@ -212,6 +216,11 @@ class CandidatePreflightTests(unittest.TestCase):
                 packaging + "ort-package-proof.sh",
                 "ort_package_collect_libraries()",
                 "ort_package_verify_gpu_tree",
+            ),
+            (
+                "third_party/ANTfrastructure/shared/python/verify_locked_files.py",
+                "",
+                "--before-staging",
             ),
             (
                 "third_party/ANTfrastructure/linux/scripts/lib/gpu-profile-env.sh",

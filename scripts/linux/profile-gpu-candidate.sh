@@ -24,8 +24,8 @@ if [[ $# -eq 5 ]]; then
   image_runtime_root=$(realpath -e "$TMPDIR")
 fi
 printf '%s  %s\n' '6d375ac20fadfd400b3033084f8b0581dcc145f7c14e3b24b97975e379c52999' "$fixture" | sha256sum -c -
-python3 -I "$repo/scripts/windows/verify_detector_model.py" "$hub/linux/scripts/lib/fetch-data-lock.py" \
-  "$repo/third_party/OxidANT/resources/models/models.lock" "$bundle/data/resources/models" --root "$bundle"
+python3 -I "$shared/verify_locked_files.py" --root "$bundle" --directory "$bundle/data/resources/models" \
+  --lock "$repo/third_party/OxidANT/resources/models/models.lock"
 mkdir -- "$evidence"
 evidence=$(realpath -e "$evidence")
 launcher=$(realpath -e "$launcher")

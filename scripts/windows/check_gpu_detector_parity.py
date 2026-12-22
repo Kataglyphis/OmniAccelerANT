@@ -33,10 +33,9 @@ def verify_inputs(stage: Path, device: str, index: str, repo: Path):
     oxidant = repo / "third_party/OxidANT"
     fixture = oxidant / "crates/inference/tests/fixtures/two_cats.jpg"
     executable = stage / "omni_accelerant.exe"
-    model_check = repo / "scripts/windows/verify_detector_model.py"
-    fetcher = hub / "linux/scripts/lib/fetch-data-lock.py"
+    model_check = hub / "shared/python/verify_locked_files.py"
     lock = oxidant / "resources/models/models.lock"
-    for path in (fixture, executable, model_check, fetcher, lock):
+    for path in (fixture, executable, model_check, lock):
         if not path.is_file():
             raise ValueError(f"required packaged file or pinned helper missing: {path}")
     shared.verify_runtime(stage)
@@ -46,11 +45,12 @@ def verify_inputs(stage: Path, device: str, index: str, repo: Path):
             sys.executable,
             "-I",
             str(model_check),
-            str(fetcher),
-            str(lock),
-            str(stage / "resources/models"),
             "--root",
             str(stage),
+            "--directory",
+            str(stage / "resources/models"),
+            "--lock",
+            str(lock),
         ]
     )
     shared.verify_adapter(hub, device, index, lambda *a, **k: run(*a, **k))
