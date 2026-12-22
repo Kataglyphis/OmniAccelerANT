@@ -65,10 +65,10 @@ jobs:
           free-disk-space: 'true'
           pull-first: 'false'
 
-      - name: Run scripts/windows/tests under the image's Pester 6.2.0
+      - name: Run scripts/windows/tests under the hub's Pester
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
-          script: pwsh -NoProfile -File third_party/ANTfrastructure/.github/actions/run-pester-suite/Invoke-PesterSuite.ps1 -Path scripts/windows/tests -Version 6.2.0
+          script: pwsh -NoProfile -File third_party/ANTfrastructure/.github/actions/run-pester-suite/Invoke-PesterSuite.ps1 -Path scripts/windows/tests
 
   # No image: the committed bridge pair and the generator wrapper's suites need only Python and Git.
   frb-bindings:

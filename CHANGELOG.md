@@ -55,6 +55,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
   this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
 
+### 2026-12-22 — every Pester run takes the hub's version
+
+- `linux-x64.yml` and `windows-gpu-candidates.yml` run Pester at the hub's `PESTER_VERSION`. They had copied 6.2.0, and
+  the hub has been at 6.3.0 since 2026-12-07.
+
 ### 2026-12-21 — the MSI size reader is the hub's
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
