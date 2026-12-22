@@ -5,6 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — a server address may end in a slash in the web chat
+
+- The web build asked for `//v1/chat/completions` when the server's address ended in `/`, which many servers refuse.
+
 ### 2026-12-22 — a failed Approve or Deny keeps the question
 
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
