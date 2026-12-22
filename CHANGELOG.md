@@ -50,6 +50,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   both GPU scripts run processes through `windows_gpu_process.py`. `gpu_process.py`, its test and the profiler's own
   ZIP and disk checks are gone. The hub's MSI extraction also quotes a target path with spaces, which this copy did not.
 
+### 2026-12-22 — the catalog model tests have time to download
+
+- The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
+  nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
+
 ### 2026-12-22 — the CI-image guard is the hub's
 
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
