@@ -86,6 +86,12 @@ class DetectionStatus {
   bool get hasLatestClip =>
       clip != null && recent.isNotEmpty && clip == recent.first.arrived;
 
+  /// The kept clips besides the one the last arrival's picture stands for.
+  List<DateTime> get earlierClips => <DateTime>[
+    for (final arrived in clips)
+      if (!hasLatestClip || arrived != clip) arrived,
+  ];
+
   /// `null` for anything but an ObservANT camera's `/healthz` answer, so other hosts show nothing; one that is
   /// not ok still is one, with its [problem].
   static DetectionStatus? fromHealthz(String body) {
@@ -196,6 +202,10 @@ Widget arrivalPicture(String url, String label) => Image.network(
 
 String _asGiven(String path) => path;
 
+/// ObservANT's picture (`jpg`) or video (`mp4`) of the arrival at [arrived], as long as it keeps one.
+String arrivalPath(String kind, DateTime arrived) =>
+    '/arrival.$kind?t=${arrived.millisecondsSinceEpoch ~/ 1000}';
+
 /// ObservANT's name and its cat, polled from `/healthz`; with no ObservANT behind the page, [fallbackName] alone.
 class DetectionStatusLine extends StatefulWidget {
   const DetectionStatusLine({
@@ -232,9 +242,6 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
 
   /// When an ObservANT camera that answered stopped answering; `null` while it answers.
   DateTime? _unreachableSince;
-
-  /// The whole visit log shows, not only the three latest.
-  bool _allVisits = false;
 
   /// False while another tab of the bottom bar shows: go_router keeps this page alive behind it.
   bool _visible = true;
@@ -302,11 +309,9 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final visible = TickerMode.valuesOf(context).enabled;
+  /// Notes whether the page shows; back in view, it asks for the cat as it is now, at the short interval again.
+  void _follow(bool visible) {
     if (visible && !_visible) {
-      // Back in view: show the cat as it is now, and ask at the short interval again.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _misses = 0;
@@ -315,6 +320,11 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
       });
     }
     _visible = visible;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _follow(TickerMode.valuesOf(context).enabled);
     final status = _status;
     final named = status != null && status.name.isNotEmpty;
     final title = Text(
@@ -327,18 +337,17 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).toString();
     final now = DateTime.now();
-    final (icon, tone, text) = switch (_unreachableSince) {
-      final since? => (
-        Icons.cloud_off,
-        StatusTone.warning,
-        l10n.observantUnreachable(formatLastSeen(since, now, locale)),
-      ),
-      null => detectionLine(l10n, status, now, locale),
-    };
-    final turned = status.rotate;
-    final turn = widget.saveSettings == null || _unreachableSince != null
+    final since = _unreachableSince;
+    final (icon, tone, text) = since == null
+        ? detectionLine(l10n, status, now, locale)
+        : (
+            Icons.cloud_off,
+            StatusTone.warning,
+            l10n.observantUnreachable(formatLastSeen(since, now, locale)),
+          );
+    final turn = widget.saveSettings == null || since != null
         ? null
-        : turned;
+        : status.rotate;
     return Column(
       mainAxisSize: MainAxisSize.min,
       spacing: 6,
@@ -346,31 +355,14 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
         if (turn == null)
           title
         else
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Flexible(child: title),
-              IconButton(
-                key: const Key('rotate-left'),
-                icon: const Icon(Icons.rotate_left),
-                tooltip: l10n.cameraRotateLeft,
-                onPressed: () => _rotate((turn + 270) % 360),
-              ),
-              IconButton(
-                key: const Key('rotate-right'),
-                icon: const Icon(Icons.rotate_right),
-                tooltip: l10n.cameraRotateRight,
-                onPressed: () => _rotate((turn + 90) % 360),
-              ),
-            ],
-          ),
-        if (status.problem case final problem? when _unreachableSince == null)
+          _TurnableTitle(title: title, turn: turn, onTurn: _rotate),
+        if (status.problem case final problem? when since == null)
           StatusLine(
             tone: StatusTone.warning,
             icon: Icons.warning_amber,
             text: l10n.observantProblem(problem),
           ),
-        if (_unreachableSince == null)
+        if (since == null)
           DetectionStats(
             count: status.boxes,
             engine: status.engine,
@@ -387,33 +379,11 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
           ),
         StatusLine(tone: tone, icon: icon, text: text),
         if (status.recent.isNotEmpty)
-          Text(
-            l10n.detectionRecentVisits(
-              status.recent
-                  .take(_allVisits ? status.recent.length : 3)
-                  .map(
-                    (visit) => visitText(
-                      l10n,
-                      visit,
-                      now,
-                      locale,
-                      // With one class watched, its name on every visit says nothing.
-                      named: status.classes.length > 1,
-                    ),
-                  )
-                  .join(' · '),
-            ),
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
-        if (status.recent.length > 3)
-          TextButton(
-            onPressed: () => setState(() => _allVisits = !_allVisits),
-            child: Text(
-              _allVisits
-                  ? l10n.detectionFewerVisits
-                  : l10n.detectionAllVisits(status.recent.length),
-            ),
+          _RecentVisits(
+            // Keyed, so the opened log stays open when a line above it comes or goes.
+            key: const ValueKey<String>('recent-visits'),
+            status: status,
+            now: now,
           ),
         // Keyed by the visit, which ObservANT counts after storing its frame; last_seen moves every run.
         if (status.visits > 0)
@@ -424,14 +394,10 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
               l10n.detectionLastArrival,
             ),
           ),
-        if (status.hasLatestClip)
+        // Its arrival's own clip, even after a newer visit replaces the picture above.
+        if (status.clip case final clip? when status.hasLatestClip)
           Link(
-            // Its arrival's own clip, even after a newer visit replaces the picture above.
-            uri: Uri.parse(
-              widget.observantUrl(
-                '/arrival.mp4?t=${status.clip!.millisecondsSinceEpoch ~/ 1000}',
-              ),
-            ),
+            uri: Uri.parse(widget.observantUrl(arrivalPath('mp4', clip))),
             target: LinkTarget.blank,
             builder: (context, followLink) => TextButton.icon(
               onPressed: followLink,
@@ -439,10 +405,8 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
               label: Text(l10n.detectionArrivalVideo),
             ),
           ),
-        // The other kept clips, so an earlier visit's video stays a tap away after a newer one.
-        if (status.clips.any(
-          (t) => !(status.hasLatestClip && t == status.clip),
-        ))
+        // So an earlier visit's video stays a tap away after a newer one.
+        if (status.earlierClips case final clips when clips.isNotEmpty)
           Wrap(
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -451,77 +415,170 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
                 l10n.detectionEarlierVideos,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
-              for (final t in status.clips)
-                if (!(status.hasLatestClip && t == status.clip))
-                  Link(
-                    uri: Uri.parse(
-                      widget.observantUrl(
-                        '/arrival.mp4?t=${t.millisecondsSinceEpoch ~/ 1000}',
-                      ),
-                    ),
-                    target: LinkTarget.blank,
-                    builder: (context, followLink) => InkWell(
-                      onTap: followLink,
-                      borderRadius: BorderRadius.circular(6),
-                      child: Padding(
-                        padding: const EdgeInsets.all(4),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: 2,
-                          children: [
-                            // The arrival's own picture, so the right video is found at a glance.
-                            ExcludeSemantics(
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(4),
-                                child: SizedBox(
-                                  width: 96,
-                                  height: 72,
-                                  // The film icon shows until the picture covers it, and stays where none is kept.
-                                  child: Stack(
-                                    fit: StackFit.expand,
-                                    children: [
-                                      ColoredBox(
-                                        color: Theme.of(context)
-                                            .colorScheme
-                                            .surfaceContainerHighest,
-                                        child: const Icon(Icons.movie_outlined),
-                                      ),
-                                      FittedBox(
-                                        fit: BoxFit.cover,
-                                        clipBehavior: Clip.hardEdge,
-                                        child: widget.arrivalImage(
-                                          widget.observantUrl(
-                                            '/arrival.jpg?t=${t.millisecondsSinceEpoch ~/ 1000}',
-                                          ),
-                                          '',
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.play_arrow, size: 16),
-                                // A screen reader skips the icon; the time alone would not say what plays.
-                                Text(
-                                  formatLastSeen(t, now, locale),
-                                  semanticsLabel: l10n.detectionVideoFrom(
-                                    formatLastSeen(t, now, locale),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+              for (final arrived in clips)
+                _ClipTile(
+                  uri: Uri.parse(
+                    widget.observantUrl(arrivalPath('mp4', arrived)),
                   ),
+                  picture: widget.arrivalImage(
+                    widget.observantUrl(arrivalPath('jpg', arrived)),
+                    '',
+                  ),
+                  time: formatLastSeen(arrived, now, locale),
+                ),
             ],
           ),
       ],
     );
   }
+}
+
+/// The camera's name between two buttons that turn its picture by a quarter.
+class _TurnableTitle extends StatelessWidget {
+  const _TurnableTitle({
+    required this.title,
+    required this.turn,
+    required this.onTurn,
+  });
+
+  final Widget title;
+
+  /// How far the picture is turned clockwise now, in degrees.
+  final int turn;
+  final void Function(int turn) onTurn;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Flexible(child: title),
+        IconButton(
+          key: const Key('rotate-left'),
+          icon: const Icon(Icons.rotate_left),
+          tooltip: l10n.cameraRotateLeft,
+          onPressed: () => onTurn((turn + 270) % 360),
+        ),
+        IconButton(
+          key: const Key('rotate-right'),
+          icon: const Icon(Icons.rotate_right),
+          tooltip: l10n.cameraRotateRight,
+          onPressed: () => onTurn((turn + 90) % 360),
+        ),
+      ],
+    );
+  }
+}
+
+/// The latest visits in one line; a longer log opens on a tap.
+class _RecentVisits extends StatefulWidget {
+  const _RecentVisits({super.key, required this.status, required this.now});
+
+  final DetectionStatus status;
+  final DateTime now;
+
+  @override
+  State<_RecentVisits> createState() => _RecentVisitsState();
+}
+
+class _RecentVisitsState extends State<_RecentVisits> {
+  static const int _folded = 3;
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    final visits = widget.status.recent;
+    // With one class watched, its name on every visit says nothing.
+    final named = widget.status.classes.length > 1;
+    final texts = <String>[
+      for (final visit in visits.take(_all ? visits.length : _folded))
+        visitText(l10n, visit, widget.now, locale, named: named),
+    ];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 6,
+      children: [
+        Text(
+          l10n.detectionRecentVisits(texts.join(' · ')),
+          style: Theme.of(context).textTheme.bodySmall,
+          textAlign: TextAlign.center,
+        ),
+        if (visits.length > _folded)
+          TextButton(
+            onPressed: () => setState(() => _all = !_all),
+            child: Text(
+              _all
+                  ? l10n.detectionFewerVisits
+                  : l10n.detectionAllVisits(visits.length),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// An earlier arrival's picture and time, which open its video.
+class _ClipTile extends StatelessWidget {
+  const _ClipTile({
+    required this.uri,
+    required this.picture,
+    required this.time,
+  });
+
+  final Uri uri;
+  final Widget picture;
+  final String time;
+
+  @override
+  Widget build(BuildContext context) => Link(
+    uri: uri,
+    target: LinkTarget.blank,
+    builder: (context, followLink) => InkWell(
+      onTap: followLink,
+      borderRadius: BorderRadius.circular(6),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 2,
+          children: [
+            // The arrival's own picture, so the right video is found at a glance.
+            ExcludeSemantics(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: SizedBox(width: 96, height: 72, child: _film(context)),
+              ),
+            ),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.play_arrow, size: 16),
+                // A screen reader skips the icon; the time alone would not say what plays.
+                Text(
+                  time,
+                  semanticsLabel: AppLocalizations.of(context)!
+                      .detectionVideoFrom(time),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  /// The film icon shows until the picture covers it, and stays where none is kept.
+  Widget _film(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      ColoredBox(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest,
+        child: const Icon(Icons.movie_outlined),
+      ),
+      FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: picture),
+    ],
+  );
 }
