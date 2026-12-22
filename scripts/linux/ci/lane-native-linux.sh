@@ -85,6 +85,8 @@ if [[ "$BUILD_MODE" == "release" ]]; then
   # The app loads no distro plugin, so an element no bundled plugin provides is missing on every user machine.
   run_gate "bundled GStreamer elements" bash scripts/linux/check-bundle-gst-elements.sh --arch "$MATRIX_ARCH" --build-mode "$BUILD_MODE"
   run_gate "plugin gtest" run_plugin_gtest "$build_dir"
+  # Release drops the profiling page; the profile build below is the check's positive control.
+  run_gate "no profiling code" bash scripts/linux/check-no-profiling.sh "${build_dir}/bundle/lib/libapp.so"
   run_gate "rust toolchain" bash scripts/linux/check-rust-toolchain.sh --require-unwind "${build_dir}/bundle/lib/liboxidant.so"
   run_gate "unwinder order" bash "$(antfrastructure_path linux/scripts/05-frameworks/flutter/check-flutter-unwinder-order.sh)" \
     "${build_dir}/bundle/$(linux_binary_name)"
@@ -125,6 +127,8 @@ if [[ "$BUILD_MODE" == "release" ]]; then
   # One arch is enough to track the Dart side, and a profile build costs minutes.
   if [[ "$MATRIX_ARCH" == "x64" ]]; then
     run_gate "frontend performance" omni_ci_package_smoke run_frontend_performance
+    run_gate "profiling code in profile" bash scripts/linux/check-no-profiling.sh --expect-present \
+      "build/linux/${MATRIX_ARCH}/profile/bundle/lib/libapp.so"
   fi
   assert_gates
 else

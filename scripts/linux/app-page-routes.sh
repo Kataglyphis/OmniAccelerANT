@@ -3,8 +3,8 @@
 set -euo pipefail
 table="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)/lib/app_pages.dart}"
 target="${2:-}"
-# \r?: a Windows checkout with core.autocrlf reads the table with CRLF endings.
-routes="$(sed -n "s|^    route: '\(/[A-Za-z]*\)',\r\?\$|\1|p" "$table")"
+# \r?: Windows checkouts read CRLF; a page behind an `if` in the table is indented two more.
+routes="$(sed -n "s|^    \(  \)\?route: '\(/[A-Za-z]*\)',\r\?\$|\2|p" "$table")"
 if [ -z "$routes" ]; then
   echo "app-page-routes: no routes in $table" >&2
   exit 1
@@ -14,8 +14,8 @@ if [ -n "$target" ]; then
   routes="$(awk -v want="AppTarget.$target}" -v want2="AppTarget.$target," '
     { sub(/\r$/, "") }
     function flush() { if (route != "" && (on == "" || index(on, want) || index(on, want2))) print route }
-    /^    route: '"'"'\/[A-Za-z]*'"'"',$/ { flush(); route = $0; sub(/^    route: '"'"'/, "", route); sub(/'"'"',$/, "", route); on = "" }
-    /^    runsOn: / { on = $0 }
+    /^    (  )?route: '"'"'\/[A-Za-z]*'"'"',$/ { flush(); route = $0; sub(/^ *route: '"'"'/, "", route); sub(/'"'"',$/, "", route); on = "" }
+    /^    (  )?runsOn: / { on = $0 }
     END { flush() }' "$table")"
 fi
 printf '%s\n' "$routes"

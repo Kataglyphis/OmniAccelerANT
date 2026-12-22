@@ -7,6 +7,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// The figures a `done` event carries, as the chat widgets show them.
@@ -45,6 +46,7 @@ class AiPlaygroundController extends ChangeNotifier {
   int restored = 0;
   final List<ChatEntry> _messages = <ChatEntry>[];
   StreamSubscription<TextEvent>? _run;
+  int _sentUs = 0;
   bool busy = false;
 
   /// The last failure without a kind, such as a broken store, cleared by the next message.
@@ -115,6 +117,7 @@ class AiPlaygroundController extends ChangeNotifier {
         const ChatEntry(role: ChatRole.assistant, text: '', streaming: true),
       );
     busy = true;
+    if (profilingAvailable) _sentUs = ProfilingRecorder.instance.now();
     error = null;
     failure = null;
     notifyListeners();
@@ -144,9 +147,18 @@ class AiPlaygroundController extends ChangeNotifier {
       case TextEventKind.piece:
         _messages.last = last.copyWith(text: last.text + (event.text ?? ''));
       case TextEventKind.done:
+        final ChatFigures figures = figuresOf(event);
+        if (profilingAvailable) {
+          ProfilingRecorder.instance.addAnswer(
+            _sentUs,
+            timeToFirstTokenMs: figures.timeToFirstTokenMs,
+            tokens: figures.completionTokens,
+            tokensPerSecond: figures.decodeTokensPerSecond,
+          );
+        }
         _messages.last = last.copyWith(
           streaming: false,
-          figures: figuresOf(event),
+          figures: figures,
           thinking: event.thinking ?? '',
         );
       case TextEventKind.failed:

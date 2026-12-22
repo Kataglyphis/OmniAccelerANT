@@ -45,6 +45,9 @@ verify_flutter_package_license "build/app/outputs/flutter-apk/app-${BUILD_MODE}.
 check_native_license_coverage "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" android
 bash "$REPO_ROOT/scripts/linux/check-apk-abi.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
 bash "$REPO_ROOT/scripts/linux/check-rust-toolchain.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
+if [[ "$BUILD_MODE" == "release" ]]; then
+  bash "$REPO_ROOT/scripts/linux/check-no-profiling.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
+fi
 
 # The plugin's JVM test, fatal on purpose; Gradle is warm from the apk build, so it costs little.
 (cd android && ./gradlew :kataglyphis_native_inference:testDebugUnitTest --console=plain)
