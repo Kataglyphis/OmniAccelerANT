@@ -4,7 +4,6 @@
 
 import importlib.util
 import os
-import shutil
 import subprocess
 import tempfile
 import unittest
@@ -149,37 +148,6 @@ class ProfileInstallers(unittest.TestCase):
                 self.assertRaises(ValueError),
             ):
                 PROFILE.profile(self.packages, vendor, device, index, ROOT, self.root)
-
-    @unittest.skipUnless(
-        os.name == "nt" and shutil.which("pwsh"),
-        "builds its MSI through the Windows Installer COM object",
-    )
-    def test_real_msi_file_table_size_without_installation(self):
-        # The hub's fixture writes a File table of 123 + 472 bytes and requires 595 from this reader as from its own.
-        fixture = (
-            ROOT
-            / "third_party/ANTfrastructure/windows/scripts/tests"
-            / "Test-WindowsInstallerPayloadFixture.ps1"
-        )
-        pwsh = shutil.which("pwsh")
-        if pwsh is None:
-            self.skipTest("pwsh left PATH after the skip check")
-        result = subprocess.run(
-            [
-                pwsh,
-                "-NoProfile",
-                "-NonInteractive",
-                "-File",
-                str(fixture),
-                "-AdditionalReader",
-                str(ROOT / "scripts/windows/Get-MsiPayloadSize.ps1"),
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("Windows MSI payload fixture passed", result.stdout)
 
 
 if __name__ == "__main__":

@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-21 — the MSI size reader is the hub's
+
+- `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
+  `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
+
 ### 2026-12-21 — googletest is pinned in the hub
 
 - Both plugin test builds take googletest from the hub's `cmake/FamilyDependencies.cmake`, the same release archive and
