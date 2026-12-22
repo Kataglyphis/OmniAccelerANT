@@ -55,6 +55,7 @@ jobs:
         uses: Kataglyphis/ANTfrastructure/.github/actions/clean-host-package-check@develop
         with:
           artifact: omni-accelerant-linux-arm64-packages
+          host-libraries: libcamera.so.* libcamera-base.so.*
           apt-packages: xvfb libgl1-mesa-dri libegl-mesa0
           deb: '*.deb'
           deb-command: rc=0; xvfb-run -a timeout 20 omni-accelerant || rc=$?; test "$rc" -eq 124 && xvfb-run -a timeout 120 omni-accelerant --text-check "$RUNNER_TEMP/fixtures/tiny" && xvfb-run -a timeout 120 omni-accelerant --detect-check "$RUNNER_TEMP/fixtures/two_cats.jpg"
@@ -65,5 +66,6 @@ jobs:
         uses: Kataglyphis/ANTfrastructure/.github/actions/clean-host-package-check@develop
         with:
           artifact: omni-accelerant-linux-arm64-tar
+          host-libraries: libcamera.so.* libcamera-base.so.*
           tarball: '*.tar.gz'
           tarball-command: rc=0; xvfb-run -a timeout 20 ./omni_accelerant || rc=$?; test "$rc" -eq 124 && xvfb-run -a timeout 120 ./omni_accelerant --text-check "$RUNNER_TEMP/fixtures/tiny" && xvfb-run -a timeout 120 ./omni_accelerant --detect-check "$RUNNER_TEMP/fixtures/two_cats.jpg"

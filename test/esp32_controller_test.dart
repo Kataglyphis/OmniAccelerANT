@@ -178,7 +178,14 @@ void main() {
     expect(controller.available, isFalse);
     // dispose reaches the absent RustLib too, and must swallow that.
     expect(controller.dispose, returnsNormally);
-  });
+  }, testOn: 'vm');
+
+  test('without an injected bridge Chrome offers its Web Serial', () {
+    final Esp32Controller controller = Esp32Controller();
+
+    expect(controller.available, isTrue);
+    expect(controller.dispose, returnsNormally);
+  }, testOn: 'chrome');
 
   test('a connect the bridge refuses through the stream says why', () async {
     final (FakeEsp32Api api, Esp32Controller controller) = await _connected();
