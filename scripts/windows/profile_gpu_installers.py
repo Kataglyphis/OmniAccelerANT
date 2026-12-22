@@ -143,7 +143,7 @@ def profile(
     powershell = shutil.which("pwsh")
     if not powershell:
         raise ValueError("PowerShell 7 is required on the GPU runner")
-    size_script = repo / "scripts/windows/Get-MsiPayloadSize.ps1"
+    size_script = repo / "third_party/ANTfrastructure/windows/scripts/diagnostics/Get-MsiPayloadSize.ps1"
     size = int(
         subprocess.check_output(
             [
