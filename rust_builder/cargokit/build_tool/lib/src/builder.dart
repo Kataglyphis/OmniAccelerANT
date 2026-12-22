@@ -25,10 +25,12 @@ enum BuildConfiguration {
 
 extension on BuildConfiguration {
   bool get isDebug => this == BuildConfiguration.debug;
+
+  /// Local patch: a profile build takes the crate's `profile` profile, whose timing probes feed the Profiling page.
   String get rustName => switch (this) {
         BuildConfiguration.debug => 'debug',
         BuildConfiguration.release => 'release',
-        BuildConfiguration.profile => 'release',
+        BuildConfiguration.profile => 'profile',
       };
 }
 
@@ -172,7 +174,10 @@ class RustBuilder {
         manifestPath,
         '-p',
         environment.crateInfo.packageName,
-        if (!environment.configuration.isDebug) '--release',
+        if (!environment.configuration.isDebug) ...[
+          '--profile',
+          environment.configuration.rustName,
+        ],
         '--target',
         target.rust +
             ((target.android == null && environment.glibcVersion != null)
@@ -193,7 +198,8 @@ class RustBuilder {
   Future<Map<String, String>> _buildEnvironment() async {
     // Local patch: unwind, so a panic in a release or profile app reaches Dart instead of aborting it.
     final unwind = <String, String>{
-      if (!environment.configuration.isDebug) 'CARGO_PROFILE_RELEASE_PANIC': 'unwind',
+      if (!environment.configuration.isDebug)
+        'CARGO_PROFILE_${environment.configuration.rustName.toUpperCase()}_PANIC': 'unwind',
     };
     if (target.ohos != null) {
       return {..._buildOhosEnv(), ...unwind};

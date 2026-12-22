@@ -114,8 +114,10 @@ takes it from there. Its `README` names the commit. Re-sync from upstream, then 
 
 - It builds with the toolchain that rustup resolves for OxidANT, never with a floating `stable`, and accepts a version such
   as `1.98.1` as installed (`builder.dart`, `rustup.dart`).
-- Release and profile builds unwind a Rust panic (`CARGO_PROFILE_RELEASE_PANIC=unwind`), so Dart gets an exception instead of
-  a dead process.
+- A profile build takes OxidANT's `profile` profile: its release with debug information, and with the timing probes the
+  Profiling page shows. Upstream builds a profile app as release.
+- Release and profile builds unwind a Rust panic (`CARGO_PROFILE_RELEASE_PANIC` and `CARGO_PROFILE_PROFILE_PANIC`), so
+  Dart gets an exception instead of a dead process.
 - `CARGOKIT_PREBUILT_DIR` takes a finished library and skips Cargo. The Windows arm64 lane uses it.
 - `rust_builder/cargokit/gradle/plugin.gradle` reads the build directory through `project.layout`.
 - It keeps only the major of a compile SDK such as `android-37.0`.
