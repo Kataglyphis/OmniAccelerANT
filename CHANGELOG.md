@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the CI-image guard is the hub's
+
+- The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
+  this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
+
 ### 2026-12-21 — googletest is pinned in the hub
 
 - Both plugin test builds take googletest from the hub's `cmake/FamilyDependencies.cmake`, the same release archive and
