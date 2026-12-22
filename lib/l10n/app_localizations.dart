@@ -3,7 +3,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_de.dart';
@@ -79,8 +79,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -88,9 +87,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -102,7 +99,7 @@ abstract class AppLocalizations {
   /// No description provided for @homepage.
   ///
   /// In en, this message translates to:
-  /// **'Homepage'**
+  /// **'Blog'**
   String get homepage;
 
   /// No description provided for @aboutme.
@@ -183,18 +180,6 @@ abstract class AppLocalizations {
   /// **'Rendering Playground'**
   String get renderingPlayground;
 
-  /// No description provided for @imageDetectionOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Detect objects in an image, in this browser'**
-  String get imageDetectionOpen;
-
-  /// No description provided for @imageDetectionOpenNative.
-  ///
-  /// In en, this message translates to:
-  /// **'Detect objects in an image, on this computer'**
-  String get imageDetectionOpenNative;
-
   /// No description provided for @imageDetectionNativeHint.
   ///
   /// In en, this message translates to:
@@ -210,26 +195,14 @@ abstract class AppLocalizations {
   /// No description provided for @imageDetectionNativeSummary.
   ///
   /// In en, this message translates to:
-  /// **'{count} found in {ms} ms by the Rust core'**
-  String imageDetectionNativeSummary(int count, int ms);
+  /// **'{count} found in {time} by the Rust core'**
+  String imageDetectionNativeSummary(int count, String time);
 
   /// No description provided for @imageDetectionFailed.
   ///
   /// In en, this message translates to:
   /// **'Detection failed: {message}'**
   String imageDetectionFailed(String message);
-
-  /// No description provided for @speechToTextOpen.
-  ///
-  /// In en, this message translates to:
-  /// **'Speech to text, on this computer'**
-  String get speechToTextOpen;
-
-  /// No description provided for @speechToTextTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Speech to text'**
-  String get speechToTextTitle;
 
   /// No description provided for @speechToTextHint.
   ///
@@ -285,12 +258,6 @@ abstract class AppLocalizations {
   /// **'Speech to text failed: {message}'**
   String speechToTextFailed(String message);
 
-  /// No description provided for @imageDetectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Image detection'**
-  String get imageDetectionTitle;
-
   /// No description provided for @imageDetectionHint.
   ///
   /// In en, this message translates to:
@@ -302,6 +269,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Pick an image'**
   String get imageDetectionPick;
+
+  /// No description provided for @imageDetectionExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Try an example'**
+  String get imageDetectionExample;
 
   /// No description provided for @imageDetectionDetecting.
   ///
@@ -342,20 +315,14 @@ abstract class AppLocalizations {
   /// No description provided for @imageDetectionSummary.
   ///
   /// In en, this message translates to:
-  /// **'{count} found in {ms} ms on the {provider}'**
-  String imageDetectionSummary(int count, int ms, String provider);
+  /// **'{count} found in {time} on the {provider}'**
+  String imageDetectionSummary(int count, String time, String provider);
 
   /// No description provided for @inferenceNodesOnProvider.
   ///
   /// In en, this message translates to:
   /// **'{onProvider} of {nodes}'**
   String inferenceNodesOnProvider(int onProvider, int nodes);
-
-  /// Heading of the panel that says which ONNX Runtime build runs in this browser and why
-  ///
-  /// In en, this message translates to:
-  /// **'Local inference'**
-  String get inferenceProvenanceTitle;
 
   /// No description provided for @inferenceBuild.
   ///
@@ -498,7 +465,7 @@ abstract class AppLocalizations {
   /// No description provided for @inferencePlanning.
   ///
   /// In en, this message translates to:
-  /// **'Probing this browser…'**
+  /// **'Checking this browser…'**
   String get inferencePlanning;
 
   /// No description provided for @inferenceErrorUnverifiable.
@@ -566,6 +533,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Local inference is unavailable: {reason}'**
   String inferenceUnavailable(String reason);
+
+  /// No description provided for @inferenceDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Technical details'**
+  String get inferenceDetails;
 
   /// A refusal this app version has no text for
   ///
@@ -722,6 +695,180 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Device'**
   String get deviceNav;
+
+  /// No description provided for @deviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'ESP32-S3 board'**
+  String get deviceTitle;
+
+  /// No description provided for @deviceIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'A small board on a USB port. It reports its state here, and you can switch its LED.'**
+  String get deviceIntro;
+
+  /// Added to deviceIntro where the app's own camera reports to the board
+  ///
+  /// In en, this message translates to:
+  /// **'Whenever the camera detects something, the LED flashes.'**
+  String get deviceIntroCamera;
+
+  /// No description provided for @deviceDesktopOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The link to the board is built for the desktop app on Linux and Windows. This build has no serial port.'**
+  String get deviceDesktopOnly;
+
+  /// Over the technical message of a failed scan, connection or command
+  ///
+  /// In en, this message translates to:
+  /// **'There is a problem with the board.'**
+  String get deviceFailed;
+
+  /// No description provided for @devicePort.
+  ///
+  /// In en, this message translates to:
+  /// **'Serial port'**
+  String get devicePort;
+
+  /// No description provided for @devicePortNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No serial port found'**
+  String get devicePortNone;
+
+  /// No description provided for @devicePortSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a port'**
+  String get devicePortSelect;
+
+  /// No description provided for @devicePortRescan.
+  ///
+  /// In en, this message translates to:
+  /// **'Rescan serial ports'**
+  String get devicePortRescan;
+
+  /// No description provided for @devicePortHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach the board with its USB port and rescan. It appears as a serial device from Espressif.'**
+  String get devicePortHint;
+
+  /// No description provided for @devicePortCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{boards, plural, =0{No Espressif board} =1{1 Espressif board} other{{boards} Espressif boards}} on {ports, plural, =1{1 serial port} other{{ports} serial ports}}'**
+  String devicePortCount(int boards, int ports);
+
+  /// No description provided for @deviceConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get deviceConnect;
+
+  /// No description provided for @deviceDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get deviceDisconnect;
+
+  /// No description provided for @deviceConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get deviceConnected;
+
+  /// No description provided for @deviceConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get deviceConnecting;
+
+  /// No description provided for @deviceDisconnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnected'**
+  String get deviceDisconnected;
+
+  /// No description provided for @deviceError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error'**
+  String get deviceError;
+
+  /// No description provided for @deviceUptime.
+  ///
+  /// In en, this message translates to:
+  /// **'Uptime'**
+  String get deviceUptime;
+
+  /// No description provided for @deviceFreeHeap.
+  ///
+  /// In en, this message translates to:
+  /// **'Free heap'**
+  String get deviceFreeHeap;
+
+  /// No description provided for @deviceTemperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Chip temperature'**
+  String get deviceTemperature;
+
+  /// No description provided for @deviceBootButton.
+  ///
+  /// In en, this message translates to:
+  /// **'BOOT button'**
+  String get deviceBootButton;
+
+  /// No description provided for @deviceButtonDown.
+  ///
+  /// In en, this message translates to:
+  /// **'held down'**
+  String get deviceButtonDown;
+
+  /// No description provided for @deviceButtonUp.
+  ///
+  /// In en, this message translates to:
+  /// **'released'**
+  String get deviceButtonUp;
+
+  /// No description provided for @deviceDetections.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest detections'**
+  String get deviceDetections;
+
+  /// No description provided for @deviceCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device camera'**
+  String get deviceCamera;
+
+  /// No description provided for @deviceCameraNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'no hits yet'**
+  String get deviceCameraNothing;
+
+  /// No description provided for @deviceCameraHits.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 hit} other{{count} hits}}, {percent} %'**
+  String deviceCameraHits(int count, int percent);
+
+  /// No description provided for @devicePing.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping (last id {id})'**
+  String devicePing(String id);
+
+  /// No description provided for @deviceLedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'The board shows any colour as on and black as off. A detection flashes the LED for 120 to 300 ms.'**
+  String get deviceLedNote;
 
   /// No description provided for @deviceWebSerialMissing.
   ///
@@ -1167,6 +1314,12 @@ abstract class AppLocalizations {
   /// **'The stream could not be started'**
   String get webrtcFailed;
 
+  /// No description provided for @webrtcWebOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The WebRTC stream plays only in the web app.'**
+  String get webrtcWebOnly;
+
   /// No description provided for @webrtcSignallingLost.
   ///
   /// In en, this message translates to:
@@ -1368,92 +1521,92 @@ abstract class AppLocalizations {
   /// Shown when the language model directory does not load (kind model_load_failed).
   ///
   /// In en, this message translates to:
-  /// **'The model could not be loaded; check the model folder. ({detail})'**
-  String aiErrorModelLoad(String detail);
+  /// **'The model could not be loaded; check the model folder.'**
+  String get aiErrorModelLoad;
 
   /// Shown when ONNX Runtime GenAI is missing (kind library_unavailable).
   ///
   /// In en, this message translates to:
-  /// **'This build cannot run a model itself; use an endpoint. ({detail})'**
-  String aiErrorLibrary(String detail);
+  /// **'This build cannot run a model itself; use an endpoint.'**
+  String get aiErrorLibrary;
 
   /// Shown when the execution provider is missing (kind provider_unavailable).
   ///
   /// In en, this message translates to:
-  /// **'The chosen device is not available here; pick CPU. ({detail})'**
-  String aiErrorProvider(String detail);
+  /// **'The chosen device is not available here; pick CPU.'**
+  String get aiErrorProvider;
 
   /// Shown when the endpoint is unreachable or answers an error status.
   ///
   /// In en, this message translates to:
-  /// **'The server did not answer properly; check its address and that it runs. ({detail})'**
-  String aiErrorEndpoint(String detail);
+  /// **'The server did not answer properly; check its address and that it runs.'**
+  String get aiErrorEndpoint;
 
   /// Shown when the endpoint does not connect or answer in time (kind endpoint_timed_out).
   ///
   /// In en, this message translates to:
-  /// **'The server took too long to answer; try again, or a shorter question. ({detail})'**
-  String aiErrorTimedOut(String detail);
+  /// **'The server took too long to answer; try again, or a shorter question.'**
+  String get aiErrorTimedOut;
 
   /// Shown when the tokenizer fails (kind tokenizer_failed).
   ///
   /// In en, this message translates to:
-  /// **'The model\'s tokenizer failed; the model folder may be incomplete. ({detail})'**
-  String aiErrorTokenizer(String detail);
+  /// **'The model\'s tokenizer failed; the model folder may be incomplete.'**
+  String get aiErrorTokenizer;
 
   /// Shown when the chat template fails (kind chat_template_failed).
   ///
   /// In en, this message translates to:
-  /// **'The model\'s chat template could not be applied; it may be no chat model. ({detail})'**
-  String aiErrorChatTemplate(String detail);
+  /// **'The model\'s chat template could not be applied; it may be no chat model.'**
+  String get aiErrorChatTemplate;
 
   /// Shown when the prompt cannot be encoded (kind encode_failed).
   ///
   /// In en, this message translates to:
-  /// **'The question could not be encoded for the model. ({detail})'**
-  String aiErrorEncode(String detail);
+  /// **'The question could not be encoded for the model.'**
+  String get aiErrorEncode;
 
   /// Shown when generation fails (kind generation_failed).
   ///
   /// In en, this message translates to:
-  /// **'The model stopped with an error while answering. ({detail})'**
-  String aiErrorGeneration(String detail);
+  /// **'The model stopped with an error while answering.'**
+  String get aiErrorGeneration;
 
   /// Shown when a streamed line exceeds the limit (kind stream_line_too_long).
   ///
   /// In en, this message translates to:
-  /// **'The server sent a part of its answer that is too large. ({detail})'**
-  String aiErrorStreamLine(String detail);
+  /// **'The server sent a part of its answer that is too large.'**
+  String get aiErrorStreamLine;
 
   /// Shown when a JSON schema is unsupported (kind json_schema_unsupported).
   ///
   /// In en, this message translates to:
-  /// **'This model build cannot keep to a JSON schema; leave the schema empty. ({detail})'**
-  String aiErrorJsonSchema(String detail);
+  /// **'This model build cannot keep to a JSON schema; leave the schema empty.'**
+  String get aiErrorJsonSchema;
 
   /// Shown when the model cannot embed (kind embeddings_unsupported).
   ///
   /// In en, this message translates to:
-  /// **'This model cannot make embeddings. ({detail})'**
-  String aiErrorEmbeddings(String detail);
+  /// **'This model cannot make embeddings.'**
+  String get aiErrorEmbeddings;
 
   /// Shown when the messages or options are invalid (kind invalid_options).
   ///
   /// In en, this message translates to:
-  /// **'The request was refused; check the settings. ({detail})'**
-  String aiErrorInvalid(String detail);
+  /// **'The request was refused; check the settings.'**
+  String get aiErrorInvalid;
 
   /// Shown when the prompt and the token budget pass the model's context (kind context_length_exceeded).
   ///
   /// In en, this message translates to:
-  /// **'The conversation is too long for the model; clear it or allow fewer new tokens. ({detail})'**
-  String aiErrorContextLength(String detail);
+  /// **'The conversation is too long for the model; clear it or allow fewer new tokens.'**
+  String get aiErrorContextLength;
 
   /// Shown when the model ran and said nothing (kind no_answer); the detail names the way out.
   ///
   /// In en, this message translates to:
-  /// **'The model gave no answer; ask again or put the question differently. ({detail})'**
-  String aiErrorNoAnswer(String detail);
+  /// **'The model gave no answer; ask again or put the question differently.'**
+  String get aiErrorNoAnswer;
 
   /// The button that opens questions about the camera's visit log
   ///
@@ -1532,6 +1685,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Denied: {name}'**
   String visitQuestionsDenied(String name);
+
+  /// The public site's line that opens the address field.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your ObservANT camera'**
+  String get observantHostedTitle;
+
+  /// Above the address field on the public site, whose visitors may not know ObservANT.
+  ///
+  /// In en, this message translates to:
+  /// **'ObservANT turns a small computer with a camera into a cat camera. If one runs in your home, enter its address, such as http://catcam.local:8080.'**
+  String get observantHostedHelp;
 
   /// Heading of the Stream page's panel for an explicit ObservANT address (web only).
   ///
@@ -1707,11 +1872,23 @@ abstract class AppLocalizations {
   /// **'Your camera'**
   String get cameraDetectionTitle;
 
+  /// What the camera page does, shown before the camera is on.
+  ///
+  /// In en, this message translates to:
+  /// **'The model finds people, animals and things live in your camera\'s picture. The picture stays in this browser.'**
+  String get cameraDetectionHint;
+
   /// No description provided for @cameraDetectionStart.
   ///
   /// In en, this message translates to:
   /// **'Detect on my camera'**
   String get cameraDetectionStart;
+
+  /// Beside the live picture until the first frame has been looked at.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading the model. The first time takes a moment.'**
+  String get cameraDetectionLoading;
 
   /// No description provided for @cameraDetectionStop.
   ///
@@ -1812,20 +1989,32 @@ abstract class AppLocalizations {
   /// No description provided for @aiBrowserTitle.
   ///
   /// In en, this message translates to:
-  /// **'Local model in this browser'**
+  /// **'A language model that runs in your browser'**
   String get aiBrowserTitle;
 
-  /// No description provided for @aiBrowserEnglishOnly.
+  /// No description provided for @aiBrowserPrivate.
   ///
   /// In en, this message translates to:
-  /// **'This small model answers in English only. It runs on your device: nothing you type leaves the browser.'**
-  String get aiBrowserEnglishOnly;
+  /// **'Nothing you type leaves this device.'**
+  String get aiBrowserPrivate;
 
-  /// No description provided for @aiBrowserSize.
+  /// No description provided for @aiBrowserSmolLm.
   ///
   /// In en, this message translates to:
-  /// **'{name}: {megabytes} MB to download once, then kept in the browser\'s cache.'**
-  String aiBrowserSize(String name, int megabytes);
+  /// **'Small and fast, answers in English only.'**
+  String get aiBrowserSmolLm;
+
+  /// No description provided for @aiBrowserQwen.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls tools and runs the agent, but is a larger download.'**
+  String get aiBrowserQwen;
+
+  /// No description provided for @aiBrowserKept.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded once, then kept in the browser\'s cache. Runs on {backend}.'**
+  String aiBrowserKept(String backend);
 
   /// No description provided for @aiBrowserLoad.
   ///
@@ -1838,12 +2027,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Downloading and checking: {done} of {total} MB'**
   String aiBrowserLoading(int done, int total);
-
-  /// No description provided for @aiBrowserRunsOn.
-  ///
-  /// In en, this message translates to:
-  /// **'Runs on {backend}'**
-  String aiBrowserRunsOn(String backend);
 
   /// No description provided for @aiBrowserLoaded.
   ///
@@ -1872,7 +2055,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiBrowserLoadFirst.
   ///
   /// In en, this message translates to:
-  /// **'Load the model before you send a message.'**
+  /// **'Load the model first'**
   String get aiBrowserLoadFirst;
 
   /// No description provided for @aiBrowserExamples.
@@ -1938,7 +2121,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiModelNone.
   ///
   /// In en, this message translates to:
-  /// **'Download a model before you send a message.'**
+  /// **'Download a model first'**
   String get aiModelNone;
 
   /// No description provided for @aiModelFailedHash.
@@ -1989,10 +2172,22 @@ abstract class AppLocalizations {
   /// **'Agent'**
   String get aiModeAgent;
 
+  /// No description provided for @aiModeImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get aiModeImages;
+
+  /// No description provided for @aiModeSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Speech'**
+  String get aiModeSpeech;
+
   /// No description provided for @aiAgentNote.
   ///
   /// In en, this message translates to:
-  /// **'The agent reads the camera, detection and board status freely; it asks before every change.'**
+  /// **'The agent reads the status of the camera, the detection and the board. It asks before every change.'**
   String get aiAgentNote;
 
   /// No description provided for @aiAgentPrompt.
@@ -2000,12 +2195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask the agent'**
   String get aiAgentPrompt;
-
-  /// No description provided for @aiAgentRun.
-  ///
-  /// In en, this message translates to:
-  /// **'Run'**
-  String get aiAgentRun;
 
   /// No description provided for @aiAgentLocal.
   ///
@@ -2025,28 +2214,22 @@ abstract class AppLocalizations {
   /// **'Answered by {source}'**
   String aiAgentAnsweredBy(String source);
 
+  /// No description provided for @aiAnswersFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Answers come from {source}.'**
+  String aiAnswersFrom(String source);
+
   /// No description provided for @aiAgentBrowser.
   ///
   /// In en, this message translates to:
   /// **'{name} in this browser'**
   String aiAgentBrowser(String name);
 
-  /// No description provided for @aiBrowserModelPick.
-  ///
-  /// In en, this message translates to:
-  /// **'Model'**
-  String get aiBrowserModelPick;
-
-  /// No description provided for @aiBrowserModelTools.
-  ///
-  /// In en, this message translates to:
-  /// **'Qwen3-0.6B calls tools and runs the agent; SmolLM2 is smaller and faster.'**
-  String get aiBrowserModelTools;
-
   /// No description provided for @aiAgentObservantNote.
   ///
   /// In en, this message translates to:
-  /// **'Here the agent can change ObservANT\'s settings, after you approve.'**
+  /// **'Here it can also change ObservANT\'s settings.'**
   String get aiAgentObservantNote;
 
   /// No description provided for @stopButton.

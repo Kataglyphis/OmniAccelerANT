@@ -1,7 +1,10 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
@@ -195,71 +198,45 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final size = _size;
-    final refused = _refused;
+    return Card(
+      child: size == null
+          ? Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 56),
+              child: AiStart(
+                icon: Icons.videocam_outlined,
+                lines: [l10n.cameraDetectionHint],
+                children: [
+                  FilledButton(
+                    key: const Key('camera-start'),
+                    onPressed: _opening ? null : () => _start(),
+                    child: Text(l10n.cameraDetectionStart),
+                  ),
+                  ..._notices(l10n),
+                ],
+              ),
+            )
+          : _live(l10n, size),
+    );
+  }
+
+  Widget _live(AppLocalizations l10n, CameraSize size) {
     final detection = _detection;
     // The class filter applies here: the worker answers every class above the threshold.
     final frame = detection == null
         ? null
         : OverlayFrame.fromImageDetection(detection)
               .where((box) => _settings.keeps(box.classId, box.score));
-    final failed = _probe?.errorCode;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Wrap(
-          spacing: 12,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (size == null)
-              FilledButton.icon(
-                key: const Key('camera-start'),
-                onPressed: _opening ? null : () => _start(),
-                icon: const Icon(Icons.videocam_outlined),
-                label: Text(l10n.cameraDetectionStart),
-              )
-            else
-              OutlinedButton.icon(
-                key: const Key('camera-stop'),
-                onPressed: _stop,
-                icon: const Icon(Icons.videocam_off_outlined),
-                label: Text(l10n.cameraDetectionStop),
-              ),
-            if (size != null && _devices.length > 1)
-              DropdownButton<String>(
-                key: const Key('camera-device'),
-                value: _deviceId,
-                items: [
-                  for (final device in _devices)
-                    DropdownMenuItem(
-                      value: device.id,
-                      child: Text(device.name),
-                    ),
-                ],
-                onChanged: _opening ? null : (id) => _start(id),
-              ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        DetectionControls(
-          settings: _settings,
-          labels: _labels,
-          // The worker answers every class; the filter and threshold apply to the next frame.
-          onChanged: () => setState(() {}),
-        ),
-        if (refused != null) ...[
-          const SizedBox(height: 8),
-          Text(key: const Key('camera-refused'), _refusalText(l10n, refused)),
-        ],
-        if (size != null) ...[
-          const SizedBox(height: 12),
-          DetectionFrame(
-            aspectRatio: DetectionFrame.aspectOf(size.width, size.height),
-            picture:
-                widget.video ?? HtmlElementView(viewType: _camera.viewType),
-            overlay: frame == null ? null : DetectionOverlay(frame: frame),
-          ),
-          const SizedBox(height: 8),
+    return StagePair(
+      picture: DetectionFrame(
+        aspectRatio: DetectionFrame.aspectOf(size.width, size.height),
+        picture: widget.video ?? HtmlElementView(viewType: _camera.viewType),
+        overlay: frame == null ? null : DetectionOverlay(frame: frame),
+      ),
+      facts: (beside) => [
+        // The first answer waits for the model's download.
+        if (_running && detection == null)
+          Text(l10n.cameraDetectionLoading)
+        else
           DetectionStats(
             state: _running ? CameraRunState.running : CameraRunState.stopped,
             fps: _rate.fps,
@@ -267,13 +244,46 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
             count: frame?.boxes.length ?? 0,
             engine: detection?.engine,
           ),
-          if (failed != null)
-            Text(
-              key: const Key('camera-failed'),
-              '$failed: ${_probe?.errorMessage ?? ''}',
-            ),
-        ],
+        ..._notices(l10n),
+        DetectionControls(
+          settings: _settings,
+          labels: _labels,
+          alignment: beside ? WrapAlignment.start : WrapAlignment.center,
+          // The worker answers every class; the filter and threshold apply to the next frame.
+          onChanged: () => setState(() {}),
+        ),
+        if (_devices.length > 1)
+          DropdownButton<String>(
+            key: const Key('camera-device'),
+            isExpanded: true,
+            value: _deviceId,
+            items: [
+              for (final device in _devices)
+                DropdownMenuItem(value: device.id, child: Text(device.name)),
+            ],
+            onChanged: _opening ? null : (id) => _start(id),
+          ),
+        OutlinedButton.icon(
+          key: const Key('camera-stop'),
+          onPressed: _stop,
+          icon: const Icon(Icons.videocam_off_outlined),
+          label: Text(l10n.cameraDetectionStop),
+        ),
       ],
     );
   }
+
+  /// Why the camera is not on, and why the last frame has no boxes.
+  List<Widget> _notices(AppLocalizations l10n) => [
+    if (_refused case final CameraRefused refused)
+      StatusNotice.error(
+        key: const Key('camera-refused'),
+        _refusalText(l10n, refused),
+      ),
+    if (_probe?.errorCode case final String failed)
+      StatusNotice.error(
+        key: const Key('camera-failed'),
+        '$failed: ${_probe?.errorMessage ?? ''}',
+      ),
+  ];
 }

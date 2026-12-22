@@ -1,14 +1,14 @@
 import 'dart:typed_data';
 
 import 'package:anthology/Widgets/Status/status_widgets.dart';
-import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -39,36 +39,44 @@ class NativeImageDetectionPage extends StatefulWidget {
 }
 
 class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
-  Uint8List? _image;
-  ImageDetection? _detection;
+  Uint8List? _pending;
+  DetectedImage? _shown;
+  String? _engine;
   String? _error;
   bool _busy = false;
   // The picker's device; empty keeps the default device.
   String _device = '';
 
-  Future<void> _pickAndDetect() async {
+  /// Detects in the picture [source] hands over; none, or a failure, keeps the last one and its boxes.
+  Future<void> _detectFrom(Future<Uint8List?> Function() source) async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context)!;
-    final actions = widget.fileActions ?? FileActionsScope.of(context);
     setState(() {
       _busy = true;
       _error = null;
     });
     String? error;
-    Uint8List? image;
-    ImageDetection? detection;
+    DetectedImage? shown = _shown;
+    String? engine = _engine;
     try {
-      final picked = await actions.pickFile(
-        label: l10n.imageDetectionFileType,
-        extensions: imageDetectionExtensions,
-        mimeTypes: imageDetectionMimeTypes,
-      );
-      if (picked != null) {
+      final Uint8List? image = await source();
+      if (image != null) {
+        if (mounted) setState(() => _pending = image);
         final detect = widget.detect;
-        detection = await (detect != null
-            ? detect(picked.bytes)
-            : detectImageNatively(picked.bytes, device: _device));
-        image = picked.bytes;
+        final ImageDetection found = await (detect != null
+            ? detect(image)
+            : detectImageNatively(image, device: _device));
+        engine = found.engine;
+        shown = (
+          image: image,
+          found: found,
+          line: found.detections.isEmpty
+              ? l10n.imageDetectionNothing(imageDetectionThreshold)
+              : l10n.imageDetectionNativeSummary(
+                  found.detections.length,
+                  detectionTime(found.totalMs, l10n),
+                ),
+        );
       }
     } on Object catch (e) {
       error = l10n.imageDetectionFailed('$e');
@@ -76,108 +84,63 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
     if (!mounted) return;
     setState(() {
       _busy = false;
+      _pending = null;
       _error = error;
-      // A failed detection or a cancelled dialog keeps the last picture and its boxes.
-      if (detection != null) {
-        _image = image;
-        _detection = detection;
-      }
+      _shown = shown;
+      _engine = engine;
     });
-  }
-
-  List<Widget> _result(
-    Uint8List image,
-    ImageDetection detection,
-    AppLocalizations l10n,
-  ) {
-    final language = Localizations.localeOf(context).languageCode;
-    return <Widget>[
-      DetectionView(image: image, result: detection),
-      const SizedBox(height: 8),
-      Text(
-        key: const Key('detection-summary'),
-        detection.detections.isEmpty
-            ? l10n.imageDetectionNothing(imageDetectionThreshold)
-            : l10n.imageDetectionNativeSummary(
-                detection.detections.length,
-                detection.totalMs.round(),
-              ),
-      ),
-      for (final d in detection.detections)
-        Text('${classLabel(d.label, language)} · ${(d.score * 100).round()} %'),
-      const SizedBox(height: 12),
-    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final image = _image;
-    final detection = _detection;
-    final error = _error;
-    return SinglePage(
+    return AiPageFrame(
       footer: widget.footer,
       appAttributes: widget.appAttributes,
-      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.imageDetectionTitle,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(l10n.imageDetectionNativeHint),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      key: const Key('detection-pick'),
-                      onPressed: _busy ? null : _pickAndDetect,
-                      icon: const Icon(Icons.image_outlined),
-                      label: Text(
-                        _busy
-                            ? l10n.imageDetectionDetecting
-                            : l10n.imageDetectionPick,
-                      ),
-                    ),
-                  ),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: ExecutionProviderPicker(
-                      providers: ExecutionProviders.instance,
-                      offered: (p) => p.detectorDevices,
-                      value: _device,
-                      onChanged: (value) => setState(() => _device = value),
-                      label: l10n.deviceNav,
-                      probeTooltip: l10n.epProbe,
-                      enabled: !_busy,
-                    ),
-                  ),
-                  if (detection?.engine case final engine?)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: ExecutionProviderChip(engine: engine),
-                    ),
-                  const SizedBox(height: 12),
-                  if (error != null)
-                    StatusNotice.error(
-                      error,
-                      key: const Key('detection-error'),
-                    ),
-                  if (image != null && detection != null)
-                    ..._result(image, detection, l10n),
-                ],
-              ),
-            ),
+        const AiPageHeader(mode: AiMode.images),
+        if (_error case final String error)
+          StatusNotice.error(
+            error,
+            key: const Key('detection-error'),
+            icon: Icons.error_outline,
           ),
+        DetectionStage(
+          hint: l10n.imageDetectionNativeHint,
+          pickLabel: _busy
+              ? l10n.imageDetectionDetecting
+              : l10n.imageDetectionPick,
+          onPick: _busy
+              ? null
+              : () => _detectFrom(
+                  () => pickDetectionImage(context, widget.fileActions),
+                ),
+          onExample: _busy
+              ? null
+              : () => _detectFrom(() => loadDetectionExample(context)),
+          pending: _pending,
+          shown: _shown,
+        ),
+        if (_engine case final String engine)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: ExecutionProviderChip(engine: engine),
+          ),
+        DetailsTile(
+          key: const Key('inference-details'),
+          title: l10n.inferenceDetails,
+          childrenPadding: const EdgeInsets.all(16),
+          children: <Widget>[
+            ExecutionProviderPicker(
+              providers: ExecutionProviders.instance,
+              offered: (p) => p.detectorDevices,
+              value: _device,
+              onChanged: (value) => setState(() => _device = value),
+              label: l10n.deviceNav,
+              probeTooltip: l10n.epProbe,
+              enabled: !_busy,
+            ),
+          ],
         ),
       ],
     );

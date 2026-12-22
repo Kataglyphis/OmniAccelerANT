@@ -64,6 +64,8 @@ flutter:
     - assets/settings/
     - assets/settings/user_settings/
     - assets/licenses/
+    # The Images pages' example (lib/Pages/ImageDetectionPage/detection_stage.dart).
+    - assets/images/two-cats.jpg
 
 flutter_launcher_icons:
   android: true

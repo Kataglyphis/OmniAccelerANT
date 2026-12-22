@@ -633,7 +633,7 @@ void main() {
 
     expect(plugin.methods, isEmpty);
     expect(
-      find.textContaining('WebRTC view is only available in the web build'),
+      find.text('The WebRTC stream plays only in the web app.'),
       findsOneWidget,
     );
 
