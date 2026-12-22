@@ -15,6 +15,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
   regenerated for the new versions.
 
+### 2026-12-22 — the web chat ends a request it refuses
+
+- When a server's answer is refused, such as an error chunk or a line over the limit, the web chat now aborts the
+  request. Before, the response stayed open and the server went on generating. The fix is ANTfrastructure's; the hub
+  pin and the copied `web/javascript/endpoint-generate.mjs` move to it.
+
 ### 2026-12-22 — the container wrapper is the hub's template
 
 - `scripts/linux/run-in-container.sh` is ANTfrastructure's `run-in-container-sh` template, declared in
