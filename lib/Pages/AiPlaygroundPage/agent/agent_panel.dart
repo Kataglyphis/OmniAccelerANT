@@ -1,9 +1,12 @@
 import 'dart:async';
 
 import 'package:anthology/Widgets/Chat/agent_run_view.dart';
+import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
@@ -16,6 +19,12 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 const List<String> agentLocalModels = <String>[
   'qwen3_0_6b-dml',
   'qwen3_0_6b-cpu',
+];
+
+/// English, since the small models answer in English whatever the page's language; each asks for a tool.
+const List<String> agentExamplePrompts = <String>[
+  'Is the camera running?',
+  'What did the detector see last?',
 ];
 
 /// Who answers a run: an unpacked Qwen3-0.6B, the browser's model, or the configured endpoint.
@@ -56,7 +65,20 @@ AgentSource agentSource(
   return (source: endpoint.source(), localModel: null, inBrowser: false);
 }
 
-/// One agent run after another: the session the view shows and which model answers it.
+/// [source] in words: its model by name, or the endpoint of [settings] by its address.
+String agentSourceLabel(
+  AppLocalizations l10n,
+  AgentSource source,
+  PlaygroundSettings settings,
+) => switch (source.localModel) {
+  final String name when source.inBrowser => l10n.aiAgentBrowser(
+    browserModelLabel(name),
+  ),
+  final String name => l10n.aiAgentLocal(name),
+  null => l10n.aiAgentEndpoint(settings.baseUrl, settings.model),
+};
+
+/// One agent run after another: the session the view shows, what it was asked and which model answers it.
 class AgentModeController extends ChangeNotifier {
   AgentModeController({
     AgentActHost? actHost,
@@ -71,15 +93,10 @@ class AgentModeController extends ChangeNotifier {
 
   BridgeAgentSession? session;
   AgentSource? answeredBy;
+
+  /// What [session] was asked.
+  String question = '';
   bool running = false;
-
-  /// The page shows the agent instead of the chat.
-  bool shown = false;
-
-  void show(bool agent) {
-    shown = agent;
-    notifyListeners();
-  }
 
   /// The live host is made on first use: it asks the core what this target runs.
   late final AgentActHost host = _host ?? LiveAgentActHost();
@@ -108,6 +125,7 @@ class AgentModeController extends ChangeNotifier {
     );
     session = next;
     answeredBy = source;
+    question = prompt.trim();
     running = true;
     notifyListeners();
     unawaited(
@@ -119,6 +137,16 @@ class AgentModeController extends ChangeNotifier {
     );
   }
 
+  /// Ends the run and goes back to the start.
+  void clear() {
+    unawaited(session?.close());
+    session = null;
+    answeredBy = null;
+    question = '';
+    running = false;
+    notifyListeners();
+  }
+
   @override
   void dispose() {
     unawaited(session?.close());
@@ -126,111 +154,99 @@ class AgentModeController extends ChangeNotifier {
   }
 }
 
-/// The agent mode: a question, which model answers it, and ANThology's run view with Approve and Deny.
-class AgentPanel extends StatefulWidget {
+/// What the agent does and which model would answer it, above whatever the page still has to load.
+class AgentIntro extends StatelessWidget {
+  const AgentIntro({super.key, required this.controller});
+
+  final AgentModeController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AiStart(
+      title: l10n.aiAgentPrompt,
+      lines: <String>[
+        controller.host.observantAvailable
+            ? '${l10n.aiAgentNote} ${l10n.aiAgentObservantNote}'
+            : l10n.aiAgentNote,
+      ],
+    );
+  }
+}
+
+/// The agent mode in the chat's frame: the question's field, and above it the run with Approve and Deny.
+class AgentPanel extends StatelessWidget {
   const AgentPanel({
     super.key,
     required this.controller,
     required this.source,
     required this.settings,
-    this.canRun = true,
+    required this.start,
+    this.closed,
   });
 
   final AgentModeController controller;
-
-  /// False while nothing could answer: no browser model loaded and no endpoint set.
-  final bool canRun;
 
   /// The model the next run uses.
   final AgentSource source;
   final PlaygroundSettings settings;
 
+  /// What stands in the run's place before the first question.
+  final Widget start;
+
+  /// Why nothing can answer yet; the field is then closed and shows it.
+  final String? closed;
+
   @override
-  State<AgentPanel> createState() => _AgentPanelState();
-}
-
-class _AgentPanelState extends State<AgentPanel> {
-  final TextEditingController _prompt = TextEditingController();
-
-  @override
-  void dispose() {
-    _prompt.dispose();
-    super.dispose();
-  }
-
-  void _run() =>
-      widget.controller.run(_prompt.text, widget.source, widget.settings);
-
-  String _who(AppLocalizations l10n, AgentSource source) =>
-      switch (source.localModel) {
-        final String name when source.inBrowser => l10n.aiAgentBrowser(
-          browserModelLabel(name),
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: controller,
+    builder: (context, _) {
+      final BridgeAgentSession? session = controller.session;
+      return ConversationCard(
+        child: ChatFrame(
+          onSend: (String text) => controller.run(text, source, settings),
+          onStop: session?.stop,
+          busy: controller.running,
+          closed: closed,
+          child: session == null
+              ? ChatStart(child: start)
+              : _run(context, session),
         ),
-        final String name => l10n.aiAgentLocal(name),
-        null => l10n.aiAgentEndpoint(
-          widget.settings.baseUrl,
-          widget.settings.model,
-        ),
-      };
+      );
+    },
+  );
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _run(BuildContext context, BridgeAgentSession session) {
     final l10n = AppLocalizations.of(context)!;
-    return AnimatedBuilder(
-      animation: widget.controller,
-      builder: (context, _) {
-        final controller = widget.controller;
-        final session = controller.session;
-        final answered = controller.answeredBy;
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 8,
-          children: <Widget>[
-            Text(l10n.aiAgentNote),
-            if (controller.host.observantAvailable)
-              Text(l10n.aiAgentObservantNote),
-            Text(
-              _who(l10n, widget.source),
-              key: const ValueKey<String>('agentNextSource'),
-              style: Theme.of(context).textTheme.bodySmall,
-            ),
-            TextField(
-              key: const ValueKey<String>('agentPrompt'),
-              controller: _prompt,
-              decoration: InputDecoration(
-                labelText: l10n.aiAgentPrompt,
-                border: const OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _run(),
-            ),
-            Align(
-              alignment: Alignment.centerRight,
-              child: FilledButton.icon(
-                key: const ValueKey<String>('agentRun'),
-                onPressed: controller.running || !widget.canRun ? null : _run,
-                icon: const Icon(Icons.play_arrow),
-                label: Text(l10n.aiAgentRun),
-              ),
-            ),
-            if (answered != null)
+    final AgentSource? answered = controller.answeredBy;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: <Widget>[
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 4,
+            children: <Widget>[
               Text(
-                l10n.aiAgentAnsweredBy(_who(l10n, answered)),
-                key: const ValueKey<String>('agentAnsweredBy'),
+                controller.question,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-            if (session != null)
-              // The run view scrolls itself, and the page around it scrolls too.
-              SizedBox(
-                height: 520,
-                child: Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: AgentRunView(session: session),
+              if (answered != null)
+                Text(
+                  l10n.aiAgentAnsweredBy(
+                    agentSourceLabel(l10n, answered, settings),
                   ),
+                  key: const ValueKey<String>('agentAnsweredBy'),
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-              ),
-          ],
-        );
-      },
+            ],
+          ),
+        ),
+        Expanded(child: AgentRunView(session: session, stopInList: false)),
+      ],
     );
   }
 }

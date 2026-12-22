@@ -1,4 +1,5 @@
 import 'package:omni_accelerant/app_pages.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/DataPage/BlockOverviewPage/block_overview_page_config.dart';
 import 'package:anthology/Pages/ErrorPage/error_page_stateful_branch_info_provider.dart';
 import 'package:anthology/Pages/blog_dependent_screen_configurations.dart';
@@ -8,8 +9,6 @@ import 'package:anthology/Pages/Footer/footer_page_config.dart';
 import 'package:anthology/my_two_cents_config.dart';
 import 'package:anthology/Pages/simple_page_config.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
-import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:omni_accelerant/app_target.dart';
 import 'package:anthology/Routing/screen_configurations.dart';
@@ -53,9 +52,12 @@ class OmniScreenConfigurations extends ScreenConfigurations
     return [
       BlockOverviewPageConfig(),
       if (imageDetectionTargets.contains(target))
-        const SimplePageConfig(imageDetectionRoute),
+        const SimplePageConfig(
+          imageDetectionRoute,
+          railRoute: aiPlaygroundRoute,
+        ),
       if (speechToTextAvailableFor(target, defaultTargetPlatform))
-        const SimplePageConfig(speechToTextRoute),
+        const SimplePageConfig(speechToTextRoute, railRoute: aiPlaygroundRoute),
     ];
   }
 }

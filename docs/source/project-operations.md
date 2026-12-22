@@ -81,12 +81,13 @@ Planned work lives in [`BACKLOG.md`](../../BACKLOG.md).
 
 ## Large tracked binaries
 
-Only two images are tracked on purpose:
+Only three images are tracked on purpose:
 
 | File | Why |
 | --- | --- |
 | `assets/icons/kataglyphis_app_icon.png` | Every platform's icons are rendered from it, so it stays at 1024 px |
 | `images/web-app.png` | The picture of the hosted app in the README, made by `scripts/linux/web-app-screenshot.js` |
+| `assets/images/two-cats.jpg` | The Images page's example picture, 900 px, made from ANThology's `Summy&Thundy_compressed.png` |
 
 - `.gitignore` leaves out media, archives, documents and model weights. Add a file the app really ships with
   `git add -f` and give it a row above.

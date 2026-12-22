@@ -1,46 +1,16 @@
-import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart'
-    show TargetPlatform, defaultTargetPlatform;
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/app_target.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/native_speech_to_text.dart';
 import 'package:omni_accelerant/src/speech/speech_clip.dart';
 
-/// The speech page's route: off the rail, as the Images page is, and linked from the AI page.
-const String speechToTextRoute = '/speechToText';
-
-/// Whether [target] on [platform] runs speech to text. Linux comes first; Windows, the browser and Android follow once each is verified.
-bool speechToTextAvailableFor(AppTarget target, TargetPlatform platform) =>
-    target == AppTarget.desktop && platform == TargetPlatform.linux;
-
-/// Whether this build runs the speech page; elsewhere it has neither a route nor a link.
-bool speechToTextAvailable() =>
-    speechToTextAvailableFor(currentAppTarget, defaultTargetPlatform);
-
-/// The way to the speech page from the AI page; absent where the page cannot run.
-class SpeechToTextLink extends StatelessWidget {
-  const SpeechToTextLink({super.key});
-
-  @override
-  Widget build(BuildContext context) => !speechToTextAvailable()
-      ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          child: Align(
-            child: OutlinedButton.icon(
-              key: const Key('speech-to-text-link'),
-              onPressed: () => context.go(speechToTextRoute),
-              icon: const Icon(Icons.mic_none),
-              label: Text(AppLocalizations.of(context)!.speechToTextOpen),
-            ),
-          ),
-        );
-}
+export 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
+    show speechToTextAvailable, speechToTextAvailableFor, speechToTextRoute;
 
 /// Speech to text on the desktop: a short clip from the microphone, transcribed by the Rust core on this computer.
 class SpeechToTextPage extends StatefulWidget {
@@ -137,66 +107,52 @@ class _SpeechToTextPageState extends State<SpeechToTextPage> {
     final bool busy = _phase == _Phase.transcribing;
     final String? transcript = _transcript;
     final String? error = _error;
-    return SinglePage(
+    return AiPageFrame(
       footer: widget.footer,
       appAttributes: widget.appAttributes,
-      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+        const AiPageHeader(mode: AiMode.speech),
+        if (error != null)
+          StatusNotice.error(
+            error,
+            key: const Key('speech-error'),
+            icon: Icons.error_outline,
+          ),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+            child: AiStart(
+              lines: <String>[if (transcript == null) l10n.speechToTextHint],
+              children: <Widget>[
+                if (transcript != null) ...<Widget>[
                   Text(
-                    l10n.speechToTextTitle,
-                    style: Theme.of(context).textTheme.headlineSmall,
+                    l10n.speechToTextTranscript,
+                    style: Theme.of(context).textTheme.titleMedium,
                   ),
-                  const SizedBox(height: 8),
-                  Text(l10n.speechToTextHint),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      key: const Key('speech-record'),
-                      onPressed: busy ? null : _toggle,
-                      icon: Icon(recording ? Icons.stop : Icons.mic),
-                      label: Text(
-                        busy
-                            ? l10n.speechToTextTranscribing
-                            : recording
-                            ? l10n.speechToTextStop
-                            : l10n.speechToTextRecord,
-                      ),
-                    ),
+                  SelectableText(
+                    key: const Key('speech-transcript'),
+                    transcript.isEmpty ? l10n.speechToTextEmpty : transcript,
+                    textAlign: TextAlign.center,
                   ),
-                  if (recording) ...[
-                    const SizedBox(height: 8),
-                    Text(
-                      key: const Key('speech-status'),
-                      l10n.speechToTextRecording,
-                    ),
-                  ],
-                  if (error != null) ...[
-                    const SizedBox(height: 8),
-                    Text(key: const Key('speech-error'), error),
-                  ],
-                  if (transcript != null) ...[
-                    const SizedBox(height: 12),
-                    Text(
-                      l10n.speechToTextTranscript,
-                      style: Theme.of(context).textTheme.titleMedium,
-                    ),
-                    Text(
-                      key: const Key('speech-transcript'),
-                      transcript.isEmpty ? l10n.speechToTextEmpty : transcript,
-                    ),
-                  ],
                 ],
-              ),
+                if (recording)
+                  Text(
+                    key: const Key('speech-status'),
+                    l10n.speechToTextRecording,
+                  ),
+                FilledButton.icon(
+                  key: const Key('speech-record'),
+                  onPressed: busy ? null : _toggle,
+                  icon: Icon(recording ? Icons.stop : Icons.mic),
+                  label: Text(
+                    busy
+                        ? l10n.speechToTextTranscribing
+                        : recording
+                        ? l10n.speechToTextStop
+                        : l10n.speechToTextRecord,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

@@ -1,0 +1,87 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
+
+/// English, since the small models answer in English whatever the page's language.
+const List<String> chatExamplePrompts = <String>[
+  'What is the capital of France?',
+  'Write a haiku about a cat watching the snow.',
+  'Explain in two sentences what a neural network is.',
+];
+
+/// The middle of an empty conversation: a [title], what to know, and in [children] what to do next.
+class AiStart extends StatelessWidget {
+  const AiStart({
+    super.key,
+    this.title,
+    this.lines = const <String>[],
+    this.children = const <Widget>[],
+  });
+
+  /// Null where another start above it has one.
+  final String? title;
+  final List<String> lines;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 12,
+    children: <Widget>[
+      if (title case final String title)
+        Text(
+          title,
+          style: Theme.of(context).textTheme.titleLarge,
+          textAlign: TextAlign.center,
+        ),
+      for (final String line in lines) Text(line, textAlign: TextAlign.center),
+      ...children,
+    ],
+  );
+}
+
+/// A small line under a start's button: where the model is kept, who answers.
+class AiStartNote extends StatelessWidget {
+  const AiStartNote(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Text(
+      text,
+      textAlign: TextAlign.center,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
+}
+
+/// Questions to start with; one tap sends one.
+class ExamplePrompts extends StatelessWidget {
+  const ExamplePrompts({
+    super.key,
+    required this.prompts,
+    required this.onSend,
+  });
+
+  final List<String> prompts;
+  final ValueChanged<String> onSend;
+
+  @override
+  Widget build(BuildContext context) => AiStart(
+    lines: <String>[AppLocalizations.of(context)!.aiBrowserExamples],
+    children: <Widget>[
+      Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 4,
+        children: <Widget>[
+          for (final String prompt in prompts)
+            ActionChip(label: Text(prompt), onPressed: () => onSend(prompt)),
+        ],
+      ),
+    ],
+  );
+}

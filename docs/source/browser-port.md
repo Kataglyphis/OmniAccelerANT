@@ -176,16 +176,17 @@ The panel shows:
 ORT puts nodes it cannot run on the CPU without a word, so the requested provider proves nothing. The hub's
 `verify_ort_profile.py` checks the profile; it needs a WebGPU entry first.
 
-The Images page (`/imageDetection`, linked from the AI page; a seventh rail entry overflows the bottom bar on a phone)
-shows the panel from the plan before anything is downloaded: the build and its hash, the ORT version, GPU or CPU,
+The Images page (`/imageDetection`, one of [the AI pages](ai-playground.md#one-place-for-the-ai-pages)) keeps the panel
+under *Technical details*. It shows the plan before anything is downloaded: the build and its hash, the ORT version, GPU or CPU,
 the reason in words, the adapter (marked software for SwiftShader), secure context, isolation, the threads (one,
 with the reason, without isolation) and whether the files matched their SHA-256. The first picked or dropped
 image fetches and checks the build and the model; then the panel adds the loaded bundle's version, the model's
 name, release and SHA-256, and the nodes on the build's provider out of all, from the loader's `createSession`.
-A refusal reads "Local inference is unavailable: ..." in English or German.
+A refusal stands above the picture: "Local inference is unavailable: ..." in English or German, with the worker's own
+message small under it. *Try an example* detects in a photo of two cats, so nobody needs a file.
 
 On Linux and Windows the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
-(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows), decoded by the engine and detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android hides the link: its APK has no
+(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows), decoded by the engine and detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android's switch leaves Images out: its APK has no
 model.
 
 ### Flutter web
@@ -209,14 +210,15 @@ length and the backend sit under a collapsed *Advanced*.
 - A picker offers SmolLM2 (the default) and Qwen3-0.6B. The choice is saved; a load swaps the session.
 - The page plans on sight and loads on click: it shows the model's download size, the build it would run on,
   SmolLM2's English-only notice, and English example prompts once it is loaded. Under 4 GB of
-  `navigator.deviceMemory`, or on iOS, it warns and still offers the load.
+  `navigator.deviceMemory`, or on iOS, it warns and still offers the load. After a refused plan *Try again* asks a
+  fresh worker.
 - A conversation keeps its history; the template sees every turn. *New conversation* clears it, the stop button
   cancels the running answer, and the answer streams token by token.
 - The worker runs the hub's `ort-web-generate.mjs` (shared asset `web-ort-generate-mjs`): KV cache, greedy decoding
   at temperature 0, seeded sampling above it, the end tokens and stop strings. Each turn goes through OxidANT's
   `WebChat` (`third_party/OxidANT/crates/text_web/js/text-web-agent.mjs`, served from the app's `text/`): tokenizer, chat template, think split, stops and tool calls.
 - A JSON schema or a forced tool call runs under llguidance. The `done` reply carries the turn's `tool_calls`.
-- The Agent tab runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
+- The agent mode runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
 - The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
   has not run yet.
 - Qwen3-0.6B is the second text model, for tool calls. Its int4 `MatMulNBits` export runs on the CPU build: all 485
