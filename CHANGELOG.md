@@ -18,6 +18,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `scripts/linux/observant/bench/plug_power.py` runs a command and averages what a smart plug with Tasmota shows
   meanwhile. It only reads the plug, and it warns when the plug was never calibrated.
+- On the SpacemiT K3 one detection takes the A100 cores 2.2 J, and the X100 cores 5.7 J. The whole board draws 13 W at
+  rest (`docs/source/camera-performance.md`, *What the K3 draws*).
 
 ### 2026-12-22 — fair board comparisons, and the SpacemiT K3's AI cores
 

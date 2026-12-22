@@ -104,7 +104,7 @@ baseline's:
 - The two builds are not equally tuned. Our riscv64 build turns on ONNX Runtime's blocked convolution kernels, as a
   part of `onnxruntime_USE_RVV`. The Arm switch, `onnxruntime_USE_ARM_NEON_NCHWC`, is off by default, and our arm64 build
   does not set it. So a Pi 5 may become faster. Nobody has measured it yet.
-- Power and price are not compared.
+- Power is measured on the K3 only (*What the K3 draws*), and prices are not compared.
 - Each K3 value is the median of four runs, taken while the live camera used less than 30 % of a core. A busy camera
   disturbs the X100 cores: the model alone then took up to 407 ms with eight threads. The A100 cores stayed at 101 ms.
 
@@ -159,3 +159,30 @@ Four things to know about SpacemiT's provider (`spacemit-ort` 2.0.9):
   model runs, and its results stay the same. `half_precision.py` fills it in, and `--keep-single` does only that.
 - Long load is unproven. Another K3 CoM260 owner [reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17)
   after minutes on all eight A100 cores. These runs lasted seconds and showed none.
+
+## What the K3 draws
+
+A smart plug measures the whole board, with its power supply, fan and webcam. The model ran without a break on one still
+picture. The live camera rested meanwhile:
+
+| Load | Power | Time per run | Energy per run |
+| --- | --- | --- | --- |
+| None | 13 W | | |
+| Our build, two X100 cores | 17 W | 577 ms | 9.9 J |
+| Our build, eight X100 cores | 25 W | 234 ms | 5.7 J |
+| SpacemiT's provider, A100 cores | 22 W | 204 ms | 4.5 J |
+| SpacemiT's provider, A100 cores, model in half precision | 22 W | 100 ms | 2.2 J |
+
+- One detection takes the A100 cores 2.2 J at best, and the X100 cores 5.7 J. The A100 cores draw a little less, and they
+  finish much sooner.
+- The board draws 13 W at rest. Without them, it is 0.8 J against 2.7 J.
+- Every value comes from at least three runs of 12 seconds. The live camera then used less than 30 % of a core.
+- **Compare the rows, not the watts.** This plug was never calibrated. It shows 295 V, and the socket has about 230 V. So
+  its watts may be off too, but by the same factor in every row.
+
+`plug_power.py` runs a command and averages the watts that a plug with Tasmota shows meanwhile. It only reads the plug.
+It warns when the voltage is impossible:
+
+```bash
+scripts/linux/observant/bench/plug_power.py PLUG --settle 25 -- ssh BOARD BENCH_THREADS=2 ./model.sh cats.jpg model.onnx
+```

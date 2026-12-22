@@ -56,7 +56,7 @@ def main() -> int:
     volts = statistics.median(sample[1] for sample in samples)
     print(f"{statistics.mean(watts):.1f} W ({min(watts):g} to {max(watts):g}, {len(watts)} samples, {volts:g} V)")
     if not any(low <= volts <= high for low, high in MAINS_VOLTS):
-        print(f"No mains has {volts:g} V: calibrate the plug first, its watts are wrong too", file=sys.stderr)
+        print(f"No mains has {volts:g} V: calibrate the plug first, its watts may be off too", file=sys.stderr)
     return status
 
 
