@@ -231,7 +231,6 @@ Owned elsewhere:
 - TP-W7.1, the detector as a HEF for Hailo-10H: hub CON315 (ModelANT). TP-W7.2, the Hailo backend: OxidANT
   TP-W7.2. TP-W7.3's hub half (the libhailort packaging contract, `hailo_pci`): hub CON313. TP-W7.5, Hailo-10H
   GenAI: hub LAI-H6's spikes.
-- TP-W8.2's image half, Firefox and WebKit for Playwright: hub CON312 (after CON137).
 - TP-W8.5, the ESP32 protocol crate as wasm for Web Serial: OxidANT TP-W8.5; the page is the browser port's step 10.
 - TP-W8.9, receipts for the CPU and JSEP web builds: hub CON306.
 - TP-W11.1's QNN device: OxidANT TP-W11.1. TP-W11.3, MIGraphX on Windows: OxidANT TP-W11.3 and hub CON314.
@@ -341,17 +340,11 @@ Owned elsewhere:
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). Detector parity and SmolLM2 on WebGPU in Chrome on the
   owner's GPU (the reduced WebGPU builds may lack `MatMulInteger`). Done when the browser port's hand protocol has a
   dated result per GPU vendor. Blocked: a dated WebGPU result per GPU vendor, on the owner's GPU (hardware).
-- [ ] **TP-W8.2: Playwright on Chromium, Firefox and WebKit** (M, ★★). The browser suites in all three, plus a mobile
-  hand check (browser port step 12). Depends on hub CON312. Done when the web lane runs each suite in all three.
+- [ ] **TP-W8.2: Playwright on Chromium and Firefox** (M, ★★). The web lane runs the console capture in both
+  (`test-web-capture-engines.sh`); WebKit is out by the owner's decision (hub CON312). Left: the node suites
+  (`check-web-browser.sh`, the CDP checks) run in Chrome only, and the mobile hand check (browser port step 12) is the
+  owner's. Done when the web lane runs each suite in both.
 - TP-W8.3, the hosted app as a PWA with a hint page: the browser port's step 13.
-  2026-12-08, the app's part: the image installs WebKit and Firefox beside Chromium (hub CON312). Left: the web lane
-  runs no browser suite in Firefox or WebKit yet. `linux/webserver/scripts/flutter_capture_console_errors.py` launches
-  Chromium only (`--chromium-bin`), and the web lanes do not run it yet (CON137). Next: an engine option in that script,
-  then the capture step in both web lanes for each engine.
-  2026-12-08, the app's part, in source: the web lane runs the Playwright console capture of the built app in
-  Chromium, Firefox and WebKit (`test-web-capture-engines.sh`, the hub's `--engine`, ANTfrastructure #611). It skips
-  with a notice on an image without Playwright, so the first image rebuild with it proves the three engines. Left: the
-  node suites (`check-web-browser.sh`, the CDP checks) still run in Chrome only, and the mobile hand check is the owner's.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
 - [b] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
