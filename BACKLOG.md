@@ -566,9 +566,8 @@ CON294.
   hub's `Sanitizers.cmake` through `kci_plugin_quality`; AccelerANTgine's PUBLIC options carried them until then.
   Done since 2026-11-28: the arm64 Debug job's name, the Windows texture's `size_t` size math, the seeded ABI case,
   and OxidANT's length check before `knt_push_frame` (OxidANT 7a97c60, here with the next OxidANT pin). Owner 2026-12-08: later, because the sanitizer adds CI time.
-- [b] **Smaller native steps** (S each, ★). `/guard:cf` on the Windows runner (the plugin has it from the hub's `Hardening.cmake` since a6ee053;
-  hub CON290 is done), CET only after a launch
-  smoke on CET-capable hardware (D8); `--privileged` dropped from `web.yml:56` and
+- [b] **Smaller native steps** (S each, ★). CET on the Windows runner only after a launch
+  smoke on CET-capable hardware (D8), then without the `REMOVE_ITEM` in `windows/runner/CMakeLists.txt`; `--privileged` dropped from `web.yml:56` and
   `linux-gpu-candidates.yml:119` if the lanes stay green; the Windows compiler cache fixed (0.94 % hits, save skipped,
   job 133499378065) before the hub hands its key to the other repos; D3's size change, read from the release
   artifacts before and after 9236da02, and a panic provoked in a profile build. D3 itself is in since 2026-11-21

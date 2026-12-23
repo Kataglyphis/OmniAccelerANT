@@ -30,6 +30,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `_FORTIFY_SOURCE=3`. The plugin has had them since November, the program did not.
 - The native lane grades both files in the release bundle.
 
+### 2026-12-23 — the Windows program has Control Flow Guard
+
+- `omni_accelerant.exe` takes ANTfrastructure's `Hardening.cmake`, as the plugin does. Windows checks a process's
+  indirect calls only when the program has `/guard:cf`, so the plugin's own checks did nothing until now.
+- The packaging script refuses a program or a plugin without ASLR, DEP or Control Flow Guard.
+- The shadow stack (`/CETCOMPAT`) stays off until the app has started on a CET-capable machine.
+
 ### 2026-12-23 — the tests' stand-in GPU image comes from ANTfrastructure
 
 - The Windows GPU tests build their ONNX Runtime install and wheel with ANTfrastructure's fixture. They test what
