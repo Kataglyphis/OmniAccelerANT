@@ -1,0 +1,5 @@
+model,build,onnx_runtime,cores,threads,ms,ms_p95,ms_min,ms_max,runs,watts,joules,celsius,cats,core_numbers
+deim-16bit,SpacemiT,1.24.2+spacemit.a2,A100,8,100.8,103.1,98.2,104.2,150,20.2,2.04,38,0.93 0.55 0.46,0 8 9 10 11 12 13 14 15
+deim-16bit,plugin,1.31.1+spacemit.a0,A100,8,58.5,60.7,55.8,62.0,258,21.9,1.28,40,0.93 0.55 0.45,1 8 9 10 11 12 13 14 15
+deim-16bit,SpacemiT+TCM,1.24.2+spacemit.a2,A100,8,85.3,86.7,83.8,87.1,177,21.1,1.8,41,0.93 0.55 0.46,8 9 10 11 12 13 14 15
+deim-16bit,plugin+TCM,1.31.1+spacemit.a0,A100,8,43.1,44.3,41.9,45.5,349,23.4,1.01,42,0.93 0.55 0.45,0 8 9 10 11 12 13 14 15

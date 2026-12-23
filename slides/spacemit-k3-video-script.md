@@ -1,4 +1,4 @@
-# Video script: A cat camera on RISC-V
+# Video script: AI on RISC-V
 
 The spoken text for the [slide deck](spacemit-k3/) about the SpacemiT K3, slide by slide. Each heading is the title of
 a slide. When a slide changes, change its text here too. Say it in your own words.
@@ -7,13 +7,74 @@ a slide. When a slide changes, change its text here too. Say it in your own word
 
 ### Title
 
-My cat camera runs on a RISC-V chip. No ARM, no x86. It sees a cat, saves a picture and streams live video to my
-browser. And this chip also has eight cores made for AI. In this video I test them twice: with computer vision, and
-with a language model that I can ask about my camera.
+It started as a cat camera. Now this little RISC-V board does two AI jobs in my home. It finds objects in pictures, and
+it runs a language model that uses tools. No ARM, no x86, no cloud. The chip has eight cores made for AI, and in this
+video I test them with both jobs.
 
 ### Contents
 
-First the chip and the software. Then the camera. Then the two benchmarks, and at the end what comes next.
+First a word on why I do this. Then the results, because I know you want the numbers. After them the future of these AI cores, the chip, the
+software, my first project with it, and both benchmarks in detail.
+
+### RISC-V can already do a lot
+
+PyTorch, ONNX Runtime, llama.cpp, OpenCV, FFmpeg, GStreamer, Python, Rust: all of that runs on this board. I have used
+it for months, and it already works quite well. I want to show that AI works on RISC-V with modern open-source tools. It
+is not about the best speed. That can still grow.
+
+### One RISC-V board, two AI jobs
+
+Two jobs. Job one is computer vision: a neural network finds objects in pictures, 80 different kinds. Job two is a
+language model that works as an agent. It answers questions, it uses tools, and it asks me before it changes anything.
+And all of it runs on this one board, with at most 27 watts.
+
+### This is my board
+
+This is it, my real board. The chip is under the black cooler with the fan. Here are the USB ports, and here is the
+network. The webcam in my hand is all that the camera project needs on top. And the box already says what it is: a
+RISC-V AI CPU.
+
+### All key measurements
+
+This is the slide to pause on. On the left the normal cores, next to them the AI cores. One detection takes 43
+milliseconds instead of 236, with a little less power, and the answers are just as good. The language model reads almost
+twice as fast. And a whole answer from the agent takes 23 seconds instead of 44.
+
+### Three language models on the AI cores
+
+Three open models, one table. Qwen3 with 4 billion parameters is the most reliable one: 22 of 26 questions and 40 of 42
+tool cases. Its small brother needs only 11 seconds for an answer, but gets more of them wrong. More about that later.
+
+### SpacemiT already gets much more out of them
+
+So what is possible? These are not my numbers. SpacemiT, the maker of the chip, measured them with its newest software.
+YOLO11n finds objects in 14 milliseconds. That is 73 pictures per second, more than twice what live video needs. And
+speech to text works too. So let us see how close my own board gets.
+
+### My board comes close to the official numbers
+
+I ran two of the same models. My first try with ResNet-50 was a disappointment: 33 milliseconds, and SpacemiT says 10.
+Then I found the reason. These AI cores have their own fast memory, and one small library was missing. With it I get 11.6
+milliseconds. The language model reads even a bit faster than the official number, and it
+writes at 84 percent of it.
+
+### The AI cores become a plugin
+
+And this is why I am excited. Until now, SpacemiT's software needed its own version of ONNX Runtime. The new version is a
+plugin for the normal one. My software already loads plugins for Nvidia, AMD, Intel and Qualcomm. So this chip becomes
+just one more plugin. The source code is public, but there is no finished package. So I built it myself, and it runs.
+
+### The new plugin makes my detector 2.3 times as fast
+
+And look at this. This is my own detector. 236 milliseconds on the normal cores. 101 on the AI cores with the old
+software. 59 with the new plugin. And with the fast memory: 43. That is 23 pictures per second, at 23 watts
+for the whole board, and it finds the objects just as well.
+
+### What this board could do next
+
+Some ideas. Find objects in every picture of a live video. Talk to the board, and it talks back. Or let it describe what
+it sees. But first comes a boring test: a whole day under full load. Another owner of this board reports that it
+stalls. Tell me in the comments which idea I should build first.
 
 ### The K3 is the SoC, the X100 its CPU core
 
@@ -28,7 +89,13 @@ rely on them.
 
 ### The X100 and the A100 split the work
 
-Look at the last row. My camera uses only the X100 cores today. The other half is what I test in this video.
+Look at the last row. My camera uses only the X100 cores today. The other half is the one I tested.
+
+### The fast memory is small, but very close
+
+All eight AI cores together have only 3 megabytes of fast memory. Think of a kitchen: the
+normal memory is the pantry, and the fast memory is the worktop. It is small, but everything on it is at hand. So the
+software brings the model piece by piece. My detector needs 43 milliseconds with it and 59 without.
 
 ### Three headline numbers need a footnote
 
@@ -50,10 +117,17 @@ there is no vector code.
 
 ### One board takes the picture and serves it
 
-This is ObservANT, my cat camera. A USB webcam, GStreamer, ONNX Runtime with a small detection model, and WebRTC to the
+This is where it all started: ObservANT, my cat camera. A USB webcam, GStreamer, ONNX Runtime with a small detection model, and WebRTC to the
 browser. All of it is one Rust service on one board.
 
 *Good moment for a live view of the camera, or a saved visit of a cat.*
+
+### My cat camera at work
+
+*Play the video, 14 seconds.*
+
+This is my cat camera at the feeding trough. It is a replay of a real visit. This one runs on a Raspberry Pi, with the
+same software as the K3. Everything except the cat is blurred, because this is my home.
 
 ### One detection takes 0.6 seconds
 
@@ -72,9 +146,9 @@ cameras.
 The board is a K3 CoM260 with 16 gigabytes of memory, running Ubuntu 26.04. The setup was short: rights for the webcam,
 ports in the firewall, and a package that the board builds itself in about eight minutes.
 
-### The K3 has to find my cats
+### The K3 has to find objects in pictures
 
-Now the first of two benchmarks: computer vision. These are Summy and Thundy, and the K3 has to find them. I measure
+Now the first of two benchmarks: computer vision. The network knows 80 kinds of objects. On this picture it has to find Summy and Thundy, my cats. I measure
 three things. How fast is it? Is it right, on 500 photos that are not mine? And how much power does it need?
 
 ### The load moves to the other half of the chip
@@ -82,15 +156,16 @@ three things. How fast is it? Is it right, on 500 photos that are not mine? And 
 This is a real picture from the board. At the top, the model runs on the normal cores, zero to seven. At the bottom it
 runs on the AI cores, eight to fifteen. Same chip, other half.
 
-### The AI cores are 2.4 times as fast
+### With the old software: 2.4 times as fast
 
-The normal cores need 236 milliseconds for one picture. The AI cores need 100. But only with SpacemiT's own software
+This is my first benchmark, with SpacemiT's older software. The normal cores need 236 milliseconds for one picture. The
+AI cores need 100. But only with SpacemiT's own software
 and with 16-bit numbers. My own build runs there too, but it is slow.
 
-### They need a third of the energy
+### Five times the speed for less power
 
 My K3 hangs on a smart plug. At rest, the whole board draws about 13 watts. With all normal cores busy it is 25, with
-the AI cores 19. And they finish much sooner. So one detection costs them a third of the energy.
+the AI cores and the new plugin 23. So I get 5.5 times the speed for a little less power.
 
 ### The answers are just as good
 
@@ -110,7 +185,7 @@ This is the plug's own page. Look at the voltage: 295 volts. My socket does not 
 calibrated, and I don't trust its watts to the last digit. But the comparison holds, because the error is the same
 every time.
 
-### The K3 answers questions about my camera
+### A language model on the K3 uses tools
 
 Now the second benchmark. My camera can talk. I ask: how many visits were there yesterday? A language model reads that
 and picks a tool. ObservANT looks into its visit log, and the model turns the result into an answer. If I want to
@@ -125,6 +200,27 @@ visits are invented, by the way. My real log would show you when I'm at home.
 
 *A live question needs a newer ObservANT on the board and a running language model. The camera does not have them yet.*
 
+### The K3 counts, stays honest and asks me first
+
+*Play the video, 77 seconds.*
+
+This is real time, without a cut. I ask for the visits on two days together. The model can't see my visit log. But it
+has tools, and it picks one: day_summary. It gives a date and gets the figures of that day. Seven and eight, so fifteen.
+The model decides what to look up, and my program delivers the real numbers. So it doesn't have to guess.
+
+Now a trick question: what is the name of the cat's owner? It can't know that, and it says so.
+
+And now: turn the picture by 180 degrees. It asks me first. I press Approve, and look at the cats!
+
+The model had already read its instructions here. On a fresh start, the first word takes about 15 seconds. And this is
+the next version of my agent, which is not released yet.
+
+### The numbers behind the video
+
+What did you just see? The model is Qwen3 with 4 billion parameters. It is 2.4 gigabytes small, and it runs in llama.cpp
+on the eight AI cores. It wrote 8.6 tokens per second, and the first word came after one to four seconds. In my big test
+with 26 questions it got 23 right, and the whole board drew about 25 watts.
+
 ### Qwen3 4B answers 22 of 26 questions right
 
 I tested three open models. The green bars are 26 questions to my camera, the blue ones are 42 tool-use cases from my
@@ -134,9 +230,10 @@ up. When I asked for the colour of the cat, all three said that the log doesn't 
 ### The most reliable model is the slowest
 
 But quality takes time. The best model needs 33 seconds for one question, and on the normal cores even 44. The smallest
-one needs 11. And energy? 790 joules sounds like a lot. A 10-watt lamp needs that in 79 seconds. Then I found something
-in my own data. About 15 of those 33 seconds are my fault. The current time stands near the top of my prompt. So for
-most questions, the model reads the thousand tokens after it again. That should be an easy fix.
+one needs 11. The power is about the same for all of them: 22 to 26 watts for the whole board. With the fast memory,
+the best model needs only 23 seconds. Then I found something
+in my own data. About 15 of the 33 seconds are my fault. The current time stands near the top of my prompt. So for
+most questions, the model reads the thousand tokens after it again. In the next version that is fixed.
 
 ### The AI cores write 1.6 times as fast
 
@@ -153,10 +250,15 @@ homework.
 
 ### Half of the chip is still waiting
 
-The next step for my camera is clear: it should use the AI cores. SpacemiT's software still needs its own ONNX Runtime,
-but a plug-in for the normal version is on the way. Then there is the video unit. It could encode the picture for every
-viewer, and the normal cores would be free again. Two smaller things are left: 4-bit models still crash in ONNX
+The next step is clear: SpacemiT's plugin already runs with the ONNX Runtime from my image. Now the image has to bring
+it along, so that my camera can use the AI cores. Two smaller things are left: 4-bit models still crash in ONNX
 Runtime's vector code, and GitHub has no RISC-V machines. So I build the package for this board by hand.
+
+### Future work: where more speed may hide
+
+Is this the maximum? No. An 8-bit detector could be faster, if it still finds the
+cats. The normal cores can calculate with 16 bits, but that switch is off in my build. The video unit is idle. And
+before my camera uses the AI cores, I want to see them work for a whole day.
 
 ### The kit cost $409 at launch
 
@@ -171,16 +273,16 @@ you run on it.
 
 ## Title ideas
 
-- I asked my cat camera a question. A RISC-V chip answered.
-- RISC-V AI cores, tested twice: computer vision and an LLM agent (SpacemiT K3)
-- My cat camera runs on RISC-V. Are its AI cores any good?
+- AI on RISC-V: computer vision and an LLM agent on one small board
+- I tested the AI cores of a RISC-V chip twice (SpacemiT K3)
+- This RISC-V board runs an AI agent without a cloud
 
 ## Description
 
-My cat camera ObservANT runs on the SpacemiT K3, a 16-core RISC-V chip. I test its AI cores twice. First with computer
-vision: speed, energy and accuracy. Then with a language model as an agent: it answers questions about my camera and
-asks before it changes a setting. I measured both benchmarks on my own board, and you can download the data from my
-blog.
+The SpacemiT K3 is a 16-core RISC-V chip, and eight of its cores are made for AI. I test them with two jobs: computer
+vision, and a language model as an agent that uses tools. You see all speeds, the power and the accuracy, measured on my
+own board. I also show what the chip could reach, and why SpacemiT's new plugin for ONNX Runtime matters. The data is on
+my blog.
 
 - Code: https://github.com/Kataglyphis/OmniAccelerANT
 - Agent tests: https://github.com/Kataglyphis/OrchestrANT
@@ -188,6 +290,8 @@ blog.
 - Blog: https://jonasheinle.de
 - llama.cpp on the K3: https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md
 - K3 datasheet: https://github.com/spacemit-com/docs-chip/blob/main/en/key_stone/k3/k3_docs/k3_ds.md
+- SpacemiT's plugin: https://github.com/spacemit-com/spacemit-ep
+- SpacemiT's results: https://github.com/spacemit-com/spacemit-ep-benchmark
 - 7-Zip numbers: https://www.cnx-software.com/2026/01/23/spacemit-k3-16-core-risc-v-soc-system-information-and-early-benchmarks/
 - Launch prices: https://www.cnx-software.com/2026/05/11/rva23-pico-itx-sbc-spacemit-k3-octa-core-risc-v-ai-soc-up-to-32gb-ram-256gb-ufs/
 - 7-Zip with all cores: https://www.cnx-software.com/2026/06/21/spacemit-k3-pico-itx-risc-v-chassis-kit-review-part-2-what-works-what-doesnt-in-bianbu-os-4-0/

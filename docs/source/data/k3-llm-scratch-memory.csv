@@ -1,0 +1,7 @@
+model,build,cores,threads,test,tokens,tokens_per_second,stddev,watts,joules_per_token,celsius
+Qwen3 4B,llama-ai+TCM,A100,8,read,512,89.83,0.14,27.1,0.302,44
+Qwen3 4B,llama-ai+TCM,A100,8,write,128,9.46,0.01,26.3,2.779,44
+Qwen3 4B,llama-ai,A100,8,read,512,75.42,0.06,26.6,0.353,44
+Qwen3 4B,llama-ai,A100,8,write,128,8.52,0.03,25.5,2.991,44
+Qwen3.5 2B,llama-ai+TCM,A100,8,read,512,93.57,0.07,22.8,0.244,43
+Qwen3.5 2B,llama-ai+TCM,A100,8,write,128,14.74,0.06,24.6,1.669,43
