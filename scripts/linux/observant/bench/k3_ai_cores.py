@@ -16,8 +16,15 @@ from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
 
-PROVIDER = "SpaceMITExecutionProvider"
-ENGINES = {"ours, X100": "cpu", "ours, A100": "ai", "SpacemiT, A100": PROVIDER}
+PROVIDER, PLUGIN = "SpaceMITExecutionProvider", "SpacemiTExecutionProvider"
+ENGINES = {"ours, X100": "cpu", "ours, A100": "ai", "SpacemiT, A100": PROVIDER, "plugin, A100": PLUGIN}
+# SpacemiT's defaults for the plugin, from its Release_README.md.
+PLUGIN_SESSION = {
+    "session.qdqisint8allowed": "1",
+    "session.inter_op.allow_spinning": "0",
+    "session.intra_op.allow_spinning": "0",
+    "optimization.disable_specified_optimizers": "WeightBiasQuantization",
+}
 CAT, SURE = 15, 0.4
 SETTLE, EVERY = 6, 1
 COLUMNS = ("model", "build", "onnx_runtime", "cores", "threads", "ms", "ms_p95", "ms_min", "ms_max", "runs", "watts", "joules", "celsius", "cats", "core_numbers")
@@ -34,18 +41,40 @@ def load_picture(path: str) -> Any:
     return (np.asarray(picture, dtype=np.float32) / 255.0).transpose(2, 0, 1)[None]
 
 
-def run_provider(model: str, picture: str, threads: int, helpers: int, seconds: float) -> None:
-    """Time one model on SpacemiT's provider in this process and print the result as JSON."""
+def open_on_ai_cores(model: str, threads: int, helpers: int = 1, plugin: str = "") -> Any:
+    """Open a model on the A100 cores, with the library *plugin* or else with the provider in SpacemiT's own ONNX Runtime."""
     ort = importlib.import_module("onnxruntime")
-    importlib.import_module("spacemit_ort")  # registers the provider
-
     # The provider has its own threads; ONNX Runtime's threads take the operators it leaves over.
     options = ort.SessionOptions()
     options.intra_op_num_threads = helpers
-    settings = [{"SPACEMIT_EP_INTRA_THREAD_NUM": str(threads)}]
-    session = ort.InferenceSession(model, options, providers=[PROVIDER], provider_options=settings)
-    if PROVIDER not in session.get_providers():
-        raise SystemExit(f"the session dropped {PROVIDER}: {session.get_providers()}")
+    settings = {"SPACEMIT_EP_INTRA_THREAD_NUM": str(threads)}
+    if plugin:
+        ort.register_execution_provider_library("spacemit_ep", plugin)
+        devices = [device for device in ort.get_ep_devices() if device.ep_name == PLUGIN]
+        if not devices:
+            raise SystemExit(f"{plugin} offers no {PLUGIN}")
+        for key, value in PLUGIN_SESSION.items():
+            options.add_session_config_entry(key, value)
+        options.add_provider_for_devices(devices[:1], settings)
+        session = ort.InferenceSession(model, options)
+    else:
+        importlib.import_module("spacemit_ort")  # registers the provider
+        session = ort.InferenceSession(model, options, providers=[PROVIDER], provider_options=[settings])
+    wanted = PLUGIN if plugin else PROVIDER
+    if wanted not in session.get_providers():
+        raise SystemExit(f"the session dropped {wanted}: {session.get_providers()}")
+    return session
+
+
+def build_name(plugin: str, maps: str) -> str:
+    """Name SpacemiT's software, and whether it found the library for the A100 cores' scratch memory."""
+    return ("plugin" if plugin else "SpacemiT") + ("+TCM" if "libspine_tcm" in maps else "")
+
+
+def run_provider(model: str, picture: str, threads: int, helpers: int, seconds: float, plugin: str = "") -> None:
+    """Time one model on SpacemiT's software in this process and print the result as JSON."""
+    ort = importlib.import_module("onnxruntime")
+    session = open_on_ai_cores(model, threads, helpers, plugin)
     feed = {session.get_inputs()[0].name: load_picture(picture)}
     for _ in range(3):
         session.run(None, feed)
@@ -56,6 +85,7 @@ def run_provider(model: str, picture: str, threads: int, helpers: int, seconds: 
         times.append((time.perf_counter() - began) * 1000)
     times.sort()
     print("RESULT " + json.dumps({
+        "build": build_name(plugin, Path("/proc/self/maps").read_text()),
         "onnx_runtime": ort.__version__, "ms": round(statistics.median(times), 1), "ms_p95": round(times[len(times) * 95 // 100], 1),
         "ms_min": round(times[0], 1), "ms_max": round(times[-1], 1), "runs": len(times), "cats": [round(float(r[4]), 2) for r in found if int(r[5]) == CAT and r[4] >= SURE],
     }))
@@ -117,16 +147,17 @@ def commands(args: argparse.Namespace, picture: str) -> Iterator[tuple[dict[str,
         for name in args.runtime:
             for threads in args.threads:
                 command = [args.ort_cores, args.our_library, str(threads), ENGINES[name], model, picture, str(args.seconds)]
-                if ENGINES[name] == PROVIDER:
+                if ENGINES[name] in (PROVIDER, PLUGIN):
                     command = [sys.executable, __file__, model, "--provider-only", "--picture", picture]
                     command += ["--threads", str(threads), "--helpers", str(args.helpers), "--seconds", str(args.seconds)]
+                    command += ["--plugin", args.plugin] if ENGINES[name] == PLUGIN else []
                 build, cores = name.split(", ")
                 yield {"model": Path(model).stem, "build": build, "cores": cores, "threads": threads}, command
 
 
 def line(row: dict) -> str:
     """Format one row of the printed table."""
-    head = f"{row['model']:14s} {row['build']:8s} {row['cores']} {row['threads']:2d} threads"
+    head = f"{row['model']:14s} {row['build']:12s} {row['cores']} {row['threads']:2d} threads"
     if "error" in row:
         return f"{head} FAILED {row['error']}"
     power = f"{row['watts']:5.1f} W {row['joules']:6.2f} J" if "watts" in row else ""
@@ -145,14 +176,18 @@ def main() -> int:
     parser.add_argument("--seconds", type=float, default=4, help="measuring time per setting; at least 15 with --plug")
     parser.add_argument("--threads", type=int, nargs="+", default=[8])
     parser.add_argument("--helpers", type=int, default=1, help="ONNX Runtime threads for the operators that SpacemiT's provider leaves over")
-    parser.add_argument("--runtime", nargs="+", choices=ENGINES, default=list(ENGINES), help="what to measure")
+    parser.add_argument("--runtime", nargs="+", choices=ENGINES, help="what to measure; without it, all that the options allow")
+    parser.add_argument("--plugin", default="", help="SpacemiT's libonnxruntime_ep_spacemit.so, for an unchanged ONNX Runtime from 1.31.1 on")
     parser.add_argument("--plug", default="", help="the address of a Tasmota plug that feeds the board, for its watts")
     parser.add_argument("--csv", help="also add the rows to this file")
     parser.add_argument("--provider-only", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.provider_only:
-        run_provider(args.model[0], args.picture, args.threads[0], args.helpers, args.seconds)
+        run_provider(args.model[0], args.picture, args.threads[0], args.helpers, args.seconds, args.plugin)
         return 0
+    args.runtime = args.runtime or [name for name, engine in ENGINES.items() if engine != PLUGIN or args.plugin]
+    if "plugin, A100" in args.runtime and not args.plugin:
+        parser.error("the plugin needs --plugin LIBRARY")
 
     np = importlib.import_module("numpy")
     print(f"kernel {platform.release()}", flush=True)

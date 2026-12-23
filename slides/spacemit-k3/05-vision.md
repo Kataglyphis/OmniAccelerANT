@@ -1,9 +1,10 @@
 # Benchmark 1: Computer vision
 
-## The K3 has to find my cats
+## The K3 has to find objects in pictures
 
 :::: columns
 ::: column
+- **Model** DEIM-D-FINE-N knows 80 kinds of objects
 - **Speed** on one picture, 15 seconds for each setting
 - **Accuracy** on 500 photos of COCO, a public photo set
 - **Power** of the whole board, from a smart plug
@@ -14,7 +15,7 @@
 ::::
 
 ::: notes
-The picture shows the real result from the AI cores. Both kinds of cores get the same model, the same picture and up to eight threads. The model is DEIM-D-FINE-N, the one that my camera uses. The photo is from my public ANThology repository.
+The picture shows the real result from the AI cores. Both kinds of cores get the same model, the same picture and up to eight threads. My camera uses this model too. The photo is from my public ANThology repository.
 :::
 
 ## The load moves to the other half of the chip
@@ -25,7 +26,7 @@ The picture shows the real result from the AI cores. Both kinds of cores get the
 These are real pictures from the board. Linux shows all sixteen cores. A program has to ask for the A100 cores, or it stays on the X100 cores. A few helper threads and my live camera keep some of the normal cores busy.
 :::
 
-## The AI cores are 2.4 times as fast
+## With the old software: 2.4 times as fast
 
 ::: row
 ::: {.chart width=5 unit=ms title="One detection, 8 threads, ms (lower is better)" highlight="A100 with 16-bit numbers"}
@@ -39,7 +40,7 @@ These are real pictures from the board. Linux shows all sixteen cores. A program
 ::: {.cards columns=1 width=3}
 - [**100 instead of 236\ ms**]{.accent} That is ten pictures per second.
 - **Only with SpacemiT's software** Our own ONNX Runtime runs there too, but needs 719\ ms.
-- **Steady** 95\ % of the runs stay under 103\ ms, because the camera uses the other cores.
+- **The new plugin is faster** It needs 43\ ms, as chapter 2 shows.
 :::
 :::
 
@@ -51,21 +52,23 @@ Source: OmniAccelerANT, camera-performance.md, measured in December 2026
 The X100 bar is our own ONNX Runtime build, the fastest one I have for those cores. The A100 bars use SpacemiT's build and provider, because only that knows the AI instructions. On the X100 cores 95 percent of the runs stay under 552 milliseconds, because my live camera works there too.
 :::
 
-## They need a third of the energy
+## Five times the speed for less power
 
 ::: row
-::: {.chart width=5 unit=J title="Energy for one detection, joules (lower is better)" highlight="A100 with 16-bit numbers"}
-| Cores | Energy |
+::: {.chart width=5 unit=W title="Power of the whole board, watts (lower is better)" highlight="With the new plugin"}
+| Cores | Power |
 | --- | --- |
-| X100 | 5.9 |
-| A100 | 4.4 |
-| A100 with 16-bit numbers | 1.9 |
+| At rest | 13 |
+| X100 | 25 |
+| A100 | 22 |
+| A100 with 16-bit numbers | 19 |
+| With the new plugin | 23 |
 :::
 
 ::: {.cards columns=1 width=3}
-- [**Less power, less time**]{.accent} The plug shows 19\ W with the AI cores and 25\ W with the X100 cores.
+- [**23 instead of 25\ W**]{.accent} And the plugin needs 43\ ms for a picture, not 236.
 - **13\ W at rest** The whole board, while the camera waits.
-- **Cooler** The hottest sensor shows 42 instead of 46\ °C.
+- **All at once** The last bar has the plugin, 16-bit numbers and the fast memory.
 :::
 :::
 
@@ -74,7 +77,7 @@ Source: OmniAccelerANT, camera-performance.md, measured at the wall in December 
 :::
 
 ::: notes
-Energy is power times time. The plug measures the whole board with its power supply. Without the 13 watts that the board draws at rest, one detection takes 0.6 joules on the AI cores and 2.8 on the X100 cores.
+The plug measures the whole board with its power supply and its fan, while one detection follows the other. Without the 13 watts at rest, the AI cores with the new plugin add 10 watts and the X100 cores 12.
 :::
 
 ## The answers are just as good
@@ -91,7 +94,7 @@ Energy is power times time. The plug measures the whole board with its power sup
 ::: {.cards columns=1 width=3}
 - [**0.1 points**]{.accent} That is all the smaller numbers cost.
 - **Cats alone** 86.2 on the X100 cores and 85.5 on the fast setting.
-- **Checked** My PC reaches 46.8 with the same model.
+- **The new plugin** reaches the same 46.7.
 :::
 :::
 
@@ -117,7 +120,7 @@ Average precision says how many objects the model finds, and how exactly its box
 ::: {.cards columns=1 width=3}
 - [**Eight cores against four**]{.accent} The K3 needs almost all its X100 cores to catch up.
 - **Two threads each** With equal settings the Pi\ 5 is 1.8 times as fast.
-- **The camera today** It uses two X100 threads. The AI cores are the next step.
+- **The camera today** It uses two X100 threads. The AI cores come with the plugin.
 :::
 :::
 
