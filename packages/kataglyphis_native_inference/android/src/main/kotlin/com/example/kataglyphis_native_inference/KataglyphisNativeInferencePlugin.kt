@@ -45,9 +45,10 @@ class KataglyphisNativeInferencePlugin :
             "create" -> handleCreate(call, result)
             "setPipeline" -> handleSetPipeline(call, result)
             "diagnose" -> handleDiagnose(result)
-            "play" -> handleNoArgCommand(result, "play") { controller -> controller.play() }
-            "pause" -> handleNoArgCommand(result, "pause") { controller -> controller.pause() }
-            "stop" -> handleNoArgCommand(result, "stop") { controller -> controller.stop() }
+            "play" -> handleControl(result, "play") { controller, command -> controller.play(command) }
+            "pause" -> handleControl(result, "pause") { controller, command -> controller.pause(command) }
+            "stop" -> handleControl(result, "stop") { controller, _ -> controller.stop() }
+            "pipelineFailure" -> handlePipelineFailure(call, result)
             "setColor" -> handleSetColor(call, result)
             "latestFrame" -> runCommand(result, "latestFrame") { controller -> controller.latestFrame() }
             "detectorModel" -> runCommand(result, "detectorModel") { controller -> controller.detectorModel() }
@@ -98,10 +99,27 @@ class KataglyphisNativeInferencePlugin :
             return
         }
 
-        runCommand(result, "setPipeline") { controller ->
-            controller.setPipeline(pipeline)
-            null
+        handleControl(result, "setPipeline") { controller, command -> controller.setPipeline(pipeline, command) }
+    }
+
+    private fun handlePipelineFailure(call: MethodCall, result: Result) {
+        val silentMs = call.arguments as? Int
+        if (silentMs == null) {
+            result.error("bad_args", "Expected the silence in milliseconds", null)
+            return
         }
+
+        runCommand(result, "pipelineFailure") { controller -> controller.failure(silentMs) }
+    }
+
+    /** A command that changes what plays. The one still running gives up its wait, so this one's turn comes at once. */
+    private fun handleControl(
+        result: Result,
+        command: String,
+        block: (GStreamerController, Int) -> Unit,
+    ) {
+        val number = gstreamerController?.supersede() ?: 0
+        handleNoArgCommand(result, command) { controller -> block(controller, number) }
     }
 
     private fun handleDiagnose(result: Result) {
@@ -152,7 +170,7 @@ class KataglyphisNativeInferencePlugin :
             val failure = outcome.exceptionOrNull()?.let { throwable ->
                 Log.e("KataglyphisGStreamer", "$command failed", throwable)
 
-                // The bus error lives only in getLastError(); stream_page.dart's fallback keys on "command_failed".
+                // The bus error lives only in getLastError(); the app's PluginPipelineController falls back on "command_failed".
                 val nativeDetails = runCatching { GStreamerNative.getLastError() }.getOrNull()
                 listOfNotNull(throwable.message, nativeDetails)
                     .joinToString("\n")

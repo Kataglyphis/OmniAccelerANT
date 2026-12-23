@@ -40,21 +40,28 @@ internal class GStreamerController(
         return entry.id()
     }
 
-    fun setPipeline(pipeline: String) {
+    /** Numbers a new command, which ends the wait of the one that runs. */
+    fun supersede(): Int = if (nativeInitialized) GStreamerNative.supersede() else 0
+
+    fun setPipeline(pipeline: String, command: Int) {
         ensureNativeReady()
-        val success = GStreamerNative.setPipeline(pipeline)
+        val success = GStreamerNative.setPipeline(pipeline, command)
         if (!success) throw IllegalStateException("setPipeline failed")
     }
 
-    fun play() {
+    fun play(command: Int) {
         ensureNativeReady()
-        if (!GStreamerNative.play()) throw IllegalStateException("play failed")
+        if (!GStreamerNative.play(command)) throw IllegalStateException("play failed")
     }
 
-    fun pause() {
+    fun pause(command: Int) {
         ensureNativeReady()
-        if (!GStreamerNative.pause()) throw IllegalStateException("pause failed")
+        if (!GStreamerNative.pause(command)) throw IllegalStateException("pause failed")
     }
+
+    /** Why the pipeline gives no more pictures, or null while it does. */
+    fun failure(silentMs: Int): String? =
+        if (nativeInitialized) GStreamerNative.failure(silentMs) else "no pipeline"
 
     fun stop() {
         if (!nativeInitialized) return
@@ -97,6 +104,8 @@ internal class GStreamerController(
     fun dispose() {
         runCatching {
             if (nativeInitialized) {
+                // The platform thread runs this: a start that still waits for its camera must not hold it up.
+                GStreamerNative.supersede()
                 GStreamerNative.stop()
                 GStreamerNative.dispose()
             }
@@ -141,11 +150,13 @@ internal object GStreamerNative {
 
     external fun init(context: Context)
     external fun create(surface: Surface, width: Int, height: Int): Boolean
-    external fun setPipeline(pipeline: String): Boolean
+    external fun supersede(): Int
+    external fun setPipeline(pipeline: String, command: Int): Boolean
     external fun getLastError(): String
     external fun diagnose(): String
-    external fun play(): Boolean
-    external fun pause(): Boolean
+    external fun play(command: Int): Boolean
+    external fun pause(command: Int): Boolean
+    external fun failure(silentMs: Int): String?
     external fun stop(): Boolean
     external fun setColor(r: Int, g: Int, b: Int): Boolean
     external fun latestFrame(dims: IntArray): ByteArray?

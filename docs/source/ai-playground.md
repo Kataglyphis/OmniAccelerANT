@@ -6,6 +6,21 @@ and shows how fast it answers. It is LAI-F1 and LAI-F2 of
 built from [ANThology's chat widgets](https://github.com/Kataglyphis/ANThology/blob/develop/docs/chat-widgets.md)
 and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md).
 
+## One place for the AI pages
+
+`ai_page_frame.dart` gives four modes the same column, heading and switch. The switch shows only what the build runs.
+
+| Mode | Route | Where |
+| --- | --- | --- |
+| Chat | `/aiPlayground` | every platform |
+| Agent | `/aiPlayground` | Linux, Windows, the web ([below](#agent-mode)) |
+| Images | `/imageDetection` | Linux, Windows, the web ([browser-port.md § *Provenance*](browser-port.md#provenance)) |
+| Speech | `/speechToText` | Linux |
+
+An empty conversation says what to do first. It shows the model to load and what that model is good for, then
+questions to try. Until a model can answer, the field is shut and says why. After the first message the model moves
+under *Model and settings*.
+
 ## Where the answers come from
 
 | Source | Platforms | How |
@@ -84,9 +99,10 @@ token and the decode rate are then measured as OxidANT measures them. Native bui
 in OxidANT, not here. There a reply without words ends as the `noAnswer` failure, and the page
 shows its sentence.
 
-Each failure kind has its sentence in `lib/Pages/AiPlaygroundPage/text_failure.dart`. The switch
+Each failure kind has its sentence in `lib/Pages/AiPlaygroundPage/text_failure.dart`. The page shows it with
+the bridge's own message small under it. The switch
 is exhaustive, so a kind OxidANT adds fails the build until it has a case. To add one, put the
-`aiError…` key with its `@` entry and `{detail}` placeholder in `lib/l10n/app_en.arb`, and the
+`aiError…` key with its `@` entry in `lib/l10n/app_en.arb`, and the
 German string in `app_de.arb`. Run `flutter gen-l10n` in the image and commit the regenerated
 `lib/l10n/app_localizations*.dart`. Then add the case to the switch and to
 `test/text_failure_test.dart`.
@@ -120,11 +136,11 @@ Each message is sent with the system prompt and the whole conversation before it
 runs, the button stops it after its current token, and the answer is marked as stopped. Under each
 finished answer the page shows the token count, the time to the first token and the decode rate. A
 failure, such as an unreachable endpoint or a missing model, appears above the conversation.
-"New conversation" clears it.
+"New conversation" clears it and brings the start back.
 
 ## Agent mode
 
-On Linux, Windows and the web the page has a Chat and an Agent tab. Android hides the Agent tab until it runs
+On Linux, Windows and the web the switch offers the agent. Android leaves it out until it runs
 text locally (TP-W2.4). The agent is OxidANT's Rust loop. Natively it is `agent_run`. On the web it is
 `WebAgent` in the inference worker. Its read tools are `detection_history`, `webcam_status`,
 `image_detection_status` and `esp32_status`. Natively Rust answers them. The worker answers each as a target
@@ -144,8 +160,8 @@ Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservAN
 Natively the run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
 Windows), otherwise the configured endpoint. On the web it runs on the loaded browser model. Until one is loaded, it
 runs on the configured endpoint through the hub's `endpoint-generate.mjs` (TP-W6.11). The server must allow the
-page's origin (CORS). The picker offers SmolLM2 and Qwen3-0.6B. The panel names which one
-answered.
+page's origin (CORS). The picker offers SmolLM2 and Qwen3-0.6B. Under the question the page names who
+answers it.
 
 ## Tests
 

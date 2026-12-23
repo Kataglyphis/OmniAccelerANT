@@ -1,5 +1,6 @@
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
@@ -27,6 +28,7 @@ class NativeModelPanel extends StatefulWidget {
     required this.store,
     required this.selected,
     required this.onUse,
+    this.heading = true,
   });
 
   final NativeModelStore store;
@@ -36,6 +38,9 @@ class NativeModelPanel extends StatefulWidget {
 
   /// Makes a directory the one the playground runs.
   final ValueChanged<String> onUse;
+
+  /// False under another start's title, as in the agent mode.
+  final bool heading;
 
   @override
   State<NativeModelPanel> createState() => _NativeModelPanelState();
@@ -63,31 +68,24 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     return AnimatedBuilder(
       animation: widget.store,
       builder: (context, _) {
         final store = widget.store;
         final failure = store.failure;
-        return Card(
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 6,
-              children: <Widget>[
-                Text(l10n.aiModelsTitle, style: theme.textTheme.titleMedium),
-                Text(l10n.aiModelsNote),
-                for (final model in store.catalog) ..._row(model, l10n),
-                if (failure != null || store.error != null)
-                  StatusNotice.error(
-                    failure != null
-                        ? describeModelFailure(failure, l10n)
-                        : l10n.aiError(store.error!),
-                  ),
-              ],
-            ),
-          ),
+        return AiStart(
+          title: widget.heading ? l10n.aiModelsTitle : null,
+          lines: <String>[l10n.aiModelsNote],
+          children: <Widget>[
+            for (final model in store.catalog) ..._row(model, l10n),
+            if (failure != null || store.error != null)
+              StatusNotice.error(
+                failure != null
+                    ? describeModelFailure(failure, l10n)
+                    : l10n.aiError(store.error!),
+                icon: Icons.error_outline,
+              ),
+          ],
         );
       },
     );

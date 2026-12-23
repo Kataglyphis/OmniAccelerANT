@@ -12,7 +12,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get homepage => 'Homepage';
+  String get homepage => 'Blog';
 
   @override
   String get aboutme => 'About me';
@@ -55,14 +55,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get renderingPlayground => 'Rendering Playground';
 
   @override
-  String get imageDetectionOpen =>
-      'Detect objects in an image, in this browser';
-
-  @override
-  String get imageDetectionOpenNative =>
-      'Detect objects in an image, on this computer';
-
-  @override
   String get imageDetectionNativeHint =>
       'Choose an image file. It stays on this computer: the Rust core detects here.';
 
@@ -70,20 +62,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imageDetectionFileType => 'Images';
 
   @override
-  String imageDetectionNativeSummary(int count, int ms) {
-    return '$count found in $ms ms by the Rust core';
+  String imageDetectionNativeSummary(int count, String time) {
+    return '$count found in $time by the Rust core';
   }
 
   @override
   String imageDetectionFailed(String message) {
     return 'Detection failed: $message';
   }
-
-  @override
-  String get speechToTextOpen => 'Speech to text, on this computer';
-
-  @override
-  String get speechToTextTitle => 'Speech to text';
 
   @override
   String get speechToTextHint =>
@@ -116,14 +102,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get imageDetectionTitle => 'Image detection';
-
-  @override
   String get imageDetectionHint =>
       'Pick an image or drop one on the page. It stays in this browser: the model runs here.';
 
   @override
   String get imageDetectionPick => 'Pick an image';
+
+  @override
+  String get imageDetectionExample => 'Try an example';
 
   @override
   String get imageDetectionDetecting => 'Detecting…';
@@ -147,17 +133,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String imageDetectionSummary(int count, int ms, String provider) {
-    return '$count found in $ms ms on the $provider';
+  String imageDetectionSummary(int count, String time, String provider) {
+    return '$count found in $time on the $provider';
   }
 
   @override
   String inferenceNodesOnProvider(int onProvider, int nodes) {
     return '$onProvider of $nodes';
   }
-
-  @override
-  String get inferenceProvenanceTitle => 'Local inference';
 
   @override
   String get inferenceBuild => 'ONNX Runtime build';
@@ -234,7 +217,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inferenceNo => 'no';
 
   @override
-  String get inferencePlanning => 'Probing this browser…';
+  String get inferencePlanning => 'Checking this browser…';
 
   @override
   String get inferenceErrorUnverifiable =>
@@ -281,6 +264,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String inferenceUnavailable(String reason) {
     return 'Local inference is unavailable: $reason';
   }
+
+  @override
+  String get inferenceDetails => 'Technical details';
 
   @override
   String inferenceErrorOther(String code, String message) {
@@ -375,6 +361,123 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get deviceNav => 'Device';
+
+  @override
+  String get deviceTitle => 'ESP32-S3 board';
+
+  @override
+  String get deviceIntro =>
+      'A small board on a USB port. It reports its state here, and you can switch its LED.';
+
+  @override
+  String get deviceIntroCamera =>
+      'Whenever the camera detects something, the LED flashes.';
+
+  @override
+  String get deviceDesktopOnly =>
+      'The link to the board is built for the desktop app on Linux and Windows. This build has no serial port.';
+
+  @override
+  String get deviceFailed => 'There is a problem with the board.';
+
+  @override
+  String get devicePort => 'Serial port';
+
+  @override
+  String get devicePortNone => 'No serial port found';
+
+  @override
+  String get devicePortSelect => 'Select a port';
+
+  @override
+  String get devicePortRescan => 'Rescan serial ports';
+
+  @override
+  String get devicePortHint =>
+      'Attach the board with its USB port and rescan. It appears as a serial device from Espressif.';
+
+  @override
+  String devicePortCount(int boards, int ports) {
+    String _temp0 = intl.Intl.pluralLogic(
+      boards,
+      locale: localeName,
+      other: '$boards Espressif boards',
+      one: '1 Espressif board',
+      zero: 'No Espressif board',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      ports,
+      locale: localeName,
+      other: '$ports serial ports',
+      one: '1 serial port',
+    );
+    return '$_temp0 on $_temp1';
+  }
+
+  @override
+  String get deviceConnect => 'Connect';
+
+  @override
+  String get deviceDisconnect => 'Disconnect';
+
+  @override
+  String get deviceConnected => 'Connected';
+
+  @override
+  String get deviceConnecting => 'Connecting…';
+
+  @override
+  String get deviceDisconnected => 'Disconnected';
+
+  @override
+  String get deviceError => 'Error';
+
+  @override
+  String get deviceUptime => 'Uptime';
+
+  @override
+  String get deviceFreeHeap => 'Free heap';
+
+  @override
+  String get deviceTemperature => 'Chip temperature';
+
+  @override
+  String get deviceBootButton => 'BOOT button';
+
+  @override
+  String get deviceButtonDown => 'held down';
+
+  @override
+  String get deviceButtonUp => 'released';
+
+  @override
+  String get deviceDetections => 'Latest detections';
+
+  @override
+  String get deviceCamera => 'On-device camera';
+
+  @override
+  String get deviceCameraNothing => 'no hits yet';
+
+  @override
+  String deviceCameraHits(int count, int percent) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hits',
+      one: '1 hit',
+    );
+    return '$_temp0, $percent %';
+  }
+
+  @override
+  String devicePing(String id) {
+    return 'Ping (last id $id)';
+  }
+
+  @override
+  String get deviceLedNote =>
+      'The board shows any colour as on and black as off. A detection flashes the LED for 120 to 300 ms.';
 
   @override
   String get deviceWebSerialMissing =>
@@ -645,6 +748,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webrtcFailed => 'The stream could not be started';
 
   @override
+  String get webrtcWebOnly => 'The WebRTC stream plays only in the web app.';
+
+  @override
   String webrtcSignallingLost(int ms) {
     return 'Lost the signalling connection — retrying in $ms ms.';
   }
@@ -761,79 +867,62 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String aiErrorModelLoad(String detail) {
-    return 'The model could not be loaded; check the model folder. ($detail)';
-  }
+  String get aiErrorModelLoad =>
+      'The model could not be loaded; check the model folder.';
 
   @override
-  String aiErrorLibrary(String detail) {
-    return 'This build cannot run a model itself; use an endpoint. ($detail)';
-  }
+  String get aiErrorLibrary =>
+      'This build cannot run a model itself; use an endpoint.';
 
   @override
-  String aiErrorProvider(String detail) {
-    return 'The chosen device is not available here; pick CPU. ($detail)';
-  }
+  String get aiErrorProvider =>
+      'The chosen device is not available here; pick CPU.';
 
   @override
-  String aiErrorEndpoint(String detail) {
-    return 'The server did not answer properly; check its address and that it runs. ($detail)';
-  }
+  String get aiErrorEndpoint =>
+      'The server did not answer properly; check its address and that it runs.';
 
   @override
-  String aiErrorTimedOut(String detail) {
-    return 'The server took too long to answer; try again, or a shorter question. ($detail)';
-  }
+  String get aiErrorTimedOut =>
+      'The server took too long to answer; try again, or a shorter question.';
 
   @override
-  String aiErrorTokenizer(String detail) {
-    return 'The model\'s tokenizer failed; the model folder may be incomplete. ($detail)';
-  }
+  String get aiErrorTokenizer =>
+      'The model\'s tokenizer failed; the model folder may be incomplete.';
 
   @override
-  String aiErrorChatTemplate(String detail) {
-    return 'The model\'s chat template could not be applied; it may be no chat model. ($detail)';
-  }
+  String get aiErrorChatTemplate =>
+      'The model\'s chat template could not be applied; it may be no chat model.';
 
   @override
-  String aiErrorEncode(String detail) {
-    return 'The question could not be encoded for the model. ($detail)';
-  }
+  String get aiErrorEncode =>
+      'The question could not be encoded for the model.';
 
   @override
-  String aiErrorGeneration(String detail) {
-    return 'The model stopped with an error while answering. ($detail)';
-  }
+  String get aiErrorGeneration =>
+      'The model stopped with an error while answering.';
 
   @override
-  String aiErrorStreamLine(String detail) {
-    return 'The server sent a part of its answer that is too large. ($detail)';
-  }
+  String get aiErrorStreamLine =>
+      'The server sent a part of its answer that is too large.';
 
   @override
-  String aiErrorJsonSchema(String detail) {
-    return 'This model build cannot keep to a JSON schema; leave the schema empty. ($detail)';
-  }
+  String get aiErrorJsonSchema =>
+      'This model build cannot keep to a JSON schema; leave the schema empty.';
 
   @override
-  String aiErrorEmbeddings(String detail) {
-    return 'This model cannot make embeddings. ($detail)';
-  }
+  String get aiErrorEmbeddings => 'This model cannot make embeddings.';
 
   @override
-  String aiErrorInvalid(String detail) {
-    return 'The request was refused; check the settings. ($detail)';
-  }
+  String get aiErrorInvalid => 'The request was refused; check the settings.';
 
   @override
-  String aiErrorContextLength(String detail) {
-    return 'The conversation is too long for the model; clear it or allow fewer new tokens. ($detail)';
-  }
+  String get aiErrorContextLength =>
+      'The conversation is too long for the model; clear it or allow fewer new tokens.';
 
   @override
-  String aiErrorNoAnswer(String detail) {
-    return 'The model gave no answer; ask again or put the question differently. ($detail)';
-  }
+  String get aiErrorNoAnswer =>
+      'The model gave no answer; ask again or put the question differently.';
 
   @override
   String get visitQuestions => 'Ask about the visits';
@@ -888,6 +977,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String visitQuestionsDenied(String name) {
     return 'Denied: $name';
   }
+
+  @override
+  String get observantHostedTitle => 'Connect your ObservANT camera';
+
+  @override
+  String get observantHostedHelp =>
+      'ObservANT turns a small computer with a camera into a cat camera. If one runs in your home, enter its address, such as http://catcam.local:8080.';
 
   @override
   String get observantAddressTitle => 'ObservANT address';
@@ -1009,7 +1105,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraDetectionTitle => 'Your camera';
 
   @override
+  String get cameraDetectionHint =>
+      'The model finds people, animals and things live in your camera\'s picture. The picture stays in this browser.';
+
+  @override
   String get cameraDetectionStart => 'Detect on my camera';
+
+  @override
+  String get cameraDetectionLoading =>
+      'Loading the model. The first time takes a moment.';
 
   @override
   String get cameraDetectionStop => 'Stop the camera';
@@ -1069,15 +1173,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiBrowserBackendCpu => 'CPU (WebAssembly)';
 
   @override
-  String get aiBrowserTitle => 'Local model in this browser';
+  String get aiBrowserTitle => 'A language model that runs in your browser';
 
   @override
-  String get aiBrowserEnglishOnly =>
-      'This small model answers in English only. It runs on your device: nothing you type leaves the browser.';
+  String get aiBrowserPrivate => 'Nothing you type leaves this device.';
 
   @override
-  String aiBrowserSize(String name, int megabytes) {
-    return '$name: $megabytes MB to download once, then kept in the browser\'s cache.';
+  String get aiBrowserSmolLm => 'Small and fast, answers in English only.';
+
+  @override
+  String get aiBrowserQwen =>
+      'Calls tools and runs the agent, but is a larger download.';
+
+  @override
+  String aiBrowserKept(String backend) {
+    return 'Downloaded once, then kept in the browser\'s cache. Runs on $backend.';
   }
 
   @override
@@ -1088,11 +1198,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String aiBrowserLoading(int done, int total) {
     return 'Downloading and checking: $done of $total MB';
-  }
-
-  @override
-  String aiBrowserRunsOn(String backend) {
-    return 'Runs on $backend';
   }
 
   @override
@@ -1115,7 +1220,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aiBrowserLoadFirst => 'Load the model before you send a message.';
+  String get aiBrowserLoadFirst => 'Load the model first';
 
   @override
   String get aiBrowserExamples => 'Try one:';
@@ -1155,7 +1260,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get aiModelNone => 'Download a model before you send a message.';
+  String get aiModelNone => 'Download a model first';
 
   @override
   String aiModelFailedHash(String detail) {
@@ -1193,14 +1298,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiModeAgent => 'Agent';
 
   @override
+  String get aiModeImages => 'Images';
+
+  @override
+  String get aiModeSpeech => 'Speech';
+
+  @override
   String get aiAgentNote =>
-      'The agent reads the camera, detection and board status freely; it asks before every change.';
+      'The agent reads the status of the camera, the detection and the board. It asks before every change.';
 
   @override
   String get aiAgentPrompt => 'Ask the agent';
-
-  @override
-  String get aiAgentRun => 'Run';
 
   @override
   String aiAgentLocal(String name) {
@@ -1218,20 +1326,18 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String aiAnswersFrom(String source) {
+    return 'Answers come from $source.';
+  }
+
+  @override
   String aiAgentBrowser(String name) {
     return '$name in this browser';
   }
 
   @override
-  String get aiBrowserModelPick => 'Model';
-
-  @override
-  String get aiBrowserModelTools =>
-      'Qwen3-0.6B calls tools and runs the agent; SmolLM2 is smaller and faster.';
-
-  @override
   String get aiAgentObservantNote =>
-      'Here the agent can change ObservANT\'s settings, after you approve.';
+      'Here it can also change ObservANT\'s settings.';
 
   @override
   String get stopButton => 'Stop';
@@ -1298,6 +1404,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get streamDetectionNoModel =>
       'This APK ships no detector, so nothing is detected';
+
+  @override
+  String get streamStarting => 'Starting';
+
+  @override
+  String get streamPlaying => 'Playing';
+
+  @override
+  String get streamPaused => 'Paused';
+
+  @override
+  String streamNoSourceWorked(String sources, String error) {
+    return 'No video source worked (tried: $sources). Last error: $error';
+  }
+
+  @override
+  String streamSourceFailed(String error) {
+    return 'This video source does not work: $error';
+  }
+
+  @override
+  String streamCommandFailed(String error) {
+    return 'The player did not follow: $error';
+  }
+
+  @override
+  String streamDied(String error) {
+    return 'The picture stopped: $error';
+  }
 
   @override
   String get cameraStopped => 'Stopped';

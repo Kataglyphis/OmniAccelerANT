@@ -6,7 +6,6 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:anthology/Boot/boot_overlay.dart';
 import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/Theme/editorial_theme.dart';
@@ -157,7 +156,6 @@ Future<void> main([List<String> args = const <String>[]]) async {
     webcam: WebcamControl.instance,
     browserCamera: browserDetectionSettings,
   );
-  dismissBootOverlay();
   registerFallbackFontLicenses();
   registerThirdPartyLicenses();
   runApp(App(saved: saved));
@@ -180,7 +178,8 @@ class App extends StatelessWidget {
     return KataglyphisAppShell<OmniBootstrapData>(
       loadBootstrapData: loadAppSettings,
       themeBuilder: editorialTheme,
-      initialThemeMode: kept?.themeMode ?? ThemeMode.dark,
+      // Until a visitor picks one, their browser's or system's colour scheme, as on the docs sites.
+      initialThemeMode: kept?.themeMode ?? ThemeMode.system,
       initialColorSeed: seed == null
           ? ColorSeed.baseColor
           : ColorSeed.values[seed],

@@ -24,7 +24,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 | Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
 | Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [licences.md](licences.md#the-web-builds-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
 | Provenance | One line, "backend on provider" | Nothing about local inference | A panel: see [Provenance](#provenance) | Medium |
-| Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads. `stream_page.dart`, `rust_webcam_view.dart` and `device_page.dart` have no `AppLocalizations` yet | Low |
+| Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads | Low |
 | About, blog, legal pages | Work | Work; `check-web-browser.sh` visits every route | No change. The About page's Rust `greet()` needs the core | Low |
 | Rust core (flutter_rust_bridge) | Must load | Optional, with a timeout; Firefox and Safari do not load it without isolation | Browser inference never needs the core | High |
 | `text_embed` | No Dart caller | None | Out of scope until a page uses it | Low |
@@ -176,16 +176,17 @@ The panel shows:
 ORT puts nodes it cannot run on the CPU without a word, so the requested provider proves nothing. The hub's
 `verify_ort_profile.py` checks the profile; it needs a WebGPU entry first.
 
-The Images page (`/imageDetection`, linked from the AI page; a seventh rail entry overflows the bottom bar on a phone)
-shows the panel from the plan before anything is downloaded: the build and its hash, the ORT version, GPU or CPU,
+The Images page (`/imageDetection`, one of [the AI pages](ai-playground.md#one-place-for-the-ai-pages)) keeps the panel
+under *Technical details*. It shows the plan before anything is downloaded: the build and its hash, the ORT version, GPU or CPU,
 the reason in words, the adapter (marked software for SwiftShader), secure context, isolation, the threads (one,
 with the reason, without isolation) and whether the files matched their SHA-256. The first picked or dropped
 image fetches and checks the build and the model; then the panel adds the loaded bundle's version, the model's
 name, release and SHA-256, and the nodes on the build's provider out of all, from the loader's `createSession`.
-A refusal reads "Local inference is unavailable: ..." in English or German.
+A refusal stands above the picture: "Local inference is unavailable: ..." in English or German, with the worker's own
+message small under it. *Try an example* detects in a photo of two cats, so nobody needs a file.
 
 On Linux and Windows the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
-(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows), decoded by the engine and detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android hides the link: its APK has no
+(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows), decoded by the engine and detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android's switch leaves Images out: its APK has no
 model.
 
 ### Flutter web
@@ -209,14 +210,15 @@ length and the backend sit under a collapsed *Advanced*.
 - A picker offers SmolLM2 (the default) and Qwen3-0.6B. The choice is saved; a load swaps the session.
 - The page plans on sight and loads on click: it shows the model's download size, the build it would run on,
   SmolLM2's English-only notice, and English example prompts once it is loaded. Under 4 GB of
-  `navigator.deviceMemory`, or on iOS, it warns and still offers the load.
+  `navigator.deviceMemory`, or on iOS, it warns and still offers the load. After a refused plan *Try again* asks a
+  fresh worker.
 - A conversation keeps its history; the template sees every turn. *New conversation* clears it, the stop button
   cancels the running answer, and the answer streams token by token.
 - The worker runs the hub's `ort-web-generate.mjs` (shared asset `web-ort-generate-mjs`): KV cache, greedy decoding
   at temperature 0, seeded sampling above it, the end tokens and stop strings. Each turn goes through OxidANT's
   `WebChat` (`third_party/OxidANT/crates/text_web/js/text-web-agent.mjs`, served from the app's `text/`): tokenizer, chat template, think split, stops and tool calls.
 - A JSON schema or a forced tool call runs under llguidance. The `done` reply carries the turn's `tool_calls`.
-- The Agent tab runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
+- The agent mode runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
 - The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
   has not run yet.
 - Qwen3-0.6B is the second text model, for tool calls. Its int4 `MatMulNBits` export runs on the CPU build: all 485
@@ -281,16 +283,22 @@ TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-
 - The frames come from OxidANT's `kataglyphis_esp32_proto_web`, the desktop's protocol crate as wasm.
   `omni_esp32_proto_web` builds it into `web/esp32/` after OxidANT's replay against native.
 - The link keeps the desktop's rules from `third_party/OxidANT/crates/esp32/src/link.rs`. It opens at 115200 baud and greets
-  every 500 ms until the board's `Hello`. Six seconds without a frame end it. Events are the same `Esp32Event` JSON.
+  every 500 ms until the board's `Hello`. Six seconds without a frame end it. A link that ends frees its port.
+  Events are the same `Esp32Event` JSON.
 - Web Serial lists no ports. *Add a board* opens the browser's chooser; a granted port is `serial:<index>` of
   `navigator.serial.getPorts()`. A dismissed chooser changes nothing.
+- Plugging a board in or out shifts those indexes. The page then lists the ports anew, on the browser's `connect` and
+  `disconnect` events.
+- A module that failed to load is loaded again on the next click. Chromium keeps a failed import for good. Each retry
+  therefore has its own address (`?retry=1`).
 - Firefox, Safari and plain-HTTP origins have no Web Serial, so the page shows a refusal there. The board's own
   page is plain HTTP, so its rail has no Device page.
 
 Tests:
 
 - `scripts/linux/tests/test-web-serial-link.sh` runs the module in node with the real wasm and a stand-in port.
-  It covers the handshake, split frames after boot noise, telemetry, commands, and both disconnects.
+  It covers the handshake, split frames after boot noise, telemetry, commands, both disconnects with the freed port,
+  a load that is tried again and the watch on the ports.
 - `test/esp32_web_messages_test.dart` checks the JSON both sides read.
 - `test/device_page_test.dart` checks the refusal and the chooser.
 - The hand test with a board runs in Chromium.
@@ -314,13 +322,21 @@ by SHA-256. By hand in the CI image:
 `node third_party/ANTfrastructure/linux/scripts/check-live-site.js <site>/app/ --isolated`, and
 `curl -sI` on `/app/` and on `/app/main.dart.wasm`.
 
-The hosted build passes `--dart-define=OMNI_START_ROUTE=/aiPlayground`. The static host has no ObservANT, and the
-camera page would call `/healthz` and the `/webrtc-ws` signalling socket there, so the app opens on the local-AI page.
+The hosted build passes `--dart-define=OMNI_START_ROUTE=/aiPlayground`, which makes it the `hosted` target. No
+ObservANT serves the static host, so three things differ from the web build:
+
+- The app opens on the local-AI page.
+- `/stream` is `HostedStreamPage`, the rail's *Camera*: detection on the visitor's own camera. It opens no signalling
+  socket and asks for no `/healthz`. The ObservANT address waits in a closed line below; once it answers, the line shows
+  that camera's status, visits and figures.
+- ObservANT's settings have no page.
+
 `?lang=en` or `?lang=de` before the `#` picks the starting language, for example `/app/?lang=en#/aiPlayground`.
 Without it, the app starts in the browser's first language it offers, otherwise in its first one; the language
 menu changes it afterwards.
 `scripts/linux/web-app-screenshot.js <URL> images/web-app.png` takes the README's picture in the CI image. It sets
-the consent cookie first, so the cookie notice stays hidden as it does for a returning visitor.
+the consent cookie first, so the cookie notice stays hidden as it does for a returning visitor. `--tap X,Y` taps there
+first and waits again: the README's picture is the Images page after its example was tried.
 
 `/app/.htaccess` comes from the hub's template for isolated apps and sets:
 

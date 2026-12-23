@@ -34,7 +34,7 @@ class WindowsParity(unittest.TestCase):
         (self.stage / "onnxruntime.dll").touch()
         self.repo.mkdir()
         paths = (
-            "scripts/windows/verify_detector_model.py",
+            "third_party/ANTfrastructure/shared/python/verify_locked_files.py",
             "third_party/ANTfrastructure/linux/scripts/lib/fetch-data-lock.py",
             "third_party/ANTfrastructure/shared/python/compare_detector_parity.py",
             "third_party/ANTfrastructure/shared/python/verify_ort_profile.py",

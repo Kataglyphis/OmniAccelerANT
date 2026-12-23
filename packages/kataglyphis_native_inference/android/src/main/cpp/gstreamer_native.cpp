@@ -10,6 +10,7 @@
 
 #include <glib.h>
 
+#include <atomic>
 #include <thread>
 
 // Undeclared in the SDK's headers; androidmedia needs the JavaVM set before it registers.
@@ -48,6 +49,7 @@ GST_PLUGIN_STATIC_DECLARE(opengl);
 
 namespace {
 constexpr const char *kTag = "KataglyphisGStreamer";
+constexpr const char *kReplaced = "A newer command replaced this one";
 
 #ifdef GST_ANDROIDMEDIA_AVAILABLE
 constexpr const char *kFlagAndroidMedia = "1";
@@ -79,6 +81,14 @@ struct GstContextState
 std::mutex g_mutex;
 GstContextState g_state;
 std::string g_last_error;
+
+// The newest command's number. An older one stops waiting for its state, so nobody waits 15 s for g_mutex.
+std::atomic<int> g_newest_command{ 0 };
+
+bool replaced(int command) { return command != g_newest_command; }
+
+// When the source gave its last buffer. A camera another app takes only falls silent: ahcsrc posts no error for it.
+std::atomic<gint64> g_last_buffer_us{ 0 };
 
 void setLastError(const std::string &msg)
 {
@@ -115,39 +125,18 @@ const char *stateToStr(GstState state)
     }
 }
 
-void logBusMessages(GstBus *bus)
+using ParseMessage = void (*)(GstMessage *, GError **, gchar **);
+
+std::string messageText(GstMessage *msg, const char *kind, ParseMessage parse)
 {
-    if (!bus) return;
-    while (GstMessage *msg =
-             gst_bus_pop_filtered(bus, static_cast<GstMessageType>(GST_MESSAGE_ERROR | GST_MESSAGE_WARNING))) {
-        switch (GST_MESSAGE_TYPE(msg)) {
-        case GST_MESSAGE_ERROR: {
-            GError *err = nullptr;
-            gchar *dbg = nullptr;
-            gst_message_parse_error(msg, &err, &dbg);
-            const std::string line =
-              std::string("bus error: ") + (err ? err->message : "unknown") + " (" + (dbg ? dbg : "no debug") + ")";
-            appendLastError(line);
-            if (err) g_error_free(err);
-            if (dbg) g_free(dbg);
-            break;
-        }
-        case GST_MESSAGE_WARNING: {
-            GError *err = nullptr;
-            gchar *dbg = nullptr;
-            gst_message_parse_warning(msg, &err, &dbg);
-            const std::string line =
-              std::string("bus warning: ") + (err ? err->message : "unknown") + " (" + (dbg ? dbg : "no debug") + ")";
-            appendLastError(line);
-            if (err) g_error_free(err);
-            if (dbg) g_free(dbg);
-            break;
-        }
-        default:
-            break;
-        }
-        gst_message_unref(msg);
-    }
+    GError *err = nullptr;
+    gchar *dbg = nullptr;
+    parse(msg, &err, &dbg);
+    const std::string line =
+      std::string("bus ") + kind + ": " + (err ? err->message : "unknown") + " (" + (dbg ? dbg : "no debug") + ")";
+    if (err) g_error_free(err);
+    g_free(dbg);
+    return line;
 }
 
 void logBusMessagesWithWait(GstBus *bus, guint64 timeoutNanos)
@@ -158,43 +147,18 @@ void logBusMessagesWithWait(GstBus *bus, guint64 timeoutNanos)
 
     while (GstMessage *msg = gst_bus_timed_pop_filtered(bus, timeoutNanos, mask)) {
         switch (GST_MESSAGE_TYPE(msg)) {
-        case GST_MESSAGE_ERROR: {
-            GError *err = nullptr;
-            gchar *dbg = nullptr;
-            gst_message_parse_error(msg, &err, &dbg);
-            const std::string line =
-              std::string("bus error: ") + (err ? err->message : "unknown") + " (" + (dbg ? dbg : "no debug") + ")";
-            appendLastError(line);
-            if (err) g_error_free(err);
-            if (dbg) g_free(dbg);
+        case GST_MESSAGE_ERROR:
+            appendLastError(messageText(msg, "error", gst_message_parse_error));
             break;
-        }
-        case GST_MESSAGE_WARNING: {
-            GError *err = nullptr;
-            gchar *dbg = nullptr;
-            gst_message_parse_warning(msg, &err, &dbg);
-            const std::string line =
-              std::string("bus warning: ") + (err ? err->message : "unknown") + " (" + (dbg ? dbg : "no debug") + ")";
-            appendLastError(line);
-            if (err) g_error_free(err);
-            if (dbg) g_free(dbg);
+        case GST_MESSAGE_WARNING:
+            appendLastError(messageText(msg, "warning", gst_message_parse_warning));
             break;
-        }
-        case GST_MESSAGE_INFO: {
-            GError *err = nullptr;
-            gchar *dbg = nullptr;
-            gst_message_parse_info(msg, &err, &dbg);
-            const std::string line =
-              std::string("bus info: ") + (err ? err->message : "unknown") + " (" + (dbg ? dbg : "no debug") + ")";
-            __android_log_print(ANDROID_LOG_INFO, kTag, "%s", line.c_str());
-            if (err) g_error_free(err);
-            if (dbg) g_free(dbg);
+        case GST_MESSAGE_INFO:
+            logInfo(messageText(msg, "info", gst_message_parse_info).c_str());
             break;
-        }
-        case GST_MESSAGE_ASYNC_DONE: {
-            __android_log_print(ANDROID_LOG_INFO, kTag, "bus async-done");
+        case GST_MESSAGE_ASYNC_DONE:
+            logInfo("bus async-done");
             break;
-        }
         case GST_MESSAGE_STATE_CHANGED: {
             GstState oldState, newState, pending;
             gst_message_parse_state_changed(msg, &oldState, &newState, &pending);
@@ -213,6 +177,28 @@ void logBusMessagesWithWait(GstBus *bus, guint64 timeoutNanos)
     }
 }
 
+GstPadProbeReturn note_buffer(GstPad * /*pad*/, GstPadProbeInfo * /*info*/, gpointer /*data*/)
+{
+    g_last_buffer_us = g_get_monotonic_time();
+    return GST_PAD_PROBE_OK;
+}
+
+void watch_source(GstElement *pipeline)
+{
+    GstIterator *sources = gst_bin_iterate_sources(GST_BIN(pipeline));
+    GValue item = G_VALUE_INIT;
+    if (gst_iterator_next(sources, &item) == GST_ITERATOR_OK) {
+        GstPad *pad = gst_element_get_static_pad(GST_ELEMENT(g_value_get_object(&item)), "src");
+        if (pad) {
+            const auto buffers =
+              static_cast<GstPadProbeType>(GST_PAD_PROBE_TYPE_BUFFER | GST_PAD_PROBE_TYPE_BUFFER_LIST);
+            gst_pad_add_probe(pad, buffers, note_buffer, nullptr, nullptr);
+            gst_object_unref(pad);
+        }
+        g_value_unset(&item);
+    }
+    gst_iterator_free(sources);
+}
 const char *stateChangeReturnToStr(GstStateChangeReturn ret)
 {
     switch (ret) {
@@ -495,7 +481,8 @@ bool bind_overlay(GstElement *pipeline, ANativeWindow *window)
     return false;
 }
 
-GstStateChangeReturn wait_for_state(GstElement *element, GstState target, GstClockTime timeout)
+/// Waits for [target]; still ASYNC when the time runs out or a command newer than [command] comes.
+GstStateChangeReturn wait_for_state(GstElement *element, GstState target, GstClockTime timeout, int command)
 {
     GstStateChangeReturn ret = GST_STATE_CHANGE_ASYNC;
     guint64 timeoutMs = timeout / 1000000;// Convert nanoseconds to milliseconds
@@ -513,9 +500,7 @@ GstStateChangeReturn wait_for_state(GstElement *element, GstState target, GstClo
         if (current == target) { return GST_STATE_CHANGE_SUCCESS; }
 
         guint64 elapsedMs = (g_get_monotonic_time() / 1000) - startMs;
-        if (elapsedMs >= timeoutMs) {
-            break;// Timeout reached
-        }
+        if (elapsedMs >= timeoutMs || replaced(command)) break;
 
         // Small sleep to avoid busy-waiting
         g_usleep(pollIntervalMs * 1000);
@@ -571,6 +556,9 @@ extern "C" JNIEXPORT jboolean JNICALL
   Java_com_example_kataglyphis_1native_1inference_GStreamerNative_create(JNIEnv *env, jclass /*clazz*/, jobject surface)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
+    // A page that tries again makes a new texture; the pipeline drawing on the old window goes before the window does.
+    release_pipeline_unlocked();
+    release_window_unlocked();
     if (!surface) {
         setLastError("Surface is null");
         return JNI_FALSE;
@@ -605,11 +593,17 @@ extern "C" JNIEXPORT jstring JNICALL Java_com_example_kataglyphis_1native_1infer
 extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_setPipeline(
   JNIEnv *env,
   jclass /*clazz*/,
-  jstring pipelineStr)
+  jstring pipelineStr,
+  jint command)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     ensure_gst_init_unlocked();
     g_last_error.clear();
+
+    if (replaced(command)) {
+        setLastError(kReplaced);
+        return JNI_FALSE;
+    }
 
     if (!g_state.window) {
         setLastError("Window not created before setPipeline");
@@ -702,12 +696,12 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
 
     if (ret == GST_STATE_CHANGE_ASYNC) {
         // wait_for_state caps every wait at 15 s, so that is what a slow device or caps negotiation gets.
-        GstStateChangeReturn waitRet = wait_for_state(pipeline, GST_STATE_PAUSED, GST_SECOND * 15);
+        GstStateChangeReturn waitRet = wait_for_state(pipeline, GST_STATE_PAUSED, GST_SECOND * 15, command);
         __android_log_print(
           ANDROID_LOG_INFO, kTag, "setPipeline wait_for_state(PAUSED): %s", stateChangeReturnToStr(waitRet));
         ret = waitRet;
 
-        if (ret == GST_STATE_CHANGE_ASYNC) {
+        if (ret == GST_STATE_CHANGE_ASYNC && !replaced(command)) {
             setLastError("Pipeline still ASYNC after 15s - caps negotiation failed or source unavailable");
 
             // Try to get more detailed error info from bus
@@ -721,23 +715,19 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
 
     // Only accept SUCCESS or NO_PREROLL as valid results
     if (ret == GST_STATE_CHANGE_FAILURE || ret == GST_STATE_CHANGE_ASYNC) {
-        if (g_last_error.empty()) {
-            setLastError("Pipeline failed to reach PAUSED state");
-        } else {
-            appendLastError("Pipeline failed to reach PAUSED state");
-        }
+        appendLastError(replaced(command) ? kReplaced : "Pipeline failed to reach PAUSED state");
         gst_element_set_state(pipeline, GST_STATE_NULL);
         gst_object_unref(pipeline);
         return JNI_FALSE;
     }
 
+    watch_source(pipeline);
     g_state.pipeline = pipeline;
     return JNI_TRUE;
 }
 
-extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_play(
-  JNIEnv * /*env*/,
-  jclass /*clazz*/)
+extern "C" JNIEXPORT jboolean JNICALL
+  Java_com_example_kataglyphis_1native_1inference_GStreamerNative_play(JNIEnv * /*env*/, jclass /*clazz*/, jint command)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_state.pipeline) return JNI_FALSE;
@@ -745,7 +735,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
     __android_log_print(ANDROID_LOG_INFO, kTag, "play set_state(PLAYING): %s", stateChangeReturnToStr(ret));
 
     if (ret == GST_STATE_CHANGE_ASYNC) {
-        GstStateChangeReturn waitRet = wait_for_state(g_state.pipeline, GST_STATE_PLAYING, GST_SECOND * 10);
+        GstStateChangeReturn waitRet = wait_for_state(g_state.pipeline, GST_STATE_PLAYING, GST_SECOND * 10, command);
         __android_log_print(
           ANDROID_LOG_INFO, kTag, "play wait_for_state(PLAYING): %s", stateChangeReturnToStr(waitRet));
         ret = waitRet;
@@ -753,6 +743,10 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
 
     // A wait that ran out is no start: the page would show "Playing" over a pipeline that never got there.
     if (ret == GST_STATE_CHANGE_FAILURE || ret == GST_STATE_CHANGE_ASYNC) {
+        if (replaced(command)) {
+            setLastError(kReplaced);
+            return JNI_FALSE;
+        }
         setLastError(ret == GST_STATE_CHANGE_ASYNC ? "Pipeline still ASYNC after 10s on the way to PLAYING"
                                                    : "Failed to set pipeline to PLAYING");
         GstBus *bus = gst_element_get_bus(g_state.pipeline);
@@ -761,12 +755,49 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
         return JNI_FALSE;
     }
 
+    g_last_buffer_us = g_get_monotonic_time();
     return JNI_TRUE;
 }
 
-extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_pause(
+// Why the pipeline gives no more pictures, or null while it does; the page asks while it says "Playing".
+extern "C" JNIEXPORT jstring JNICALL
+  Java_com_example_kataglyphis_1native_1inference_GStreamerNative_failure(JNIEnv *env, jclass /*clazz*/, jint silentMs)
+{
+    std::lock_guard<std::mutex> lock(g_mutex);
+    if (!g_state.pipeline) return env->NewStringUTF("no pipeline");
+
+    std::string reason;
+    const auto ends = static_cast<GstMessageType>(GST_MESSAGE_ERROR | GST_MESSAGE_EOS);
+    GstBus *bus = gst_element_get_bus(g_state.pipeline);
+    while (GstMessage *msg = gst_bus_pop_filtered(bus, ends)) {
+        const bool error = GST_MESSAGE_TYPE(msg) == GST_MESSAGE_ERROR;
+        const std::string line =
+          error ? messageText(msg, "error", gst_message_parse_error) : std::string("the source ended");
+        logError(line.c_str());
+        // The first error is the cause; the ones after it only say that the stream stopped.
+        if (reason.empty()) reason = line;
+        gst_message_unref(msg);
+    }
+    gst_object_unref(bus);
+
+    const gint64 silent = (g_get_monotonic_time() - g_last_buffer_us) / 1000;
+    if (reason.empty() && silent > silentMs) {
+        reason = "no frame for " + std::to_string(silent) + " ms";
+        logError(reason.c_str());
+    }
+    return reason.empty() ? nullptr : env->NewStringUTF(reason.c_str());
+}
+
+// Numbers a new command, and ends the wait of the one that runs. Never takes g_mutex: the platform thread calls it.
+extern "C" JNIEXPORT jint JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_supersede(
   JNIEnv * /*env*/,
   jclass /*clazz*/)
+{ return ++g_newest_command; }
+
+extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1inference_GStreamerNative_pause(
+  JNIEnv * /*env*/,
+  jclass /*clazz*/,
+  jint command)
 {
     std::lock_guard<std::mutex> lock(g_mutex);
     if (!g_state.pipeline) return JNI_FALSE;
@@ -774,7 +805,7 @@ extern "C" JNIEXPORT jboolean JNICALL Java_com_example_kataglyphis_1native_1infe
     __android_log_print(ANDROID_LOG_INFO, kTag, "pause set_state(PAUSED): %s", stateChangeReturnToStr(ret));
 
     if (ret == GST_STATE_CHANGE_ASYNC) {
-        GstStateChangeReturn waitRet = wait_for_state(g_state.pipeline, GST_STATE_PAUSED, GST_SECOND * 10);
+        GstStateChangeReturn waitRet = wait_for_state(g_state.pipeline, GST_STATE_PAUSED, GST_SECOND * 10, command);
         __android_log_print(
           ANDROID_LOG_INFO, kTag, "pause wait_for_state(PAUSED): %s", stateChangeReturnToStr(waitRet));
         ret = waitRet;

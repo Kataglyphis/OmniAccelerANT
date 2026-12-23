@@ -42,11 +42,16 @@ gpu_deb_field_is() {
   return 1
 }
 
-# gpu_source_plugin_texts: OxidANT owns the AMD plugin's licence texts until the hub does; the exports keep its resolver on this repo's hub pin.
-gpu_source_plugin_texts() {
-  local repo
-  repo="$(cd "$GPU_SCRIPT_DIR/../.." && pwd)" || return 1
-  export KATAGLYPHIS_REPO_ROOT="$repo" ANTFRASTRUCTURE_DIR="${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}"
-  # shellcheck source=third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh
-  source "$repo/third_party/OxidANT/scripts/linux/lib/ort-runtime-bundle.sh"
+# gpu_candidate_packages <dir> <vendor> <arch>: sets the candidate's variant, provider and three package files; the caller has sourced the hub's gpu-profile-env.sh.
+gpu_candidate_packages() {
+  local facts machine deb
+  facts="$(gpu_target_facts "$2" "$3")" || exit 2
+  read -r machine deb GPU_PROVIDER <<< "$facts"
+  GPU_VARIANT="omni-accelerant-$2"
+  GPU_TARBALL="$(gpu_package_only "$2 $3 tarball" "$1/$GPU_VARIANT-linux-$3.tar.gz")" || exit 1
+  GPU_DEB="$(gpu_package_only "$2 $3 DEB" "$1/${GPU_VARIANT}_"*"_$deb.deb")" || exit 1
+  GPU_IMAGE="$(gpu_package_only "$2 $3 AppImage" "$1/$GPU_VARIANT-"*"-$machine.AppImage")" || exit 1
+  export GPU_PROVIDER GPU_VARIANT GPU_TARBALL GPU_DEB GPU_IMAGE
+  gpu_deb_field_is "$GPU_DEB" Architecture "$deb" || gpu_die 1 "DEB architecture does not match $3"
+  gpu_deb_field_is "$GPU_DEB" Package "$GPU_VARIANT" || gpu_die 1 "DEB package identity does not match $GPU_VARIANT"
 }

@@ -1,87 +1,34 @@
-/* The consent notice; javascript/cookies.js shows it until its button is pressed. */
+/* The consent notice; javascript/cookies.js shows it until its button is pressed. Its colours and its button are brand.css's. */
 #cookie-notice {
-	background-color: #ffffff;
-	color: #000000;
-	bottom: 0;
-	box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
-	-webkit-font-smoothing: antialiased;
 	display: none;
-	left: 0;
-	opacity: 0;
-	padding: 32px 0;
 	position: fixed;
-	width: 100%;
+	right: 1rem;
+	bottom: max(1rem, env(safe-area-inset-bottom));
 	z-index: 11;
+	box-sizing: border-box;
+	width: min(27rem, calc(100% - 2rem));
+	padding: 1.25rem;
+	border: 1px solid var(--kg-line);
+	border-radius: 14px;
+	background: var(--kg-panel);
+	box-shadow: 0 0.5rem 2rem color-mix(in srgb, #000 22%, transparent);
+	color: var(--kg-text);
+	font: 400 0.9375rem / 1.5 var(--brand-font-main);
 }
 
 #cookie-notice.show {
-	animation: fadein .5s cubic-bezier(.27, .89, .39, .95) .2s 1 forwards;
-	display: block;
-}
-
-@keyframes fadein {
-	0% {
-		opacity: 0;
-	}
-
-	to {
-		opacity: 1;
-	}
-}
-
-#cookie-notice .container {
-	align-items: center;
-	display: flex;
-	gap: 24px;
-	justify-content: space-between;
-	margin: 0 auto;
-	max-width: 1180px;
-	width: calc(100% - 48px);
+	display: grid;
+	gap: 1rem;
+	justify-items: start;
 }
 
 #message {
-	color: #4a4a4a;
-	font-size: 16px;
-	line-height: 1.5;
 	white-space: pre-line;
 }
 
-#cookie-consent {
-	background-color: var(--kPrimaryColor);
-	color: #ffffff;
-	align-items: center;
-	justify-content: center;
-	border: 0;
-	border-radius: 24px;
-	cursor: pointer;
-	display: inline-flex;
-	flex-shrink: 0;
-	font-family: inherit;
-	font-size: 14px;
-	font-weight: 700;
-	height: 40px;
-	padding: 0 32px;
-	line-height: 1.15;
-}
-
-/* A phone stacks the text above a full-width button instead of squeezing both into one row. */
+/* A phone gets the button in reach of the thumb. */
 @media (max-width: 600px) {
-	#cookie-notice {
-		padding: 16px 0;
-	}
-
-	#cookie-notice .container {
-		align-items: stretch;
-		flex-direction: column;
-		gap: 12px;
-		width: calc(100% - 32px);
-	}
-
-	#message {
-		font-size: 15px;
-	}
-
-	#cookie-consent {
-		width: 100%;
+	#cookie-notice.show {
+		justify-items: stretch;
 	}
 }

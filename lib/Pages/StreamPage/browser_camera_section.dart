@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
@@ -75,26 +76,37 @@ class _BrowserCameraSectionState extends State<BrowserCameraSection> {
   }
 
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 820),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Text(
-          AppLocalizations.of(context)!.cameraDetectionTitle,
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
-        DetectorBackendPicker(value: _detector, onChanged: _choose),
-        const SizedBox(height: 8),
-        CameraDetectionView(
-          key: ValueKey(('browser-camera', _detector)),
-          backend: _backend,
-          camera: widget.camera,
-          settings: widget.settings ?? browserDetectionSettings,
-          video: widget.video,
-        ),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 820),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: <Widget>[
+          Semantics(
+            header: true,
+            child: Text(
+              l10n.cameraDetectionTitle,
+              style: Theme.of(context).textTheme.headlineSmall,
+            ),
+          ),
+          CameraDetectionView(
+            key: ValueKey(('browser-camera', _detector)),
+            backend: _backend,
+            camera: widget.camera,
+            settings: widget.settings ?? browserDetectionSettings,
+            video: widget.video,
+          ),
+          DetailsTile(
+            title: l10n.inferenceDetails,
+            childrenPadding: const EdgeInsets.all(16),
+            children: <Widget>[
+              DetectorBackendPicker(value: _detector, onChanged: _choose),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -29,7 +29,7 @@ esac
 EOF
 cat > "${work}/bin/android-avd.sh" <<'EOF'
 #!/usr/bin/env bash
-printf 'avd %s\n' "$1" >> "${STUB_CALLS}"
+printf 'avd %s cores=%s\n' "$1" "${AVD_CORES:-}" >> "${STUB_CALLS}"
 [ "$1" = start ] && exit "${STUB_BOOT_RC:-0}"
 exit 0
 EOF
@@ -65,6 +65,8 @@ t_case "the app stays up as arm64-v8a, and the OK line says when a source first 
 t_assert_rc 0 emulator
 t_assert_contains "$(emulator 2>&1)" 'first PLAYING at 10:00:31.250'
 t_assert_contains "$(emulator 2>&1)" 'frame detection: ort on xnnpack'
+t_case "the emulator has the two cores that an arm64 app reads"
+t_assert_rc 0 grep -qx 'avd start cores=2' "${STUB_CALLS}"
 t_case "a source played, but no frame was detected (TP-W5.3)"
 t_assert_rc 1 emulator STUB_LOGCAT="${played}"
 t_assert_contains "$(emulator STUB_LOGCAT="${played}I flutter : frame detection: this APK ships no detector\n" 2>&1)" 'detected no frame'
@@ -97,6 +99,14 @@ t_case "a PLAYING before the last bus error does not excuse it"
 t_assert_rc 1 emulator STUB_LOGCAT="${healthy}I KataglyphisGStreamer: play set_state(PLAYING): SUCCESS\nE KataglyphisGStreamer: bus error: late\n"
 t_case "the app is gone after the wait"
 t_assert_rc 1 emulator STUB_PID=
+t_case "a dead app's report shows how its crash began, not only the other threads' stacks"
+tombstone="F DEBUG   : Cmdline: ${pkg}\nF DEBUG   : signal 6 (SIGABRT)\nF DEBUG   : Abort message: 'no such model'\nF DEBUG   :   #00 pc 0001 libfirst.so\n"
+others="$(seq 300 | sed 's/.*/F DEBUG   :   #01 pc 0002 libother.so\\n/' | tr -d '\n')"
+report="$(emulator STUB_PID= STUB_LOGCAT="${healthy}F DEBUG   : Cmdline: com.android.other\n${tombstone}${others}" 2>&1)"
+t_assert_contains "${report}" "Abort message: 'no such model'"
+t_assert_contains "${report}" 'libfirst.so'
+t_assert_rc 1 grep -q 'com.android.other' <<< "${report}"
+t_assert_contains "${report}" 'I flutter : frame detection: ort on xnnpack'
 t_case "the app crashed in Java while a pid lingers"
 t_assert_rc 1 emulator STUB_LOGCAT="E AndroidRuntime: FATAL EXCEPTION: main\nE AndroidRuntime: Process: ${pkg}, PID: 4242\n"
 t_case "the app took a fatal signal"

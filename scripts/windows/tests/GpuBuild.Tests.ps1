@@ -2,7 +2,8 @@
 
 Describe 'Windows GPU preflight' {
     BeforeAll {
-        Import-Module (Join-Path $PSScriptRoot '..\modules\WindowsGpuBuild.Common.psm1') -Force
+        . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
+        Import-BuildModule @('WindowsOrtPayload.Common', 'WindowsOrtGpu.Common', 'WindowsGpuBuild.Common')
         $script:workspace = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
         Import-Module (Join-Path $PSScriptRoot 'OmniTestFixtures.psm1') -Force
         Import-Module (Join-Path $PSScriptRoot '..\..\..\third_party\ANTfrastructure\windows\scripts\tests\TestHarness.psm1') -Function Invoke-WithTestFunction -ErrorAction Stop
@@ -18,30 +19,20 @@ Describe 'Windows GPU preflight' {
     BeforeEach {
         $script:oldCopy = Get-Item Function:\global:Copy-ChainOrtBeside -ErrorAction SilentlyContinue
         $script:oldLicense = Get-Item Function:\global:Copy-OrtWheelLicenses -ErrorAction SilentlyContinue
-        $script:oldRuntimeFile = Get-Item Function:\global:Get-ChainOrtRuntimeFile -ErrorAction SilentlyContinue
         $oxidant = Join-Path $TestDrive 'oxidant'
         $bin = Join-Path $TestDrive 'onnx\bin'
         New-GpuOxidantFixture -Oxidant $oxidant -Bin $bin
         foreach ($name in Get-GpuChainDllName) {
-            Set-Content -LiteralPath (Join-Path $bin $name) -Value 'fixture'
+            New-GpuImagePe -Path (Join-Path $bin $name) -Marker 1
         }
         function global:Copy-ChainOrtBeside { param($RequiredProvider) }
         function global:Copy-OrtWheelLicenses { param($ProviderDll, $DirectMlDll) }
-        function global:Get-ChainOrtRuntimeFile {
-            param($OnnxRoot, $Name)
-            foreach ($directory in 'bin', 'lib') {
-                $file = Join-Path $OnnxRoot "$directory\$Name"
-                if (Test-Path -LiteralPath $file -PathType Leaf) { return $file }
-            }
-            throw "Required ONNX Runtime DLL $Name is missing from $OnnxRoot"
-        }
     }
 
     AfterEach {
-        Remove-Item Function:\global:Copy-ChainOrtBeside, Function:\global:Copy-OrtWheelLicenses, Function:\global:Get-ChainOrtRuntimeFile -ErrorAction SilentlyContinue
+        Remove-Item Function:\global:Copy-ChainOrtBeside, Function:\global:Copy-OrtWheelLicenses -ErrorAction SilentlyContinue
         if ($script:oldCopy) { Set-Item Function:\global:Copy-ChainOrtBeside -Value $script:oldCopy.ScriptBlock }
         if ($script:oldLicense) { Set-Item Function:\global:Copy-OrtWheelLicenses -Value $script:oldLicense.ScriptBlock }
-        if ($script:oldRuntimeFile) { Set-Item Function:\global:Get-ChainOrtRuntimeFile -Value $script:oldRuntimeFile.ScriptBlock }
     }
 
     It 'keeps the CPU path independent of the new GPU capabilities' {
@@ -171,41 +162,6 @@ Describe 'Windows GPU preflight' {
         Get-ThrowMessage { Assert-WindowsGpuBuild -Provider directml -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'is missing'
         Set-Content -LiteralPath (Join-Path $oxidant 'crates\inference\Cargo.toml') -Value @('[package]', 'name = "old"')
         Get-ThrowMessage { Assert-WindowsGpuBuild -Provider directml -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'does not support strict'
-    }
-
-    It 'checks image architecture and selected wheel members before building' {
-        $oldArch = Get-Item Function:\global:Assert-PeTargetMachine -ErrorAction SilentlyContinue
-        $script:gpuImageProof = @{}
-        function global:Assert-PeTargetMachine { param($Path, $Arch, $Context) $script:gpuImageProof.Arch = $Arch; $script:gpuImageProof.Paths = $Path }
-        function global:Copy-OrtWheelLicenses {
-            param($OrtDll, $WheelDir, $Destination, $ProviderDll, $DirectMlDll)
-            $script:gpuImageProof.Core = $OrtDll
-            $script:gpuImageProof.Provider = @($ProviderDll | Where-Object { $null -ne $_ })
-            $script:gpuImageProof.Scratch = $Destination
-            $script:gpuImageProof.DirectMl = $DirectMlDll
-            if ($script:gpuImageProof.Reject) { throw 'wheel mismatch' }
-        }
-        try {
-            foreach ($provider in 'cuda', 'directml') {
-                Get-ThrowMessage { Assert-WindowsGpuImage -Provider $provider -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) -WheelDir 'wheel-store' -ScratchRoot $TestDrive } | Should -Be ''
-                $script:gpuImageProof.Arch | Should -Be 'amd64'
-                (Split-Path $script:gpuImageProof.Core -Leaf) | Should -Be 'onnxruntime.dll'
-                if ($provider -eq 'cuda') {
-                    @($script:gpuImageProof.Provider | ForEach-Object { Split-Path $_ -Leaf }) -join ',' | Should -Be 'onnxruntime_providers_shared.dll,onnxruntime_providers_cuda.dll'
-                } else {
-                    @($script:gpuImageProof.Provider | ForEach-Object { Split-Path $_ -Leaf }) -join ',' | Should -Be 'onnxruntime_providers_shared.dll'
-                    (Split-Path $script:gpuImageProof.DirectMl -Leaf) | Should -Be 'DirectML.dll'
-                }
-                Test-Path -LiteralPath $script:gpuImageProof.Scratch | Should -Be $false
-            }
-            $script:gpuImageProof.Reject = $true
-            Get-ThrowMessage { Assert-WindowsGpuImage -Provider cuda -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) -WheelDir 'wheel-store' -ScratchRoot $TestDrive } | Should -Match 'wheel mismatch'
-            Test-Path -LiteralPath $script:gpuImageProof.Scratch | Should -Be $false
-        } finally {
-            Remove-Item Function:\global:Assert-PeTargetMachine -ErrorAction SilentlyContinue
-            if ($oldArch) { Set-Item Function:\global:Assert-PeTargetMachine -Value $oldArch.ScriptBlock }
-            Remove-Variable -Name gpuImageProof -Scope Script -ErrorAction SilentlyContinue
-        }
     }
 
     It 'keeps the Windows GPU candidates x64, separately labelled and preflighted' {

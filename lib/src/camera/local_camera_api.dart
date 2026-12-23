@@ -97,13 +97,45 @@ abstract interface class LocalCamera {
   Future<List<CameraDevice>> list();
 
   /// Starts [deviceId], or the browser's default for `null`; throws [CameraRefused].
-  Future<CameraSize> open(String? deviceId);
+  /// `null` when a later [open] or [close] overtook it: the camera it brought is already off.
+  Future<CameraSize?> open(String? deviceId);
 
   /// The current frame, or `null` before the first frame; whoever detects in it takes it over.
   Future<CameraFrame?> grab();
 
-  /// Stops every track, so the camera light goes out.
+  /// Stops every track, so the camera light goes out, a pending [open]'s included.
   Future<void> close();
+}
+
+/// The one stream a camera holds. A browser answers a request late, after a permission prompt, so a
+/// later [open] or [close] has to stop the stream an earlier request still brings.
+class HeldStream<S> {
+  HeldStream(this.stop);
+
+  final void Function(S stream) stop;
+  S? _stream;
+  int _turn = 0;
+
+  S? get stream => _stream;
+
+  /// Stops what is held, then holds what [request] brings; `null` when it was overtaken.
+  Future<S?> open(Future<S> Function() request) async {
+    close();
+    final int turn = _turn;
+    final S stream = await request();
+    if (turn != _turn) {
+      stop(stream);
+      return null;
+    }
+    return _stream = stream;
+  }
+
+  void close() {
+    _turn++;
+    final S? held = _stream;
+    _stream = null;
+    if (held != null) stop(held);
+  }
 }
 
 /// Frames per second over the last [window] frames.

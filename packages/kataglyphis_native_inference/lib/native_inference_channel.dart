@@ -88,6 +88,14 @@ const List<PluginMethod> kNativeInferenceMethods = <PluginMethod>[
     },
   ),
   PluginMethod(
+    'pipelineFailure',
+    arguments: 'int milliseconds without a frame that count as one',
+    result: 'String why no more pictures come, or null while they do',
+    errors: {
+      PluginPlatform.android: ['bad_args', 'no_controller', 'command_failed'],
+    },
+  ),
+  PluginMethod(
     'diagnose',
     arguments: 'none',
     result: 'String',
@@ -170,6 +178,10 @@ abstract final class NativeInferenceChannel {
   static Future<void> stop() => channel.invokeMethod<void>('stop');
 
   static Future<String?> diagnose() => channel.invokeMethod<String>('diagnose');
+
+  /// Why the playing pipeline gives no more pictures, such as [silence] without one; null while they come (Android).
+  static Future<String?> pipelineFailure(Duration silence) =>
+      channel.invokeMethod<String>('pipelineFailure', silence.inMilliseconds);
 
   static Future<void> setColor(int r, int g, int b) =>
       channel.invokeMethod<void>('setColor', <int>[r, g, b]);

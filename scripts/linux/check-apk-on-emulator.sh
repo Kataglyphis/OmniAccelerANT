@@ -44,7 +44,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-android-avd.sh start
+# An arm64 app reads two cores in /proc/cpuinfo here; if sysfs has more, the image's ONNX Runtime dies as it loads (TP-W5.3).
+AVD_CORES=2 android-avd.sh start
 # -g grants the camera, so the Stream page's start runs the plugin's create, its JNI and gst_init.
 "$adb" -s "$serial" install -r -g --abi arm64-v8a "$apk"
 
@@ -82,9 +83,11 @@ crash_pattern="Process: ${package}|ANR in ${package}|ndk_translation: Undefined 
 crashes="$(grep -E -B2 "$crash_pattern" "$logcat" || true)"
 if [ -z "$pid" ] || [ -n "$crashes" ]; then
   printf '%s\n' "$crashes" >&2
-  # A dead pid leaves the crash unmatched above; the app's, crash and tombstone lines say why, the last 40 rarely do.
-  printf -- '--- logcat, the app'"'"'s and crash lines, last 80\n' >&2
-  grep -E " flutter |KataglyphisGStreamer|onnxruntime|oxidant|Fatal signal|DEBUG   :|ndk_translation|AndroidRuntime|lowmemorykiller|${package}" "$logcat" | tail -n 80 >&2 || true
+  # A tombstone opens with the signal, the abort message and the crashed thread; every other thread's stack follows.
+  printf -- '--- logcat, the app'"'"'s tombstone, first 90\n' >&2
+  awk -v app="Cmdline: ${package}" 'index($0, app) { found = 1 } found && /DEBUG +:/ && shown++ < 90' "$logcat" >&2
+  printf -- '--- logcat, the app'"'"'s lines, last 60\n' >&2
+  grep -E " flutter |KataglyphisGStreamer|onnxruntime|oxidant|Fatal signal|ndk_translation|AndroidRuntime|lowmemorykiller|${package}" "$logcat" | grep -vE 'DEBUG +:' | tail -n 60 >&2 || true
   fail "$package did not stay up ${seconds}s on ${serial} (pid '${pid}')"
 fi
 # An APK whose library cannot load, or whose create fails, stays up too: the plugin's own lines decide.

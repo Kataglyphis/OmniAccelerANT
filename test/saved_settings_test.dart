@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/main.dart';
 import 'package:omni_accelerant/settings/saved_settings.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
+import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/src/storage/text_store_io.dart';
 
 /// A store whose writes always fail, as a read-only disk's would.
@@ -20,6 +21,17 @@ class _ReadOnly extends FileTextStore {
   @override
   Future<void> write(String text) async =>
       throw const FileSystemException('read-only');
+}
+
+/// A store without a disk: a widget test's fake clock cannot wait for one.
+class _Memory implements TextStore {
+  String? _text;
+
+  @override
+  Future<String?> read() async => _text;
+
+  @override
+  Future<void> write(String text) async => _text = text;
 }
 
 // The settings and the fonts load off the fake clock; real time lets them finish.
@@ -158,13 +170,16 @@ void main() {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
+    tester.platformDispatcher.platformBrightnessTestValue = Brightness.dark;
+    addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
 
-    final SavedSettingsController first = (await tester.runAsync(
-      () => SavedSettingsController.load(store),
-    ))!;
+    final TextStore memory = _Memory();
+    final SavedSettingsController first = await SavedSettingsController.load(
+      memory,
+    );
     await tester.pumpWidget(App(saved: first));
     await _settle(tester);
-    expect(_materialApp(tester).themeMode, ThemeMode.dark);
+    expect(_materialApp(tester).themeMode, ThemeMode.system);
     final MaterialApp before = _materialApp(tester);
     final Locale other = before.supportedLocales.firstWhere(
       (Locale l) => l.languageCode != before.locale!.languageCode,
@@ -182,13 +197,12 @@ void main() {
     await _settle(tester);
     expect(_materialApp(tester).themeMode, ThemeMode.light);
     expect(_materialApp(tester).locale, other);
-    await tester.runAsync(() => first.saved);
 
     // A restart: a new widget tree from what the store holds.
     await tester.pumpWidget(const SizedBox());
-    final SavedSettingsController second = (await tester.runAsync(
-      () => SavedSettingsController.load(store),
-    ))!;
+    final SavedSettingsController second = await SavedSettingsController.load(
+      memory,
+    );
     await tester.pumpWidget(App(key: UniqueKey(), saved: second));
     await _settle(tester);
     expect(_materialApp(tester).themeMode, ThemeMode.light);

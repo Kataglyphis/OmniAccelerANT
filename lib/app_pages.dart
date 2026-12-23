@@ -8,6 +8,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/camera_settings_page.dart';
 import 'package:omni_accelerant/Pages/DevicePage/device_page.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
+import 'package:omni_accelerant/Pages/StreamPage/hosted_stream_page.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
@@ -71,11 +72,27 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.camera_enhance_outlined,
     selectedIcon: Icons.camera_enhance,
     label: (l10n) => l10n.stream,
+    runsOn: {
+      AppTarget.desktop,
+      AppTarget.web,
+      AppTarget.board,
+      AppTarget.mobile,
+    },
     build: (footer, app, blog) => StreamPage(
       footer: footer,
       appAttributes: app,
       webrtcSettings: blog.webrtcSettings,
     ),
+  ),
+  // The same address on the public site, where no ObservANT streams: the visitor's own camera.
+  AppPage(
+    route: '/stream',
+    icon: Icons.camera_enhance_outlined,
+    selectedIcon: Icons.camera_enhance,
+    label: (l10n) => l10n.cameraSettingsNav,
+    runsOn: {AppTarget.hosted},
+    build: (footer, app, blog) =>
+        HostedStreamPage(footer: footer, appAttributes: app),
   ),
   AppPage(
     route: '/cameraSettings',
@@ -93,7 +110,7 @@ final List<AppPage> appPages = <AppPage>[
     selectedIcon: Icons.usb,
     label: (l10n) => l10n.deviceNav,
     // TP-W8.5: Web Serial in the browser; Android has no serial port, the board's plain-HTTP page no Web Serial.
-    runsOn: {AppTarget.desktop, AppTarget.web},
+    runsOn: {AppTarget.desktop, AppTarget.web, AppTarget.hosted},
     build: (footer, app, blog) =>
         DevicePage(footer: footer, appAttributes: app),
   ),
@@ -103,7 +120,12 @@ final List<AppPage> appPages = <AppPage>[
     selectedIcon: Icons.smart_toy,
     label: (l10n) => l10n.aiPlaygroundNav,
     // The board's page has no ORT Web, model mirror or HTTPS, so no local model (TP-W8.7).
-    runsOn: {AppTarget.desktop, AppTarget.web, AppTarget.mobile},
+    runsOn: {
+      AppTarget.desktop,
+      AppTarget.web,
+      AppTarget.hosted,
+      AppTarget.mobile,
+    },
     build: (footer, app, blog) =>
         AiPlaygroundPage(footer: footer, appAttributes: app),
   ),

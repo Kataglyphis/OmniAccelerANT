@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 
 <head>
     <!--
@@ -20,6 +20,7 @@
     <meta charset="UTF-8">
     <!-- Without it a phone lays the loading screen and cookie notice out at 980 px, like a desktop; Flutter sets its own once it runs. -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <meta content="IE=Edge" http-equiv="X-UA-Compatible">
     <meta name="description"
         content="Cross-platform AI inference: a Flutter frontend over a Rust core, with live GStreamer WebRTC object detection.">
@@ -55,45 +56,24 @@
     <title>OmniAccelerANT</title>
     <link rel="manifest" href="manifest.json">
 
-    <link rel="stylesheet" type="text/css" href="css/cookie.css">
-    <link rel="stylesheet" type="text/css" href="css/loading_animation.css">
-    <style>
-        :root {
-            --kPrimaryColor: rgb(105, 240, 174);
-        }
-    </style>
-
+    <link rel="stylesheet" href="css/brand.css">
+    <link rel="stylesheet" href="css/cookie.css">
 </head>
 
 <body>
-    <div>
-        <!-- Cookie notice -->
-        <section id="cookie-notice">
-            <div class="container">
-                <div id="message"></div>
-                <button id="cookie-consent">Okay</button>
-            </div>
-        </section>
+    <!-- The shared shell (ANTfrastructure shared/web/); ANThology's app shell removes the start screen once it has drawn a page behind it. -->
+    <section id="cookie-notice" aria-label="Cookies">
+        <div id="message"></div>
+        <button id="cookie-consent" class="kg-button kg-button--primary">Okay</button>
+    </section>
+    <div class="loading kg-boot">
+        <kg-sky azimuth="-60" elevation="25"></kg-sky>
+        <div id="loading-message" role="status"></div>
     </div>
-
-    <div id="background-animation"></div>
-
-    <div class="loading">
-        <div class="loader"></div>
-        <div id="loading-message"></div>
-    </div>
-
-    <!-- The shared shell (ANTfrastructure shared/web/); main() removes the overlay through ANThology's dismissBootOverlay(). -->
+    <script src="javascript/sky-compass.js"></script>
     <script src="javascript/utils.js"></script>
     <script src="javascript/cookies.js"></script>
     <script src="javascript/init.js"></script>
-    <script>
-        if (!window.SharedArrayBuffer) {
-            console.warn('SharedArrayBuffer nicht verfügbar');
-        } else {
-            console.log('SharedArrayBuffer verfügbar');
-        }
-    </script>
     <!-- Load ESM and attach to window -->
     <script type="module">
         import GstWebRTCAPI from './javascript/webrtc/gstwebrtc-api-3.0.0.esm.js';

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:anthology/Testing/real_fonts.dart';
+import 'package:omni_accelerant/Pages/StreamPage/plugin_pipeline_controller.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 
@@ -32,6 +33,9 @@ class _FakePlugin {
   final List<MethodCall> calls = <MethodCall>[];
   String? _source;
 
+  /// Why no more pictures come; null while they do. Its checks are not in [calls]: they follow the clock.
+  String? silence;
+
   List<String> get methods => <String>[
     for (final MethodCall c in calls) c.method,
   ];
@@ -49,6 +53,7 @@ class _FakePlugin {
       detectionCalls.add(call.method);
       return null;
     }
+    if (call.method == 'pipelineFailure') return silence;
     calls.add(call);
     if (refused.contains(call.method)) {
       throw PlatformException(
@@ -132,6 +137,15 @@ String _stop(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
         .stopButton;
 
+/// The line under the picture: the pipeline's phase in words.
+String _status(WidgetTester tester) => tester
+    .widget<Text>(find.byKey(const Key('playback-status'), skipOffstage: false))
+    .data!;
+
+String _stopped(WidgetTester tester) =>
+    AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
+        .cameraStopped;
+
 String _openSettings(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!
         .openSettingsButton;
@@ -195,7 +209,7 @@ void main() {
   testWidgets(
     'the plugin\'s command_failed falls back with the texts a device sends',
     (WidgetTester tester) async {
-      // The exception's text and getLastError(), as the plugin joins them (gstreamer_native.cpp:406 and :702).
+      // The exception's text and getLastError(), as the plugin joins them (both in gstreamer_native.cpp).
       final _FakePlugin plugin = _FakePlugin(
         commandFailures: <String, (String, String)>{
           'ahcsrc': (
@@ -299,7 +313,7 @@ void main() {
     await tester.tap(find.text(_stop(tester)));
     await tester.pump();
     expect(plugin.methods, <String>['stop']);
-    expect(find.text('Paused'), findsOneWidget);
+    expect(_status(tester), _stopped(tester));
 
     await unmountApp(tester);
   }, variant: android);
@@ -364,6 +378,64 @@ void main() {
     variant: android,
   );
 
+  testWidgets('a camera that stops is told, and Retry starts it again', (
+    WidgetTester tester,
+  ) async {
+    final _FakePlugin plugin = _FakePlugin();
+    await pumpGranted(tester, plugin);
+    expect(find.text(_retry(tester)), findsNothing);
+
+    plugin.silence = 'no frame for 5012 ms';
+    await tester.pump(PluginPipelineController.checkEvery);
+    await tester.pump();
+    expect(
+      find.text('The picture stopped: no frame for 5012 ms'),
+      findsOneWidget,
+    );
+    expect(_status(tester), _stopped(tester));
+
+    plugin
+      ..silence = null
+      ..calls.clear();
+    await tester.tap(find.text(_retry(tester)));
+    await tester.pump();
+    expect(plugin.methods, <String>['stop', 'setPipeline', 'play']);
+    expect(find.text('Playing'), findsOneWidget);
+
+    await unmountApp(tester);
+  }, variant: android);
+
+  testWidgets('in the background the page gives the camera back', (
+    WidgetTester tester,
+  ) async {
+    final _FakePlugin plugin = _FakePlugin();
+    await pumpGranted(tester, plugin);
+    plugin.calls.clear();
+
+    <AppLifecycleState>[
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump();
+    expect(plugin.methods, <String>['stop']);
+
+    // In a split screen the return can end here, with the focus in the other app.
+    <AppLifecycleState>[
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+    ].forEach(tester.binding.handleAppLifecycleStateChanged);
+    await tester.pump();
+    expect(plugin.methods, <String>['stop', 'setPipeline', 'play']);
+    expect(find.text('Playing'), findsOneWidget);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(plugin.methods, hasLength(3), reason: 'it plays already');
+
+    await unmountApp(tester);
+  }, variant: android);
+
   testWidgets(
     'a pause the plugin refuses is reported and the stream plays on',
     (WidgetTester tester) async {
@@ -372,7 +444,7 @@ void main() {
 
       await tester.tap(find.text('Pause'));
       await tester.pump();
-      expect(find.text('Play/Pause error: pause refused'), findsOneWidget);
+      expect(find.textContaining('pause refused'), findsOneWidget);
       expect(find.text('Playing'), findsOneWidget);
 
       await unmountApp(tester);
@@ -387,8 +459,11 @@ void main() {
       await pumpGranted(tester, plugin);
 
       expect(plugin.methods, <String>['create', 'setPipeline']);
-      expect(find.text('Pipeline error: setPipeline refused'), findsOneWidget);
-      expect(find.text('Paused'), findsOneWidget);
+      expect(
+        find.text('This video source does not work: setPipeline refused'),
+        findsOneWidget,
+      );
+      expect(_status(tester), _stopped(tester));
 
       await unmountApp(tester);
     },
@@ -406,7 +481,10 @@ void main() {
     await tester.tap(find.text('Camera (ahc2src)'));
     await tester.pump();
     expect(plugin.methods, isNot(contains('diagnose')));
-    expect(find.text('Pipeline error: no element "ahc2src"'), findsOneWidget);
+    expect(
+      find.text('This video source does not work: no element "ahc2src"'),
+      findsOneWidget,
+    );
 
     await unmountApp(tester);
   }, variant: android);
@@ -555,7 +633,7 @@ void main() {
 
     expect(plugin.methods, isEmpty);
     expect(
-      find.textContaining('WebRTC view is only available in the web build'),
+      find.text('The WebRTC stream plays only in the web app.'),
       findsOneWidget,
     );
 

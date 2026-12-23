@@ -19,11 +19,11 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 
 | Feature | Windows x64 (CPU) | Windows x64 NVIDIA (CUDA) | Windows x64 AMD (DirectML) | Windows arm64 (CPU) | Linux x64 (CPU) | Linux arm64 (CPU) | Linux x64 NVIDIA (CUDA) | Linux x64 AMD (MIGraphX) | Web /app/ (WASM, WebGPU) | ObservANT board page (CPU) | Android arm64 (CPU) |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| C1 Camera source | yes | no | no | yes | yes | part | no | no | yes | yes | no |
+| C1 Camera source | yes | no | no | yes | yes | part | no | no | yes | yes | yes |
 | C2 Detector contract | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
-| C3 Overlay | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
+| C3 Overlay | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C4 Class and score controls | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| C5 Provenance | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
+| C5 Provenance | yes | no | no | yes | yes | yes | no | no | yes | yes | yes |
 | C6 EP choice | part | no | no | part | yes | part | no | no | yes | no | no |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | C8 Still image | yes | no | no | yes | yes | yes | no | no | yes | n/a | no |
@@ -38,9 +38,9 @@ and GPU steps (TP-W1.5) land. Widget tests run on the Dart VM and count for ever
 | A7 Model delivery | part | no | no | part | yes | part | no | no | yes | n/a | no |
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | F1 Navigation by capability | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
+| F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | part |
 | F3 Translated, saved appearance | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| F4 EP and model chip | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
+| F4 EP and model chip | yes | no | no | yes | yes | yes | no | no | yes | yes | part |
 | F5 Model management | no | no | no | no | yes | no | no | no | yes | no | no |
 | F6 Agent UI | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | F7 Shared status widgets | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -56,10 +56,10 @@ The rows that close the `part` and `no` cells:
 - **TP-W2.2**: A7 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD; F5 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, ObservANT board page, Android arm64
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64; F4 on Android arm64; F6 on Android arm64
 - **TP-W4.3**: C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD
-- **TP-W5.3**: C1 on Android arm64; C2 on Android arm64; C3 on Android arm64; C4 on Android arm64; C5 on Android arm64; C6 on Android arm64; C7 on Android arm64; C8 on Android arm64; F2 on Android arm64; F4 on Android arm64
 - **TP-W5.4**: C1 on Linux arm64
 - **TP-W5.7**: C9 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, ObservANT board page
 - **TP-W5.9**: C6 on ObservANT board page
+- **TP-W5.10**: C2 on Android arm64; C4 on Android arm64; C6 on Android arm64; C7 on Android arm64; C8 on Android arm64; F2 on Android arm64
 - **TP-W6.4**: A5 on Android arm64; A8 on Android arm64
 - **TP-W6.6**: A6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, ObservANT board page, Android arm64
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
@@ -81,6 +81,7 @@ Not applicable, with the approval:
 - **Linux arm64 NVIDIA:** not supported (owner, 2026-11-30). It has no lane and no release.
 - **The ObservANT boards** (Pi 3, 4, 5, Zero 2 W, riscv64) run the board page's column. Their package checks are in
   [The ObservANT package](observant-packaging.md#tests).
-- **The ESP32 firmware** is a C9 peer, not an app target. Its CI build is TP-W1.7.
+- **The ESP32 firmware** is a C9 peer, not an app target. `firmware.yml` builds it. That lane is started by hand
+  until the CI image carries the toolchains.
 - Hailo is experimental, as the owner decided. It gets a column once a device has run it; see
   [Hailo](platforms.md#hailo).

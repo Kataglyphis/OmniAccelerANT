@@ -5,6 +5,45 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — the generated localizations follow Flutter 3.50.2
+
+- `lib/l10n/app_localizations.dart` is the file Flutter 3.50.2 writes. Before, `flutter pub get` on the next CI image
+  changed the tracked file, and the image's acceptance refuses a consumer that changes its own sources.
+
+### 2026-12-22 — the GPU package checks run on the hub's functions
+
+- `verify-gpu-candidate.sh`, `profile-gpu-packages.sh` and `gpu-profile-metadata.py` use ANTfrastructure's checks for
+  finished packages. All three formats now go through one proof and one loop.
+- A packaged program sees no inherited `KATAGLYPHIS_*`, `ORT_*`, `MIGRAPHX_*` or `GST_*` setting at all. Before, a list
+  named the ones to clear.
+- `verify_detector_model.py` is gone: the hub's `verify_locked_files.py` checks the model files. It checks every file
+  that OxidANT's `models.lock` pins, not only the first model's three.
+- `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
+  `DirectML.dll`, and it needs no scratch folder.
+
+### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
+
+- `web.yml` installs the ObservANT MSIX on the x64 runner and on `windows-11-arm`, starts it through its alias and
+  removes it. Until now CI only read the package, since a container cannot install one.
+- `Test-OmniAccelerANTInstallers.ps1`, `Test-ObservANTWindows.ps1` and `Test-ObservANTMsix.ps1` install and remove
+  through ANTfrastructure's shared modules. The copies here are gone.
+- `Test-ObservANTMsix.ps1 -Install` therefore runs on a hosted runner only, no longer on a desktop.
+- A `-testcert.cer` that did not sign the MSIX beside it fails the check.
+- A failed uninstall now prints the end of its log, as a failed install did.
+
+### 2026-12-22 — the Android lane's emulator has two cores
+
+- The app died there while `libonnxruntime.so` loaded. An arm64 app reads two cores in `/proc/cpuinfo` on that emulator,
+  and with more in sysfs the image's ONNX Runtime writes through a null pointer (ANTfrastructure#1033).
+- With two cores the app stays up, and its detector ran on that emulator for the first time: `ort on xnnpack` (run
+  51187118110, TP-W5.3). What Android's camera page still lacks is TP-W5.10.
+
+### 2026-12-22 — the AMD plugin's licence texts come from the hub
+
+- `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
+  refuse links, empty files and anything extra beside the texts.
+- In an AMD package the texts now sit in `licenses/onnxruntime-ep-amdgpu/licenses/`, beside `provenance.txt`.
+
 ### 2026-12-22 — a profiling page in debug and profile builds
 
 - The desktop rail has a *Profiling* page in debug and profile builds. It records each frame's build and raster time,
@@ -13,6 +52,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Release builds hold neither the page nor its recorder. `scripts/linux/check-no-profiling.sh` looks for its marker in
   the release `libapp.so` and APK, and as the positive control in the performance test's profile build.
 - `app-page-routes.sh` also reads a page that the table adds behind an `if`.
+
+### 2026-12-22 — a server address may end in a slash in the web chat
+
+- The web build asked for `//v1/chat/completions` when the server's address ended in `/`, which many servers refuse.
 
 ### 2026-12-22 — a failed Approve or Deny keeps the question
 
@@ -41,10 +84,54 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   Stream page, and lists the slowest single ones. It runs a second session for that and needs no recording.
 - A graphics card computes on its own, so there the page says that its operations show only the time to hand them over.
 
+### 2026-12-22 — the emulator check shows how the app crashed
+
+- When the app dies on the emulator, the check prints how its crash report begins: the signal, the abort message and the
+  crashed thread. It printed the last 80 lines, and those are the other threads' stacks.
+
+### 2026-12-22 — a board's power, measured at the wall
+
+- `scripts/linux/observant/bench/plug_power.py` runs a command and averages what a smart plug with Tasmota shows
+  meanwhile. It only reads the plug, and it warns when the plug was never calibrated.
+- On the SpacemiT K3 one detection takes the A100 cores 2.2 J, and the X100 cores 5.7 J. The whole board draws 13 W at
+  rest (`docs/source/camera-performance.md`, *What the K3 draws*).
+
+### 2026-12-22 — fair board comparisons, and the SpacemiT K3's AI cores
+
+- `scripts/linux/observant/bench/model.sh` takes thread counts in `BENCH_THREADS`. ObservANT uses two threads on every
+  board, so the published times compared equal settings, not each board's best. With seven threads the K3 needs 281 ms
+  instead of 597 ms, about as long as a Raspberry Pi 5 (`docs/source/camera-performance.md`, *Comparing boards fairly*).
+- `scripts/linux/observant/bench/k3-ai-cores.sh` times a detector on both kinds of K3 cores: 232 ms for our ONNX Runtime
+  on the X100 cores, 100 ms for SpacemiT's provider on the A100 cores. ObservANT still runs on the X100 cores.
+- `scripts/linux/observant/bench/half_precision.py` writes the half-precision model and fills in the `Clip` limits that
+  SpacemiT's provider needs.
+
+### 2026-12-22 — the Linux Pester run needs no image
+
+- The pull request job that runs the Windows scripts' tests on Linux checks out the repository on the bare runner. It
+  pulled the 39 GB family image first: nine minutes for a test run of ten seconds.
+
+### 2026-12-22 — only valid addresses from another camera
+
+- The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
+  broke the page. It now uses only plain `http://` or `https://` origins, each once.
+
+### 2026-12-22 — newer OxidANT and ANThology
+
+- The pins of OxidANT and ANThology move. The new OxidANT brings AWS-LC (its TLS now uses `aws-lc-rs`)
+  and tract 0.23.11, so the third-party licence list is regenerated and `cargo-policy.json` takes over OxidANT's
+  reviewed entries and licence texts for them.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
   regenerated for the new versions.
+
+### 2026-12-22 — the web chat ends a request it refuses
+
+- When a server's answer is refused, such as an error chunk or a line over the limit, the web chat now aborts the
+  request. Before, the response stayed open and the server went on generating. The fix is ANTfrastructure's; the hub
+  pin and the copied `web/javascript/endpoint-generate.mjs` move to it.
 
 ### 2026-12-22 — the container wrapper is the hub's template
 
@@ -56,6 +143,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `ort-runner-suite` job is now ANTfrastructure's `cmake-product-pester.yml` on `windows-11-arm`. The x64 lane's suite
   step drops its `version:` line, and its named model-lock step reads the pin from the hub's `versions.env`.
 
+### 2026-12-22 — Android gives the video window back
+
+- Each new video texture on Android kept the native window of the one before, for example when the camera page tried a
+  failed start again. The plugin now stops the old pipeline and releases its window first.
+- `test-android-gstreamer-native.sh` compiles the plugin's Android pipeline code for Linux and runs it on real
+  GStreamer, with stand-ins for Android's window, log and JNI strings.
+
 ### 2026-12-22 — a finer look, from ANThology
 
 - The app takes ANThology's `editorialTheme`, still seeded by the chosen colour: flat surfaces with hairline outlines,
@@ -65,21 +159,113 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   text, and the command palette filters as you type where it used to throw.
 - The first visit no longer downloads Roboto's two italic faces (144 KB); Flutter slants Roboto itself.
 
+### 2026-12-22 — the full run's web and arm64 findings
+
+- The weekly run of all lanes found two tests that Chrome cannot run: one reads source files with `dart:io`, the other
+  expected no serial port where Chrome has Web Serial. Both name their platform now, and a test on every pull request
+  finds a file that reads through `dart:io` without saying so.
+- The arm64 packages work on a clean Ubuntu, but their check failed on `libcamera`, which stays the host's on purpose.
+  The workflow names it, and the hub's action lets it pass.
+
+### 2026-12-22 — the AI pages start somewhere
+
+- Chat, Agent, Images and Speech share one heading with a switch between them, and each build shows only what it runs.
+  The two links above the chat are gone.
+- An empty conversation says what to do first: the model to load and what it is good for, then questions to try. After
+  the first message the model moves under *Model and settings*. A message typed before a model was there used to vanish;
+  now the field is shut until something can answer.
+- The agent answers in the chat's frame, under the question it was asked, and *New conversation* works for it too.
+- The Images page keeps the picture, its boxes and what was found together, side by side in a wide window, and has an
+  example picture. It used to draw the last picture's boxes over the next one. The build's figures are under *Technical
+  details*.
+- Every page that draws boxes names them in the page's language. Two names at the same corner stand one under the other;
+  they used to cover each other.
+- On the public site the rail starts with *Camera*: detection on the visitor's own camera. The figures and filters stand
+  beside the picture, and until the first frame has been looked at the page says that the model loads. The page used to
+  open on an ObservANT address and a stream that nothing there could send. Whoever has an ObservANT at home connects it
+  in a closed line below. Its settings are no longer on that site's rail, for they work only on the camera's own page.
+- The Images page leads to the live camera with *Detect on my camera*.
+- An error says what happened and what to do, with the technical message small under it. When the browser's model
+  cannot be planned, *Try again* asks once more.
+- Fixed: with Qwen3 saved as the browser's model, a late answer for SmolLM2 could show SmolLM2's size.
+- The Device page is in German and English throughout and says what the board is for. *Connect* waits for a port, and a
+  browser that knows no board yet offers *Add a board* first.
+- The rail's last entry but one is *Blog*, for it lists the posts; it was called *Homepage*, and the app opens on the AI
+  page. Its cards and the layout of *About me* are ANThology's, which the blog at jonasheinle.de shows too.
+- On a phone the bottom bar marks *AI* while the Images or Speech page is open. It marked *Stream*.
+- The app opens in the visitor's light or dark scheme until they pick one. Its start screen and cookie notice are
+  ANTfrastructure's shared ones and follow it, and the app bar links the documentation. The start screen stays until the
+  first page is drawn, so no white page flashes in between.
+- The installed web app turns with the device; it was locked to portrait.
+
+### 2026-12-22 — the browser camera turns off when you leave it
+
+- The image page's browser camera stops when you go to another page of the app. It no longer stays on when you leave
+  or press Start twice while the browser is still asking, and switching cameras no longer runs two detection loops.
+- A camera that fails to open, or to give a frame, now says why instead of stopping without a word.
+
 ### 2026-12-22 — the GPU installer profile extracts through the hub
 
 - `profile_gpu_installers.py` checks and extracts the MSI and MSIX with the hub's `windows_installer_payload.py`, and
   both GPU scripts run processes through `windows_gpu_process.py`. `gpu_process.py`, its test and the profiler's own
   ZIP and disk checks are gone. The hub's MSI extraction also quotes a target path with spaces, which this copy did not.
 
+### 2026-12-22 — on Android the last press on the Stream page wins
+
+- Two quick presses on video sources no longer fight: the first one's failure used to replace the second choice. A
+  stop during a slow start ends it too.
+- The line under the picture says *Starting* and *Stopped*, not only *Playing* and *Paused*. It and the pipeline's
+  error messages are translated.
+- `PluginPipelineController` holds the pipeline's state and its fallback, which were the page's own code. Its tests
+  need neither the app nor real time.
+
+### 2026-12-22 — the catalog model tests have time to download
+
+- The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
+  nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
+
+### 2026-12-22 — on Android the Stream page notices a camera that stops
+
+- While the page says *Playing* it asks the plugin every 2 s whether pictures still come. An error, the end of the
+  source or 5 s without a frame ends that with a message and *Retry*. Android's camera source tells nobody when another
+  app takes the camera, so the silence is the only sign.
+- In the background the page gives the camera back, and it starts again when the app returns. If another app still holds
+  it then, the page says so and offers *Retry*; no test picture takes the place of a camera that has played.
+- Leaving the page during a slow start no longer freezes the app for up to 15 s. A stop or another source ends such a
+  start at once, too.
+
 ### 2026-12-22 — the CI-image guard is the hub's
 
 - The CI-image guard `require_container_run` is ANTfrastructure's `linux/scripts/lib/container-guard.sh`;
   this repository's copy is gone. The hub pin moves to `8077d38`, the first commit that has it.
 
+### 2026-12-22 — every Pester run takes the hub's version
+
+- `linux-x64.yml` and `windows-gpu-candidates.yml` run Pester at the hub's `PESTER_VERSION`. They had copied 6.2.0, and
+  the hub has been at 6.3.0 since 2026-12-07.
+
+### 2026-12-22 — profile builds measure the Rust core
+
+- `flutter run --profile` builds OxidANT with Cargo's `profile` profile instead of `release`. The code is as optimised as
+  before, and it can carry the timing probes that the *Profiling* page shows for each camera frame.
+
+### 2026-12-22 — the Windows CMake presets inherit the hub's bases
+
+- `windows/CMakePresets.json` includes ANTfrastructure's `KataglyphisPresets.json`, as the two C++ engines do. The six
+  Windows presets keep every resolved value: the hub's preset census and CMake's own cache are the same as before.
+- The nine `linux-*` presets are gone, with the build, test, package and workflow presets on them. Nothing used them,
+  since Flutter builds Linux from `linux/`.
+
 ### 2026-12-21 — the MSI size reader is the hub's
 
 - `profile_gpu_installers.py` calls the hub's `Get-MsiPayloadSize.ps1`. The copy here differed only by the hub's
   `-MaxBytes` parameter, whose default is the 4 GB the copy had fixed.
+
+### 2026-12-22 — the browser's ESP32 page recovers by itself
+
+- The list of boards follows plugging in and out, and why a link ended stays on screen.
+- A link that ends by itself frees its serial port at once. A late frame no longer shows it as connected again.
+- When a module fails to load, the next click loads it again; before, only reloading the page did.
 
 ### 2026-12-21 — googletest is pinned in the hub
 
@@ -122,6 +308,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `CARGOKIT_PREBUILT_DIR`, the `project.layout` build directory, the `android-37.0` compile SDK, the POSIX
   `build_pod.sh`, the `process` block in `resolve_symlinks.ps1` and Renovate's `build_tool` versions
   ([platforms.md](docs/source/platforms.md#cargokits-rust-toolchain)).
+
+### 2026-12-22 — every lane runs once a week, and has one badge
+
+- Linux arm64, Windows, Android, web and the GPU candidates run every Saturday, not only when a commit asks.
+- The README shows one badge per lane, with the result and date of its last run on `develop`. Some lanes had two that
+  disagreed: a workflow's own badge never sees the runs that `on-request.yml` or the nightly start.
 
 ### 2026-12-17 — the hooks by absolute path
 

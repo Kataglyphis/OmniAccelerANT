@@ -115,15 +115,14 @@ An MSIX installs only when Windows trusts its signer:
   warns when it fails.
 
 **`Test-ObservANTMsix.ps1` checks the MSIX.**
-- **Everywhere, in CI too:** the signature against the publisher, the manifest's startup task,
-  alias and firewall rules, and the payload; six checks.
-- **With `-Install`, on a desktop host:** it installs for the current user, finds the rules in
+- Everywhere: the signature against the publisher and the certificate file, the manifest's
+  startup task, alias and firewall rules, and the payload.
+- With `-Install`, on a hosted runner: it installs for the current user, finds the rules in
   Windows Firewall, starts the alias, reads `/healthz`, checks that every module comes from
   the package or Windows, and removes the package again.
 
-Server Core cannot deploy an MSIX (`0x80073D19`), so CI runs only the first half. On the dev
-box (2026-10-06), with the test certificate trusted: all 12 checks passed, the test Pi reached the
-page through the MSIX's rules, and the certificate came out of the store afterwards.
+CI runs both halves on x64 and arm64 runners, not in the container: Server Core cannot deploy an
+MSIX (`0x80073D19`). The test Pi reached the dev box's page through the MSIX's rules.
 
 **Not verified yet:** a camera on Windows, the start at a real sign-in (the MSI's Startup
 entry and the MSIX's startup task), and arm64.

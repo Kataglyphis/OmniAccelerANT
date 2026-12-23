@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:anthology_test_support/fake_file_actions.dart';
@@ -9,10 +10,8 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
-import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show ImageDetectionRun;
@@ -173,8 +172,8 @@ void main() {
       tester.widget<Text>(find.byKey(const Key('detection-summary'))).data,
       startsWith('3 found in '),
     );
-    expect(find.text('cat · 93 %'), findsOneWidget);
-    expect(find.text('cat · 81 %'), findsOneWidget);
+    expect(find.text('cat 93 %'), findsOneWidget);
+    expect(find.text('cat 81 %'), findsOneWidget);
     expect(find.textContaining('dog'), findsNothing);
   });
 
@@ -189,7 +188,7 @@ void main() {
       locale: const Locale('de'),
     );
     await _choose(tester);
-    expect(find.text('Katze · 93 %'), findsOneWidget);
+    expect(find.text('Katze 93 %'), findsOneWidget);
   });
 
   testWidgets('an empty result says nothing reached the threshold', (
@@ -249,33 +248,43 @@ void main() {
     listenForDroppedImages((_) {})();
   });
 
-  group('the link to the page', () {
-    Future<void> pumpLink(WidgetTester tester) => tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale('en'),
-        home: Scaffold(body: ImageDetectionLink()),
-      ),
-    );
-
-    testWidgets('shows on the desktop, which runs the page', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-      await pumpLink(tester);
-      expect(
-        find.text('Detect objects in an image, on this computer'),
-        findsOneWidget,
+  testWidgets(
+    'the bundled example needs no dialog, and covers the last boxes',
+    (tester) async {
+      final files = _picking(_png);
+      final ImageDetection found = (await tester.runAsync(
+        () => detectImageNatively(_png),
+      ))!;
+      final answers = <Completer<ImageDetection>>[];
+      final detected = <Uint8List>[];
+      await _pumpNative(
+        tester,
+        files: files,
+        detect: (image) {
+          detected.add(image);
+          return (answers..add(Completer<ImageDetection>())).last.future;
+        },
       );
-      debugDefaultTargetPlatformOverride = TargetPlatform.windows;
-      expect(imageDetectionAvailable(), isTrue);
-      debugDefaultTargetPlatformOverride = null;
-    });
+      await _choose(tester);
+      answers.last.complete(found);
+      await tester.pump();
+      await tester.pump();
+      expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
 
-    testWidgets('is absent on Android, which has no model', (tester) async {
-      debugDefaultTargetPlatformOverride = TargetPlatform.android;
-      await pumpLink(tester);
-      expect(find.byKey(const Key('image-detection-link')), findsNothing);
-      debugDefaultTargetPlatformOverride = null;
-    });
-  });
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('detection-example')));
+        while (detected.length < 2) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pump();
+      expect(files.picks, hasLength(1));
+      expect(detected.last.take(2), <int>[0xFF, 0xD8], reason: 'a JPEG');
+      expect(find.byKey(const Key('detection-boxes')), findsNothing);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+      await tester.runAsync(() async => answers.last.complete(found));
+      await tester.pump();
+      expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
+    },
+  );
 }

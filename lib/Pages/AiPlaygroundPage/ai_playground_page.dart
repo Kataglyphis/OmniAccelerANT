@@ -1,14 +1,16 @@
 import 'package:anthology/Widgets/Status/status_widgets.dart';
-import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
+import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
@@ -16,8 +18,6 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
-import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
@@ -95,32 +95,16 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
   }
 
   @override
-  Widget build(BuildContext context) => SinglePage(
+  Widget build(BuildContext context) => AiPageFrame(
     footer: widget.footer,
     appAttributes: widget.appAttributes,
-    showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-    showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
     children: <Widget>[
-      const ImageDetectionLink(),
-      const SpeechToTextLink(),
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 900),
-            child: AiPlaygroundView(
-              controller: _controller,
-              models: _models,
-              agent: _agent,
-            ),
-          ),
-        ),
-      ),
+      AiPlaygroundView(controller: _controller, models: _models, agent: _agent),
     ],
   );
 }
 
-/// The settings above the conversation; [AiPlaygroundPage] puts it in the app's page frame.
+/// The conversation or the agent's run, and under it what belongs to it; [AiPlaygroundPage] puts it in the app's frame.
 class AiPlaygroundView extends StatelessWidget {
   const AiPlaygroundView({
     super.key,
@@ -141,14 +125,18 @@ class AiPlaygroundView extends StatelessWidget {
   /// The downloadable models a native local source runs; null on the web and where no test hands one in.
   final NativeModelStore? models;
 
-  /// The last round's failure: a typed one by name, anything else as its message.
-  Widget _failure(BuildContext context, AppLocalizations l10n) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 8),
-    child: StatusNotice.error(switch (controller.failure) {
-      final TextFailure failure => describeTextFailure(failure, l10n),
-      null => l10n.aiError(controller.error!),
-    }),
-  );
+  /// The last round's failure: a typed one in words with the core's own small under them, anything else as its message.
+  Widget _failure(AppLocalizations l10n) => switch (controller.failure) {
+    final TextFailure failure => StatusNotice.error(
+      describeTextFailure(failure.kind, l10n),
+      icon: Icons.error_outline,
+      detail: failure.message,
+    ),
+    null => StatusNotice.error(
+      l10n.aiError(controller.error!),
+      icon: Icons.error_outline,
+    ),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -159,6 +147,7 @@ class AiPlaygroundView extends StatelessWidget {
         controller.client.browser,
         models,
         agent,
+        aiAgentShown,
       ]),
       builder: (context, _) {
         final browser = controller.client.browser;
@@ -176,35 +165,82 @@ class AiPlaygroundView extends StatelessWidget {
             browser == null &&
             controller.settings.kind == PlaygroundSourceKind.local &&
             controller.client.localAvailable;
-        final agentMode = agent?.shown ?? false;
+        final agentMode = agent != null && aiAgentShown.value;
         // The agent takes its model from the panel's downloads whatever the chat's source is.
         final agentModels =
             agentMode &&
             store != null &&
             browser == null &&
             controller.client.localAvailable;
-        // The agent's local model, when it runs one: its name goes on the chip.
-        final String? agentModel = agentModels
-            ? agentSource(
-                controller.settings,
-                store,
-                localAvailable: controller.client.localAvailable,
-                browser: browser,
-              ).localModel
-            : null;
+        final source = agentSource(
+          controller.settings,
+          store,
+          localAvailable: agentModels,
+          browser: browser,
+        );
         final noModel =
             !agentMode && onDevice && controller.settings.modelDir.isEmpty;
-        // The web's agent runs on the browser's model once it is loaded and on the endpoint until then.
+        // The web's agent runs on the browser's model once it is loaded, whatever the chat's source is.
         final browserPanel = browser != null && (inBrowser || agentMode);
-        // Either local model answers only once it is there; the agent falls back to the endpoint meanwhile.
-        final waiting =
-            (browserPanel && !browser.loaded && !agentMode) || noModel;
+        // The chosen source answers only once its model is there.
+        final String? closed = noModel
+            ? l10n.aiModelNone
+            : inBrowser && !browser.loaded
+            ? l10n.aiBrowserLoadFirst
+            : null;
+        final Widget? model = browserPanel
+            ? BrowserModelPanel(
+                model: browser,
+                backend: controller.settings.browserBackend,
+                modelName: controller.settings.browserModel,
+                onModel: (name) => controller.updateSettings(
+                  controller.settings.copyWith(browserModel: name),
+                ),
+                busy: controller.busy || (agent?.running ?? false),
+                heading: !agentMode,
+              )
+            : store != null && (onDevice || agentModels)
+            ? NativeModelPanel(
+                store: store,
+                selected: controller.settings.modelDir,
+                onUse: (dir) => controller.updateSettings(
+                  controller.settings.copyWith(modelDir: dir),
+                ),
+                heading: !agentMode,
+              )
+            : null;
+        final started = agentMode
+            ? agent!.session != null
+            : controller.messages.isNotEmpty;
+        final start = Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 16,
+          children: <Widget>[
+            if (agentMode) AgentIntro(controller: agent!),
+            ?model,
+            if (closed == null) ...<Widget>[
+              if (agentMode || model == null)
+                AiStartNote(
+                  l10n.aiAnswersFrom(
+                    agentSourceLabel(l10n, source, controller.settings),
+                  ),
+                ),
+              ExamplePrompts(
+                prompts: agentMode ? agentExamplePrompts : chatExamplePrompts,
+                onSend: agentMode
+                    ? (text) => agent!.run(text, source, controller.settings)
+                    : controller.send,
+              ),
+            ],
+          ],
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 12,
           children: <Widget>[
-            Text(
-              l10n.aiPlaygroundTitle,
-              style: Theme.of(context).textTheme.headlineSmall,
+            AiPageHeader(
+              mode: agentMode ? AiMode.agent : AiMode.chat,
+              agent: agent != null,
             ),
             // GenAI never falls back, so the chosen provider is the one that runs.
             if (genAi || agentModels)
@@ -213,47 +249,48 @@ class AiPlaygroundView extends StatelessWidget {
                 child: ExecutionProviderChip(
                   engine: genAi
                       ? _genAiEngine(controller.settings)
-                      : agentModel == null
+                      : source.localModel == null
                       ? 'genai on ${controller.settings.provider}'
-                      : 'genai on ${controller.settings.provider} · $agentModel',
+                      : 'genai on ${controller.settings.provider} · ${source.localModel}',
                   textKey: const ValueKey<String>('textProvider'),
                 ),
               ),
-            if (agent case final AgentModeController agent)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: SegmentedButton<bool>(
-                  key: const ValueKey<String>('aiMode'),
-                  segments: <ButtonSegment<bool>>[
-                    ButtonSegment(value: false, label: Text(l10n.aiModeChat)),
-                    ButtonSegment(value: true, label: Text(l10n.aiModeAgent)),
-                  ],
-                  selected: <bool>{agentMode},
-                  onSelectionChanged: (modes) => agent.show(modes.first),
+            if (controller.failure != null || controller.error != null)
+              _failure(l10n),
+            if (agentMode)
+              AgentPanel(
+                controller: agent!,
+                settings: controller.settings,
+                source: source,
+                start: start,
+                closed: closed,
+              )
+            else
+              ConversationCard(
+                child: ChatPanel(
+                  messages: controller.messages,
+                  onSend: controller.send,
+                  onStop: controller.stop,
+                  busy: controller.busy,
+                  start: start,
+                  closed: closed,
                 ),
               ),
-            if (browserPanel)
-              BrowserModelPanel(
-                model: browser,
-                backend: controller.settings.browserBackend,
-                modelName: controller.settings.browserModel,
-                onModel: (name) => controller.updateSettings(
-                  controller.settings.copyWith(browserModel: name),
-                ),
-                busy: controller.busy || (agent?.running ?? false),
-                onExample: agentMode ? null : controller.send,
-              ),
-            if (store != null && (onDevice || agentModels))
-              NativeModelPanel(
-                store: store,
-                selected: controller.settings.modelDir,
-                onUse: (dir) => controller.updateSettings(
-                  controller.settings.copyWith(modelDir: dir),
+            if (started)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: agentMode ? agent!.clear : controller.clear,
+                  icon: const Icon(Icons.restart_alt),
+                  label: Text(l10n.aiClear),
                 ),
               ),
-            ExpansionTile(
-              title: Text(l10n.aiSettings),
+            DetailsTile(
+              title: l10n.aiSettings,
               children: <Widget>[
+                // Before the first message the model stands in the conversation's place.
+                if (started && model != null)
+                  Padding(padding: const EdgeInsets.all(16), child: model),
                 PlaygroundSettingsForm(
                   key: ValueKey<int>(controller.restored),
                   controller: controller,
@@ -261,53 +298,6 @@ class AiPlaygroundView extends StatelessWidget {
                 ),
               ],
             ),
-            if (controller.failure != null || controller.error != null)
-              _failure(context, l10n),
-            if (waiting)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Text(
-                  noModel ? l10n.aiModelNone : l10n.aiBrowserLoadFirst,
-                ),
-              ),
-            if (agent case final AgentModeController agent when agentMode)
-              AgentPanel(
-                controller: agent,
-                settings: controller.settings,
-                source: agentSource(
-                  controller.settings,
-                  store,
-                  localAvailable: agentModels,
-                  browser: browser,
-                ),
-                canRun:
-                    browser == null ||
-                    browser.loaded ||
-                    controller.settings.baseUrl.isNotEmpty,
-              )
-            else ...<Widget>[
-              SizedBox(
-                height: 520,
-                child: Card(
-                  child: ChatPanel(
-                    messages: controller.messages,
-                    onSend: (text) => waiting ? null : controller.send(text),
-                    onStop: controller.stop,
-                    busy: controller.busy,
-                  ),
-                ),
-              ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: controller.messages.isEmpty
-                      ? null
-                      : controller.clear,
-                  icon: const Icon(Icons.restart_alt),
-                  label: Text(l10n.aiClear),
-                ),
-              ),
-            ],
           ],
         );
       },
@@ -406,8 +396,8 @@ class PlaygroundSettingsForm extends StatelessWidget {
     AppLocalizations l10n,
     PlaygroundSettings s,
     bool inBrowser,
-  ) => ExpansionTile(
-    title: Text(l10n.aiAdvanced),
+  ) => DetailsTile(
+    title: l10n.aiAdvanced,
     children: <Widget>[
       _field(
         l10n.aiMaxTokens,

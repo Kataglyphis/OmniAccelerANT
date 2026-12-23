@@ -226,8 +226,7 @@ def check(plan: dict, stage: str, root: Path) -> None:
         "initial": max(plan["tar"], plan["deb"], 3 * image + plan["image_file"]),
         "tar": plan["tar"],
         "deb": plan["deb"],
-        "image": 3 * image + plan["image_file"],
-        "extract": 3 * image,
+        "appimage": 3 * image + plan["image_file"],
         "runtime": 0,
         "launch": 2 * image,
     }[stage]
@@ -250,7 +249,7 @@ def main() -> int:
     validate.add_argument("--root", type=Path, required=True)
     validate.add_argument(
         "--stage",
-        choices=("initial", "tar", "deb", "image", "extract", "runtime", "launch"),
+        choices=("initial", "tar", "deb", "appimage", "runtime", "launch"),
         required=True,
     )
     download = sub.add_parser("download")

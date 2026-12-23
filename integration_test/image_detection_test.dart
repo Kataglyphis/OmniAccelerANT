@@ -64,7 +64,7 @@ void main() {
     debugPrint(tester.widget<Text>(summary).data);
     // The page shows boxes at 0.4 or more, the same bar as --detect-check.
     expect(
-      find.textContaining(RegExp(r'^(cat|Katze) · ')).evaluate().length,
+      find.textContaining(RegExp(r'^(cat|Katze) \d')).evaluate().length,
       greaterThanOrEqualTo(2),
     );
   }, skip: !(Platform.isLinux || Platform.isWindows));

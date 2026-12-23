@@ -68,7 +68,7 @@ void main() {
           home: Scaffold(
             body: SingleChildScrollView(
               child: ProvenancePanel(
-                probe: InferenceProbe.fromReply(detectReply()),
+                provenance: InferenceProbe.fromReply(detectReply()).provenance!,
               ),
             ),
           ),

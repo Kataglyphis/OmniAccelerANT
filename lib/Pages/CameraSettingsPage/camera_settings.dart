@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart'
-    show formatLastSeen;
+    show arrivalPath, formatLastSeen;
 import 'package:omni_accelerant/Pages/StreamPage/observant_health.dart';
 import 'package:omni_accelerant/Pages/StreamPage/poll_gate.dart';
 import 'package:omni_accelerant/utils/json_utils.dart';
@@ -301,6 +301,10 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
     }
   }
 
+  /// ObservANT ignores [spots] from now on, and no others.
+  Future<void> _ignore(Iterable<Rect> spots) =>
+      _save({'ignore': spots.map(zoneJson).toList()});
+
   Future<void> _save(Map<String, Object> update) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.maybeOf(context);
@@ -316,11 +320,9 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
     await _load();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final visible = TickerMode.valuesOf(context).enabled;
+  /// Notes whether the page shows; back in view, the camera may have moved on, so it is read again.
+  void _follow(bool visible) {
     if (visible && !_visible) {
-      // Back in view: the camera may have moved on, so read it again rather than show a stale frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           _load();
@@ -328,6 +330,11 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
       });
     }
     _visible = visible;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    _follow(TickerMode.valuesOf(context).enabled);
     final l10n = AppLocalizations.of(context)!;
     final settings = _settings;
     if (!_loaded) {
@@ -346,9 +353,7 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
         ],
       );
     }
-    final score = _score ?? settings.score;
-    final heading = Theme.of(context).textTheme.titleMedium;
-    final lostSince = _lostSince;
+    final info = _info;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: 12,
@@ -357,26 +362,7 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
           l10n.cameraSettingsTitle,
           style: Theme.of(context).textTheme.headlineSmall,
         ),
-        if (lostSince != null)
-          Row(
-            key: const ValueKey('camera-lost'),
-            mainAxisSize: MainAxisSize.min,
-            spacing: 6,
-            children: [
-              const Icon(Icons.cloud_off, color: Colors.orange),
-              Flexible(
-                child: Text(
-                  l10n.observantUnreachable(
-                    formatLastSeen(
-                      lostSince,
-                      DateTime.now(),
-                      Localizations.localeOf(context).toString(),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        if (_lostSince case final since?) _LostNote(since: since),
         ClipRRect(
           borderRadius: BorderRadius.circular(6),
           child: CustomPaint(
@@ -384,66 +370,17 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
             child: widget.preview('/snapshot.jpg?frame=$_frame'),
           ),
         ),
-        if (_info?.boxes case final boxes? when boxes.isNotEmpty)
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Column(
-              spacing: 4,
-              children: [
-                OutlinedButton.icon(
-                  icon: const Icon(Icons.block),
-                  label: Text(l10n.cameraFalseAlarm),
-                  onPressed: () => _save({
-                    'ignore': [
-                      ...settings.ignore,
-                      ...boxes,
-                    ].map(zoneJson).toList(),
-                  }),
-                ),
-                Text(
-                  l10n.cameraFalseAlarmHelp,
-                  style: Theme.of(context).textTheme.bodySmall,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
+        if (info != null && info.boxes.isNotEmpty)
+          _FalseAlarm(
+            onNotACat: () => _ignore([...settings.ignore, ...info.boxes]),
           ),
-        if (_info?.detections case final detections?
-            when detections.isNotEmpty) ...[
-          Text(l10n.cameraRecentDetections, style: heading),
-          Text(
-            l10n.cameraRecentDetectionsHelp,
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
+        if (info != null && info.detections.isNotEmpty)
+          _RecentDetections(
+            detections: info.detections,
+            ignored: settings.ignore,
+            picture: widget.detectionPicture,
+            onIgnore: (boxes) => _ignore([...settings.ignore, ...boxes]),
           ),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 12,
-            runSpacing: 12,
-            children: [
-              for (final found in detections)
-                _DetectionCard(
-                  picture: widget.detectionPicture(
-                    '/arrival.jpg?t=${found.arrived.millisecondsSinceEpoch ~/ 1000}',
-                  ),
-                  time: formatLastSeen(
-                    found.arrived,
-                    DateTime.now(),
-                    Localizations.localeOf(context).toString(),
-                  ),
-                  ignored: _ignores(settings.ignore, found.boxes),
-                  onNotACat: () => _save({
-                    'ignore': [
-                      ...settings.ignore,
-                      ...found.boxes.where(
-                        (box) => !_ignores(settings.ignore, [box]),
-                      ),
-                    ].map(zoneJson).toList(),
-                  }),
-                ),
-            ],
-          ),
-        ],
         if (settings.ignore.isNotEmpty)
           Wrap(
             alignment: WrapAlignment.center,
@@ -452,90 +389,266 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
             children: [
               Text(l10n.cameraIgnoredSpots(settings.ignore.length)),
               TextButton(
-                onPressed: () => _save({'ignore': <List<double>>[]}),
+                onPressed: () => _ignore(const <Rect>[]),
                 child: Text(l10n.cameraWatchAgain),
               ),
             ],
           ),
-        Text(l10n.cameraRotation, style: heading),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 8,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.rotate_left),
-              tooltip: l10n.cameraRotateLeft,
-              onPressed: () => _save({'rotate': (settings.rotate + 270) % 360}),
-            ),
-            // Fixed, so the buttons stay put between 0° and 270°.
-            SizedBox(
-              width: 48,
-              child: Text('${settings.rotate}°', textAlign: TextAlign.center),
-            ),
-            IconButton(
-              icon: const Icon(Icons.rotate_right),
-              tooltip: l10n.cameraRotateRight,
-              onPressed: () => _save({'rotate': (settings.rotate + 90) % 360}),
-            ),
-          ],
+        _Heading(l10n.cameraRotation),
+        _RotationButtons(
+          rotate: settings.rotate,
+          onRotate: (degrees) => _save({'rotate': degrees}),
         ),
-        Text(l10n.cameraSensitivity, style: heading),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Column(
-            children: [
-              Slider(
-                value: score.clamp(0.05, 0.95),
-                min: 0.05,
-                max: 0.95,
-                divisions: 18,
-                label: '${(score * 100).round()} %',
-                onChanged: (value) => setState(() => _score = value),
-                onChangeEnd: (value) =>
-                    _save({'score': (value * 100).round() / 100}),
-              ),
-              Text(l10n.cameraScoreValue((score * 100).round())),
-              if (_info?.lastScore case final last?)
-                Text(l10n.cameraLastScore((last * 100).round())),
-              Text(
-                l10n.cameraSensitivityHelp,
-                style: Theme.of(context).textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+        _Heading(l10n.cameraSensitivity),
+        _ScoreSlider(
+          score: _score ?? settings.score,
+          lastScore: info?.lastScore,
+          onChanged: (value) => setState(() => _score = value),
+          onChosen: (value) => _save({'score': (value * 100).round() / 100}),
         ),
-        Text(l10n.cameraName, style: heading),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Row(
-            spacing: 8,
-            children: [
-              Expanded(child: TextField(controller: _name, maxLength: 64)),
-              FilledButton(
-                onPressed: () {
-                  final name = _name.text.trim();
-                  if (name.isNotEmpty) {
-                    _save({'name': name});
-                  }
-                },
-                child: Text(l10n.cameraSave),
-              ),
-            ],
-          ),
-        ),
+        _Heading(l10n.cameraName),
+        _NameField(name: _name, onSave: (name) => _save({'name': name})),
         if (settings.classes case final classes?) ...[
-          Text(l10n.cameraClasses, style: heading),
+          _Heading(l10n.cameraClasses),
           _ClassesEditor(
             classes: classes,
             locked: settings.classesLocked,
             onChanged: (next) => _save({'classes': next}),
           ),
         ],
-        if (_info case final info?) _InfoTable(info: info),
+        if (info != null) _InfoTable(info: info),
       ],
     );
   }
+}
+
+class _Heading extends StatelessWidget {
+  const _Heading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: Theme.of(context).textTheme.titleMedium);
+}
+
+/// What a control does, small and centred under it.
+class _Help extends StatelessWidget {
+  const _Help(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodySmall,
+    textAlign: TextAlign.center,
+  );
+}
+
+/// The camera answered before and no longer does; the page shows its last answer.
+class _LostNote extends StatelessWidget {
+  const _LostNote({required this.since});
+
+  final DateTime since;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    key: const ValueKey('camera-lost'),
+    mainAxisSize: MainAxisSize.min,
+    spacing: 6,
+    children: [
+      const Icon(Icons.cloud_off, color: Colors.orange),
+      Flexible(
+        child: Text(
+          AppLocalizations.of(context)!.observantUnreachable(
+            formatLastSeen(
+              since,
+              DateTime.now(),
+              Localizations.localeOf(context).toString(),
+            ),
+          ),
+        ),
+      ),
+    ],
+  );
+}
+
+/// "Not a cat" for the boxes in the picture now.
+class _FalseAlarm extends StatelessWidget {
+  const _FalseAlarm({required this.onNotACat});
+
+  final VoidCallback onNotACat;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        spacing: 4,
+        children: [
+          OutlinedButton.icon(
+            icon: const Icon(Icons.block),
+            label: Text(l10n.cameraFalseAlarm),
+            onPressed: onNotACat,
+          ),
+          _Help(l10n.cameraFalseAlarmHelp),
+        ],
+      ),
+    );
+  }
+}
+
+/// The latest arrivals, each of which can still be called a false alarm.
+class _RecentDetections extends StatelessWidget {
+  const _RecentDetections({
+    required this.detections,
+    required this.ignored,
+    required this.picture,
+    required this.onIgnore,
+  });
+
+  final List<RecentDetection> detections;
+  final List<Rect> ignored;
+  final Widget Function(String url) picture;
+
+  /// Gets an arrival's boxes that are not among [ignored] yet.
+  final void Function(List<Rect> boxes) onIgnore;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context).toString();
+    return Column(
+      spacing: 12,
+      children: [
+        _Heading(l10n.cameraRecentDetections),
+        _Help(l10n.cameraRecentDetectionsHelp),
+        Wrap(
+          alignment: WrapAlignment.center,
+          spacing: 12,
+          runSpacing: 12,
+          children: [
+            for (final found in detections)
+              _DetectionCard(
+                picture: picture(arrivalPath('jpg', found.arrived)),
+                time: formatLastSeen(found.arrived, DateTime.now(), locale),
+                ignored: _ignores(ignored, found.boxes),
+                onNotACat: () => onIgnore([
+                  for (final box in found.boxes)
+                    if (!_ignores(ignored, [box])) box,
+                ]),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Turns the picture by a quarter either way.
+class _RotationButtons extends StatelessWidget {
+  const _RotationButtons({required this.rotate, required this.onRotate});
+
+  final int rotate;
+  final void Function(int degrees) onRotate;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        IconButton(
+          icon: const Icon(Icons.rotate_left),
+          tooltip: l10n.cameraRotateLeft,
+          onPressed: () => onRotate((rotate + 270) % 360),
+        ),
+        // Fixed, so the buttons stay put between 0° and 270°.
+        SizedBox(
+          width: 48,
+          child: Text('$rotate°', textAlign: TextAlign.center),
+        ),
+        IconButton(
+          icon: const Icon(Icons.rotate_right),
+          tooltip: l10n.cameraRotateRight,
+          onPressed: () => onRotate((rotate + 90) % 360),
+        ),
+      ],
+    );
+  }
+}
+
+/// The certainty a detection needs, beside the last one's own.
+class _ScoreSlider extends StatelessWidget {
+  const _ScoreSlider({
+    required this.score,
+    required this.lastScore,
+    required this.onChanged,
+    required this.onChosen,
+  });
+
+  final double score;
+  final double? lastScore;
+
+  /// While the slider moves; [onChosen] once it is let go.
+  final void Function(double value) onChanged;
+  final void Function(double value) onChosen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Column(
+        children: [
+          Slider(
+            value: score.clamp(0.05, 0.95),
+            min: 0.05,
+            max: 0.95,
+            divisions: 18,
+            label: '${(score * 100).round()} %',
+            onChanged: onChanged,
+            onChangeEnd: onChosen,
+          ),
+          Text(l10n.cameraScoreValue((score * 100).round())),
+          if (lastScore case final last?)
+            Text(l10n.cameraLastScore((last * 100).round())),
+          _Help(l10n.cameraSensitivityHelp),
+        ],
+      ),
+    );
+  }
+}
+
+/// The camera's name and its save button, which ignores an empty one.
+class _NameField extends StatelessWidget {
+  const _NameField({required this.name, required this.onSave});
+
+  final TextEditingController name;
+  final void Function(String name) onSave;
+
+  @override
+  Widget build(BuildContext context) => ConstrainedBox(
+    constraints: const BoxConstraints(maxWidth: 420),
+    child: Row(
+      spacing: 8,
+      children: [
+        Expanded(child: TextField(controller: name, maxLength: 64)),
+        FilledButton(
+          onPressed: () {
+            final text = name.text.trim();
+            if (text.isNotEmpty) {
+              onSave(text);
+            }
+          },
+          child: Text(AppLocalizations.of(context)!.cameraSave),
+        ),
+      ],
+    ),
+  );
 }
 
 /// The watched classes as chips, each removable while another stays, and a menu to add one; [locked], only shown.
@@ -598,11 +711,7 @@ class _ClassesEditor extends StatelessWidget {
                 }
               },
             ),
-          Text(
-            locked ? l10n.cameraClassesLocked : l10n.cameraClassesHelp,
-            style: Theme.of(context).textTheme.bodySmall,
-            textAlign: TextAlign.center,
-          ),
+          _Help(locked ? l10n.cameraClassesLocked : l10n.cameraClassesHelp),
         ],
       ),
     );

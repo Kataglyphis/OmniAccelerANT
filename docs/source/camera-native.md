@@ -25,7 +25,8 @@ bridge; only detection metadata does.
 > The boxes are drawn over the rotated picture, and the engine shows beneath it. The APK carries the image's Android
 > ORT, which has XNNPACK, and the detector with its LICENSE and NOTICE as assets. `detectorModel` copies them to the
 > files directory, and `useAppModel` names the copy. The emulator check needs a `frame detection: <backend> on <EP>`
-> line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu.
+> line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu. On the lane's emulator
+> it is XNNPACK.
 >
 > The packaged artifacts carry their GStreamer/ONNX Runtime/model closure (*Relocatable
 > Linux bundles*), and `check-knt-abi.sh` runs in the lane.
@@ -124,15 +125,15 @@ backend to ORT, so an ORT failure does not silently select tract. A GPU package 
 The device name on the Stream page stays `migraphx`.
 
 **What an AMD package carries.** The chain CPU core (both sonames), the image's plugin module,
-unpatched, and the image's plugin tree as `licenses/onnxruntime-ep-amdgpu/` (the plugin's
-`LICENSE` and `LICENSES`, the texts of the libraries its build takes in, `provenance.txt`).
+unpatched, and the image's plugin texts in `licenses/onnxruntime-ep-amdgpu/`: `licenses/` (the plugin's
+`LICENSE` and `LICENSES`, the texts of the libraries its build takes in) and `provenance.txt`.
 OxidANT looks for the module in `$ORT_AMDGPU_EP_ROOT/lib` when that variable is not empty and
 the file exists, then beside the ONNX Runtime it loaded, which is `bundle/lib`. The module has
 no run path and must stay the image's bytes, so:
 
 - `bundle-runtime-closure.sh` gives it no `$ORIGIN`, compares it with the image's module after
-  every other step (`ort_assert_plugin_module`) and stages the texts with OxidANT's
-  `stage_amdgpu_ep_notices`;
+  every other step (`ort_assert_plugin_module`) and stages the texts with the hub's
+  `stage_plugin_ep_notices`;
 - `check-bundle-closure.sh` hands the hub's census `--library-path lib/glibc:lib`, the path the
   GPU launcher gives the loader on both of its start paths (`verify_gpu_host_launchers` reads
   both lines first);
@@ -156,9 +157,8 @@ against one chain wheel (exact bytes for the NVIDIA prefix; the rocm image strip
 so that one is proved as the wheel's library stripped) and, for AMD, requires the plugin module
 and its texts. The lane builds tar, DEB and AppImage; `verify-gpu-candidate.sh` then proves each
 finished package: no host GPU library, the wheel-matched core and notices, the locked model
-and, for AMD, the image's module and texts and no in-tree provider. An AMD AppImage gets that
-proof from this repo's `verify_tree`, because the hub's AppImage verifier asks for exact wheel
-bytes (hub BACKLOG CON256 i). Artifacts are named `unverified-omni-…`; nothing is published.
+and, for AMD, the image's module and texts and no in-tree provider. All three formats go through
+the hub's `ort_package_verify_gpu_tree`. Artifacts are named `unverified-omni-…`; nothing is published.
 
 The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
 the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by
