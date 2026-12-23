@@ -9,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/Theme/editorial_theme.dart';
+import 'package:anthology/Widgets/CommandPalette/command_palette.dart';
+import 'package:anthology/Widgets/CommandPalette/shared_commands.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/app_shell.dart';
 import 'package:anthology/blog_page_config.dart';
@@ -16,6 +18,7 @@ import 'package:anthology/constants.dart';
 import 'package:anthology/settings_loader.dart';
 import 'package:anthology/user_settings.dart';
 
+import 'package:omni_accelerant/CommandPalette/app_commands.dart';
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
@@ -178,6 +181,11 @@ class App extends StatelessWidget {
     return KataglyphisAppShell<OmniBootstrapData>(
       loadBootstrapData: loadAppSettings,
       themeBuilder: editorialTheme,
+      overlayBuilder: (context, child, router) => CommandPalette(
+        commands: (context) => appCommands(context, router),
+        texts: sharedPaletteTexts,
+        child: child,
+      ),
       // Until a visitor picks one, their browser's or system's colour scheme, as on the docs sites.
       initialThemeMode: kept?.themeMode ?? ThemeMode.system,
       initialColorSeed: seed == null

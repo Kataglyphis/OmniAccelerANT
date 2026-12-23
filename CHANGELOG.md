@@ -48,6 +48,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   eight crates missing there. Before, 32 crates were kept in both repositories, so each update had to be entered twice.
 - `ring` and `dart-sys` had texts in OxidANT's packages that the app's list lacked. It carries them now.
 
+### 2026-12-23 — Ctrl+K opens a command palette
+
+- Ctrl+K, Cmd+K or the search button in the app bar finds every page, AI mode, post and profile, and switches the theme
+  and the language. The palette and its shared commands are ANThology's, as on jonasheinle.de.
+
 ### 2026-12-23 — ANTfrastructure checks the finished Linux GPU packages
 
 - `verify-gpu-candidate.sh` names the places of the app's files, and ANTfrastructure's `verify-gpu-packages.sh` opens and
