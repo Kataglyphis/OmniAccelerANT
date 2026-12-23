@@ -16,11 +16,11 @@ for route in "${routes[@]}"; do args+=(--route "$route"); done
 
 : "${CHROME_EXECUTABLE:?CHROME_EXECUTABLE names the Chrome for Testing of the image}"
 
-# The capture serves files only: no signalling server answers the Stream page.
+# The capture serves files only, so no signalling server answers the Stream page; Firefox gives that error no text.
 for engine in chromium firefox; do
     echo "=== console capture of ${build_dir} in ${engine} ==="
     python3 -I "$capture" --build-dir "$build_dir" --port 8092 --engine "$engine" \
         --chromium-bin "$CHROME_EXECUTABLE" --screenshot-path "build/capture-${engine}.png" \
-        --expect-error /webrtc-ws --expect-error "cannot connect to signaling server" "${args[@]}"
+        --expect-error /webrtc-ws --expect-error "WebSocket error Error" "${args[@]}"
 done
 echo "OK: the console capture ran in Chromium and Firefox"
