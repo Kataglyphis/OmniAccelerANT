@@ -1469,10 +1469,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilingHint =>
-      'Starte die Aufzeichnung, öffne die Seite, die du messen willst, und komm dann hierher zurück. Die Aufzeichnung kostet selbst etwas Zeit. Die Release-Version enthält nichts davon.';
+      'Starte die Aufzeichnung, öffne die Seite, die du messen willst, komm dann hierher zurück und stoppe sie. Die Frames dieser Seite zählen nicht mit. Die Aufzeichnung kostet selbst etwas Zeit. Die Release-Version enthält nichts davon.';
+
+  @override
+  String get profilingDebugBuild =>
+      'Debug-Build: Die Oberfläche und der eigene Code der App brauchen hier viel länger als in der Release-Version. Miss mit flutter run --profile.';
+
+  @override
+  String get profilingNoCore =>
+      'Der Rust-Kern misst in diesem Build nicht. Deshalb fehlen Threads, Auslastung, Operationen und die Schritte der Kamera.';
+
+  @override
+  String get profilingNoCoreWeb =>
+      'Ein Browser verrät weder Threads noch Auslastung und auch keine Operationen.';
 
   @override
   String get profilingRecord => 'Aufzeichnen';
+
+  @override
+  String get profilingRecordAgain => 'Neu aufzeichnen';
 
   @override
   String get profilingStop => 'Stoppen';
@@ -1487,12 +1502,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String profilingRecorded(int seconds) {
-    return '$seconds s aufgezeichnet';
+    return '$seconds s aufgezeichnet. Den exportierten Trace öffnet ui.perfetto.dev.';
   }
 
   @override
   String profilingCovered(int seconds) {
-    return 'Bilder, Schritte und Trace umfassen davon nur die letzten $seconds s.';
+    return 'Einzelne Frames und Kameraschritte sind nur aus den letzten $seconds s erhalten, auch im Trace. Die Verläufe und die Antworten des Sprachmodells umfassen die ganze Aufzeichnung.';
   }
 
   @override
@@ -1500,14 +1515,16 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String profilingExportFailed(String message) {
-    return 'Die Trace konnte nicht gespeichert werden: $message';
+    return 'Der Trace konnte nicht gespeichert werden: $message';
   }
 
   @override
   String get profilingFrames => 'Gezeichnete Frames';
 
   @override
-  String get profilingOverBudget => 'Frames über dem Budget';
+  String profilingOverBudget(String time) {
+    return 'Frames über dem Budget von $time';
+  }
 
   @override
   String profilingBudget(String time, int hertz) {
@@ -1515,10 +1532,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get profilingDetectionMedian => 'Kameramodell, Median';
+  String profilingBudgetAssumed(String time, int hertz) {
+    return 'Budget $time bei angenommenen $hertz Hz';
+  }
 
   @override
-  String get profilingFps => 'Bilder durchs Modell pro Sekunde';
+  String get profilingDetectionMedian => 'Erkennung je Bild, Median';
+
+  @override
+  String get profilingFps => 'Bilder durchs Modell pro Sekunde, Median';
+
+  @override
+  String get profilingFpsAtMostTwo =>
+      'Bilder durchs Modell pro Sekunde, Median (höchstens 2)';
 
   @override
   String get profilingFirstToken => 'Erstes Token, letzte Antwort';
@@ -1527,27 +1553,41 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingTokensPerSecond => 'Tokens pro Sekunde, letzte Antwort';
 
   @override
+  String get profilingChartsHint =>
+      'Alle Verläufe zeigen dieselben Sekunden, vom Start der Aufzeichnung an. Fallen mehrere Werte auf einen Punkt, zeigt er den höchsten.';
+
+  @override
+  String get profilingPeak => 'Höchster Wert';
+
+  @override
+  String profilingAt(String time) {
+    return 'Bei $time';
+  }
+
+  @override
+  String get profilingAnswer => 'Das Sprachmodell antwortet';
+
+  @override
   String get profilingFrameChart => 'Frame-Zeiten';
 
   @override
-  String get profilingFrameAxis =>
-      'Frames, älteste zuerst; jeder Punkt zeigt den langsamsten';
+  String get profilingDetectionChart => 'Erkennung je Kamerabild';
 
   @override
-  String get profilingDetectionChart => 'Modellzeit je Kamerabild';
+  String get profilingSteps => 'Zeit je Schritt, in Millisekunden';
 
   @override
-  String get profilingDetectionAxis =>
-      'Kamerabilder, älteste zuerst; jeder Punkt zeigt das langsamste';
-
-  @override
-  String get profilingSteps => 'Zeit je Schritt';
+  String get profilingStepsHint =>
+      'Vergangene Zeit, Warten eingeschlossen. Anteil heißt: wie viel der aufgezeichneten Zeit der Schritt lief. Die Schritte laufen nebeneinander auf mehreren Threads, deshalb ergeben die Anteile zusammen nicht 100 %.';
 
   @override
   String get profilingStep => 'Schritt';
 
   @override
   String get profilingCount => 'Anzahl';
+
+  @override
+  String get profilingShare => 'Anteil';
 
   @override
   String get profilingMedian => 'Median';
@@ -1571,8 +1611,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingStepRaster => 'Oberfläche: Frame zeichnen';
 
   @override
-  String get profilingStepDetection =>
-      'Kamera: Erkennung, wie die App sie bekommt';
+  String get profilingStepDetection => 'Erkennung samt Modellschritten';
 
   @override
   String get profilingStepAnswer => 'Sprachmodell: ganze Antwort';
@@ -1593,26 +1632,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingStepModel => 'Modell: rechnen';
 
   @override
-  String get profilingStepPostprocess => 'Modell: Ausgabe lesen';
+  String get profilingStepPostprocess => 'Modell: Ausgabe auswerten';
 
   @override
-  String get profilingStepPublish => 'Kamera: Ergebnis übergeben';
+  String get profilingStepPublish => 'Kamera: Ergebnis verteilen';
 
   @override
-  String get profilingLatency => 'Kamera bis App, Median';
+  String get profilingLatency => 'Bildkopie bis App, Median';
 
   @override
   String get profilingPipeline => 'Ein Kamerabild auf dem Weg in die App';
 
   @override
-  String profilingPipelineHint(int frames) {
+  String profilingPipelineHint(int frames, String time) {
+    final intl.NumberFormat framesNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String framesString = framesNumberFormat.format(frames);
+
     String _temp0 = intl.Intl.pluralLogic(
       frames,
       locale: localeName,
-      other: '$frames Bilder',
-      one: 'ein Bild',
+      other: 'Ein typisches von $framesString Bildern',
+      one: 'Das einzige Bild',
     );
-    return 'Median über $_temp0. Jeder Balken beginnt, wo der darüber endet.';
+    return '$_temp0: $time von der ersten Kopie bis in die App. Jeder Balken beginnt, wo der darüber endet. Alles vor dieser Kopie fehlt: Kamera, Treiber und Umwandlung.';
+  }
+
+  @override
+  String profilingSkipped(int skipped, int captured) {
+    final intl.NumberFormat skippedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String skippedString = skippedNumberFormat.format(skipped);
+    final intl.NumberFormat capturedNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String capturedString = capturedNumberFormat.format(captured);
+
+    return '$skippedString von $capturedString Kamerabildern ließ das Modell aus, weil es noch rechnete.';
   }
 
   @override
@@ -1622,7 +1677,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingPartTexture => 'In die Videotextur kopieren';
 
   @override
-  String get profilingPartWaiting => 'Auf das Modell warten';
+  String get profilingPartWaiting => 'Bis das Modell damit anfängt';
 
   @override
   String get profilingPartReadBack => 'Als Bildpunkte zurücklesen';
@@ -1634,23 +1689,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingPartModel => 'Modell rechnen';
 
   @override
-  String get profilingPartPostprocess => 'Ausgabe lesen';
+  String get profilingPartPostprocess => 'Ausgabe auswerten';
 
   @override
   String get profilingPartDelivery => 'An die App übergeben';
 
   @override
-  String get profilingAppCpu => 'Prozessor, diese App, Mittel';
+  String get profilingAppCpu => 'Prozessor, diese App, Mittel aller Kerne';
 
   @override
-  String get profilingCard => 'Grafikkarte, Mittel';
+  String get profilingCard => 'Grafikkarte, alle Programme, Mittel';
 
   @override
   String get profilingThreads => 'Welche Threads der App rechnen';
 
   @override
   String get profilingThreadsHint =>
-      'In Prozent eines Prozessorkerns, über die ganze Aufzeichnung. Die Namen stammen vom System.';
+      'In Prozent eines Prozessorkerns, über die ganze Aufzeichnung. Den Namen vergibt der Code, der den Thread startet; Linux behält davon 15 Zeichen.';
+
+  @override
+  String profilingThreadsOf(String name, int threads) {
+    return '$name ($threads Threads)';
+  }
 
   @override
   String profilingThreadDetail(String time, int threads) {
@@ -1682,10 +1742,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingLoadCard => 'Grafikkarte, alle Programme';
 
   @override
-  String get profilingLoadAxis =>
-      'Eine Messung je Sekunde, älteste zuerst; jeder Punkt zeigt die höchste';
-
-  @override
   String get profilingMemory => 'Speicher';
 
   @override
@@ -1695,17 +1751,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingMemoryCard => 'Grafikkarte, alle Programme';
 
   @override
-  String get profilingOperators => 'Im Inneren des Kameramodells';
+  String get profilingOperators => 'Im Inneren des Erkennungsmodells';
 
   @override
   String get profilingOperatorsHint =>
-      'Misst jede Art von Rechenoperation im Erkennungsmodell auf einem leeren Bild, in bis zu 20 Läufen nach drei Aufwärmläufen. Modell und Gerät sind die der Stream-Seite. Eine laufende Kamera bremst die Messung.';
+      'Misst jede Art von Rechenoperation im Erkennungsmodell auf einem leeren Bild, in bis zu 20 Läufen nach drei Aufwärmläufen. Modell und Gerät sind die der Stream-Seite. Eine laufende Kamera verlängert die Zeiten; schalte sie vorher aus, wo das geht.';
 
   @override
   String get profilingOperatorsMeasure => 'Messen';
 
   @override
   String get profilingOperatorsMeasuring => 'Misst';
+
+  @override
+  String get profilingOperatorsBusy => 'Stoppe zuerst die Aufzeichnung.';
 
   @override
   String profilingOperatorsFailed(String message) {
@@ -1730,7 +1789,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilingOperatorsCard =>
-      'Auf einer Grafikkarte ist das nur die Zeit, die Arbeit zu übergeben. Das Warten auf die Karte steckt im Zurückkopieren oder zwischen den Operationen.';
+      'Die Zeit je Lauf enthält das Warten auf die Grafikkarte. Die Balken der Karte zeigen nur, wie lange die Übergabe dauert. Das Warten steckt im Zurückkopieren oder zwischen den Operationen.';
+
+  @override
+  String get profilingOperatorsCpu =>
+      'Was mit (CPU) endet, rechnet der Prozessor selbst.';
 
   @override
   String profilingOperatorDetail(String percent, int calls) {
@@ -1754,5 +1817,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Was ONNX Runtime drumherum tut';
 
   @override
-  String get profilingNodes => 'Die langsamsten einzelnen Operationen';
+  String get profilingBetweenOperatorsCard =>
+      'Was ONNX Runtime drumherum tut, hier auch das Warten auf die Karte';
+
+  @override
+  String get profilingNodes => 'Die längsten einzelnen Aufrufe';
 }

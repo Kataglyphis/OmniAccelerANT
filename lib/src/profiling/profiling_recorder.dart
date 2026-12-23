@@ -90,6 +90,13 @@ class ProfilingRecorder {
   final List<ProfilingSource> sources;
 
   final ListQueue<ProfileSpan> _spans = ListQueue<ProfileSpan>();
+
+  /// The language model's answers, which the many frames would soon push out of [_spans].
+  final List<ProfileSpan> _answers = <ProfileSpan>[];
+
+  /// The longest span of each second for the steps in [charted], once the ring has dropped them.
+  final Map<(ProfileStep, int), ProfileSpan> _peaks =
+      <(ProfileStep, int), ProfileSpan>{};
   final List<LoadSample> _load = <LoadSample>[];
   List<ThreadLoad> _threads = const <ThreadLoad>[];
   bool _recording = false;
@@ -97,7 +104,16 @@ class ProfilingRecorder {
   int _stoppedUs = 0;
   bool _dropped = false;
 
+  /// When the profiling page came on screen, left it, came back and so on.
+  final List<int> _pageSwitches = <int>[];
+
+  /// The frames counted so far, for an engine that does not number them.
+  int _frames = 0;
+
   bool get recording => _recording;
+
+  /// When the running or the last recording began, on [now]'s clock.
+  int get startedUs => _startedUs;
 
   /// How long the running or the last recording has lasted.
   Duration get elapsed => Duration(microseconds: _endUs - _startedUs);
@@ -112,7 +128,24 @@ class ProfilingRecorder {
 
   int get _endUs => _recording ? now() : _stoppedUs;
 
-  List<ProfileSpan> get spans => List<ProfileSpan>.unmodifiable(_spans);
+  /// The answers first, as they are kept apart; each kind of span is in the order in which it came.
+  List<ProfileSpan> get spans =>
+      List<ProfileSpan>.unmodifiable(_answers.followedBy(_spans));
+
+  /// The steps a chart follows over the whole recording, however long it is.
+  static const Set<ProfileStep> charted = <ProfileStep>{
+    ProfileStep.uiBuild,
+    ProfileStep.raster,
+    ProfileStep.detection,
+  };
+
+  /// What a chart shows of [step]: its [spans], and before them the longest of each second that made room.
+  Iterable<ProfileSpan> overTime(ProfileStep step) => <ProfileSpan>[
+    for (final ProfileSpan peak in _peaks.values)
+      if (peak.step == step) peak,
+    for (final ProfileSpan span in _spans)
+      if (span.step == step) span,
+  ];
 
   /// What the app and the machine used, a sample a second; empty without the Rust core's probes.
   List<LoadSample> get load => List<LoadSample>.unmodifiable(_load);
@@ -124,6 +157,9 @@ class ProfilingRecorder {
     if (_recording) return;
     _spans.clear();
     _dropped = false;
+    _answers.clear();
+    _peaks.clear();
+    _frames = 0;
     _load.clear();
     _threads = const <ThreadLoad>[];
     _startedUs = now();
@@ -147,10 +183,23 @@ class ProfilingRecorder {
   void add(ProfileSpan span) {
     if (!_recording) return;
     if (_spans.length == capacity) {
-      _spans.removeFirst();
+      _keepPeak(_spans.removeFirst());
       _dropped = true;
     }
     _spans.add(span);
+  }
+
+  void _keepPeak(ProfileSpan gone) {
+    // No chart shows a detection that began before the recording did.
+    if (!charted.contains(gone.step) || gone.startUs < _startedUs) return;
+    final (ProfileStep, int) second = (
+      gone.step,
+      (gone.startUs - _startedUs) ~/ 1000000,
+    );
+    final ProfileSpan? peak = _peaks[second];
+    if (peak == null || gone.durationUs > peak.durationUs) {
+      _peaks[second] = gone;
+    }
   }
 
   /// Newer samples, and what each thread has computed since the recording began.
@@ -160,12 +209,29 @@ class ProfilingRecorder {
     _threads = threads;
   }
 
+  /// The profiling page came on screen or left it. The frames it draws are not the app's, so they do not count.
+  void pageVisible({required bool visible}) {
+    if (visible != _pageSwitches.length.isOdd) _pageSwitches.add(now());
+  }
+
+  /// Whether the profiling page was on screen when a frame's build ended. A switch happens inside a build, and the frame
+  /// belongs to the page that it switches to.
+  bool _drewThePage(int buildFinishUs) =>
+      _pageSwitches.where((int us) => us < buildFinishUs).length.isOdd;
+
   /// A frame's build and raster run on two threads; the engine reports frames late, so older ones are left out.
   void addFrames(List<FrameTiming> frames) {
     for (final FrameTiming frame in frames) {
       final int build = frame.timestampInMicroseconds(FramePhase.buildStart);
-      if (build < _startedUs) continue;
-      final Map<String, num> args = <String, num>{'frame': frame.frameNumber};
+      if (build < _startedUs ||
+          _drewThePage(frame.timestampInMicroseconds(FramePhase.buildFinish))) {
+        continue;
+      }
+      _frames++;
+      // A browser's engine gives every frame the number -1.
+      final Map<String, num> args = <String, num>{
+        'frame': frame.frameNumber < 0 ? _frames : frame.frameNumber,
+      };
       add(
         ProfileSpan(
           ProfileStep.uiBuild,
@@ -213,16 +279,19 @@ class ProfilingRecorder {
     required double timeToFirstTokenMs,
     required int tokens,
     required double tokensPerSecond,
-  }) => add(
-    ProfileSpan(
-      ProfileStep.answer,
-      startUs: sentUs,
-      durationUs: now() - sentUs,
-      args: <String, num>{
-        'time_to_first_token_ms': timeToFirstTokenMs,
-        'tokens': tokens,
-        'tokens_per_second': tokensPerSecond,
-      },
-    ),
-  );
+  }) {
+    if (!_recording) return;
+    _answers.add(
+      ProfileSpan(
+        ProfileStep.answer,
+        startUs: sentUs,
+        durationUs: now() - sentUs,
+        args: <String, num>{
+          'time_to_first_token_ms': timeToFirstTokenMs,
+          'tokens': tokens,
+          'tokens_per_second': tokensPerSecond,
+        },
+      ),
+    );
+  }
 }

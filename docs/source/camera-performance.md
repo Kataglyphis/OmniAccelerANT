@@ -45,13 +45,17 @@ still splits a frame into BUILD, LAYOUT, PAINT, SEMANTICS and garbage collection
 
 The app also shows its own times in debug and profile builds. The *Profiling*
 page on the desktop, on Android and in the browser records how long each frame takes to build and to draw, how long the
-camera model needs per frame and how long each playground answer takes. It shows them as charts
-and a table per step, and it can export a trace for the Perfetto viewer. Press *Record*, use the
-page you want to measure and come back; the camera keeps running meanwhile. After a few minutes the oldest steps make
-room, and the page says how many seconds its figures cover.
+detection takes per camera frame and how long each chat answer in the playground takes. The step with the largest share of
+the time stands first. Charts below show the whole recording, all over the same seconds, and the page can export a trace
+for the Perfetto viewer. An agent's run is not timed; it only shows in the load.
+
+Press *Record*, use the page you want to measure and come back. On the desktop and on Android the camera keeps running
+meanwhile; in the browser it stops when you leave its page. The profiling page's own frames do not count. After a few
+minutes the oldest steps make room, and the page says how many seconds its figures cover. The charts then keep the
+longest frame of each older second.
 
 With the camera on, the page splits a frame's way into its parts: capture, handing it to the video
-texture, waiting for the model, preparing it, running the model, reading the result and reaching the
+texture, the time until the model starts on it, preparing it, running the model, decoding the output and reaching the
 page. The Rust core times them (`crates/probes` in OxidANT). It does not see GStreamer's own
 conversion and scaling, nor the upload to the graphics card. Windows arm64 shows no parts, because
 its core is a prebuilt release library.
@@ -63,18 +67,20 @@ In the browser the inference worker times its own steps. There the picture is fi
 graphics card may hold it. A browser shows no processor use, no threads and no operations. It also tells no refresh
 rate, so the page assumes 60 Hz there, even on a faster screen.
 
-*Measure* under *Inside the camera model* lists which kinds of operation take the time in the Stream page's detection
-model, over up to 20 runs after three warm-up runs. It needs no recording and uses a session of its own, so the running
-camera is never measured. On a graphics card the operations show only the time to hand them over.
+*Measure* under *Inside the detection model* lists which kinds of operation take the time in the Stream page's
+detection model, over up to 20 runs after three warm-up runs. It needs no recording and uses a session of its own, so
+the running camera is never measured. While a recording runs it is off, because it would add to that recording's load.
+On a graphics card the operations show only the time to hand them over.
 
 The page also names the app's threads by the processor time they used. That covers what no probe
-times, such as GStreamer's own threads. Two charts show the processor and memory use of the app and
-the machine, and the graphics card's load. NVIDIA's driver library tells the card's figures. For
-other cards it is `amdgpu` on Linux and WMI on Windows.
+times, such as GStreamer's own threads. One chart shows the processor use of the app and the machine with the graphics
+card's load, another the memory of the app and of the card. NVIDIA's driver library tells the card's figures. For
+other cards it is `amdgpu` on Linux and WMI on Windows. With several cards the page shows the first NVIDIA card, else
+the first AMD card on Linux. The model may run on another one.
 
 Release builds hold neither the page nor its recorder nor the core's probes. `check-no-profiling.sh`
-proves that on the release libraries, the APK and the web build, and `Test-NoProfiling.ps1` on the Windows app. The
-profile build of the performance test is the positive control.
+proves that on the release libraries, the APK and the web build. `Test-NoProfiling.ps1` does so on the Windows app.
+The profile build of the performance test is the positive control.
 
 **Two tools measure what the boards really do**, which no runner can. Repeat them after a
 change that could cost time there, and compare with the baseline below.

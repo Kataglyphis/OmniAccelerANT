@@ -124,6 +124,96 @@ void main() {
     expect(recorder.covered.inMicroseconds, 2100);
   });
 
+  test(
+    'a full ring keeps the answers, and the longest frame of each second',
+    () {
+      int clock = 0;
+      final ProfilingRecorder recorder = ProfilingRecorder(
+        capacity: 2,
+        now: () => clock,
+      );
+      recorder.start();
+      addTearDown(recorder.stop);
+      recorder.addAnswer(
+        0,
+        timeToFirstTokenMs: 1,
+        tokens: 1,
+        tokensPerSecond: 1,
+      );
+      void build(int startUs, int durationUs) => recorder.add(
+        ProfileSpan(
+          ProfileStep.uiBuild,
+          startUs: startUs,
+          durationUs: durationUs,
+        ),
+      );
+      // It was already running when the recording began, so no chart shows it.
+      build(-500000, 700000);
+      build(200000, 9);
+      build(300000, 7);
+      build(1100000, 3);
+      recorder.add(_span(ProfileStep.publish, 8));
+      build(1200000, 4);
+      build(1300000, 2);
+      clock = 2000000;
+      expect(
+        recorder.spans.map((s) => (s.step, s.durationUs)),
+        <(ProfileStep, int)>[
+          (ProfileStep.answer, 0),
+          (ProfileStep.uiBuild, 4),
+          (ProfileStep.uiBuild, 2),
+        ],
+      );
+      expect(
+        recorder
+            .overTime(ProfileStep.uiBuild)
+            .map((s) => (s.startUs, s.durationUs)),
+        <(int, int)>[(200000, 9), (1100000, 3), (1200000, 4), (1300000, 2)],
+      );
+      expect(recorder.overTime(ProfileStep.raster), isEmpty);
+      recorder
+        ..stop()
+        ..start();
+      expect(recorder.spans, isEmpty);
+      expect(recorder.overTime(ProfileStep.uiBuild), isEmpty);
+    },
+  );
+
+  test('a frame counts for the page that its build ended with', () {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..pageVisible(visible: true)
+      ..start();
+    addTearDown(recorder.stop);
+    void switchAt(int us, {required bool visible}) {
+      clock = us;
+      recorder
+        ..pageVisible(visible: visible)
+        ..pageVisible(visible: visible);
+    }
+
+    // Each switch falls into a frame's build, which takes 3 ms.
+    switchAt(21000, visible: false);
+    switchAt(61000, visible: true);
+    recorder.addFrames(<FrameTiming>[
+      for (int i = 0; i < 9; i++) _frame(i, buildStartUs: i * 10000),
+    ]);
+    expect(
+      recorder.overTime(ProfileStep.uiBuild).map((s) => s.args['frame']),
+      <int>[2, 3, 4, 5],
+    );
+  });
+
+  test('frames without a number get one, so that each late one counts', () {
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
+    addTearDown(recorder.stop);
+    recorder.addFrames(<FrameTiming>[
+      _frame(-1, buildStartUs: 100),
+      _frame(-1, buildStartUs: 20000),
+    ]);
+    expect(framesOverBudget(recorder.spans, 4000), 2);
+  });
+
   test('a frame becomes a build and a raster span; older frames do not', () {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 10000);
     recorder.start();
@@ -202,6 +292,35 @@ void main() {
       },
     );
     expect(pipeline.total.medianUs, 27000);
+    expect(pipeline.typicalUs.values.reduce((a, b) => a + b), 27000);
+  });
+
+  test('a typical frame is the mean of those around the median', () {
+    // 20 frames whose model runs take 10, 11, ... 29 ms, and one of a second.
+    final CameraPipeline pipeline = CameraPipeline.of(<ProfileSpan>[
+      for (int i = 0; i < 21; i++)
+        for (final (ProfileStep step, int startUs, int durationUs)
+            in <(ProfileStep, int, int)>[
+              (ProfileStep.capture, 0, 1000),
+              (ProfileStep.preprocess, 1000, 1000),
+              (ProfileStep.model, 2000, i == 20 ? 1000000 : 10000 + i * 1000),
+              (
+                ProfileStep.postprocess,
+                i == 20 ? 1002000 : 12000 + i * 1000,
+                1000,
+              ),
+              (ProfileStep.detection, 0, i == 20 ? 1003000 : 13000 + i * 1000),
+            ])
+          ProfileSpan(
+            step,
+            startUs: i * 2000000 + startUs,
+            durationUs: durationUs,
+            args: <String, num>{'frame': i},
+          ),
+    ])!;
+    expect(pipeline.typicalUs[CameraPart.model], 19500);
+    expect(pipeline.typicalUs[CameraPart.capture], 1000);
+    expect(pipeline.parts[CameraPart.model]!.maxUs, 1000000);
   });
 
   test('without a video texture the frame waits from its capture on', () {
@@ -221,7 +340,20 @@ void main() {
       ..._way(2),
       ..._way(2, startUs: 900000).sublist(1, 3),
     ])!;
-    expect(pipeline.total.count, 1);
+    expect(pipeline.total.count, 2);
+    expect(pipeline.total.maxUs, 27000);
+  });
+
+  test('a second camera session does not replace the first one\'s frames', () {
+    final CameraPipeline both = CameraPipeline.of(<ProfileSpan>[
+      ..._way(1),
+      ..._way(1, startUs: 900000),
+      // The second session's next result came, and its spans have not moved over yet.
+      ..._way(2),
+      ..._way(2, startUs: 1000000).sublist(0, 1),
+    ])!;
+    expect(both.total.count, 3);
+    expect(both.total.maxUs, 27000);
   });
 
   test('the trace has a track per thread, and every step is on one', () {

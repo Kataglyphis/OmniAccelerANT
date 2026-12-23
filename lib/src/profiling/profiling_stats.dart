@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 
 /// One step's durations in a recording, in microseconds.
@@ -61,41 +63,64 @@ enum CameraPart {
 /// Where the time of the camera frames that reached the app went. Each part starts where the one before it ended, so
 /// together they are the whole way.
 class CameraPipeline {
-  const CameraPipeline._(this.parts, this.total);
+  const CameraPipeline._(this.parts, this.total, this.typicalUs);
 
   final Map<CameraPart, StepStats> parts;
 
   /// From the camera's sample to the result's arrival in the app.
   final StepStats total;
 
+  /// Each part's mean over the tenth of the frames around the median [total]. Unlike the medians of [parts], these add
+  /// up to the way of such a frame.
+  final Map<CameraPart, double> typicalUs;
+
   /// Null when no frame was measured on its whole way, as with a release build of the Rust core.
   static CameraPipeline? of(Iterable<ProfileSpan> spans) {
-    final Map<num, Map<ProfileStep, ProfileSpan>> frames =
-        <num, Map<ProfileStep, ProfileSpan>>{};
+    // One way per capture, as every start of the camera numbers its frames from the beginning again.
+    final Map<num?, List<Map<ProfileStep, ProfileSpan>>> captured =
+        <num?, List<Map<ProfileStep, ProfileSpan>>>{};
     for (final ProfileSpan span in spans) {
-      final num? frame = span.args['frame'];
-      if (frame != null && _steps.contains(span.step)) {
-        (frames[frame] ??= <ProfileStep, ProfileSpan>{})[span.step] = span;
-      }
+      if (span.step != ProfileStep.capture) continue;
+      (captured[span.args['frame']] ??= <Map<ProfileStep, ProfileSpan>>[]).add(
+        <ProfileStep, ProfileSpan>{ProfileStep.capture: span},
+      );
     }
-    final Map<CameraPart, List<int>> times = <CameraPart, List<int>>{
-      for (final CameraPart part in CameraPart.values) part: <int>[],
-    };
-    final List<int> totals = <int>[];
-    for (final Map<ProfileStep, ProfileSpan> way in frames.values) {
-      final Map<CameraPart, int>? parts = _partsOf(way);
-      if (parts == null) continue;
-      parts.forEach((CameraPart part, int us) => times[part]!.add(us));
-      totals.add(parts.values.fold(0, (int sum, int us) => sum + us));
+    for (final ProfileSpan span in spans) {
+      if (!_steps.contains(span.step)) continue;
+      captured[span.args['frame']]
+          ?.where((way) => way[ProfileStep.capture]!.startUs < span.endUs)
+          .lastOrNull
+          ?.putIfAbsent(span.step, () => span);
     }
-    final StepStats? total = StepStats.of(totals);
+    final List<Map<CameraPart, int>> ways = <Map<CameraPart, int>>[
+      for (final Map<ProfileStep, ProfileSpan> way in captured.values.expand(
+        (List<Map<ProfileStep, ProfileSpan>> ways) => ways,
+      ))
+        ?_partsOf(way),
+    ]..sort((a, b) => _sum(a).compareTo(_sum(b)));
+    final StepStats? total = StepStats.of(ways.map(_sum));
     if (total == null) return null;
-    return CameraPipeline._(<CameraPart, StepStats>{
-      for (final MapEntry<CameraPart, List<int>> part in times.entries)
-        if (StepStats.of(part.value) case final StepStats stats)
-          part.key: stats,
-    }, total);
+    final int around = math.max(1, ways.length ~/ 10);
+    final List<Map<CameraPart, int>> typical = ways.sublist(
+      (ways.length - around) ~/ 2,
+      (ways.length + around) ~/ 2,
+    );
+    final Map<CameraPart, StepStats> parts = <CameraPart, StepStats>{
+      for (final CameraPart part in CameraPart.values)
+        if (StepStats.of(ways.map((way) => way[part]).nonNulls)
+            case final StepStats stats)
+          part: stats,
+    };
+    return CameraPipeline._(parts, total, <CameraPart, double>{
+      for (final CameraPart part in parts.keys)
+        part:
+            typical.fold(0, (int sum, way) => sum + (way[part] ?? 0)) /
+            typical.length,
+    });
   }
+
+  static int _sum(Map<CameraPart, int> parts) =>
+      parts.values.fold(0, (int sum, int us) => sum + us);
 
   static const Set<ProfileStep> _steps = <ProfileStep>{
     ProfileStep.capture,
@@ -107,7 +132,7 @@ class CameraPipeline {
     ProfileStep.detection,
   };
 
-  /// One frame's parts, or null when a step is missing or two overlap: a second camera session counts from 1 again.
+  /// One frame's parts, or null when a step is missing or two overlap.
   static Map<CameraPart, int>? _partsOf(Map<ProfileStep, ProfileSpan> way) {
     final ProfileSpan? capture = way[ProfileStep.capture];
     final ProfileSpan? display = way[ProfileStep.display];

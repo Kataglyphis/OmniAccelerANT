@@ -17,7 +17,7 @@ const List<(String, Set<ProfileStep>)> _tracks = <(String, Set<ProfileStep>)>[
     <ProfileStep>{ProfileStep.capture, ProfileStep.display},
   ),
   (
-    'Model thread: prepare, run, read the output, hand over',
+    'Model thread: prepare, run, decode the output, pass the result on',
     <ProfileStep>{
       ProfileStep.readBack,
       ProfileStep.preprocess,
@@ -26,10 +26,7 @@ const List<(String, Set<ProfileStep>)> _tracks = <(String, Set<ProfileStep>)>[
       ProfileStep.publish,
     },
   ),
-  (
-    'Detection as the app gets it, placed at its arrival',
-    <ProfileStep>{ProfileStep.detection},
-  ),
+  ('Detection, placed at its arrival', <ProfileStep>{ProfileStep.detection}),
   ('Language model: answer', <ProfileStep>{ProfileStep.answer}),
 ];
 

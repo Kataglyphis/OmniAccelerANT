@@ -1,220 +1,37 @@
 @TestOn('vm')
 library;
 
-import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' show FrameTiming, PointerDeviceKind;
 
-import 'package:anthology/Media/Files/file_actions.dart';
-import 'package:anthology/Pages/Footer/default_footer_config.dart';
-import 'package:anthology/Pages/Footer/footer.dart';
-import 'package:anthology/Pages/Home/default_home_config.dart';
-import 'package:anthology/app_attributes.dart';
-import 'package:anthology/app_settings.dart';
-import 'package:anthology/constants.dart';
-import 'package:anthology/user_settings.dart';
-import 'package:flutter/services.dart' show MethodCall;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
-import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
-import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
-import 'package:omni_accelerant/app_target.dart';
-import 'package:omni_accelerant/l10n/app_localizations.dart';
-import 'package:omni_accelerant/src/inference/execution_providers.dart';
+import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
-import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
-    show LoadSample, NodeLoad, OperatorLoad, OperatorProfile, ThreadLoad;
-import 'package:omni_accelerant/src/rust/frb_generated.dart';
+    show LoadSample, ThreadLoad;
 
-/// Keeps what the page offers for saving, or refuses it with [error].
-class _Files extends Fake implements FileActions {
-  _Files({this.error});
-
-  final Object? error;
-  final List<(String, String, Uint8List)> saved =
-      <(String, String, Uint8List)>[];
-
-  @override
-  Future<void> saveBytes(Uint8List bytes, String filename, String mimeType) {
-    if (error != null) return Future<void>.error(error!);
-    saved.add((filename, mimeType, bytes));
-    return Future<void>.value();
-  }
-}
-
-/// One second of measurements: two frames, a camera frame and an answer.
-void _measure(ProfilingRecorder recorder) {
-  recorder
-    ..addFrames(<FrameTiming>[
-      for (int i = 1; i <= 2; i++)
-        FrameTiming(
-          vsyncStart: i * 1000,
-          buildStart: i * 1000,
-          buildFinish: i * 1000 + 2000,
-          rasterStart: i * 1000 + 2000,
-          rasterFinish: i * 1000 + (i == 2 ? 92000 : 6000),
-          rasterFinishWallTime: i * 1000 + 6000,
-          frameNumber: i,
-        ),
-    ])
-    ..addDetection(12.5, frame: 7, fps: 29.5, detections: 2)
-    ..addAnswer(
-      -1999000,
-      timeToFirstTokenMs: 120,
-      tokens: 40,
-      tokensPerSecond: 20,
-    );
-}
-
-/// The page alone over [recorder], shown while [visible] says so.
-Future<void> _pump(
-  WidgetTester tester, {
-  required ProfilingRecorder recorder,
-  FileActions? files,
-  ValueNotifier<bool>? visible,
-  Future<OperatorProfile> Function()? measureOperators,
-}) async {
-  tester.view.physicalSize = const Size(1280, 2400);
-  tester.view.devicePixelRatio = 1;
-  addTearDown(tester.view.reset);
-  final UserSettings userSettings = UserSettings(
-    socialMediaLinksConfig: const {},
-    businessEmail: 'test@example.com',
-    myQuotation: '',
-    firstName: 'Jane',
-    lastName: 'Doe',
-    aboutMeFileDe: 'about_de.md',
-    aboutMeFileEn: 'about_en.md',
-    assetPathImgOfMe: 'me.jpg',
-  );
-  final DefaultFooterConfig footerConfig = DefaultFooterConfig();
-  final AppAttributes appAttributes = AppAttributes(
-    footerConfig: footerConfig,
-    homeConfig: DefaultHomeConfig(),
-    appSettings: AppSettings(
-      appNameDe: 'OmniAccelerANT',
-      appNameEn: 'OmniAccelerANT',
-      appTitleDe: 'OmniAccelerANT',
-      appTitleEn: 'OmniAccelerANT',
-      disableFooter: true,
-    ),
-    userSettings: userSettings,
-    screenConfigurations: OmniScreenConfigurations(
-      blogPageConfigs: const [],
-      target: AppTarget.desktop,
-    ),
-    railAnimation: CurvedAnimation(
-      parent: kAlwaysCompleteAnimation,
-      curve: Curves.linear,
-    ),
-    showMediumSizeLayout: false,
-    showLargeSizeLayout: false,
-    colorSelected: ColorSeed.baseColor,
-    useLightMode: true,
-  );
-  final Widget page = ProfilingPage(
-    appAttributes: appAttributes,
-    footer: Footer(
-      footerPagesConfigs: const [],
-      userSettings: userSettings,
-      footerConfig: footerConfig,
-    ),
-    recorder: recorder,
-    measureOperators: measureOperators,
-  );
-  await tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: FileActionsScope(
-          actions: files ?? _Files(),
-          child: visible == null
-              ? page
-              : ValueListenableBuilder<bool>(
-                  valueListenable: visible,
-                  builder: (context, shown, child) =>
-                      TickerMode(enabled: shown, child: child!),
-                  child: page,
-                ),
-        ),
-      ),
-    ),
-  );
-  await tester.pump();
-}
-
-/// A run of 20 ms: the first kind takes 10 ms of it, each of the others one, and what is left lies between them.
-OperatorProfile _operators({String provider = 'cpu', int others = 3}) =>
-    OperatorProfile(
-      model: 'detector.onnx',
-      provider: provider,
-      runs: 20,
-      runUs: 20000,
-      operators: <OperatorLoad>[
-        const OperatorLoad(
-          kind: 'Conv',
-          provider: 'CPUExecutionProvider',
-          calls: 60,
-          timeUs: 10000,
-        ),
-        for (int i = 0; i < others; i++)
-          OperatorLoad(
-            kind: 'Other$i',
-            provider: provider == 'cpu'
-                ? 'CPUExecutionProvider'
-                : 'DmlExecutionProvider',
-            calls: 1,
-            timeUs: 500,
-          ),
-      ],
-      slowest: const <NodeLoad>[
-        NodeLoad(name: '/stem/Conv', kind: 'Conv', timeUs: 900),
-      ],
-    );
-
-/// A Rust core that measures, and keeps what it was asked to.
-class _FakeCore extends Fake implements RustLibApi {
-  (String, String)? asked;
-
-  @override
-  String crateApiProfilingProfilingMarker() => 'probes';
-
-  @override
-  Future<OperatorProfile> crateApiProfilingProfilingOperators({
-    required String modelPath,
-    required String device,
-  }) async {
-    asked = (modelPath, device);
-    return _operators();
-  }
-}
-
-/// The text of the pointer's readout on the chart, such as `Interface: build a frame: 2.0 ms`.
-Finder _readout(String series) => find.textContaining('$series: ');
+import 'support/profiling_page_app.dart';
 
 void main() {
   testWidgets('record, measure, stop and export', (WidgetTester tester) async {
     int clock = 0;
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock);
     addTearDown(recorder.stop);
-    final _Files files = _Files();
-    await _pump(tester, recorder: recorder, files: files);
+    final SavedFiles files = SavedFiles();
+    await pumpProfilingPage(tester, recorder: recorder, files: files);
     expect(find.text('Nothing recorded yet.'), findsOneWidget);
     expect(
       find.byType(OperatorsSection),
       findsNothing,
       reason: 'no Rust core here',
     );
+    expect(find.textContaining('this build does not measure'), findsOneWidget);
+    expect(find.textContaining('Debug build:'), findsOneWidget);
     expect(
       tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed,
       isNull,
@@ -225,24 +42,33 @@ void main() {
     expect(recorder.recording, isTrue);
     expect(find.text('Recording, 0 s'), findsOneWidget);
 
-    _measure(recorder);
+    recorder.pageVisible(visible: false);
     clock = 2000000;
+    measureAnotherPage(recorder);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Recording, 2 s'), findsOneWidget);
     expect(find.text('Frames drawn'), findsOneWidget);
-    expect(find.text('1 (50.0 %)'), findsOneWidget, reason: 'the 86 ms raster');
+    expect(find.text('1 (50.0 %)'), findsOneWidget, reason: 'the 90 ms raster');
     expect(find.text('29.5'), findsOneWidget);
     expect(find.text('120.0 ms'), findsOneWidget);
     expect(find.text('20.0'), findsOneWidget);
-    expect(find.text('Time per step'), findsOneWidget);
-    expect(find.text('Language model: whole answer'), findsOneWidget);
-    expect(find.text('2.0 s'), findsWidgets, reason: 'the answer took 2 s');
+    expect(find.text('Time per step, in milliseconds'), findsOneWidget);
+    final Finder answer = find.text('Language model: whole answer');
+    expect(find.text('1,000.0'), findsOneWidget, reason: 'its total');
+    expect(find.text('50.0 %'), findsOneWidget, reason: 'of the 2 s');
+    expect(
+      tester.getTopLeft(answer).dy,
+      lessThan(
+        tester.getTopLeft(find.text('Interface: draw a frame').first).dy,
+      ),
+      reason: 'what took the largest share comes first',
+    );
     expect(find.byType(ProfilingChart), findsNWidgets(2));
 
     await tester.tap(find.text('Stop'));
     await tester.pump();
     expect(recorder.recording, isFalse);
-    expect(find.text('Recorded 2 s'), findsOneWidget);
+    expect(find.textContaining('Recorded 2 s.'), findsOneWidget);
     await tester.pump(const Duration(seconds: 2));
 
     await tester.tap(find.text('Export trace'));
@@ -254,6 +80,32 @@ void main() {
       (jsonDecode(utf8.decode(bytes)) as Map)['otherData'],
       <String, dynamic>{'producer': profilingMarker},
     );
+  });
+
+  testWidgets('a double click neither stops at once nor starts over', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock);
+    addTearDown(recorder.stop);
+    await pumpProfilingPage(tester, recorder: recorder);
+    await tester.tap(find.text('Record'));
+    await tester.pump();
+    clock += 200000;
+    await tester.tap(find.text('Stop'));
+    expect(recorder.recording, isTrue);
+    clock += 400000;
+    measureAnotherPage(recorder);
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    clock += 200000;
+    await tester.tap(find.text('Record again'));
+    expect(recorder.recording, isFalse);
+    expect(recorder.spans, isNotEmpty);
+    clock += 400000;
+    await tester.tap(find.text('Record again'));
+    expect(recorder.recording, isTrue);
+    expect(recorder.spans, isEmpty);
   });
 
   testWidgets('a long recording says how much of it the steps cover', (
@@ -271,25 +123,34 @@ void main() {
     }
 
     detect(10);
-    await _pump(tester, recorder: recorder);
+    await pumpProfilingPage(tester, recorder: recorder);
     expect(find.text('Recording, 10 s'), findsOneWidget);
-    expect(find.textContaining('cover only the last'), findsNothing);
+    expect(find.textContaining('are kept from the last'), findsNothing);
 
     detect(20);
     detect(30);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Recording, 30 s'), findsOneWidget);
-    expect(find.textContaining('cover only the last 11 s'), findsOneWidget);
+    expect(find.textContaining('are kept from the last 11 s'), findsOneWidget);
+    final ChartSeries line = tester
+        .widget<ProfilingChart>(find.byType(ProfilingChart))
+        .series
+        .single;
+    expect(line.points.map((TimedValue point) => point.at), <double>[
+      9,
+      19,
+      29,
+    ], reason: 'the chart shows the whole recording');
   });
 
   testWidgets('a failed export says why', (WidgetTester tester) async {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
     addTearDown(recorder.stop);
-    _measure(recorder);
-    await _pump(
+    measureAnotherPage(recorder);
+    await pumpProfilingPage(
       tester,
       recorder: recorder,
-      files: _Files(error: StateError('disk full')),
+      files: SavedFiles(error: StateError('disk full')),
     );
     await tester.tap(find.text('Export trace'));
     await tester.pump();
@@ -299,325 +160,305 @@ void main() {
     );
   });
 
+  testWidgets('a recording that lost nothing does not say that it did', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    // The real clock moves on between two reads.
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock++)
+      ..start();
+    addTearDown(recorder.stop);
+    measureAnotherPage(recorder);
+    await pumpProfilingPage(tester, recorder: recorder);
+    expect(find.text('Stop'), findsOneWidget);
+    expect(find.textContaining('are kept from the last'), findsNothing);
+  });
+
+  testWidgets('after a look that took long the next one waits longer', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
+    addTearDown(recorder.stop);
+    await pumpProfilingPage(tester, recorder: recorder);
+    // This look takes 100 ms, so the next one comes two seconds after it.
+    tester.binding.addPostFrameCallback((_) => clock = 100000);
+    await tester.pump(const Duration(milliseconds: 500));
+    measureAnotherPage(recorder);
+    await tester.pump(const Duration(milliseconds: 1999));
+    expect(find.text('Nothing recorded yet.'), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 1));
+    expect(find.text('Nothing recorded yet.'), findsNothing);
+  });
+
+  testWidgets('a look that waited for the window does not slow the next one', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
+    addTearDown(recorder.stop);
+    await pumpProfilingPage(tester, recorder: recorder);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    await tester.pump(const Duration(milliseconds: 500));
+    clock = 60000000;
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(find.text('Recording, 60 s'), findsOneWidget);
+    clock = 61000000;
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Recording, 61 s'), findsOneWidget);
+  });
+
   testWidgets('an off-screen page does not rebuild over its measurement', (
     WidgetTester tester,
   ) async {
     final ValueNotifier<bool> visible = ValueNotifier<bool>(false);
     addTearDown(visible.dispose);
-    final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
+    int reads = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(
+      now: () {
+        reads++;
+        return 0;
+      },
+    )..start();
     addTearDown(recorder.stop);
-    await _pump(tester, recorder: recorder, visible: visible);
+    await pumpProfilingPage(tester, recorder: recorder, visible: visible);
     expect(find.text('Stop'), findsOneWidget, reason: 'it resumes following');
 
-    _measure(recorder);
+    measureAnotherPage(recorder);
+    final int before = reads;
     await tester.pump(const Duration(seconds: 1));
+    expect(reads, before, reason: 'a hidden page asks for no frame');
     expect(find.text('Nothing recorded yet.'), findsOneWidget);
 
     visible.value = true;
     await tester.pump();
-    expect(find.text('Time per step'), findsOneWidget);
+    expect(find.text('Time per step, in milliseconds'), findsOneWidget);
   });
 
-  testWidgets('the pointer reads a point of a chart', (
+  testWidgets('leaving the page does not work it out once more', (
     WidgetTester tester,
   ) async {
+    final ValueNotifier<bool> visible = ValueNotifier<bool>(true);
+    addTearDown(visible.dispose);
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
     addTearDown(recorder.stop);
-    _measure(recorder);
+    await pumpProfilingPage(tester, recorder: recorder, visible: visible);
+    measureAnotherPage(recorder);
+    visible.value = false;
+    await tester.pump();
+    expect(find.text('Nothing recorded yet.'), findsOneWidget);
+  });
+
+  testWidgets('the page\'s own frames do not count', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    final ValueNotifier<bool> visible = ValueNotifier<bool>(true);
+    addTearDown(visible.dispose);
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
+    addTearDown(recorder.stop);
+    await pumpProfilingPage(tester, recorder: recorder, visible: visible);
+    clock = 101000;
+    visible.value = false;
+    await tester.pump();
+    clock = 301000;
+    visible.value = true;
+    await tester.pump();
+    // The engine reports the frames late. Each switch happens 1 ms into a frame's build.
+    recorder.addFrames(<FrameTiming>[
+      frameTiming(1, atUs: 50000),
+      frameTiming(2, atUs: 100000),
+      frameTiming(3, atUs: 200000),
+      frameTiming(4, atUs: 300000),
+      frameTiming(5, atUs: 400000),
+    ]);
+    expect(
+      recorder.spans
+          .where((ProfileSpan span) => span.step == ProfileStep.uiBuild)
+          .map((ProfileSpan span) => span.args['frame']),
+      <int>[2, 3],
+      reason: 'the frame that opens the next page is that page\'s',
+    );
+  });
+
+  testWidgets('the mouse reads a chart', (WidgetTester tester) async {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
+    addTearDown(recorder.stop);
+    measureAnotherPage(recorder);
+    clock = 1000000;
     tester.view.display.refreshRate = 120;
     addTearDown(tester.view.display.reset);
-    await _pump(tester, recorder: recorder);
-    expect(_readout('Interface: build a frame'), findsNothing);
+    await pumpProfilingPage(tester, recorder: recorder);
 
     final Finder chart = find.byType(ProfilingChart).first;
-    expect(
-      tester.widget<ProfilingChart>(chart).limitLabel,
-      'Budget 8.3 ms at 120 Hz',
-    );
-    final Finder plot = find.descendant(
-      of: chart,
-      matching: find.byType(CustomPaint),
+    Finder told(String text) =>
+        find.descendant(of: chart, matching: find.text(text));
+    expect(told('Budget 8.3 ms at 120 Hz'), findsOneWidget);
+    expect(told('The language model answers'), findsNothing);
+    expect(told('Highest value'), findsOneWidget);
+    expect(told('90.0 ms'), findsOneWidget);
+    expect(told('2.0 ms'), findsOneWidget);
+
+    final Rect plot = tester.getRect(
+      find.descendant(of: chart, matching: find.byType(CustomPaint)).last,
     );
     final TestGesture mouse = await tester.createGesture(
       kind: PointerDeviceKind.mouse,
     );
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
-    await mouse.moveTo(tester.getTopRight(plot.last) + const Offset(-1, 20));
+    await mouse.moveTo(plot.centerLeft + const Offset(1, 0));
     await tester.pump();
-    expect(find.text('Interface: draw a frame: 90.0 ms'), findsOneWidget);
-    expect(_readout('Interface: build a frame'), findsOneWidget);
-
+    expect(told('At 0.3 s'), findsOneWidget, reason: 'the nearest frame');
+    expect(told('4.0 ms'), findsOneWidget);
     await mouse.moveTo(Offset.zero);
     await tester.pump();
-    expect(_readout('Interface: build a frame'), findsNothing);
+    expect(told('Highest value'), findsOneWidget);
   });
 
-  testWidgets('the core\'s spans show a camera frame\'s way to the app', (
+  testWidgets('a finger reads a chart where it taps or draws sideways', (
     WidgetTester tester,
   ) async {
-    final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
     addTearDown(recorder.stop);
-    _measure(recorder);
-    await _pump(tester, recorder: recorder);
-    expect(find.byType(ValueBars), findsNothing);
-
-    // The frame whose result arrived at 0.
-    for (final (ProfileStep step, int startUs, int durationUs)
-        in const <(ProfileStep, int, int)>[
-          (ProfileStep.capture, -27000, 1000),
-          (ProfileStep.display, -25900, 900),
-          (ProfileStep.preprocess, -22000, 3000),
-          (ProfileStep.model, -19000, 15000),
-          (ProfileStep.postprocess, -4000, 2000),
-          (ProfileStep.publish, -2000, 100),
-        ]) {
-      recorder.add(
-        ProfileSpan(
-          step,
-          startUs: startUs,
-          durationUs: durationUs,
-          args: const <String, num>{'frame': 7},
-        ),
-      );
-    }
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Camera to app, median'), findsOneWidget);
-    expect(find.text('27.0 ms'), findsOneWidget);
-    expect(find.textContaining('Median over one frame.'), findsOneWidget);
-    expect(find.text('100 µs'), findsWidgets, reason: 'the hand-over');
-
-    final Finder bars = find.descendant(
-      of: find.byType(ValueBars),
-      matching: find.byType(Container),
-    );
-    // Only a browser reads the picture back.
-    final List<CameraPart> parts = CameraPart.values
-        .where((CameraPart part) => part != CameraPart.readBack)
-        .toList();
-    expect(bars, findsNWidgets(parts.length));
-    final Finder model = bars.at(parts.indexOf(CameraPart.model));
-    expect(
-      tester.getSize(model).width /
-          tester.getSize(bars.at(parts.indexOf(CameraPart.waiting))).width,
-      moreOrLessEquals(5),
-      reason: '15 ms against 3 ms',
-    );
-    expect(
-      find.byTooltip(
-        '90th percentile: 15.0 ms\n99th percentile: 15.0 ms\nLongest: 15.0 ms',
-      ),
-      findsOneWidget,
-    );
-
-    final Finder name = find.text('Run the model');
-    expect(
-      tester.getTopRight(name).dx,
-      lessThanOrEqualTo(tester.getTopLeft(model).dx),
-    );
-    tester.view.physicalSize = const Size(420, 4000);
+    measureAnotherPage(recorder);
+    clock = 1000000;
+    await pumpProfilingPage(tester, recorder: recorder);
+    // The narrowest phone with the largest text: the line above the plot has to shrink there.
+    tester.view.physicalSize = const Size(320, 800);
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pump();
-    expect(
-      tester.getBottomLeft(name).dy,
-      lessThanOrEqualTo(tester.getTopLeft(model).dy),
-      reason: 'a phone has no room for the name beside its bar',
+    final Finder chart = find.byType(ProfilingChart).first;
+    await tester.ensureVisible(chart);
+    await tester.pump();
+    Finder told(String text) =>
+        find.descendant(of: chart, matching: find.text(text));
+    Rect plot() => tester.getRect(
+      find.descendant(of: chart, matching: find.byType(CustomPaint)).last,
     );
+    final Rect before = plot();
+    await tester.tapAt(before.centerRight - const Offset(1, 0));
+    await tester.pump();
+    expect(told('At 0.5 s'), findsOneWidget);
+    expect(told('90.0 ms'), findsOneWidget);
+    expect(plot(), before, reason: 'the chart stays where the finger is');
+
+    await tester.tapAt(before.topLeft - const Offset(0, 10));
+    await tester.pump();
+    expect(told('Highest value'), findsOneWidget);
+    await tester.dragFrom(before.center, const Offset(0, -60));
+    await tester.pump();
+    final Rect scrolled = plot();
+    expect(scrolled.top, lessThan(before.top));
+    expect(
+      told('Highest value'),
+      findsOneWidget,
+      reason: 'a swipe scrolls the page and reads nothing',
+    );
+    await tester.dragFrom(
+      scrolled.centerRight - const Offset(1, 0),
+      Offset(-scrolled.width, 0),
+    );
+    await tester.pump();
+    expect(told('At 0.3 s'), findsOneWidget);
   });
 
-  testWidgets('the load shows who computes, and how busy the machine is', (
+  testWidgets('a display that tells no refresh rate is taken for 60 Hz', (
     WidgetTester tester,
   ) async {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
     addTearDown(recorder.stop);
-    await _pump(tester, recorder: recorder);
-    expect(find.byType(LoadSections), findsNothing);
+    measureAnotherPage(recorder);
+    tester.view.display.refreshRate = 0;
+    addTearDown(tester.view.display.reset);
+    await pumpProfilingPage(tester, recorder: recorder);
+    expect(find.text('Budget 16.7 ms, assuming 60 Hz'), findsOneWidget);
+    expect(find.text('Frames over the budget of 16.7 ms'), findsOneWidget);
+  });
 
-    recorder.addLoad(
-      const <LoadSample>[
-        LoadSample(
-          atUs: 0,
-          appCpu: 10,
-          machineCpu: 40,
-          appMemoryMib: 300,
-          gpu: 60,
-          gpuMemoryMib: 2048,
-        ),
-        LoadSample(atUs: 1000000, appCpu: 20, appMemoryMib: 310),
-      ],
-      <ThreadLoad>[
-        const ThreadLoad(
-          name: 'worker',
-          threads: 4,
-          cpuMs: 1800,
-          coreShare: 90,
-        ),
-        const ThreadLoad(name: '', threads: 1, cpuMs: 900, coreShare: 45),
-        for (int i = 0; i < LoadSections.namedThreads; i++)
-          ThreadLoad(name: 'small $i', threads: 1, cpuMs: 20, coreShare: 1),
-      ],
+  testWidgets('the rate is the recording\'s median, not its last value', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
+    addTearDown(recorder.stop);
+    for (final double fps in <double>[30, 28, 4]) {
+      clock += 1000000;
+      recorder.addDetection(10, frame: 1, fps: fps, detections: 0);
+    }
+    await pumpProfilingPage(tester, recorder: recorder);
+    expect(find.text('28.0'), findsOneWidget);
+  });
+
+  testWidgets('the page goes from the whole to its parts, and then over time', (
+    WidgetTester tester,
+  ) async {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
+      ..start();
+    addTearDown(recorder.stop);
+    measureAnotherPage(recorder);
+    measureTheWay(recorder);
+    clock = 3000000;
+    recorder
+      ..addAnswer(
+        1000000,
+        timeToFirstTokenMs: 100,
+        tokens: 5,
+        tokensPerSecond: 5,
+      )
+      ..addLoad(
+        const <LoadSample>[
+          LoadSample(atUs: 1000000, appCpu: 10, appMemoryMib: 300),
+        ],
+        const <ThreadLoad>[
+          ThreadLoad(name: 'busy', threads: 1, cpuMs: 900, coreShare: 90),
+        ],
+      );
+    clock = 10000000;
+    await pumpProfilingPage(
+      tester,
+      recorder: recorder,
+      measureOperators: () async => operatorProfile(),
     );
-    await tester.pump(const Duration(milliseconds: 500));
-    expect(find.text('Time per step'), findsNothing, reason: 'no spans yet');
-    expect(find.text('Processor, this app, mean'), findsOneWidget);
-    expect(find.text('15.0 %'), findsOneWidget);
-    expect(find.text('60.0 %'), findsOneWidget, reason: 'the card\'s mean');
-
-    expect(find.text('worker'), findsOneWidget);
-    expect(find.text('Without a name'), findsOneWidget);
-    expect(find.text('small 9'), findsOneWidget);
-    expect(find.text('small 10'), findsNothing);
-    expect(find.text('All others'), findsOneWidget);
-    expect(find.text('2.0 %'), findsOneWidget, reason: 'two others of 1 %');
-    expect(find.byTooltip('1.8 s of CPU time in 4 threads'), findsOneWidget);
+    final List<double> tops = <double>[
+      for (final String title in <String>[
+        'Frames drawn',
+        'Time per step, in milliseconds',
+        'A camera frame on its way to the app',
+        'Inside the detection model',
+        'Which threads of the app compute',
+        'Frame times',
+        'Detection per camera frame',
+        'Load, in percent of the whole machine',
+        'Memory',
+      ])
+        tester.getTopLeft(find.text(title)).dy,
+    ];
+    expect(tops, tops.toList()..sort());
 
     final List<ProfilingChart> charts = tester
         .widgetList<ProfilingChart>(find.byType(ProfilingChart))
         .toList();
     expect(
-      charts.first.series.map((s) => (s.label, s.values.join(' '))),
-      <(String, String)>[
-        ('Processor, this app', '10.0 20.0'),
-        ('Processor, all programs', '40.0 40.0'),
-        ('Graphics card, all programs', '60.0 60.0'),
-      ],
+      charts.map((ProfilingChart chart) => (chart.seconds, chart.cut)),
+      <(double, bool)>[(10, true), (10, true), (10, false), (10, false)],
+      reason: 'one axis for all, and only times are cut',
     );
-    expect(charts.last.series, hasLength(2));
-    expect(charts.last.format(2048), '2,048 MiB');
-  });
-
-  testWidgets('a press measures the operators, without any recording', (
-    WidgetTester tester,
-  ) async {
-    final List<Completer<OperatorProfile>> asked =
-        <Completer<OperatorProfile>>[];
-    await _pump(
-      tester,
-      recorder: ProfilingRecorder(now: () => 0),
-      measureOperators: () {
-        asked.add(Completer<OperatorProfile>());
-        return asked.last.future;
-      },
-    );
-    expect(find.text('Nothing recorded yet.'), findsOneWidget);
-    expect(find.byType(ValueBars), findsNothing);
-
-    await tester.tap(find.text('Measure'));
-    await tester.pump();
-    await tester.tap(find.text('Measuring'));
-    expect(asked, hasLength(1), reason: 'one measurement at a time');
-    asked.last.complete(_operators());
-    await tester.pump();
-    await tester.pump();
-    expect(
-      find.text('detector.onnx on cpu: 20.0 ms per run, the mean of 20 runs.'),
-      findsOneWidget,
-    );
-    expect(find.text('Conv'), findsOneWidget, reason: 'one provider, no name');
-    expect(find.text('10.0 ms'), findsOneWidget);
-    expect(find.byTooltip('50.0 % of the run, 60 calls'), findsOneWidget);
-    expect(find.byTooltip('2.5 % of the run, one call'), findsNWidgets(3));
-    expect(find.text('Between the operations'), findsOneWidget);
-    expect(find.text('8.5 ms'), findsOneWidget);
-    expect(find.text('/stem/Conv'), findsOneWidget);
-    expect(find.textContaining('On a graphics card'), findsNothing);
-
-    await tester.tap(find.text('Measure'));
-    asked.last.completeError('no such device');
-    await tester.pump();
-    await tester.pump();
-    expect(
-      find.text('The model could not be measured: no such device'),
-      findsOneWidget,
-    );
-    expect(find.text('/stem/Conv'), findsOneWidget, reason: 'the last figures');
-  });
-
-  testWidgets('it measures the Stream page\'s model on its device', (
-    WidgetTester tester,
-  ) async {
-    final _FakeCore core = _FakeCore();
-    RustLib.initMock(api: core);
-    addTearDown(RustLib.dispose);
-    WebcamControl.instance
-      ..modelPath = 'models/cat.onnx'
-      ..device = 'cuda';
-    addTearDown(
-      () => WebcamControl.instance
-        ..modelPath = ''
-        ..device = autoDevice,
-    );
-    await _pump(tester, recorder: ProfilingRecorder(now: () => 0));
-    await tester.tap(find.text('Measure'));
-    await tester.pump();
-    expect(core.asked, ('models/cat.onnx', 'cuda'));
-    await tester.pump();
-    expect(find.text('Conv'), findsOneWidget);
+    for (final ProfilingChart chart in charts) {
+      expect(chart.answers, <(double, double)>[(1, 3)]);
+    }
+    expect(find.text('The language model answers'), findsNWidgets(4));
+    expect(find.textContaining('(at most 2)'), findsNothing);
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
-
-  testWidgets('on Android it measures the model that the APK brought', (
-    WidgetTester tester,
-  ) async {
-    final _FakeCore core = _FakeCore();
-    RustLib.initMock(api: core);
-    addTearDown(RustLib.dispose);
-    void plugin(Future<Object?> Function(MethodCall call)? answer) => tester
-        .binding
-        .defaultBinaryMessenger
-        .setMockMethodCallHandler(NativeInferenceChannel.channel, answer);
-    plugin(
-      (MethodCall call) async =>
-          call.method == 'detectorModel' ? '/files/detector.onnx' : null,
-    );
-    addTearDown(() => plugin(null));
-    await _pump(tester, recorder: ProfilingRecorder(now: () => 0));
-    await tester.tap(find.text('Measure'));
-    await tester.pump();
-    await tester.pump();
-    expect(core.asked, ('/files/detector.onnx', autoDevice));
-  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
-
-  testWidgets('a card\'s operators say what their time leaves out', (
-    WidgetTester tester,
-  ) async {
-    const int others = OperatorsSection.namedOperators + 1;
-    await _pump(
-      tester,
-      recorder: ProfilingRecorder(now: () => 0),
-      measureOperators: () async =>
-          _operators(provider: 'directml', others: others),
-    );
-    await tester.tap(find.text('Measure'));
-    await tester.pump();
-    await tester.pump();
-    expect(find.textContaining('On a graphics card'), findsOneWidget);
-    expect(find.text('Conv (CPU)'), findsOneWidget);
-    expect(find.text('Other10 (Dml)'), findsOneWidget);
-    expect(find.textContaining('Other11'), findsNothing);
-    expect(find.text('All other kinds'), findsOneWidget);
-    expect(find.byTooltip('5.0 % of the run, 2 calls'), findsOneWidget);
-  });
-
-  test('a figure no sample has draws no line', () {
-    const List<LoadSample> load = <LoadSample>[
-      LoadSample(atUs: 0, appCpu: 1, appMemoryMib: 1),
-      LoadSample(atUs: 1, appCpu: 2, appMemoryMib: 1, gpu: 7),
-      LoadSample(atUs: 2, appCpu: 3, appMemoryMib: 1),
-    ];
-    expect(loadLine(load, (s) => s.machineCpu), isNull);
-    expect(loadLine(load, (s) => s.gpu), <double>[7, 7, 7]);
-    expect(loadLine(load, (s) => s.appCpu), <double>[1, 2, 3]);
-  });
-
-  test('a long series keeps the largest value of each slice', () {
-    expect(bucketMax(<double>[1, 5, 2, 4, 3, 6], 3), <double>[5, 4, 6]);
-    expect(bucketMax(<double>[1, 2], 3), <double>[1, 2]);
-  });
-
-  test('gridlines step by 1, 2 or 5 times a power of ten', () {
-    expect(gridStep(4), 1);
-    expect(gridStep(7.9), 2);
-    expect(gridStep(16.7), 5);
-    expect(gridStep(35), 10);
-    expect(gridStep(350), 100);
-  });
 }

@@ -21,6 +21,17 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
+### 2026-12-23 — the profiling page starts with where the time went
+
+- The page lists the steps by their share of the recording. A camera frame's way is a row of bars, each of which starts
+  where the one before it ended. Below, all charts cover the same seconds.
+- The charts answer to a finger as well as to the mouse, and a few very long frames no longer flatten all others.
+- The page's own frames no longer count. A long recording keeps the language model's answers and the longest frame of
+  each second, and a second start of the camera no longer replaces the frames of the first.
+- The page tells how many camera frames the model left out because it was still busy.
+- *Measure* is off while a recording runs, because the measurement would add to its load, and the other way round.
+- Large text and narrow phones have a layout of their own, and a screen reader gets each figure with its name.
+
 ### 2026-12-22 — the profiling page in the browser
 
 - Debug and profile builds of the web app have the *Profiling* page too. For the browser's camera the inference worker
