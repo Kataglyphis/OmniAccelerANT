@@ -1,4 +1,5 @@
 import 'package:anthology/Widgets/Status/status_widgets.dart';
+import 'package:intl/intl.dart' show NumberFormat;
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -48,7 +49,7 @@ class DetectionStats extends StatelessWidget {
       CameraRunState.stalled => l10n.noFramesFor(stalledFor.inSeconds),
       CameraRunState.running when fps != null && ms != null =>
         l10n.cameraDetectionRate(
-          fps.toStringAsFixed(1),
+          NumberFormat('0.0', l10n.localeName).format(fps),
           ms.round(),
           count ?? 0,
         ),

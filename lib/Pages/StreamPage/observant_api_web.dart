@@ -26,6 +26,10 @@ String observantUrl(String path) => remoteObservant.resolve(path);
 Widget? remoteObservantPanel() =>
     RemoteObservantPanel(controller: remoteObservant);
 
+/// The public site's line for a visitor with an ObservANT at home; [camera] shows once it answers.
+Widget? remoteObservantTile(List<Widget> camera) =>
+    RemoteObservantTile(controller: remoteObservant, camera: camera);
+
 /// The body of a GET to [path] on ObservANT; `null` when nothing answers it.
 Future<String?> _get(String path) async {
   try {

@@ -11,7 +11,6 @@
 		"fileAdditionalInfo": "PDF version",
 		"fileBaseDir": "packages/anthology/assets/documents/blog/",
 		"lastModified":"03.04.2024",
-		"landingPageAlignment":"left",
 		"landingPageEntryImagePath": "packages/anthology/assets/images/funny_programmer.webp",
 		"landingPageEntryImageCaptioning": "image source: https://learnopengl.com",
 		"docsDesc": [
@@ -33,7 +32,6 @@
 		"fileAdditionalInfo": "PDF version",
 		"fileBaseDir": "packages/anthology/assets/documents/blog/",
 		"lastModified":"03.04.2024",
-		"landingPageAlignment":"left",
 		"landingPageEntryImagePath": "packages/anthology/assets/images/ML_CV.jpeg",
 		"landingPageEntryImageCaptioning": "image source: https://pyimagesearch.com/2023/03/30/machine-learning-computer-vision/",
 		"docsDesc": [
@@ -55,7 +53,6 @@
 		"fileAdditionalInfo": "PDF version",
 		"fileBaseDir": "packages/anthology/assets/documents/blog/",
 		"lastModified":"03.04.2024",
-		"landingPageAlignment":"right",
 		"landingPageEntryImagePath": "packages/anthology/assets/images/cat-computer.gif",
 		"landingPageEntryImageCaptioning": "image source: https://tenor.com/de/view/cat-computer-typing-fast-gif-5368357",
 		"docsDesc": [

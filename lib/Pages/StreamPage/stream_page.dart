@@ -25,17 +25,10 @@ import 'package:omni_accelerant/Pages/StreamPage/webrtc_view_stub.dart'
     as webrtc_import;
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
-import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
-import 'package:omni_accelerant/Pages/StreamPage/camera_peers.dart';
-import 'package:omni_accelerant/Pages/StreamPage/dev_stats.dart';
-import 'package:omni_accelerant/Pages/StreamPage/visit_questions.dart';
-import 'package:omni_accelerant/Pages/StreamPage/visit_stats.dart';
-import 'package:omni_accelerant/Pages/StreamPage/observant_api.dart';
-// Nothing on native; on web the explicit ObservANT address, or the ObservANT that serves the page.
+import 'package:omni_accelerant/Pages/StreamPage/observant_panels.dart';
+// The address field on the web, nothing on native.
 import 'package:omni_accelerant/Pages/StreamPage/observant_api_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/StreamPage/observant_api_web.dart';
-
-final ObservantApi _observant = createObservantApi();
 
 // Constants
 
@@ -294,27 +287,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
                 const BrowserCameraSection(),
                 const SizedBox(height: 20),
               ],
-              DetectionStatusLine(
-                fetch: _observant.fetchHealthz,
-                fallbackName: 'ObservANT',
-                saveSettings: _observant.saveObservantSettings,
-                observantUrl: observantUrl,
-              ),
-              VisitStatsPanel(fetch: _observant.fetchVisits),
-              VisitQuestionsPanel(
-                fetchHealth: _observant.fetchHealthz,
-                post: _observant.postToObservant,
-                stream: _observant.streamFromObservant,
-              ),
-              DevStatsPanel(
-                fetch: _observant.fetchHealthz,
-                playback: webrtc_import.playbackStatsSource,
-              ),
-              const SizedBox(height: 20),
-              CameraPeers(
-                fetchOwn: _observant.fetchHealthz,
-                fetchFrom: _observant.fetchFrom,
-              ),
+              ...observantPanels(own: true),
             ],
           ),
         ),

@@ -42,8 +42,14 @@ class BrowserTextModel extends ChangeNotifier {
   Future<void> _plan() async {
     state = BrowserModelState.planning;
     _notify();
-    final reply = await _worker.plan(backend, model: model);
-    if (state != BrowserModelState.planning) return;
+    final (TextEngine worker, String asked) = (_worker, model);
+    final reply = await worker.plan(backend, model: asked);
+    // A saved choice restored meanwhile has its own plan on the way; this answer is for the model before it.
+    if (state != BrowserModelState.planning ||
+        !identical(worker, _engine) ||
+        asked != model) {
+      return;
+    }
     plan = reply.plan ?? plan;
     _settle(reply, BrowserModelState.planned);
   }
@@ -70,25 +76,27 @@ class BrowserTextModel extends ChangeNotifier {
   void setBackend(BrowserTextBackend next) {
     if (next == backend) return;
     backend = next;
+    restart();
+  }
+
+  /// Plans in a fresh worker, also after a refused plan: the old worker may be what failed.
+  void restart() {
     _engine?.dispose();
     _engine = null;
-    state = BrowserModelState.unplanned;
-    plan = null;
-    errorCode = null;
-    errorMessage = null;
-    _notify();
-    unawaited(_plan());
+    _planAnew();
   }
 
   /// Another model is planned anew; the worker swaps the session once it loads, keeping its ORT build.
   void setModel(String next) {
     if (next == model || state == BrowserModelState.loading) return;
     model = next;
-    state = BrowserModelState.unplanned;
+    _planAnew();
+  }
+
+  void _planAnew() {
     plan = null;
     errorCode = null;
     errorMessage = null;
-    _notify();
     unawaited(_plan());
   }
 

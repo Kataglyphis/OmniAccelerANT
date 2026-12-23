@@ -194,6 +194,12 @@ void main() {
         hasLength(1),
         reason: 'no second frame before the first answer',
       );
+      expect(find.textContaining('Loading the model'), findsOneWidget);
+      expect(
+        find.byType(DetectionStats),
+        findsNothing,
+        reason: 'zero found would be a false answer while the model loads',
+      );
       backend.frames.single.complete(_cat(12));
       await tester.pump();
       await tester.pump();
@@ -203,6 +209,7 @@ void main() {
       expect(find.byType(DetectionFrame), findsOneWidget);
       expect(find.byType(DetectionOverlay), findsOneWidget);
       expect(find.byType(DetectionStats), findsOneWidget);
+      expect(find.textContaining('Loading the model'), findsNothing);
       expect(find.byKey(const Key('camera-device')), findsOneWidget);
       expect(
         backend.frames,
@@ -265,6 +272,40 @@ void main() {
       expect(backend.thresholds.last, 0.7);
       await tester.tap(find.byKey(const Key('camera-stop')));
       await tester.pump();
+    },
+  );
+
+  testWidgets(
+    'the words stand beside a wide picture and below one on a phone',
+    (tester) async {
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      for (final (Size window, bool beside) in [
+        (const Size(1000, 800), true),
+        (const Size(360, 800), false),
+      ]) {
+        tester.view.physicalSize = window;
+        await tester.pumpWidget(_host(const SizedBox()));
+        await tester.pumpWidget(
+          _host(
+            CameraDetectionView(
+              backend: _FrameBackend(),
+              camera: _FakeCamera(),
+              video: const SizedBox(),
+            ),
+          ),
+        );
+        await tester.tap(find.byKey(const Key('camera-start')));
+        await tester.pump();
+        await tester.pump();
+        final Rect picture = tester.getRect(find.byType(DetectionFrame));
+        final Rect stop = tester.getRect(find.byKey(const Key('camera-stop')));
+        expect(picture.width / picture.height, closeTo(4 / 3, 0.01));
+        expect(stop.left > picture.right, beside);
+        expect(stop.top > picture.bottom, !beside);
+        await tester.tap(find.byKey(const Key('camera-stop')));
+        await tester.pump();
+      }
     },
   );
 

@@ -25,6 +25,8 @@ Map<String, Object?> _reply({
   bool gpu = true,
   double? memory = 8,
   bool ios = false,
+  String name = 'smollm2_135m_instruct_web',
+  int bytes = 140800000,
 }) => <String, Object?>{
   'ok': true,
   'provenance': <String, Object?>{
@@ -33,8 +35,8 @@ Map<String, Object?> _reply({
     'reason': gpu ? 'jspi-webgpu' : 'no-adapter',
   },
   'text': <String, Object?>{
-    'name': 'smollm2_135m_instruct_web',
-    'bytes': 140800000,
+    'name': name,
+    'bytes': bytes,
     'files': 6,
     'release': <String, Object?>{'tag': 'smollm2_135m_instruct_web-v1'},
   },
@@ -128,6 +130,25 @@ class _FakeEngine implements TextEngine {
     }
     unawaited(running!.close());
   }
+}
+
+/// A worker that never came up.
+class _RefusedPlan extends _FakeEngine {
+  @override
+  Future<TextEngineReply> plan(
+    BrowserTextBackend backend, {
+    String? model,
+  }) async => const TextEngineReply.refused('worker-failed', 'Failed to fetch');
+}
+
+/// Keeps each plan waiting until the test answers it.
+class _SlowPlans extends _FakeEngine {
+  final List<Completer<TextEngineReply>> answers =
+      <Completer<TextEngineReply>>[];
+
+  @override
+  Future<TextEngineReply> plan(BrowserTextBackend backend, {String? model}) =>
+      (answers..add(Completer<TextEngineReply>())).last.future;
 }
 
 /// The web client's routing without the web: the browser model for the local source.
@@ -517,6 +538,24 @@ void main() {
     expect((model.model, model.loaded), ('qwen3_0_6b', true));
   });
 
+  test(
+    'a plan for the model before is ignored once another is picked',
+    () async {
+      final engine = _SlowPlans();
+      final model = BrowserTextModel(createEngine: () => engine);
+      addTearDown(model.dispose);
+      final first = model.ensurePlanned();
+      model.setModel('qwen3_0_6b');
+      engine.answers.last.complete(
+        TextEngineReply.fromReply(_reply(name: 'qwen3_0_6b', bytes: 900000000)),
+      );
+      await pumpEventQueue();
+      engine.answers.first.complete(TextEngineReply.fromReply(_reply()));
+      await first;
+      expect((model.model, model.plan!.megabytes), ('qwen3_0_6b', 900));
+    },
+  );
+
   test('little memory or iOS warns; 4 GB or an unknown amount does not', () {
     TextModelPlan plan({double? memory, bool ios = false}) =>
         TextModelPlan.fromReply(_reply(memory: memory, ios: ios));
@@ -576,15 +615,14 @@ void main() {
     (tester) async {
       final (_, engine) = await _open(tester);
       expect(find.textContaining('answers in English only'), findsOneWidget);
+      expect(find.text('Load model (141 MB)'), findsOneWidget);
+      expect(find.textContaining('Runs on WebGPU.'), findsOneWidget);
       expect(
-        find.textContaining('smollm2_135m_instruct_web: 141 MB'),
-        findsOneWidget,
+        tester.widget<TextField>(find.byType(TextField).first).enabled,
+        isFalse,
       );
-      expect(find.text('Runs on WebGPU (jspi)'), findsOneWidget);
-      expect(
-        find.text('Load the model before you send a message.'),
-        findsOneWidget,
-      );
+      expect(find.text('Load the model first'), findsOneWidget);
+      expect(find.text('What is the capital of France?'), findsNothing);
       expect(engine.plans.length, 1);
       expect(engine.loads, isEmpty);
       await tester.tap(find.text('Load model (141 MB)'));
@@ -724,6 +762,73 @@ void main() {
     );
   });
 
+  testWidgets('a plan that is refused can be asked again', (tester) async {
+    tester.view.physicalSize = const Size(1280, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final engines = <_FakeEngine>[];
+    final controller = AiPlaygroundController(
+      client: _BrowserClient(
+        BrowserTextModel(
+          createEngine: () {
+            engines.add(engines.isEmpty ? _RefusedPlan() : _FakeEngine());
+            return engines.last;
+          },
+        ),
+      ),
+    )..updateSettings(const PlaygroundSettings.browser());
+    await tester.pumpWidget(
+      _localized(AiPlaygroundView(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'The browser model is unavailable: the inference worker did not start',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('worker-failed: Failed to fetch'), findsOneWidget);
+    expect(find.textContaining('Load model ('), findsNothing);
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect((engines.length, engines.first.disposed), (2, true));
+    expect(find.text('Load model (141 MB)'), findsOneWidget);
+    expect(find.text('worker-failed: Failed to fetch'), findsNothing);
+  });
+
+  testWidgets(
+    'the loaded model stands in the start, later in the settings, and a new conversation brings it back',
+    (tester) async {
+      final (controller, engine) = await _open(tester);
+      final ready = find.textContaining('Model loaded and checked');
+      final again = find.text('New conversation');
+      await tester.tap(find.text('Load model (141 MB)'));
+      engine.loading!.complete(TextEngineReply.fromReply(_reply()));
+      await tester.pumpAndSettle();
+      expect(ready, findsOneWidget);
+      expect(again, findsNothing);
+      await tester.enterText(find.byType(TextField).first, 'hi');
+      await tester.pump();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      engine.stream(<Map<String, Object?>>[
+        <String, Object?>{'done': false, 'text': 'Hello'},
+        <String, Object?>{'ok': true, 'done': true, 'stop_reason': 'stop'},
+      ]);
+      await tester.pumpAndSettle();
+      expect(controller.messages.last.text, 'Hello');
+      expect(ready, findsNothing);
+      await tester.tap(find.text('Model and settings'));
+      await tester.pumpAndSettle();
+      expect(ready, findsOneWidget);
+      await tester.tap(again);
+      await tester.pumpAndSettle();
+      expect(controller.messages, isEmpty);
+      expect(ready, findsOneWidget, reason: 'in the start, not twice');
+      expect(find.text('What is the capital of France?'), findsOneWidget);
+    },
+  );
+
   testWidgets('any other failed load is named with its code', (tester) async {
     final (_, engine) = await _open(tester);
     await tester.tap(find.text('Load model (141 MB)'));
@@ -734,10 +839,12 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'The browser model is unavailable: model-missing: no such model',
+        'The browser model is unavailable: the model is not published here',
       ),
       findsOneWidget,
     );
+    expect(find.text('model-missing: no such model'), findsOneWidget);
+    expect(find.text('Load model (141 MB)'), findsOneWidget);
   });
 
   test('the agent endpoint goes to the hub as JSON, with a key only when it has one', () {
