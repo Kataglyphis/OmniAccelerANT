@@ -20,7 +20,9 @@ t_assert_eq "$(_field "${repo}/assets/settings/webrtc_settings.json" '{k: v for 
   "$(_field "${work}/settings.json" '{k: v for k, v in s.items() if k != "stunServers"}')"
 
 t_case "the app is built for /app/ and copied into the site's app/, the checkout's settings restored on exit"
-t_assert_ok grep -qx 'omni_web_app_build --base-href /app/ --dart-define=OMNI_START_ROUTE=/aiPlayground' "${script}"
+t_assert_ok grep -qx 'BASE_HREF=/app/' "${script}"
+t_assert_ok grep -qx 'APP_DEFINES=(--dart-define=OMNI_START_ROUTE=/aiPlayground)' "${script}"
+t_assert_ok grep -qx 'omni_web_app_build --base-href "${BASE_HREF}" "${APP_DEFINES\[@\]}"' "${script}"
 t_assert_ok grep -qx 'APP_DIR="${SITE_DIR}/app"' "${script}"
 t_assert_ok grep -q '^trap .*cp "${settings_backup}" "${WEBRTC_SETTINGS}"' "${script}"
 t_assert_ok grep -q 'names ${built_stun} STUN server(s)' "${script}"
@@ -43,6 +45,19 @@ t_case "docs.yml builds through it, has the hub isolate app/ and check it live a
 t_assert_ok grep -qx '      command: bash scripts/linux/build-docs-site.sh' "${repo}/.github/workflows/docs.yml"
 t_assert_ok grep -qx '      isolated-apps: app' "${repo}/.github/workflows/docs.yml"
 t_assert_ok grep -qx '      live-url: https://kataglyphisinferenceengine.jonasheinle.de' "${repo}/.github/workflows/docs.yml"
+
+t_case "develop's demo is its own site under /develop/, with its own saved data, published from develop alone"
+develop_body="$(sed -n '/^--develop)$/,/^\t;;$/p' "${script}")"
+t_assert_contains "${develop_body}" 'BASE_HREF=/develop/app/'
+t_assert_contains "${develop_body}" 'APP_DEFINES+=(--dart-define=OMNI_STORAGE_SCOPE=.develop)'
+t_assert_eq 2 "$(bash "${script}" --other >/dev/null 2>&1; echo $?)" "an unknown argument is refused"
+demo="$(sed -n '/^  develop-demo:$/,$p' "${repo}/.github/workflows/docs.yml")"
+t_assert_contains "${demo}" 'command: bash scripts/linux/build-docs-site.sh --develop'
+t_assert_contains "${demo}" 'server-dir: develop'
+t_assert_contains "${demo}" 'site-name: develop-demo'
+t_assert_contains "${demo}" 'link-allow: docs/develop-demo-links.allow'
+t_assert_contains "${demo}" "if: github.ref != 'refs/heads/main' && github.event_name != 'schedule'"
+t_assert_contains "${demo}" 'live-url: https://kataglyphisinferenceengine.jonasheinle.de/develop'
 
 t_case "the native app's locked detector is mirrored into the copied app, before anything after the copy can list it"
 t_assert_ok grep -qx 'MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"' "${script}"

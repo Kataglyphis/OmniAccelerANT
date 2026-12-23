@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The docs site with the browser app: generate-docs.sh, then the web app into its app/. See docs/source/browser-port.md#hosting
+# build-docs-site.sh [--develop]: the docs site with the browser app in app/; --develop builds only the app, for /develop/. See docs/source/browser-port.md#hosting
 set -euo pipefail
 
 _docs_site_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -11,6 +11,21 @@ source "${_docs_site_dir}/lib/web-app-build.sh"
 source "${_docs_site_dir}/observant/lib/locked-model.sh"
 
 SITE_DIR=".docs-markdown/html"
+BASE_HREF=/app/
+APP_DEFINES=(--dart-define=OMNI_START_ROUTE=/aiPlayground)
+case "${1:-}" in
+'') ;;
+--develop)
+	SITE_DIR=".docs-markdown/develop"
+	BASE_HREF=/develop/app/
+	# Both demos share one origin: develop's saved data must never reach the released app.
+	APP_DEFINES+=(--dart-define=OMNI_STORAGE_SCOPE=.develop)
+	;;
+*)
+	echo "Usage: build-docs-site.sh [--develop]" >&2
+	exit 2
+	;;
+esac
 APP_DIR="${SITE_DIR}/app"
 MODELS_LOCK="third_party/OxidANT/resources/models/models.lock"
 TEXT_MODELS_LOCK="scripts/web/text-models.lock"
@@ -32,7 +47,12 @@ with open(path, "w", encoding="utf-8") as f:
 PY
 }
 
-bash "${_docs_site_dir}/generate-docs.sh"
+if [[ "${BASE_HREF}" == /app/ ]]; then
+	bash "${_docs_site_dir}/generate-docs.sh"
+else
+	mkdir -p "${SITE_DIR}"
+	cp "${_docs_site_dir}/../web/develop-demo.html" "${SITE_DIR}/index.html"
+fi
 
 omni_ci_enter_workspace
 flutter_lane_prepare_env "${FLUTTER_DIR:-/opt/flutter}"
@@ -46,7 +66,7 @@ trap 'cp "${settings_backup}" "${WEBRTC_SETTINGS}"; rm -f "${settings_backup}"' 
 hosted_webrtc_settings "${WEBRTC_SETTINGS}"
 
 # The static host has no ObservANT, so the showcase opens on the local-AI page instead of the camera.
-omni_web_app_build --base-href /app/ --dart-define=OMNI_START_ROUTE=/aiPlayground
+omni_web_app_build --base-href "${BASE_HREF}" "${APP_DEFINES[@]}"
 
 built_stun="$(python3 -I -c 'import json, sys; print(len(json.load(open(sys.argv[1]))["stunServers"]))' \
 	"build/web/assets/${WEBRTC_SETTINGS}")"
@@ -59,7 +79,7 @@ rm -rf "${APP_DIR}"
 cp -R build/web "${APP_DIR}"
 # The models and ORT Web, before anything lists the app's files.
 omni_web_app_mirror "${APP_DIR}" "${MODELS_LOCK}" "${TEXT_MODELS_LOCK}"
-echo "[Info] The web app is in ${APP_DIR}, served at /app/"
+echo "[Info] The web app is in ${APP_DIR}, served at ${BASE_HREF}"
 
-# Last: the licences page lists every file /app/ ships, so anything staged into the app goes above this line.
+# Last: the licences page lists every file the app ships, so anything staged into the app goes above this line.
 python3 -I scripts/licenses/web-license-inventory.py --write --app "${APP_DIR}"

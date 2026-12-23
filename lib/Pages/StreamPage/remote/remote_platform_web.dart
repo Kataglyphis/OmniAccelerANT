@@ -4,9 +4,11 @@ import 'package:web/web.dart' as web;
 
 import 'package:omni_accelerant/Pages/StreamPage/remote/remote_access.dart';
 import 'package:omni_accelerant/Pages/StreamPage/remote/remote_observant.dart';
+import 'package:omni_accelerant/src/storage/storage_scope.dart';
 
 /// The browser's local storage key for the explicit ObservANT address.
-const String observantAddressKey = 'omni_accelerant.observant_address';
+const String observantAddressKey =
+    'omni_accelerant$storageScope.observant_address';
 
 /// The browser half of the remote mode: local storage, the Permissions API and `fetch`.
 class WebRemoteObservantPlatform implements RemoteObservantPlatform {
