@@ -37,6 +37,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The packaging script refuses a program or a plugin without ASLR, DEP or Control Flow Guard.
 - The shadow stack (`/CETCOMPAT`) stays off until the app has started on a CET-capable machine.
 
+### 2026-12-23 — the README shows which hardware is supported
+
+- A small table opens the README's highlights: the hardware, what runs on it, where inference runs and how far it is.
+  The feature-by-feature matrix stays in `docs/source/support-matrix.md`.
+
 ### 2026-12-23 — the tests' stand-in GPU image comes from ANTfrastructure
 
 - The Windows GPU tests build their ONNX Runtime install and wheel with ANTfrastructure's fixture. They test what
