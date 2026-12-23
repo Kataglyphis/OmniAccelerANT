@@ -1,0 +1,13 @@
+# The develop demo's own files, for the hub's built-site link gate (docs.yml, develop-demo's link-allow).
+# The gate serves the site at the domain's root, the demo lives at /develop/; its live check fetches every file there.
+# Format: verify_site_links.py --print-keys lines. Two-way: a key that resolves now is STALE; delete it.
+missing	develop/app/css/brand.css
+missing	develop/app/css/cookie.css
+missing	develop/app/favicon.png
+missing	develop/app/flutter_bootstrap.js
+missing	develop/app/icons/Icon-192.png
+missing	develop/app/javascript/cookies.js
+missing	develop/app/javascript/init.js
+missing	develop/app/javascript/sky-compass.js
+missing	develop/app/javascript/utils.js
+missing	develop/app/manifest.json

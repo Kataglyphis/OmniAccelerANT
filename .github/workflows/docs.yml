@@ -51,6 +51,7 @@ jobs:
       server-dir: develop
       isolated-apps: app
       live-url: https://kataglyphisinferenceengine.jonasheinle.de/develop
+      link-allow: docs/develop-demo-links.allow
     secrets:
       FTP_SERVER: ${{ secrets.SERVER }}
       FTP_USERNAME: ${{ secrets.USERNAME }}

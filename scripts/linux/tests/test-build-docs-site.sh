@@ -55,6 +55,7 @@ demo="$(sed -n '/^  develop-demo:$/,$p' "${repo}/.github/workflows/docs.yml")"
 t_assert_contains "${demo}" 'command: bash scripts/linux/build-docs-site.sh --develop'
 t_assert_contains "${demo}" 'server-dir: develop'
 t_assert_contains "${demo}" 'site-name: develop-demo'
+t_assert_contains "${demo}" 'link-allow: docs/develop-demo-links.allow'
 t_assert_contains "${demo}" "if: github.ref != 'refs/heads/main' && github.event_name != 'schedule'"
 t_assert_contains "${demo}" 'live-url: https://kataglyphisinferenceengine.jonasheinle.de/develop'
 
