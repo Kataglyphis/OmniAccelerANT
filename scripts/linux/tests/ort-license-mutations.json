@@ -288,70 +288,6 @@
   "why": "The push gate refuses a loader stem the Rust library does not build."
  },
  {
-  "id": "consumer.omni-suite-none-found",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "if [ \"${discovered}\" -eq 0 ]; then",
-  "replace": "if false; then",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "Discovering no suite must fail the native lane, not pass over nothing."
- },
- {
-  "id": "consumer.omni-suite-unreferenced",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "if [ \"${unreferenced}\" -gt 0 ]; then",
-  "replace": "if false; then",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A suite whose declared runner does not name it must fail the inventory."
- },
- {
-  "id": "consumer.omni-suite-runner-names-it",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "grep -qF -e \"${suite##*/}\" \"${root}/${runner}\"",
-  "replace": "true",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A declared runner counts only when it names the suite."
- },
- {
-  "id": "consumer.omni-suite-native-set",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "[ -z \"$(suite_inventory_runner \"${root}/${suite}\")\" ]",
-  "replace": "true",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A suite that names another runner must leave the native set."
- },
- {
-  "id": "consumer.omni-suite-glob",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "'scripts/windows/tests/test[-_]*.py'",
-  "replace": "'scripts/windows/tests/none[-_]*.py'",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "Windows Python suites belong to the discovered set."
- },
- {
-  "id": "consumer.omni-suite-status",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "*.sh) bash \"${root}/${suite}\" ;;",
-  "replace": "*.sh) bash \"${root}/${suite}\" || true ;;",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A failing suite's status must reach its gate."
- },
- {
-  "id": "consumer.omni-suite-lane-gate",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "run_gate \"suite inventory\" suite_inventory_report \"${root}\"",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The lane and the push hook must run the inventory as a gate."
- },
- {
-  "id": "consumer.omni-suite-lane-loop",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "done < <(suite_inventory_native \"${root}\")",
-  "replace": "done < /dev/null",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The lane and the push hook must run every discovered native suite."
- },
- {
   "id": "consumer.omni-detect-check-photo",
   "target": "scripts/linux/lib/container-steps.sh",
   "find": "  xvfb-run -a timeout 120 \"$exe\" --detect-check \"$photo\" || rc=$?\n  if [[ \"$rc\" -ne 0 ]]; then",
@@ -460,16 +396,8 @@
   "target": "scripts/linux/ci/lane-native-linux.sh",
   "find": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh --lane",
   "replace": ":",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
+  "test": "bash scripts/linux/tests/test-ci-options.sh",
   "why": "The native lane must run the script suites through the file the push hook runs."
- },
- {
-  "id": "consumer.omni-suite-runner-own-tree",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "root=\"$(cd \"${_pre_push_dir}/../..\" && pwd)\"",
-  "replace": "root=\"${KATAGLYPHIS_REPO_ROOT}\"",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The runner grades the tree it lies in, not the root a lane exported."
  },
  {
   "id": "consumer.omni-amd-census-library-path",
@@ -732,40 +660,8 @@
   "target": "scripts/linux/ci/lane-native-linux.sh",
   "find": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh --lane",
   "replace": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
+  "test": "bash scripts/linux/tests/test-ci-options.sh",
   "why": "The lane must ask for every suite: without the flag the suites that need the image are skipped."
- },
- {
-  "id": "consumer.omni-suite-lane-flag",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "  --lane) lane=1 ;;",
-  "replace": "  --lane) lane=0 ;;",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "With --lane no suite may be skipped."
- },
- {
-  "id": "consumer.omni-suite-hook-skips-lane-only",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "  if [[ \"${lane}\" -eq 0 && -n \"${lane_only}\" ]]; then",
-  "replace": "  if false; then",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "Outside the lane a suite that needs the image is skipped with its reason, not run to a false failure."
- },
- {
-  "id": "consumer.omni-suite-unknown-flag",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "    echo \"usage: pre-push-checks.sh [--lane]\" >&2\n    exit 2",
-  "replace": "    echo \"usage: pre-push-checks.sh [--lane]\" >&2",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A mistyped flag must stop the run, not run the host set under another name."
- },
- {
-  "id": "consumer.omni-suite-lane-only-marker",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "  sed -n '1,15{/^# suite-lane-only: ./{s/^# suite-lane-only: //;p;q;}}' \"${1:?suite file required}\"",
-  "replace": "  :",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The reason a suite gives for needing the image must be read from its header."
  },
  {
   "id": "playground.error-body-ignored",

@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the script suites run through ANTfrastructure
+
+- The rules that find the script suites and name their lanes moved to ANTfrastructure, and every repository uses them
+  now. The suites run side by side, each with its own temp folder and a time limit. On Windows the push hook runs them
+  in the CI image. Before, it skipped them there.
+
 ### 2026-12-23 — the container-guard test starts the lane scripts
 
 - The test that every lane entry refuses a host run starts each script now, through ANTfrastructure's

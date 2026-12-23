@@ -73,6 +73,10 @@ t_case 'help and unknown flags retain their original verdicts'
 t_assert_eq 'Usage: probe' "$(probe lane-native-linux --help)"
 t_assert_rc 2 probe ci-container-run-android --unknown
 
+t_case 'the native lane runs every script suite, those that need the image among them'
+t_assert_grep "${repo}/scripts/linux/ci/lane-native-linux.sh" \
+  '^run_gate "script suites" bash scripts/linux/pre-push-checks\.sh --lane$'
+
 for flavor in ci-container-run-android ci-container-run-native-linux ci-container-run-web-linux \
               lane-android lane-native-linux; do
   script="${repo}/scripts/linux/ci/${flavor}.sh"
