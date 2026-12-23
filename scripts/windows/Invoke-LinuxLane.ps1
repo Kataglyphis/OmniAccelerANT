@@ -201,6 +201,8 @@ if (-not $Image) {
 	}
 	# It reads the pinned hub's versions.env and throws on a missing key, never returning an empty ref.
 	$Image = Get-CiImageReference
+	# The Android SDK is in the add-on image, :latest-android, as android.yml's `addon: android` picks it.
+	if ($Lane -eq 'android') { $Image += '-android' }
 }
 
 if (-not $AppName) {

@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-23 — the Android lanes run in the Android image
+
+- The CI image of 23 December no longer carries the Android SDK, so the APK lane stopped with "No Android SDK found".
+  `android.yml`, the Kotlin loop and `Invoke-LinuxLane.ps1 -Lane android` use its add-on, `:latest-android`.
+
 ### 2026-12-22 — two complete benchmarks for the SpacemiT K3
 
 - **Computer vision.** `k3-ai-cores.sh` now also measures the energy per picture, the slowest runs and the heat.

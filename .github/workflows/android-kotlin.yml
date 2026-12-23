@@ -22,13 +22,15 @@ jobs:
       - name: Prepare CI host
         uses: Kataglyphis/ANTfrastructure/.github/actions/prepare-linux-ci-host@develop
         with:
+          addon: android
           registry-username: ${{ github.actor }}
           registry-password: ${{ secrets.GHCR_PAT }}
           fetch-depth: '1'
           submodules: recursive
           max-concurrent-downloads: '10'
 
-      - name: Kotlin and the plugin's JVM test, in the family image
+      - name: Kotlin and the plugin's JVM test, in the Android add-on image
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
+          addon: android
           script: bash /workspace/scripts/linux/ci/kotlin-loop.sh
