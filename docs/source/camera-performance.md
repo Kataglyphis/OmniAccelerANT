@@ -47,7 +47,8 @@ The app also shows its own times in debug and profile builds. The *Profiling*
 page on the desktop and on Android records how long each frame takes to build and to draw, how long the
 camera model needs per frame and how long each playground answer takes. It shows them as charts
 and a table per step, and it can export a trace for the Perfetto viewer. Press *Record*, use the
-page you want to measure and come back; the camera keeps running meanwhile.
+page you want to measure and come back; the camera keeps running meanwhile. After a few minutes the oldest steps make
+room, and the page says how many seconds its figures cover.
 
 With the camera on, the page splits a frame's way into its parts: capture, handing it to the video
 texture, waiting for the model, preparing it, running the model, reading the result and reaching the

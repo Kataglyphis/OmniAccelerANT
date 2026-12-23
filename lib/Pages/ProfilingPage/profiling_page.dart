@@ -182,6 +182,8 @@ class _ProfilingPageState extends State<ProfilingPage> {
                         Text(l10n.profilingRecorded(seconds)),
                     ],
                   ),
+                  if (_recorder.dropped)
+                    Text(l10n.profilingCovered(_recorder.covered.inSeconds)),
                   if (empty)
                     Text(l10n.profilingEmpty)
                   else

@@ -2229,6 +2229,12 @@ abstract class AppLocalizations {
   /// **'Recorded {seconds} s'**
   String profilingRecorded(int seconds);
 
+  /// No description provided for @profilingCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames, steps and the trace cover only the last {seconds} s of it.'**
+  String profilingCovered(int seconds);
+
   /// No description provided for @profilingEmpty.
   ///
   /// In en, this message translates to:
@@ -2268,7 +2274,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilingFps.
   ///
   /// In en, this message translates to:
-  /// **'Camera frames per second'**
+  /// **'Frames through the model per second'**
   String get profilingFps;
 
   /// No description provided for @profilingFirstToken.

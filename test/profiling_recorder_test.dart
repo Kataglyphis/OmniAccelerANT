@@ -104,6 +104,26 @@ void main() {
     expect(recorder.spans.map((s) => s.durationUs), <int>[2, 3]);
   });
 
+  test('a full ring covers only the end of the recording', () {
+    int clock = 1000;
+    final ProfilingRecorder recorder = ProfilingRecorder(
+      capacity: 2,
+      now: () => clock,
+    );
+    recorder.start();
+    addTearDown(recorder.stop);
+    for (final int us in <int>[2000, 3000, 4000]) {
+      clock = us;
+      recorder.addDetection(0.1, frame: us, fps: 1, detections: 0);
+      expect(recorder.covered.inMicroseconds, us < 4000 ? us - 1000 : 1100);
+    }
+    clock = 5000;
+    recorder.stop();
+    clock = 9000;
+    expect(recorder.elapsed.inMicroseconds, 4000);
+    expect(recorder.covered.inMicroseconds, 2100);
+  });
+
   test('a frame becomes a build and a raster span; older frames do not', () {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 10000);
     recorder.start();
@@ -275,6 +295,35 @@ void main() {
       ],
     );
   });
+  test('steps of one track never overlap in part, or a viewer drops them', () {
+    ProfileSpan span(ProfileStep step, int startUs, int durationUs) =>
+        ProfileSpan(step, startUs: startUs, durationUs: durationUs);
+    final Map<String, dynamic> trace = jsonDecode(
+      chromeTrace(<ProfileSpan>[
+        span(ProfileStep.detection, 100, 50),
+        span(ProfileStep.detection, 130, 40),
+        span(ProfileStep.detection, 160, 30),
+        // One inside another and one on another track are no conflict.
+        span(ProfileStep.capture, 110, 30),
+        span(ProfileStep.capture, 120, 10),
+      ]),
+    ) as Map<String, dynamic>;
+    expect(
+      <List<Object?>>[
+        for (final dynamic event in trace['traceEvents'] as List<dynamic>)
+          if ((event as Map<String, dynamic>)['ph'] == 'X')
+            <Object?>[event['name'], event['ts'], event['dur']],
+      ],
+      <List<Object>>[
+        <Object>['detection', 100, 50],
+        <Object>['capture', 110, 30],
+        <Object>['capture', 120, 10],
+        <Object>['detection', 150, 20],
+        <Object>['detection', 170, 20],
+      ],
+    );
+  });
+
   test('the trace times each span', () {
     final Map<String, dynamic> trace = jsonDecode(
       chromeTrace(<ProfileSpan>[

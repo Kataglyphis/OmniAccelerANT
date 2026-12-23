@@ -93,12 +93,22 @@ class ProfilingRecorder {
   bool _recording = false;
   int _startedUs = 0;
   int _stoppedUs = 0;
+  bool _dropped = false;
 
   bool get recording => _recording;
 
   /// How long the running or the last recording has lasted.
-  Duration get elapsed =>
-      Duration(microseconds: (_recording ? now() : _stoppedUs) - _startedUs);
+  Duration get elapsed => Duration(microseconds: _endUs - _startedUs);
+
+  /// Whether the oldest spans have made room for newer ones.
+  bool get dropped => _dropped;
+
+  /// How much of [elapsed] the [spans] cover: only its end, once some are [dropped].
+  Duration get covered => _dropped
+      ? Duration(microseconds: _endUs - _spans.first.startUs)
+      : elapsed;
+
+  int get _endUs => _recording ? now() : _stoppedUs;
 
   List<ProfileSpan> get spans => List<ProfileSpan>.unmodifiable(_spans);
 
@@ -111,6 +121,7 @@ class ProfilingRecorder {
   void start() {
     if (_recording) return;
     _spans.clear();
+    _dropped = false;
     _load.clear();
     _threads = const <ThreadLoad>[];
     _startedUs = now();
@@ -133,7 +144,10 @@ class ProfilingRecorder {
 
   void add(ProfileSpan span) {
     if (!_recording) return;
-    if (_spans.length == capacity) _spans.removeFirst();
+    if (_spans.length == capacity) {
+      _spans.removeFirst();
+      _dropped = true;
+    }
     _spans.add(span);
   }
 

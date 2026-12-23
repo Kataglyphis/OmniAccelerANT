@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' show max;
 
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
@@ -50,6 +51,31 @@ Map<String, Object> _counter(
   'args': values,
 };
 
+/// Each span on its thread's track. A viewer drops slices that overlap in part, and a detection is only placed by its
+/// arrival; one that would begin before the one ahead of it ended begins at that end.
+Iterable<Map<String, Object>> _slices(Iterable<ProfileSpan> spans) sync* {
+  final Map<int, int> ends = <int, int>{};
+  for (final ProfileSpan span
+      in spans.toList()..sort((a, b) => a.startUs.compareTo(b.startUs))) {
+    final int track = _trackOf(span.step);
+    final int taken = ends[track] ?? span.startUs;
+    final int startUs = span.endUs > taken
+        ? max(span.startUs, taken)
+        : span.startUs;
+    ends[track] = max(taken, span.endUs);
+    yield <String, Object>{
+      'name': span.step.name,
+      'cat': 'omni',
+      'ph': 'X',
+      'pid': 1,
+      'tid': track,
+      'ts': startUs,
+      'dur': span.endUs - startUs,
+      'args': span.args,
+    };
+  }
+}
+
 /// Chrome Trace Event JSON, which ui.perfetto.dev and chrome://tracing open.
 String chromeTrace(
   Iterable<ProfileSpan> spans, {
@@ -79,17 +105,7 @@ String chromeTrace(
         'tid': i + 1,
         'args': <String, String>{'name': name},
       },
-    for (final ProfileSpan span in spans)
-      <String, Object>{
-        'name': span.step.name,
-        'cat': 'omni',
-        'ph': 'X',
-        'pid': 1,
-        'tid': _trackOf(span.step),
-        'ts': span.startUs,
-        'dur': span.durationUs,
-        'args': span.args,
-      },
+    ..._slices(spans),
     for (final LoadSample sample in load) ...<Map<String, Object>>[
       _counter('CPU, percent of all cores', sample.atUs, <String, double>{
         'app': sample.appCpu,

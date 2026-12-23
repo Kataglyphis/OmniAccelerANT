@@ -256,6 +256,32 @@ void main() {
     );
   });
 
+  testWidgets('a long recording says how much of it the steps cover', (
+    WidgetTester tester,
+  ) async {
+    int seconds = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(
+      capacity: 2,
+      now: () => seconds * 1000000,
+    )..start();
+    addTearDown(recorder.stop);
+    void detect(int at) {
+      seconds = at;
+      recorder.addDetection(1000, frame: at, fps: 1, detections: 0);
+    }
+
+    detect(10);
+    await _pump(tester, recorder: recorder);
+    expect(find.text('Recording, 10 s'), findsOneWidget);
+    expect(find.textContaining('cover only the last'), findsNothing);
+
+    detect(20);
+    detect(30);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Recording, 30 s'), findsOneWidget);
+    expect(find.textContaining('cover only the last 11 s'), findsOneWidget);
+  });
+
   testWidgets('a failed export says why', (WidgetTester tester) async {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
     addTearDown(recorder.stop);

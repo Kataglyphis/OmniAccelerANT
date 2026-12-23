@@ -1361,6 +1361,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String profilingCovered(int seconds) {
+    return 'Bilder, Schritte und Trace umfassen davon nur die letzten $seconds s.';
+  }
+
+  @override
   String get profilingEmpty => 'Noch nichts aufgezeichnet.';
 
   @override
@@ -1383,7 +1388,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingDetectionMedian => 'Kameramodell, Median';
 
   @override
-  String get profilingFps => 'Kamerabilder pro Sekunde';
+  String get profilingFps => 'Bilder durchs Modell pro Sekunde';
 
   @override
   String get profilingFirstToken => 'Erstes Token, letzte Antwort';
