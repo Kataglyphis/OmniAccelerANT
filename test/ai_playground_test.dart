@@ -131,6 +131,10 @@ class _FakeRustApi extends Fake implements RustLibApi {
 
   @override
   void crateApiTextTextCancel() => cancels++;
+
+  /// A core without probes, as in a release.
+  @override
+  String crateApiProfilingProfilingMarker() => '';
 }
 
 Widget _localized(Widget child) => MaterialApp(

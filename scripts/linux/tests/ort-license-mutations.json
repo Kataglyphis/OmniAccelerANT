@@ -389,7 +389,7 @@
   "find": "/^    (  )?runsOn: /",
   "replace": "/^    runsOn: /",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
-  "why": "A page behind an `if` keeps its runsOn; else the web check visits the desktop-only profiling page."
+  "why": "A page behind an `if` keeps its runsOn; else a target's rail lists a page that it does not route."
  },
  {
   "id": "consumer.omni-web-check-reads-the-table",
@@ -398,6 +398,14 @@
   "replace": "rail=/stream",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "The web check takes its rail routes from the page table, not from a copy."
+ },
+ {
+  "id": "consumer.omni-web-check-knows-the-release",
+  "target": "scripts/linux/check-web-browser.sh",
+  "find": "rail=\"$(grep -vxF -e /profiling <<<\"$rail\")\"",
+  "replace": ":",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "The web check opens a release build, where the error page stands in for the profiling page and passes."
  },
  {
   "id": "consumer.omni-package-model-from-lock",
