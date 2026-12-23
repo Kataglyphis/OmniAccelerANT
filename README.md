@@ -28,6 +28,20 @@ and embedded devices. ObservANT is the same stack as an installable camera that 
 
 ## Highlights
 
+| Hardware | Runs | Inference on | Status |
+| --- | --- | --- | --- |
+| PC, x64 and arm64 (Linux, Windows) | App, ObservANT | CPU | ✅ Released |
+| NVIDIA GPU, x64 | App | CUDA | 🧪 Built, no GPU proof yet |
+| AMD GPU, x64 | App | MIGraphX (Linux), DirectML (Windows) | 🧪 Built, no GPU proof yet |
+| Browser | App | WebGPU, WASM | ✅ Live |
+| Android, arm64 | App | CPU | 🟡 Released, some features missing |
+| Raspberry Pi 3, 4, 5 | ObservANT | CPU | ✅ Released |
+| SpacemiT K3 (riscv64) | ObservANT | CPU | 🟡 Runs, package built on the board |
+| ESP32-S3-EYE | Cat detection firmware | Its own chip | 🟡 Runs, built from source |
+| Hailo | ObservANT | NPU | 🔬 Planned |
+
+Feature by feature: the [support matrix](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/support-matrix.md).
+
 - **ObservANT, installable**: a `.deb`, AppImage, flatpak, MSI or small-board bundle that streams a camera to a browser and spots cats.
 - **GStreamer WebRTC livestreaming** with ready pipelines for USB and Raspberry Pi cameras, and native GTK integration on Linux.
 - **ESP32-S3-EYE on-device cat detection**, its USB protocol in Rust, shown on the app's Device page.
