@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the licence texts of the Rust crates come from OxidANT
+
+- The licence list reads OxidANT's reviewed policy and texts, and `scripts/licenses/cargo-policy.json` holds only the
+  eight crates missing there. Before, 32 crates were kept in both repositories, so each update had to be entered twice.
+- `ring` and `dart-sys` had texts in OxidANT's packages that the app's list lacked. It carries them now.
+
 ### 2026-12-23 — ANTfrastructure checks the finished Linux GPU packages
 
 - `verify-gpu-candidate.sh` names the places of the app's files, and ANTfrastructure's `verify-gpu-packages.sh` opens and

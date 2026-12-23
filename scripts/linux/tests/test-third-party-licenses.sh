@@ -13,12 +13,13 @@ coverage="${repo}/scripts/licenses/check-native-coverage.py"
 fresh_tree() {
   rm -rf "$work/tree"
   mkdir -p "$work/tree/docs/source" "$work/tree/assets" "$work/tree/scripts" \
-    "$work/tree/third_party/OxidANT"
+    "$work/tree/third_party/OxidANT/packaging"
   cp -a "${repo}/scripts/licenses" "$work/tree/scripts/"
   cp -a "${repo}/assets/licenses" "$work/tree/assets/"
   cp "${repo}/docs/source/third-party-components.md" "$work/tree/docs/source/"
   cp "${repo}/pubspec.lock" "${repo}/LICENSE" "$work/tree/"
   cp "${repo}/third_party/OxidANT/Cargo.lock" "${repo}/third_party/OxidANT/LICENSE" "$work/tree/third_party/OxidANT/"
+  cp "${repo}/third_party/OxidANT/packaging/cargo-license-policy.json" "$work/tree/third_party/OxidANT/packaging/"
 }
 check_tree() { python3 "$work/tree/scripts/licenses/generate-third-party-licenses.py" --check; }
 
@@ -32,6 +33,9 @@ t_assert_ok check_tree
 
 t_case 'a changed lockfile, text, chunk or page fails the drift check'
 printf '\n' >> "$work/tree/third_party/OxidANT/Cargo.lock"
+t_assert_fails check_tree
+fresh_tree
+printf '\n' >> "$work/tree/third_party/OxidANT/packaging/cargo-license-policy.json"
 t_assert_fails check_tree
 fresh_tree
 printf '\n' >> "$work/tree/scripts/licenses/vendor/llguidance/Cargo.lock"

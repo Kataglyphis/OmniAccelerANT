@@ -36,8 +36,10 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 - GitHub holds the checks of that commit until someone selects *Approve workflows to run* on the pull request. Renovate
   then leaves the branch alone; after a conflict, tick its rebase box, and the list is made anew.
 - **Offline:** `--offline`, plus `--cargo-home 'third_party/OxidANT=/path/to/cache'` for a workspace with its own cache.
-- **Crates without a licence file** take the upstream text from `scripts/licenses/texts/cargo/`, pinned by URL and
-  SHA-256 in `scripts/licenses/cargo-policy.json`. Native texts work the same way under `scripts/licenses/texts/native/`.
+- **Crates without a licence file** take the text that OxidANT pins by URL and SHA-256 in
+  `third_party/OxidANT/packaging/cargo-license-policy.json`. Add a new one there.
+  `scripts/licenses/cargo-policy.json` holds only the crates that OxidANT does not review, and wins over it.
+- **Native texts** lie in `scripts/licenses/texts/native/`, pinned in the native table.
 - **A new library** needs an entry and its text before it ships: `scripts/licenses/check-native-coverage.py` fails
   packaging on a `.so`, ELF, `.dll`, `.exe` or `.lib` without a component.
 

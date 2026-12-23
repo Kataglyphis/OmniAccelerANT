@@ -22,7 +22,6 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 NATIVE = HERE / "native-components.json"
 POLICY = HERE / "cargo-policy.json"
-CARGO_TEXTS = HERE / "texts" / "cargo"
 ASSET_DIR = ROOT / "assets" / "licenses"
 INDEX = ASSET_DIR / "third-party-licenses.json"
 TEXT_PREFIX = "third-party-license-texts-"
@@ -52,6 +51,8 @@ WORKSPACES: list[dict[str, Any]] = [
         # The browser's vision, tokenizer and ESP32 modules ship only as wasm; a desktop closure would list crates no package carries.
         "root_targets": {"kataglyphis_vision_core_web": [WASM], "kataglyphis_text_web": [WASM], "kataglyphis_esp32_proto_web": [WASM]},
         "license": None,
+        # OxidANT's packages ship most of these crates too, so its reviewed entries and texts are the base of ours.
+        "policy": "packaging/cargo-license-policy.json",
     },
     {
         # GenAI v0.19.0 links llguidance 94fa3912's parser with these features; the lock is upstream's, pruned to GenAI's workspace, with the hub's security bumps.
@@ -71,6 +72,7 @@ INPUTS = [
     "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml",
     "scripts/licenses/native-components.json",
     "scripts/licenses/cargo-policy.json",
+    "third_party/OxidANT/packaging/cargo-license-policy.json",
 ]
 
 
@@ -191,6 +193,19 @@ def ensure_workspace_mit_license(manifest: Path) -> None:
         manifest.write_text(content, encoding="utf-8")
 
 
+def merged_policy(workspace: Path, relative: str | None) -> dict[str, Any]:
+    """Our cargo policy on top of the workspace's own one, so a crate both ship is reviewed in one place."""
+    ours = load_json(POLICY)
+    if relative is None:
+        return ours
+    base = load_json(workspace / relative)
+    if base["version"] != ours["version"]:
+        raise ValueError(
+            f"{relative} has policy version {base['version']}, ours has {ours['version']}"
+        )
+    return ours | {"packages": base["packages"] | ours["packages"]}
+
+
 def cargo_environment(
     workspace: str, cargo_homes: dict[str, Path] | None, offline: bool
 ) -> dict[str, str]:
@@ -259,7 +274,6 @@ def stage_workspace(
     source = ROOT / spec["path"]
     copy = scratch / Path(spec["path"]).name
     shutil.copytree(source, copy, ignore=shutil.ignore_patterns(".git", "target"))
-    shutil.copytree(CARGO_TEXTS, copy / ".omni-cargo-licenses")
     # Policy digests are of LF text, whatever core.autocrlf checked out.
     if (copy / "LICENSE").is_file():
         (copy / "LICENSE").write_bytes(normalized((copy / "LICENSE").read_bytes()))
@@ -268,6 +282,8 @@ def stage_workspace(
         (copy / "LICENSE").write_bytes(
             normalized((ROOT / spec["license"]).read_bytes())
         )
+    policy = scratch / f"policy-{copy.name}.json"
+    policy.write_text(dump(merged_policy(copy, spec.get("policy"))), encoding="utf-8")
     env = cargo_environment(spec["path"], cargo_homes, offline)
     subprocess.run(["cargo", "fetch", "--locked"], cwd=copy, check=True, env=env)
     for root in spec["roots"]:
@@ -284,7 +300,7 @@ def stage_workspace(
                     "--target",
                     target,
                     "--policy",
-                    str(POLICY),
+                    str(policy),
                     "--output-dir",
                     str(out),
                     *(f"--features={value}" for value in spec.get("features", [])),

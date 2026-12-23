@@ -184,6 +184,22 @@
   "why": "A vendored license text is pinned by its digest."
  },
  {
+  "id": "consumer.omni-cargo-policy-base",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "    return ours | {\"packages\": base[\"packages\"] | ours[\"packages\"]}",
+  "replace": "    return ours",
+  "test": "python3 scripts/licenses/tests/test_workspace_license.py",
+  "why": "OxidANT's reviewed crate texts are the base of the app's list."
+ },
+ {
+  "id": "consumer.omni-cargo-policy-input",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "    \"third_party/OxidANT/packaging/cargo-license-policy.json\",\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
+  "why": "A crate text that changes in OxidANT makes the committed list stale."
+ },
+ {
   "id": "consumer.omni-native-coverage",
   "target": "scripts/licenses/check-native-coverage.py",
   "find": "            missing.append(name)",
