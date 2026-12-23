@@ -5,6 +5,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-23 — the emulator check waits for the first detection
+
+- `check-apk-on-emulator.sh` stopped waiting at "frame detection: the model is …", which the app writes before it
+  loads the model. It now waits for the line that names the backend, for up to 165 s as intended.
+
+### 2026-12-23 — the Kotlin loop finds Gradle
+
+- `kotlin-loop.sh` called `android/gradlew`, which only a Flutter build writes, so its first run stopped there. It now
+  has Flutter write the file first, without building the APK.
+
 ### 2026-12-23 — the web console capture runs for the first time
 
 - The CI image has Playwright since 23 December, so the capture no longer skips. It failed on the Stream page's
