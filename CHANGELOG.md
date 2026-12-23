@@ -19,6 +19,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — ANTfrastructure installs the Flatpak for its start test
+
+- The start test of the app's Flatpak installs it with ANTfrastructure's function, which brings the D-Bus that a
+  container lacks. A bundle that cannot be installed fails the lane as before.
+
 ### 2026-12-23 — the script suites run through ANTfrastructure
 
 - The rules that find the script suites and name their lanes moved to ANTfrastructure, and every repository uses them
