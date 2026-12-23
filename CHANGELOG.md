@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-23 — the web console capture runs for the first time
+
+- The CI image has Playwright since 23 December, so the capture no longer skips. It failed on the Stream page's
+  signalling server, which its plain file server does not have; that error is now expected. It asked for WebKit too,
+  which the image leaves out on purpose. It runs in Chromium and Firefox.
+
 ### 2026-12-23 — the Android lanes run in the Android image
 
 - The CI image of 23 December no longer carries the Android SDK, so the APK lane stopped with "No Android SDK found".
