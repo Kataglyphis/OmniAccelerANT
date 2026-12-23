@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — ANTfrastructure checks the finished Linux GPU packages
+
+- `verify-gpu-candidate.sh` names the places of the app's files, and ANTfrastructure's `verify-gpu-packages.sh` opens and
+  checks the tarball, the DEB and the AppImage. A dangling ONNX Runtime link in a package is refused now.
+- The suite packs its stand-ins with ANTfrastructure's fixture. The check of the image has a suite of its own.
+
 ### 2026-12-23 — the GPU installers are searched for stray ONNX Runtime DLLs
 
 - The packager checks the finished MSI and MSIX with ANTfrastructure's `Assert-PackagePayload`. It compares every listed

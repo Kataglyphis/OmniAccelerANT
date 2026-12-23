@@ -63,8 +63,10 @@ jobs:
         run: |
           repository="$(python3 scripts/linux/preflight-gpu-candidate.py)"
           printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
-      - name: Test finished-package GPU verifier
-        run: bash scripts/linux/tests/test-verify-gpu-candidate.sh
+      - name: Test the GPU image and package verifiers
+        run: |
+          bash scripts/linux/tests/test-check-gpu-image-runtime.sh
+          bash scripts/linux/tests/test-verify-gpu-candidate.sh
       - name: Test packaged GPU detector profiling
         if: ${{ inputs.verify-gpu }}
         run: |

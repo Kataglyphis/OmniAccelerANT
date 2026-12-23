@@ -456,34 +456,26 @@
   "why": "An AMD bundle must carry the plugin's licence texts and provenance."
  },
  {
-  "id": "consumer.omni-package-runtime-proof",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  ort_package_verify_gpu_tree --plugin-notices \"$bundle/licenses/onnxruntime-ep-amdgpu\" \\\n",
-  "replace": "  : \\\n",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "Every finished package's runtime, plugin module and texts go through the hub's proof."
- },
- {
   "id": "consumer.omni-amd-package-texts-are-the-images",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  ort_package_verify_gpu_tree --plugin-notices \"$bundle/licenses/onnxruntime-ep-amdgpu\" \\\n",
-  "replace": "  ort_package_verify_gpu_tree \\\n",
+  "find": " --plugin-notices licenses/onnxruntime-ep-amdgpu",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "A finished AMD package's plugin texts must be the image's."
  },
  {
   "id": "consumer.omni-package-model-is-the-locked-one",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  python3 -I \"$hub/../../shared/python/verify_locked_files.py\" --root \"$GPU_PACKAGE_ROOT\" \\\n",
-  "replace": "  : \\\n",
+  "find": "  --models data/resources/models --lock \"$repo/third_party/OxidANT/resources/models/models.lock\" \\\n",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "Every finished package carries the locked detector model and its notices."
  },
  {
   "id": "consumer.omni-appimage-tree",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "verify_format appimage \"$GPU_IMAGE\" \"usr/lib/$GPU_VARIANT\"",
-  "replace": ":",
+  "find": " --at \"appimage=usr/lib/$GPU_VARIANT\"",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An AppImage gets the same payload proof as the tar and the DEB."
  },
@@ -500,7 +492,7 @@
   "target": "scripts/linux/check-gpu-image-runtime.sh",
   "find": "  [[ -f \"$(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE\" ]] || gpu_die 1 \"This image has no MIGraphX plugin module at $(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE\"",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
+  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
   "why": "An AMD candidate build must stop on an image without the plugin module, and say so."
  },
  {
@@ -508,7 +500,7 @@
   "target": "scripts/linux/check-gpu-image-runtime.sh",
   "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$work/plugin\"",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
+  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
   "why": "An AMD candidate build must stop on an image without the plugin's texts and provenance."
  },
  {
@@ -516,7 +508,7 @@
   "target": "scripts/linux/check-gpu-image-runtime.sh",
   "find": "  exact=()",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
+  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
   "why": "The rocm image's CPU core is the wheel's library stripped; exact bytes are asked of the GPU prefix only."
  },
  {
@@ -698,23 +690,15 @@
  {
   "id": "consumer.omni-nvidia-core-bare-soname",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "cores=(libonnxruntime.so)\n",
-  "replace": "cores=(libonnxruntime.so libonnxruntime.so.1)\n",
+  "find": " --core libonnxruntime.so",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An NVIDIA bundle stages only the bare soname ort dlopens; requiring .so.1 refused every real candidate."
  },
  {
-  "id": "consumer.omni-amd-core-versioned-soname",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "[[ \"$GPU_PROVIDER\" == cuda ]] || cores+=(libonnxruntime.so.1)",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "AMD's plugin module imports libonnxruntime.so.1; an AMD bundle without it cannot load the module."
- },
- {
   "id": "consumer.omni-preflight-package-proof",
   "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "    require_text(packaging / \"ort-package-proof.sh\", \"ort_package_verify_gpu_tree()\")\n",
+  "find": "    require_text(packaging / \"verify-gpu-packages.sh\", \"--plugin-notices\")\n",
   "replace": "",
   "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
   "why": "No image is pulled for a hub without the proof every finished package goes through."

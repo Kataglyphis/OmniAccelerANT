@@ -53,9 +53,7 @@ class CandidatePreflightTests(unittest.TestCase):
             "stage_plugin_ep_notices()",
         )
         self.write(base + "06-packaging/check-ort-provenance.sh", "--library-path")
-        self.write(
-            base + "06-packaging/ort-package-proof.sh", "ort_package_verify_gpu_tree()"
-        )
+        self.write(base + "06-packaging/verify-gpu-packages.sh", "--plugin-notices")
         self.write(
             base + "lib/gpu-profile-env.sh",
             "gpu_package_env()\ngpu_package_only()\ngpu_package_open()",
@@ -212,11 +210,7 @@ class CandidatePreflightTests(unittest.TestCase):
             ),
             (packaging + "check-ort-provenance.sh", "no option", "--library-path"),
             (packaging + "bundle-loader.sh", "--external-library-path", "--gcc-unwinder"),
-            (
-                packaging + "ort-package-proof.sh",
-                "ort_package_collect_libraries()",
-                "ort_package_verify_gpu_tree",
-            ),
+            (packaging + "verify-gpu-packages.sh", "--notices", "--plugin-notices"),
             (
                 "third_party/ANTfrastructure/shared/python/verify_locked_files.py",
                 "",
