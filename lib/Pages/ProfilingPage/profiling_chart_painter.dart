@@ -66,7 +66,8 @@ double axisTop(List<double> values, {double limit = 0, bool cut = false}) {
   if (cut && values.isNotEmpty) {
     final List<double> sorted = values.toList()..sort();
     final double usual = sorted[(sorted.length * 90 + 99) ~/ 100 - 1];
-    top = math.min(top, math.max(4 * limit, 3 * usual));
+    // Never 0, which a browser's coarse clock may give most steps.
+    top = math.min(top, math.max(1, math.max(4 * limit, 3 * usual)));
   }
   final double step = gridStep(top);
   return step * (top / step).ceil();

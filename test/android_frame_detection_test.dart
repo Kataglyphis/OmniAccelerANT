@@ -76,7 +76,8 @@ void main() {
       },
       detect: (_, int number) async {
         numbers.add(number);
-        nowUs += 40000;
+        // The model loads inside the first call.
+        nowUs += const <int, int>{0: 900000, 1: 90000}[number] ?? 40000;
         return _run(<DetectionBox>[_box(0.9), _box(0.1)]);
       },
       recorder: recorder,
@@ -84,25 +85,39 @@ void main() {
     );
     addTearDown(detection.dispose);
     await detection.start();
+    await detection.tick();
     recorder.start();
     await detection.tick();
     await detection.tick();
 
-    expect(numbers, <int>[0, 1]);
+    expect(numbers, <int>[0, 1, 2]);
     expect(
       <(ProfileStep, int, int, num?)>[
         for (final ProfileSpan span in recorder.spans)
-          (span.step, span.startUs, span.durationUs, span.args['frame']),
+          (
+            span.step,
+            span.startUs - recorder.startedUs,
+            span.durationUs,
+            span.args['frame'],
+          ),
       ],
       <(ProfileStep, int, int, num?)>[
-        (ProfileStep.capture, 0, 10000, 0),
-        (ProfileStep.detection, 10000, 40000, 0),
-        (ProfileStep.capture, 50000, 10000, 1),
-        (ProfileStep.detection, 60000, 40000, 1),
+        (ProfileStep.capture, 0, 10000, 1),
+        (ProfileStep.detection, 10000, 90000, 1),
+        (ProfileStep.capture, 100000, 10000, 2),
+        (ProfileStep.detection, 110000, 40000, 2),
       ],
     );
-    expect(recorder.spans.last.args['fps'], 20);
-    expect(recorder.spans.last.args['detections'], 2);
+    expect(
+      recorder.spans.last.args['fps'],
+      10,
+      reason: 'by the beat on which the pictures are asked for',
+    );
+    expect(
+      recorder.spans.last.args['detections'],
+      1,
+      reason: 'the app keeps one of the two boxes',
+    );
 
     detection.stop();
     nowUs += 60000000;

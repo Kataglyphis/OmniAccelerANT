@@ -65,6 +65,14 @@ void main() {
     );
     expect(find.byType(ProfilingChart), findsNWidgets(2));
 
+    recorder.addLoad(
+      const <LoadSample>[
+        LoadSample(atUs: 1000000, appCpu: 10, appMemoryMib: 300),
+      ],
+      const <ThreadLoad>[
+        ThreadLoad(name: 'busy', threads: 1, cpuMs: 900, coreShare: 90),
+      ],
+    );
     await tester.tap(find.text('Stop'));
     await tester.pump();
     expect(recorder.recording, isFalse);
@@ -77,8 +85,13 @@ void main() {
     expect(name, matches(r'^omni-profile-\d{4}-\d\d-\d\dT[\d-]+\.json$'));
     expect(type, 'application/json');
     expect(
-      (jsonDecode(utf8.decode(bytes)) as Map)['otherData'],
-      <String, dynamic>{'producer': profilingMarker},
+      utf8.decode(bytes),
+      chromeTrace(
+        recorder.spans,
+        load: recorder.load,
+        threads: recorder.threads,
+      ),
+      reason: 'the whole recording, its load and its threads too',
     );
   });
 
@@ -97,12 +110,13 @@ void main() {
     clock += 400000;
     measureAnotherPage(recorder);
     await tester.tap(find.text('Stop'));
+    // The look at the whole recording takes longer than a double click, whose second half waits for it.
+    tester.binding.scheduleFrameCallback((_) => clock += 600000);
     await tester.pump();
-    clock += 200000;
     await tester.tap(find.text('Record again'));
     expect(recorder.recording, isFalse);
     expect(recorder.spans, isNotEmpty);
-    clock += 400000;
+    clock += 500000;
     await tester.tap(find.text('Record again'));
     expect(recorder.recording, isTrue);
     expect(recorder.spans, isEmpty);
@@ -337,6 +351,11 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pump();
+    expect(
+      tester.getSize(find.text('1 (50.0 %)')).width,
+      greaterThan(300),
+      reason: 'a figure shrinks before it wraps or is cut off',
+    );
     final Finder chart = find.byType(ProfilingChart).first;
     await tester.ensureVisible(chart);
     await tester.pump();
@@ -392,7 +411,8 @@ void main() {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
       ..start();
     addTearDown(recorder.stop);
-    for (final double fps in <double>[30, 28, 4]) {
+    // The first results of a camera have no rate yet.
+    for (final double fps in <double>[0, 0, 30, 28, 4]) {
       clock += 1000000;
       recorder.addDetection(10, frame: 1, fps: fps, detections: 0);
     }
@@ -400,19 +420,43 @@ void main() {
     expect(find.text('28.0'), findsOneWidget);
   });
 
+  testWidgets('a rate that nothing tells is left out', (
+    WidgetTester tester,
+  ) async {
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
+    addTearDown(recorder.stop);
+    recorder
+      ..addDetection(0, frame: 1, fps: 0, detections: 0)
+      ..addAnswer(
+        -100000,
+        timeToFirstTokenMs: 100,
+        tokens: 1,
+        tokensPerSecond: 0,
+      );
+    await pumpProfilingPage(tester, recorder: recorder);
+    expect(find.text('First token, last answer'), findsOneWidget);
+    expect(find.text('Tokens per second, last answer'), findsNothing);
+    expect(find.text('Detection per camera frame, median'), findsOneWidget);
+    expect(
+      find.textContaining('Camera frames through the model'),
+      findsNothing,
+    );
+  });
+
   testWidgets('the page goes from the whole to its parts, and then over time', (
     WidgetTester tester,
   ) async {
-    int clock = 0;
+    int clock = -100000;
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => clock)
       ..start();
     addTearDown(recorder.stop);
+    clock = 0;
     measureAnotherPage(recorder);
     measureTheWay(recorder);
-    clock = 3000000;
+    clock = 2900000;
     recorder
       ..addAnswer(
-        1000000,
+        900000,
         timeToFirstTokenMs: 100,
         tokens: 5,
         tokensPerSecond: 5,
@@ -425,7 +469,7 @@ void main() {
           ThreadLoad(name: 'busy', threads: 1, cpuMs: 900, coreShare: 90),
         ],
       );
-    clock = 10000000;
+    clock = 9900000;
     await pumpProfilingPage(
       tester,
       recorder: recorder,
@@ -456,7 +500,7 @@ void main() {
       reason: 'one axis for all, and only times are cut',
     );
     for (final ProfilingChart chart in charts) {
-      expect(chart.answers, <(double, double)>[(1, 3)]);
+      expect(chart.answers, <(double, double)>[(0, 0.1), (1, 3)]);
     }
     expect(find.text('The language model answers'), findsNWidgets(4));
     expect(find.textContaining('(at most 2)'), findsNothing);

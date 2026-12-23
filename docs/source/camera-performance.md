@@ -47,7 +47,8 @@ The app also shows its own times in debug and profile builds. The *Profiling*
 page on the desktop, on Android and in the browser records how long each frame takes to build and to draw, how long the
 detection takes per camera frame and how long each chat answer in the playground takes. The step with the largest share of
 the time stands first. Charts below show the whole recording, all over the same seconds, and the page can export a trace
-for the Perfetto viewer. An agent's run is not timed; it only shows in the load.
+for the Perfetto viewer. An agent's run is not timed. It only shows in the load, which is missing in a browser and on
+Windows arm64.
 
 Press *Record*, use the page you want to measure and come back. On the desktop and on Android the camera keeps running
 meanwhile; in the browser it stops when you leave its page. The profiling page's own frames do not count. After a few
@@ -75,8 +76,9 @@ On a graphics card the operations show only the time to hand them over.
 The page also names the app's threads by the processor time they used. That covers what no probe
 times, such as GStreamer's own threads. One chart shows the processor use of the app and the machine with the graphics
 card's load, another the memory of the app and of the card. NVIDIA's driver library tells the card's figures. For
-other cards it is `amdgpu` on Linux and WMI on Windows. With several cards the page shows the first NVIDIA card, else
-the first AMD card on Linux. The model may run on another one.
+other cards it is `amdgpu` on Linux and WMI on Windows. There the load is that of the busiest card, and the card's
+memory may be missing. With several cards the page shows the first NVIDIA card, else the first AMD card on Linux. The
+model may run on another one.
 
 Release builds hold neither the page nor its recorder nor the core's probes. `check-no-profiling.sh`
 proves that on the release libraries, the APK and the web build. `Test-NoProfiling.ps1` does so on the Windows app.

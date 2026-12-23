@@ -57,18 +57,21 @@ void main() {
     expect(recorder.spans, isEmpty);
     recorder.start();
     addTearDown(recorder.stop);
-    recorder.addDetection(5, frame: 1, fps: 30, detections: 1);
     clock = 12000;
-    recorder.stop();
-    recorder.stop();
     recorder.addDetection(5, frame: 1, fps: 30, detections: 1);
+    expect(recorder.spans, isEmpty, reason: 'it ran when the recording began');
+    clock = 20000;
+    recorder.addDetection(5, frame: 2, fps: 30, detections: 1);
+    recorder.stop();
+    recorder.stop();
+    recorder.addDetection(5, frame: 3, fps: 30, detections: 1);
     final ProfileSpan span = recorder.spans.single;
     expect(
       (span.step, span.startUs, span.durationUs),
-      (ProfileStep.detection, 5000, 5000),
+      (ProfileStep.detection, 15000, 5000),
     );
     clock = 99000;
-    expect(recorder.elapsed, const Duration(microseconds: 2000));
+    expect(recorder.elapsed, const Duration(microseconds: 10000));
   });
 
   test('a second start keeps the running recording, a new one clears it', () {
@@ -124,60 +127,52 @@ void main() {
     expect(recorder.covered.inMicroseconds, 2100);
   });
 
-  test(
-    'a full ring keeps the answers, and the longest frame of each second',
-    () {
-      int clock = 0;
-      final ProfilingRecorder recorder = ProfilingRecorder(
-        capacity: 2,
-        now: () => clock,
-      );
-      recorder.start();
-      addTearDown(recorder.stop);
-      recorder.addAnswer(
-        0,
-        timeToFirstTokenMs: 1,
-        tokens: 1,
-        tokensPerSecond: 1,
-      );
-      void build(int startUs, int durationUs) => recorder.add(
-        ProfileSpan(
-          ProfileStep.uiBuild,
-          startUs: startUs,
-          durationUs: durationUs,
-        ),
-      );
-      // It was already running when the recording began, so no chart shows it.
-      build(-500000, 700000);
-      build(200000, 9);
-      build(300000, 7);
-      build(1100000, 3);
-      recorder.add(_span(ProfileStep.publish, 8));
-      build(1200000, 4);
-      build(1300000, 2);
-      clock = 2000000;
-      expect(
-        recorder.spans.map((s) => (s.step, s.durationUs)),
-        <(ProfileStep, int)>[
-          (ProfileStep.answer, 0),
-          (ProfileStep.uiBuild, 4),
-          (ProfileStep.uiBuild, 2),
-        ],
-      );
-      expect(
-        recorder
-            .overTime(ProfileStep.uiBuild)
-            .map((s) => (s.startUs, s.durationUs)),
-        <(int, int)>[(200000, 9), (1100000, 3), (1200000, 4), (1300000, 2)],
-      );
-      expect(recorder.overTime(ProfileStep.raster), isEmpty);
+  test('a full ring keeps the answers, and the longest frame of each second', () {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(
+      capacity: 2,
+      now: () => clock,
+    );
+    recorder.start();
+    addTearDown(recorder.stop);
+    recorder.addAnswer(0, timeToFirstTokenMs: 1, tokens: 1, tokensPerSecond: 1);
+    void build(int startUs, int durationUs) => recorder.add(
+      ProfileSpan(
+        ProfileStep.uiBuild,
+        startUs: startUs,
+        durationUs: durationUs,
+      ),
+    );
+    // It was already running when the recording began, so it is no part of it.
+    build(-500000, 700000);
+    build(200000, 9);
+    build(300000, 7);
+    build(1100000, 3);
+    recorder.add(_span(ProfileStep.publish, 8));
+    build(1200000, 4);
+    build(1300000, 2);
+    clock = 2000000;
+    expect(
+      recorder.spans.map((s) => (s.step, s.durationUs)),
+      <(ProfileStep, int)>[
+        (ProfileStep.answer, 0),
+        (ProfileStep.uiBuild, 4),
+        (ProfileStep.uiBuild, 2),
+      ],
+    );
+    expect(
       recorder
-        ..stop()
-        ..start();
-      expect(recorder.spans, isEmpty);
-      expect(recorder.overTime(ProfileStep.uiBuild), isEmpty);
-    },
-  );
+          .overTime(ProfileStep.uiBuild)
+          .map((s) => (s.startUs, s.durationUs)),
+      <(int, int)>[(200000, 9), (1100000, 3), (1200000, 4), (1300000, 2)],
+    );
+    expect(recorder.overTime(ProfileStep.raster), isEmpty);
+    recorder
+      ..stop()
+      ..start();
+    expect(recorder.spans, isEmpty);
+    expect(recorder.overTime(ProfileStep.uiBuild), isEmpty);
+  });
 
   test('a frame counts for the page that its build ended with', () {
     int clock = 0;
@@ -447,31 +442,40 @@ void main() {
       ],
     );
   });
-  test('steps of one track never overlap in part, or a viewer drops them', () {
-    ProfileSpan span(ProfileStep step, int startUs, int durationUs) =>
-        ProfileSpan(step, startUs: startUs, durationUs: durationUs);
+
+  test('steps of one track do not overlap, and a detection keeps its time', () {
+    ProfileSpan span(ProfileStep step, int endUs, int durationUs) =>
+        ProfileSpan(step, startUs: endUs - durationUs, durationUs: durationUs);
     final Map<String, dynamic> trace = jsonDecode(
       chromeTrace(<ProfileSpan>[
-        span(ProfileStep.detection, 100, 50),
-        span(ProfileStep.detection, 130, 40),
-        span(ProfileStep.detection, 160, 30),
-        // One inside another and one on another track are no conflict.
-        span(ProfileStep.capture, 110, 30),
-        span(ProfileStep.capture, 120, 10),
+        // Three results waited for the busy app and arrive together.
+        span(ProfileStep.detection, 1000000, 100000),
+        span(ProfileStep.detection, 1000050, 80000),
+        span(ProfileStep.detection, 1000100, 90000),
+        span(ProfileStep.detection, 1200000, 50000),
+        // A browser's coarse clock may give a step no length.
+        span(ProfileStep.postprocess, 41000, 0),
+        span(ProfileStep.model, 41000, 40000),
       ]),
     ) as Map<String, dynamic>;
     expect(
       <List<Object?>>[
         for (final dynamic event in trace['traceEvents'] as List<dynamic>)
           if ((event as Map<String, dynamic>)['ph'] == 'X')
-            <Object?>[event['name'], event['ts'], event['dur']],
+            <Object?>[
+              event['name'],
+              event['ts'],
+              event['dur'],
+              (event['args'] as Map<String, dynamic>)['ms'],
+            ],
       ],
-      <List<Object>>[
-        <Object>['detection', 100, 50],
-        <Object>['capture', 110, 30],
-        <Object>['capture', 120, 10],
-        <Object>['detection', 150, 20],
-        <Object>['detection', 170, 20],
+      <List<Object?>>[
+        <Object?>['model', 1000, 40000, null],
+        <Object?>['postprocess', 41000, 0, null],
+        <Object?>['detection', 900000, 100000, 100],
+        <Object?>['detection', 1000000, 50, 80],
+        <Object?>['detection', 1000050, 50, 90],
+        <Object?>['detection', 1150000, 50000, 50],
       ],
     );
   });

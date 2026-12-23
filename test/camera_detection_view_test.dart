@@ -187,6 +187,10 @@ void main() {
             camera: _FakeCamera(onGrab: () => nowUs += 1000),
             video: const SizedBox(),
             recorder: recorder,
+            settings: DetectionSettings(
+              scoreThreshold: 0.25,
+              classes: const [15],
+            ),
           ),
         ),
       );
@@ -203,7 +207,26 @@ void main() {
             height: 480,
             ms: {'decode': 4, 'preprocess': 3, 'run': 15, 'postprocess': 2},
             endedMs: 1027,
-            detections: [],
+            detections: [
+              Detection(
+                x1: 10,
+                y1: 10,
+                x2: 100,
+                y2: 100,
+                score: 0.9,
+                classId: 15,
+                label: 'cat',
+              ),
+              Detection(
+                x1: 200,
+                y1: 10,
+                x2: 300,
+                y2: 200,
+                score: 0.8,
+                classId: 0,
+                label: 'person',
+              ),
+            ],
           ),
         ),
       );
@@ -224,6 +247,11 @@ void main() {
       );
       expect(recorder.spans.last.step, ProfileStep.detection);
       expect(recorder.spans.last.durationUs, 24000);
+      expect(
+        recorder.spans.last.args['detections'],
+        1,
+        reason: 'the page draws only the chosen class',
+      );
     },
   );
 

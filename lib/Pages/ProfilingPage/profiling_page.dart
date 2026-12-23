@@ -60,7 +60,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
       widget.recorder ?? ProfilingRecorder.instance;
   Timer? _timer;
 
-  /// When a press last started or stopped the recording.
+  /// When a press last started or stopped the recording, and the page had shown it.
   int _pressedUs = -_doubleClickUs;
   static const int _doubleClickUs = 500000;
 
@@ -126,6 +126,10 @@ class _ProfilingPageState extends State<ProfilingPage> {
       _follow();
     }
     setState(() {});
+    // A click made while this look was drawn is handled only after it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _pressedUs = _recorder.now(),
+    );
   }
 
   Future<OperatorProfile> _measure(

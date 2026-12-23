@@ -5,6 +5,8 @@ import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart_painter.dart
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 
+import 'support/small_text_grows.dart';
+
 const Color _blue = Color(0xFF257DE0);
 
 /// The canvas of a chart over [seconds] with one blue line through [points].
@@ -15,24 +17,28 @@ Future<Finder> _paint(
   double? limit,
   bool cut = false,
   List<(double, double)> answers = const <(double, double)>[],
+  TextScaler textScaler = TextScaler.noScaling,
 }) async {
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: SizedBox(
-          width: 468,
-          child: ProfilingChart(
-            series: <ChartSeries>[
-              ChartSeries(label: 'frames', color: _blue, points: points),
-            ],
-            seconds: seconds,
-            format: (double value) => '${value.round()} ms',
-            limit: limit,
-            limitLabel: limit == null ? null : 'budget',
-            cut: cut,
-            answers: answers,
+      home: MediaQuery(
+        data: MediaQueryData(textScaler: textScaler),
+        child: Scaffold(
+          body: SizedBox(
+            width: 468,
+            child: ProfilingChart(
+              series: <ChartSeries>[
+                ChartSeries(label: 'frames', color: _blue, points: points),
+              ],
+              seconds: seconds,
+              format: (double value) => '${value.round()} ms',
+              limit: limit,
+              limitLabel: limit == null ? null : 'budget',
+              cut: cut,
+              answers: answers,
+            ),
           ),
         ),
       ),
@@ -47,6 +53,22 @@ Future<Finder> _paint(
 }
 
 void main() {
+  testWidgets('the axis has room for text that Android enlarges', (
+    WidgetTester tester,
+  ) async {
+    final Finder canvas = await _paint(tester, const <TimedValue>[
+      (at: 10, value: 6),
+    ], textScaler: const SmallTextGrows());
+    expect(
+      canvas,
+      paints..everything(
+        (Symbol method, List<dynamic> arguments) =>
+            method != #drawParagraph || (arguments[1] as Offset).dx >= 0,
+      ),
+      reason: 'no label begins left of the chart',
+    );
+  });
+
   test('a slice of time keeps its highest value, and a pause stays empty', () {
     const TimedValue high = (at: 1.9, value: 5);
     const TimedValue last = (at: 8, value: 2);
@@ -106,6 +128,7 @@ void main() {
     expect(axisTop(often, cut: true), 100);
     expect(axisTop(const <double>[], limit: 16.7, cut: true), 20);
     expect(axisTop(const <double>[]), 1);
+    expect(axisTop(const <double>[0, 0], cut: true), 1);
   });
 
   testWidgets('a line ends at a pause, and a value on its own is a dot', (

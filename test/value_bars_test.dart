@@ -2,16 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
 
-/// Enlarges small text only, as Android has done since version 14.
-class _SmallTextGrows extends TextScaler {
-  const _SmallTextGrows();
-
-  @override
-  double scale(double fontSize) => fontSize < 30 ? fontSize * 1.5 : fontSize;
-
-  @override
-  double get textScaleFactor => 1.5;
-}
+import 'support/small_text_grows.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -62,7 +53,7 @@ void main() {
 
   for (final (String size, TextScaler scaler) in <(String, TextScaler)>[
     ('normal text', TextScaler.noScaling),
-    ('text that Android enlarges', const _SmallTextGrows()),
+    ('text that Android enlarges', const SmallTextGrows()),
     ('text twice as large', const TextScaler.linear(2)),
   ]) {
     testWidgets('a phone has room for the names with $size', (

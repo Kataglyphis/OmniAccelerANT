@@ -6,6 +6,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:omni_accelerant/src/profiling/profiling_clock.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/profiling/profiling_clock_web.dart';
 import 'package:omni_accelerant/src/profiling/rust_probes.dart';
+import 'package:omni_accelerant/src/profiling/trace_export.dart'
+    show profilingMarker;
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
     show LoadSample, ThreadLoad;
 
@@ -78,10 +80,11 @@ class ProfilingRecorder {
     this.sources = const <ProfilingSource>[],
   });
 
-  /// The app's recorder: one recording runs across the pages it measures.
-  static final ProfilingRecorder instance = ProfilingRecorder(
-    sources: <ProfilingSource>[RustProbes()],
-  );
+  /// The app's recorder: one recording runs across the pages it measures. A release in which some code still reaches it
+  /// holds the marker, and its checks refuse that.
+  static final ProfilingRecorder instance = profilingAvailable
+      ? ProfilingRecorder(sources: <ProfilingSource>[RustProbes()])
+      : throw StateError(profilingMarker);
 
   final int capacity;
 
@@ -180,8 +183,9 @@ class ProfilingRecorder {
     SchedulerBinding.instance.removeTimingsCallback(addFrames);
   }
 
+  /// Keeps [span] unless it began before the recording, which then holds only a part of it.
   void add(ProfileSpan span) {
-    if (!_recording) return;
+    if (!_recording || span.startUs < _startedUs) return;
     if (_spans.length == capacity) {
       _keepPeak(_spans.removeFirst());
       _dropped = true;
@@ -190,8 +194,7 @@ class ProfilingRecorder {
   }
 
   void _keepPeak(ProfileSpan gone) {
-    // No chart shows a detection that began before the recording did.
-    if (!charted.contains(gone.step) || gone.startUs < _startedUs) return;
+    if (!charted.contains(gone.step)) return;
     final (ProfileStep, int) second = (
       gone.step,
       (gone.startUs - _startedUs) ~/ 1000000,

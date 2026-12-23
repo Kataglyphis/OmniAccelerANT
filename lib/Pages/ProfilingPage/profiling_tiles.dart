@@ -52,12 +52,17 @@ class ProfilingTiles extends StatelessWidget {
       (budgetMs * 1000).round(),
     );
     final ProfileSpan? answer = figures.spans[ProfileStep.answer]!.lastOrNull;
-    String? mean(List<TimedValue> line) => line.isEmpty
-        ? null
-        : format.percent(
-            line.fold(0.0, (double sum, TimedValue v) => sum + v.value) /
-                line.length,
-          );
+    // A sample tells of the time since the one before it, and the first comes sooner than the others.
+    String? mean(List<TimedValue> line) {
+      double sum = 0;
+      double from = 0;
+      for (final TimedValue sample in line) {
+        sum += sample.value * (sample.at - from);
+        from = sample.at;
+      }
+      return from > 0 ? format.percent(sum / from) : null;
+    }
+
     return <(String, String)>[
       if (frames > 0) ...<(String, String)>[
         (l10n.profilingFrames, format.whole(frames)),
@@ -82,10 +87,9 @@ class ProfilingTiles extends StatelessWidget {
           l10n.profilingFirstToken,
           format.time(answer.args['time_to_first_token_ms']!.toDouble()),
         ),
-        (
-          l10n.profilingTokensPerSecond,
-          format.one(answer.args['tokens_per_second']!),
-        ),
+        // 0 is an answer too short for a rate.
+        if (answer.args['tokens_per_second'] case final num rate when rate > 0)
+          (l10n.profilingTokensPerSecond, format.one(rate)),
       ],
       if (mean(figures.loadOf((s) => s.appCpu)) case final String share)
         (l10n.profilingAppCpu, share),
@@ -94,11 +98,12 @@ class ProfilingTiles extends StatelessWidget {
     ];
   }
 
-  /// The rate each detection reports is the one of its moment; the last alone would be that of this page's visit.
+  /// The rate each detection reports is the one of its moment; the last alone would be that of this page's visit. The
+  /// first after a camera's start has none yet.
   double? _medianRate() {
     final List<double> rates = <double>[
       for (final ProfileSpan span in figures.spans[ProfileStep.detection]!)
-        span.args['fps']!.toDouble(),
+        if (span.args['fps'] case final num fps when fps > 0) fps.toDouble(),
     ]..sort();
     return rates.isEmpty ? null : rates[(rates.length - 1) ~/ 2];
   }

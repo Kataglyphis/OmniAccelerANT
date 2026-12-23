@@ -214,7 +214,9 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
       detection.totalMs,
       frame: number,
       fps: _rate.fps,
-      detections: detection.detections.length,
+      detections: detection.detections
+          .where((Detection box) => _settings.keeps(box.classId, box.score))
+          .length,
     );
   }
 

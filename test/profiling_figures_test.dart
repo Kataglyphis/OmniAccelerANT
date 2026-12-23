@@ -68,13 +68,18 @@ void main() {
     final ProfilingFigures figures = ProfilingFigures(recorder);
     expect(figures.answers, <(double, double)>[(0, 5), (7, 8)]);
     expect(figures.shareOf(ProfileStep.answer), 60);
+    expect(
+      figures.steps[ProfileStep.answer]!.totalUs,
+      6000000,
+      reason: 'the total and the share tell of the same stretch',
+    );
   });
 
   test('the model leaves out only what came while it could have taken it', () {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
     addTearDown(recorder.stop);
     void frame(int atUs) => recorder.add(span(ProfileStep.capture, atUs, 1000));
-    // On Android the pictures' spans come first, and the core tells nothing of a run begun before the recording.
+    // It was already taken when the recording began, so it is no part of it.
     frame(-300000);
     frame(0);
     frame(500000);
@@ -115,6 +120,27 @@ void main() {
       (at: 1, value: 4),
       (at: 6, value: 1000),
     ]);
+  });
+
+  test('no step ran for longer than the stretch its share is told of', () {
+    int clock = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(
+      capacity: 2,
+      now: () => clock,
+    )..start();
+    addTearDown(recorder.stop);
+    clock = 4500000;
+    recorder
+      ..add(span(ProfileStep.uiBuild, 1000000, 1000))
+      ..add(span(ProfileStep.uiBuild, 4000000, 1000))
+      ..addDetection(1000, frame: 1, fps: 1, detections: 0);
+    clock = 5000000;
+    expect(recorder.covered, const Duration(seconds: 1));
+    expect(
+      ProfilingFigures(recorder).shareOf(ProfileStep.detection),
+      50,
+      reason: 'half of it ran before the oldest step that is left',
+    );
   });
 
   test('a figure that no sample has gives no line', () {

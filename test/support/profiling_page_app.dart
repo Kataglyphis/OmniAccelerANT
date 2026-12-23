@@ -165,30 +165,28 @@ Future<void> pumpProfilingPage(
 }
 
 /// A run of 20 ms: the first kind takes 10 ms of it, each of the others one, and what is left lies between them.
-OperatorProfile operatorProfile({String provider = 'cpu', int others = 3}) =>
-    OperatorProfile(
-      model: 'detector.onnx',
-      provider: provider,
-      runs: 20,
-      runUs: 20000,
-      operators: <OperatorLoad>[
-        const OperatorLoad(
-          kind: 'Conv',
-          provider: 'CPUExecutionProvider',
-          calls: 60,
-          timeUs: 10000,
-        ),
-        for (int i = 0; i < others; i++)
-          OperatorLoad(
-            kind: 'Other$i',
-            provider: provider == 'cpu'
-                ? 'CPUExecutionProvider'
-                : 'DmlExecutionProvider',
-            calls: 1,
-            timeUs: 500,
-          ),
-      ],
-      slowest: const <NodeLoad>[
-        NodeLoad(name: '/stem/Conv', kind: 'Conv', timeUs: 1000),
-      ],
-    );
+OperatorProfile operatorProfile({
+  String provider = 'cpu',
+  String convOn = 'CPUExecutionProvider',
+  int others = 3,
+}) => OperatorProfile(
+  model: 'detector.onnx',
+  provider: provider,
+  runs: 20,
+  runUs: 20000,
+  operators: <OperatorLoad>[
+    OperatorLoad(kind: 'Conv', provider: convOn, calls: 60, timeUs: 10000),
+    for (int i = 0; i < others; i++)
+      OperatorLoad(
+        kind: 'Other$i',
+        provider: provider == 'cpu'
+            ? 'CPUExecutionProvider'
+            : 'DmlExecutionProvider',
+        calls: 1,
+        timeUs: 500,
+      ),
+  ],
+  slowest: const <NodeLoad>[
+    NodeLoad(name: '/stem/Conv', kind: 'Conv', timeUs: 1000),
+  ],
+);

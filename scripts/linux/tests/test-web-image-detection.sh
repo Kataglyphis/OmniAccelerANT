@@ -46,7 +46,8 @@ for build in cpu jspi camera; do
     const cats = d.detections.filter((x) => x.class === 15 && x.score >= 0.4).length;
     const ms = Math.round(Object.values(d.ms).reduce((a, b) => a + b, 0));
     console.log(`${process.argv[3]}: ${d.detections.length} detections, ${cats} cats at 0.4 or more, ${ms} ms, ${d.provenance.provider}, model ${d.provenance.model.sha256.slice(0, 12)}`);
-    if (!(d.ended > ms)) { console.error(`FAIL ${process.argv[3]}: the worker ended at ${d.ended} ms, its steps took ${ms}`); process.exit(1); }
+    // Without an origin this is the time since the worker started: longer than its steps, and less than an hour.
+    if (!(d.ended > ms && d.ended < 3600000)) { console.error(`FAIL ${process.argv[3]}: the worker ended at ${d.ended} ms, its steps took ${ms}`); process.exit(1); }
     if (cats < 2) { console.error(`FAIL ${process.argv[3]}: fewer than two cats at 0.4 or more`); process.exit(1); }
   ' "$work/$build.json" "$work/$build-detections.json" "$build"
 done

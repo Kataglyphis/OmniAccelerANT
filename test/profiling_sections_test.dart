@@ -105,9 +105,13 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.bySemanticsLabel('Run the model, 55.6 %, 15.00 ms'),
-      findsOneWidget,
-      reason: 'a screen reader gets each bar on its own',
+      tester
+          .getSemantics(
+            find.bySemanticsLabel('Run the model, 55.6 %, 15.00 ms'),
+          )
+          .tooltip,
+      startsWith('Median: 15.00 ms'),
+      reason: 'a screen reader gets each bar on its own, with its details',
     );
     const String title = 'A camera frame on its way to the app';
     expect(
@@ -122,6 +126,11 @@ void main() {
       lessThanOrEqualTo(tester.getTopLeft(model).dx),
     );
     expect(find.byType(DataTable), findsOneWidget);
+    expect(
+      tester.getSize(find.text('Camera: copy into the video texture')).height,
+      greaterThan(32),
+      reason: 'a name that needs a second line gets it',
+    );
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pump();
@@ -188,14 +197,14 @@ void main() {
     recorder.addLoad(
       const <LoadSample>[
         LoadSample(
-          atUs: 0,
+          atUs: 500000,
           appCpu: 10,
           machineCpu: 40,
           appMemoryMib: 300,
           gpu: 60,
           gpuMemoryMib: 2048,
         ),
-        LoadSample(atUs: 1000000, appCpu: 20, appMemoryMib: 310),
+        LoadSample(atUs: 1500000, appCpu: 20, appMemoryMib: 310),
       ],
       <ThreadLoad>[
         const ThreadLoad(
@@ -212,7 +221,11 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.textContaining('Time per step'), findsNothing);
     expect(find.text('Processor, this app, mean of all cores'), findsOneWidget);
-    expect(find.text('15.0 %'), findsOneWidget);
+    expect(
+      find.text('16.7 %'),
+      findsOneWidget,
+      reason: '10 % for half a second, then 20 % for a whole one',
+    );
     expect(
       find.descendant(
         of: find.byType(ProfilingTiles),
@@ -255,9 +268,9 @@ void main() {
         (s) => (s.label, s.points.map((p) => '${p.at}: ${p.value}').join(' ')),
       ),
       <(String, String)>[
-        ('Processor, this app', '0.0: 10.0 1.0: 20.0'),
-        ('Processor, all programs', '0.0: 40.0'),
-        ('Graphics card, all programs', '0.0: 60.0'),
+        ('Processor, this app', '0.5: 10.0 1.5: 20.0'),
+        ('Processor, all programs', '0.5: 40.0'),
+        ('Graphics card, all programs', '0.5: 60.0'),
       ],
     );
     expect(charts.last.series, hasLength(2));
@@ -476,5 +489,21 @@ void main() {
       _tooltip('All other kinds\n5.0 % of the run, 2 calls'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('where the card computes everything nothing is said of (CPU)', (
+    WidgetTester tester,
+  ) async {
+    await pumpProfilingPage(
+      tester,
+      recorder: ProfilingRecorder(now: () => 0),
+      measureOperators: () async =>
+          operatorProfile(provider: 'directml', convOn: 'DmlExecutionProvider'),
+    );
+    await tester.tap(find.text('Measure'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.text('Conv'), findsOneWidget);
+    expect(find.textContaining('What ends in (CPU)'), findsNothing);
   });
 }

@@ -49,18 +49,18 @@ Map<String, Object> _counter(
   'args': values,
 };
 
-/// Each span on its thread's track. A viewer drops slices that overlap in part, and a detection is only placed by its
-/// arrival; one that would begin before the one ahead of it ended begins at that end.
+int _byEnd(ProfileSpan a, ProfileSpan b) => a.endUs == b.endUs
+    ? a.startUs.compareTo(b.startUs)
+    : a.endUs.compareTo(b.endUs);
+
+/// Each span on its thread's track, whose slices must not overlap in part. Only a detection can, as its arrival places
+/// it: it then begins where the one before it ended, and `ms` tells how long it took.
 Iterable<Map<String, Object>> _slices(Iterable<ProfileSpan> spans) sync* {
   final Map<int, int> ends = <int, int>{};
-  for (final ProfileSpan span
-      in spans.toList()..sort((a, b) => a.startUs.compareTo(b.startUs))) {
+  for (final ProfileSpan span in spans.toList()..sort(_byEnd)) {
     final int track = _trackOf(span.step);
-    final int taken = ends[track] ?? span.startUs;
-    final int startUs = span.endUs > taken
-        ? max(span.startUs, taken)
-        : span.startUs;
-    ends[track] = max(taken, span.endUs);
+    final int startUs = max(span.startUs, ends[track] ?? span.startUs);
+    ends[track] = span.endUs;
     yield <String, Object>{
       'name': span.step.name,
       'cat': 'omni',
@@ -69,12 +69,15 @@ Iterable<Map<String, Object>> _slices(Iterable<ProfileSpan> spans) sync* {
       'tid': track,
       'ts': startUs,
       'dur': span.endUs - startUs,
-      'args': span.args,
+      'args': <String, num>{
+        ...span.args,
+        if (span.step == ProfileStep.detection) 'ms': span.durationUs / 1000,
+      },
     };
   }
 }
 
-/// Chrome Trace Event JSON, which ui.perfetto.dev and chrome://tracing open.
+/// Chrome Trace Event JSON, which ui.perfetto.dev opens.
 String chromeTrace(
   Iterable<ProfileSpan> spans, {
   Iterable<LoadSample> load = const <LoadSample>[],

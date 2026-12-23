@@ -10,6 +10,8 @@ import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/camera/local_camera_web.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart'
+    show profilingAvailable;
 
 /// Makes the module worker; a test hands in one of its own.
 typedef InferenceWorkerFactory = web.Worker Function();
@@ -117,7 +119,8 @@ class WebInferenceBackend implements InferenceBackend {
       'op': op,
       'threshold': ?threshold,
       'backend': detector.name,
-      if (frame != null) 'origin': web.window.performance.timeOrigin,
+      if (profilingAvailable && frame != null)
+        'origin': web.window.performance.timeOrigin,
     });
     if (frame != null) {
       // Transferred, not copied: the worker reads it once and closes it, so video memory is freed per frame.

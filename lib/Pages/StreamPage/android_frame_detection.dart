@@ -89,10 +89,10 @@ class AndroidFrameDetection {
   /// Injected by tests; the app records with [ProfilingRecorder.instance].
   final ProfilingRecorder? recorder;
 
-  /// Late: only a build that measures reads it, so a release holds no recorder.
+  /// Late, as the rate below: only a build that measures reads them, so a release holds neither.
   late final ProfilingRecorder _recorder =
       recorder ?? ProfilingRecorder.instance;
-  final FrameRate _rate = FrameRate();
+  late final FrameRate _rate = FrameRate();
 
   /// How many frames went to the detector; the core's own spans carry the same number.
   int _frames = 0;
@@ -135,7 +135,7 @@ class AndroidFrameDetection {
     }
     if (_timer != null) return;
     // The time it stood still is no slow frame.
-    _rate.reset();
+    if (profilingAvailable) _rate.reset();
     _timer = Timer.periodic(period, (_) => unawaited(tick()));
   }
 
@@ -154,9 +154,6 @@ class AndroidFrameDetection {
       if (frame == null || _timer == null) return;
       final int number = _frames++;
       final ImageDetectionRun run = await _detect(frame, number);
-      if (profilingAvailable) {
-        _record(number, askedUs, copiedUs, run.boxes.length);
-      }
       final String engine = run.model.isEmpty
           ? '${run.backend} on ${run.executionProvider}'
           : '${run.backend} on ${run.executionProvider} · ${run.model}';
@@ -164,6 +161,9 @@ class AndroidFrameDetection {
         for (final DetectionBox box in run.boxes)
           if (box.score >= imageDetectionThreshold) box,
       ];
+      if (profilingAvailable) {
+        _record(number, askedUs, copiedUs, boxes.length);
+      }
       // Once per engine: the emulator check reads this line from logcat.
       if (engine != _loggedEngine) {
         _loggedEngine = engine;
@@ -192,7 +192,8 @@ class AndroidFrameDetection {
   /// The frame's copy out of the plugin, and the detection up to its answer; the core times the steps in between.
   void _record(int number, int askedUs, int copiedUs, int detections) {
     final int answeredUs = _recorder.now();
-    _rate.add(Duration(microseconds: answeredUs));
+    // The first frame waits for the model to load, which says nothing of the rate.
+    if (number > 0) _rate.add(Duration(microseconds: askedUs));
     _recorder
       ..add(
         ProfileSpan(

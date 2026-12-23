@@ -43,22 +43,29 @@ class ProfilingFigures {
   /// The measured steps, the one that ran for the largest share of the time first.
   late final Map<ProfileStep, StepStats> steps = Map.fromEntries(
     <MapEntry<ProfileStep, StepStats>>[
-      for (final MapEntry<ProfileStep, List<ProfileSpan>> step in spans.entries)
-        if (StepStats.of(step.value.map((s) => s.durationUs))
-            case final StepStats stats)
-          MapEntry<ProfileStep, StepStats>(step.key, stats),
+      for (final ProfileStep step in ProfileStep.values)
+        if (StepStats.of(_ranUs(step)) case final StepStats stats)
+          MapEntry<ProfileStep, StepStats>(step, stats),
     ]..sort((a, b) => _share(b.key, b.value).compareTo(_share(a.key, a.value))),
   );
 
   /// In percent, for how much of the recorded time [step] ran.
   double shareOf(ProfileStep step) => _share(step, steps[step]!);
 
-  /// Only the answers are kept from the whole recording, and the first may have begun before it.
-  double _share(ProfileStep step, StepStats stats) => step == ProfileStep.answer
-      ? 100 *
-            answers.fold(0.0, (sum, answer) => sum + answer.$2 - answer.$1) /
-            (_elapsedUs / 1e6)
-      : 100 * stats.totalUs / _coveredUs;
+  double _share(ProfileStep step, StepStats stats) =>
+      100 * stats.totalUs / _lengthUs(step);
+
+  /// How much of the recording the spans of [step] cover; only the answers are all kept.
+  int _lengthUs(ProfileStep step) =>
+      step == ProfileStep.answer ? _elapsedUs : _coveredUs;
+
+  /// How long each run of [step] took within that stretch, as one may have begun before it.
+  Iterable<int> _ranUs(ProfileStep step) {
+    final int fromUs = _recorder.startedUs + _elapsedUs - _lengthUs(step);
+    return spans[step]!
+        .where((ProfileSpan span) => span.endUs >= fromUs)
+        .map((ProfileSpan span) => span.endUs - math.max(span.startUs, fromUs));
+  }
 
   late final CameraPipeline? pipeline = CameraPipeline.of(
     spans.values.expand((List<ProfileSpan> step) => step),
@@ -71,15 +78,11 @@ class ProfilingFigures {
         (math.max(0, _secondsAt(answer.startUs)), _secondsAt(answer.endUs)),
   ];
 
-  /// How many camera frames of this recording the model could choose from. What came after it took its last one may
-  /// still get its turn, and what came before the recording has no run in it.
+  /// How many camera frames the model could choose from; what came after it took its last one may still get its turn.
   late final int offered = () {
     final int lastUs = spans[ProfileStep.preprocess]!.lastOrNull?.startUs ?? 0;
     return spans[ProfileStep.capture]!
-        .where(
-          (ProfileSpan capture) =>
-              capture.startUs >= _recorder.startedUs && capture.endUs <= lastUs,
-        )
+        .where((ProfileSpan capture) => capture.endUs <= lastUs)
         .length;
   }();
 
