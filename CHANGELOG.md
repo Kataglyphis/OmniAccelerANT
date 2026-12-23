@@ -48,10 +48,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   eight crates missing there. Before, 32 crates were kept in both repositories, so each update had to be entered twice.
 - `ring` and `dart-sys` had texts in OxidANT's packages that the app's list lacked. It carries them now.
 
-### 2026-12-23 — one slow frame no longer fails the performance check
+### 2026-12-23 — Ctrl+K opens a command palette
 
-- The native lane measures the frame timings in three app processes and compares the median. One commit's start took 5.8,
-  10.6 and 44.3 ms per frame on the same day, and the last run failed. A start that is slow twice still fails.
+- Ctrl+K, Cmd+K or the search button in the app bar finds every page, AI mode, post and profile, and switches the theme
+  and the language. The palette and its shared commands are ANThology's, as on jonasheinle.de.
 
 ### 2026-12-23 — ANTfrastructure checks the finished Linux GPU packages
 
@@ -125,6 +125,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - OxidANT's `crates/probes` measures the core's part, in debug and profile builds only.
 - A model path typed on the Stream page now lasts until the app is closed, in every build, so that *Measure* times the
   same model.
+
+### 2026-12-23 — one slow frame no longer fails the performance check
+
+- The native lane measures the frame timings in three app processes and compares the median. One commit's start took 5.8,
+  10.6 and 44.3 ms per frame on the same day, and the last run failed. A start that is slow twice still fails.
 
 ### 2026-12-23 — the profiling page on Android and in the browser
 
