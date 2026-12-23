@@ -1,3 +1,4 @@
+import 'dart:ffi' show Abi;
 import 'dart:io' show Platform;
 
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
+import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 
@@ -41,6 +44,9 @@ void main() {
     );
     await _pumpUntil(tester, () => find.byType(Texture).evaluate().isNotEmpty);
 
+    // What the profiling page records: the core's probes and the view's own hook.
+    final ProfilingRecorder recorder = ProfilingRecorder.instance..start();
+    addTearDown(recorder.stop);
     final Finder start = find.text('Start');
     await tester.ensureVisible(start);
     await tester.tap(start);
@@ -77,6 +83,16 @@ void main() {
     );
     // The chip names the model after the engine.
     expect(engine, contains(' · '));
+    recorder.stop();
+    // Windows arm64 loads a core built for release, which has no probes.
+    if (Abi.current() != Abi.windowsArm64) {
+      expect(
+        CameraPipeline.of(recorder.spans)?.parts.keys,
+        CameraPart.values.where((part) => part != CameraPart.readBack),
+        reason:
+            'no frame was timed on its whole way from the camera to the app',
+      );
+    }
 
     final Finder stop = find.text('Stop');
     await tester.ensureVisible(stop);

@@ -14,7 +14,7 @@ abstract interface class WebcamHost {
   void applySettings();
 }
 
-/// The Rust webcam's threshold, classes, device and session, shared by the Stream page and the agent's acts.
+/// The Rust webcam's threshold, classes, device, model and session, shared by the Stream page and the agent's acts.
 class WebcamControl extends DetectionSettings {
   WebcamControl()
     : super(classes: const <int>[0], defaultThreshold: defaultScoreThreshold);
@@ -23,6 +23,9 @@ class WebcamControl extends DetectionSettings {
 
   /// An `inferenceDevices` name or [autoDevice]; a named one that cannot load fails the start.
   String device = autoDevice;
+
+  /// The ONNX file to detect with, for the next start; empty for the app's own.
+  String modelPath = '';
 
   WebcamHost? _host;
 

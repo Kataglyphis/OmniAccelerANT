@@ -13,6 +13,7 @@ import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 
 /// Live detection on the visitor's own camera: one frame at a time to the inference worker, its boxes over the video.
 class CameraDetectionView extends StatefulWidget {
@@ -23,6 +24,7 @@ class CameraDetectionView extends StatefulWidget {
     this.settings,
     this.threshold = 0.4,
     this.video,
+    this.recorder,
   });
 
   final InferenceBackend backend;
@@ -37,6 +39,9 @@ class CameraDetectionView extends StatefulWidget {
   /// Injected by widget tests, which have no platform view; production shows the camera's `<video>`.
   final Widget? video;
 
+  /// Injected by widget tests; the app records with [ProfilingRecorder.instance].
+  final ProfilingRecorder? recorder;
+
   @override
   State<CameraDetectionView> createState() => _CameraDetectionViewState();
 }
@@ -46,6 +51,9 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   late final DetectionSettings _settings =
       widget.settings ?? DetectionSettings(scoreThreshold: widget.threshold);
   final FrameRate _rate = FrameRate();
+  late final ProfilingRecorder _recorder =
+      widget.recorder ?? ProfilingRecorder.instance;
+  int _frames = 0;
   final Stopwatch _clock = Stopwatch()..start();
   List<CameraDevice> _devices = const [];
   String? _deviceId;
@@ -148,7 +156,9 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
   Future<void> _loop(int turn) async {
     try {
       while (turn == _turn && mounted) {
+        final int askedUs = profilingAvailable ? _recorder.now() : 0;
         final frame = await _camera.grab();
+        final int grabbedUs = profilingAvailable ? _recorder.now() : 0;
         if (frame == null) {
           await Future<void>.delayed(const Duration(milliseconds: 50));
           continue;
@@ -167,6 +177,9 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
             _endTurn();
           }
         });
+        if (profilingAvailable && probe.detection != null) {
+          _record(probe.detection!, askedUs, grabbedUs);
+        }
       }
     } on Object catch (error) {
       if (turn != _turn || !mounted) return;
@@ -176,6 +189,45 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
       });
     }
   }
+
+  /// The picture's grab, the worker's steps back from its end, and the answer's arrival.
+  void _record(ImageDetection detection, int askedUs, int grabbedUs) {
+    final int number = _frames++;
+    void add(ProfileStep step, int startUs, int endUs) => _recorder.add(
+      ProfileSpan(
+        step,
+        startUs: startUs,
+        durationUs: endUs - startUs,
+        args: <String, num>{'frame': number},
+      ),
+    );
+    add(ProfileStep.capture, askedUs, grabbedUs);
+    if (detection.endedMs case final double endedMs) {
+      var endUs = (endedMs * 1000).round();
+      for (final (ProfileStep step, String name) in _workerSteps) {
+        final int startUs = endUs - (detection.ms[name]! * 1000).round();
+        add(step, startUs, endUs);
+        endUs = startUs;
+      }
+    }
+    _recorder.addDetection(
+      detection.totalMs,
+      frame: number,
+      fps: _rate.fps,
+      detections: detection.detections
+          .where((Detection box) => _settings.keeps(box.classId, box.score))
+          .length,
+    );
+  }
+
+  /// `inference_worker.mjs`'s steps for one frame, the last one first.
+  static const List<(ProfileStep, String)> _workerSteps =
+      <(ProfileStep, String)>[
+        (ProfileStep.postprocess, 'postprocess'),
+        (ProfileStep.model, 'run'),
+        (ProfileStep.preprocess, 'preprocess'),
+        (ProfileStep.readBack, 'decode'),
+      ];
 
   Future<void> _stop() async {
     _endTurn();

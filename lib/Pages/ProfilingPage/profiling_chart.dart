@@ -1,153 +1,150 @@
 import 'dart:math' as math;
+import 'dart:ui' show PointerDeviceKind;
 
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart_painter.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 
-/// One line of a [ProfilingChart]: a value in milliseconds per sample, oldest first.
+/// One line of a [ProfilingChart].
 @immutable
 class ChartSeries {
   const ChartSeries({
     required this.label,
     required this.color,
-    required this.valuesMs,
+    required this.points,
   });
 
   final String label;
   final Color color;
-  final List<double> valuesMs;
+
+  /// Oldest first.
+  final List<TimedValue> points;
 }
 
-/// The largest value of each of at most [buckets] slices, so a long recording keeps its spikes.
-List<double> bucketMax(List<double> values, int buckets) {
-  if (values.length <= buckets || buckets < 1) return values;
-  return <double>[
-    for (int i = 0; i < buckets; i++)
-      values
-          .sublist(
-            i * values.length ~/ buckets,
-            (i + 1) * values.length ~/ buckets,
-          )
-          .reduce(math.max),
-  ];
-}
-
-/// The step between gridlines: 1, 2 or 5 times a power of ten, about four of them up to [top].
-double gridStep(double top) {
-  final double raw = top / 4;
-  final double magnitude = math
-      .pow(10, (math.log(raw) / math.ln10).floor())
-      .toDouble();
-  final double unit = raw / magnitude;
-  return magnitude *
-      (unit <= 1
-          ? 1
-          : unit <= 2
-          ? 2
-          : unit <= 5
-          ? 5
-          : 10);
-}
-
-const double _gutter = 56;
-
-/// Lines over sample order, with an optional dashed limit and a crosshair under the pointer.
+/// Lines over the seconds of a recording, with an optional dashed limit. The line above the plot reads out what the
+/// mouse or a finger points at, and each line's highest value while nothing does.
 class ProfilingChart extends StatefulWidget {
   const ProfilingChart({
     super.key,
     required this.series,
-    required this.axisLabel,
+    required this.seconds,
     required this.format,
-    this.limitMs,
+    this.answers = const <(double, double)>[],
+    this.limit,
     this.limitLabel,
-    this.height = 180,
+    this.cut = false,
   });
 
   final List<ChartSeries> series;
-  final String axisLabel;
 
-  /// Words a value in milliseconds for the axis, the limit and the pointer's readout.
-  final String Function(double ms) format;
-  final double? limitMs;
+  /// How long the recording is. All its charts show the whole of it, so that one place is the same moment in each.
+  final double seconds;
+
+  /// Words a value for the axis and the readout.
+  final String Function(double value) format;
+
+  /// When the language model answered, within those seconds; shaded, as it takes much of the machine.
+  final List<(double, double)> answers;
+  final double? limit;
   final String? limitLabel;
-  final double height;
+
+  /// Whether a few far higher values leave the chart at its top instead of flattening all others.
+  final bool cut;
 
   @override
   State<ProfilingChart> createState() => _ProfilingChartState();
 }
 
 class _ProfilingChartState extends State<ProfilingChart> {
+  /// Room for the value axis at the normal text size, up to one like `10,000 MiB`; one width keeps the charts aligned.
+  static const double _gutter = 68;
+  static const double _height = 196;
+
   double? _pointer;
+
+  void _point(double? x) {
+    if (x != _pointer) setState(() => _pointer = x);
+  }
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
+    // Larger labels than that would leave a phone no plot.
+    final TextScaler scaler = MediaQuery.textScalerOf(context)
+        .clamp(maxScaleFactor: 1.5);
+    final double growth = scaler.scale(11) / 11;
+    final double gutter = _gutter * growth;
+    final Color shade = theme.colorScheme.onSurfaceVariant.withValues(
+      alpha: 0.16,
+    );
     return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints constraints) {
-        final double plot = math.max(constraints.maxWidth - _gutter, 1);
-        final List<List<double>> lines = <List<double>>[
+      builder: (BuildContext context, BoxConstraints box) {
+        final double plot = math.max(box.maxWidth - gutter, 2);
+        final int slices = plot ~/ 2;
+        final List<List<TimedValue?>> lines = <List<TimedValue?>>[
           for (final ChartSeries series in widget.series)
-            bucketMax(series.valuesMs, plot ~/ 2),
+            slicePeaks(series.points, seconds: widget.seconds, slices: slices),
         ];
-        final int length = lines.fold(
-          0,
-          (int most, List<double> line) => math.max(most, line.length),
-        );
-        final int? index = _pointer == null || length == 0
-            ? null
-            : (((_pointer! - _gutter) / plot) * (length - 1)).round().clamp(
-                0,
-                length - 1,
-              );
+        final int? slice = switch (_pointer) {
+          final double at => nearestSlice(
+            lines,
+            ((at - gutter) / plot * slices).floor(),
+          ),
+          null => null,
+        };
         return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 4,
           children: <Widget>[
             Wrap(
               spacing: 16,
               runSpacing: 4,
               children: <Widget>[
-                for (int i = 0; i < widget.series.length; i++)
-                  if (widget.series.length > 1 || index != null)
-                    _Key(
-                      color: widget.series[i].color,
-                      text: index == null || index >= lines[i].length
-                          ? widget.series[i].label
-                          : '${widget.series[i].label}: ${widget.format(lines[i][index])}',
-                    ),
+                for (final ChartSeries series in widget.series)
+                  _Key(mark: _line(series.color), text: series.label),
+                if (widget.limitLabel case final String label)
+                  _Key(
+                    mark: _dashes(theme.colorScheme.onSurfaceVariant),
+                    text: label,
+                  ),
+                if (widget.answers.isNotEmpty)
+                  _Key(
+                    mark: Container(width: 12, height: 12, color: shade),
+                    text: l10n.profilingAnswer,
+                  ),
               ],
             ),
-            const SizedBox(height: 4),
-            MouseRegion(
-              onHover: (event) =>
-                  setState(() => _pointer = event.localPosition.dx),
-              onExit: (_) => setState(() => _pointer = null),
-              child: SizedBox(
-                height: widget.height,
-                width: double.infinity,
-                child: CustomPaint(
-                  painter: _LinePainter(
-                    lines: lines,
-                    colors: <Color>[
-                      for (final ChartSeries series in widget.series)
-                        series.color,
-                    ],
-                    index: index,
-                    limitMs: widget.limitMs,
-                    limitLabel: widget.limitLabel,
-                    format: widget.format,
-                    grid: theme.colorScheme.outlineVariant,
-                    axis: theme.colorScheme.outline,
-                    surface: theme.colorScheme.surfaceContainerLow,
-                    text: theme.textTheme.labelSmall!.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    direction: Directionality.of(context),
+            _readout(l10n, lines, slice),
+            _pointed(
+              CustomPaint(
+                size: Size(double.infinity, _height * growth),
+                painter: ChartPainter(
+                  lines: lines,
+                  colors: <Color>[
+                    for (final ChartSeries series in widget.series)
+                      series.color,
+                  ],
+                  seconds: widget.seconds,
+                  answers: widget.answers,
+                  slice: slice,
+                  limit: widget.limit,
+                  cut: widget.cut,
+                  value: widget.format,
+                  moment: _moment(l10n, '#,##0.#'),
+                  gutter: gutter,
+                  scaler: scaler,
+                  shade: shade,
+                  grid: theme.colorScheme.outlineVariant,
+                  axis: theme.colorScheme.outline,
+                  surface: theme.colorScheme.surfaceContainerLow,
+                  text: theme.textTheme.labelSmall!.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
+                  direction: Directionality.of(context),
                 ),
-              ),
-            ),
-            Text(
-              widget.axisLabel,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -155,152 +152,103 @@ class _ProfilingChartState extends State<ProfilingChart> {
       },
     );
   }
+
+  /// The mouse reads [plot] wherever it is, a finger where it taps or draws sideways; a swipe scrolls the page.
+  Widget _pointed(Widget plot) => TapRegion(
+    onTapOutside: (_) => _point(null),
+    child: GestureDetector(
+      supportedDevices: const <PointerDeviceKind>{
+        PointerDeviceKind.touch,
+        PointerDeviceKind.stylus,
+      },
+      excludeFromSemantics: true,
+      onTapUp: (TapUpDetails touch) => _point(touch.localPosition.dx),
+      onHorizontalDragUpdate: (DragUpdateDetails touch) =>
+          _point(touch.localPosition.dx),
+      child: MouseRegion(
+        onHover: (PointerEvent mouse) => _point(mouse.localPosition.dx),
+        onExit: (_) => _point(null),
+        child: plot,
+      ),
+    ),
+  );
+
+  static String Function(double at) _moment(
+    AppLocalizations l10n,
+    String pattern,
+  ) {
+    final NumberFormat number = NumberFormat(pattern, l10n.localeName);
+    return (double at) => '${number.format(at)} s';
+  }
+
+  /// One line whatever it says, so that the plot does not move under the finger.
+  Widget _readout(
+    AppLocalizations l10n,
+    List<List<TimedValue?>> lines,
+    int? slice,
+  ) {
+    final List<TimedValue?> told = <TimedValue?>[
+      for (final List<TimedValue?> line in lines)
+        slice == null ? highest(line) : line[slice],
+    ];
+    final double? at = slice == null ? null : told.nonNulls.first.at;
+    final TextStyle style = Theme.of(context).textTheme.labelMedium!;
+    return SizedBox(
+      height: MediaQuery.textScalerOf(context).scale(style.fontSize!) * 1.4,
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Row(
+          spacing: 12,
+          children: <Widget>[
+            _Key(
+              text: at == null
+                  ? l10n.profilingPeak
+                  : l10n.profilingAt(_moment(l10n, '#,##0.0')(at)),
+            ),
+            for (final (int i, TimedValue? value) in told.indexed)
+              if (value != null)
+                Semantics(
+                  label: widget.series[i].label,
+                  child: _Key(
+                    mark: _line(widget.series[i].color),
+                    text: widget.format(value.value),
+                  ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static Widget _line(Color color) =>
+      Container(width: 12, height: 3, color: color);
+
+  static Widget _dashes(Color color) => Row(
+    mainAxisSize: MainAxisSize.min,
+    spacing: 3,
+    children: <Widget>[
+      for (int i = 0; i < 2; i++) Container(width: 6, height: 2, color: color),
+    ],
+  );
 }
 
-/// A series' colour beside its name, so the text keeps the theme's ink.
+/// What a mark of the chart stands for; the colour is in the mark, and the text keeps the theme's ink.
 class _Key extends StatelessWidget {
-  const _Key({required this.color, required this.text});
+  const _Key({this.mark, required this.text});
 
-  final Color color;
+  final Widget? mark;
   final String text;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
+    spacing: 6,
     children: <Widget>[
-      Container(width: 12, height: 3, color: color),
-      const SizedBox(width: 6),
+      ?mark,
       Flexible(
         child: Text(text, style: Theme.of(context).textTheme.labelMedium),
       ),
     ],
   );
-}
-
-class _LinePainter extends CustomPainter {
-  _LinePainter({
-    required this.lines,
-    required this.colors,
-    required this.index,
-    required this.limitMs,
-    required this.limitLabel,
-    required this.format,
-    required this.grid,
-    required this.axis,
-    required this.surface,
-    required this.text,
-    required this.direction,
-  });
-
-  final List<List<double>> lines;
-  final List<Color> colors;
-  final int? index;
-  final double? limitMs;
-  final String? limitLabel;
-  final String Function(double ms) format;
-  final Color grid;
-  final Color axis;
-  final Color surface;
-  final TextStyle text;
-  final TextDirection direction;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final double top = <double>[
-      for (final List<double> line in lines) ...line,
-      limitMs ?? 0,
-      1,
-    ].reduce(math.max);
-    final double step = gridStep(top);
-    final double axisTop = step * (top / step).ceil();
-    final double labelHeight = text.fontSize! + 4;
-    final Rect plot = Rect.fromLTRB(
-      _gutter,
-      labelHeight,
-      size.width,
-      size.height - 2,
-    );
-    double y(double ms) => plot.bottom - ms / axisTop * plot.height;
-    final int length = lines.fold(
-      0,
-      (int most, List<double> line) => math.max(most, line.length),
-    );
-    double x(int i) =>
-        length < 2 ? plot.left : plot.left + i * plot.width / (length - 1);
-
-    for (int k = 1; k * step <= axisTop; k++) {
-      canvas.drawLine(
-        Offset(plot.left, y(k * step)),
-        Offset(plot.right, y(k * step)),
-        Paint()..color = grid,
-      );
-      _label(canvas, format(k * step), Offset(plot.left - 6, y(k * step)));
-    }
-    canvas.drawLine(plot.bottomLeft, plot.bottomRight, Paint()..color = axis);
-
-    final double? limit = limitMs;
-    if (limit != null) {
-      final Paint dash = Paint()
-        ..color = text.color!
-        ..strokeWidth = 1.5;
-      for (double at = plot.left; at < plot.right; at += 10) {
-        canvas.drawLine(
-          Offset(at, y(limit)),
-          Offset(math.min(at + 6, plot.right), y(limit)),
-          dash,
-        );
-      }
-      _label(
-        canvas,
-        limitLabel ?? format(limit),
-        Offset(plot.right, y(limit) - labelHeight / 2),
-      );
-    }
-
-    for (int s = 0; s < lines.length; s++) {
-      final List<double> line = lines[s];
-      if (line.isEmpty) continue;
-      final Path path = Path()..moveTo(x(0), y(line.first));
-      for (int i = 1; i < line.length; i++) {
-        path.lineTo(x(i), y(line[i]));
-      }
-      canvas.drawPath(
-        path,
-        Paint()
-          ..color = colors[s]
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..strokeJoin = StrokeJoin.round
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-
-    final int? at = index;
-    if (at != null) {
-      canvas.drawLine(
-        Offset(x(at), plot.top),
-        Offset(x(at), plot.bottom),
-        Paint()..color = axis,
-      );
-      for (int s = 0; s < lines.length; s++) {
-        if (at >= lines[s].length) continue;
-        final Offset mark = Offset(x(at), y(lines[s][at]));
-        canvas.drawCircle(mark, 6, Paint()..color = surface);
-        canvas.drawCircle(mark, 4, Paint()..color = colors[s]);
-      }
-    }
-  }
-
-  /// [value] right-aligned to [end], centred on its height.
-  void _label(Canvas canvas, String value, Offset end) {
-    final TextPainter painter = TextPainter(
-      text: TextSpan(text: value, style: text),
-      textDirection: direction,
-    )..layout();
-    painter.paint(canvas, end - Offset(painter.width, painter.height / 2));
-    painter.dispose();
-  }
-
-  @override
-  bool shouldRepaint(_LinePainter old) => true;
 }
