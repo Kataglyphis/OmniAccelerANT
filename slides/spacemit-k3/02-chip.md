@@ -63,6 +63,29 @@ Source: K3 datasheet V1.12, sections 2.1.1 and 2.1.2
 Both core types are RISC-V CPUs with the standard vector extension, so the A100 is not a separate accelerator with its own toolchain. The last row is the honest one: today the project uses half of the chip's cores. The other half has been measured, and the result comes later.
 :::
 
+## The fast memory is small, but very close
+
+::: {.stats columns=4}
+- [**3 MB**]{.accent} fast memory in all eight A100 cores together
+- **1.5 MB** for each group of four cores
+- **16 GB** normal memory on my board
+- **2.4 GB** my language model, 800 times too big for it
+:::
+
+::: {.cards columns=3}
+- [**Like a worktop**]{.accent} Normal memory is the pantry. The fast memory is the worktop: small, but everything on it is at hand.
+- **Piece by piece** The software puts the part that it needs next on the worktop. So the model does not have to fit.
+- [**It pays off**]{.dark} My detector needs 43 instead of 59\ ms. ResNet-50 needs 11.6 instead of 33\ ms.
+:::
+
+::: source
+Sources: K3 datasheet V1.12; spacemit-tcm-smi on my board, 8 blocks of 384 KB; OmniAccelerANT, camera-performance.md
+:::
+
+::: notes
+The technical name is TCM, tightly coupled memory, or scratchpad. A cache fills itself. This memory does not: the software has to decide what goes in. That is why it needs a small library from SpacemiT. Without the library everything still runs, only slower, and there is no warning.
+:::
+
 ## Three headline numbers need a footnote
 
 ::: row

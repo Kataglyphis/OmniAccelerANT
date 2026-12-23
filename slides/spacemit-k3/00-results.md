@@ -1,4 +1,29 @@
-# The results
+# Motivation and results
+
+## RISC-V can already do a lot
+
+::: {.cards columns=3}
+- [**It works today**]{.accent} My camera has run on this board since October, and it works well.
+- **Modern open source** The same tools as on a PC, built for RISC-V.
+- [**Feasible, not final**]{.dark} I show that AI works on RISC-V. The best speed is still to come.
+:::
+
+::: {.table widths="2,5"}
+| Runs on my board | Popular open-source projects |
+| --- | --- |
+| **AI** | PyTorch, ONNX Runtime, llama.cpp, NumPy |
+| **Pictures and video** | OpenCV, FFmpeg, GStreamer with WebRTC |
+| **Languages and compilers** | Python, Rust, GCC, Clang and LLVM |
+| **System** | Ubuntu, containerd and nerdctl |
+:::
+
+::: source
+Source: my own K3, October to December 2026. Each project has done a real job there, and PyTorch trained a tiny network.
+:::
+
+::: notes
+This is why I do this project. I want to show how much you can already do with RISC-V, with the popular open-source tools that everybody knows. I have used them on this board for months, and they already work quite well. My goal is to show that AI workloads are possible here. It is not a contest for the best performance. That can still get better, in the chips and in the software.
+:::
 
 ## One RISC-V board, two AI jobs
 

@@ -13,8 +13,15 @@ video I test them with both jobs.
 
 ### Contents
 
-First the results, because I know you want the numbers. Then the future of these AI cores. After that the chip, the
+First a word on why I do this. Then the results, because I know you want the numbers. After them the future of these AI cores, the chip, the
 software, my first project with it, and both benchmarks in detail.
+
+### RISC-V can already do a lot
+
+Why do I do this? I want to show how much you can already do with RISC-V. PyTorch, ONNX Runtime, llama.cpp, OpenCV,
+FFmpeg, GStreamer, Python, Rust: all of that runs on this board. I have used it for months, and it already works quite
+well. This is not about the best performance. It is about showing that AI works on RISC-V with modern open-source tools.
+The speed can still grow.
 
 ### One RISC-V board, two AI jobs
 
@@ -84,6 +91,12 @@ rely on them.
 ### The X100 and the A100 split the work
 
 Look at the last row. My camera uses only the X100 cores today. The other half is the one I tested.
+
+### The fast memory is small, but very close
+
+You will hear me talk about fast memory. All eight AI cores together have only 3 megabytes of it. Think of a kitchen: the
+normal memory is the pantry, and the fast memory is the worktop. It is small, but everything on it is at hand. So the
+software brings the model piece by piece. My detector needs 43 milliseconds with it and 59 without.
 
 ### Three headline numbers need a footnote
 
