@@ -90,7 +90,9 @@ DECK_DIR="$PWD/slides/spacemit-k3" DECK_NAME=SpacemiT-K3-OmniAccelerANT STRICT_W
   bash path/to/DocumANTation/scripts/build_in_container.sh deck
 ```
 
-The deck lands in `out/`, which Git ignores. DocumANTation's *Deck components* page has the syntax. The text to speak
+The deck lands in `out/`, which Git ignores. DocumANTation's *Deck components* page has the syntax. The demo
+slides hold stills. The films are too large for Git: put `film=` beside a still to play one, as DocumANTation's *films*
+page shows. The text to speak
 in a video is in `slides/spacemit-k3-video-script.md`. Keep decks out of `docs/`: every Markdown file there becomes a
 page of the docs site.
 

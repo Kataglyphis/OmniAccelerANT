@@ -1,14 +1,21 @@
-# What comes next
+# What comes next {tone=accent line="My best numbers so far, but not the maximum of this chip."}
 
-## Half of the chip is still waiting
+## Half of the chip is still waiting {tone=deep}
 
-::: {.cards columns=3}
-- [**Ship the plugin**]{.dark} It runs with the ONNX Runtime from my image. Now the image has to bring it along.
+::: row
+::: {.chip waiting=a100 width=4}
+- **8 × X100** My camera runs here
+- **8 × A100** Measured, but not in my camera yet
+:::
+
+::: {.points columns=2 width=9}
+- [**Ship the plugin**]{.accent} It runs with the ONNX Runtime from my image. Now the image has to bring it along.
 - [**Use it in my camera**]{.accent} ObservANT needs a setting for the A100 cores. Today it runs on the X100 cores.
 - **A faster agent** The next version, as in the video, reads its instructions only once. It still needs the full test on the AI cores.
 - **Release the agent** So far only a test copy on my board can chat. The camera at home cannot do it yet.
 - **Fix 4-bit models** ONNX Runtime 1.31 crashes on them in its vector code, at least in the QEMU emulator.
 - **Build in CI** GitHub has no riscv64 runner, so I still make the K3's package by hand.
+:::
 :::
 
 ::: source
@@ -16,18 +23,23 @@ Sources: SpacemiT Bianbu documentation, ONNX Runtime; OxidANT and OmniAccelerANT
 :::
 
 ::: notes
-The first card is the next step for ObservANT. SpacemiT's plugin runs on my board, also with the ONNX Runtime from my own image. Before my camera uses it, the A100 cores need a long run: another owner of this board type reports stalls after minutes of full load. My longest run took 16 minutes, with short breaks, and showed none.
+The first two points are the next steps for ObservANT. SpacemiT's plugin runs on my board, also with the ONNX Runtime from my own image. Before my camera uses it, the A100 cores need a long run: another owner of this board type reports stalls after minutes of full load. My longest run took 16 minutes, with short breaks, and showed none.
 :::
 
 ## Future work: where more speed may hide
 
-::: {.cards columns=3}
-- [**An 8-bit detector**]{.accent} Smaller numbers could be faster than 43\ ms. Does the accuracy survive?
+::: {.points columns=3 height=3}
+- **An 8-bit detector** Smaller numbers could be faster than 43\ ms. Does the accuracy survive?
 - **16 bits on the X100 cores** ONNX Runtime has a switch for it. It is off in my build.
 - **Both halves together** The camera on the X100 cores, the models on the A100 cores, all at once.
 - **The video unit** Hardware encoding would take the largest cost of a viewer off the X100 cores.
 - **Shorter texts** The longer the text, the slower the model writes. The agent could keep less of it.
-- [**A whole day at full load**]{.dark} So far I have tested minutes. My camera runs day and night.
+:::
+
+::: {.band tone=night height=0.19}
+::: points
+- [**A whole day at full load** So far I have tested minutes. My camera runs day and night.]{.lead}
+:::
 :::
 
 ::: source
@@ -40,8 +52,7 @@ My numbers are the best I have measured so far, but not the maximum of this chip
 
 ## The kit cost \$409 at launch
 
-::: row
-::: {.table widths="4,2,2" width=5}
+::: {.chart .stack title="16 GB version, May 2026" unit="$,€" height=2}
 | 16\ GB version, May 2026 | Dollars | Euros |
 | --- | --- | --- |
 | Kit, pre-order price | 409 | 348 |
@@ -50,10 +61,9 @@ My numbers are the best I have measured so far, but not the maximum of this chip
 | Total | 511 | 434 |
 :::
 
-::: {.cards columns=1 width=3}
+::: {.points columns=2}
 - [**About €434 in Germany**]{.accent} The parcel service may add a small customs fee.
 - **A pre-order price** The same list shows \$479 crossed out.
-:::
 :::
 
 ::: source
@@ -64,7 +74,7 @@ Sources: Sipeed's price list of 11 May 2026, shown by CNX Software; ECB exchange
 This is the launch price of the version that I have, not a price from my invoice. Shipping, tax and euros are my own calculation. Other sellers have the same board at other prices, and I found no official price in euros. Computers are normally duty-free in the EU.
 :::
 
-## Sources
+## Sources {tone=night layout=closing}
 
 - [X100 core](https://www.spacemit.com/products/ai-compute-core/x100) and [K3 chip](https://www.spacemit.com/products/keystone/k3), SpacemiT
 - [K3 datasheet V1.12](https://github.com/spacemit-com/docs-chip/blob/main/en/key_stone/k3/k3_docs/k3_ds.md), SpacemiT

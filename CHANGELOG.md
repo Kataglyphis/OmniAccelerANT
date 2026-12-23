@@ -50,6 +50,9 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ### 2026-12-23 — the K3 slides are about AI on RISC-V
 
+- The deck has a new look, from DocumANTation's new slide templates: a cover, numbered chapters, large numbers and
+  drawn figures. The cat camera and the agent open it. The cats' photo has a new background, but the boxes on it are
+  the detector's real result (`slides/spacemit-k3/`).
 - The deck and the video script start with all key measurements of both jobs, computer vision and a language model as an
   agent. The camera is one chapter now (`slides/spacemit-k3/`).
 - Two photos show the real board, its webcam and its box.
