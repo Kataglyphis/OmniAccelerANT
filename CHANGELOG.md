@@ -19,6 +19,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — the Windows release is checked for profiling code too
+
+- `Test-NoProfiling.ps1` refuses a release whose `app.so` or `oxidant.dll` holds a profiling marker, as
+  `check-no-profiling.sh` does for Linux and Android. Both Windows lanes run it.
+
 ### 2026-12-22 — the profiling page says what its figures cover
 
 - After a few minutes the oldest steps make room for new ones. The page says how many seconds its figures and the trace

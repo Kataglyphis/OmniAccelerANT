@@ -69,8 +69,8 @@ the machine, and the graphics card's load. NVIDIA's driver library tells the car
 other cards it is `amdgpu` on Linux and WMI on Windows.
 
 Release builds hold neither the page nor its recorder nor the core's probes. `check-no-profiling.sh`
-proves that on the release libraries and the APK. The profile build of the performance test is the
-positive control.
+proves that on the release libraries and the APK, and `Test-NoProfiling.ps1` on the Windows app. The
+profile build of the performance test is the positive control.
 
 **Two tools measure what the boards really do**, which no runner can. Repeat them after a
 change that could cost time there, and compare with the baseline below.

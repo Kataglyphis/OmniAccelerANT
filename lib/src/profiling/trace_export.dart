@@ -5,7 +5,7 @@ import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
     show LoadSample, ThreadLoad;
 
-/// The literal a release binary must not hold; scripts/linux/check-no-profiling.sh reads it from this line.
+/// The literal a release binary must not hold; check-no-profiling.sh and Test-NoProfiling.ps1 read it from this line.
 const String profilingMarker = 'omni-profiling-trace-v1';
 
 /// The trace's tracks in order, one per thread, as the steps of one thread never overlap.
