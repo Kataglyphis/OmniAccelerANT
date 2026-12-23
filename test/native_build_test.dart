@@ -1,5 +1,6 @@
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart' show Widget;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
@@ -113,6 +114,7 @@ void main() {
       );
       expect(observant.observantUrl('/arrival.jpg'), '/arrival.jpg');
       expect(observant.remoteObservantPanel(), isNull);
+      expect(observant.remoteObservantTile(const <Widget>[]), isNull);
     },
   );
 

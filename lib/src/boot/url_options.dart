@@ -19,9 +19,6 @@ Locale? startLocale(Uri url, String? savedLanguage) =>
         ? null
         : Locale(savedLanguage));
 
-/// The rail page to open on when the address names none; the hosted showcase sets it, since its static host has no camera.
-const String hostedStartRoute = String.fromEnvironment('OMNI_START_ROUTE');
-
 /// [route]'s index among the target's rail [pages], which come first in the router's page list; [fallback] for an
 /// unknown or empty route, or one the target does not run.
 int startPageIndex(String route, int fallback, List<AppPage> pages) {

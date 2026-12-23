@@ -1,5 +1,6 @@
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
@@ -7,8 +8,8 @@ import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/esp32.dart';
 
-/// The ESP32-S3 companion: port, telemetry, the status LED and a manual ping. All
-/// protocol work lives in Rust; this page is a view over [Esp32Controller].
+/// The ESP32-S3 board: port, telemetry, the status LED and a manual ping. All protocol work lives in Rust; this page is a
+/// view over [Esp32Controller].
 class DevicePage extends StatefulWidget {
   const DevicePage({
     super.key,
@@ -95,6 +96,7 @@ class _DevicePanelState extends State<_DevicePanel> {
   @override
   Widget build(BuildContext context) {
     final Esp32Controller controller = widget.controller;
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
 
     return Card(
@@ -103,48 +105,49 @@ class _DevicePanelState extends State<_DevicePanel> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: <Widget>[
-            Row(
+            Wrap(
+              spacing: 16,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: <Widget>[
-                const Icon(Icons.usb),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    'ESP32-S3 companion',
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                ),
+                Text(l10n.deviceTitle, style: theme.textTheme.headlineSmall),
                 _StatusChip(controller: controller),
               ],
             ),
             const SizedBox(height: 8),
+            // The browser's detections do not reach the board yet.
             Text(
-              'Rust owns the USB-serial protocol. The webcam pipeline reports '
-              'detections to the board directly, so its LED reacts without a '
-              'Dart round trip.',
+              widget.webSerial
+                  ? l10n.deviceIntro
+                  : '${l10n.deviceIntro} ${l10n.deviceIntroCamera}',
               style: theme.textTheme.bodyMedium,
             ),
-            const Divider(height: 32),
-            if (!controller.available && widget.webSerial)
-              _Notice(
-                key: const Key('device-web-serial-missing'),
-                icon: Icons.usb_off,
-                text: AppLocalizations.of(context)!.deviceWebSerialMissing,
-              )
-            else if (!controller.available)
-              _Notice(
-                icon: Icons.desktop_windows_outlined,
-                text:
-                    'The ESP32 bridge is built for the desktop app (Linux and '
-                    'Windows). Web and Android builds have no serial port.',
+            const SizedBox(height: 24),
+            if (!controller.available)
+              StatusNotice(
+                key: const Key('device-unavailable'),
+                tone: StatusTone.neutral,
+                icon: widget.webSerial
+                    ? Icons.usb_off
+                    : Icons.desktop_windows_outlined,
+                lines: <String>[
+                  widget.webSerial
+                      ? l10n.deviceWebSerialMissing
+                      : l10n.deviceDesktopOnly,
+                ],
               )
             else ...<Widget>[
-              _connectionRow(controller),
-              if (controller.error != null) ...<Widget>[
+              _connection(controller, l10n),
+              if (controller.error case final String error) ...<Widget>[
                 const SizedBox(height: 12),
-                _Notice(icon: Icons.error_outline, text: controller.error!),
+                StatusNotice.error(
+                  l10n.deviceFailed,
+                  icon: Icons.error_outline,
+                  detail: error,
+                ),
               ],
               if (controller.connected) ...<Widget>[
-                const SizedBox(height: 24),
+                const Divider(height: 48),
                 _telemetry(theme, controller),
                 const SizedBox(height: 24),
                 _ledControls(controller),
@@ -156,94 +159,113 @@ class _DevicePanelState extends State<_DevicePanel> {
     );
   }
 
-  Widget _connectionRow(Esp32Controller controller) {
+  /// The port and what can be done with it. A browser lists no port before its chooser granted one, so there adding the
+  /// board is the first step and the only one shown.
+  Widget _connection(Esp32Controller controller, AppLocalizations l10n) {
     final List<Esp32Device> devices = controller.devices;
+    final VoidCallback? add = controller.loading ? null : controller.addPort;
+    const Key addKey = Key('device-web-serial-add');
+    const Icon addIcon = Icon(Icons.add_link);
+    final bool first = devices.isEmpty && controller.canRequestPort;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 12,
       children: <Widget>[
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: <Widget>[
-            Expanded(
-              child: InputDecorator(
-                decoration: const InputDecoration(
-                  labelText: 'Serial port',
-                  border: OutlineInputBorder(),
-                ),
-                child: DropdownButtonHideUnderline(
-                  child: DropdownButton<String>(
-                    value: controller.selectedPath,
-                    isExpanded: true,
-                    hint: Text(
-                      devices.isEmpty
-                          ? 'No serial port found'
-                          : 'Select a port',
-                    ),
-                    items: <DropdownMenuItem<String>>[
-                      for (final Esp32Device device in devices)
-                        DropdownMenuItem<String>(
-                          value: device.path,
-                          child: Text(
-                            _portLabel(device),
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                    ],
-                    onChanged: controller.loading ? null : controller.select,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(width: 8),
-            if (controller.canRequestPort) ...<Widget>[
-              OutlinedButton.icon(
-                key: const Key('device-web-serial-add'),
-                onPressed: controller.loading ? null : controller.addPort,
-                icon: const Icon(Icons.add_link),
-                label: Text(AppLocalizations.of(context)!.deviceWebSerialAdd),
-              ),
+        if (first)
+          FilledButton.icon(
+            key: addKey,
+            onPressed: add,
+            icon: addIcon,
+            label: Text(l10n.deviceWebSerialAdd),
+          )
+        else
+          Row(
+            children: <Widget>[
+              Expanded(child: _portPicker(controller, l10n)),
               const SizedBox(width: 8),
+              IconButton(
+                tooltip: l10n.devicePortRescan,
+                onPressed: controller.loading ? null : controller.refresh,
+                icon: const Icon(Icons.refresh),
+              ),
             ],
-            IconButton(
-              tooltip: 'Rescan serial ports',
-              onPressed: controller.loading ? null : controller.refresh,
-              icon: const Icon(Icons.refresh),
-            ),
-            const SizedBox(width: 8),
-            FilledButton.icon(
-              onPressed: controller.loading
-                  ? null
-                  : controller.connected
-                  ? controller.disconnect
-                  : controller.connect,
-              icon: Icon(controller.connected ? Icons.link_off : Icons.link),
-              label: Text(controller.connected ? 'Disconnect' : 'Connect'),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
+          ),
         Text(
-          devices.isEmpty && controller.canRequestPort
-              ? AppLocalizations.of(context)!.deviceWebSerialHint
+          first
+              ? l10n.deviceWebSerialHint
               : devices.isEmpty
-              ? 'Attach the board with its USB port and rescan. The Espressif '
-                    'USB JTAG/serial device appears as a CDC port.'
-              : '${devices.where((Esp32Device d) => d.espressif).length} '
-                    'Espressif board(s) of ${devices.length} serial port(s).',
+              ? l10n.devicePortHint
+              : l10n.devicePortCount(
+                  devices.where((Esp32Device d) => d.espressif).length,
+                  devices.length,
+                ),
           style: Theme.of(context).textTheme.bodySmall,
         ),
+        if (!first)
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: <Widget>[
+              FilledButton.icon(
+                onPressed: controller.loading || controller.selectedPath == null
+                    ? null
+                    : controller.connected
+                    ? controller.disconnect
+                    : controller.connect,
+                icon: Icon(controller.connected ? Icons.link_off : Icons.link),
+                label: Text(
+                  controller.connected
+                      ? l10n.deviceDisconnect
+                      : l10n.deviceConnect,
+                ),
+              ),
+              if (controller.canRequestPort)
+                OutlinedButton.icon(
+                  key: addKey,
+                  onPressed: add,
+                  icon: addIcon,
+                  label: Text(l10n.deviceWebSerialAdd),
+                ),
+            ],
+          ),
       ],
     );
   }
 
+  Widget _portPicker(Esp32Controller controller, AppLocalizations l10n) =>
+      InputDecorator(
+        decoration: InputDecoration(labelText: l10n.devicePort),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String>(
+            value: controller.selectedPath,
+            isExpanded: true,
+            isDense: true,
+            hint: Text(
+              controller.devices.isEmpty
+                  ? l10n.devicePortNone
+                  : l10n.devicePortSelect,
+            ),
+            items: <DropdownMenuItem<String>>[
+              for (final Esp32Device device in controller.devices)
+                DropdownMenuItem<String>(
+                  value: device.path,
+                  child: Text(
+                    _portLabel(device, l10n),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+            ],
+            onChanged: controller.loading ? null : controller.select,
+          ),
+        ),
+      );
+
   Widget _telemetry(ThemeData theme, Esp32Controller controller) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
-        Text(
-          AppLocalizations.of(context)!.boardHeading,
-          style: theme.textTheme.titleMedium,
-        ),
+        Text(l10n.boardHeading, style: theme.textTheme.titleMedium),
         const SizedBox(height: 12),
         Wrap(
           spacing: 28,
@@ -251,27 +273,37 @@ class _DevicePanelState extends State<_DevicePanel> {
           children: <Widget>[
             _Info(label: 'Firmware', value: controller.firmware ?? '—'),
             _Info(label: 'MAC', value: controller.mac ?? '—'),
-            _Info(label: 'Uptime', value: _formatUptime(controller.uptimeMs)),
-            _Info(label: 'Free heap', value: _formatHeap(controller.freeHeap)),
             _Info(
-              label: 'Chip temperature',
+              label: l10n.deviceUptime,
+              value: _formatUptime(controller.uptimeMs),
+            ),
+            _Info(
+              label: l10n.deviceFreeHeap,
+              value: _formatHeap(controller.freeHeap),
+            ),
+            _Info(
+              label: l10n.deviceTemperature,
               value: _formatTemperature(controller.temperatureCentiC),
             ),
             _Info(
-              label: 'BOOT button',
-              value: controller.buttonDown ? 'held down' : 'released',
+              label: l10n.deviceBootButton,
+              value: controller.buttonDown
+                  ? l10n.deviceButtonDown
+                  : l10n.deviceButtonUp,
             ),
             _Info(
-              label: 'Latest detections',
+              label: l10n.deviceDetections,
               value: '${controller.detectionCount}',
             ),
             if (controller.cameraSeen)
               _Info(
-                label: 'On-device camera',
+                label: l10n.deviceCamera,
                 value: controller.cameraDetections == 0
-                    ? 'no hits yet'
-                    : '${controller.cameraDetections} hit(s), '
-                          '${(controller.cameraScorePermille / 10).toStringAsFixed(0)} %',
+                    ? l10n.deviceCameraNothing
+                    : l10n.deviceCameraHits(
+                        controller.cameraDetections,
+                        (controller.cameraScorePermille / 10).round(),
+                      ),
               ),
           ],
         ),
@@ -282,7 +314,7 @@ class _DevicePanelState extends State<_DevicePanel> {
           label: Text(
             controller.lastPong == 0
                 ? 'Ping'
-                : 'Ping (last id ${controller.lastPong})',
+                : l10n.devicePing('${controller.lastPong}'),
           ),
         ),
       ],
@@ -318,8 +350,7 @@ class _DevicePanelState extends State<_DevicePanel> {
         ),
         const SizedBox(height: 4),
         Text(
-          'GPIO2 on the board; colour is collapsed to on/off. A detection '
-          'pulses it for 120–300 ms depending on the score.',
+          AppLocalizations.of(context)!.deviceLedNote,
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 8),
@@ -372,9 +403,9 @@ class _DevicePanelState extends State<_DevicePanel> {
     );
   }
 
-  String _portLabel(Esp32Device device) {
+  String _portLabel(Esp32Device device, AppLocalizations l10n) {
     final String product =
-        device.product ?? device.manufacturer ?? 'Serial port';
+        device.product ?? device.manufacturer ?? l10n.devicePort;
     final String mac = device.serialNumber ?? '';
     final String vendor = device.espressif ? 'ESP32 · ' : '';
     return '$vendor${device.path} · $product${mac.isEmpty ? '' : ' · $mac'}';
@@ -446,52 +477,30 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool connected = controller.connected;
-    final Color color = connected
-        ? Colors.green
-        : controller.error == null
-        ? Colors.orange
-        : Colors.red;
-    final String label = connected
-        ? 'Connected'
-        : controller.loading
-        ? 'Connecting…'
-        : controller.error == null
-        ? 'Disconnected'
-        : 'Error';
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final (StatusTone tone, String label) = switch (controller) {
+      Esp32Controller(connected: true) => (
+        StatusTone.success,
+        l10n.deviceConnected,
+      ),
+      Esp32Controller(loading: true) => (
+        StatusTone.neutral,
+        l10n.deviceConnecting,
+      ),
+      Esp32Controller(error: null) => (
+        StatusTone.neutral,
+        l10n.deviceDisconnected,
+      ),
+      _ => (StatusTone.error, l10n.deviceError),
+    };
     return Chip(
-      avatar: Icon(Icons.circle, size: 12, color: color),
+      avatar: Icon(
+        Icons.circle,
+        size: 12,
+        color: statusColors(context, tone).foreground,
+      ),
       label: Text(label),
       visualDensity: VisualDensity.compact,
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({super.key, required this.icon, required this.text});
-
-  final IconData icon;
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final ColorScheme colors = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: colors.errorContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Icon(icon, color: colors.onErrorContainer, size: 20),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(text, style: TextStyle(color: colors.onErrorContainer)),
-          ),
-        ],
-      ),
     );
   }
 }

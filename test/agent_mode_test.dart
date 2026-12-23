@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
@@ -544,17 +545,19 @@ void main() {
                 controller: agent,
                 settings: settings,
                 source: agentSource(settings, null, localAvailable: false),
+                start: const Text('the start'),
               ),
             ),
           ),
         ),
       );
-      await tester.enterText(
-        find.byKey(const ValueKey<String>('agentPrompt')),
-        'lower the threshold',
-      );
-      await tester.tap(find.byKey(const ValueKey<String>('agentRun')));
+      expect(find.text('the start'), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'lower the threshold');
       await tester.pump();
+      await tester.tap(find.byTooltip('Send'));
+      await tester.pump();
+      expect(find.text('the start'), findsNothing);
+      expect(find.text('lower the threshold'), findsOneWidget);
       expect(bridge.source?.baseUrl, 'http://e');
       expect(
         find.text('Answered by the endpoint http://e (m)'),
@@ -587,6 +590,9 @@ void main() {
       await bridge.events.close();
       await tester.pump();
       expect(agent.running, isFalse);
+      agent.clear();
+      await tester.pump();
+      expect(find.text('the start'), findsOneWidget);
     },
   );
 
@@ -636,19 +642,28 @@ void main() {
       defaults: () => _options,
     );
     addTearDown(agent.dispose);
+    addTearDown(() => aiAgentShown.value = false);
     await tester.pumpWidget(
       _app(AiPlaygroundView(controller: playground, agent: agent)),
     );
-    expect(find.byKey(const ValueKey<String>('agentPrompt')), findsNothing);
+    expect(find.text('Ask the agent'), findsNothing);
     await tester.tap(find.text('Agent'));
     await tester.pump();
-    expect(agent.shown, isTrue);
-    expect(find.byKey(const ValueKey<String>('agentPrompt')), findsOneWidget);
+    expect(aiAgentShown.value, isTrue);
+    expect(find.text('Ask the agent'), findsOneWidget);
     expect(
       find.text(
-        'the endpoint http://127.0.0.1:18200 (smollm2_135m_instruct-cpu)',
+        'Answers come from the endpoint http://127.0.0.1:18200 (smollm2_135m_instruct-cpu).',
       ),
       findsOneWidget,
     );
+    expect(find.text('New conversation'), findsNothing);
+    await tester.tap(find.text('Is the camera running?'));
+    await tester.pump();
+    expect((agent.running, agent.question), (true, 'Is the camera running?'));
+    await tester.tap(find.text('New conversation'));
+    await tester.pump();
+    expect((agent.running, agent.session), (false, null));
+    expect(find.text('Ask the agent'), findsOneWidget);
   });
 }

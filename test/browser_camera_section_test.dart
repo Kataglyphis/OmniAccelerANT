@@ -66,12 +66,12 @@ void main() {
         find.byType(CameraDetectionView),
       );
       expect(view.settings, same(browserDetectionSettings));
-      expect(
-        tester.widget<DetectionControls>(find.byType(DetectionControls)).labels,
-        isEmpty,
-        reason: 'a build without the worker names no class to filter by',
-      );
       expect(find.byKey(const Key('camera-start')), findsOneWidget);
+      expect(
+        find.byType(DetectionControls),
+        findsNothing,
+        reason: 'there is no picture yet to filter',
+      );
       // Leaving the page ends the worker the section started.
       await tester.pumpWidget(_host(const SizedBox()));
     },
@@ -116,6 +116,8 @@ void main() {
       expect(made.single.$1, BrowserTextBackend.auto);
       final before = tester.state(find.byType(CameraDetectionView));
 
+      await tester.tap(find.text('Technische Details'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('detector-backend')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('CPU (WebAssembly)').last);

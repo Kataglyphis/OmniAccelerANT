@@ -153,6 +153,12 @@ void Function(Uint8List)? dropped;
 FilledButton _pickButton(WidgetTester tester) =>
     tester.widget<FilledButton>(find.byKey(const Key('detection-pick')));
 
+Future<void> _openDetails(WidgetTester tester) async {
+  await tester.tap(find.text('Technical details'));
+  await tester.pump();
+  await tester.pump(const Duration(milliseconds: 300));
+}
+
 void main() {
   testWidgets(
     'the page plans first, then detects a picked image and draws its boxes',
@@ -162,7 +168,7 @@ void main() {
       expect(backend.calls, [
         'plan',
       ], reason: 'opening the page fetches no build');
-      expect(find.text('Probing this browser…'), findsOneWidget);
+      expect(find.text('Checking this browser…'), findsOneWidget);
 
       backend.answers.single.complete(
         InferenceProbe.fromReply({
@@ -171,6 +177,8 @@ void main() {
         }),
       );
       await tester.pump();
+      expect(find.text('not loaded yet'), findsNothing);
+      await _openDetails(tester);
       expect(find.text('not loaded yet'), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('detection-pick')));
@@ -181,6 +189,7 @@ void main() {
       expect(backend.images.single.$1, _png);
       expect(backend.images.single.$2, 0.4);
       expect(find.text('Detecting…'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
       backend.answers.last.complete(InferenceProbe.fromReply(detectReply()));
       await tester.pump();
@@ -190,7 +199,7 @@ void main() {
         find.text('2 found in 531 ms on the CPU (WebAssembly)'),
         findsOneWidget,
       );
-      expect(find.text('cat · 93 %'), findsOneWidget);
+      expect(find.text('cat 93 %'), findsOneWidget);
       expect(
         find.text('deim_dfine_n_coco · deim_dfine_n_coco-v2 · 0bf16e851fd6'),
         findsOneWidget,
@@ -222,6 +231,11 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(
+      find.text('model-missing: models/manifest.json: HTTP 404'),
+      findsOneWidget,
+    );
+    await _openDetails(tester);
     expect(find.text('jspi · f5ff76292616a62d'), findsOneWidget);
     expect(find.byKey(const Key('detection-boxes')), findsNothing);
   });
@@ -279,6 +293,7 @@ void main() {
           ),
         );
         expect(made.single.$1, BrowserTextBackend.auto);
+        await _openDetails(tester);
         final picker = find.byKey(const Key('detector-backend'));
         expect(
           tester

@@ -20,7 +20,7 @@
 
 [**Try the app in your browser**](https://kataglyphisinferenceengine.jonasheinle.de/app/) · [Docs](https://kataglyphisinferenceengine.jonasheinle.de)
 
-[![The OmniAccelerANT web app in the browser](https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
+[![The OmniAccelerANT web app in the browser, with two cats found in a photo](https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
 
 A Flutter/Dart app on a Rust/C++ inference core with GStreamer camera pipelines, for Windows,
 Linux, Android and the web. It is an end-to-end reference for cross-platform inference on desktop, web

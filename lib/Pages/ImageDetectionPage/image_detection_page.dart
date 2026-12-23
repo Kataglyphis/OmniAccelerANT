@@ -1,63 +1,27 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_web.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
-import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
-import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 
-/// The Images page's route: off the rail, which has no room for a seventh entry on a phone.
-const String imageDetectionRoute = '/imageDetection';
-
-/// The targets that run the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
-const Set<AppTarget> imageDetectionTargets = <AppTarget>{
-  AppTarget.web,
-  AppTarget.desktop,
-};
-
-/// Whether this build runs the Images page; elsewhere it has neither a route nor a link.
-bool imageDetectionAvailable() =>
-    imageDetectionTargets.contains(currentAppTarget);
-
-/// The way to the Images page from the AI page, where the hosted app opens; absent where the page cannot run.
-class ImageDetectionLink extends StatelessWidget {
-  const ImageDetectionLink({super.key});
-
-  @override
-  Widget build(BuildContext context) => !imageDetectionAvailable()
-      ? const SizedBox.shrink()
-      : Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
-          child: Align(
-            child: OutlinedButton.icon(
-              key: const Key('image-detection-link'),
-              onPressed: () => context.go(imageDetectionRoute),
-              icon: const Icon(Icons.image_search),
-              label: Text(
-                kIsWeb
-                    ? AppLocalizations.of(context)!.imageDetectionOpen
-                    : AppLocalizations.of(context)!.imageDetectionOpenNative,
-              ),
-            ),
-          ),
-        );
-}
+export 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
+    show imageDetectionAvailable, imageDetectionRoute, imageDetectionTargets;
 
 /// Still-image detection in the browser: pick or drop an image, see its boxes, the ms and which ORT Web build ran.
 class ImageDetectionPage extends StatefulWidget {
@@ -99,7 +63,8 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   BrowserTextBackend _detector = browserDetectorBackend.value;
   late final void Function() _stopDrops;
   InferenceProbe? _probe;
-  Uint8List? _image;
+  Uint8List? _pending;
+  DetectedImage? _shown;
   bool _busy = true;
 
   @override
@@ -131,7 +96,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
     setState(() {
       _detector = detector;
       _probe = null;
-      _image = null;
+      _shown = null;
     });
     if (_ownsBackend) {
       _backend.dispose();
@@ -158,105 +123,85 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   }
 
   Future<void> _pick() async {
-    final picked = await (widget.fileActions ?? FileActionsScope.of(context))
-        .pickFile(
-          label: AppLocalizations.of(context)!.imageDetectionFileType,
-          extensions: imageDetectionExtensions,
-          mimeTypes: imageDetectionMimeTypes,
-        );
-    if (picked != null) await _detect(picked.bytes);
+    final Uint8List? picked = await pickDetectionImage(
+      context,
+      widget.fileActions,
+    );
+    if (picked != null) await _detect(picked);
   }
+
+  Future<void> _example() async => _detect(await loadDetectionExample(context));
 
   Future<void> _detect(Uint8List bytes) async {
     if (_busy || !mounted) return;
-    setState(() => _image = bytes);
+    setState(() => _pending = bytes);
     await _run(() => _backend.detect(bytes, threshold: threshold));
+    if (!mounted) return;
+    final ImageDetection? found = _probe?.detection;
+    setState(() {
+      _pending = null;
+      // A refused detection keeps the last picture and its boxes.
+      if (found != null) {
+        _shown = (image: bytes, found: found, line: _line(found));
+      }
+    });
   }
 
-  /// The picked image with its boxes, the summary line and one line per box.
-  List<Widget> _result(
-    Uint8List image,
-    ImageDetection detection,
-    InferenceProbe probe,
-    AppLocalizations l10n,
-  ) => <Widget>[
-    DetectionView(image: image, result: detection),
-    const SizedBox(height: 8),
-    Text(
-      key: const Key('detection-summary'),
-      detection.detections.isEmpty
-          ? l10n.imageDetectionNothing(threshold)
-          : l10n.imageDetectionSummary(
-              detection.detections.length,
-              detection.totalMs.round(),
-              probe.provenance!.onGpu
-                  ? l10n.inferenceProviderGpu
-                  : l10n.inferenceProviderCpu,
-            ),
-    ),
-    for (final d in detection.detections)
-      Text('${d.label} · ${(d.score * 100).round()} %'),
-    const SizedBox(height: 12),
-  ];
+  String _line(ImageDetection found) {
+    final l10n = AppLocalizations.of(context)!;
+    return found.detections.isEmpty
+        ? l10n.imageDetectionNothing(threshold)
+        : l10n.imageDetectionSummary(
+            found.detections.length,
+            detectionTime(found.totalMs, l10n),
+            _probe!.provenance!.onGpu
+                ? l10n.inferenceProviderGpu
+                : l10n.inferenceProviderCpu,
+          );
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final probe = _probe;
-    final detection = probe?.detection;
-    final image = _image;
-    return SinglePage(
+    final InferenceProbe? probe = _probe;
+    final bool ready = !_busy && probe?.provenance != null;
+    return AiPageFrame(
       footer: widget.footer,
       appAttributes: widget.appAttributes,
-      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 820),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.imageDetectionTitle,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: 8),
-                  Text(l10n.imageDetectionHint),
-                  const SizedBox(height: 12),
-                  DetectorBackendPicker(
-                    value: _detector,
-                    onChanged: _busy ? null : _choose,
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      key: const Key('detection-pick'),
-                      onPressed: _busy || probe?.provenance == null
-                          ? null
-                          : _pick,
-                      icon: const Icon(Icons.image_outlined),
-                      label: Text(
-                        _busy && probe != null
-                            ? l10n.imageDetectionDetecting
-                            : l10n.imageDetectionPick,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  if (image != null && detection != null)
-                    ..._result(image, detection, probe!, l10n),
-                  if (probe == null)
-                    Text(l10n.inferencePlanning)
-                  else
-                    ProvenancePanel(probe: probe),
-                ],
-              ),
-            ),
+        const AiPageHeader(mode: AiMode.images),
+        if (probe != null && !probe.ok)
+          inferenceRefusal(
+            l10n,
+            probe,
+            l10n.inferenceUnavailable,
+            key: const Key('inference-refusal'),
           ),
+        DetectionStage(
+          hint: l10n.imageDetectionHint,
+          pickLabel: probe == null
+              ? l10n.inferencePlanning
+              : _busy
+              ? l10n.imageDetectionDetecting
+              : l10n.imageDetectionPick,
+          onPick: ready ? _pick : null,
+          onExample: ready ? _example : null,
+          pending: _pending,
+          shown: _shown,
+        ),
+        DetailsTile(
+          key: const Key('inference-details'),
+          title: l10n.inferenceDetails,
+          childrenPadding: const EdgeInsets.all(16),
+          children: <Widget>[
+            DetectorBackendPicker(
+              value: _detector,
+              onChanged: _busy ? null : _choose,
+            ),
+            const SizedBox(height: 16),
+            if (probe?.provenance case final InferenceProvenance provenance)
+              ProvenancePanel(provenance: provenance),
+          ],
         ),
       ],
     );

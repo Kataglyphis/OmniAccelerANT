@@ -4,5 +4,6 @@
 	"appTitleDe": "OmniAccelerANT",
 	"appTitleEn": "OmniAccelerANT",
 	"supportedLocales": ["de", "en"],
+	"docsUrl": "https://kataglyphisinferenceengine.jonasheinle.de/",
 	"disableFooter": false
 }

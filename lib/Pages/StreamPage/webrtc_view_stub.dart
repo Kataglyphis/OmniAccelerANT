@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/StreamPage/stream_controller.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webrtc_view_api.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 
 /// Native plays no WebRTC stream, so the stats panel has no browser numbers.
@@ -27,14 +28,12 @@ class WebRTCView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Simple native fallback / placeholder
     return Container(
       constraints: const BoxConstraints(minHeight: 200),
       alignment: Alignment.center,
       padding: const EdgeInsets.all(12),
-      child: const Text(
-        'WebRTC view is only available in the web build.\n'
-        'This is a native fallback placeholder.',
+      child: Text(
+        AppLocalizations.of(context)!.webrtcWebOnly,
         textAlign: TextAlign.center,
       ),
     );

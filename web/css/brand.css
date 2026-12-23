@@ -1,0 +1,150 @@
+/* The Kataglyphis brand for a web page outside the Sphinx theme: tokens and parts.
+     <link rel="stylesheet" href="brand.css">
+     .thing { color: var(--kg-text); background: var(--kg-panel); }
+   How to use it: style/README.md in Kataglyphis/DocumANTation. */
+/* GENERATED from style/brand.json by style/generate_style.py -- do not edit by hand. */
+:root {
+  --brand-font-main: 'Roboto', system-ui, sans-serif;
+
+  --brand-white: #ffffff;
+  --brand-accent: #6af0ad;
+  --brand-accent-strong: #2ad488;
+  --brand-accent-soft: #e9fbf2;
+  --brand-accent-deep: #145a3c;
+  --brand-link: #0e7490;
+  --brand-link-hover: #155e75;
+  --brand-link-active: #164e63;
+  --brand-text-main: #1f2a24;
+  --brand-surface-soft: #f7fbf9;
+  --brand-surface-border: #dcefe5;
+
+  /* What a colour is for: light-dark() follows the element's color-scheme. */
+  --kg-page: light-dark(#f7fbf9, #0d1410);
+  --kg-panel: light-dark(#ffffff, #151d18);
+  --kg-tint: light-dark(#e9fbf2, #1d2d25);
+  --kg-line: light-dark(#dcefe5, #2b3b33);
+  --kg-text: light-dark(#1f2a24, #e7efe9);
+  --kg-text-muted: light-dark(#4d5f56, #b8cbc0);
+  --kg-accent: light-dark(#145a3c, #6af0ad);
+  --kg-accent-hover: light-dark(#0e432c, #9af6c8);
+  --kg-on-accent: light-dark(#ffffff, #0d1410);
+  --kg-mark: light-dark(#2ad488, #6af0ad);
+  --kg-link: light-dark(#0e7490, #22d3ee);
+  --kg-link-hover: light-dark(#155e75, #67e8f9);
+  --kg-warning: light-dark(#b45309, #fbbf24);
+  --kg-danger: light-dark(#b91c1c, #f87171);
+  --kg-sky-zenith: light-dark(#bdeed6, #143326);
+  --kg-sky-horizon: light-dark(#e9fbf2, #1f4a38);
+  --kg-sky-sun: light-dark(#f2b233, #ffd98a);
+}
+
+/* What every Kataglyphis web page shares, docs site or app. Colours are roles only, so a part follows the
+   color-scheme of the page around it. generate_style.py puts this file into style/brand.css for the apps. */
+
+/* -- Button ---------------------------------------------------- */
+
+.kg-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--kg-line);
+  border-radius: 10px;
+  background: var(--kg-panel);
+  color: var(--kg-text);
+  font: 500 1rem / 1.25 var(--brand-font-main);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kg-button:hover {
+  border-color: var(--kg-mark);
+  background: var(--kg-tint);
+  color: var(--kg-text);
+  text-decoration: none;
+}
+
+.kg-button--primary {
+  border-color: transparent;
+  background: var(--kg-accent);
+  color: var(--kg-on-accent);
+}
+
+.kg-button--primary:hover {
+  border-color: transparent;
+  background: var(--kg-accent-hover);
+  color: var(--kg-on-accent);
+}
+
+.kg-button:focus-visible {
+  outline: 3px solid var(--kg-link);
+  outline-offset: 2px;
+}
+
+/* -- The sky compass: sky-compass.js draws the bars and moves the sun -- */
+
+kg-sky {
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(4.5% 4.5% at var(--sun-x, 50%) var(--sun-y, 50%), var(--kg-sky-sun) 92%, transparent),
+    radial-gradient(34% 34% at var(--sun-x, 50%) var(--sun-y, 50%), color-mix(in srgb, var(--kg-sky-sun) 55%, transparent), transparent),
+    radial-gradient(50% 50% at 50% 50%, var(--kg-sky-zenith) 20%, var(--kg-sky-horizon));
+  color: var(--kg-accent);
+}
+
+kg-sky svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+/* -- The start screen: the sky turns until the page behind it is ready, then .fade-out uncovers it -- */
+
+.kg-boot {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1.5rem;
+  padding: 1.5rem;
+  background: var(--kg-page);
+  color: var(--kg-text);
+  font: 400 1rem / 1.5 var(--brand-font-main);
+  text-align: center;
+}
+
+.kg-boot.fade-out {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.5s ease-out,
+    visibility 0.5s;
+}
+
+.kg-boot kg-sky {
+  width: min(12rem, 44vmin);
+  animation: kg-boot-turn 40s linear infinite;
+}
+
+@keyframes kg-boot-turn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kg-boot kg-sky {
+    animation: none;
+  }
+}

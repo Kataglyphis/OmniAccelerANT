@@ -158,6 +158,23 @@ void main() {
     semantics.dispose();
   });
 
+  test('two names at one corner stand one under the other', () {
+    const Size tag = Size(60, 16), view = Size(200, 200);
+    const Rect box = Rect.fromLTRB(20, 40, 180, 190);
+    Rect place(Rect rect, List<Rect> taken) =>
+        DetectionOverlayPainter.placeTag(rect, tag, view, taken);
+    final Rect first = place(box, const <Rect>[]);
+    expect(first, const Rect.fromLTWH(20, 24, 60, 16), reason: 'on its edge');
+    final Rect second = place(box.shift(const Offset(4, 2)), <Rect>[first]);
+    expect(second.top, first.bottom);
+    expect(place(box, <Rect>[second, first]).top, second.bottom);
+    expect(
+      place(const Rect.fromLTRB(190, 0, 200, 50), const <Rect>[]),
+      const Rect.fromLTWH(140, 0, 60, 16),
+      reason: 'inside the picture',
+    );
+  });
+
   testWidgets('one stats line for every source, in the page\'s language', (
     tester,
   ) async {

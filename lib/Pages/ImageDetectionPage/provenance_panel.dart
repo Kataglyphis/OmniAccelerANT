@@ -38,44 +38,34 @@ String inferenceErrorText(AppLocalizations l10n, InferenceProbe probe) =>
       ),
     };
 
-/// Which ORT build runs in this browser, on what, and why; on a refusal, why local inference is unavailable.
-class ProvenancePanel extends StatelessWidget {
-  const ProvenancePanel({super.key, required this.probe});
+/// A refusal as a notice: [sentence] around its reason in words, and the worker's own words small under them.
+StatusNotice inferenceRefusal(
+  AppLocalizations l10n,
+  InferenceProbe probe,
+  String Function(String reason) sentence, {
+  Key? key,
+}) {
+  final String own = '${probe.errorCode}: ${probe.errorMessage}';
+  final String reason = inferenceErrorText(l10n, probe);
+  return StatusNotice.error(
+    sentence(reason),
+    key: key,
+    icon: Icons.error_outline,
+    // A code without words of its own is already in the sentence.
+    detail: reason == own ? null : own,
+  );
+}
 
-  final InferenceProbe probe;
+/// Which ORT build runs in this browser, on what, and why.
+class ProvenancePanel extends StatelessWidget {
+  const ProvenancePanel({super.key, required this.provenance});
+
+  final InferenceProvenance provenance;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final p = probe.provenance;
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              l10n.inferenceProvenanceTitle,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            if (!probe.ok)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: StatusNotice.error(
-                  l10n.inferenceUnavailable(inferenceErrorText(l10n, probe)),
-                  key: const Key('inference-refusal'),
-                ),
-              ),
-            if (p != null) _rows(l10n, p),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _rows(AppLocalizations l10n, InferenceProvenance p) {
+    final p = provenance;
     final caps = p.capabilities;
     final adapter = caps.adapter;
     String yesNo(bool value) => value ? l10n.inferenceYes : l10n.inferenceNo;
