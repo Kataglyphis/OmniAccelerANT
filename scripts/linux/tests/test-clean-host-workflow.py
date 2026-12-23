@@ -113,6 +113,7 @@ printf 'check:%s:%s\\n' "$1" "$2" >> "$PROOF_LOG"
         env = os.environ | {
             "PATH": f"{bin_dir}:/usr/bin:/bin",
             "PROOF_LOG": str(root / "proof.log"),
+            "TMPDIR": str(root),
             "GITHUB_WORKSPACE": str(workspace),
             "PACKAGES_DIR": str(packages),
             "SCAN_ELVES": values["scan-elves"],

@@ -1,0 +1,89 @@
+# Renovate moves a lock file or the OxidANT pin, and the licence list the packages ship goes stale with it. This adds the new list to the same branch.
+name: Licence list follows Renovate
+
+on:
+  push:
+    branches: ["renovate/**"]
+  # By hand on any other branch whose lock file or pin moved.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# The list must belong to the branch's newest lock file, so a newer push stops the older run.
+concurrency:
+  group: licence-list-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Fetches the crates' sources, so its token only reads.
+  regenerate:
+    name: Regenerate a stale list
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    outputs:
+      stale: ${{ steps.list.outputs.stale }}
+    steps:
+      # The top-level submodules hold OxidANT's lock file and the hub's crate stager.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Regenerate the list
+        id: list
+        run: |
+          generator=scripts/licenses/generate-third-party-licenses.py
+          if python3 "$generator" --check; then
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          python3 "$generator" --write
+          git add -A -- assets/licenses docs/source/third-party-components.md
+          git diff --cached --binary > "$RUNNER_TEMP/licence-list.patch"
+          echo "stale=true" >> "$GITHUB_OUTPUT"
+
+      - name: Hand over the new list
+        if: steps.list.outputs.stale == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: licence-list
+          path: ${{ runner.temp }}/licence-list.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  commit:
+    name: Commit the new list
+    needs: regenerate
+    if: needs.regenerate.outputs.stale == 'true' && github.ref_name != 'main' && github.ref_name != 'develop'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Download the new list
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: licence-list
+          path: ${{ runner.temp }}
+
+      # The staged names decide, since a rename in the patch takes a file from elsewhere; the lease refuses a branch that moved or is gone.
+      - name: Commit and push it
+        run: |
+          git apply --index "$RUNNER_TEMP/licence-list.patch"
+          if git diff --cached --name-only --no-renames | grep -vE '^(assets/licenses/[^/]+\.json|docs/source/third-party-components\.md)$'; then
+            echo "::error::The patch touches the files above, and they are not the licence list's."
+            exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -q -m "chore(deps): regenerate the licence list"
+          git push -q --force-with-lease="refs/heads/$GITHUB_REF_NAME:$GITHUB_SHA" origin "HEAD:refs/heads/$GITHUB_REF_NAME"

@@ -11,9 +11,10 @@ The list itself: [Third-party components](third-party-components.md).
 | ONNX Runtime's licence and notices | Every desktop package | The match with the image's wheel, below |
 | Native and Rust texts | `assets/licenses/third-party-licenses.json` and its text files | Byte comparison per package |
 | Dart package texts | Flutter's `NOTICES`, shown on the app's licences page | Flutter |
+| The Visual C++ runtime's terms | `licenses/msvc-runtime/` in every Windows package | Comparison with the app folder |
 
-AppImages are checked on their own architecture. MSI file names are resolved from each installer, and an ambiguous
-name fails.
+AppImages are checked on their own architecture. On Windows the app folder is checked against the repository first.
+Then the ZIP, the MSI and the MSIX must carry every licence text of that folder, each at its own path.
 
 **The ONNX Runtime match.** The packaged runtime must equal exactly one wheel of the image, directly or after the
 target's `strip`. That wheel's licence and notices go into the package. No match, two matches or a changed text fail.
@@ -30,9 +31,15 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 
 - **After a lockfile, submodule or native-table change** run it with `--write`. It needs `cargo` and the crate
   sources. `--check` is the offline gate of the Linux and Android lanes.
+- **On Renovate's branches** `licences-follow-renovate.yml` does that and commits the result. Started by hand, it does
+  the same on any branch but `develop` and `main`. A crate without a licence text turns it red and needs a person.
+- GitHub holds the checks of that commit until someone selects *Approve workflows to run* on the pull request. Renovate
+  then leaves the branch alone; after a conflict, tick its rebase box, and the list is made anew.
 - **Offline:** `--offline`, plus `--cargo-home 'third_party/OxidANT=/path/to/cache'` for a workspace with its own cache.
-- **Crates without a licence file** take the upstream text from `scripts/licenses/texts/cargo/`, pinned by URL and
-  SHA-256 in `scripts/licenses/cargo-policy.json`. Native texts work the same way under `scripts/licenses/texts/native/`.
+- **Crates without a licence file** take the text that OxidANT pins by URL and SHA-256 in
+  `third_party/OxidANT/packaging/cargo-license-policy.json`. Add a new one there.
+  `scripts/licenses/cargo-policy.json` holds only the crates that OxidANT does not review, and wins over it.
+- **Native texts** lie in `scripts/licenses/texts/native/`, pinned in the native table.
 - **A new library** needs an entry and its text before it ships: `scripts/licenses/check-native-coverage.py` fails
   packaging on a `.so`, ELF, `.dll`, `.exe` or `.lib` without a component.
 

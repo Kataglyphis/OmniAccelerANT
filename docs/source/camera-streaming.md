@@ -33,6 +33,7 @@ The other camera pages:
 - [WebRTC pipelines](camera-webrtc.md) and the native cat detection stream.
 - [Rust-owned webcam inference](camera-native.md), the knt ABI and relocatable Linux bundles.
 - [Measuring performance](camera-performance.md).
+- [The SpacemiT K3's two benchmarks](k3-benchmarks.md).
 
 ## The detection model
 

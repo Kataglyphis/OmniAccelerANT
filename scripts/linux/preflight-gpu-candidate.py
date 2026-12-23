@@ -150,7 +150,7 @@ def validate(root: Path) -> str:
         "stage_plugin_ep_notices()",
     )
     require_text(packaging / "check-ort-provenance.sh", "--library-path")
-    require_text(packaging / "ort-package-proof.sh", "ort_package_verify_gpu_tree()")
+    require_text(packaging / "verify-gpu-packages.sh", "--plugin-notices")
     require_text(hub.parents[1] / "shared/python/verify_locked_files.py", "--before-staging")
     require_text(
         hub / "lib/gpu-profile-env.sh",

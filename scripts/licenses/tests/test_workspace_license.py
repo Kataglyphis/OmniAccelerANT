@@ -3,6 +3,7 @@
 # suite-runner: scripts/linux/tests/test-third-party-licenses.sh
 
 import importlib.util
+import json
 import os
 import tempfile
 import tomllib
@@ -25,8 +26,6 @@ class WorkspaceLicenseTest(unittest.TestCase):
         self.source = self.root / "crate"
         self.source.mkdir()
         (self.root / "LICENSE").write_text("MIT fixture\n", encoding="utf-8")
-        self.texts = self.root / "texts"
-        self.texts.mkdir()
         self.scratch = self.root / "scratch"
         self.scratch.mkdir()
         self.workspace = {
@@ -41,7 +40,6 @@ class WorkspaceLicenseTest(unittest.TestCase):
         (self.source / "Cargo.toml").write_text(content, encoding="utf-8")
         with (
             mock.patch.object(generator, "ROOT", self.root),
-            mock.patch.object(generator, "CARGO_TEXTS", self.texts),
             mock.patch.object(generator.subprocess, "run") as cargo,
         ):
             generator.stage_workspace(self.workspace, self.scratch, {}, {})
@@ -100,7 +98,6 @@ class WorkspaceLicenseTest(unittest.TestCase):
         }
         with (
             mock.patch.object(generator, "ROOT", self.root),
-            mock.patch.object(generator, "CARGO_TEXTS", self.texts),
             mock.patch.object(generator, "load_json", return_value={"packages": []}),
             mock.patch.object(generator.subprocess, "run") as run,
             mock.patch.dict(
@@ -120,6 +117,50 @@ class WorkspaceLicenseTest(unittest.TestCase):
             self.assertEqual(call.kwargs["env"]["CARGO_NET_OFFLINE"], "true")
         self.assertEqual(run.call_args_list[0].args[0], ["cargo", "fetch", "--locked"])
         self.assertEqual(run.call_args_list[1].args[0][1], str(generator.STAGER))
+
+    def test_the_stager_reads_the_workspace_policy_under_ours(self):
+        (self.source / "Cargo.toml").write_text(
+            '[package]\nname="example"\nversion="1"\nlicense="MIT"\n', encoding="utf-8"
+        )
+        ours = self.root / "ours.json"
+        ours.write_text(
+            '{"version": 1, "packages": {"both@1": "ours", "mine@1": "ours"}}',
+            encoding="utf-8",
+        )
+        base = self.source / "policy.json"
+        base.write_text(
+            '{"version": 1, "packages": {"both@1": "base", "theirs@1": "base"}}',
+            encoding="utf-8",
+        )
+        workspace = self.workspace | {
+            "roots": ["example"],
+            "targets": ["test-target"],
+            "policy": "policy.json",
+        }
+
+        staged = []
+
+        def stager(command, **_):
+            if "--policy" in command:
+                policy = Path(command[command.index("--policy") + 1])
+                staged.append(json.loads(policy.read_text(encoding="utf-8")))
+                out = Path(command[command.index("--output-dir") + 1])
+                out.mkdir()
+                (out / "manifest.json").write_text('{"packages": []}', encoding="utf-8")
+
+        with (
+            mock.patch.object(generator, "ROOT", self.root),
+            mock.patch.object(generator, "POLICY", ours),
+            mock.patch.object(generator.subprocess, "run", side_effect=stager),
+        ):
+            generator.stage_workspace(workspace, self.scratch, {}, {})
+            self.assertEqual(
+                [policy["packages"] for policy in staged],
+                [{"both@1": "ours", "mine@1": "ours", "theirs@1": "base"}],
+            )
+            base.write_text('{"version": 2, "packages": {}}', encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "policy version 2, ours has 1"):
+                generator.merged_policy(self.source, "policy.json")
 
     def test_cache_map_accepts_only_known_unique_absolute_directories(self):
         first, second = self.root / "first cache", self.root / "second cache"
@@ -162,7 +203,6 @@ class WorkspaceLicenseTest(unittest.TestCase):
         (self.source / "Cargo.toml").write_text(content, encoding="utf-8")
         with (
             mock.patch.object(generator, "ROOT", self.root),
-            mock.patch.object(generator, "CARGO_TEXTS", self.texts),
             mock.patch.object(generator.subprocess, "run") as cargo,
             self.assertRaisesRegex(ValueError, "expected MIT package license"),
         ):

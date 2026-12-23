@@ -153,40 +153,76 @@ compare two setups, not two chips: the K3 has a USB webcam, and the Pi 5 boards 
 
 ## The K3's AI cores
 
-The K3 also has eight A100 cores, made for AI. ObservANT does not use them yet. A benchmark shows what they could bring,
-with eight threads on one still picture:
+The K3 also has eight A100 cores, made for AI. ObservANT does not use them yet. A benchmark shows what they could bring.
+[k3-benchmarks.md](k3-benchmarks.md) measures a language model on the same cores.
 
-| ONNX Runtime | Cores | Time per run |
-| --- | --- | --- |
-| Our build | X100 | 232 ms |
-| Our build | A100 | 719 ms |
-| SpacemiT's build and provider | A100 | 204 ms |
-| SpacemiT's build and provider, model in half precision | A100 | 100 ms |
+Every setting ran for 15 seconds on one still picture. A cell holds the median time of one run, and the energy that the
+whole board used for it. `deim-32bit` is the detector in full precision, `deim-16bit` in half precision. "Ours" is ONNX
+Runtime 1.30.0 from the installed ObservANT package, SpacemiT's is 1.24.2:
 
-- At its best the A100 group is 2.3 times as fast as the X100 group, 100 against 232 ms.
+| Model | ONNX Runtime | Cores | 1 thread | 2 threads | 4 threads | 8 threads |
+| --- | --- | --- | --- | --- | --- | --- |
+| deim-32bit | ours | X100 | 998 ms, 15.1 J | 577 ms, 9.8 J | 331 ms, 6.7 J | 236 ms, 5.9 J |
+| deim-32bit | ours | A100 | 3254 ms, 46.9 J | 1777 ms, 28.4 J | 1086 ms, 19.3 J | 719 ms, 15.5 J |
+| deim-32bit | SpacemiT | A100 | 1014 ms, 15.3 J | 547 ms, 9.0 J | 340 ms, 6.1 J | 203 ms, 4.4 J |
+| deim-16bit | ours | X100 | 1036 ms, 15.7 J | 599 ms, 10.0 J | 355 ms, 7.1 J | 252 ms, 6.2 J |
+| deim-16bit | ours | A100 | 3375 ms, 50.3 J | 1880 ms, 30.6 J | 1090 ms, 19.5 J | 757 ms, 15.7 J |
+| deim-16bit | SpacemiT | A100 | 535 ms, 7.8 J | 284 ms, 4.4 J | 165 ms, 2.9 J | 100 ms, 1.9 J |
+
+[k3-vision-speed.csv](data/k3-vision-speed.csv) also has the slowest runs, the watts and the heat.
+
+- At its best the A100 group is 2.4 times as fast as the X100 group. It needs a third of the energy.
 - Our build runs on the A100 cores, but it needs three times as long as on the X100 cores. It has no code for SpacemiT's
   AI instructions. Every thread also has to register itself through `/proc/set_ai_thread` first.
 - SpacemiT's build is slow on the X100 cores: about 333 ms. Never take it as the CPU side of a comparison.
-- Half precision does not help our build: 252 ms on the X100 cores.
-- All rows give the same three detections, and no score moves by more than 0.01. This is one picture, not an accuracy
-  test.
-- The provider's rows use X100 cores too: up to four threads run the operators that it leaves over.
+- With eight threads, 95 % of the runs on the A100 cores stay under 103 ms. On the X100 cores that value is 552 ms.
+  The live camera uses the same cores.
+- The hottest sensor showed 46 °C with the X100 cores and 42 °C with the A100 cores.
 
-One command prints this table on the board. The two conversions before it run on a PC, with the model that ObservANT
-downloads:
+### The same answers on both kinds of cores
+
+Half precision and the A100 cores cost almost no accuracy. The table holds COCO's average precision in percent, from
+the first 500 pictures of its validation set. The last row is the same model on a PC. The file is
+[k3-vision-accuracy.csv](data/k3-vision-accuracy.csv):
+
+| Model | Cores | All classes | Cats |
+| --- | --- | --- | --- |
+| deim-32bit | X100 | 46.8 | 86.2 |
+| deim-16bit | X100 | 46.8 | 86.0 |
+| deim-32bit | A100 | 46.8 | 86.2 |
+| deim-16bit | A100 | 46.7 | 85.5 |
+| deim-32bit | PC | 46.8 | 86.2 |
+
+### Repeat the benchmark
+
+The two conversions run on a PC, with the model that ObservANT downloads. The rest runs on the board:
 
 ```bash
 convert="uv run --python 3.13 --with onnx --with onnxconverter-common scripts/linux/observant/bench/half_precision.py"
-$convert model.onnx full.onnx --keep-single
-$convert model.onnx half.onnx
-scripts/linux/observant/bench/k3-ai-cores.sh cats.jpg full.onnx half.onnx
+$convert model.onnx deim-32bit.onnx --keep-single
+$convert model.onnx deim-16bit.onnx
+scripts/linux/observant/bench/k3-ai-cores.sh cats.jpg deim-32bit.onnx deim-16bit.onnx -- --threads 1 2 4 8 --seconds 15 --csv speed.csv
+scripts/linux/observant/bench/bench_table.py speed.csv
 ```
 
 The board needs ObservANT, Ubuntu 26.04 with `python3-numpy` and `python3-pil`, and a C compiler. The script installs
-nothing: it fetches SpacemiT's packages by checksum into a temporary folder. Add `-- --threads 1 2 4 8` for more thread
-counts.
+nothing: it fetches SpacemiT's packages by checksum into a temporary folder. `--plug ADDRESS` adds the watts and joules
+of a [smart plug](#what-the-k3-draws).
 
-Four things to know about SpacemiT's provider (`spacemit-ort` 2.0.9):
+For the accuracy, get the validation pictures and `instances_val2017.json` from [COCO](https://cocodataset.org/#download).
+Copy the first 500 pictures to the board and let the A100 cores find the objects. Then score the answers on a PC:
+
+```bash
+bench=scripts/linux/observant/bench
+$bench/k3-ai-cores.sh --python $bench/coco_accuracy.py detect deim-16bit.onnx pictures/ answers.json --spacemit
+uv run --with pycocotools $bench/coco_accuracy.py score instances_val2017.json answers.json --csv accuracy.csv
+```
+
+Leave out `--spacemit` for the X100 cores. `--python` runs any other script with SpacemiT's ONNX Runtime too.
+
+### SpacemiT's provider
+
+Four things to know about SpacemiT's provider for ONNX Runtime (`spacemit-ort` 2.0.9):
 
 - It fits one ONNX Runtime. It loads into SpacemiT's build `1.24.2+spacemit.a2`. With `1.31.1+spacemit.a0` the import
   stops at an undefined symbol, because it uses ONNX Runtime's internal C++ functions. It also needs `libspert.so.1` from
@@ -196,31 +232,22 @@ Four things to know about SpacemiT's provider (`spacemit-ort` 2.0.9):
   that version. The published 2.0.9 cannot do it yet.
 - The unchanged model crashes it. Two of the model's `Clip` operators have no upper limit. With a limit filled in the
   model runs, and its results stay the same. `half_precision.py` fills it in, and `--keep-single` does only that.
-- Long load is unproven. Another K3 CoM260 owner [reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17)
-  after minutes on all eight A100 cores. These runs lasted seconds and showed none.
+- It leaves some operators over. One helper thread on the X100 cores runs them in every measurement here.
+
+Long load is unproven. Another K3 CoM260 owner
+[reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17) after minutes on all eight A100 cores. These runs
+had breaks and showed none.
 
 ## What the K3 draws
 
-A smart plug measures the whole board, with its power supply, fan and webcam. The model ran without a break on one still
-picture. The live camera rested meanwhile:
+A smart plug measures the whole board, with its power supply, fan and webcam. The board draws 13 W at rest, while the
+live camera waits. The joules in the tables contain this rest.
 
-| Load | Power | Time per run | Energy per run |
-| --- | --- | --- | --- |
-| None | 13 W | | |
-| Our build, two X100 cores | 17 W | 577 ms | 9.9 J |
-| Our build, eight X100 cores | 25 W | 234 ms | 5.7 J |
-| SpacemiT's provider, A100 cores | 22 W | 204 ms | 4.5 J |
-| SpacemiT's provider, A100 cores, model in half precision | 22 W | 100 ms | 2.2 J |
+**Compare the rows, not the watts.** This plug was never calibrated. It shows 295 V, and the socket has about 230 V. So
+its watts may be off too, but by the same factor in every row.
 
-- One detection takes the A100 cores 2.2 J at best, and the X100 cores 5.7 J. The A100 cores draw a little less, and they
-  finish much sooner.
-- The board draws 13 W at rest. Without them, it is 0.8 J against 2.7 J.
-- Every value comes from at least three runs of 12 seconds. The live camera then used less than 30 % of a core.
-- **Compare the rows, not the watts.** This plug was never calibrated. It shows 295 V, and the socket has about 230 V. So
-  its watts may be off too, but by the same factor in every row.
-
-`plug_power.py` runs a command and averages the watts that a plug with Tasmota shows meanwhile. It only reads the plug.
-It warns when the voltage is impossible:
+`--plug ADDRESS` reads a plug with Tasmota during a benchmark. `plug_power.py` does the same for any other command. Both
+only read the plug. `plug_power.py` also warns when the voltage is impossible:
 
 ```bash
 scripts/linux/observant/bench/plug_power.py PLUG --settle 25 -- ssh BOARD BENCH_THREADS=2 ./model.sh cats.jpg model.onnx

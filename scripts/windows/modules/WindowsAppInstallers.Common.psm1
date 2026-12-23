@@ -1,16 +1,16 @@
 #requires -Version 7.0
-# An MSI and a signed MSIX from an app folder and their licence checks, for Package-OmniAccelerANT.ps1 and Package-ObservANT.ps1; the callers import WindowsMsix.Common, WindowsMsix.Signing and the three licence modules.
+# An MSI and a signed MSIX from an app folder and their licence checks, for Package-OmniAccelerANT.ps1 and Package-ObservANT.ps1; the callers import WindowsMsix.Common, WindowsMsix.Signing, WindowsCrossBundle.Common and the licence modules.
 
 Set-StrictMode -Version Latest
 
 function New-AppInstallerPlan {
     <#
     .SYNOPSIS
-        What one app's MSI and MSIX share: the folder they pack, their arch, output and scratch paths, and the licences both must carry.
+        What one app's packages share: the folder they pack, their arch, output and scratch paths, and the folder's licence texts. Fails when the folder lacks the project's or a third party's.
     .PARAMETER OutBase
         The installers' path without extension: the MSI lands at OutBase.msi, the MSIX at OutBase.msix.
     .PARAMETER Notice
-        Flutter's NOTICES as an archive member pattern, e.g. '*flutter_assets/NOTICES.Z'; an MSI holds it by its file name.
+        Flutter's NOTICES as a path in the app folder, such as 'data/flutter_assets/NOTICES.Z'.
     #>
     param(
         [Parameter(Mandatory)][string]$AppDir,
@@ -18,13 +18,13 @@ function New-AppInstallerPlan {
         [Parameter(Mandatory)][string]$OutBase,
         [Parameter(Mandatory)][string]$WorkDir,
         [Parameter(Mandatory)][string]$RepoRoot,
-        [Parameter(Mandatory)][string]$Notice,
-        [Parameter(Mandatory)][string]$OrtLicenseDirectory
+        [Parameter(Mandatory)][string]$Notice
     )
+    # Out-Host: the verifier's PASS line must not join the plan.
+    Assert-AppFolderLicense -Path $AppDir -RepoRoot $RepoRoot -Notice $Notice | Out-Host
     return [pscustomobject]@{
         AppDir = $AppDir; Arch = $Arch; WorkDir = $WorkDir; Msi = "$OutBase.msi"; Msix = "$OutBase.msix"
-        Fragment = Join-Path $WorkDir 'msi-payload-files.wxs'; RepoRoot = $RepoRoot; Notice = $Notice
-        Asset = @(Get-ThirdPartyLicenseAsset -RepoRoot $RepoRoot); OrtLicenseDirectory = $OrtLicenseDirectory
+        Fragment = Join-Path $WorkDir 'msi-payload-files.wxs'; Text = Get-LicenseTextTable -Root $AppDir
     }
 }
 
@@ -106,18 +106,13 @@ function New-AppMsix {
 function Assert-AppInstallerLicense {
     <#
     .SYNOPSIS
-        The three licence checks every installer of the plan passes: the project LICENSE as Flutter's NOTICES, the third-party inventory beside it, and ONNX Runtime's wheel texts.
-    .PARAMETER Path
-        The plan's MSI or MSIX; an MSI's ONNX Runtime texts are found through the plan's payload fragment.
+        Fails unless a finished MSI, MSIX or ZIP carries every licence text of the app folder, and the Visual C++ runtime's when it ships that.
+    .PARAMETER Prefix
+        The folder a ZIP holds the app in, such as 'omni-observant/'.
     #>
-    param([Parameter(Mandatory)]$Plan, [Parameter(Mandatory)][string]$Path)
-    $license = Join-Path $Plan.RepoRoot 'LICENSE'
-    $prefix = $Plan.Notice.Substring(0, $Plan.Notice.LastIndexOf('/') + 1)
-    $format = if ([IO.Path]::GetExtension($Path) -ieq '.msi') { 'msi' } else { 'archive' }
-    if ($format -eq 'msi') { Assert-MsiPackageLicense -Path $Path -FileName $Plan.Notice.Substring($prefix.Length) -LicensePath $license }
-    else { Assert-PackageLicense -Path $Path -Pattern $Plan.Notice -LicensePath $license }
-    Assert-ThirdPartyLicensePackage -Path $Path -RepoRoot $Plan.RepoRoot -Asset $Plan.Asset -MemberPrefix $prefix
-    Assert-OrtWheelLicensesInPackage -Path $Path -LicenseDirectory $Plan.OrtLicenseDirectory -Format $format -WixPath $Plan.Fragment
+    param([Parameter(Mandatory)]$Plan, [Parameter(Mandatory)][string]$Path, [string]$Prefix = '')
+    Assert-PackageMsvcRuntimeNotice -Path $Path -RedistText (Join-Path $Plan.AppDir 'licenses/msvc-runtime/Redist.txt')
+    Assert-PackageLicenses -Path $Path -Text $Plan.Text -Prefix $Prefix -MsiRoot 'APPLICATIONFOLDER'
 }
 
 Export-ModuleMember -Function New-AppInstallerPlan, New-AppMsi, New-AppMsix, Assert-AppInstallerLicense

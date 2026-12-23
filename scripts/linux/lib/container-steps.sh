@@ -151,25 +151,17 @@ run_bundled_glibc_launch_smoke() {
 
 # <app name>: its flatpak as a user starts it, on the runtime's glibc and GL drivers, which no other check reaches.
 run_flatpak_launch_smoke() {
-  local app_name="${1:?app name required}" bundle app_id bus bus_pid rc=0
-  bundle="$(antfrastructure_source linux/scripts/lib/app-packaging.sh &&
-    printf 'out/%s-%s.flatpak' "$(app_packaging_sanitize_package_name "$app_name")" "$(app_packaging_get_pubspec_version)")"
-  # A user install asks malcontent on the system bus, which a container lacks; on an empty bus it skips the check.
-  { read -r bus && read -r bus_pid; } < <(dbus-daemon --session --address="unix:path=$(mktemp -u)" --fork --print-address 1 --print-pid 1)
-  [[ -n "${bus_pid:-}" ]] || { echo "[Error] no private D-Bus for the flatpak install" >&2; return 1; }
-  if DBUS_SYSTEM_BUS_ADDRESS="$bus" flatpak install --user -y --noninteractive "$bundle"; then
-    app_id="$(flatpak list --user --app --columns=application)"
-    if [[ -n "$app_id" && "$app_id" != *$'\n'* ]]; then
-      DBUS_SYSTEM_BUS_ADDRESS="$bus" launch_for "${2:-20}" "flatpak ${app_id}" flatpak run --user "$app_id" || rc=$?
-      flatpak uninstall --user -y --noninteractive "$app_id" > /dev/null 2>&1 || true
-    else
-      echo "[Error] expected one app in the user installation after installing ${bundle}, found: ${app_id:-none}" >&2
-      rc=1
-    fi
-  else
-    rc=1
+  local app_name="${1:?app name required}" bundle app_id rc=0
+  antfrastructure_source linux/scripts/lib/app-packaging.sh || return 1
+  bundle="out/$(app_packaging_sanitize_package_name "$app_name")-$(app_packaging_get_pubspec_version).flatpak"
+  app_packaging_flatpak_install_user "$bundle" || return 1
+  app_id="$(flatpak list --user --app --columns=application)"
+  if [[ -z "$app_id" || "$app_id" == *$'\n'* ]]; then
+    echo "[Error] expected one app in the user installation after installing ${bundle}, found: ${app_id:-none}" >&2
+    return 1
   fi
-  kill "$bus_pid" 2> /dev/null || true
+  launch_for "${2:-20}" "flatpak ${app_id}" flatpak run --user "$app_id" || rc=$?
+  flatpak uninstall --user -y --noninteractive "$app_id" > /dev/null 2>&1 || true
   return "$rc"
 }
 

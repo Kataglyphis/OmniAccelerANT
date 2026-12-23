@@ -96,15 +96,13 @@ Windows and a Linux host are in
   skip becomes a failure; `cargo test` hides a passing test's skip line, so nobody would see it
   otherwise.
 - **Script suites are discovered, not listed.** `scripts/linux/pre-push-checks.sh` runs every tracked
-  `scripts/linux/tests/test-*.{sh,py}`, `scripts/windows/tests/test[-_]*.py` and
-  `scripts/licenses/tests/test_*.py` (`scripts/linux/lib/suite-inventory.sh`); the native lane calls
-  that file with `--lane` before its build, and the push hook calls it without, which skips the
-  suites whose header says `# suite-lane-only:`
-  ([project operations](project-operations.md#gate-strictness-and-the-git-hooks)). It prints
-  `suite inventory: N discovered, R run by this lane, E run elsewhere, 0 unreferenced suites`. A
-  suite that needs another lane names that runner in its first 15 lines (`# suite-runner:
-  scripts/linux/ci/ci-container-run-web-linux.sh`); the gate fails when that runner does not name
-  the suite back, or when nothing is discovered. Naming is not proof that the runner executes the
+  suite in a `tests/` folder below `scripts/`, by
+  [the hub's rules](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/test-tiers.md#a-consumers-script-suites).
+  The native lane calls that file with `--lane` before its build, and the push hook calls it without,
+  which skips the suites whose header says `# suite-lane-only:`
+  ([project operations](project-operations.md#gate-strictness-and-the-git-hooks)). A suite that needs
+  another lane names it (`# suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh`), and the run
+  fails when that file does not name the suite back. Naming is not proof that the runner executes the
   suite on push. `test-ort-device.py` runs in `windows-x64.yml`'s runner job, because it compiles
   against `windows.h`.
 - **Coverage has floors, per part.** Dart `lib/` fails below 96 % (§ *What the app's Dart suite

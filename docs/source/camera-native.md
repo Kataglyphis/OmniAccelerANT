@@ -158,7 +158,7 @@ so that one is proved as the wheel's library stripped) and, for AMD, requires th
 and its texts. The lane builds tar, DEB and AppImage; `verify-gpu-candidate.sh` then proves each
 finished package: no host GPU library, the wheel-matched core and notices, the locked model
 and, for AMD, the image's module and texts and no in-tree provider. All three formats go through
-the hub's `ort_package_verify_gpu_tree`. Artifacts are named `unverified-omni-…`; nothing is published.
+the hub's `verify-gpu-packages.sh`. Artifacts are named `unverified-omni-…`; nothing is published.
 
 The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
 the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by

@@ -56,6 +56,11 @@ pkg_check_modules(
 
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
+# The hub's hardening, as the plugin has it; before the program, which takes its PIE from the scope.
+include("${CMAKE_CURRENT_SOURCE_DIR}/../third_party/ANTfrastructure/cmake/Hardening.cmake")
+add_library(omni_hardening INTERFACE)
+myproject_enable_hardening(omni_hardening OFF FALSE)
+
 # Rename via BINARY_NAME, never here, or `flutter run` breaks.
 add_executable(${BINARY_NAME} "main.cc" "my_application.cc" "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc")
 
@@ -67,6 +72,7 @@ target_link_libraries(${BINARY_NAME} PRIVATE "-Wl,--push-state,--no-as-needed" g
 # Add dependency libraries. Add any application-specific dependencies here.
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
+target_link_libraries(${BINARY_NAME} PRIVATE omni_hardening)
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)

@@ -90,8 +90,8 @@ Describe 'Windows detector model staging' {
         $x64 | Should -Match 'Stage-DetectorModel\.ps1'
         $arm | Should -Match 'Stage-DetectorModel\.ps1'
         $package | Should -Match 'Stage-DetectorModel\.ps1[^\r\n]+-VerifyOnly'
-        $msi = $package.IndexOf('Assert-PackageBinary -Path "$base.msi"')
-        $msix = $package.IndexOf('Assert-PackageBinary -Path "$base.msix"')
+        $msi = $package.IndexOf('Assert-PackagePayload -Path "$base.msi"')
+        $msix = $package.IndexOf('Assert-PackagePayload -Path "$base.msix"')
         $publish = $package.IndexOf('Move-Item -LiteralPath $outRoot -Destination $gpuDestination')
         $modelCheck = "Stage-DetectorModel.ps1') -WorkspaceDir `$repoRoot -RunnerDir `$AppDir -VerifyOnly"
         $afterMsi = $package.IndexOf($modelCheck, $msi)
