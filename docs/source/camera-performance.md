@@ -27,7 +27,8 @@ only stable values are gated, and a run the report failed never joins the histor
   second beside three earlier Markdown answers (`playground_streaming`); the driver keeps them in `out/perf/frontend.json`, and
   ANTfrastructure's `frontend-perf-report.py` makes the table (frames, build and raster time on
   average, at the 90th percentile and at worst, missed build budgets). The native lane runs it
-  under Xvfb on x64 (`run_frontend_performance`); the hub's `frontend-perf-report` action keeps
+  three times under Xvfb on x64 (`run_frontend_performance`), each in a new process, and keeps the median of each value.
+  A start draws only about four frames, so one slow frame used to fail a run. The hub's `frontend-perf-report` action keeps
   the default branch's last 20 results in `.perf-baseline/`. Gated: the average and the 90th-percentile
   build time; the worst frame is one frame and only warns.
 

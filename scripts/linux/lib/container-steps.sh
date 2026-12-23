@@ -178,10 +178,14 @@ prepare_text_models() {
   python3 "$(antfrastructure_path linux/scripts/lib/tiny-genai-model.py)" --out "${dir}/tiny"
 }
 
-# Frame timings in profile mode, kept in out/perf/frontend.json: the docs step's flutter clean empties build/ afterwards.
+# Frame timings in profile mode, the median of three cold starts in out/perf/frontend.json: one slow frame failed a run, and flutter clean empties build/.
 run_frontend_performance() {
-  CARGO_INCREMENTAL=0 xvfb-run -a flutter drive --profile -d linux \
-    --driver=test_driver/perf_driver.dart --target=integration_test/performance_test.dart
+  local runs=out/perf/runs _
+  rm -rf "${runs}"
+  for _ in 1 2 3; do
+    CARGO_INCREMENTAL=0 OMNI_PERF_RUNS="${runs}" xvfb-run -a flutter drive --profile -d linux \
+      --driver=test_driver/perf_driver.dart --target=integration_test/performance_test.dart || return 1
+  done
 }
 
 # No strictness switch: wrap it in run_gate. See docs/source/project-operations.md § The CMake format gate
