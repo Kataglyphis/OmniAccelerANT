@@ -74,6 +74,17 @@ jobs:
           path: ${{ env.BUILD_DIR_RELEASE }}/**
           if-no-files-found: error
 
+      # Hidden files too: the page's licence list names .last_build_id.
+      - name: Upload the page ObservANT serves
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: observant-web
+          path: build/observant-web
+          include-hidden-files: true
+          compression-level: 1
+          retention-days: 1
+          if-no-files-found: error
+
   # The installable ObservANT (docs/source/camera-streaming.md § The ObservANT package) around this run's web build.
   observant:
     name: ObservANT package (${{ matrix.arch }})
@@ -103,11 +114,11 @@ jobs:
           fetch-depth: '1'
           submodules: recursive
 
-      - name: Download the web build
+      - name: Download the page
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: gstreamer-ai-web-frontend
-          path: ${{ env.BUILD_DIR_RELEASE }}
+          name: observant-web
+          path: build/observant-web
 
       # Privileged: flatpak-builder runs its build commands in bubblewrap.
       - name: Package
@@ -116,7 +127,7 @@ jobs:
           extra-args: --privileged --platform "${{ matrix.platform }}"
           script: >-
             bash /workspace/scripts/linux/observant/package-observant.sh
-            --web-root /workspace/${{ env.BUILD_DIR_RELEASE }}
+            --web-root /workspace/build/observant-web
 
       - name: Upload the ObservANT packages
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -152,7 +163,7 @@ jobs:
           extra-args: --privileged --platform "${{ matrix.platform }}"
           script: >-
             bash /workspace/scripts/linux/observant/test-observant-fixture-lock.sh
-            /workspace/${{ env.BUILD_DIR_RELEASE }}
+            /workspace/build/observant-web
 
   # The Windows ObservANT (docs/source/camera-streaming.md § The Windows ObservANT): the MSI around this run's web build, installed in :winamd64.
   observant-windows:

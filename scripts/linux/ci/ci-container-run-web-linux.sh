@@ -6,6 +6,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/ci-lane-libs.sh"
 # shellcheck source=scripts/linux/lib/web-app-build.sh
 source "$SCRIPT_DIR/../lib/web-app-build.sh"
+# shellcheck source=scripts/linux/observant/lib/locked-model.sh
+source "$SCRIPT_DIR/../observant/lib/locked-model.sh"
 
 usage() {
   omni_ci_usage ci-container-run-web-linux arch-required flutter-dir-image strict-checks run-codeql-refused help
@@ -109,5 +111,8 @@ bash scripts/linux/check-web-browser.sh --empty
 
 echo "=== Browser check: an explicit ObservANT address over http, mixed content, a refused local network ==="
 bash scripts/linux/check-web-browser.sh --remote
+
+echo "=== The page ObservANT serves, for its packages of every architecture ==="
+omni_observant_page build/web build/observant-web third_party/OxidANT/resources/models/models.lock
 
 echo "=== Web build completed successfully ==="

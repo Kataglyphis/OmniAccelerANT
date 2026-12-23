@@ -42,7 +42,8 @@ check() {
       failed=1
     fi
   done
-  if grep -qF -e "${shipped}" <<<"${listing}"; then
+  # The page keeps its own models: the web lane mirrors them before any packager runs.
+  if grep -vF -e "${prefix}web/" <<<"${listing}" | grep -qF -e "${shipped}"; then
     printf 'FAIL %s: carries %s\n' "${what}" "${shipped}" >&2
     failed=1
   fi

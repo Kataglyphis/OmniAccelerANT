@@ -51,13 +51,12 @@ mirrored="$(grep -nx 'omni_web_app_mirror "${APP_DIR}" "${MODELS_LOCK}" "${TEXT_
 t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
 t_assert_ok grep -qxF '    --model "${models_lock}" "$(locked_model_name "${models_lock}")" \' <<<"${mirror_body}"
 # TP-W8.10: the board's package carries the same mirror, so its page has what /app/ has.
-t_assert_ok grep -qx 'omni_web_app_mirror "${bundle}/web" "${models_lock}" "${repo_root}/scripts/web/text-models.lock"' \
-  "${repo}/scripts/linux/observant/package-observant.sh"
+t_assert_ok grep -qx '  omni_web_app_mirror "${out}" "${models_lock}" scripts/web/text-models.lock || return 1' "${lib}"
 
 t_case "the playground's browser models are mirrored in the same call, SmolLM2 first, unpacked from their lock with their release's texts"
 t_assert_ok grep -qx 'TEXT_MODELS_LOCK="scripts/web/text-models.lock"' "${script}"
 smollm2="$(grep -nxF '    --genai "${text_lock}" smollm2_135m_instruct-web.tar.xz smollm2_135m_instruct_web \' <<<"${mirror_body}" | cut -d: -f1)"
-qwen3="$(grep -nxF '    --genai "${text_lock}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b' <<<"${mirror_body}" | cut -d: -f1)"
+qwen3="$(grep -nxF '    --genai "${text_lock}" qwen3_0_6b-cpu.tar.xz qwen3_0_6b || return 1' <<<"${mirror_body}" | cut -d: -f1)"
 t_assert_eq "$((${smollm2:-0} + 1))" "${qwen3:-none}" "Qwen3 right after SmolLM2, the worker's default as the manifest's first text model"
 t_assert_eq 3 "$(grep -c 'smollm2_135m_instruct_web-v1/' "${repo}/scripts/web/text-models.lock")" "the archive, its LICENSE and its NOTICE from one ModelANT release"
 t_assert_eq 3 "$(grep -c 'qwen3_0_6b-v1/' "${repo}/scripts/web/text-models.lock")" "Qwen3's archive, LICENSE and NOTICE from one ModelANT release"

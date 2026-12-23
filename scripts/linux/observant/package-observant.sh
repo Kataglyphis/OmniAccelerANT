@@ -35,7 +35,7 @@ riscv64 gets the .deb and the tarball only.
 Usage, from the repository root inside the image:
   bash scripts/linux/observant/package-observant.sh --web-root build/web [options]
 
-  --web-root DIR   the Flutter web build (the web lane's build/web); required
+  --web-root DIR   the Flutter web build in the tree that built it, or the web lane's finished page; required
   --model FILE     ONNX model to ship (default: OxidANT's models.lock, fetched and checked)
   --models-lock FILE  the lock to fetch from instead of OxidANT's
   --producer FILE  a built kataglyphis_observant (default: cargo build --profile observant here)
@@ -53,6 +53,8 @@ parse_entry_options usage '' '--web-root=web_root:a directory' '--model=model:a 
 
 [ -n "${web_root}" ] || { printf -- '--web-root is required\n' >&2; exit 2; }
 [ -f "${web_root}/index.html" ] || { printf 'no index.html in %s\n' "${web_root}" >&2; exit 1; }
+web_root="$(realpath -- "${web_root}")"
+models_lock="$(realpath -- "${models_lock}")"
 [ -z "${model}" ] || [ -f "${model}" ] || { printf 'model not found: %s\n' "${model}" >&2; exit 1; }
 # The freedesktop flatpak runtime has no riscv64 build, and no AppImage runtime is staged for it.
 desktop_formats=1
@@ -94,23 +96,12 @@ mkdir -p "${bundle}/bin" "${bundle}/lib/gstreamer-1.0" "${bundle}/libexec" "${bu
   "${bundle}/share/doc/${package}"
 
 install -m 755 "${producer}" "${bundle}/bin/kataglyphis_observant"
-cp -a "${web_root}" "${bundle}/web"
-# Only a loader config naming enableWimp or preferWebParagraph fetches those renderers, and no browser fetches *.symbols.
-if grep -qE 'enableWimp|preferWebParagraph' < <(sed -n '/_flutter\.loader\.load(/,$p' "${web_root}/flutter_bootstrap.js"); then
-  printf 'flutter_bootstrap.js asks for the wimp or webparagraph renderer, which this package leaves out\n' >&2
-  exit 1
+# The web lane hands over the finished page: its licence list needs the Flutter tree, and ORT Web's JS is in the amd64 image only.
+if omni_is_observant_page "${web_root}"; then
+  cp -a "${web_root}" "${bundle}/web"
+else
+  (cd "${repo_root}" && omni_observant_page "${web_root}" "${bundle}/web" "${models_lock}")
 fi
-rm -rf "${bundle}/web/canvaskit/webparagraph" "${bundle}/web/canvaskit"/wimp.*
-# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps its Images and AI pages off the rail.
-sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${bundle}/web/index.html"
-grep -q '<meta name="omni-host" content="observant">' "${bundle}/web/index.html" || {
-  printf 'index.html has no <meta charset="UTF-8"> to stamp the board marker after\n' >&2
-  exit 1
-}
-find "${bundle}/web" -name '*.symbols' -delete
-# TP-W8.10: /app/'s models and ORT Web, so the board's own page detects and chats offline; the licence page lists them.
-omni_web_app_mirror "${bundle}/web" "${models_lock}" "${repo_root}/scripts/web/text-models.lock"
-python3 -I "${repo_root}/scripts/licenses/web-license-inventory.py" --write --app "${bundle}/web"
 # Zopfli .gz beside each file the server gzips: smaller than its own gzip, and nothing to compress on the board.
 "${producer}" --precompress "${bundle}/web"
 if [ -n "${model}" ]; then
