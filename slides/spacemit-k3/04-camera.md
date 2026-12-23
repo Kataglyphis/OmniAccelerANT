@@ -1,4 +1,4 @@
-# The camera
+# The first project: a camera
 
 ## One board takes the picture and serves it
 
@@ -24,6 +24,14 @@ Sources: OmniAccelerANT, observant.md and camera-streaming.md
 ObservANT is the installable camera inside OmniAccelerANT. On the K3 it found the webcam by itself, and a headless Chrome played the stream.
 :::
 
+## My cat camera at work
+
+![A replay: only the cat stays sharp, to protect my home](demo-cat.png)
+
+::: notes
+The video shows the page of my camera at the feeding trough. It is a replay of a real visit. This camera runs on a Raspberry Pi, with the same software as the K3. A filter blurs everything except the cat, because this is my home.
+:::
+
 ## One detection takes 0.6 seconds
 
 ::: row
@@ -47,7 +55,7 @@ Source: OmniAccelerANT, observant.md, as each board's /healthz reports it
 :::
 
 ::: notes
-For a cat camera 0.6 seconds is enough: a cat stays longer than that. The number matters because it is a CPU result on a chip that also has AI cores.
+For my camera 0.6 seconds is enough: a cat stays longer than that. The number matters because it is a CPU result on a chip that also has AI cores.
 :::
 
 ## Waiting is cheap, a viewer is not

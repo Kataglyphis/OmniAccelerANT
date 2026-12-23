@@ -1,3 +1,7 @@
+// It imports test_driver/, which `flutter test --platform chrome` does not serve.
+@TestOn('vm')
+library;
+
 import 'package:flutter_test/flutter_test.dart';
 
 import '../test_driver/median_timings.dart';

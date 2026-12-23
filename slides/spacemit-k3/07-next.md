@@ -3,10 +3,10 @@
 ## Half of the chip is still waiting
 
 ::: {.cards columns=3}
-- [**Use the A100 cores**]{.dark} 100\ ms instead of 236. SpacemiT's plugin for the normal ONNX Runtime 1.31.1 is in the works.
-- [**Use the video unit**]{.accent} Hardware encoding would take the largest cost of a viewer off the X100 cores.
-- **A better agent** The prompt must not be read again each time, and the list of visits has to say what it leaves out.
-- **Use the scratch memory** The A100 cores have fast memory of their own. My language models ran without it.
+- [**Ship the plugin**]{.dark} It runs with the ONNX Runtime from my image. Now the image has to bring it along.
+- [**Use it in my camera**]{.accent} ObservANT needs a setting for the A100 cores. Today it runs on the X100 cores.
+- **A faster agent** The next version, as in the video, reads its instructions only once. It still needs the full test on the AI cores.
+- **Release the agent** So far only a test copy on my board can chat. The camera at home cannot do it yet.
 - **Fix 4-bit models** ONNX Runtime 1.31 crashes on them in its vector code, at least in the QEMU emulator.
 - **Build in CI** GitHub has no riscv64 runner, so I still make the K3's package by hand.
 :::
@@ -16,7 +16,26 @@ Sources: SpacemiT Bianbu documentation, ONNX Runtime; OxidANT and OmniAccelerANT
 :::
 
 ::: notes
-The first card is the next step for ObservANT. SpacemiT writes in its source code that the provider now loads into an unchanged ONNX Runtime 1.31.1. Our build is set to that version, but the plugin is not published yet. Before that, the A100 cores need a long run: another owner of this board type reports stalls after minutes of full load. My longest run took 16 minutes, with short breaks, and showed none.
+The first card is the next step for ObservANT. SpacemiT's plugin runs on my board, also with the ONNX Runtime from my own image. Before my camera uses it, the A100 cores need a long run: another owner of this board type reports stalls after minutes of full load. My longest run took 16 minutes, with short breaks, and showed none.
+:::
+
+## Future work: where more speed may hide
+
+::: {.cards columns=3}
+- [**An 8-bit detector**]{.accent} Smaller numbers could be faster than 43\ ms. Does the accuracy survive?
+- **16 bits on the X100 cores** ONNX Runtime has a switch for it. It is off in my build.
+- **Both halves together** The camera on the X100 cores, the models on the A100 cores, all at once.
+- **The video unit** Hardware encoding would take the largest cost of a viewer off the X100 cores.
+- **Shorter texts** The longer the text, the slower the model writes. The agent could keep less of it.
+- [**A whole day at full load**]{.dark} So far I have tested minutes. My camera runs day and night.
+:::
+
+::: source
+Source: OmniAccelerANT and ANTfrastructure, BACKLOG.md. These are ideas, not results.
+:::
+
+::: notes
+My numbers are the best I have measured so far, but not the maximum of this chip. These are the things that I find interesting to investigate. I have measured none of them, so I promise no numbers. The long run comes first, because another owner of this board type reports stalls under full load.
 :::
 
 ## The kit cost \$409 at launch
@@ -52,6 +71,7 @@ This is the launch price of the version that I have, not a price from my invoice
 - [K3 benchmarks](https://www.cnx-software.com/2026/01/23/spacemit-k3-16-core-risc-v-soc-system-information-and-early-benchmarks/), [launch prices](https://www.cnx-software.com/2026/05/11/rva23-pico-itx-sbc-spacemit-k3-octa-core-risc-v-ai-soc-up-to-32gb-ram-256gb-ufs/) and [review](https://www.cnx-software.com/2026/06/21/spacemit-k3-pico-itx-risc-v-chassis-kit-review-part-2-what-works-what-doesnt-in-bianbu-os-4-0/), CNX Software
 - [Exchange rate of 11 May 2026](https://www.bancaditalia.it/compiti/operazioni-cambi/cambio/cambi_rif_20260511), Banca d'Italia
 - [ONNX Runtime](https://bianbu.spacemit.com/en/ai/onnxruntime) and [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) on SpacemiT's chips
+- [Plugin for ONNX Runtime](https://github.com/spacemit-com/spacemit-ep) and [its results](https://github.com/spacemit-com/spacemit-ep-benchmark), SpacemiT
 - [COCO](https://cocodataset.org), the photo set
 - [OmniAccelerANT](https://github.com/Kataglyphis/OmniAccelerANT), [OxidANT](https://github.com/Kataglyphis/OxidANT) and [OrchestrANT](https://github.com/Kataglyphis/OrchestrANT)
 - [ANTfrastructure](https://github.com/Kataglyphis/ANTfrastructure) and [DocumANTation](https://github.com/Kataglyphis/DocumANTation)

@@ -14,7 +14,7 @@ enum { SIDE = 640, INPUT = 3 * SIDE * SIDE, ROW = 6, CAT = 15, WARM_UP = 3, MIN_
 static const float SURE = 0.4f;
 
 typedef struct { OrtThreadWorkerFn work; void *param; } Job;
-typedef struct { const char *library, *model, *input; int threads; double seconds; } Setting;
+typedef struct { const char *library, *place, *model, *input; int threads; double seconds; } Setting;
 
 static const OrtApi *ort;
 static int on_ai_cores;
@@ -80,15 +80,43 @@ static const char *load_runtime(const char *path) {
   return get_base()->GetVersionString();
 }
 
+static void use_plugin(OrtEnv *env, OrtSessionOptions *options, const char *path, const char *threads) {
+#if ORT_API_VERSION >= 22
+  const OrtEpDevice *const *devices;
+  const OrtEpDevice *chosen = NULL;
+  size_t count;
+  must(ort->RegisterExecutionProviderLibrary(env, "spacemit_ep", path));
+  must(ort->GetEpDevices(env, &devices, &count));
+  for (size_t i = 0; i < count && !chosen; i++) {
+    if (!strcmp(ort->EpDevice_EpName(devices[i]), "SpacemiTExecutionProvider")) chosen = devices[i];
+  }
+  if (!chosen) fail("the plugin offers no SpacemiT device");
+  must(ort->AddSessionConfigEntry(options, "session.intra_op.allow_spinning", "0"));
+  const char *const names[] = {"SPACEMIT_EP_IMPL_BACKEND", "SPACEMIT_EP_INTRA_THREAD_NUM"};
+  const char *const values[] = {"default", threads};
+  must(ort->SessionOptionsAppendExecutionProvider_V2(options, env, &chosen, 1, names, values, 2));
+#else
+  (void)env, (void)options, (void)path, (void)threads;
+  fail("a plugin needs the headers of ONNX Runtime 1.22 or later");
+#endif
+}
+
 static OrtSession *open_model(const Setting *setting) {
   OrtEnv *env;
   OrtSessionOptions *options;
   OrtSession *session;
   must(ort->CreateEnv(ORT_LOGGING_LEVEL_ERROR, "ort_cores", &env));
   must(ort->CreateSessionOptions(&options));
-  must(ort->SetIntraOpNumThreads(options, setting->threads));
-  must(ort->SessionOptionsSetCustomCreateThreadFn(options, start_thread));
-  must(ort->SessionOptionsSetCustomJoinThreadFn(options, join_thread));
+  if (strchr(setting->place, '/')) {
+    char threads[12];
+    snprintf(threads, sizeof threads, "%d", setting->threads);
+    must(ort->SetIntraOpNumThreads(options, 1));
+    use_plugin(env, options, setting->place, threads);
+  } else {
+    must(ort->SetIntraOpNumThreads(options, setting->threads));
+    must(ort->SessionOptionsSetCustomCreateThreadFn(options, start_thread));
+    must(ort->SessionOptionsSetCustomJoinThreadFn(options, join_thread));
+  }
   must(ort->CreateSession(env, setting->model, options, &session));
   return session;
 }
@@ -156,8 +184,8 @@ static void *measure(void *raw) {
 }
 
 int main(int count, char **values) {
-  if (count != 7) fail("usage: ort_cores LIBONNXRUNTIME THREADS cpu|ai MODEL INPUT.npy SECONDS");
-  Setting setting = {values[1], values[4], values[5], atoi(values[2]), atof(values[6])};
+  if (count != 7) fail("usage: ort_cores LIBONNXRUNTIME THREADS cpu|ai|/PATH/TO/PLUGIN.so MODEL INPUT.npy SECONDS");
+  Setting setting = {values[1], values[3], values[4], values[5], atoi(values[2]), atof(values[6])};
   on_ai_cores = strcmp(values[3], "ai") == 0;
   // The first thread has already used vectors, so the measurement gets one of its own.
   pthread_t thread;
