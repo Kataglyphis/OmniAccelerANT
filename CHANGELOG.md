@@ -21,23 +21,29 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
-### 2026-12-23 — the profiling page starts with where the time went
+### 2026-12-23 — the profiling page shows where a camera frame's time goes
 
-- The page lists the steps by their share of the recording. A camera frame's way is a row of bars, each of which starts
-  where the one before it ended. Below, all charts cover the same seconds.
-- The charts answer to a finger as well as to the mouse, and a few very long frames no longer flatten all others.
-- The page's own frames no longer count. A long recording keeps the language model's answers and the longest frame of
-  each second, and a second start of the camera no longer replaces the frames of the first.
-- The page tells how many camera frames the model left out because it was still busy.
-- *Measure* is off while a recording runs, because the measurement would add to its load, and the other way round.
-- Large text and narrow phones have a layout of their own, and a screen reader gets each figure with its name.
+- The steps stand first, by their share of the recording. The way of a camera frame through the core is a row of bars,
+  each of which starts where the one before it ended. The page also tells how many frames the model left out.
+- *Measure* times each kind of operation inside the detection model, on the device chosen on the Stream page. On a
+  graphics card that is only the time to hand them over, and the page says so.
+- The page ranks the app's threads by processor time and follows the load of processor, graphics card and memory, a
+  sample a second. All charts cover the same seconds, and the exported trace holds the same recording.
+- The page's own frames do not count. After a few minutes the oldest steps make room. The page then says how many
+  seconds are left, and the charts keep the longest frame of each second.
+- OxidANT's `crates/probes` measures the core's part, in debug and profile builds only.
+- A model path typed on the Stream page now lasts until the app is closed, in every build, so that *Measure* times the
+  same model.
 
-### 2026-12-22 — the profiling page in the browser
+### 2026-12-23 — the profiling page on Android and in the browser
 
-- Debug and profile builds of the web app have the *Profiling* page too. For the browser's camera the inference worker
-  sends when it finished, on the page's clock, so each step finds its place beside the app's own frames.
-- The recorder no longer reads Dart's `Timeline` there, which counts whole milliseconds in a browser. It takes the clock
-  that stamps the engine's frames.
+- Debug and profile builds for Android and the web have the page too. On Android it splits the way of each picture that
+  the Stream page hands to the model, and in the browser the inference worker times its own steps.
+
+### 2026-12-23 — every release is checked for profiling code
+
+- `check-no-profiling.sh` also reads `liboxidant.so` and every web build, the public site's too, and
+  `Test-NoProfiling.ps1` reads the Windows release. A lane fails when it finds a profiling marker there.
 
 ### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
 
@@ -79,28 +85,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
-
-### 2026-12-22 — the Windows release is checked for profiling code too
-
-- `Test-NoProfiling.ps1` refuses a release whose `app.so` or `oxidant.dll` holds a profiling marker, as
-  `check-no-profiling.sh` does for Linux and Android. Both Windows lanes run it.
-
-### 2026-12-22 — the profiling page says what its figures cover
-
-- After a few minutes the oldest steps make room for new ones. The page says how many seconds its figures and the trace
-  cover then.
-- The trace holds no steps that overlap in part, which the Perfetto viewer drops.
-
-### 2026-12-22 — the profiling page on Android
-
-- Debug and profile builds of the Android app have the *Profiling* page too. It splits the way of each picture that the
-  Stream page hands to the model, and *Measure* finds the APK's own model.
-
-### 2026-12-22 — the profiling page looks inside the camera model
-
-- A press on the *Profiling* page times each kind of operation inside the detection model, on the device chosen on the
-  Stream page, and lists the slowest single ones. It runs a second session for that and needs no recording.
-- A graphics card computes on its own, so there the page says that its operations show only the time to hand them over.
 
 ### 2026-12-22 — the emulator check shows how the app crashed
 
@@ -294,23 +278,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `record_windows` 2.4.0 relies on an implicit conversion that Flutter's `encodable_value.h` declares explicit, and clang-cl
   refuses it. `windows/cmake/FixRecordWindows.cmake` compiles a corrected copy and warns once a release no longer needs it.
-
-### 2026-12-22 — the profiling page names the threads that compute, and shows the machine's load
-
-- The *Profiling* page ranks the app's threads by processor time, GStreamer's and the model's included, in percent
-  of one core.
-- Two charts follow the processor, the graphics card and the memory over the recording, a sample a second. The
-  exported trace has them as counters.
-- OxidANT samples them in debug and profile builds. NVIDIA's driver library tells the card's load, on Linux and
-  Windows alike.
-
-### 2026-12-22 — the profiling page follows a camera frame through the core
-
-- With the camera on, the *Profiling* page shows where a frame's time goes, from its capture to its result on the
-  page: seven parts, each with its median, and the slower tenth and hundredth under the pointer. The exported trace has
-  a track for each thread.
-- OxidANT's `crates/probes` measures them in debug and profile builds. `check-no-profiling.sh` now also reads
-  `liboxidant.so`, in the release bundle and the APK.
 
 ### 2026-12-21 — the Windows lane saves its compiler cache
 

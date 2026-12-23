@@ -7711,6 +7711,37 @@
   {
    "ecosystem": "cargo",
    "license": "MIT",
+   "name": "kataglyphis_probes",
+   "source": "path",
+   "targets": [
+    "aarch64-linux-android",
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "riscv64gc-unknown-linux-gnu",
+    "wasm32-unknown-unknown",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "workspace/LICENSE",
+     "provenance": "OxidANT workspace LICENSE (license.workspace = true)",
+     "sha256": "586ec400195558a35f3895d08f8e089f3de6206ab8512fe58d6e4b47fb342e7b"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "3.0.0",
+   "wasm_roots": [
+    "kataglyphis_observant",
+    "oxidant"
+   ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
    "name": "kataglyphis_speech",
    "source": "https://github.com/Kataglyphis/OxidANT",
    "targets": [
@@ -17395,13 +17426,13 @@
  ],
  "inputs": {
   "pubspec.lock": "b6be5d4e3931ad79ff20d016dd5c7a0746ac004e02d6882e43311271ed779680",
-  "scripts/licenses/cargo-policy.json": "9edfdb8f920b43fc0a1dd3b6cc6cfbba873d6de52f71bb7b4d75cd46e6338df0",
+  "scripts/licenses/cargo-policy.json": "04b57730bab71654812e9bede02ad2a6568f164454751e7d432a7610274052f5",
   "scripts/licenses/native-components.json": "3b741e799f14fa0bf98fb3fb18018169125ea66a37d29300a3b37b8f81107045",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "5c3177caabc4ae8c76b7830dcd3db18227321a2184da5fbaf235850b897357f7"
+  "third_party/OxidANT/Cargo.lock": "6701f607cf09a78a1427a0ae76b430991dabd527f22d22e71b275f793af6f991"
  },
  "schema": 1,
  "text_files": [
