@@ -34,10 +34,11 @@ jobs:
       actions: write
 
     steps:
-      # No `image:` here or below: the actions default it from the hub's versions.env, its one owner.
+      # The Android SDK is in the image's add-on only (hub addon-images.md); its name here and below picks that image.
       - name: Prepare CI host
         uses: Kataglyphis/ANTfrastructure/.github/actions/prepare-linux-ci-host@develop
         with:
+          addon: android
           registry-username: ${{ github.actor }}
           registry-password: ${{ secrets.GHCR_PAT }}
           fetch-depth: '1'
@@ -63,6 +64,7 @@ jobs:
       - name: Run container
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
+          addon: android
           extra-args: --device /dev/kvm --platform "${{ matrix.platform }}" ${{ steps.cc.outputs.docker-args }}
           script: >-
             bash /workspace/scripts/linux/ci/ci-container-run-android.sh

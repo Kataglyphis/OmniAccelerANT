@@ -5,6 +5,21 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-23 — the emulator check waits for the first detection
+
+- `check-apk-on-emulator.sh` stopped waiting at "frame detection: the model is …", which the app writes before it
+  loads the model. It now waits for the line that names the backend, for up to 165 s as intended.
+
+### 2026-12-23 — the Kotlin loop finds Gradle
+
+- `kotlin-loop.sh` called `android/gradlew`, which only a Flutter build writes, so its first run stopped there. It now
+  has Flutter write the file first, without building the APK.
+
+### 2026-12-23 — the Android lanes run in the Android image
+
+- The CI image of 23 December no longer carries the Android SDK, so the APK lane stopped with "No Android SDK found".
+  `android.yml`, the Kotlin loop and `Invoke-LinuxLane.ps1 -Lane android` use its add-on, `:latest-android`.
+
 ### 2026-12-22 — two complete benchmarks for the SpacemiT K3
 
 - **Computer vision.** `k3-ai-cores.sh` now also measures the energy per picture, the slowest runs and the heat.
