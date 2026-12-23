@@ -57,6 +57,33 @@ Then I ask for the owner's name. No tool knows it, and the model says so. Then I
 The visits are invented, and the picture is a photo. The model had already read its instructions before the recording. On a fresh start the first word takes about 15 seconds. This is a newer version of the agent, which is not released yet.
 :::
 
+## The numbers behind the video
+
+::: {.cards columns=4 height=2}
+- [**8.6 tokens/s**]{.accent} Writing speed in the video
+- [**1 to 4\ s**]{.accent} From my prompt to the first word
+- [**25\ W**]{.accent} The whole board, in the agent's test
+- [**23 of 26**]{.accent} Right answers in the agent's test
+:::
+
+::: {.table widths="3,7" height=3}
+| What I used | |
+| --- | --- |
+| **Model** | Qwen3 4B Instruct 2507: 4 billion parameters, 4-bit (Q4_0), 2.4 GB |
+| **Software** | llama.cpp with SpacemiT's code for the AI cores |
+| **Hardware** | SpacemiT K3 with 16 GB: 8 A100 cores and their fast memory |
+| **Agent** | ObservANT from OxidANT: 4 tools that read, 1 that changes settings |
+| **Whole answers** | 34 s for two days, 6 s for the owner, 4 s until it asks for my yes |
+:::
+
+::: source
+Source: llama.cpp's log of this recording; OmniAccelerANT, k3-llm-agent-scratch-memory.csv, measured in December 2026
+:::
+
+::: notes
+These numbers belong to the video. The speed and the times are from llama.cpp's own log of exactly this recording. The power and the right answers are from the test with 26 questions, on the same day and with the same model and the fast memory, but with the agent before its latest change. In llama.cpp's own speed test the model writes 9.5 and reads 90 tokens per second. In the chat it is a little slower, because the text is longer. The first word came after 1 to 4 seconds because the model already knew its instructions. After a fresh start it takes 15.
+:::
+
 ## Qwen3 4B answers 22 of 26 questions right
 
 ::: row

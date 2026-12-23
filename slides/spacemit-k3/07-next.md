@@ -5,8 +5,8 @@
 ::: {.cards columns=3}
 - [**Ship the plugin**]{.dark} It works on my board. Now my image for riscv64 needs it, then the camera can use the A100 cores.
 - [**Use the video unit**]{.accent} Hardware encoding would take the largest cost of a viewer off the X100 cores.
-- **A faster agent** It reads the whole prompt again for each question. My first two tries to change that did not help.
-- **Fast memory for the agent** The language model already reads 19 % faster with it.
+- **A faster agent** The next version, as in the video, reads its instructions only once. It still needs the full test on the AI cores.
+- **Release the agent** So far only a test copy on my board can chat. The camera at home cannot do it yet.
 - **Fix 4-bit models** ONNX Runtime 1.31 crashes on them in its vector code, at least in the QEMU emulator.
 - **Build in CI** GitHub has no riscv64 runner, so I still make the K3's package by hand.
 :::

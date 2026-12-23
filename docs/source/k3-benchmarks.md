@@ -138,8 +138,16 @@ Qwen3 4B on the A100 cores with the scratch memory:
 | The same question, one minute later | 31 | 2.4 s |
 | "Rename this camera to Garden." right after it | 11 | 0.9 s |
 
-This run used an agent that sends the current minute with the question and not in front of the tools. OxidANT has not
-released it yet. The released agent reads about 1000 tokens again whenever the minute changes, and that takes 14 s.
+This run used an agent that sends the current minute with the question and not in front of the tools. OxidANT does not
+have this change yet. Its agent reads about 1000 tokens again whenever the minute changes, and that takes 14 s.
+
+The slides hold a recording of three prompts to the same agent, right after a first run of them. It wrote 8.6 tokens/s:
+
+| Prompt | First token | Whole answer |
+| --- | --- | --- |
+| Visits on two days together, `day_summary` for each | 3.1 s | 34 s |
+| The name of the cat's owner, which no tool knows | 2.5 s | 6 s |
+| Turn the picture by 180 degrees, until it asks for a yes | 1.3 s | 4 s |
 
 ## Repeat it
 
