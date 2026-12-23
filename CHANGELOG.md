@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the GPU installers are searched for stray ONNX Runtime DLLs
+
+- The packager checks the finished MSI and MSIX with ANTfrastructure's `Assert-PackagePayload`. It compares every listed
+  file and refuses an ONNX Runtime or DirectML DLL in any other folder. Before, only the provider DLLs beside the
+  program were counted.
+
 ### 2026-12-23 — ANTfrastructure installs the Flatpak for its start test
 
 - The start test of the app's Flatpak installs it with ANTfrastructure's function, which brings the D-Bus that a

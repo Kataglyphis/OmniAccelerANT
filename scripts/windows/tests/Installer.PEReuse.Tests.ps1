@@ -52,14 +52,10 @@ BeforeAll {
         $text.Contains("[ValidateSet('cpu', 'cuda', 'directml')][string]`$OrtProvider = 'cpu'") | Should -Be $true
         $text.Contains("Resolve-BuildModule -Name 'WindowsPackageBinary.Common'") | Should -Be $true
         $text.Contains('"$base-$vendor"') | Should -Be $true
-        Assert-TestAstCommand -Command @(Get-TestAstCommands -Ast $ast -Name 'Get-MsiInstalledFileId') -Text 'Get-MsiInstalledFileId -Path "$base.msi" -RelativePath $gpuFiles -RootDirectoryId APPLICATIONFOLDER'
-        $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-PackageBinary')
+        $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-PackagePayload')
         $checks.Count | Should -Be 2
-        Get-CommandTextCount $checks -Contains '"$base.msi"', '-Member $gpuMsiIds', '-SourcePath $gpuPaths' | Should -Be 1
-        Get-CommandTextCount $checks -Contains '"$base.msix"', '-Member $gpuFiles', '-SourcePath $gpuPaths' | Should -Be 1
-        $inventories = @(Get-TestAstCommands -Ast $ast -Name 'Assert-PackageOrtProviderSet')
-        $inventories.Count | Should -Be 2
-        Get-CommandTextCount $inventories -Contains '-RootDirectoryId APPLICATIONFOLDER' | Should -Be 1
+        Get-CommandTextCount $checks -Contains '"$base.msi"', '-File $gpuFiles', '-MsiRoot APPLICATIONFOLDER -MsiRootName $identity.ProductName' | Should -Be 1
+        Get-CommandTextCount $checks -Contains '"$base.msix"', '-File $gpuFiles' | Should -Be 1
         $proofs = @(Get-TestAstCommands -Ast $ast -Name 'Assert-WindowsInstallerCandidate')
         $proofs.Count | Should -Be 3
         Test-CommandAfter $proofs[1] $checks[0] | Should -Be $true
