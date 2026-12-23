@@ -122,6 +122,7 @@ abstract class RustLibApi extends BaseApi {
     required List<int> rgba,
     required int width,
     required int height,
+    required int frame,
   });
 
   List<Detection> crateApiOnnxDetectPersonsRgba({
@@ -589,6 +590,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required List<int> rgba,
     required int width,
     required int height,
+    required int frame,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -597,6 +599,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_prim_u_8_loose(rgba, serializer);
           sse_encode_u_32(width, serializer);
           sse_encode_u_32(height, serializer);
+          sse_encode_u_32(frame, serializer);
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
@@ -609,7 +612,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiOnnxDetectFrameConstMeta,
-        argValues: [rgba, width, height],
+        argValues: [rgba, width, height, frame],
         apiImpl: this,
       ),
     );
@@ -617,7 +620,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiOnnxDetectFrameConstMeta => const TaskConstMeta(
     debugName: "detect_frame",
-    argNames: ["rgba", "width", "height"],
+    argNames: ["rgba", "width", "height", "frame"],
   );
 
   @override

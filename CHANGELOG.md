@@ -19,6 +19,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — the profiling page on Android
+
+- Debug and profile builds of the Android app have the *Profiling* page too. It splits the way of each picture that the
+  Stream page hands to the model, and *Measure* finds the APK's own model.
+
 ### 2026-12-22 — the profiling page looks inside the camera model
 
 - A press on the *Profiling* page times each kind of operation inside the detection model, on the device chosen on the

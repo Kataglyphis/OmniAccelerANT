@@ -114,8 +114,8 @@ final List<AppPage> appPages = <AppPage>[
       icon: Icons.speed_outlined,
       selectedIcon: Icons.speed,
       label: (l10n) => l10n.profilingNav,
-      // Android and the web follow with their own measurements.
-      runsOn: {AppTarget.desktop},
+      // The web follows with a clock of its own.
+      runsOn: {AppTarget.desktop, AppTarget.mobile},
       build: (footer, app, blog) =>
           ProfilingPage(footer: footer, appAttributes: app),
     ),

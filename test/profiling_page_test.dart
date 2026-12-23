@@ -14,7 +14,9 @@ import 'package:anthology/app_attributes.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/constants.dart';
 import 'package:anthology/user_settings.dart';
+import 'package:flutter/services.dart' show MethodCall;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
@@ -514,7 +516,29 @@ void main() {
     expect(core.asked, ('models/cat.onnx', 'cuda'));
     await tester.pump();
     expect(find.text('Conv'), findsOneWidget);
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  testWidgets('on Android it measures the model that the APK brought', (
+    WidgetTester tester,
+  ) async {
+    final _FakeCore core = _FakeCore();
+    RustLib.initMock(api: core);
+    addTearDown(RustLib.dispose);
+    void plugin(Future<Object?> Function(MethodCall call)? answer) => tester
+        .binding
+        .defaultBinaryMessenger
+        .setMockMethodCallHandler(NativeInferenceChannel.channel, answer);
+    plugin(
+      (MethodCall call) async =>
+          call.method == 'detectorModel' ? '/files/detector.onnx' : null,
+    );
+    addTearDown(() => plugin(null));
+    await _pump(tester, recorder: ProfilingRecorder(now: () => 0));
+    await tester.tap(find.text('Measure'));
+    await tester.pump();
+    await tester.pump();
+    expect(core.asked, ('/files/detector.onnx', autoDevice));
+  }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('a card\'s operators say what their time leaves out', (
     WidgetTester tester,

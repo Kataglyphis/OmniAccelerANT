@@ -6,6 +6,7 @@ import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:intl/intl.dart';
+import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
@@ -13,6 +14,7 @@ import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
@@ -87,9 +89,11 @@ class _ProfilingPageState extends State<ProfilingPage> {
     }
   });
 
-  /// The Stream page's model on its device.
-  static Future<OperatorProfile> _askTheCore() => profilingOperators(
-    modelPath: WebcamControl.instance.modelPath,
+  /// The Stream page's model on its device; only the plugin knows where an APK's model lies.
+  static Future<OperatorProfile> _askTheCore() async => profilingOperators(
+    modelPath: currentAppTarget == AppTarget.mobile
+        ? await NativeInferenceChannel.detectorModel() ?? ''
+        : WebcamControl.instance.modelPath,
     device: WebcamControl.instance.device,
   );
 

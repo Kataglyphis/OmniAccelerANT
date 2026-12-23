@@ -23,10 +23,10 @@ docs/source/camera-native.md | avg-sentence | 22.2
 docs/source/camera-native.md | long-share | 22.2
 docs/source/camera-native.md | ids-per-k | 6.4
 docs/source/camera-native.md | bold-per-k | 7.8
-docs/source/camera-performance.md | avg-sentence | 23.4
-docs/source/camera-performance.md | long-share | 22.0
-docs/source/camera-performance.md | ids-per-k | 5.1
-docs/source/camera-performance.md | bold-per-k | 9.4
+docs/source/camera-performance.md | avg-sentence | 23.2
+docs/source/camera-performance.md | long-share | 21.2
+docs/source/camera-performance.md | ids-per-k | 5.0
+docs/source/camera-performance.md | bold-per-k | 9.1
 docs/source/camera-streaming.md | avg-sentence | 20.2
 docs/source/camera-streaming.md | long-share | 19.0
 docs/source/camera-streaming.md | ids-per-k | 3.9

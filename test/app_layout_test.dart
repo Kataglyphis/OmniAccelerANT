@@ -44,6 +44,7 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
   AppTarget.mobile: <String>[
     '/stream',
     '/aiPlayground',
+    '/profiling',
     '/landingPage',
     '/aboutMe',
   ],

@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
@@ -40,7 +41,7 @@ void main() {
       modelPath: () async => '/files/models/deim_dfine_n_coco.onnx',
       useModel: named.add,
       frame: () async => _frame,
-      detect: (_) async => _run(<DetectionBox>[_box(0.9), _box(0.1)]),
+      detect: (_, _) async => _run(<DetectionBox>[_box(0.9), _box(0.1)]),
       period: const Duration(hours: 1),
     );
     await detection.start();
@@ -60,6 +61,57 @@ void main() {
     detection.dispose();
   });
 
+  test('a recording gets each frame\'s copy and detection under the number the core gets', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    var nowUs = 0;
+    final ProfilingRecorder recorder = ProfilingRecorder(now: () => nowUs);
+    addTearDown(recorder.stop);
+    final List<int> numbers = <int>[];
+    final AndroidFrameDetection detection = AndroidFrameDetection(
+      modelPath: () async => '/m.onnx',
+      useModel: (_) {},
+      frame: () async {
+        nowUs += 10000;
+        return _frame;
+      },
+      detect: (_, int number) async {
+        numbers.add(number);
+        nowUs += 40000;
+        return _run(<DetectionBox>[_box(0.9), _box(0.1)]);
+      },
+      recorder: recorder,
+      period: const Duration(hours: 1),
+    );
+    addTearDown(detection.dispose);
+    await detection.start();
+    recorder.start();
+    await detection.tick();
+    await detection.tick();
+
+    expect(numbers, <int>[0, 1]);
+    expect(
+      <(ProfileStep, int, int, num?)>[
+        for (final ProfileSpan span in recorder.spans)
+          (span.step, span.startUs, span.durationUs, span.args['frame']),
+      ],
+      <(ProfileStep, int, int, num?)>[
+        (ProfileStep.capture, 0, 10000, 0),
+        (ProfileStep.detection, 10000, 40000, 0),
+        (ProfileStep.capture, 50000, 10000, 1),
+        (ProfileStep.detection, 60000, 40000, 1),
+      ],
+    );
+    expect(recorder.spans.last.args['fps'], 20);
+    expect(recorder.spans.last.args['detections'], 2);
+
+    detection.stop();
+    nowUs += 60000000;
+    await detection.start();
+    await detection.tick();
+    await detection.tick();
+    expect(recorder.spans.last.args['fps'], 20, reason: 'a pause is no frame');
+  });
+
   test(
     'a start whose model call throws shows the error and does not tick',
     () async {
@@ -67,7 +119,7 @@ void main() {
         modelPath: () async => throw StateError('no controller'),
         useModel: (_) {},
         frame: () async => _frame,
-        detect: (_) async => _run(const <DetectionBox>[]),
+        detect: (_, _) async => _run(const <DetectionBox>[]),
       );
       await detection.start();
       expect(detection.running, isFalse);
@@ -85,7 +137,7 @@ void main() {
         frames++;
         return _frame;
       },
-      detect: (_) async => _run(const <DetectionBox>[]),
+      detect: (_, _) async => _run(const <DetectionBox>[]),
     );
     await detection.start();
     expect(detection.running, isFalse);
@@ -103,7 +155,7 @@ void main() {
         modelPath: () async => '/m.onnx',
         useModel: (_) {},
         frame: () async => _frame,
-        detect: (_) {
+        detect: (_, _) {
           detects++;
           return slow.future;
         },
@@ -129,7 +181,7 @@ void main() {
         modelPath: () async => '/m.onnx',
         useModel: (_) {},
         frame: () async => next,
-        detect: (_) => run.future,
+        detect: (_, _) => run.future,
         period: const Duration(hours: 1),
       );
       await detection.start();
