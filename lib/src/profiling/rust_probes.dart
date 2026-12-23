@@ -23,6 +23,9 @@ final ProbeApi _coreApi = (
   threads: rust.profilingThreads,
 );
 
+/// Whether the app's Rust core measures: a release core and the web's do not.
+bool get coreMeasures => _coreApi.marker().isNotEmpty;
+
 /// The Rust core's stage spans and load samples, moved into the recorder while it records and placed on its clock.
 class RustProbes implements ProfilingSource {
   RustProbes({this.interval = const Duration(milliseconds: 500), ProbeApi? api})

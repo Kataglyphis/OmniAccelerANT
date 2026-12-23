@@ -71,6 +71,10 @@ class _FakeRustApi extends Fake implements RustLibApi {
   @override
   void crateApiWebcamStopWebcamInference() => stops++;
 
+  /// A core without probes, as in a release.
+  @override
+  String crateApiProfilingProfilingMarker() => '';
+
   @override
   double crateApiWebcamDefaultScoreThreshold() => 0.25;
 
@@ -165,7 +169,8 @@ void main() {
   testWidgets('Start streams the test pattern into the texture it created', (
     WidgetTester tester,
   ) async {
-    final List<MethodCall> calls = await _pump(tester);
+    final WebcamControl control = WebcamControl();
+    final List<MethodCall> calls = await _pump(tester, control: control);
     expect(calls.single.method, 'create');
     expect(calls.single.arguments, <int>[640, 480]);
     expect(find.byType(Texture), findsOneWidget);
@@ -180,6 +185,7 @@ void main() {
     expect(config.deviceIndex, isNull);
     expect((config.width, config.height, config.framerate), (640, 480, 30));
     expect(config.modelPath, 'models/cat.onnx');
+    expect(control.modelPath, 'models/cat.onnx', reason: 'for Profiling');
     expect(config.scoreThreshold, 0.25);
     expect(config.textureId, 9);
     expect(config.device, 'auto');
@@ -212,7 +218,11 @@ void main() {
       (ProfileSpan span) => span.step == ProfileStep.detection,
     );
     expect(span.durationUs, 12300);
-    expect(span.args, <String, num>{'fps': 29.5, 'detections': 2});
+    expect(span.args, <String, num>{
+      'frame': 1,
+      'fps': 29.5,
+      'detections': 2,
+    }, reason: 'the number joins it with the steps that the core measured');
 
     await tester.tap(find.text('Stop'));
     await tester.pump();

@@ -1538,4 +1538,66 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilingMemoryCard => 'Graphics card, all programs';
+
+  @override
+  String get profilingOperators => 'Inside the camera model';
+
+  @override
+  String get profilingOperatorsHint =>
+      'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. Model and device are the Stream page\'s. A running camera slows the measurement down.';
+
+  @override
+  String get profilingOperatorsMeasure => 'Measure';
+
+  @override
+  String get profilingOperatorsMeasuring => 'Measuring';
+
+  @override
+  String profilingOperatorsFailed(String message) {
+    return 'The model could not be measured: $message';
+  }
+
+  @override
+  String profilingOperatorsRun(
+    String model,
+    String provider,
+    String time,
+    int runs,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      runs,
+      locale: localeName,
+      other: '$runs runs',
+      one: 'one run',
+    );
+    return '$model on $provider: $time per run, the mean of $_temp0.';
+  }
+
+  @override
+  String get profilingOperatorsCard =>
+      'On a graphics card this is only the time to hand the work over. The wait for the card shows in the copy back or between the operations.';
+
+  @override
+  String profilingOperatorDetail(String percent, int calls) {
+    String _temp0 = intl.Intl.pluralLogic(
+      calls,
+      locale: localeName,
+      other: '$calls calls',
+      one: 'one call',
+    );
+    return '$percent % of the run, $_temp0';
+  }
+
+  @override
+  String get profilingOtherOperators => 'All other kinds';
+
+  @override
+  String get profilingBetweenOperators => 'Between the operations';
+
+  @override
+  String get profilingBetweenOperatorsDetail =>
+      'What ONNX Runtime does around them';
+
+  @override
+  String get profilingNodes => 'The slowest single operations';
 }

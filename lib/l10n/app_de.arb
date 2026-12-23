@@ -416,5 +416,17 @@
   "profilingLoadAxis": "Eine Messung je Sekunde, älteste zuerst; jeder Punkt zeigt die höchste",
   "profilingMemory": "Speicher",
   "profilingMemoryApp": "Diese App",
-  "profilingMemoryCard": "Grafikkarte, alle Programme"
+  "profilingMemoryCard": "Grafikkarte, alle Programme",
+  "profilingOperators": "Im Inneren des Kameramodells",
+  "profilingOperatorsHint": "Misst jede Art von Rechenoperation im Erkennungsmodell auf einem leeren Bild, in bis zu 20 Läufen nach drei Aufwärmläufen. Modell und Gerät sind die der Stream-Seite. Eine laufende Kamera bremst die Messung.",
+  "profilingOperatorsMeasure": "Messen",
+  "profilingOperatorsMeasuring": "Misst",
+  "profilingOperatorsFailed": "Das Modell ließ sich nicht messen: {message}",
+  "profilingOperatorsRun": "{model} auf {provider}: {time} je Lauf, im Mittel über {runs, plural, =1{einen Lauf} other{{runs} Läufe}}.",
+  "profilingOperatorsCard": "Auf einer Grafikkarte ist das nur die Zeit, die Arbeit zu übergeben. Das Warten auf die Karte steckt im Zurückkopieren oder zwischen den Operationen.",
+  "profilingOperatorDetail": "{percent} % des Laufs, {calls, plural, =1{ein Aufruf} other{{calls} Aufrufe}}",
+  "profilingOtherOperators": "Alle übrigen Arten",
+  "profilingBetweenOperators": "Zwischen den Operationen",
+  "profilingBetweenOperatorsDetail": "Was ONNX Runtime drumherum tut",
+  "profilingNodes": "Die langsamsten einzelnen Operationen"
 }

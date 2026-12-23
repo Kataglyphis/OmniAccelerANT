@@ -89,7 +89,8 @@ void main() {
       expect(
         CameraPipeline.of(recorder.spans)?.parts.keys,
         CameraPart.values,
-        reason: 'no frame was timed on its whole way from the camera to the app',
+        reason:
+            'no frame was timed on its whole way from the camera to the app',
       );
     }
 

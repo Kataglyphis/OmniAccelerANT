@@ -201,6 +201,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<LoadSample> dco_decode_list_load_sample(dynamic raw);
 
   @protected
+  List<NodeLoad> dco_decode_list_node_load(dynamic raw);
+
+  @protected
+  List<OperatorLoad> dco_decode_list_operator_load(dynamic raw);
+
+  @protected
   Float32List dco_decode_list_prim_f_32_strict(dynamic raw);
 
   @protected
@@ -235,6 +241,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LoadSample dco_decode_load_sample(dynamic raw);
+
+  @protected
+  NodeLoad dco_decode_node_load(dynamic raw);
+
+  @protected
+  OperatorLoad dco_decode_operator_load(dynamic raw);
+
+  @protected
+  OperatorProfile dco_decode_operator_profile(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -541,6 +556,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<LoadSample> sse_decode_list_load_sample(SseDeserializer deserializer);
 
   @protected
+  List<NodeLoad> sse_decode_list_node_load(SseDeserializer deserializer);
+
+  @protected
+  List<OperatorLoad> sse_decode_list_operator_load(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Float32List sse_decode_list_prim_f_32_strict(SseDeserializer deserializer);
 
   @protected
@@ -581,6 +604,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LoadSample sse_decode_load_sample(SseDeserializer deserializer);
+
+  @protected
+  NodeLoad sse_decode_node_load(SseDeserializer deserializer);
+
+  @protected
+  OperatorLoad sse_decode_operator_load(SseDeserializer deserializer);
+
+  @protected
+  OperatorProfile sse_decode_operator_profile(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
@@ -958,6 +990,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_node_load(List<NodeLoad> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_operator_load(
+    List<OperatorLoad> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_f_32_strict(
     Float32List self,
     SseSerializer serializer,
@@ -1019,6 +1060,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_load_sample(LoadSample self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_node_load(NodeLoad self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_operator_load(OperatorLoad self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_operator_profile(
+    OperatorProfile self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);

@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - When the camera cannot be reached, or is busy, the act waiting for Approve or Deny stays on the Stream page, so it
   can be answered again. A camera that no longer waits for it says so and the card goes.
 
+### 2026-12-22 — the profiling page looks inside the camera model
+
+- A press on the *Profiling* page times each kind of operation inside the detection model, on the device chosen on the
+  Stream page, and lists the slowest single ones. It runs a second session for that and needs no recording.
+- A graphics card computes on its own, so there the page says that its operations show only the time to hand them over.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list

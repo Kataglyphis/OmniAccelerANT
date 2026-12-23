@@ -762,5 +762,20 @@
   "profilingLoadAxis": "One sample a second, oldest first; each point shows the highest",
   "profilingMemory": "Memory",
   "profilingMemoryApp": "This app",
-  "profilingMemoryCard": "Graphics card, all programs"
+  "profilingMemoryCard": "Graphics card, all programs",
+  "profilingOperators": "Inside the camera model",
+  "profilingOperatorsHint": "Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. Model and device are the Stream page's. A running camera slows the measurement down.",
+  "profilingOperatorsMeasure": "Measure",
+  "profilingOperatorsMeasuring": "Measuring",
+  "profilingOperatorsFailed": "The model could not be measured: {message}",
+  "@profilingOperatorsFailed": {"placeholders": {"message": {"type": "String"}}},
+  "profilingOperatorsRun": "{model} on {provider}: {time} per run, the mean of {runs, plural, =1{one run} other{{runs} runs}}.",
+  "@profilingOperatorsRun": {"placeholders": {"model": {"type": "String"}, "provider": {"type": "String"}, "time": {"type": "String"}, "runs": {"type": "int"}}},
+  "profilingOperatorsCard": "On a graphics card this is only the time to hand the work over. The wait for the card shows in the copy back or between the operations.",
+  "profilingOperatorDetail": "{percent} % of the run, {calls, plural, =1{one call} other{{calls} calls}}",
+  "@profilingOperatorDetail": {"placeholders": {"percent": {"type": "String"}, "calls": {"type": "int"}}},
+  "profilingOtherOperators": "All other kinds",
+  "profilingBetweenOperators": "Between the operations",
+  "profilingBetweenOperatorsDetail": "What ONNX Runtime does around them",
+  "profilingNodes": "The slowest single operations"
 }

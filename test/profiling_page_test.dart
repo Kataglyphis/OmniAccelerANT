@@ -1,6 +1,7 @@
 @TestOn('vm')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' show FrameTiming, PointerDeviceKind;
@@ -16,17 +17,21 @@ import 'package:anthology/user_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
-    show LoadSample, ThreadLoad;
+    show LoadSample, NodeLoad, OperatorLoad, OperatorProfile, ThreadLoad;
+import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
 /// Keeps what the page offers for saving, or refuses it with [error].
 class _Files extends Fake implements FileActions {
@@ -74,6 +79,7 @@ Future<void> _pump(
   required ProfilingRecorder recorder,
   FileActions? files,
   ValueNotifier<bool>? visible,
+  Future<OperatorProfile> Function()? measureOperators,
 }) async {
   tester.view.physicalSize = const Size(1280, 2400);
   tester.view.devicePixelRatio = 1;
@@ -121,6 +127,7 @@ Future<void> _pump(
       footerConfig: footerConfig,
     ),
     recorder: recorder,
+    measureOperators: measureOperators,
   );
   await tester.pumpWidget(
     MaterialApp(
@@ -144,6 +151,52 @@ Future<void> _pump(
   await tester.pump();
 }
 
+/// A run of 20 ms: the first kind takes 10 ms of it, each of the others one, and what is left lies between them.
+OperatorProfile _operators({String provider = 'cpu', int others = 3}) =>
+    OperatorProfile(
+      model: 'detector.onnx',
+      provider: provider,
+      runs: 20,
+      runUs: 20000,
+      operators: <OperatorLoad>[
+        const OperatorLoad(
+          kind: 'Conv',
+          provider: 'CPUExecutionProvider',
+          calls: 60,
+          timeUs: 10000,
+        ),
+        for (int i = 0; i < others; i++)
+          OperatorLoad(
+            kind: 'Other$i',
+            provider: provider == 'cpu'
+                ? 'CPUExecutionProvider'
+                : 'DmlExecutionProvider',
+            calls: 1,
+            timeUs: 500,
+          ),
+      ],
+      slowest: const <NodeLoad>[
+        NodeLoad(name: '/stem/Conv', kind: 'Conv', timeUs: 900),
+      ],
+    );
+
+/// A Rust core that measures, and keeps what it was asked to.
+class _FakeCore extends Fake implements RustLibApi {
+  (String, String)? asked;
+
+  @override
+  String crateApiProfilingProfilingMarker() => 'probes';
+
+  @override
+  Future<OperatorProfile> crateApiProfilingProfilingOperators({
+    required String modelPath,
+    required String device,
+  }) async {
+    asked = (modelPath, device);
+    return _operators();
+  }
+}
+
 /// The text of the pointer's readout on the chart, such as `Interface: build a frame: 2.0 ms`.
 Finder _readout(String series) => find.textContaining('$series: ');
 
@@ -155,6 +208,11 @@ void main() {
     final _Files files = _Files();
     await _pump(tester, recorder: recorder, files: files);
     expect(find.text('Nothing recorded yet.'), findsOneWidget);
+    expect(
+      find.byType(OperatorsSection),
+      findsNothing,
+      reason: 'no Rust core here',
+    );
     expect(
       tester.widget<OutlinedButton>(find.byType(OutlinedButton)).onPressed,
       isNull,
@@ -387,6 +445,96 @@ void main() {
     );
     expect(charts.last.series, hasLength(2));
     expect(charts.last.format(2048), '2,048 MiB');
+  });
+
+  testWidgets('a press measures the operators, without any recording', (
+    WidgetTester tester,
+  ) async {
+    final List<Completer<OperatorProfile>> asked =
+        <Completer<OperatorProfile>>[];
+    await _pump(
+      tester,
+      recorder: ProfilingRecorder(now: () => 0),
+      measureOperators: () {
+        asked.add(Completer<OperatorProfile>());
+        return asked.last.future;
+      },
+    );
+    expect(find.text('Nothing recorded yet.'), findsOneWidget);
+    expect(find.byType(ValueBars), findsNothing);
+
+    await tester.tap(find.text('Measure'));
+    await tester.pump();
+    await tester.tap(find.text('Measuring'));
+    expect(asked, hasLength(1), reason: 'one measurement at a time');
+    asked.last.complete(_operators());
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text('detector.onnx on cpu: 20.0 ms per run, the mean of 20 runs.'),
+      findsOneWidget,
+    );
+    expect(find.text('Conv'), findsOneWidget, reason: 'one provider, no name');
+    expect(find.text('10.0 ms'), findsOneWidget);
+    expect(find.byTooltip('50.0 % of the run, 60 calls'), findsOneWidget);
+    expect(find.byTooltip('2.5 % of the run, one call'), findsNWidgets(3));
+    expect(find.text('Between the operations'), findsOneWidget);
+    expect(find.text('8.5 ms'), findsOneWidget);
+    expect(find.text('/stem/Conv'), findsOneWidget);
+    expect(find.textContaining('On a graphics card'), findsNothing);
+
+    await tester.tap(find.text('Measure'));
+    asked.last.completeError('no such device');
+    await tester.pump();
+    await tester.pump();
+    expect(
+      find.text('The model could not be measured: no such device'),
+      findsOneWidget,
+    );
+    expect(find.text('/stem/Conv'), findsOneWidget, reason: 'the last figures');
+  });
+
+  testWidgets('it measures the Stream page\'s model on its device', (
+    WidgetTester tester,
+  ) async {
+    final _FakeCore core = _FakeCore();
+    RustLib.initMock(api: core);
+    addTearDown(RustLib.dispose);
+    WebcamControl.instance
+      ..modelPath = 'models/cat.onnx'
+      ..device = 'cuda';
+    addTearDown(
+      () => WebcamControl.instance
+        ..modelPath = ''
+        ..device = autoDevice,
+    );
+    await _pump(tester, recorder: ProfilingRecorder(now: () => 0));
+    await tester.tap(find.text('Measure'));
+    await tester.pump();
+    expect(core.asked, ('models/cat.onnx', 'cuda'));
+    await tester.pump();
+    expect(find.text('Conv'), findsOneWidget);
+  });
+
+  testWidgets('a card\'s operators say what their time leaves out', (
+    WidgetTester tester,
+  ) async {
+    const int others = OperatorsSection.namedOperators + 1;
+    await _pump(
+      tester,
+      recorder: ProfilingRecorder(now: () => 0),
+      measureOperators: () async =>
+          _operators(provider: 'directml', others: others),
+    );
+    await tester.tap(find.text('Measure'));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('On a graphics card'), findsOneWidget);
+    expect(find.text('Conv (CPU)'), findsOneWidget);
+    expect(find.text('Other10 (Dml)'), findsOneWidget);
+    expect(find.textContaining('Other11'), findsNothing);
+    expect(find.text('All other kinds'), findsOneWidget);
+    expect(find.byTooltip('5.0 % of the run, 2 calls'), findsOneWidget);
   });
 
   test('a figure no sample has draws no line', () {

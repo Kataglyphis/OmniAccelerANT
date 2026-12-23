@@ -83,6 +83,7 @@ class ValueBars extends StatelessWidget {
     );
     return beside
         ? Row(
+            spacing: 8,
             children: <Widget>[
               SizedBox(width: 200, child: name),
               Expanded(child: mark),

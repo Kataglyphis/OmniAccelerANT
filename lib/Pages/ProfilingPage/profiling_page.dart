@@ -8,14 +8,18 @@ import 'package:anthology/app_attributes.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/load_sections.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
+import 'package:omni_accelerant/src/profiling/rust_probes.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
-import 'package:omni_accelerant/src/rust/api/profiling.dart' show LoadSample;
+import 'package:omni_accelerant/src/rust/api/profiling.dart'
+    show LoadSample, OperatorProfile, profilingOperators;
 
 /// Where the time goes in debug and profile builds, over one recording of the [ProfilingRecorder].
 class ProfilingPage extends StatefulWidget {
@@ -24,6 +28,7 @@ class ProfilingPage extends StatefulWidget {
     required this.appAttributes,
     required this.footer,
     this.recorder,
+    this.measureOperators,
     this.refresh = const Duration(milliseconds: 500),
   });
 
@@ -32,6 +37,9 @@ class ProfilingPage extends StatefulWidget {
 
   /// Injected by widget tests; the app records with [ProfilingRecorder.instance].
   final ProfilingRecorder? recorder;
+
+  /// Injected by widget tests; the app asks its Rust core, when that core measures.
+  final Future<OperatorProfile> Function()? measureOperators;
 
   /// How often a running recording is shown; drawing it costs frame time too.
   final Duration refresh;
@@ -79,6 +87,12 @@ class _ProfilingPageState extends State<ProfilingPage> {
     }
   });
 
+  /// The Stream page's model on its device.
+  static Future<OperatorProfile> _askTheCore() => profilingOperators(
+    modelPath: WebcamControl.instance.modelPath,
+    device: WebcamControl.instance.device,
+  );
+
   Future<void> _export() async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -113,6 +127,8 @@ class _ProfilingPageState extends State<ProfilingPage> {
     final List<ProfileSpan> spans = _recorder.spans;
     final bool empty = spans.isEmpty && _recorder.load.isEmpty;
     final int seconds = _recorder.elapsed.inSeconds;
+    final Future<OperatorProfile> Function()? measureOperators =
+        widget.measureOperators ?? (coreMeasures ? _askTheCore : null);
     return SinglePage(
       footer: widget.footer,
       appAttributes: widget.appAttributes,
@@ -166,6 +182,12 @@ class _ProfilingPageState extends State<ProfilingPage> {
                     Text(l10n.profilingEmpty)
                   else
                     ..._results(context, spans),
+                  if (measureOperators != null)
+                    OperatorsSection(
+                      measure: measureOperators,
+                      color: _colors(context).camera,
+                      time: _timeIn(l10n),
+                    ),
                 ],
               ),
             ),
@@ -175,27 +197,38 @@ class _ProfilingPageState extends State<ProfilingPage> {
     );
   }
 
-  List<Widget> _results(BuildContext context, List<ProfileSpan> spans) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
-    // Categorical blue, orange and aqua, checked for colour-blind separation on both card surfaces.
-    final Color buildColor = dark
-        ? const Color(0xFF338CED)
-        : const Color(0xFF257DE0);
-    final Color rasterColor = dark
-        ? const Color(0xFFE76624)
-        : const Color(0xFFF47230);
-    final Color detectionColor = dark
-        ? const Color(0xFF00A888)
-        : const Color(0xFF00B894);
-    final double refreshRate = View.of(context).display.refreshRate;
-    final double budgetMs = 1000 / (refreshRate > 1 ? refreshRate : 60);
+  /// Categorical blue, orange and aqua, checked for colour-blind separation on both card surfaces.
+  static ({Color build, Color raster, Color camera}) _colors(
+    BuildContext context,
+  ) => Theme.of(context).brightness == Brightness.dark
+      ? (
+          build: const Color(0xFF338CED),
+          raster: const Color(0xFFE76624),
+          camera: const Color(0xFF00A888),
+        )
+      : (
+          build: const Color(0xFF257DE0),
+          raster: const Color(0xFFF47230),
+          camera: const Color(0xFF00B894),
+        );
+
+  /// Words a time in milliseconds.
+  static String Function(double ms) _timeIn(AppLocalizations l10n) {
     final NumberFormat number = NumberFormat('#,##0.0', l10n.localeName);
-    String time(double ms) => switch (ms) {
+    return (double ms) => switch (ms) {
       >= 1000 => '${number.format(ms / 1000)} s',
       > 0 && < 1 => '${(ms * 1000).round()} µs',
       _ => '${number.format(ms)} ms',
     };
+  }
+
+  List<Widget> _results(BuildContext context, List<ProfileSpan> spans) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ({Color build, Color raster, Color camera}) colors = _colors(context);
+    final double refreshRate = View.of(context).display.refreshRate;
+    final double budgetMs = 1000 / (refreshRate > 1 ? refreshRate : 60);
+    final NumberFormat number = NumberFormat('#,##0.0', l10n.localeName);
+    final String Function(double ms) time = _timeIn(l10n);
     final Map<ProfileStep, List<ProfileSpan>> steps =
         <ProfileStep, List<ProfileSpan>>{
           for (final ProfileStep step in ProfileStep.values)
@@ -278,12 +311,12 @@ class _ProfilingPageState extends State<ProfilingPage> {
             series: <ChartSeries>[
               ChartSeries(
                 label: l10n.profilingStepUiBuild,
-                color: buildColor,
+                color: colors.build,
                 values: millis(ProfileStep.uiBuild),
               ),
               ChartSeries(
                 label: l10n.profilingStepRaster,
-                color: rasterColor,
+                color: colors.raster,
                 values: millis(ProfileStep.raster),
               ),
             ],
@@ -300,7 +333,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
             series: <ChartSeries>[
               ChartSeries(
                 label: l10n.profilingStepDetection,
-                color: detectionColor,
+                color: colors.camera,
                 values: millis(ProfileStep.detection),
               ),
             ],
@@ -311,14 +344,18 @@ class _ProfilingPageState extends State<ProfilingPage> {
       if (pipeline != null)
         _PipelineSection(
           pipeline: pipeline,
-          color: detectionColor,
+          color: colors.camera,
           format: time,
         ),
       if (load.isNotEmpty)
         LoadSections(
           load: load,
           threads: _recorder.threads,
-          colors: (app: buildColor, machine: rasterColor, card: detectionColor),
+          colors: (
+            app: colors.build,
+            machine: colors.raster,
+            card: colors.camera,
+          ),
           time: time,
         ),
       if (spans.isNotEmpty)

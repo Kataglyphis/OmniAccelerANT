@@ -55,6 +55,10 @@ page. The Rust core times them (`crates/probes` in OxidANT). It does not see GSt
 conversion and scaling, nor the upload to the graphics card. Windows arm64 shows no parts, because
 its core is a prebuilt release library.
 
+*Measure* under *Inside the camera model* lists which kinds of operation take the time in the Stream page's detection
+model, over up to 20 runs after three warm-up runs. It needs no recording and uses a session of its own, so the running
+camera is never measured. On a graphics card the operations show only the time to hand them over.
+
 The page also names the app's threads by the processor time they used. That covers what no probe
 times, such as GStreamer's own threads. Two charts show the processor and memory use of the app and
 the machine, and the graphics card's load. NVIDIA's driver library tells the card's figures. For

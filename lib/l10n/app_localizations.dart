@@ -2564,6 +2564,83 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Graphics card, all programs'**
   String get profilingMemoryCard;
+
+  /// No description provided for @profilingOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the camera model'**
+  String get profilingOperators;
+
+  /// No description provided for @profilingOperatorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. Model and device are the Stream page\'s. A running camera slows the measurement down.'**
+  String get profilingOperatorsHint;
+
+  /// No description provided for @profilingOperatorsMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get profilingOperatorsMeasure;
+
+  /// No description provided for @profilingOperatorsMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring'**
+  String get profilingOperatorsMeasuring;
+
+  /// No description provided for @profilingOperatorsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model could not be measured: {message}'**
+  String profilingOperatorsFailed(String message);
+
+  /// No description provided for @profilingOperatorsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} on {provider}: {time} per run, the mean of {runs, plural, =1{one run} other{{runs} runs}}.'**
+  String profilingOperatorsRun(
+    String model,
+    String provider,
+    String time,
+    int runs,
+  );
+
+  /// No description provided for @profilingOperatorsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'On a graphics card this is only the time to hand the work over. The wait for the card shows in the copy back or between the operations.'**
+  String get profilingOperatorsCard;
+
+  /// No description provided for @profilingOperatorDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % of the run, {calls, plural, =1{one call} other{{calls} calls}}'**
+  String profilingOperatorDetail(String percent, int calls);
+
+  /// No description provided for @profilingOtherOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'All other kinds'**
+  String get profilingOtherOperators;
+
+  /// No description provided for @profilingBetweenOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'Between the operations'**
+  String get profilingBetweenOperators;
+
+  /// No description provided for @profilingBetweenOperatorsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What ONNX Runtime does around them'**
+  String get profilingBetweenOperatorsDetail;
+
+  /// No description provided for @profilingNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'The slowest single operations'**
+  String get profilingNodes;
 }
 
 class _AppLocalizationsDelegate
