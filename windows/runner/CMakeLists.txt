@@ -50,5 +50,15 @@ target_link_libraries(${BINARY_NAME} PRIVATE flutter flutter_wrapper_app)
 target_link_libraries(${BINARY_NAME} PRIVATE "dwmapi.lib")
 target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
+# The hub's hardening, as the plugin has it: Windows checks indirect calls only when the program itself has CFG.
+include("${CMAKE_SOURCE_DIR}/../third_party/ANTfrastructure/cmake/Hardening.cmake")
+add_library(omni_hardening INTERFACE)
+myproject_enable_hardening(omni_hardening OFF FALSE)
+# No shadow stack until the app has started on a CET-capable machine (owner D8).
+get_target_property(_hardening_link_options omni_hardening INTERFACE_LINK_OPTIONS)
+list(REMOVE_ITEM _hardening_link_options /CETCOMPAT)
+set_property(TARGET omni_hardening PROPERTY INTERFACE_LINK_OPTIONS "${_hardening_link_options}")
+target_link_libraries(${BINARY_NAME} PRIVATE "$<$<NOT:$<CONFIG:Debug>>:omni_hardening>")
+
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
