@@ -1,15 +1,15 @@
-# The software
+# The software {tone=accent line="The same tools as on a PC, built for RISC-V."}
 
-## One image tag runs on every board
+## One image tag runs on every board {tone=soft}
 
-::: flow
+::: {.path height=2}
 1. **Cross-build** An amd64 host compiles the riscv64 image.
-2. **Publish** One tag, `:latest`, holds amd64, arm64 and riscv64.
-3. [**Pull on the K3**]{.accent} The board picks its own architecture.
+2. [**Publish**]{split="amd64,arm64,riscv64"} One tag, `:latest`, holds amd64, arm64 and riscv64.
+3. [**Pull on the K3**]{.key} The board picks its own architecture.
 4. **Build there** The Rust service compiles in minutes on 8 cores.
 :::
 
-::: {.cards columns=3}
+::: points
 - **Media** The image brings GStreamer with its WebRTC sink.
 - **Inference** ONNX Runtime is built with vector code.
 - **Vision** OpenCV uses its RISC-V vector layer.

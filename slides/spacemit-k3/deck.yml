@@ -1,3 +1,9 @@
 title: AI on RISC-V
 subtitle: Computer vision and an LLM agent on the SpacemiT K3
 date: December 2026
+cover: title.jpg
+cover-alt: My SpacemiT K3 board, in my hand, with a frame around it
+cover-tag: SpacemiT K3
+cover-box: "0.034,0.193,0.407,0.611"
+cover-text: right
+charts: shapes
