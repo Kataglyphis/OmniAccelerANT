@@ -92,7 +92,9 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   int? _selectedCameraIndex;
   bool _listing = false;
 
-  final TextEditingController _modelPathController = TextEditingController();
+  late final TextEditingController _modelPathController = TextEditingController(
+    text: _control.modelPath,
+  );
 
   Size get _source => Size(widget.width.toDouble(), widget.height.toDouble());
 
@@ -178,7 +180,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
         width: widget.width,
         height: widget.height,
         framerate: 30,
-        modelPath: _modelPathController.text.trim(),
+        modelPath: _control.modelPath,
         scoreThreshold: _control.scoreThreshold,
         device: _control.device,
         classes: Int64List.fromList(_control.classes),
@@ -193,6 +195,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
         if (profilingAvailable) {
           ProfilingRecorder.instance.addDetection(
             event.inferenceMs,
+            frame: event.frameSequence.toInt(),
             fps: event.fps,
             detections: event.detections.length,
           );
@@ -403,6 +406,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
           constraints: const BoxConstraints(maxWidth: 480),
           child: TextField(
             controller: _modelPathController,
+            onChanged: (String path) => _control.modelPath = path.trim(),
             decoration: const InputDecoration(
               labelText: 'ONNX model path',
               hintText: 'empty = default model resolution',

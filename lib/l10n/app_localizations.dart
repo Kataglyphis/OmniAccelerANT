@@ -2421,14 +2421,38 @@ abstract class AppLocalizations {
   /// No description provided for @profilingHint.
   ///
   /// In en, this message translates to:
-  /// **'Start recording, open the page you want to measure, then come back here. Recording takes a little time itself. The release build contains none of this.'**
+  /// **'Start recording, open the page you want to measure, then come back here and stop. The frames of this page do not count. Recording takes a little time itself. The release build contains none of this.'**
   String get profilingHint;
+
+  /// No description provided for @profilingDebugBuild.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug build: the interface and the app\'s own code take much longer here than in the release build. Measure with flutter run --profile.'**
+  String get profilingDebugBuild;
+
+  /// No description provided for @profilingNoCore.
+  ///
+  /// In en, this message translates to:
+  /// **'The Rust core of this build does not measure, so threads, load, operations and the camera\'s steps are missing.'**
+  String get profilingNoCore;
+
+  /// No description provided for @profilingNoCoreWeb.
+  ///
+  /// In en, this message translates to:
+  /// **'A browser tells neither threads nor load, and no operations.'**
+  String get profilingNoCoreWeb;
 
   /// No description provided for @profilingRecord.
   ///
   /// In en, this message translates to:
   /// **'Record'**
   String get profilingRecord;
+
+  /// No description provided for @profilingRecordAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Record again'**
+  String get profilingRecordAgain;
 
   /// No description provided for @profilingStop.
   ///
@@ -2451,8 +2475,14 @@ abstract class AppLocalizations {
   /// No description provided for @profilingRecorded.
   ///
   /// In en, this message translates to:
-  /// **'Recorded {seconds} s'**
+  /// **'Recorded {seconds} s. ui.perfetto.dev opens the exported trace.'**
   String profilingRecorded(int seconds);
+
+  /// No description provided for @profilingCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Single frames and camera steps are kept from the last {seconds} s only, in the trace too. The charts and the language model\'s answers cover the whole recording.'**
+  String profilingCovered(int seconds);
 
   /// No description provided for @profilingEmpty.
   ///
@@ -2475,26 +2505,38 @@ abstract class AppLocalizations {
   /// No description provided for @profilingOverBudget.
   ///
   /// In en, this message translates to:
-  /// **'Frames over budget'**
-  String get profilingOverBudget;
+  /// **'Frames over the budget of {time}'**
+  String profilingOverBudget(String time);
 
   /// No description provided for @profilingBudget.
   ///
   /// In en, this message translates to:
-  /// **'Budget {time}'**
-  String profilingBudget(String time);
+  /// **'Budget {time} at {hertz} Hz'**
+  String profilingBudget(String time, int hertz);
+
+  /// No description provided for @profilingBudgetAssumed.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget {time}, assuming {hertz} Hz'**
+  String profilingBudgetAssumed(String time, int hertz);
 
   /// No description provided for @profilingDetectionMedian.
   ///
   /// In en, this message translates to:
-  /// **'Camera model, median'**
+  /// **'Detection per camera frame, median'**
   String get profilingDetectionMedian;
 
   /// No description provided for @profilingFps.
   ///
   /// In en, this message translates to:
-  /// **'Camera frames per second'**
+  /// **'Camera frames through the model per second, median'**
   String get profilingFps;
+
+  /// No description provided for @profilingFpsAtMostTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera frames through the model per second, median (at most 2)'**
+  String get profilingFpsAtMostTwo;
 
   /// No description provided for @profilingFirstToken.
   ///
@@ -2508,35 +2550,53 @@ abstract class AppLocalizations {
   /// **'Tokens per second, last answer'**
   String get profilingTokensPerSecond;
 
+  /// No description provided for @profilingChartsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'All charts cover the same seconds, from the start of the recording. Where several values share a point, it shows the highest.'**
+  String get profilingChartsHint;
+
+  /// No description provided for @profilingPeak.
+  ///
+  /// In en, this message translates to:
+  /// **'Highest value'**
+  String get profilingPeak;
+
+  /// No description provided for @profilingAt.
+  ///
+  /// In en, this message translates to:
+  /// **'At {time}'**
+  String profilingAt(String time);
+
+  /// No description provided for @profilingAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'The language model answers'**
+  String get profilingAnswer;
+
   /// No description provided for @profilingFrameChart.
   ///
   /// In en, this message translates to:
   /// **'Frame times'**
   String get profilingFrameChart;
 
-  /// No description provided for @profilingFrameAxis.
-  ///
-  /// In en, this message translates to:
-  /// **'Frames, oldest first; each point shows the slowest'**
-  String get profilingFrameAxis;
-
   /// No description provided for @profilingDetectionChart.
   ///
   /// In en, this message translates to:
-  /// **'Model time per camera frame'**
+  /// **'Detection per camera frame'**
   String get profilingDetectionChart;
-
-  /// No description provided for @profilingDetectionAxis.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera frames, oldest first; each point shows the slowest'**
-  String get profilingDetectionAxis;
 
   /// No description provided for @profilingSteps.
   ///
   /// In en, this message translates to:
-  /// **'Time per step'**
+  /// **'Time per step, in milliseconds'**
   String get profilingSteps;
+
+  /// No description provided for @profilingStepsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Elapsed time, waiting included. Share is how much of the recorded time the step ran. The steps run side by side on several threads, so the shares do not add up to 100 %.'**
+  String get profilingStepsHint;
 
   /// No description provided for @profilingStep.
   ///
@@ -2549,6 +2609,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Count'**
   String get profilingCount;
+
+  /// No description provided for @profilingShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get profilingShare;
 
   /// No description provided for @profilingMedian.
   ///
@@ -2595,7 +2661,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilingStepDetection.
   ///
   /// In en, this message translates to:
-  /// **'Camera: run the model'**
+  /// **'Detection, model steps included'**
   String get profilingStepDetection;
 
   /// No description provided for @profilingStepAnswer.
@@ -2603,6 +2669,305 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Language model: whole answer'**
   String get profilingStepAnswer;
+
+  /// No description provided for @profilingStepCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: copy the picture'**
+  String get profilingStepCapture;
+
+  /// No description provided for @profilingStepDisplay.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: copy into the video texture'**
+  String get profilingStepDisplay;
+
+  /// No description provided for @profilingStepReadBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: read the picture back as pixels'**
+  String get profilingStepReadBack;
+
+  /// No description provided for @profilingStepPreprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: prepare the input'**
+  String get profilingStepPreprocess;
+
+  /// No description provided for @profilingStepModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: run'**
+  String get profilingStepModel;
+
+  /// No description provided for @profilingStepPostprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Model: decode the output'**
+  String get profilingStepPostprocess;
+
+  /// No description provided for @profilingStepPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera: pass the result on'**
+  String get profilingStepPublish;
+
+  /// No description provided for @profilingLatency.
+  ///
+  /// In en, this message translates to:
+  /// **'From the first copy to the app, median'**
+  String get profilingLatency;
+
+  /// No description provided for @profilingPipeline.
+  ///
+  /// In en, this message translates to:
+  /// **'A camera frame on its way to the app'**
+  String get profilingPipeline;
+
+  /// No description provided for @profilingPipelineHint.
+  ///
+  /// In en, this message translates to:
+  /// **'{frames, plural, =1{The only frame} other{A typical one of {frames} frames}}: {time} from the first copy to the app. Each bar starts where the one above ended. Everything before that copy is missing: camera, driver and conversion.'**
+  String profilingPipelineHint(int frames, String time);
+
+  /// No description provided for @profilingSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'The model left out {skipped} of {captured} camera frames, because it was still busy.'**
+  String profilingSkipped(int skipped, int captured);
+
+  /// No description provided for @profilingPartCapture.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy the picture'**
+  String get profilingPartCapture;
+
+  /// No description provided for @profilingPartTexture.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy into the video texture'**
+  String get profilingPartTexture;
+
+  /// No description provided for @profilingPartWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Until the model starts on it'**
+  String get profilingPartWaiting;
+
+  /// No description provided for @profilingPartReadBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Read back as pixels'**
+  String get profilingPartReadBack;
+
+  /// No description provided for @profilingPartPreprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Prepare the input'**
+  String get profilingPartPreprocess;
+
+  /// No description provided for @profilingPartModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Run the model'**
+  String get profilingPartModel;
+
+  /// No description provided for @profilingPartPostprocess.
+  ///
+  /// In en, this message translates to:
+  /// **'Decode the output'**
+  String get profilingPartPostprocess;
+
+  /// No description provided for @profilingPartDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Hand it over to the app'**
+  String get profilingPartDelivery;
+
+  /// No description provided for @profilingAppCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor, this app, mean of all cores'**
+  String get profilingAppCpu;
+
+  /// No description provided for @profilingCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card, all programs, mean'**
+  String get profilingCard;
+
+  /// No description provided for @profilingThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Which threads of the app compute'**
+  String get profilingThreads;
+
+  /// No description provided for @profilingThreadsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In percent of one processor core, over the whole recording. The code that starts a thread names it, and Linux keeps the first 15 characters.'**
+  String get profilingThreadsHint;
+
+  /// No description provided for @profilingThreadsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({threads} threads)'**
+  String profilingThreadsOf(String name, int threads);
+
+  /// No description provided for @profilingThreadDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{time} of CPU time in {threads, plural, =1{one thread} other{{threads} threads}}'**
+  String profilingThreadDetail(String time, int threads);
+
+  /// No description provided for @profilingUnnamedThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'Without a name'**
+  String get profilingUnnamedThreads;
+
+  /// No description provided for @profilingOtherThreads.
+  ///
+  /// In en, this message translates to:
+  /// **'All others'**
+  String get profilingOtherThreads;
+
+  /// No description provided for @profilingLoad.
+  ///
+  /// In en, this message translates to:
+  /// **'Load, in percent of the whole machine'**
+  String get profilingLoad;
+
+  /// No description provided for @profilingLoadApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor, this app'**
+  String get profilingLoadApp;
+
+  /// No description provided for @profilingLoadMachine.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor, all programs'**
+  String get profilingLoadMachine;
+
+  /// No description provided for @profilingLoadCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card, all programs'**
+  String get profilingLoadCard;
+
+  /// No description provided for @profilingMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get profilingMemory;
+
+  /// No description provided for @profilingMemoryApp.
+  ///
+  /// In en, this message translates to:
+  /// **'This app'**
+  String get profilingMemoryApp;
+
+  /// No description provided for @profilingMemoryCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics card, all programs'**
+  String get profilingMemoryCard;
+
+  /// No description provided for @profilingOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'Inside the detection model'**
+  String get profilingOperators;
+
+  /// No description provided for @profilingOperatorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. Model and device are the Stream page\'s. A running camera makes the times longer, so switch it off first where you can.'**
+  String get profilingOperatorsHint;
+
+  /// No description provided for @profilingOperatorsMeasure.
+  ///
+  /// In en, this message translates to:
+  /// **'Measure'**
+  String get profilingOperatorsMeasure;
+
+  /// No description provided for @profilingOperatorsMeasuring.
+  ///
+  /// In en, this message translates to:
+  /// **'Measuring'**
+  String get profilingOperatorsMeasuring;
+
+  /// No description provided for @profilingOperatorsBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop the recording first.'**
+  String get profilingOperatorsBusy;
+
+  /// No description provided for @profilingOperatorsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The model could not be measured: {message}'**
+  String profilingOperatorsFailed(String message);
+
+  /// No description provided for @profilingOperatorsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'{model} on {provider}: {time} per run, the mean of {runs, plural, =1{one run} other{{runs} runs}}.'**
+  String profilingOperatorsRun(
+    String model,
+    String provider,
+    String time,
+    int runs,
+  );
+
+  /// No description provided for @profilingOperatorsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'The time per run includes the wait for the graphics card. The card\'s bars show only how long the hand-over takes. The wait is in the copy back or between the operations.'**
+  String get profilingOperatorsCard;
+
+  /// No description provided for @profilingOperatorsCpu.
+  ///
+  /// In en, this message translates to:
+  /// **'What ends in (CPU) the processor computes itself.'**
+  String get profilingOperatorsCpu;
+
+  /// No description provided for @profilingOperatorDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent} % of the run, {calls, plural, =1{one call} other{{calls} calls}}'**
+  String profilingOperatorDetail(String percent, int calls);
+
+  /// No description provided for @profilingOtherOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'All other kinds'**
+  String get profilingOtherOperators;
+
+  /// No description provided for @profilingBetweenOperators.
+  ///
+  /// In en, this message translates to:
+  /// **'Between the operations'**
+  String get profilingBetweenOperators;
+
+  /// No description provided for @profilingBetweenOperatorsDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'What ONNX Runtime does around them'**
+  String get profilingBetweenOperatorsDetail;
+
+  /// No description provided for @profilingBetweenOperatorsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'What ONNX Runtime does around them, here also the wait for the card'**
+  String get profilingBetweenOperatorsCard;
+
+  /// No description provided for @profilingNodes.
+  ///
+  /// In en, this message translates to:
+  /// **'The longest single calls'**
+  String get profilingNodes;
 }
 
 class _AppLocalizationsDelegate
