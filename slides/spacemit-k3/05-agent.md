@@ -1,0 +1,157 @@
+# Benchmark 2: A language model as an agent
+
+## The K3 answers questions about my camera
+
+::: flow
+1. **Question** “How many visits were there yesterday?”
+2. **Language model** picks a tool
+3. [**ObservANT**]{.accent} looks into its visit log
+4. **Language model** reads the result and answers
+5. **I approve** before anything changes
+:::
+
+::: {.cards columns=3}
+- **All on the board** No cloud and no graphics card. The model runs in llama.cpp on the A100 cores.
+- **Five tools** Four read the visits and the camera's state. One changes settings, and only after a yes.
+- **Two tests** 26 questions to my camera's agent, and 42 tool-use cases from my OrchestrANT project.
+:::
+
+::: source
+Sources: OxidANT, observant.md; OmniAccelerANT, k3-benchmarks.md
+:::
+
+::: notes
+The agent is newer than my last release. So the test ran a second copy of ObservANT on the board, beside the real camera. Its visits are invented, because the real ones would show when I am at home. The questions have one right answer each, so a script can check them: numbers, times, comparisons, questions that the log cannot answer, German questions and changes of settings.
+:::
+
+## It looks things up, and it asks before a change
+
+:::: columns
+::: column
+I ask about 12 December
+
+![The model picks a tool and answers](agent-answer.png)
+:::
+::: column
+I ask for a new name
+
+![The change waits for my yes](agent-approve.png)
+:::
+::::
+
+::: notes
+These are real pictures of the page in OmniAccelerANT. The answers come from Qwen3 4B on the K3's AI cores. On the left the model first says which tool it needs, and then gives the right number. On the right nothing has changed yet: the camera keeps its name until I press Approve.
+:::
+
+## Qwen3 4B answers 22 of 26 questions right
+
+::: row
+::: {.chart width=5 title="Right answers in % (higher is better)"}
+| Model | Questions to my camera | Tool-use cases |
+| --- | --- | --- |
+| Qwen3 4B | 85 | 95 |
+| Qwen3.5 2B | 62 | 93 |
+| LFM2.5 8B-A1B | 58 | 88 |
+:::
+
+::: {.cards columns=1 width=3}
+- [**Nothing invented**]{.accent} Asked for the cat's colour or its owner, all three said that they cannot know it.
+- **No change without a yes** When the test said no, the camera kept its name.
+- **My camera is harder** A model has to pick the right tool and also read its answer correctly.
+:::
+:::
+
+::: source
+Source: OmniAccelerANT, k3-benchmarks.md: 26 questions and 42 cases per model, measured in December 2026
+:::
+
+::: notes
+All three models are open and small enough for the board's 16 gigabytes. In numbers: 22, 16 and 15 of 26 questions, and 40, 39 and 37 of 42 tool-use cases. The bars are from the A100 cores. On the X100 cores the models got 20, 17 and 15 of the 26 questions right. One or two more or fewer are chance: the prompt holds the current time, so no two runs are the same. A script checked every answer, and you can read them all in the CSV file. All models answered without thinking first. LFM2.5 is built to think, so this test is harder for it.
+:::
+
+## The most reliable model is the slowest
+
+::: {.row height=3}
+::: {.chart width=4 title="Time per question, s (lower is better)"}
+| Model | A100 | X100 |
+| --- | --- | --- |
+| Qwen3 4B | 33 | 44 |
+| Qwen3.5 2B | 11 | 16 |
+| LFM2.5 8B-A1B | 15 | 22 |
+:::
+
+::: {.chart width=4 title="Energy per question, J (lower is better)"}
+| Model | A100 | X100 |
+| --- | --- | --- |
+| Qwen3 4B | 790 | 1117 |
+| Qwen3.5 2B | 236 | 394 |
+| LFM2.5 8B-A1B | 393 | 544 |
+:::
+:::
+
+::: {.cards columns=3 height=2}
+- [**The AI cores save time**]{.accent} An answer takes 25 to 32\ % less time than on the X100 cores.
+- **790\ J is not much** A 10-watt lamp needs as much in 79 seconds.
+- **15\ s are my fault** Most questions make the model read almost the whole prompt again.
+:::
+
+::: source
+Source: OmniAccelerANT, k3-benchmarks.md: median of 26 questions, energy of the whole board at the wall
+:::
+
+::: notes
+The time is what I wait for in the browser, from the question to the whole answer. The model picks a tool, reads the result and only then answers. LFM2.5 has 8 billion parameters, but it uses only some of them for each word, so it is fast. About the 15 seconds: the current time stands near the top of my prompt, and llama.cpp can keep a text only up to its first change. Question 17 took 30 seconds. Question 18 came within the same minute and took 7. On the A100 cores an answer also takes 28 to 40 percent less energy. The energy is for the whole board with its fan and the live camera. The plug is not calibrated, so compare the bars and don't trust each value to the last digit.
+:::
+
+## The AI cores write 1.6 times as fast
+
+::: {.row height=3}
+::: {.chart width=4 title="Reading, tokens per second (higher is better)"}
+| Model | A100 | X100 |
+| --- | --- | --- |
+| Qwen3 4B | 76 | 47 |
+| Qwen3.5 2B | 90 | 61 |
+| LFM2.5 8B-A1B | 82 | 64 |
+:::
+
+::: {.chart width=4 title="Writing, tokens per second (higher is better)"}
+| Model | A100 | X100 |
+| --- | --- | --- |
+| Qwen3 4B | 9.7 | 5.8 |
+| Qwen3.5 2B | 15.0 | 9.4 |
+| LFM2.5 8B-A1B | 19.5 | 12.4 |
+:::
+:::
+
+::: {.cards columns=3 height=2}
+- [**A smaller gain**]{.accent} The detector was 2.4 times as fast on these cores.
+- **Same software on both** The build with SpacemiT's code is the faster one on the X100 cores too.
+- **Long texts are slower** After 2600 tokens, Qwen3 4B writes only 3.5 per second.
+:::
+
+::: source
+Source: OmniAccelerANT, k3-benchmarks.md: llama.cpp's own speed test, 512 tokens to read and 128 to write
+:::
+
+::: notes
+A token is a word or a part of one. A person reads about four words per second, so nine tokens per second feel fluent. llama.cpp has even faster code for the A100 cores, but it needs a library from SpacemiT that I have not installed yet.
+:::
+
+## Where the models go wrong
+
+::: {.table widths="2,4,4,2"}
+| Model | I asked | It said | Right |
+| --- | --- | --- | --- |
+| Qwen3 4B | When did the last visit on 10 December begin? | At 06:12. | 21:07 |
+| Qwen3.5 2B | How many visits were there on 12 December? | 9, without a look into the log. | 7 |
+| LFM2.5 | How many visits were there yesterday? | None. | 3 |
+| LFM2.5 | Turn the picture by 180 degrees. | No tool can do that. | One can. |
+:::
+
+::: source
+Source: OmniAccelerANT, k3-llm-agent.csv, with all questions and answers
+:::
+
+::: notes
+The table shortens the answers. On the AI cores, 25 of the 78 answers were wrong, and 7 of those found no visits at all. The log has them. But the tool for the visits lists only the last days, and the models took a missing day for an empty one. That is my homework: the tool has to say what it leaves out.
+:::

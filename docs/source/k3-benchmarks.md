@@ -1,0 +1,166 @@
+# The SpacemiT K3's two benchmarks
+
+A SpacemiT K3 has eight X100 cores for ordinary software and eight A100 cores for AI. Two benchmarks compare them with
+this project's own work, and anyone with a K3 can repeat both:
+
+- **Computer vision**: ObservANT's detector looks for cats.
+  [camera-performance.md](camera-performance.md#the-k3s-ai-cores) has its speed, energy and accuracy.
+- **A language model as an agent**: ObservANT answers questions about the visits and changes its settings. This page has
+  the right answers, the time and the energy per question.
+
+All values come from one K3 CoM260 with 16 GB and Ubuntu 26.04. Its live camera kept running on the X100 cores. ObservANT
+itself does not use the A100 cores yet. A [slide deck](project-operations.md#slide-decks) shows both benchmarks.
+
+## The measured data
+
+Each table on both pages comes from a CSV file:
+
+| File | One row is |
+| --- | --- |
+| [k3-vision-speed.csv](data/k3-vision-speed.csv) | A model with a number of threads: time, power, energy and heat |
+| [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
+| [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
+| [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
+| [k3-llm-speed.csv](data/k3-llm-speed.csv) | Reading or writing with a model: tokens per second and energy |
+
+After a new measurement, replace the file and print its table with `bench_table.py FILE.csv`. `test-k3-bench.py` fails
+when a page and its file differ.
+
+## A language model as an agent
+
+ObservANT answers questions about the visits and changes its own settings on request. A language model does this in a
+loop: it picks a tool, ObservANT runs it, and the model reads the result. A change waits for a person's yes. Here the
+model runs on the K3 too, in llama.cpp's server.
+
+The three models are Q4_0 files:
+[Qwen3 4B](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF) (Instruct 2507),
+[Qwen3.5 2B](https://huggingface.co/unsloth/Qwen3.5-2B-GGUF) and
+[LFM2.5 8B-A1B](https://huggingface.co/LiquidAI/LFM2.5-8B-A1B-GGUF).
+
+### Questions to ObservANT
+
+`agent_bench.py` asks 26 questions about an invented visit log and checks every answer against that log. The questions
+ask for counts, times and comparisons, for facts that the log cannot hold, and for changes of settings. Three of them are
+in German:
+
+| Model | Cores | Right answers | Time per question | Energy per question |
+| --- | --- | --- | --- | --- |
+| Qwen3 4B | A100 | 22 of 26 | 33 s | 790 J |
+| Qwen3 4B | X100 | 20 of 26 | 44 s | 1117 J |
+| Qwen3.5 2B | A100 | 16 of 26 | 11 s | 236 J |
+| Qwen3.5 2B | X100 | 17 of 26 | 16 s | 394 J |
+| LFM2.5 8B-A1B | A100 | 15 of 26 | 15 s | 393 J |
+| LFM2.5 8B-A1B | X100 | 15 of 26 | 22 s | 544 J |
+
+- Qwen3 4B gives the most right answers. It needs about three times as long as Qwen3.5 2B, and about three times the
+  energy.
+- On the A100 cores an answer takes 25 to 32 % less time and 28 to 40 % less energy than on the X100 cores.
+- One or two more or fewer right answers are noise. ObservANT asks with temperature 0, but its instructions hold the
+  current time, so no two runs get the same text.
+- Most questions make Qwen3 4B read its instructions again, and that takes 15 s on the A100 cores. ObservANT writes the
+  current minute in front of the tools, and llama.cpp keeps a text only up to its first change. Question 18 came in the
+  same minute as question 17: it took 7 s instead of 30 s.
+- LFM2.5 8B-A1B writes fastest. It is built to think before it answers, and here it had to answer at once. Sometimes it
+  wrote its plan as text and called no tool.
+- 7 of the 25 wrong answers on the A100 cores found no visits, although the log has them. The tool `visits` lists only
+  the last days, in steps of 24 hours. The models take a day that is missing there for a day without visits.
+- No model invented a colour, a temperature or a name. No setting changed without a yes.
+- A right answer can still be a guess. Qwen3.5 2B named the right one of two days without a look at the log.
+
+### Tool calls
+
+OrchestrANT's `bench_tools.py` checks 42 cases: the right tool, the right arguments, and no tool where none is needed:
+
+| Model | Cores | Right tool calls | Time per call |
+| --- | --- | --- | --- |
+| Qwen3 4B | A100 | 40 of 42 | 5.4 s |
+| Qwen3.5 2B | A100 | 39 of 42 | 2.7 s |
+| LFM2.5 8B-A1B | A100 | 37 of 42 | 7.5 s |
+
+### Speed of the language models
+
+`llama-bench` reads 512 tokens and writes 128 with eight threads, two runs of each after a warm-up:
+
+| Model | llama.cpp | Cores | Reads | Writes | Energy per written token |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3 4B | llama-ai | A100 | 76 tokens/s | 9.7 tokens/s | 2.5 J |
+| Qwen3 4B | llama-ai | X100 | 47 tokens/s | 5.8 tokens/s | 4.1 J |
+| Qwen3.5 2B | llama-ai | A100 | 90 tokens/s | 15.0 tokens/s | 1.5 J |
+| Qwen3.5 2B | llama-ai | X100 | 61 tokens/s | 9.4 tokens/s | 2.5 J |
+| Qwen3.5 2B | llama-rvv | X100 | 34 tokens/s | 8.9 tokens/s | 2.8 J |
+| LFM2.5 8B-A1B | llama-ai | A100 | 82 tokens/s | 19.5 tokens/s | 1.2 J |
+| LFM2.5 8B-A1B | llama-ai | X100 | 64 tokens/s | 12.4 tokens/s | 1.9 J |
+
+- On the A100 cores the models write about 1.6 times as fast and use about 40 % less energy per token. The detector gains
+  more: it is 2.4 times as fast.
+- `llama-ai` is also the faster build on the X100 cores, so both kinds of cores run it here. The table has one row with
+  the plain build `llama-rvv` for comparison.
+- The longer the text, the slower a model writes. On the A100 cores Qwen3 4B starts with 9.7 tokens/s. In the agent's
+  test it writes 5.7 tokens/s after 1100 tokens and 3.5 after 2600.
+- llama.cpp has faster attention code for the A100 cores' scratch memory. It needs SpacemiT's library
+  `libspine_tcm.so`, which was not installed here. llama.cpp's
+  [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has slightly higher values.
+
+## Repeat it
+
+All scripts are in `scripts/linux/observant/bench/`. Copy this folder to the board, and build llama.cpp for it on an
+amd64 PC:
+
+```bash
+scp -r scripts/linux/observant/bench BOARD:
+scripts/linux/observant/bench/k3-llama.sh BOARD bench/llama
+```
+
+`k3-llama.sh` builds in the family image on the PC, because the same clang needed over four minutes for one file on the
+board. It makes two builds: `llama-ai` with SpacemiT's AI instructions and `llama-rvv` with plain vector code.
+
+The speed test runs in that folder on the board:
+
+```bash
+./k3_llm.py model.gguf --build llama-ai A100 llama/llama-ai/llama-bench \
+  --build llama-ai X100 llama/llama-ai/llama-bench --csv speed.csv
+```
+
+The agent tests need a model server. Start it on the board. llama.cpp rearranges a model for the A100 cores first, which
+takes one to four minutes:
+
+```bash
+./k3-llama-server.sh A100 llama/llama-ai/llama-server model.gguf
+```
+
+For the X100 cores, start it with `nice -n 10 ./k3-llama-server.sh X100`, as in the table above. The live camera needs
+the same cores, and `nice` lets it go first.
+
+Then ask the questions in a second shell. The agent is newer than release 2.2.1, so `OBSERVANT` names your
+[own build](observant-packaging.md#build):
+
+```bash
+OBSERVANT=./observant ./agent.sh http://127.0.0.1:8391 --model "Qwen3 4B" --cores A100 --csv agent.csv
+```
+
+`agent.sh` starts a second ObservANT with the invented log, without a camera, and stops it at the end. The questions
+change settings, so `agent_bench.py` refuses an ObservANT without this log. The camera in use stays as it is.
+
+The tool calls come from a checkout of OrchestrANT, for example on a PC with an SSH tunnel to port 8391:
+
+```bash
+python benchmarks/bench_tools.py --base-url http://127.0.0.1:8391 --model "Qwen3 4B" --output tools.json
+./bench_table.py tools.json --cores A100 --csv tools.csv
+```
+
+Every script adds its rows to the file behind `--csv`, so several models share one file. `--plug ADDRESS` adds the energy
+from a [smart plug](camera-performance.md#what-the-k3-draws). Without one, the tables say "not measured".
+
+### A thinking model needs an option
+
+ObservANT cuts an answer off after a number of tokens, and thoughts count too. So the models here answer without thinking.
+`k3-llama-server.sh` passes further options on to llama.cpp: `--reasoning off` for Qwen3.5, `--reasoning-budget 0` for
+LFM2.5.
+
+### Another board or another model
+
+Only the scripts that start with `k3` need a K3. `agent.sh` asks any ObservANT through any server that speaks OpenAI's
+API. `coco_accuracy.py` scores any detector with this input and output. `plug_power.py` measures any command.
+
+`test-k3-bench.py` runs the benchmarks against fake llama.cpp programs, a fake plug and a fake ObservANT. It does not
+cover `coco_accuracy.py`, `k3-ai-cores.sh` and `k3-llama.sh`.

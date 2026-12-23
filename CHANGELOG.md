@@ -5,6 +5,20 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-22 — two complete benchmarks for the SpacemiT K3
+
+- **Computer vision.** `k3-ai-cores.sh` now also measures the energy per picture, the slowest runs and the heat.
+  `coco_accuracy.py` checks the same model on COCO's photos: half precision on the A100 cores costs 0.1 points
+  (`docs/source/camera-performance.md`, *The K3's AI cores*).
+- **A language model as an agent.** `agent.sh` starts a second ObservANT with an invented visit log, asks its agent 26
+  questions and checks each answer against the log. `k3-llama.sh` builds llama.cpp for both kinds of K3 cores, and
+  `k3_llm.py` measures its speed and energy (`docs/source/k3-benchmarks.md`).
+- **Data to reuse.** Every script adds its rows to a CSV file, and `bench_table.py` prints the tables of the docs from
+  them. The measured files are in `docs/source/data/`. A test fails when a page and its file differ.
+- **Slides and a video script.** `slides/spacemit-k3/` holds a PowerPoint deck in Markdown about the board and both
+  benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
+  decks*).
+
 ### 2026-12-22 — the generated localizations follow Flutter 3.50.2
 
 - `lib/l10n/app_localizations.dart` is the file Flutter 3.50.2 writes. Before, `flutter pub get` on the next CI image

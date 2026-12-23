@@ -123,13 +123,28 @@ what the owner's goal still lacks.
   of a core, so the time is not worth the cats. `fps = 15` in a board's `observant.toml`
   still halves the capture cost at once, at a less smooth stream. Blocked on the owner: 15 fps
   or not.
-- [b] **ObservANT on the K3's AI cores** (L, ★★). At best the model needs 100 ms there against 232 ms on the X100 cores
+- [b] **ObservANT on the K3's AI cores** (L, ★★). At best the model needs 100 ms there against 236 ms on the X100 cores
   (`docs/source/camera-performance.md` § *The K3's AI cores*). Our ONNX Runtime runs there too, but needs 719 ms. It has
   no code for SpacemiT's AI instructions. SpacemiT's provider has it. The published 2.0.9 loads only into SpacemiT's own
   1.24.2 build. The next one is to load into an unchanged 1.31.1 as a plugin, and the hub pins that version. Then the
   hub's riscv64 image can take it like its other plugin providers. Meanwhile, run the A100 cores for a day on the board,
   since another owner reports stalls under long load. Done when the service on the K3 reports a `model_ms` near 100 with
   the same visits. Blocked on SpacemiT: it has not published the plugin.
+- [b] **The K3's language models with the A100 cores' scratch memory** (S, ★). llama.cpp has faster attention code for
+  this memory, but it needs SpacemiT's `libspine_tcm.so` from the package `spacemit-tcm`. The values in
+  `docs/source/k3-benchmarks.md` are without it. The agent could gain the most, because its texts are long. Done when the
+  page has `agent.sh` values with and without the library. Blocked on the owner: the download to the board.
+- [ ] **ObservANT's agent takes a short list for "no visits"** (S, ★★). On the A100 cores, 7 of the 25 wrong
+  answers in `docs/source/data/k3-llm-agent.csv` found no visits, although the log has them. OxidANT's `visits` tool
+  (`crates/observant/src/ask_tools.rs`) lists the last `days` times 24 hours and does not mention older visits. Its
+  answer needs its first day and the number of older visits. Done when `scripts/linux/observant/bench/agent.sh` gets no
+  such answer from the same models.
+- [ ] **ObservANT's agent reads its instructions again for most questions** (S, ★★). OxidANT writes the current minute
+  into the system text (`crates/observant/src/ask.rs`), and Qwen3's template puts the tools behind it. So llama.cpp
+  cannot keep the 1000 tokens that follow. On the K3's A100 cores this costs 15 s: question 17 in
+  `docs/source/data/k3-llm-agent.csv` took 30 s, and question 18, asked in the same minute, took 7 s. Put the time and
+  the view into the question's own message. Done when `scripts/linux/observant/bench/agent.sh` needs under 25 s per
+  question with Qwen3 4B on the A100 cores.
 - [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
   at every thread count. Only the K3 was measured that way. Done when `docs/source/camera-performance.md` § *Comparing
   boards fairly* has a Pi 5 and a Pi 4 row from the same release. Two switches of ONNX Runtime are off in the hub's build

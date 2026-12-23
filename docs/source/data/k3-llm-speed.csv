@@ -1,0 +1,15 @@
+model,build,cores,threads,test,tokens,tokens_per_second,stddev,watts,joules_per_token,celsius
+Qwen3 4B,llama-ai,A100,8,read,512,75.73,0.03,24.7,0.326,44
+Qwen3 4B,llama-ai,A100,8,write,128,9.68,0.07,24.4,2.52,44
+Qwen3 4B,llama-ai,X100,8,read,512,47.38,1.99,25.1,0.53,48
+Qwen3 4B,llama-ai,X100,8,write,128,5.79,0.0,24.0,4.142,48
+Qwen3.5 2B,llama-ai,A100,8,read,512,89.86,0.32,21.2,0.236,43
+Qwen3.5 2B,llama-ai,A100,8,write,128,14.97,0.17,22.4,1.497,43
+Qwen3.5 2B,llama-ai,X100,8,read,512,61.07,0.89,23.8,0.39,48
+Qwen3.5 2B,llama-ai,X100,8,write,128,9.44,0.46,23.2,2.458,48
+Qwen3.5 2B,llama-rvv,X100,8,read,512,34.22,0.76,24.0,0.701,50
+Qwen3.5 2B,llama-rvv,X100,8,write,128,8.88,0.08,24.5,2.758,50
+LFM2.5 8B-A1B,llama-ai,A100,8,read,512,82.35,0.01,25.6,0.311,43
+LFM2.5 8B-A1B,llama-ai,A100,8,write,128,19.52,0.36,22.5,1.153,43
+LFM2.5 8B-A1B,llama-ai,X100,8,read,512,64.44,4.09,25.2,0.391,47
+LFM2.5 8B-A1B,llama-ai,X100,8,write,128,12.4,0.03,23.0,1.854,47
