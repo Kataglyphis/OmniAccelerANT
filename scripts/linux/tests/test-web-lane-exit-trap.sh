@@ -46,7 +46,7 @@ export_toolchain_env() { :; }
 check_flutter_launcher_artifacts() { :; }
 run_flutter_common_checks() { :; }
 EOF
-printf 'omni_web_app_build() { :; }\n' > "${sandbox}/scripts/linux/lib/web-app-build.sh"
+printf 'omni_web_app_build() { :; }\nomni_observant_page() { :; }\n' > "${sandbox}/scripts/linux/lib/web-app-build.sh"
 printf '#!/usr/bin/env bash\nexit "${WEB_LANE_SMOKE_RC:-0}"\n' > "${work}/smoke.sh"
 printf '#!/usr/bin/env bash\nexit "${WEB_LANE_BROWSER_RC:-0}"\n' > "${sandbox}/scripts/linux/check-web-browser.sh"
 # sccache's --show-stats would start a real server; flutter only answers doctor.

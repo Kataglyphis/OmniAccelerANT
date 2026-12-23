@@ -6,8 +6,6 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../lib/ci-lane-libs.sh"
 # shellcheck source=scripts/linux/lib/web-app-build.sh
 source "$SCRIPT_DIR/../lib/web-app-build.sh"
-# shellcheck source=scripts/linux/observant/lib/locked-model.sh
-source "$SCRIPT_DIR/../observant/lib/locked-model.sh"
 
 usage() {
   omni_ci_usage ci-container-run-web-linux arch-required flutter-dir-image strict-checks run-codeql-refused help

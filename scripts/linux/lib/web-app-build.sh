@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 # The web app with its Rust wasm core, for the web lane and the docs site's /app/; needs container-steps.sh, run from the repo root.
+# shellcheck source=scripts/linux/observant/lib/locked-model.sh
+source "$(dirname "${BASH_SOURCE[0]}")/../observant/lib/locked-model.sh"
 
 # omni_vision_core_web <dir>: OxidANT's vision_core as wasm with its JS glue, contract-checked against native by OxidANT's script.
 omni_vision_core_web() {

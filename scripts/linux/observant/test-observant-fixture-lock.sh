@@ -35,7 +35,7 @@ bash "${script_dir}/package-observant.sh" --web-root "${web_root}" --producer "$
 
 failed=0
 check() {
-  local what="$1" listing="$2" prefix="$3" suffix
+  local what="$1" listing="$2" prefix="$3" suffix outside_page
   for suffix in models/${fixture}.onnx share/doc/${package}/${fixture}.LICENSE share/doc/${package}/${fixture}.NOTICE; do
     if ! grep -qF -e "${prefix}${suffix}" <<<"${listing}"; then
       printf 'FAIL %s: no %s\n' "${what}" "${prefix}${suffix}" >&2
@@ -43,7 +43,8 @@ check() {
     fi
   done
   # The page keeps its own models: the web lane mirrors them before any packager runs.
-  if grep -vF -e "${prefix}web/" <<<"${listing}" | grep -qF -e "${shipped}"; then
+  outside_page="$(grep -vF -e "${prefix}web/" <<<"${listing}")"
+  if grep -qF -e "${shipped}" <<<"${outside_page}"; then
     printf 'FAIL %s: carries %s\n' "${what}" "${shipped}" >&2
     failed=1
   fi
