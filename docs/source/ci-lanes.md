@@ -48,7 +48,7 @@ debugger.
 | `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |
 | `nightly.yml` | Tier 2: the heavy lanes when `develop` moved, then `Nightly verdict` |
 | `codeql.yml` | CodeQL for `actions` and `c-cpp` through the hub's reusable workflow, weekly and on `main` |
-| `docs.yml` | Builds the docs site nightly and publishes it from `main` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
+| `docs.yml` | Builds the docs site nightly and publishes it from `main`; publishes the develop demo on every push to `develop` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
 | `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`, `code-quality-report.yml` | The quality lanes below |
 | `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |
 | `python-refactor.yml` | An on-demand preview that publishes nothing |

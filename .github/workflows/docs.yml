@@ -1,14 +1,14 @@
-# The API docs site and the browser app at /app/ through the hub's build-docs.yml (docs/source/browser-port.md § Hosting).
+# The docs site with the stable demo at /app/ from main, and the demo at /develop/app/ from develop, through the hub's build-docs.yml (docs/source/browser-port.md § Hosting).
 name: Docs · build + publish
 
 # Least privilege: the reusable workflow reads the repository and publishes with its own FTP secrets.
 permissions:
   contents: read
 
-# Nightly builds develop's site and main publishes; no PR job, as the site has no Sphinx conf and linux-x64 analyzes the Dart it renders.
+# Nightly builds develop's site and main publishes it; a push to develop publishes only its demo; no PR job, as the site has no Sphinx conf and linux-x64 analyzes the Dart it renders.
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "develop"]
   workflow_dispatch:
   workflow_call:
 
@@ -18,6 +18,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   docs:
+    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
     uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
     with:
       # The first upload of a moved API reference is thousands of files, and a cut-off upload starts over.
@@ -33,6 +34,24 @@ jobs:
       # After each publish the hub checks /app/ live: headers, a clean boot, every published file, the models' bytes.
       live-url: https://kataglyphisinferenceengine.jonasheinle.de
       link-allow: docs/site-links.allow
+    secrets:
+      FTP_SERVER: ${{ secrets.SERVER }}
+      FTP_USERNAME: ${{ secrets.USERNAME }}
+      FTP_PASSWORD: ${{ secrets.PW }}
+
+  # Bleeding edge on purpose: no await-green, so a red develop still publishes. Its own server-dir keeps its own sync state.
+  develop-demo:
+    if: github.ref != 'refs/heads/main' && github.event_name != 'schedule'
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
+    with:
+      publish-timeout-minutes: 180
+      command: bash scripts/linux/build-docs-site.sh --develop
+      site-dir: .docs-markdown/develop
+      site-name: develop-demo
+      server-dir: develop
+      isolated-apps: app
+      live-url: https://kataglyphisinferenceengine.jonasheinle.de/develop
+      link-allow: docs/develop-demo-links.allow
     secrets:
       FTP_SERVER: ${{ secrets.SERVER }}
       FTP_USERNAME: ${{ secrets.USERNAME }}
