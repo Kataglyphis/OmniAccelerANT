@@ -19,6 +19,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the K3 power test no longer depends on the machine's load
+
+- The fake `llama-bench` waits before it lowers the load. On a busy machine one reading of the next phase counted as
+  the last one's power, so the suite failed in 2 of 14 runs.
+
 ### 2026-12-23 — the Linux program is hardened like its plugin
 
 - `omni_accelerant` takes ANTfrastructure's `Hardening.cmake`: a stack protector, eager binding and
