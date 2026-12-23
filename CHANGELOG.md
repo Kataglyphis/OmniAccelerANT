@@ -5,12 +5,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-### 2026-12-23 — the web console capture runs for the first time
-
-- The CI image has Playwright since 23 December, so the capture no longer skips. It failed on the Stream page's
-  signalling server, which its plain file server does not have; that error is now expected. It asked for WebKit too,
-  which the image leaves out on purpose. It runs in Chromium and Firefox.
-
 ### 2026-12-23 — the Android lanes run in the Android image
 
 - The CI image of 23 December no longer carries the Android SDK, so the APK lane stopped with "No Android SDK found".
@@ -374,6 +368,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   Windows presets keep every resolved value: the hub's preset census and CMake's own cache are the same as before.
 - The nine `linux-*` presets are gone, with the build, test, package and workflow presets on them. Nothing used them,
   since Flutter builds Linux from `linux/`.
+
+### 2026-12-23 — the web console capture runs for the first time
+
+- The CI image has Playwright since 23 December, so the capture no longer skips. It failed on the Stream page's
+  signalling server, which its plain file server does not have; that error is now expected. It asked for WebKit too,
+  which the image leaves out on purpose. It runs in Chromium and Firefox.
+  The hub's capture now also lets a page finish loading, because Firefox reported the fetches it cut off.
 
 ### 2026-12-21 — the MSI size reader is the hub's
 
