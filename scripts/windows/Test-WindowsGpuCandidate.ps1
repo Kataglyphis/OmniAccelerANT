@@ -14,13 +14,5 @@ Import-BuildModule @('WindowsTargetArch.Common', 'WindowsOrtProvenance.Common', 
 Assert-WindowsGpuDelivery -SourceDir $runner -DestinationDir $runner -Provider $Provider
 $null = Assert-DirectoryTargetArch -Path $runner -Arch 'amd64' -MinCount 50 -Context 'Windows GPU candidate'
 Assert-NativeLicenseCoverage -Path $runner -RepoRoot $workspace
-Assert-PackageLicense -Path $runner -Pattern '*flutter_assets/NOTICES.Z' -LicensePath (Join-Path $workspace 'LICENSE')
-foreach ($asset in @(Get-ThirdPartyLicenseAsset -RepoRoot $workspace)) {
-    $source = Join-Path $workspace $asset
-    $delivered = Join-Path (Join-Path $runner 'data\flutter_assets') $asset
-    if (-not (Test-Path -LiteralPath $delivered -PathType Leaf) -or
-        (Get-FileHash -LiteralPath $source -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $delivered -Algorithm SHA256).Hash) {
-        throw "GPU runner has missing or changed license inventory: $asset"
-    }
-}
+Assert-AppFolderLicense -Path $runner -RepoRoot $workspace -Notice 'data/flutter_assets/NOTICES.Z'
 Write-Host "Windows $Provider runner passed architecture, license and stamped ORT checks."

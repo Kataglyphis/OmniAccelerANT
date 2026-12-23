@@ -536,9 +536,9 @@ Owned elsewhere:
   contract says the classic CUDA append is gone on the new NVIDIA image (hub CON256 f), and the published
   `:latest-nvidia` is still the old one. Blocked on that image and on an OxidANT pin that registers the CUDA plugin.
   Then, here: the `cuda` row of `omni_linux_ort_modules` (`rust_builder/linux/ort-device.cmake`),
-  `select_gpu_runtime` and `require_gpu_module_set` (`scripts/linux/lib/bundle-runtime.sh`), the module lists of
-  `check-gpu-image-runtime.sh` and `verify-gpu-candidate.sh`, the ONNX Runtime row of
-  `scripts/licenses/native-components.json`, and their fixtures. Done when an NVIDIA candidate builds on the new
+  `select_gpu_runtime` and `require_gpu_module_set` (`scripts/linux/lib/bundle-runtime.sh`), the module list of
+  `check-gpu-image-runtime.sh`, the ONNX Runtime row of `scripts/licenses/native-components.json`, and their
+  fixtures. Done when an NVIDIA candidate builds on the new
   image and its package checks pass.
 
 ## Open — oxidation roadmap

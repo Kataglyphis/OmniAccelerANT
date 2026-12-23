@@ -29,6 +29,7 @@ import json, sys, time, pathlib
 load = pathlib.Path({load!r})
 def phase(number, warmup, run, watts):
     print(f"llama-bench: benchmark {{number}}/2: starting", file=sys.stderr, flush=True)
+    time.sleep(0.3)  # The tool ends the last test at this line, so on a busy machine a sooner change would count as its power.
     load.write_text(str(watts))
     for step in (warmup, run):
         print(f"llama-bench: benchmark {{number}}/2: {{step}}", file=sys.stderr, flush=True)

@@ -44,7 +44,7 @@ param(
 
 $repoRoot = Get-EntryRepoRoot
 Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common',
-    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsAppInstallers.Common', 'WindowsMsiLicense.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common')
+    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsAppInstallers.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common')
 
 $package = 'omni-observant'
 if (-not $ModelsLock) { $ModelsLock = Join-Path $repoRoot 'third_party\OxidANT\resources\models\models.lock' }
@@ -182,9 +182,10 @@ Replace it with a model of your choice through 'model' in %ProgramData%\omni-acc
 $final = "C:\observant-out\$package"
 $payload = New-OrtProvenPayload -ExePath (Join-Path $stage (Split-Path $Producer -Leaf)) -Destination $final `
     -IncludeDirectory @('lib', 'libexec', 'models', 'web', 'share')
-$ortLicenses = Copy-OrtWheelLicenses -OrtDll (Join-Path $final 'onnxruntime.dll') -WheelDir (Get-OrtChainWheelStore) -Destination $final
+$null = Copy-OrtWheelLicenses -OrtDll (Join-Path $final 'onnxruntime.dll') -WheelDir (Get-OrtChainWheelStore) -Destination $final
+$null = Copy-MsvcRuntimeNotice -Root $final
 $plan = New-AppInstallerPlan -AppDir $final -Arch $packageArch -OutBase (Join-Path $OutDir "$package-$Version-windows-$packageArch") `
-    -WorkDir 'C:\observant-out' -RepoRoot $repoRoot -Notice '*web/assets/NOTICES' -OrtLicenseDirectory $ortLicenses
+    -WorkDir 'C:\observant-out' -RepoRoot $repoRoot -Notice 'web/assets/NOTICES'
 $fileCount = @(Get-ChildItem $final -Recurse -File).Count
 $sizeMb = [math]::Round((Get-ChildItem $final -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
 Write-Host "bundle: $fileCount files, $sizeMb MB, ORT proved: $($payload.LoadsOrt)"
@@ -193,7 +194,7 @@ $null = New-Item -ItemType Directory -Force -Path $OutDir
 $zip = Join-Path $OutDir "$package-$Version-windows-$packageArch.zip"
 if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }
 Compress-Archive -Path $final -DestinationPath $zip
-Assert-OrtWheelLicensesInPackage -Path $zip -LicenseDirectory $ortLicenses -Format archive -ArchivePrefix $package
+Assert-AppInstallerLicense -Plan $plan -Path $zip -Prefix "$package/"
 Write-Host "wrote $zip"
 
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')

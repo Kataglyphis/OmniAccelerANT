@@ -19,6 +19,71 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the K3 power test no longer depends on the machine's load
+
+- The fake `llama-bench` waits before it lowers the load. On a busy machine one reading of the next phase counted as
+  the last one's power, so the suite failed in 2 of 14 runs.
+
+### 2026-12-23 — the Linux program is hardened like its plugin
+
+- `omni_accelerant` takes ANTfrastructure's `Hardening.cmake`: a stack protector, eager binding and
+  `_FORTIFY_SOURCE=3`. The plugin has had them since November, the program did not.
+- The native lane grades both files in the release bundle.
+
+### 2026-12-23 — the tests' stand-in GPU image comes from ANTfrastructure
+
+- The Windows GPU tests build their ONNX Runtime install and wheel with ANTfrastructure's fixture. They test what
+  `WindowsGpuBuild.Common` decides itself; ANTfrastructure tests the comparison with the wheel.
+
+### 2026-12-23 — the licence texts of the Rust crates come from OxidANT
+
+- The licence list reads OxidANT's reviewed policy and texts, and `scripts/licenses/cargo-policy.json` holds only the
+  eight crates missing there. Before, 32 crates were kept in both repositories, so each update had to be entered twice.
+- `ring` and `dart-sys` had texts in OxidANT's packages that the app's list lacked. It carries them now.
+
+### 2026-12-23 — ANTfrastructure checks the finished Linux GPU packages
+
+- `verify-gpu-candidate.sh` names the places of the app's files, and ANTfrastructure's `verify-gpu-packages.sh` opens and
+  checks the tarball, the DEB and the AppImage. A dangling ONNX Runtime link in a package is refused now.
+- The suite packs its stand-ins with ANTfrastructure's fixture. The check of the image has a suite of its own.
+
+### 2026-12-23 — the GPU installers are searched for stray ONNX Runtime DLLs
+
+- The packager checks the finished MSI and MSIX with ANTfrastructure's `Assert-PackagePayload`. It compares every listed
+  file and refuses an ONNX Runtime or DirectML DLL in any other folder. Before, only the provider DLLs beside the
+  program were counted.
+
+### 2026-12-23 — ANTfrastructure installs the Flatpak for its start test
+
+- The start test of the app's Flatpak installs it with ANTfrastructure's function, which brings the D-Bus that a
+  container lacks. A bundle that cannot be installed fails the lane as before.
+
+### 2026-12-23 — the script suites run through ANTfrastructure
+
+- The rules that find the script suites and name their lanes moved to ANTfrastructure, and every repository uses them
+  now. The suites run side by side, each with its own temp folder and a time limit. On Windows the push hook runs them
+  in the CI image. Before, it skipped them there.
+
+### 2026-12-23 — the container-guard test starts the lane scripts
+
+- The test that every lane entry refuses a host run starts each script now, through ANTfrastructure's
+  `t_assert_container_only`. Before, it searched them for the call.
+
+### 2026-12-22 — one licence check for every package
+
+- Windows: every licence text of the app folder must be in the ZIP, the MSI and the MSIX. Before, ObservANT's ZIP was
+  checked for ONNX Runtime's texts only, and the CPU packages never for the detector model's terms.
+- ObservANT ships the Visual C++ runtime's terms in `licenses/msvc-runtime/`. They were missing. The app has had them
+  since November.
+- The app's and ObservANT's packagers check each format with ANTfrastructure's `verify-package-licenses.sh`. The
+  AppImage had its own path, which unpacked the image again for each of its nine texts. Now two calls do.
+- The packager names the file it wrote. `package_with_project_license` no longer works out four file names itself.
+
+### 2026-12-22 — the Windows detector parity check is the hub's
+
+- `check_gpu_detector_parity.py` names the app's executable and its command line. ANTfrastructure's
+  `check_detector_parity.py` checks the package's model files, photo, runtime and adapter and makes the runs.
+
 ### 2026-12-22 — the generated localizations follow Flutter 3.50.2
 
 - `lib/l10n/app_localizations.dart` is the file Flutter 3.50.2 writes. Before, `flutter pub get` on the next CI image

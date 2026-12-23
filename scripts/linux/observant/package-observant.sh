@@ -317,8 +317,8 @@ if ! APPIMAGE_EXTRACT_AND_RUN=1 NO_APPSTREAM=1 ARCH="$(uname -m)" \
   printf 'appimagetool failed for %s\n' "${appimage_file}" >&2
   exit 1
 fi
-verify_flutter_appimage_license "${appimage_file}" "$(uname -m)" 'web/assets/NOTICES'
-verify_ort_wheel_appimage_licenses "${appimage_file}" "${bundle}" "$(uname -m)" .
+verify_flutter_package_license "${appimage_file}" '*web/assets/NOTICES'
+verify_ort_wheel_package_licenses "${appimage_file}" "${bundle}" .
 
 # The packaged runtime has no rpicam-vid, so Flatpak keeps the USB-camera entrypoint.
 package_observant_flatpak() {

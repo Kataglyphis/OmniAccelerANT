@@ -25,21 +25,21 @@ BeforeAll {
     function Assert-PackagerLicenseWiring([string] $Relative, [string] $Notice, [string] $OrtSource, [string] $OrtText) {
         $ast = Get-SiblingScriptAst $Relative
         $plan = @(Get-TestAstCommands -Ast $ast -Name 'New-AppInstallerPlan')
-        Get-CommandTextCount $plan -Contains "-Notice '$Notice'", '-RepoRoot $repoRoot', '-OrtLicenseDirectory $ortLicenses' | Should -Be 1
+        Get-CommandTextCount $plan -Contains "-Notice '$Notice'", '-RepoRoot $repoRoot' | Should -Be 1
+        # The plan lists the folder's texts, so ONNX Runtime's are there and proved before it.
         $source = @(Get-TestAstCommands -Ast $ast -Name $OrtSource)
         Get-CommandTextCount $source -Contains $OrtText | Should -Be 1
+        Test-CommandAfter $plan[0] $source[0] | Should -Be $true
         Get-ScriptCommandCount $ast 'Copy-OrtWheelLicenses' | Should -Be ([int]($OrtSource -eq 'Copy-OrtWheelLicenses'))
         $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppInstallerLicense')
-        $checks.Count | Should -Be 2
         foreach ($installer in 'Msi', 'Msix') {
             $built = @(Get-TestAstCommands -Ast $ast -Name "New-App$installer")
             $check = @($checks | Where-Object { $_.Extent.Text -ceq "Assert-AppInstallerLicense -Plan `$plan -Path `$plan.$installer" })
             "$($built.Count) $($check.Count)" | Should -Be '1 1'
             Test-CommandAfter $check[0] $built[0] | Should -Be $true
         }
-        # Only the shared check verifies an installer; ObservANT's zip keeps its own ONNX Runtime check.
-        foreach ($name in 'Assert-MsiPackageLicense', 'Assert-PackageLicense', 'Assert-ThirdPartyLicensePackage') { Get-ScriptCommandCount $ast $name | Should -Be 0 }
-        Get-ScriptCommandCount $ast 'Assert-OrtWheelLicensesInPackage' | Should -Be ([int]($OrtSource -eq 'Copy-OrtWheelLicenses'))
+        # Only the shared check verifies a package.
+        foreach ($name in 'Assert-PackageLicenses', 'Assert-MsiPackageLicense', 'Assert-PackageLicense', 'Assert-OrtWheelLicensesInPackage') { Get-ScriptCommandCount $ast $name | Should -Be 0 }
     }
     function Assert-GpuPackageByteCheck {
         $ast = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\Package-OmniAccelerANT.ps1')
@@ -52,14 +52,10 @@ BeforeAll {
         $text.Contains("[ValidateSet('cpu', 'cuda', 'directml')][string]`$OrtProvider = 'cpu'") | Should -Be $true
         $text.Contains("Resolve-BuildModule -Name 'WindowsPackageBinary.Common'") | Should -Be $true
         $text.Contains('"$base-$vendor"') | Should -Be $true
-        Get-ScriptCommandCount $ast 'Get-WixSourceFileId' | Should -Be 1
-        $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-PackageBinary')
+        $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-PackagePayload')
         $checks.Count | Should -Be 2
-        Get-CommandTextCount $checks -Contains '"$base.msi"', '-Member $gpuMsiIds', '-SourcePath $gpuPaths' | Should -Be 1
-        Get-CommandTextCount $checks -Contains '"$base.msix"', '-Member $gpuFiles', '-SourcePath $gpuPaths' | Should -Be 1
-        $inventories = @(Get-TestAstCommands -Ast $ast -Name 'Assert-PackageOrtProviderSet')
-        $inventories.Count | Should -Be 2
-        Get-CommandTextCount $inventories -Contains '-RootDirectoryId APPLICATIONFOLDER' | Should -Be 1
+        Get-CommandTextCount $checks -Contains '"$base.msi"', '-File $gpuFiles', '-MsiRoot APPLICATIONFOLDER -MsiRootName $identity.ProductName' | Should -Be 1
+        Get-CommandTextCount $checks -Contains '"$base.msix"', '-File $gpuFiles' | Should -Be 1
         $proofs = @(Get-TestAstCommands -Ast $ast -Name 'Assert-WindowsInstallerCandidate')
         $proofs.Count | Should -Be 3
         Test-CommandAfter $proofs[1] $checks[0] | Should -Be $true
@@ -153,12 +149,17 @@ Describe 'Installer shared Windows checks' {
         Assert-TestAstCommand -Command $calls -Text 'Initialize-BuildDirectory -Path @($signing, $stage) -Empty'
     }
 
-    It 'checks both installers of both packagers through one plan and the shared licence check (mutation)' {
+    It 'checks every package of both packagers through one plan and the shared licence check (mutation)' {
         # The host-side app packager takes the texts the image build matched and stamped; ObservANT packs in the image.
-        Assert-PackagerLicenseWiring -Relative 'Package-OmniAccelerANT.ps1' -Notice '*flutter_assets/NOTICES.Z' -OrtSource 'Resolve-RunnerOrtLicense' -OrtText '-RunnerDir $AppDir'
-        Assert-PackagerLicenseWiring -Relative 'observant/Package-ObservANT.ps1' -Notice '*web/assets/NOTICES' -OrtSource 'Copy-OrtWheelLicenses' -OrtText 'Get-OrtChainWheelStore'
-        $zip = @(Get-TestAstCommands -Ast (Get-SiblingScriptAst 'observant/Package-ObservANT.ps1') -Name 'Assert-OrtWheelLicensesInPackage')
-        Assert-TestAstCommand -Command $zip -Text 'Assert-OrtWheelLicensesInPackage -Path $zip -LicenseDirectory $ortLicenses -Format archive -ArchivePrefix $package'
+        Assert-PackagerLicenseWiring -Relative 'Package-OmniAccelerANT.ps1' -Notice 'data/flutter_assets/NOTICES.Z' -OrtSource 'Resolve-RunnerOrtLicense' -OrtText '-RunnerDir $AppDir'
+        Assert-PackagerLicenseWiring -Relative 'observant/Package-ObservANT.ps1' -Notice 'web/assets/NOTICES' -OrtSource 'Copy-OrtWheelLicenses' -OrtText 'Get-OrtChainWheelStore'
+        $observant = Get-SiblingScriptAst 'observant/Package-ObservANT.ps1'
+        $zip = @(Get-TestAstCommands -Ast $observant -Name 'Assert-AppInstallerLicense' | Where-Object { $_.Extent.Text -match '-Path \$zip' })
+        Assert-TestAstCommand -Command $zip -Text 'Assert-AppInstallerLicense -Plan $plan -Path $zip -Prefix "$package/"'
+        # The image's Visual C++ runtime ships in the folder, and its notice has to be there before the plan lists the texts.
+        $notice = @(Get-TestAstCommands -Ast $observant -Name 'Copy-MsvcRuntimeNotice')
+        Assert-TestAstCommand -Command $notice -Text 'Copy-MsvcRuntimeNotice -Root $final'
+        Test-CommandAfter @(Get-TestAstCommands -Ast $observant -Name 'New-AppInstallerPlan')[0] $notice[0] | Should -Be $true
     }
 
     It 'gives the x64 host packager a real Python before its native-license gate (mutation)' {

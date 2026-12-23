@@ -10,18 +10,10 @@
  {
   "id": "consumer.omni-ort-archive",
   "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "  verify_ort_wheel_package_licenses \"$output\" \"$bundle\" \"$prefix\"",
+  "find": "  verify_ort_wheel_package_licenses \"$APP_PACKAGING_ARTIFACT\" \"$bundle\" \"$APP_PACKAGING_PREFIX\"",
   "replace": "  return 0",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "Every built tar, deb and flatpak retains the original notices."
- },
- {
-  "id": "consumer.omni-ort-appimage",
-  "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "      verify_ort_wheel_appimage_licenses \"$output\" \"$bundle\" \"$arch\" \"usr/lib/${package}\"",
-  "replace": "      return 0",
-  "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
-  "why": "The built AppImage retains the original notices."
  },
  {
   "id": "consumer.observant-ort-stage",
@@ -50,7 +42,7 @@
  {
   "id": "consumer.observant-ort-appimage",
   "target": "scripts/linux/observant/package-observant.sh",
-  "find": "verify_ort_wheel_appimage_licenses \"${appimage_file}\" \"${bundle}\" \"$(uname -m)\" .",
+  "find": "verify_ort_wheel_package_licenses \"${appimage_file}\" \"${bundle}\" .",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The ObservANT AppImage checks both original notices."
@@ -82,7 +74,7 @@
  {
   "id": "consumer.omni-license-verifier",
   "target": "scripts/linux/lib/flutter-package-license.sh",
-  "find": "  python3 \"$verifier\" \"$artifact\" \"${_license_args[@]}\"",
+  "find": "  bash \"$verifier\" \"$package\" \"${rules[@]}\"",
   "replace": "  return 0",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
@@ -90,16 +82,8 @@
  {
   "id": "consumer.omni-archive-license",
   "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "  verify_flutter_package_license \"$output\" '*flutter_assets/NOTICES.Z'",
+  "find": "  verify_flutter_package_license \"$APP_PACKAGING_ARTIFACT\" '*flutter_assets/NOTICES.Z'",
   "replace": "  return 0",
-  "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
-  "why": "The Flutter artifact and launcher checks must remain effective."
- },
- {
-  "id": "consumer.omni-appimage-license",
-  "target": "scripts/linux/lib/packaging-common.sh",
-  "find": "      verify_flutter_appimage_license \"$output\" \"$arch\" \"usr/lib/${package}/data/flutter_assets/NOTICES.Z\"",
-  "replace": "      return 0",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
  },
@@ -138,7 +122,7 @@
  {
   "id": "consumer.observant-appimage-license",
   "target": "scripts/linux/observant/package-observant.sh",
-  "find": "verify_flutter_appimage_license \"${appimage_file}\" \"$(uname -m)\" 'web/assets/NOTICES'",
+  "find": "verify_flutter_package_license \"${appimage_file}\" '*web/assets/NOTICES'",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
@@ -200,6 +184,22 @@
   "why": "A vendored license text is pinned by its digest."
  },
  {
+  "id": "consumer.omni-cargo-policy-base",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "    return ours | {\"packages\": base[\"packages\"] | ours[\"packages\"]}",
+  "replace": "    return ours",
+  "test": "python3 scripts/licenses/tests/test_workspace_license.py",
+  "why": "OxidANT's reviewed crate texts are the base of the app's list."
+ },
+ {
+  "id": "consumer.omni-cargo-policy-input",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "    \"third_party/OxidANT/packaging/cargo-license-policy.json\",\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
+  "why": "A crate text that changes in OxidANT makes the committed list stale."
+ },
+ {
   "id": "consumer.omni-native-coverage",
   "target": "scripts/licenses/check-native-coverage.py",
   "find": "            missing.append(name)",
@@ -218,8 +218,8 @@
  {
   "id": "consumer.omni-third-party-assets",
   "target": "scripts/linux/lib/flutter-package-license.sh",
-  "find": "  printf '%s\\n%s\\n' \"$1=${KATAGLYPHIS_REPO_ROOT}/LICENSE\" \"$requires\"",
-  "replace": "  printf '%s\\n' \"$1=${KATAGLYPHIS_REPO_ROOT}/LICENSE\"",
+  "find": "    printf '%s=%s\\n' \"${notices%NOTICES*}${asset}\" \"${KATAGLYPHIS_REPO_ROOT}/${asset}\"",
+  "replace": "    :",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "Every package carries the third-party inventory assets."
  },
@@ -302,70 +302,6 @@
   "replace": "stem: 'UNKNOWN',",
   "test": "python3 -I scripts/linux/verify-frb-bindings.py third_party/OxidANT/Cargo.toml --dart lib/src/rust/frb_generated.dart --rust third_party/OxidANT/src/frb_generated.rs",
   "why": "The push gate refuses a loader stem the Rust library does not build."
- },
- {
-  "id": "consumer.omni-suite-none-found",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "if [ \"${discovered}\" -eq 0 ]; then",
-  "replace": "if false; then",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "Discovering no suite must fail the native lane, not pass over nothing."
- },
- {
-  "id": "consumer.omni-suite-unreferenced",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "if [ \"${unreferenced}\" -gt 0 ]; then",
-  "replace": "if false; then",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A suite whose declared runner does not name it must fail the inventory."
- },
- {
-  "id": "consumer.omni-suite-runner-names-it",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "grep -qF -e \"${suite##*/}\" \"${root}/${runner}\"",
-  "replace": "true",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A declared runner counts only when it names the suite."
- },
- {
-  "id": "consumer.omni-suite-native-set",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "[ -z \"$(suite_inventory_runner \"${root}/${suite}\")\" ]",
-  "replace": "true",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A suite that names another runner must leave the native set."
- },
- {
-  "id": "consumer.omni-suite-glob",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "'scripts/windows/tests/test[-_]*.py'",
-  "replace": "'scripts/windows/tests/none[-_]*.py'",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "Windows Python suites belong to the discovered set."
- },
- {
-  "id": "consumer.omni-suite-status",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "*.sh) bash \"${root}/${suite}\" ;;",
-  "replace": "*.sh) bash \"${root}/${suite}\" || true ;;",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A failing suite's status must reach its gate."
- },
- {
-  "id": "consumer.omni-suite-lane-gate",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "run_gate \"suite inventory\" suite_inventory_report \"${root}\"",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The lane and the push hook must run the inventory as a gate."
- },
- {
-  "id": "consumer.omni-suite-lane-loop",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "done < <(suite_inventory_native \"${root}\")",
-  "replace": "done < /dev/null",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The lane and the push hook must run every discovered native suite."
  },
  {
   "id": "consumer.omni-detect-check-photo",
@@ -476,16 +412,8 @@
   "target": "scripts/linux/ci/lane-native-linux.sh",
   "find": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh --lane",
   "replace": ":",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
+  "test": "bash scripts/linux/tests/test-ci-options.sh",
   "why": "The native lane must run the script suites through the file the push hook runs."
- },
- {
-  "id": "consumer.omni-suite-runner-own-tree",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "root=\"$(cd \"${_pre_push_dir}/../..\" && pwd)\"",
-  "replace": "root=\"${KATAGLYPHIS_REPO_ROOT}\"",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The runner grades the tree it lies in, not the root a lane exported."
  },
  {
   "id": "consumer.omni-amd-census-library-path",
@@ -544,34 +472,26 @@
   "why": "An AMD bundle must carry the plugin's licence texts and provenance."
  },
  {
-  "id": "consumer.omni-package-runtime-proof",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  ort_package_verify_gpu_tree --plugin-notices \"$bundle/licenses/onnxruntime-ep-amdgpu\" \\\n",
-  "replace": "  : \\\n",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "Every finished package's runtime, plugin module and texts go through the hub's proof."
- },
- {
   "id": "consumer.omni-amd-package-texts-are-the-images",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  ort_package_verify_gpu_tree --plugin-notices \"$bundle/licenses/onnxruntime-ep-amdgpu\" \\\n",
-  "replace": "  ort_package_verify_gpu_tree \\\n",
+  "find": " --plugin-notices licenses/onnxruntime-ep-amdgpu",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "A finished AMD package's plugin texts must be the image's."
  },
  {
   "id": "consumer.omni-package-model-is-the-locked-one",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "  python3 -I \"$hub/../../shared/python/verify_locked_files.py\" --root \"$GPU_PACKAGE_ROOT\" \\\n",
-  "replace": "  : \\\n",
+  "find": "  --models data/resources/models --lock \"$repo/third_party/OxidANT/resources/models/models.lock\" \\\n",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "Every finished package carries the locked detector model and its notices."
  },
  {
   "id": "consumer.omni-appimage-tree",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "verify_format appimage \"$GPU_IMAGE\" \"usr/lib/$GPU_VARIANT\"",
-  "replace": ":",
+  "find": " --at \"appimage=usr/lib/$GPU_VARIANT\"",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An AppImage gets the same payload proof as the tar and the DEB."
  },
@@ -588,7 +508,7 @@
   "target": "scripts/linux/check-gpu-image-runtime.sh",
   "find": "  [[ -f \"$(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE\" ]] || gpu_die 1 \"This image has no MIGraphX plugin module at $(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE\"",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
+  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
   "why": "An AMD candidate build must stop on an image without the plugin module, and say so."
  },
  {
@@ -596,7 +516,7 @@
   "target": "scripts/linux/check-gpu-image-runtime.sh",
   "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$work/plugin\"",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
+  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
   "why": "An AMD candidate build must stop on an image without the plugin's texts and provenance."
  },
  {
@@ -604,7 +524,7 @@
   "target": "scripts/linux/check-gpu-image-runtime.sh",
   "find": "  exact=()",
   "replace": "  :",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
+  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
   "why": "The rocm image's CPU core is the wheel's library stripped; exact bytes are asked of the GPU prefix only."
  },
  {
@@ -748,40 +668,8 @@
   "target": "scripts/linux/ci/lane-native-linux.sh",
   "find": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh --lane",
   "replace": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
+  "test": "bash scripts/linux/tests/test-ci-options.sh",
   "why": "The lane must ask for every suite: without the flag the suites that need the image are skipped."
- },
- {
-  "id": "consumer.omni-suite-lane-flag",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "  --lane) lane=1 ;;",
-  "replace": "  --lane) lane=0 ;;",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "With --lane no suite may be skipped."
- },
- {
-  "id": "consumer.omni-suite-hook-skips-lane-only",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "  if [[ \"${lane}\" -eq 0 && -n \"${lane_only}\" ]]; then",
-  "replace": "  if false; then",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "Outside the lane a suite that needs the image is skipped with its reason, not run to a false failure."
- },
- {
-  "id": "consumer.omni-suite-unknown-flag",
-  "target": "scripts/linux/pre-push-checks.sh",
-  "find": "    echo \"usage: pre-push-checks.sh [--lane]\" >&2\n    exit 2",
-  "replace": "    echo \"usage: pre-push-checks.sh [--lane]\" >&2",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "A mistyped flag must stop the run, not run the host set under another name."
- },
- {
-  "id": "consumer.omni-suite-lane-only-marker",
-  "target": "scripts/linux/lib/suite-inventory.sh",
-  "find": "  sed -n '1,15{/^# suite-lane-only: ./{s/^# suite-lane-only: //;p;q;}}' \"${1:?suite file required}\"",
-  "replace": "  :",
-  "test": "bash scripts/linux/tests/test-suite-inventory.sh",
-  "why": "The reason a suite gives for needing the image must be read from its header."
  },
  {
   "id": "playground.error-body-ignored",
@@ -818,23 +706,15 @@
  {
   "id": "consumer.omni-nvidia-core-bare-soname",
   "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "cores=(libonnxruntime.so)\n",
-  "replace": "cores=(libonnxruntime.so libonnxruntime.so.1)\n",
+  "find": " --core libonnxruntime.so",
+  "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An NVIDIA bundle stages only the bare soname ort dlopens; requiring .so.1 refused every real candidate."
  },
  {
-  "id": "consumer.omni-amd-core-versioned-soname",
-  "target": "scripts/linux/verify-gpu-candidate.sh",
-  "find": "[[ \"$GPU_PROVIDER\" == cuda ]] || cores+=(libonnxruntime.so.1)",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
-  "why": "AMD's plugin module imports libonnxruntime.so.1; an AMD bundle without it cannot load the module."
- },
- {
   "id": "consumer.omni-preflight-package-proof",
   "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "    require_text(packaging / \"ort-package-proof.sh\", \"ort_package_verify_gpu_tree()\")\n",
+  "find": "    require_text(packaging / \"verify-gpu-packages.sh\", \"--plugin-notices\")\n",
   "replace": "",
   "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
   "why": "No image is pulled for a hub without the proof every finished package goes through."
@@ -894,5 +774,13 @@
   "replace": "android-avd.sh start",
   "test": "bash scripts/linux/tests/test-check-apk-on-emulator.sh",
   "why": "With more cores than an arm64 app reads in /proc/cpuinfo, the image's ONNX Runtime kills the app as it loads."
+ },
+ {
+  "id": "consumer.omni-lane-grades-the-program",
+  "target": "scripts/linux/ci/lane-native-linux.sh",
+  "find": "    \"${build_dir}/bundle/$(linux_binary_name).bin:executable:no-fortify\" \\\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-elf-hardening.sh",
+  "why": "The lane graded only the plugin's hardening, and the program shipped without BIND_NOW and a stack protector."
  }
 ]
