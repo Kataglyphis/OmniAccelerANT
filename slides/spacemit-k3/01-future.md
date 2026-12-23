@@ -64,7 +64,7 @@ Here I can put my numbers next to the official ones, because the models are the 
 
 ::: {.cards columns=3}
 - [**The source is open**]{.accent} SpacemiT published it under the MIT licence, as version 2.1.0-a4. There is no finished package, so I built it myself.
-- **My image fits** The plugin needs ONNX Runtime 1.31.1 or newer. My image ships 1.31.1.
+- **It runs with my own build** ONNX Runtime 1.31.1 from my image is as fast as SpacemiT's: 42\ ms, with the same boxes.
 - **The same way as the others** My images already load plugins for Nvidia, AMD, Intel and Qualcomm.
 :::
 
@@ -73,7 +73,7 @@ Sources: SpacemiT, spacemit-ep on GitHub, 23 December 2026; ANTfrastructure, onn
 :::
 
 ::: notes
-This is the part I look forward to most. A plugin means that I don't need a special ONNX Runtime for this chip. My program stays the same. It only asks which accelerators are there. I have built it and it runs on my board, with SpacemiT's package of ONNX Runtime 1.31.1. Putting it into my own image is still the plan.
+This is the part I look forward to most. A plugin means that I don't need a special ONNX Runtime for this chip. My program stays the same. It only asks which accelerators are there. I have built it and it runs on my board, with SpacemiT's package of ONNX Runtime 1.31.1 and also with the one from my own image. Both need 42 milliseconds and find exactly the same boxes. Shipping the plugin in my image is still the plan.
 :::
 
 ## The new plugin makes my detector 2.3 times as fast

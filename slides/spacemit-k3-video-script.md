@@ -238,10 +238,15 @@ homework.
 
 ### Half of the chip is still waiting
 
-The next step is clear: SpacemiT's plugin has to go into my image, so that my camera can use the AI cores. Then there is
-the video unit. It could encode the picture for every
-viewer, and the normal cores would be free again. Two smaller things are left: 4-bit models still crash in ONNX
+The next step is clear: SpacemiT's plugin already runs with the ONNX Runtime from my image. Now the image has to bring
+it along, so that my camera can use the AI cores. Two smaller things are left: 4-bit models still crash in ONNX
 Runtime's vector code, and GitHub has no RISC-V machines. So I build the package for this board by hand.
+
+### Future work: where more speed may hide
+
+Is this the maximum? No, it is the best I have measured so far. An 8-bit detector could be faster, if it still finds the
+cats. The normal cores can calculate with 16 bits, but that switch is off in my build. The video unit is still idle. And
+before my camera uses the AI cores, I want to see them work for a whole day.
 
 ### The kit cost $409 at launch
 

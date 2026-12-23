@@ -124,8 +124,8 @@ what the owner's goal still lacks.
   still halves the capture cost at once, at a less smooth stream. Blocked on the owner: 15 fps
   or not.
 - [ ] **ObservANT on the K3's AI cores** (L, ★★). SpacemiT's plugin needs 43 ms there against 236 ms on the X100 cores,
-  with the same accuracy (`docs/source/camera-performance.md` § *SpacemiT's plugin*). It ran with SpacemiT's package of
-  ONNX Runtime 1.31.1, not yet with the hub's. Next: the hub's riscv64 image builds it like its other plugin providers
+  with the same accuracy (`docs/source/camera-performance.md` § *SpacemiT's plugin*). The hub's own
+  ONNX Runtime 1.31.1 gives the same time and the same boxes. Next (hub CON370): the hub's riscv64 image builds it like its other plugin providers
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
