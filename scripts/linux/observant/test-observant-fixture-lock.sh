@@ -30,21 +30,23 @@ built="$(find "${packages}" -maxdepth 1 -name "${package}-*-linux-*.tar.gz" | he
 [ -n "${built}" ] || { printf 'no %s tarball in %s\n' "${package}" "${packages}" >&2; exit 1; }
 tar -xzf "${built}" -C "${work}/producer" --strip-components=2 "${package}/bin/kataglyphis_observant"
 
-bash "${script_dir}/package-observant.sh" --web-root "${web_root}" --producer "${work}/producer/kataglyphis_observant" \
+# Without the page's own models: the web lane mirrored them, and packing 480 MB again proves nothing here.
+mkdir "${work}/page"
+tar -C "${web_root}" --exclude=./models -cf - . | tar -C "${work}/page" -xf -
+
+bash "${script_dir}/package-observant.sh" --web-root "${work}/page" --producer "${work}/producer/kataglyphis_observant" \
   --models-lock "${work}/models.lock" --out "${work}/out"
 
 failed=0
 check() {
-  local what="$1" listing="$2" prefix="$3" suffix outside_page
+  local what="$1" listing="$2" prefix="$3" suffix
   for suffix in models/${fixture}.onnx share/doc/${package}/${fixture}.LICENSE share/doc/${package}/${fixture}.NOTICE; do
     if ! grep -qF -e "${prefix}${suffix}" <<<"${listing}"; then
       printf 'FAIL %s: no %s\n' "${what}" "${prefix}${suffix}" >&2
       failed=1
     fi
   done
-  # The page keeps its own models: the web lane mirrors them before any packager runs.
-  outside_page="$(grep -vF -e "${prefix}web/" <<<"${listing}")"
-  if grep -qF -e "${shipped}" <<<"${outside_page}"; then
+  if grep -qF -e "${shipped}" <<<"${listing}"; then
     printf 'FAIL %s: carries %s\n' "${what}" "${shipped}" >&2
     failed=1
   fi

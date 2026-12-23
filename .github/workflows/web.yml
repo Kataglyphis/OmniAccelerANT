@@ -100,7 +100,8 @@ jobs:
             runner: ubuntu-26.04-arm
             platform: linux/arm64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    # x64 took 41 min up to the fixture packages, 2026-12-23.
+    timeout-minutes: 65
     permissions:
       contents: read
 
