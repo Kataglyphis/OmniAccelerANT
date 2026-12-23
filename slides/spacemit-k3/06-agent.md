@@ -43,12 +43,18 @@ I ask for a new name
 These are real pictures of the page in OmniAccelerANT. The answers come from Qwen3 4B on the K3's AI cores. On the left the model first says which tool it needs, and then gives the right number. On the right nothing has changed yet: the camera keeps its name until I press Approve.
 :::
 
-## The K3 answers, and it asks me first
+## The K3 counts, stays honest and asks me first
 
-![Real time, no cuts: a question, then a change](demo-chat.png)
+![Real time, no cuts: three prompts to Qwen3 4B](demo-chat.png)
 
 ::: notes
-This is a recording of the real page, in real time and without a cut. Qwen3 4B runs on the K3's AI cores with the fast memory. I ask for the visits on 12 December, and it looks them up: seven, and that is right. Then I ask for a new name. After four seconds it wants my approval, I press Approve, and only then the name changes. The visits are invented. The model had already read its instructions before the recording. On a fresh start the first word takes about 15 seconds, later only one to three. This is a newer version of the agent, which is not released yet: it reads its instructions only once.
+This is a recording of the real page, in real time and without a cut. The camera's picture is moved beside the chat. Qwen3 4B runs on the K3's AI cores with the fast memory.
+
+First I ask for two days together. The model cannot see the visit log. It has five tools, and it picks day_summary: it gives a date and gets that day's figures. The log has 7 and 8 visits, so 15. The model decides what to look up, and my program delivers the real numbers.
+
+Then I ask for the owner's name. No tool knows it, and the model says so. Then I want the picture turned. It asks for my approval, I press Approve, and the cats are upside down.
+
+The visits are invented, and the picture is a photo. The model had already read its instructions before the recording. On a fresh start the first word takes about 15 seconds. This is a newer version of the agent, which is not released yet.
 :::
 
 ## Qwen3 4B answers 22 of 26 questions right

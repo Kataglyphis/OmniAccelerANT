@@ -188,16 +188,20 @@ visits are invented, by the way. My real log would show you when I'm at home.
 
 *A live question needs a newer ObservANT on the board and a running language model. The camera does not have them yet.*
 
-### The K3 answers, and it asks me first
+### The K3 counts, stays honest and asks me first
 
-*Play the video, 51 seconds.*
+*Play the video, 77 seconds.*
 
-This is real time, without a cut. I ask how many visits there were on the 12th of December. The model picks a tool, and
-there is the answer: seven, and that is right. Now I want a new name for the camera. Look: after four seconds it asks me
-first. I press Approve, and now the camera is called Garden.
+This is real time, without a cut. I ask for the visits on two days together. The model can't see my visit log. But it
+has tools, and it picks one: day_summary. It gives a date and gets the figures of that day. Seven and eight, so fifteen.
+The model decides what to look up, and my program delivers the real numbers. So it doesn't have to guess.
 
-The model had already read its instructions here. On a fresh start, the first word takes about 15 seconds. After that it
-is one to three. And this is the next version of my agent, which is not released yet.
+Now a trick question: what is the name of the cat's owner? It can't know that, and it says so.
+
+And now: turn the picture by 180 degrees. It asks me first. I press Approve, and look at the cats!
+
+The model had already read its instructions here. On a fresh start, the first word takes about 15 seconds. And this is
+the next version of my agent, which is not released yet.
 
 ### Qwen3 4B answers 22 of 26 questions right
 
