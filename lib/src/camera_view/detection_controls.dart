@@ -10,6 +10,7 @@ class DetectionControls extends StatefulWidget {
     required this.settings,
     required this.labels,
     this.classesEnabled = true,
+    this.alignment = WrapAlignment.center,
     this.onChanged,
   });
 
@@ -20,6 +21,9 @@ class DetectionControls extends StatefulWidget {
 
   /// The native core takes classes only at a start, so its view locks the filter while it runs.
   final bool classesEnabled;
+
+  /// Under a picture they are centred, beside one they start at its edge.
+  final WrapAlignment alignment;
 
   /// Called after the view's own controls changed [settings]; a view that filters live redraws.
   final VoidCallback? onChanged;
@@ -80,7 +84,7 @@ class _DetectionControlsState extends State<DetectionControls> {
     return Wrap(
       spacing: 12,
       runSpacing: 8,
-      alignment: WrapAlignment.center,
+      alignment: widget.alignment,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         MenuAnchor(
@@ -112,16 +116,18 @@ class _DetectionControlsState extends State<DetectionControls> {
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Text(l10n.thresholdLabel),
-            SizedBox(
-              width: 200,
-              child: Slider(
-                key: const ValueKey<String>('thresholdSlider'),
-                value: threshold,
-                min: 0.05,
-                max: 0.95,
-                divisions: 18,
-                label: threshold.toStringAsFixed(2),
-                onChanged: (double v) => _remember(scoreThreshold: v),
+            Flexible(
+              child: SizedBox(
+                width: 200,
+                child: Slider(
+                  key: const ValueKey<String>('thresholdSlider'),
+                  value: threshold,
+                  min: 0.05,
+                  max: 0.95,
+                  divisions: 18,
+                  label: threshold.toStringAsFixed(2),
+                  onChanged: (double v) => _remember(scoreThreshold: v),
+                ),
               ),
             ),
           ],

@@ -156,10 +156,7 @@ void main() {
     (tester) async {
       final (controller, _) = await pumpView(tester);
       expect(find.text('smollm2: 270 MB'), findsOneWidget);
-      expect(
-        find.text('Download a model before you send a message.'),
-        findsOneWidget,
-      );
+      expect(find.text('Download a model first'), findsOneWidget);
       await tester.tap(find.text('Download'));
       await tester.pump();
       expect(api.root, '/support/models/llm');
@@ -184,10 +181,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(controller.settings.modelDir, '/support/models/llm/smollm2');
       expect(find.text('In use'), findsOneWidget);
-      expect(
-        find.text('Download a model before you send a message.'),
-        findsNothing,
-      );
+      expect(find.text('Download a model first'), findsNothing);
     },
   );
 

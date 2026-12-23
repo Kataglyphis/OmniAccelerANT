@@ -87,6 +87,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The Stream page asked and linked whatever another ObservANT named among its `peers`, and one string that was no address
   broke the page. It now uses only plain `http://` or `https://` origins, each once.
 
+### 2026-12-22 — newer OxidANT and ANThology
+
+- The pins of OxidANT and ANThology move. The new OxidANT brings AWS-LC (its TLS now uses `aws-lc-rs`)
+  and tract 0.23.11, so the third-party licence list is regenerated and `cargo-policy.json` takes over OxidANT's
+  reviewed entries and licence texts for them.
+
 ### 2026-12-22 — lock file maintenance
 
 - Renovate's lock-file update (the app's Dart packages and the firmware's crates), with the third-party licence list
@@ -131,6 +137,37 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   finds a file that reads through `dart:io` without saying so.
 - The arm64 packages work on a clean Ubuntu, but their check failed on `libcamera`, which stays the host's on purpose.
   The workflow names it, and the hub's action lets it pass.
+
+### 2026-12-22 — the AI pages start somewhere
+
+- Chat, Agent, Images and Speech share one heading with a switch between them, and each build shows only what it runs.
+  The two links above the chat are gone.
+- An empty conversation says what to do first: the model to load and what it is good for, then questions to try. After
+  the first message the model moves under *Model and settings*. A message typed before a model was there used to vanish;
+  now the field is shut until something can answer.
+- The agent answers in the chat's frame, under the question it was asked, and *New conversation* works for it too.
+- The Images page keeps the picture, its boxes and what was found together, side by side in a wide window, and has an
+  example picture. It used to draw the last picture's boxes over the next one. The build's figures are under *Technical
+  details*.
+- Every page that draws boxes names them in the page's language. Two names at the same corner stand one under the other;
+  they used to cover each other.
+- On the public site the rail starts with *Camera*: detection on the visitor's own camera. The figures and filters stand
+  beside the picture, and until the first frame has been looked at the page says that the model loads. The page used to
+  open on an ObservANT address and a stream that nothing there could send. Whoever has an ObservANT at home connects it
+  in a closed line below. Its settings are no longer on that site's rail, for they work only on the camera's own page.
+- The Images page leads to the live camera with *Detect on my camera*.
+- An error says what happened and what to do, with the technical message small under it. When the browser's model
+  cannot be planned, *Try again* asks once more.
+- Fixed: with Qwen3 saved as the browser's model, a late answer for SmolLM2 could show SmolLM2's size.
+- The Device page is in German and English throughout and says what the board is for. *Connect* waits for a port, and a
+  browser that knows no board yet offers *Add a board* first.
+- The rail's last entry but one is *Blog*, for it lists the posts; it was called *Homepage*, and the app opens on the AI
+  page. Its cards and the layout of *About me* are ANThology's, which the blog at jonasheinle.de shows too.
+- On a phone the bottom bar marks *AI* while the Images or Speech page is open. It marked *Stream*.
+- The app opens in the visitor's light or dark scheme until they pick one. Its start screen and cookie notice are
+  ANTfrastructure's shared ones and follow it, and the app bar links the documentation. The start screen stays until the
+  first page is drawn, so no white page flashes in between.
+- The installed web app turns with the device; it was locked to portrait.
 
 ### 2026-12-22 — the browser camera turns off when you leave it
 

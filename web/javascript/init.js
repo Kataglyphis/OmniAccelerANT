@@ -7,7 +7,7 @@
 			+ 'Weitere Informationen finden Sie in der Cookie-Erklärung im unteren Teil der Website. Viel Spaß :)',
 			'I only use technically necessary cookies to provide services.\n'
 			+ 'Further information can be found in the cookie statement at the bottom of the website. Have fun :)');
-		setMessage(language, 'loading-message', 'Noch etwas Geduld ...', 'You will be there soon ...');
+		setMessage(language, 'loading-message', 'Noch etwas Geduld …', 'You will be there soon …');
 	}
 
 	if (document.readyState === 'loading') {

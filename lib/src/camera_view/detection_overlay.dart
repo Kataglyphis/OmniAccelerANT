@@ -1,6 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
@@ -58,7 +61,8 @@ String detectionSummary(AppLocalizations l10n, OverlayFrame frame) {
   if (frame.boxes.isEmpty) return l10n.detectionNone;
   final counts = <String, int>{};
   for (final box in frame.boxes) {
-    counts.update(box.label, (n) => n + 1, ifAbsent: () => 1);
+    final name = classLabel(box.label, l10n.localeName);
+    counts.update(name, (n) => n + 1, ifAbsent: () => 1);
   }
   final classes = counts.entries.toList()
     ..sort((a, b) => b.value.compareTo(a.value));
@@ -79,7 +83,8 @@ class DetectionOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
     final l10n = AppLocalizations.of(context);
     final paint = CustomPaint(
       key: const Key('detection-boxes'),
@@ -87,6 +92,8 @@ class DetectionOverlay extends StatelessWidget {
         frame: frame,
         color: scheme.primary,
         textColor: scheme.onPrimary,
+        textStyle: theme.textTheme.labelMedium ?? const TextStyle(fontSize: 12),
+        language: l10n?.localeName ?? 'en',
       ),
     );
     if (l10n == null) return paint;
@@ -114,17 +121,45 @@ class LiveDetectionOverlay extends StatelessWidget {
   );
 }
 
-/// Paints [frame]'s boxes, scaled from the source's pixels onto the widget, each labelled `name 87 %`.
+/// Paints [frame]'s boxes, scaled from the source's pixels onto the widget, each with a tag `name 87 %`.
 class DetectionOverlayPainter extends CustomPainter {
   DetectionOverlayPainter({
     required this.frame,
     required this.color,
     required this.textColor,
+    required this.textStyle,
+    this.language = 'en',
   });
 
   final OverlayFrame frame;
   final Color color;
+
+  /// The tag's text and a rim around each box, which shows on a picture in the box's own [color] too.
   final Color textColor;
+  final TextStyle textStyle;
+
+  /// The page's language, which names the classes.
+  final String language;
+
+  /// Where a [tag] goes for the box at [rect] in a picture of [size]: on its upper edge, inside the picture, and under
+  /// every one of [taken] that it would cover.
+  @visibleForTesting
+  static Rect placeTag(Rect rect, Size tag, Size size, List<Rect> taken) {
+    Rect spot =
+        Offset(
+          rect.left.clamp(0, math.max(0, size.width - tag.width)),
+          math.max(0, rect.top - tag.height),
+        ) &
+        tag;
+    // From the top down, so what it moves under cannot lead back to one above.
+    for (final Rect other
+        in taken.toList()..sort((a, b) => a.top.compareTo(b.top))) {
+      if (spot.overlaps(other)) {
+        spot = spot.translate(0, other.bottom - spot.top);
+      }
+    }
+    return spot;
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -132,37 +167,59 @@ class DetectionOverlayPainter extends CustomPainter {
     if (frame.boxes.isEmpty || source.width <= 0 || source.height <= 0) return;
     final sx = size.width / source.width;
     final sy = size.height / source.height;
-    final stroke = Paint()
+    const corner = Radius.circular(4);
+    Paint line(Color color, double width) => Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
+      ..strokeWidth = width
       ..color = color;
-    for (final box in frame.boxes) {
-      final rect = Rect.fromLTRB(
-        box.rect.left * sx,
-        box.rect.top * sy,
-        box.rect.right * sx,
-        box.rect.bottom * sy,
-      );
-      canvas.drawRect(rect, stroke);
-      final label = TextPainter(
+    final rim = line(textColor.withValues(alpha: 0.6), 4);
+    final stroke = line(color, 2);
+    final fill = Paint()..color = color;
+    final rects = <Rect>[
+      for (final box in frame.boxes)
+        Rect.fromLTRB(
+          box.rect.left * sx,
+          box.rect.top * sy,
+          box.rect.right * sx,
+          box.rect.bottom * sy,
+        ),
+    ];
+    for (final rect in rects) {
+      final edge = RRect.fromRectAndRadius(rect, corner);
+      canvas
+        ..drawRRect(edge, rim)
+        ..drawRRect(edge, stroke);
+    }
+    // The tags come last, so no box's edge runs through a name.
+    final tags = <Rect>[];
+    for (final (i, box) in frame.boxes.indexed) {
+      final name = classLabel(box.label, language);
+      final text = TextPainter(
         text: TextSpan(
-          text: ' ${box.label} ${(box.score * 100).round()} % ',
-          style: TextStyle(
-            color: textColor,
-            backgroundColor: color,
-            fontSize: 12,
-          ),
+          text: '$name ${(box.score * 100).round()} %',
+          style: textStyle.copyWith(color: textColor),
         ),
         textDirection: TextDirection.ltr,
       )..layout();
-      label.paint(
-        canvas,
-        Offset(rect.left, (rect.top - label.height).clamp(0, size.height)),
+      final tag = placeTag(
+        rects[i],
+        Size(text.width + 10, text.height + 2),
+        size,
+        tags,
       );
+      tags.add(tag);
+      canvas.drawRRect(RRect.fromRectAndRadius(tag, corner), fill);
+      text
+        ..paint(canvas, tag.topLeft + const Offset(5, 1))
+        ..dispose();
     }
   }
 
   @override
   bool shouldRepaint(DetectionOverlayPainter old) =>
-      old.frame != frame || old.color != color || old.textColor != textColor;
+      old.frame != frame ||
+      old.color != color ||
+      old.textColor != textColor ||
+      old.textStyle != textStyle ||
+      old.language != language;
 }

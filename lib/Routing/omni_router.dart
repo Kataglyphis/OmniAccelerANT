@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:anthology/Pages/Footer/default_footer_pages.dart';
 import 'package:omni_accelerant/Pages/WebLicensesPage/web_licenses_page.dart';
 import 'package:omni_accelerant/app_pages.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:anthology/Pages/DataPage/BlockOverviewPage/block_overview_page.dart';
 import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:anthology/Routing/router_creater.dart';
@@ -50,7 +51,7 @@ class OmniRoutes extends RoutesCreator {
     ];
   }
 
-  /// Opens on [hostedStartRoute] when the build names one: the camera page would poll a server the static host lacks.
+  /// Opens on [hostedStartRoute] when the build names one, as the public site's does.
   @override
   GoRouter getRouterConfig(
     AppAttributes appAttributes,

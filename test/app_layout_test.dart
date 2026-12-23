@@ -34,6 +34,14 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
     '/landingPage',
     '/aboutMe',
   ],
+  // The public site has no ObservANT, so no settings for one; its /stream is the visitor's own camera.
+  AppTarget.hosted: <String>[
+    '/stream',
+    '/device',
+    '/aiPlayground',
+    '/landingPage',
+    '/aboutMe',
+  ],
   // TP-W8.7: ObservANT's own page lacks ORT Web, the model mirror and HTTPS, so no AI or Images page.
   AppTarget.board: <String>[
     '/stream',
@@ -86,6 +94,20 @@ void main() {
       AppTarget.board,
     );
     expect(
+      appTargetFor(web: true, platform: TargetPlatform.linux, hosted: true),
+      AppTarget.hosted,
+    );
+    expect(
+      appTargetFor(
+        web: true,
+        platform: TargetPlatform.linux,
+        board: true,
+        hosted: true,
+      ),
+      AppTarget.board,
+      reason: 'an ObservANT may serve the public site\'s build',
+    );
+    expect(
       appTargetFor(web: false, platform: TargetPlatform.linux, board: true),
       AppTarget.desktop,
       reason: 'only a page ObservANT serves is the board\'s',
@@ -109,6 +131,13 @@ void main() {
     registerAppLayoutTests(
       app: () => const App(target: AppTarget.web),
       routes: _routes(AppTarget.web),
+      guidelines: true,
+    );
+  });
+  group('hosted', () {
+    registerAppLayoutTests(
+      app: () => const App(target: AppTarget.hosted),
+      routes: _routes(AppTarget.hosted),
       guidelines: true,
     );
   });

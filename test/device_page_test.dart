@@ -174,10 +174,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(
-      find.text('1 Espressif board(s) of 3 serial port(s).'),
-      findsOneWidget,
-    );
+    expect(find.text('1 Espressif board on 3 serial ports'), findsOneWidget);
     expect(_chip(tester), 'Disconnected');
     expect(find.text('Board'), findsNothing);
     expect(find.text('Status LED'), findsNothing);
@@ -201,6 +198,7 @@ void main() {
     await _pumpDevicePage(tester, controller: controller);
 
     expect(find.text('No serial port found'), findsOneWidget);
+    expect(tester.widget<ButtonStyleButton>(_connectButton).onPressed, isNull);
     expect(
       find.textContaining('Attach the board with its USB port and rescan.'),
       findsOneWidget,
@@ -209,10 +207,7 @@ void main() {
     api.ports = <Esp32Device>[esp32Port('/dev/ttyACM0')];
     await tester.tap(find.byTooltip('Rescan serial ports'));
     await tester.pump();
-    expect(
-      find.text('1 Espressif board(s) of 1 serial port(s).'),
-      findsOneWidget,
-    );
+    expect(find.text('1 Espressif board on 1 serial port'), findsOneWidget);
   });
 
   testWidgets('the controls are disabled while the ports are listed', (
@@ -280,10 +275,7 @@ void main() {
       // The browser's own Web Serial: offered where Chrome has it, refused where it does not.
       expect(
         find.byKey(const Key('device-web-serial-add')).evaluate().length +
-            find
-                .byKey(const Key('device-web-serial-missing'))
-                .evaluate()
-                .length,
+            find.byKey(const Key('device-unavailable')).evaluate().length,
         1,
       );
     } else {
@@ -357,7 +349,7 @@ void main() {
 
     api.events.add(esp32Event('camera', value: 2, scorePermille: 934));
     await tester.pump();
-    expect(_info(tester, 'On-device camera'), '2 hit(s), 93 %');
+    expect(_info(tester, 'On-device camera'), '2 hits, 93 %');
   });
 
   testWidgets('ping sends a ping and shows the last pong id', (
@@ -433,10 +425,7 @@ void main() {
       );
       addTearDown(controller.dispose);
       await _pumpDevicePage(tester, controller: controller, webSerial: true);
-      expect(
-        find.byKey(const Key('device-web-serial-missing')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('device-unavailable')), findsOneWidget);
       expect(find.textContaining('Firefox'), findsOneWidget);
       expect(find.text('Connect'), findsNothing);
     });
@@ -450,7 +439,9 @@ void main() {
       final Esp32Controller controller = Esp32Controller(api: api);
       addTearDown(controller.dispose);
       await _pumpDevicePage(tester, controller: controller, webSerial: true);
-      expect(find.byKey(const Key('device-web-serial-add')), findsOneWidget);
+      // Before the chooser there is no port to pick, so adding the board is the only step shown.
+      expect(find.text('Connect'), findsNothing);
+      expect(find.byType(DropdownButton<String>), findsNothing);
 
       await tester.tap(find.byKey(const Key('device-web-serial-add')));
       await tester.pump();

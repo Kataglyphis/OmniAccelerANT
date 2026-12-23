@@ -7,6 +7,7 @@ import 'package:omni_accelerant/src/inference/inference_backend.dart';
 
 import 'support/loader_provenance.dart';
 
+/// The table of [probe]'s build, and its refusal as a page shows it above the picture.
 Future<void> _pumpPanel(
   WidgetTester tester,
   InferenceProbe probe, {
@@ -21,7 +22,22 @@ Future<void> _pumpPanel(
     supportedLocales: AppLocalizations.supportedLocales,
     locale: locale,
     home: Scaffold(
-      body: SingleChildScrollView(child: ProvenancePanel(probe: probe)),
+      body: SingleChildScrollView(
+        child: Builder(
+          builder: (context) => Column(
+            children: <Widget>[
+              if (!probe.ok)
+                inferenceRefusal(
+                  AppLocalizations.of(context)!,
+                  probe,
+                  AppLocalizations.of(context)!.inferenceUnavailable,
+                ),
+              if (probe.provenance case final InferenceProvenance provenance)
+                ProvenancePanel(provenance: provenance),
+            ],
+          ),
+        ),
+      ),
     ),
   ),
 );
@@ -196,7 +212,6 @@ void main() {
       ],
       ['yes', 'yes', '2', 'yes'],
     );
-    expect(find.byKey(const Key('inference-refusal')), findsNothing);
   });
 
   testWidgets(
@@ -276,6 +291,7 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.text('worker-failed: Failed to fetch'), findsOneWidget);
     expect(find.byKey(const Key('inference-reason')), findsNothing);
     await _pumpPanel(
       tester,
@@ -285,10 +301,9 @@ void main() {
       ),
     );
     expect(
-      find.text(
-        'Local inference is unavailable: version-mismatch: the bundle is ORT 1.30.0',
-      ),
+      find.textContaining('version-mismatch: the bundle is ORT 1.30.0'),
       findsOneWidget,
+      reason: 'a code without words of its own is said once',
     );
     await _pumpPanel(
       tester,
