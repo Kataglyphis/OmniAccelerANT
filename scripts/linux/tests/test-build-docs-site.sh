@@ -36,6 +36,9 @@ t_assert_eq 'python3 -I scripts/licenses/web-license-inventory.py --write --app 
   "$(grep -v '^[[:space:]]*$' "${script}" | tail -n 1)"
 t_assert_ok grep -q 'web-license-inventory.py --write --app build/web || return 1' "${repo}/scripts/linux/lib/web-app-build.sh"
 
+t_case "the web build refuses profiling code, for the lane and the public site alike"
+t_assert_ok grep -qx '  bash scripts/linux/check-no-profiling.sh build/web/main.dart.js build/web/main.dart.wasm || return 1' "${lib}"
+
 t_case "docs.yml builds through it, has the hub isolate app/ and check it live after the publish"
 t_assert_ok grep -qx '      command: bash scripts/linux/build-docs-site.sh' "${repo}/.github/workflows/docs.yml"
 t_assert_ok grep -qx '      isolated-apps: app' "${repo}/.github/workflows/docs.yml"

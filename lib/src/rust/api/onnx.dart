@@ -50,16 +50,18 @@ ImageDetectionRun detectRgbaOn({
   classes: classes,
 );
 
-/// [`detect_rgba_on`] the default device off the UI thread: Dart gets a `Future`, so a camera frame each tick does
-/// not stall the page (TP-W5.3, Android's frames from the plugin's appsink).
+/// [`detect_rgba_on`] the default device off the UI thread, for Android's camera frames, one a tick (TP-W5.3).
+/// `frame` is the caller's own count, by which the app's profiling page finds this frame's steps.
 Future<ImageDetectionRun> detectFrame({
   required List<int> rgba,
   required int width,
   required int height,
+  required int frame,
 }) => RustLib.instance.api.crateApiOnnxDetectFrame(
   rgba: rgba,
   width: width,
   height: height,
+  frame: frame,
 );
 
 /// Each ORT device this build registers, probed once per process with one kernel and no model.

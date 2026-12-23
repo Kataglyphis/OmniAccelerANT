@@ -136,8 +136,13 @@ final List<AppPage> appPages = <AppPage>[
       icon: Icons.speed_outlined,
       selectedIcon: Icons.speed,
       label: (l10n) => l10n.profilingNav,
-      // Android and the web follow with their own measurements.
-      runsOn: {AppTarget.desktop},
+      // The board's page has no detector of its own to time.
+      runsOn: {
+        AppTarget.desktop,
+        AppTarget.web,
+        AppTarget.hosted,
+        AppTarget.mobile,
+      },
       build: (footer, app, blog) =>
           ProfilingPage(footer: footer, appAttributes: app),
     ),
