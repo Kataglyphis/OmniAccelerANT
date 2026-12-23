@@ -43,6 +43,14 @@ I ask for a new name
 These are real pictures of the page in OmniAccelerANT. The answers come from Qwen3 4B on the K3's AI cores. On the left the model first says which tool it needs, and then gives the right number. On the right nothing has changed yet: the camera keeps its name until I press Approve.
 :::
 
+## The K3 answers, and it asks me first
+
+![Real time, no cuts: a question, then a change](demo-chat.png)
+
+::: notes
+This is a recording of the real page, in real time and without a cut. Qwen3 4B runs on the K3's AI cores with the fast memory. I ask for the visits on 12 December, and it looks them up: seven, and that is right. Then I ask for a new name. After four seconds it wants my approval, I press Approve, and only then the name changes. The visits are invented. The model had already read its instructions before the recording. On a fresh start the first word takes about 15 seconds, later only one to three. This is a newer version of the agent, which is not released yet: it reads its instructions only once.
+:::
+
 ## Qwen3 4B answers 22 of 26 questions right
 
 ::: row
@@ -80,27 +88,27 @@ All three models are open and small enough for the board's 16 gigabytes. In numb
 | LFM2.5 8B-A1B | 15 | 22 |
 :::
 
-::: {.chart width=4 title="Energy per question, J (lower is better)"}
+::: {.chart width=4 title="Power of the whole board, W (lower is better)"}
 | Model | A100 | X100 |
 | --- | --- | --- |
-| Qwen3 4B | 790 | 1117 |
-| Qwen3.5 2B | 236 | 394 |
-| LFM2.5 8B-A1B | 393 | 544 |
+| Qwen3 4B | 24 | 25 |
+| Qwen3.5 2B | 22 | 24 |
+| LFM2.5 8B-A1B | 26 | 25 |
 :::
 :::
 
 ::: {.cards columns=3 height=2}
 - [**The AI cores save time**]{.accent} An answer takes 25 to 32\ % less time than on the X100 cores.
-- **790\ J is not much** A 10-watt lamp needs as much in 79 seconds.
-- **15\ s are my fault** Most questions make the model read almost the whole prompt again.
+- **23\ s with the fast memory** Qwen3 4B needed 30\ s without it on the same day.
+- **15\ s are my fault** Most questions made the model read its instructions again. The next version fixes that.
 :::
 
 ::: source
-Source: OmniAccelerANT, k3-benchmarks.md: median of 26 questions, energy of the whole board at the wall
+Source: OmniAccelerANT, k3-benchmarks.md: median of 26 questions, power of the whole board at the wall
 :::
 
 ::: notes
-The time is what I wait for in the browser, from the question to the whole answer. The model picks a tool, reads the result and only then answers. LFM2.5 has 8 billion parameters, but it uses only some of them for each word, so it is fast. About the 15 seconds: the current time stands near the top of my prompt, and llama.cpp can keep a text only up to its first change. Question 17 took 30 seconds. Question 18 came within the same minute and took 7. On the A100 cores an answer also takes 28 to 40 percent less energy. The energy is for the whole board with its fan and the live camera. The plug is not calibrated, so compare the bars and don't trust each value to the last digit.
+The time is what I wait for in the browser, from the question to the whole answer. The model picks a tool, reads the result and only then answers. LFM2.5 has 8 billion parameters, but it uses only some of them for each word, so it is fast. About the 15 seconds: the current time stands near the top of my prompt, and llama.cpp can keep a text only up to its first change. Question 17 took 30 seconds. Question 18 came within the same minute and took 7. The charts are without the fast memory, so that all three models have the same conditions. With it, Qwen3 4B got 23 of 26 right, at 25 watts. The power is for the whole board with its fan and the live camera. The plug is not calibrated, so compare the bars and don't trust each value to the last digit.
 :::
 
 ## The AI cores write 1.6 times as fast
@@ -134,7 +142,7 @@ Source: OmniAccelerANT, k3-benchmarks.md: llama.cpp's own speed test, 512 tokens
 :::
 
 ::: notes
-A token is a word or a part of one. A person reads about four words per second, so nine tokens per second feel fluent. llama.cpp has even faster code for the A100 cores, but it needs a library from SpacemiT that I have not installed yet.
+A token is a word or a part of one. A person reads about four words per second, so nine tokens per second feel fluent. These bars are without the fast memory. With it, Qwen3 4B reads 90 and writes 9.5 tokens per second. On the same day without it, it was 75 and 8.5.
 :::
 
 ## Where the models go wrong

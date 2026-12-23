@@ -20,7 +20,7 @@ software, my first project with it, and both benchmarks in detail.
 
 Two jobs. Job one is computer vision: a neural network finds objects in pictures, 80 different kinds. Job two is a
 language model that works as an agent. It answers questions, it uses tools, and it asks me before it changes anything.
-And all of it runs on this one board, with at most 26 watts.
+And all of it runs on this one board, with at most 27 watts.
 
 ### This is my board
 
@@ -31,8 +31,8 @@ RISC-V AI CPU.
 ### All key measurements
 
 This is the slide to pause on. On the left the normal cores, next to them the AI cores. One detection takes 43
-milliseconds instead of 236, for about a sixth of the energy, and the answers are just as good. The language model writes about
-1.7 times as fast. And a whole answer from the agent takes 33 seconds instead of 44.
+milliseconds instead of 236, with a little less power, and the answers are just as good. The language model reads almost
+twice as fast. And a whole answer from the agent takes 23 seconds instead of 44.
 
 ### Three language models on the AI cores
 
@@ -61,8 +61,8 @@ just one more plugin. The source code is public, but there is no finished packag
 ### The new plugin makes my detector 2.3 times as fast
 
 And look at this. This is my own detector. 236 milliseconds on the normal cores. 101 on the AI cores with the old
-software. 59 with the new plugin. And with the fast memory: 43. That is 23 pictures per second, for half the energy of
-the old software, and it finds the objects just as well.
+software. 59 with the new plugin. And with the fast memory: 43. That is 23 pictures per second, at 23 watts
+for the whole board, and it finds the objects just as well.
 
 ### What this board could do next
 
@@ -110,6 +110,13 @@ browser. All of it is one Rust service on one board.
 
 *Good moment for a live view of the camera, or a saved visit of a cat.*
 
+### My cat camera at work
+
+*Play the video, 14 seconds.*
+
+This is my cat camera at the feeding trough. It is a replay of a real visit. This one runs on a Raspberry Pi, with the
+same software as the K3. Everything except the cat is blurred, because this is my home.
+
 ### One detection takes 0.6 seconds
 
 One detection takes 0.6 seconds. The Raspberry Pi 5 needs 0.3, the Pi 4 needs 0.9. The model gets two threads on every
@@ -143,10 +150,10 @@ This is my first benchmark, with SpacemiT's older software. The normal cores nee
 AI cores need 100. But only with SpacemiT's own software
 and with 16-bit numbers. My own build runs there too, but it is slow.
 
-### They need a third of the energy
+### Five times the speed for less power
 
 My K3 hangs on a smart plug. At rest, the whole board draws about 13 watts. With all normal cores busy it is 25, with
-the AI cores 19. And they finish much sooner. So one detection costs them a third of the energy.
+the AI cores and the new plugin 23. So I get 5.5 times the speed for a little less power.
 
 ### The answers are just as good
 
@@ -181,6 +188,17 @@ visits are invented, by the way. My real log would show you when I'm at home.
 
 *A live question needs a newer ObservANT on the board and a running language model. The camera does not have them yet.*
 
+### The K3 answers, and it asks me first
+
+*Play the video, 51 seconds.*
+
+This is real time, without a cut. I ask how many visits there were on the 12th of December. The model picks a tool, and
+there is the answer: seven, and that is right. Now I want a new name for the camera. Look: after four seconds it asks me
+first. I press Approve, and now the camera is called Garden.
+
+The model had already read its instructions here. On a fresh start, the first word takes about 15 seconds. After that it
+is one to three. And this is the next version of my agent, which is not released yet.
+
 ### Qwen3 4B answers 22 of 26 questions right
 
 I tested three open models. The green bars are 26 questions to my camera, the blue ones are 42 tool-use cases from my
@@ -190,9 +208,10 @@ up. When I asked for the colour of the cat, all three said that the log doesn't 
 ### The most reliable model is the slowest
 
 But quality takes time. The best model needs 33 seconds for one question, and on the normal cores even 44. The smallest
-one needs 11. And energy? 790 joules sounds like a lot. A 10-watt lamp needs that in 79 seconds. Then I found something
-in my own data. About 15 of those 33 seconds are my fault. The current time stands near the top of my prompt. So for
-most questions, the model reads the thousand tokens after it again. That should be an easy fix.
+one needs 11. The power is about the same for all of them: 22 to 26 watts for the whole board. With the fast memory,
+the best model needs only 23 seconds. Then I found something
+in my own data. About 15 of the 33 seconds are my fault. The current time stands near the top of my prompt. So for
+most questions, the model reads the thousand tokens after it again. In the next version that is fixed.
 
 ### The AI cores write 1.6 times as fast
 
@@ -234,7 +253,7 @@ you run on it.
 ## Description
 
 The SpacemiT K3 is a 16-core RISC-V chip, and eight of its cores are made for AI. I test them with two jobs: computer
-vision, and a language model as an agent that uses tools. You see all speeds, the energy and the accuracy, measured on my
+vision, and a language model as an agent that uses tools. You see all speeds, the power and the accuracy, measured on my
 own board. I also show what the chip could reach, and why SpacemiT's new plugin for ONNX Runtime matters. The data is on
 my blog.
 

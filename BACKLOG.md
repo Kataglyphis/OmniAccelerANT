@@ -129,9 +129,6 @@ what the owner's goal still lacks.
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **ObservANT's agent with the A100 cores' scratch memory** (S, ★). With `libspine_tcm.so` Qwen3 4B reads 19 % and
-  writes 11 % faster (`docs/source/k3-benchmarks.md` § *Speed of the language models*). The agent's 26 questions ran
-  without it. Done when `agent_bench.py` has a result with it.
 - [ ] **ObservANT's agent takes a short list for "no visits"** (S, ★★). On the A100 cores, 7 of the 25 wrong
   answers in `docs/source/data/k3-llm-agent.csv` found no visits, although the log has them. OxidANT's `visits` tool
   (`crates/observant/src/ask_tools.rs`) lists the last `days` times 24 hours and does not mention older visits. Its

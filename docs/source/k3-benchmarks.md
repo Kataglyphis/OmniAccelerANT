@@ -21,6 +21,7 @@ Each table on both pages comes from a CSV file:
 | [k3-vision-plugin.csv](data/k3-vision-plugin.csv) | SpacemiT's old or new software: time, power and energy |
 | [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
 | [k3-llm-scratch-memory.csv](data/k3-llm-scratch-memory.csv) | A speed test with or without the A100 cores' scratch memory |
+| [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
 | [k3-llm-speed.csv](data/k3-llm-speed.csv) | Reading or writing with a model: tokens per second and energy |
@@ -113,6 +114,32 @@ are from another day:
   so compare only runs of one day. Qwen3.5 2B has no run without the memory on this day.
 - llama.cpp's [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has 79.7 and
   11.3 tokens/s for Qwen3 4B, with 128 tokens to read. The agent's test above ran without the memory.
+
+### The agent with the scratch memory
+
+Qwen3 4B answered the 26 questions to ObservANT again, with and without the scratch memory on one day:
+
+| Model | Cores | Right answers | Time per question | Energy per question |
+| --- | --- | --- | --- | --- |
+| Qwen3 4B | A100+TCM | 23 of 26 | 23 s | 571 J |
+| Qwen3 4B | A100 | 24 of 26 | 30 s | 717 J |
+
+- An answer takes 25 % less time and 20 % less energy with it. The board draws 25 W instead of 24 W.
+- The right answers differ by one, and that is noise.
+
+### Time to the first token
+
+The wait before the first word is the time to read what the model does not know yet. This is llama.cpp's own log for
+Qwen3 4B on the A100 cores with the scratch memory:
+
+| Prompt | Tokens to read | Time to read |
+| --- | --- | --- |
+| First question after the start | 1121 | 14.7 s |
+| The same question, one minute later | 31 | 2.4 s |
+| "Rename this camera to Garden." right after it | 11 | 0.9 s |
+
+This run used an agent that sends the current minute with the question and not in front of the tools. OxidANT has not
+released it yet. The released agent reads about 1000 tokens again whenever the minute changes, and that takes 14 s.
 
 ## Repeat it
 

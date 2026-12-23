@@ -29,7 +29,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `docs/source/data/k3-vision-plugin.csv`, and the backlog item is no longer blocked.
 - `k3_ai_cores.py` and `coco_accuracy.py` can run the plugin with `--plugin LIBRARY`.
 - The A100 cores' scratch memory makes Qwen3 4B read 19 % and write 11 % faster (`docs/source/k3-benchmarks.md`).
+- With the scratch memory, ObservANT's agent needs 23 s for an answer instead of 30 s on the same day. The data is in
+  `docs/source/data/k3-llm-agent-scratch-memory.csv`. The page also has the time to the first token.
 - A new chapter shows these results next to SpacemiT's own.
+- The slides show power in watts, no longer energy in joules. Two slides hold recordings: the camera and the agent's chat.
 
 ### 2026-12-23 — the K3 power test no longer depends on the machine's load
 

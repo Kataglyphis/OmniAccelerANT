@@ -91,7 +91,7 @@ This is the part I look forward to most. A plugin means that I don't need a spec
 ::: {.cards columns=1 width=3}
 - [**23 pictures per second**]{.accent} Live video needs about 30.
 - **Same accuracy** 46.7\ % on 500 photos, as with the old software.
-- **Half the energy** 1.0 instead of 2.0\ J for one picture.
+- **Similar power** The whole board draws 23\ W, and 20\ W with the old software.
 :::
 :::
 
