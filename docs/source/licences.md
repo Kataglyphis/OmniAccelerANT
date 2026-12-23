@@ -30,6 +30,10 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 
 - **After a lockfile, submodule or native-table change** run it with `--write`. It needs `cargo` and the crate
   sources. `--check` is the offline gate of the Linux and Android lanes.
+- **On Renovate's branches** `licences-follow-renovate.yml` does that and commits the result. Started by hand, it does
+  the same on any branch but `develop` and `main`. A crate without a licence text turns it red and needs a person.
+- GitHub holds the checks of that commit until someone selects *Approve workflows to run* on the pull request. Renovate
+  then leaves the branch alone; after a conflict, tick its rebase box, and the list is made anew.
 - **Offline:** `--offline`, plus `--cargo-home 'third_party/OxidANT=/path/to/cache'` for a workspace with its own cache.
 - **Crates without a licence file** take the upstream text from `scripts/licenses/texts/cargo/`, pinned by URL and
   SHA-256 in `scripts/licenses/cargo-policy.json`. Native texts work the same way under `scripts/licenses/texts/native/`.
