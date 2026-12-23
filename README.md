@@ -18,10 +18,9 @@
 </table>
 <!-- readme-badges:end -->
 
-| Try it in your browser | [Docs](https://kataglyphisinferenceengine.jonasheinle.de) |
-| --- | --- |
-| 🟢 [Stable demo](https://kataglyphisinferenceengine.jonasheinle.de/app/) | The latest release |
-| 🤘 [Develop demo](https://kataglyphisinferenceengine.jonasheinle.de/develop/app/) | YOLO, bleeding edge: more features, less stable |
+- [🟢 Stable demo: the latest release](https://kataglyphisinferenceengine.jonasheinle.de/app/)
+- [🤘 Develop demo, pure YOLO: bleeding edge, more features, less stable](https://kataglyphisinferenceengine.jonasheinle.de/develop/app/)
+- [📖 Docs](https://kataglyphisinferenceengine.jonasheinle.de)
 
 [![The OmniAccelerANT web app in the browser, with two cats found in a photo](https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
 
