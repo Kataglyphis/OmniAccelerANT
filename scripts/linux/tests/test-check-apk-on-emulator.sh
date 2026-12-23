@@ -29,7 +29,7 @@ esac
 EOF
 cat > "${work}/bin/android-avd.sh" <<'EOF'
 #!/usr/bin/env bash
-printf 'avd %s\n' "$1" >> "${STUB_CALLS}"
+printf 'avd %s cores=%s\n' "$1" "${AVD_CORES:-}" >> "${STUB_CALLS}"
 [ "$1" = start ] && exit "${STUB_BOOT_RC:-0}"
 exit 0
 EOF
@@ -65,6 +65,8 @@ t_case "the app stays up as arm64-v8a, and the OK line says when a source first 
 t_assert_rc 0 emulator
 t_assert_contains "$(emulator 2>&1)" 'first PLAYING at 10:00:31.250'
 t_assert_contains "$(emulator 2>&1)" 'frame detection: ort on xnnpack'
+t_case "the emulator has the two cores that an arm64 app reads"
+t_assert_rc 0 grep -qx 'avd start cores=2' "${STUB_CALLS}"
 t_case "a source played, but no frame was detected (TP-W5.3)"
 t_assert_rc 1 emulator STUB_LOGCAT="${played}"
 t_assert_contains "$(emulator STUB_LOGCAT="${played}I flutter : frame detection: this APK ships no detector\n" 2>&1)" 'detected no frame'

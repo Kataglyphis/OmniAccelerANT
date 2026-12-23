@@ -30,6 +30,9 @@ enum PluginPipelineFault {
 
   /// The plugin refused a pause, a play or a stop.
   command,
+
+  /// The source played and then gave no more pictures.
+  died,
 }
 
 typedef PluginPipelineProblem = ({PluginPipelineFault fault, String detail});
@@ -44,15 +47,23 @@ class PluginPipelineCommands {
   Future<void> pause() => NativeInferenceChannel.pause();
   Future<void> stop() => NativeInferenceChannel.stop();
   Future<String?> diagnose() => NativeInferenceChannel.diagnose();
+  Future<String?> failure(Duration silence) =>
+      NativeInferenceChannel.pipelineFailure(silence);
 }
 
-/// Starts, pauses and stops the plugin's pipeline. The newest request wins: what an older one still answers is dropped.
+/// Starts, pauses, stops and watches the plugin's pipeline. The newest request wins: what an older one still answers is dropped.
 class PluginPipelineController extends ChangeNotifier {
   PluginPipelineController({
     required this.sources,
     required this._launchLine,
     this._commands = const PluginPipelineCommands(),
   });
+
+  /// How often a playing pipeline is asked whether pictures still come.
+  static const Duration checkEvery = Duration(seconds: 2);
+
+  /// Android's camera source tells nobody that another app took the camera: only this long without a picture shows it.
+  static const Duration silence = Duration(seconds: 5);
 
   /// The fallback chain, best first; a source outside it reports its own failure.
   final List<String> sources;
@@ -64,17 +75,37 @@ class PluginPipelineController extends ChangeNotifier {
 
   /// The source that played last; before the first one plays, the one asked for.
   String? _source;
+
+  /// The source of the last choice, which a stand-in from the chain does not change.
+  String? _chosen;
+
+  /// What has played once: no test picture stands in for a camera that another app holds for a while.
+  final Set<String> _played = <String>{};
+
+  /// Whether the last press was to play. A failure does not change it, nor does the plugin's answer.
+  bool _wanted = false;
   int _request = 0;
+  Timer? _checks;
+
+  /// In the background: whether the return starts a source; null while the app is on the screen.
+  bool? _startOnReturn;
 
   PluginPipelinePhase get phase => _phase;
   PluginPipelineProblem? get problem => _problem;
 
   /// Plays [source], or the first after it on the chain that works; without one, what played last.
   Future<void> start([String? source]) async {
-    final int request = ++_request;
-    final bool holdsPipeline = _phase != PluginPipelinePhase.idle;
     final String first = source ?? _source ?? sources.first;
     _source = first;
+    _chosen = source ?? _chosen ?? first;
+    _wanted = true;
+    // Such as a texture that only now is ready: Android gives an app in the background no camera.
+    if (_startOnReturn != null) {
+      _startOnReturn = true;
+      return;
+    }
+    final int request = ++_request;
+    final bool holdsPipeline = _phase != PluginPipelinePhase.idle;
     _become(PluginPipelinePhase.starting);
     if (holdsPipeline) await _stopQuietly();
     if (request == _request) await _startFrom(first, request);
@@ -96,8 +127,22 @@ class PluginPipelineController extends ChangeNotifier {
 
   Future<void> stop() => _command(_commands.stop, PluginPipelinePhase.idle);
 
+  /// The app left the screen: other apps get the camera, and [foreground] starts again what was to play.
+  void background() {
+    if (_startOnReturn != null) return;
+    _startOnReturn = _wanted;
+    if (_phase != PluginPipelinePhase.idle) unawaited(stop());
+  }
+
+  void foreground() {
+    final bool wanted = _startOnReturn ?? false;
+    _startOnReturn = null;
+    if (wanted) unawaited(start(_chosen));
+  }
+
   @override
   void dispose() {
+    _checks?.cancel();
     _request++;
     // Idle, the plugin holds nothing; a platform without the plugin never leaves it, and would only answer an error.
     if (_phase != PluginPipelinePhase.idle) unawaited(_stopQuietly());
@@ -109,6 +154,7 @@ class PluginPipelineController extends ChangeNotifier {
     if (request != _request) return;
     if (failure == null) {
       _source = source;
+      _played.add(source);
       debugPrint('Pipeline playing: ${_launchLine(source)}');
       _become(PluginPipelinePhase.playing);
       return;
@@ -142,10 +188,11 @@ class PluginPipelineController extends ChangeNotifier {
     }
   }
 
-  /// A missing element or a failed state change is worth another source, but only for a source on the chain.
+  /// A missing element or a failed state change is worth another source, but only for one on the chain that never played.
   bool _fallsBack(String source, PlatformException failure) {
     final String message = failure.message ?? '';
     return sources.contains(source) &&
+        !_played.contains(source) &&
         (failure.code == 'command_failed' ||
             message.contains('no element') ||
             message.contains('not found'));
@@ -156,6 +203,7 @@ class PluginPipelineController extends ChangeNotifier {
     PluginPipelinePhase then,
   ) async {
     final int request = ++_request;
+    _wanted = then == PluginPipelinePhase.playing;
     try {
       await send();
       if (request == _request) _become(then);
@@ -170,6 +218,26 @@ class PluginPipelineController extends ChangeNotifier {
         (fault: PluginPipelineFault.command, detail: _detail(error)),
       );
     }
+  }
+
+  Future<void> _check() async {
+    final int request = _request;
+    String? reason;
+    try {
+      reason = await _commands.failure(silence);
+    } on PlatformException catch (error) {
+      reason = _detail(error);
+    }
+    if (reason == null || request != _request) return;
+    // Sent while a stop or a pause was under way, and answered after it.
+    if (_phase != PluginPipelinePhase.playing) return;
+    debugPrint('The pipeline gives no more pictures: $reason');
+    _request++;
+    _become(PluginPipelinePhase.failed, (
+      fault: PluginPipelineFault.died,
+      detail: reason,
+    ));
+    await _stopQuietly();
   }
 
   Future<void> _stopQuietly() async {
@@ -191,6 +259,10 @@ class PluginPipelineController extends ChangeNotifier {
   void _become(PluginPipelinePhase phase, [PluginPipelineProblem? problem]) {
     _phase = phase;
     _problem = problem;
+    _checks?.cancel();
+    _checks = phase == PluginPipelinePhase.playing
+        ? Timer.periodic(checkEvery, (_) => unawaited(_check()))
+        : null;
     notifyListeners();
   }
 

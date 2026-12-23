@@ -31,6 +31,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - A `-testcert.cer` that did not sign the MSIX beside it fails the check.
 - A failed uninstall now prints the end of its log, as a failed install did.
 
+### 2026-12-22 — the Android lane's emulator has two cores
+
+- The app died there while `libonnxruntime.so` loaded. An arm64 app reads two cores in `/proc/cpuinfo` on that emulator,
+  and with more in sysfs the image's ONNX Runtime writes through a null pointer (ANTfrastructure#1033).
+- With two cores the app stays up, and its detector ran on that emulator for the first time: `ort on xnnpack` (run
+  51187118110, TP-W5.3). What Android's camera page still lacks is TP-W5.10.
+
 ### 2026-12-22 — the AMD plugin's licence texts come from the hub
 
 - `stage_plugin_ep_notices` and `verify_plugin_ep_notices` from ANTfrastructure replace OxidANT's copies. They also
@@ -194,6 +201,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The two `text_generate_test.dart` tests that fetch a released model get 5 minutes instead of the 30 s default. In the
   nightly Windows Debug build the Qwen3 test needed just over 30 s, and failed after the model had answered correctly.
+
+### 2026-12-22 — on Android the Stream page notices a camera that stops
+
+- While the page says *Playing* it asks the plugin every 2 s whether pictures still come. An error, the end of the
+  source or 5 s without a frame ends that with a message and *Retry*. Android's camera source tells nobody when another
+  app takes the camera, so the silence is the only sign.
+- In the background the page gives the camera back, and it starts again when the app returns. If another app still holds
+  it then, the page says so and offers *Retry*; no test picture takes the place of a camera that has played.
+- Leaving the page during a slow start no longer freezes the app for up to 15 s. A stop or another source ends such a
+  start at once, too.
 
 ### 2026-12-22 — the CI-image guard is the hub's
 

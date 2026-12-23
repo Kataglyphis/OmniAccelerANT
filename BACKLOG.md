@@ -284,12 +284,11 @@ Owned elsewhere:
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere. Blocked: the owner's DirectML receipts on NVIDIA, AMD and Snapdragon (hardware).
-- [b] **TP-W5.3: detection on Android** (L, ★★). The image's Android ORT with XNNPACK (OxidANT TP-W5.3), an appsink
-  tee in the plugin, `DetectionEvent`s into the shared view (`lib/src/camera_view/`; Android's F2 cell); the
-  camera is a preview today. Done when the emulator check reports `ort on xnnpack` (or `cpu`) for a test-pattern
-  frame.
-  2026-12-07: the tee, `latestFrame`, the APK's ORT and detector, and the emulator check's `frame detection:` line
-  are built. Still to do: the emulator run on the Android lane (this host has no KVM). Blocked: the emulator check's `frame detection:` line from CI; run 47900007163 is still queued on GitHub.
+- [ ] **TP-W5.10: Android's camera page catches up with the desktop's** (M, ★★). The picture, the boxes and the engine's
+  name are there, proven on the lane's emulator (run 51187118110). Missing: the class picker and the score threshold
+  (C4), the device choice (C6), the frame rate and the time per frame (C7), the Images page (C8), and a check that the
+  APK's detector finds both cats of `two_cats.jpg`, as `--detect-check` does on the desktops (C2). Done when each of
+  these cells of `docs/parity.toml` has a test.
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
@@ -526,27 +525,6 @@ Owned elsewhere:
   `check-gpu-image-runtime.sh` and `verify-gpu-candidate.sh`, the ONNX Runtime row of
   `scripts/licenses/native-components.json`, and their fixtures. Done when an NVIDIA candidate builds on the new
   image and its package checks pass.
-
-## Open — code audit of 2026-11-12
-
-What the code audit of 2026-11-12 found in the Stream page, the native plugin and this repo's gates; its ObservANT and
-Language AI rows are in their sections above. A second engineer checked each row against the tree, except where it
-says *(not double-checked)*. All of it is read from the code: nothing was built or run, and a number marked *not
-measured* is computed. Rows are in order of impact, then size, the blocked ones last. A path that starts with
-`android/`, `linux/` or `windows/` is the plugin's, under `packages/kataglyphis_native_inference/`; a bare Dart file
-name is under `lib/Pages/StreamPage/`.
-
-- [ ] **On Android a camera that dies still shows "Playing"** (M, ★★). Read from the code, on no device. After the
-  start nothing reads the GStreamer bus: `android/src/main/cpp/gstreamer_native.cpp` reads it only inside a failing
-  call (686, 706, 750), `logBusMessages` (117-150) has no caller, and "Playing" is Dart's own bool. The lifecycle is
-  watched only to retry a start the camera permission stopped (`didChangeAppLifecycleState`, 091d3bf), so nothing
-  stops the pipeline in the background. Closing the activity during a slow start can
-  freeze it for up to 15 s: `onDetachedFromEngine` disposes on the platform thread and waits for `g_mutex`, which a
-  waiting `setPipeline` holds. The first step is done (2026-11-16): `play()` answers false when its wait runs out,
-  which reaches Dart as the existing play error instead of "Playing", and the texts say 15 s. Next: a
-  `state` method that returns the pipeline state and drains the bus errors, asked every 2 s while the page says
-  Playing; a stop on `AppLifecycleState.paused` and the last pipeline again on `resumed`; no `g_mutex` across a
-  wait. Stays fixed by Dart tests on a faked `state` and by the emulator check (`check-apk-on-emulator.sh`).
 
 ## Open — oxidation roadmap
 

@@ -25,7 +25,8 @@ bridge; only detection metadata does.
 > The boxes are drawn over the rotated picture, and the engine shows beneath it. The APK carries the image's Android
 > ORT, which has XNNPACK, and the detector with its LICENSE and NOTICE as assets. `detectorModel` copies them to the
 > files directory, and `useAppModel` names the copy. The emulator check needs a `frame detection: <backend> on <EP>`
-> line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu.
+> line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu. On the lane's emulator
+> it is XNNPACK.
 >
 > The packaged artifacts carry their GStreamer/ONNX Runtime/model closure (*Relocatable
 > Linux bundles*), and `check-knt-abi.sh` runs in the lane.
