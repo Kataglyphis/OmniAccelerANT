@@ -313,6 +313,11 @@ It publishes on a push to main once every other run of the commit is green and t
 it the site and `/app/` stay as they were (hub `await-green-jobs`). The docs start page links it with a
 picture or a short video.
 
+A second demo lives at `/develop/app/`. The `develop-demo` job of `docs.yml` builds it on every push to `develop`
+with `build-docs-site.sh --develop` and publishes it without waiting for the other runs, so it can be broken. It has
+its own directory on the server, its own upload state and, through `OMNI_STORAGE_SCOPE`, its own saved data in the
+browser. A release never touches it.
+
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
 into the site's `app/` and mirrors its models into `app/models/`. `docs.yml` passes `isolated-apps: app`,
 so the hub's stager copies the template into `app/` as its `.htaccess` before the link gate. It also passes `live-url`, so

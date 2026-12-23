@@ -39,6 +39,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The fake `llama-bench` waits before it lowers the load. On a busy machine one reading of the next phase counted as
   the last one's power, so the suite failed in 2 of 14 runs.
 
+### 2026-12-23 — a second demo, built from develop
+
+- `/app/` stays the stable demo from the latest release. `/develop/app/` is new: every push to `develop` publishes it
+  without waiting for the tests, so it has more features and breaks more often. The two keep separate saved data.
+
 ### 2026-12-23 — the Linux program is hardened like its plugin
 
 - `omni_accelerant` takes ANTfrastructure's `Hardening.cmake`: a stack protector, eager binding and

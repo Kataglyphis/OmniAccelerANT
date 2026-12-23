@@ -1,3 +1,4 @@
+import 'package:omni_accelerant/src/storage/storage_scope.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:web/web.dart' as web;
 
@@ -16,4 +17,4 @@ class LocalStorageTextStore implements TextStore {
 }
 
 TextStore appTextStore(String name) =>
-    LocalStorageTextStore('omni_accelerant.$name');
+    LocalStorageTextStore('omni_accelerant$storageScope.$name');
