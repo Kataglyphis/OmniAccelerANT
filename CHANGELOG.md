@@ -152,6 +152,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - A model path typed on the Stream page now lasts until the app is closed, in every build, so that *Measure* times the
   same model.
 
+### 2026-12-23 — one slow frame no longer fails the performance check
+
+- The native lane measures the frame timings in three app processes and compares the median. One commit's start took 5.8,
+  10.6 and 44.3 ms per frame on the same day, and the last run failed. A start that is slow twice still fails.
+
 ### 2026-12-23 — the profiling page on Android and in the browser
 
 - Debug and profile builds for Android and the web have the page too. On Android it splits the way of each picture that
@@ -405,6 +410,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `record_windows` 2.4.0 relies on an implicit conversion that Flutter's `encodable_value.h` declares explicit, and clang-cl
   refuses it. `windows/cmake/FixRecordWindows.cmake` compiles a corrected copy and warns once a release no longer needs it.
+
+### 2026-12-23 — skills link to their projects
+
+- On the About me page a skill such as Rust or Flutter opens a small card with links to the repositories that use it.
+  It is ANThology's card, as on jonasheinle.de. A test fails when a linked skill is missing from a profile.
 
 ### 2026-12-21 — the Windows lane saves its compiler cache
 

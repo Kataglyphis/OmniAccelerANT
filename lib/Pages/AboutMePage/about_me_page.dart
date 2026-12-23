@@ -5,12 +5,13 @@ import 'package:anthology/Sqlite/sqlite3_healthcheck_widget.dart';
 import 'package:anthology/Widgets/skill_table.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/user_settings.dart';
+import 'package:omni_accelerant/Pages/AboutMePage/skill_projects.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/src/db/sqlite3_storage.dart';
 import 'package:omni_accelerant/src/rust/api/simple.dart';
 
-/// Who runs this app: the portrait and the contact beside the skills, and the Rust and SQLite demos for developers.
+/// Who runs this app: the portrait and the contact beside the skills, which link to projects, and the Rust and SQLite demos for developers.
 class AboutMePage extends StatelessWidget {
   const AboutMePage({
     super.key,
@@ -31,6 +32,7 @@ class AboutMePage extends StatelessWidget {
         SkillTable(
           aboutMeFile: user.aboutMeFileFor(Localizations.localeOf(context)),
           userSettings: user,
+          projectsOf: skillProjects,
         ),
         if (developerDemos) ...<Widget>[
           Text(
