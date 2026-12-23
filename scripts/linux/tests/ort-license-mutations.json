@@ -774,5 +774,13 @@
   "replace": "android-avd.sh start",
   "test": "bash scripts/linux/tests/test-check-apk-on-emulator.sh",
   "why": "With more cores than an arm64 app reads in /proc/cpuinfo, the image's ONNX Runtime kills the app as it loads."
+ },
+ {
+  "id": "consumer.omni-lane-grades-the-program",
+  "target": "scripts/linux/ci/lane-native-linux.sh",
+  "find": "    \"${build_dir}/bundle/$(linux_binary_name).bin:executable:no-fortify\" \\\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-elf-hardening.sh",
+  "why": "The lane graded only the plugin's hardening, and the program shipped without BIND_NOW and a stack protector."
  }
 ]

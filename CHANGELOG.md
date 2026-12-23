@@ -19,6 +19,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the Linux program is hardened like its plugin
+
+- `omni_accelerant` takes ANTfrastructure's `Hardening.cmake`: a stack protector, eager binding and
+  `_FORTIFY_SOURCE=3`. The plugin has had them since November, the program did not.
+- The native lane grades both files in the release bundle.
+
 ### 2026-12-23 — the tests' stand-in GPU image comes from ANTfrastructure
 
 - The Windows GPU tests build their ONNX Runtime install and wheel with ANTfrastructure's fixture. They test what
