@@ -26,8 +26,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The CI image has Playwright since 23 December, so the capture no longer skips. It failed on the Stream page's
   signalling server, which its plain file server does not have; that error is now expected. It asked for WebKit too,
   which the image leaves out on purpose. It runs in Chromium and Firefox.
-- The test of the median timings runs in the VM only: it imports a file that Chrome is not served. A suite now finds
-  such tests on pull requests, which do not run the web lane.
+- The test of the median timings imported a file outside `test/`, which Chrome is not served, so no test compiled there.
+  The file moved to `test/support/`. A suite now finds such imports on pull requests, which do not run the web lane.
 
 ### 2026-12-23 — the Android lanes run in the Android image
 
