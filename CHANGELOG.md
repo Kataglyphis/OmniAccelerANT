@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-23 — the Kotlin loop finds Gradle
+
+- `kotlin-loop.sh` called `android/gradlew`, which only a Flutter build writes, so its first run stopped there. It now
+  has Flutter write the file first, without building the APK.
+
 ### 2026-12-23 — the Android lanes run in the Android image
 
 - The CI image of 23 December no longer carries the Android SDK, so the APK lane stopped with "No Android SDK found".
