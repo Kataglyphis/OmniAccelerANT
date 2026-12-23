@@ -1,10 +1,6 @@
-// It imports test_driver/, which `flutter test --platform chrome` does not serve.
-@TestOn('vm')
-library;
-
 import 'package:flutter_test/flutter_test.dart';
 
-import '../test_driver/median_timings.dart';
+import 'support/median_timings.dart';
 
 Map<String, dynamic> _run(num average, int frames) => <String, dynamic>{
   'start': <String, dynamic>{

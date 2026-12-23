@@ -4,7 +4,8 @@ import 'dart:io';
 
 import 'package:integration_test/integration_test_driver.dart';
 
-import 'median_timings.dart';
+// In test/, because Chrome serves a test no file outside it.
+import '../test/support/median_timings.dart';
 
 const JsonEncoder _json = JsonEncoder.withIndent('  ');
 
