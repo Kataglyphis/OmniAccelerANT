@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from collections.abc import Iterator
 from pathlib import Path
 from unittest import mock
 
@@ -25,18 +26,11 @@ agent_bench, bench_table, k3_ai_cores, k3_llm, plug_test = map(importlib.import_
 
 TODAY = dt.date(2026, 12, 22)
 FAKE_BENCH = """#!{python}
-import json, sys, time, pathlib
-load = pathlib.Path({load!r})
-def phase(number, warmup, run, watts):
-    print(f"llama-bench: benchmark {{number}}/2: starting", file=sys.stderr, flush=True)
-    time.sleep(0.3)  # The tool ends the last test at this line, so on a busy machine a sooner change would count as its power.
-    load.write_text(str(watts))
-    for step in (warmup, run):
-        print(f"llama-bench: benchmark {{number}}/2: {{step}}", file=sys.stderr, flush=True)
-        time.sleep(0.4)
+import json, sys, urllib.request
 if "broken.gguf" in sys.argv: sys.exit("no such model")
-phase(1, "warmup prompt run", "prompt run 1/1", 30)
-phase(2, "warmup generation run", "generation run 1/1", 20)
+for step in ("1/2: starting", "1/2: warmup prompt run", "1/2: prompt run 1/1", "2/2: starting", "2/2: warmup generation run", "2/2: generation run 1/1"):
+    print(f"llama-bench: benchmark {{step}}", file=sys.stderr, flush=True)
+    if "run" in step: urllib.request.urlopen("{more}").read()
 print(json.dumps({{"n_prompt": 512, "n_gen": 0, "avg_ts": 100.0, "stddev_ts": 0.5}}))
 print(json.dumps({{"n_prompt": 0, "n_gen": 128, "avg_ts": 10.0, "stddev_ts": 0.1}}))
 """
@@ -56,18 +50,23 @@ http.server.HTTPServer((config["http_host"], config["http_port"]), Page).serve_f
 """
 
 
-class LoadPlug(plug_test.FakePlug):
-    """A plug that shows what the fake program needs right now."""
+class SteadyPlug(plug_test.FakePlug):
+    """A plug at 20 W; a program that asks for /more gets its answer after 20 further readings, however busy the machine is."""
 
-    def __init__(self, load: Path) -> None:
+    def __init__(self) -> None:
         super().__init__()
-        self.load = load
+        self.read = threading.Condition()
 
     def answer(self, path: str) -> bytes:
-        """Return a reading with the watts of the moment."""
-        self.asked.append(path)
-        watts = float(self.load.read_text() or 0) if self.load.exists() else 0
-        return json.dumps({"StatusSNS": {"ENERGY": {"Power": watts, "Voltage": 230}}}).encode()
+        """Return a reading, or hold /more back until enough others were taken."""
+        with self.read:
+            if path == "/more":
+                goal = len(self.asked) + 20
+                self.read.wait_for(lambda: len(self.asked) >= goal, 30)
+                return b""
+            self.asked.append(path)
+            self.read.notify_all()
+        return json.dumps({"StatusSNS": {"ENERGY": {"Power": 20, "Voltage": 230}}}).encode()
 
 
 class WithPlug(unittest.TestCase):
@@ -75,7 +74,8 @@ class WithPlug(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name)
-        self.plug = LoadPlug(self.work / "load")
+        self.plug = SteadyPlug()
+        self.more = f"http://{self.plug.address}/more"
         self.addCleanup(self.plug.server.server_close)
         self.addCleanup(self.plug.server.shutdown)
         for module in (k3_ai_cores, k3_llm):
@@ -96,13 +96,28 @@ class LanguageModelSpeed(WithPlug):
     def setUp(self) -> None:
         super().setUp()
         self.bench = self.work / "llama-bench"
-        self.bench.write_text(FAKE_BENCH.format(python=sys.executable, load=str(self.work / "load")))
+        self.bench.write_text(FAKE_BENCH.format(python=sys.executable, more=self.more))
         self.bench.chmod(0o755)
 
-    def test_keeps_the_power_of_reading_and_writing_apart(self) -> None:
+    def test_adds_power_and_energy_to_reading_and_to_writing(self) -> None:
         status, rows = self.run_tool(k3_llm, "tiny.gguf", "--build", "ours", "X100", str(self.bench), "--rest", "0")
         self.assertEqual(status, 0)
-        self.assertEqual([(row["test"], row["tokens"], row["watts"], row["joules_per_token"]) for row in rows], [("read", "512", "30.0", "0.3"), ("write", "128", "20.0", "2.0")])
+        self.assertEqual([(row["test"], row["tokens"], row["watts"], row["joules_per_token"]) for row in rows], [("read", "512", "20.0", "0.2"), ("write", "128", "20.0", "2.0")])
+
+    def test_keeps_the_power_of_reading_and_writing_apart(self) -> None:
+        samples: list[tuple[float, float]] = []
+
+        def progress() -> Iterator[str]:
+            late = [(5.0, 230.0)] * k3_llm.SETTLE
+            for number, watts in ((1, 30.0), (2, 20.0)):
+                yield f"llama-bench: benchmark {number}/2: starting"
+                yield f"llama-bench: benchmark {number}/2: warmup run"
+                samples.extend(late + [(watts, 230.0)] * 3)
+                yield f"llama-bench: benchmark {number}/2: run 1/1"
+                samples.extend([(watts, 230.0)] * 3)
+
+        windows, _ = k3_llm.follow(progress(), samples)
+        self.assertEqual([k3_llm.power(samples, window) for window in windows], [30.0, 20.0])
 
     def test_a_program_that_fails_is_reported(self) -> None:
         status, rows = self.run_tool(k3_llm, "broken.gguf", "--build", "ours", "X100", str(self.bench), "--rest", "0")
@@ -118,9 +133,8 @@ class LanguageModelSpeed(WithPlug):
 
 class DetectorSpeed(WithPlug):
     def test_adds_power_and_energy_to_the_time(self) -> None:
-        (self.work / "load").write_text("20")
         result = json.dumps({"onnx_runtime": "1", "ms": 100.0, "ms_p95": 110.0, "ms_min": 90.0, "ms_max": 120.0, "runs": 9, "cats": [0.9]})
-        row = k3_ai_cores.measure([sys.executable, "-c", f"import time; time.sleep(0.5); print('RESULT {result}')"], self.plug.address)
+        row = k3_ai_cores.measure([sys.executable, "-c", f"import urllib.request; urllib.request.urlopen('{self.more}').read(); print('RESULT {result}')"], self.plug.address)
         self.assertEqual((row["watts"], row["joules"]), (20.0, 2.0))
         self.assertEqual(set(self.plug.asked), {plug_test.READ})
 

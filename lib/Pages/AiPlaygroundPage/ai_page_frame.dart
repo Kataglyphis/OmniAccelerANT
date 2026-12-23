@@ -51,6 +51,13 @@ enum AiMode {
 
   final IconData icon;
 
+  /// The page the mode is on; chat and agent share one.
+  String get route => switch (this) {
+    chat || agent => aiPlaygroundRoute,
+    images => imageDetectionRoute,
+    speech => speechToTextRoute,
+  };
+
   String label(AppLocalizations l10n) => switch (this) {
     chat => l10n.aiModeChat,
     agent => l10n.aiModeAgent,
@@ -83,10 +90,8 @@ class AiPageHeader extends StatelessWidget {
         if (mode != AiMode.chat && mode != AiMode.agent) {
           context.go(aiPlaygroundRoute);
         }
-      case AiMode.images:
-        context.go(imageDetectionRoute);
-      case AiMode.speech:
-        context.go(speechToTextRoute);
+      case AiMode.images || AiMode.speech:
+        context.go(next.route);
     }
   }
 

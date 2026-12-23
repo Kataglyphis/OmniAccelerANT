@@ -158,7 +158,9 @@ async function detectPixels(message, readPixels) {
     detections.push({ box: [rows[i], rows[i + 1], rows[i + 2], rows[i + 3]], score: rows[i + 4], class: rows[i + 5], label: names[rows[i + 5]] });
   }
   ms.postprocess = performance.now() - at;
-  return { provenance: loaded.provenance, width: pixels.width, height: pixels.height, detections, ms };
+  // On the asking page's clock, so that its Profiling page can place these steps.
+  const ended = performance.timeOrigin + performance.now() - (message.origin ?? performance.timeOrigin);
+  return { provenance: loaded.provenance, width: pixels.width, height: pixels.height, detections, ms, ended };
 }
 
 // The text AI: one GenAI model directory from the manifest, OxidANT's WebChat (template, llguidance) over the hub's loop.

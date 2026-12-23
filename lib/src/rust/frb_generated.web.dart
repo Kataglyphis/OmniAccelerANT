@@ -9,6 +9,7 @@
 import 'api/agent.dart';
 import 'api/esp32.dart';
 import 'api/onnx.dart';
+import 'api/profiling.dart';
 import 'api/simple.dart';
 import 'api/speech.dart';
 import 'api/text.dart';
@@ -199,6 +200,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Float32List> dco_decode_list_list_prim_f_32_strict(dynamic raw);
 
   @protected
+  List<LoadSample> dco_decode_list_load_sample(dynamic raw);
+
+  @protected
+  List<NodeLoad> dco_decode_list_node_load(dynamic raw);
+
+  @protected
+  List<OperatorLoad> dco_decode_list_operator_load(dynamic raw);
+
+  @protected
   Float32List dco_decode_list_prim_f_32_strict(dynamic raw);
 
   @protected
@@ -209,6 +219,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<StageSpan> dco_decode_list_stage_span(dynamic raw);
 
   @protected
   List<TextMessage> dco_decode_list_text_message(dynamic raw);
@@ -223,7 +236,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<TextToolCall> dco_decode_list_text_tool_call(dynamic raw);
 
   @protected
+  List<ThreadLoad> dco_decode_list_thread_load(dynamic raw);
+
+  @protected
   List<TimedDetection> dco_decode_list_timed_detection(dynamic raw);
+
+  @protected
+  LoadSample dco_decode_load_sample(dynamic raw);
+
+  @protected
+  NodeLoad dco_decode_node_load(dynamic raw);
+
+  @protected
+  OperatorLoad dco_decode_operator_load(dynamic raw);
+
+  @protected
+  OperatorProfile dco_decode_operator_profile(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -257,6 +285,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
+
+  @protected
+  PipelineStage dco_decode_pipeline_stage(dynamic raw);
+
+  @protected
+  StageSpan dco_decode_stage_span(dynamic raw);
 
   @protected
   TextEvent dco_decode_text_event(dynamic raw);
@@ -305,6 +339,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextToolChoice dco_decode_text_tool_choice(dynamic raw);
+
+  @protected
+  ThreadLoad dco_decode_thread_load(dynamic raw);
 
   @protected
   TimedDetection dco_decode_timed_detection(dynamic raw);
@@ -518,6 +555,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<LoadSample> sse_decode_list_load_sample(SseDeserializer deserializer);
+
+  @protected
+  List<NodeLoad> sse_decode_list_node_load(SseDeserializer deserializer);
+
+  @protected
+  List<OperatorLoad> sse_decode_list_operator_load(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   Float32List sse_decode_list_prim_f_32_strict(SseDeserializer deserializer);
 
   @protected
@@ -528,6 +576,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<StageSpan> sse_decode_list_stage_span(SseDeserializer deserializer);
 
   @protected
   List<TextMessage> sse_decode_list_text_message(SseDeserializer deserializer);
@@ -546,9 +597,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<ThreadLoad> sse_decode_list_thread_load(SseDeserializer deserializer);
+
+  @protected
   List<TimedDetection> sse_decode_list_timed_detection(
     SseDeserializer deserializer,
   );
+
+  @protected
+  LoadSample sse_decode_load_sample(SseDeserializer deserializer);
+
+  @protected
+  NodeLoad sse_decode_node_load(SseDeserializer deserializer);
+
+  @protected
+  OperatorLoad sse_decode_operator_load(SseDeserializer deserializer);
+
+  @protected
+  OperatorProfile sse_decode_operator_profile(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
@@ -588,6 +654,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
+  PipelineStage sse_decode_pipeline_stage(SseDeserializer deserializer);
+
+  @protected
+  StageSpan sse_decode_stage_span(SseDeserializer deserializer);
 
   @protected
   TextEvent sse_decode_text_event(SseDeserializer deserializer);
@@ -640,6 +712,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   TextToolChoice sse_decode_text_tool_choice(SseDeserializer deserializer);
+
+  @protected
+  ThreadLoad sse_decode_thread_load(SseDeserializer deserializer);
 
   @protected
   TimedDetection sse_decode_timed_detection(SseDeserializer deserializer);
@@ -911,6 +986,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_load_sample(
+    List<LoadSample> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_node_load(List<NodeLoad> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_operator_load(
+    List<OperatorLoad> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_f_32_strict(
     Float32List self,
     SseSerializer serializer,
@@ -928,6 +1018,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_stage_span(
+    List<StageSpan> self,
     SseSerializer serializer,
   );
 
@@ -953,8 +1049,29 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_thread_load(
+    List<ThreadLoad> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_timed_detection(
     List<TimedDetection> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_load_sample(LoadSample self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_node_load(NodeLoad self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_operator_load(OperatorLoad self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_operator_profile(
+    OperatorProfile self,
     SseSerializer serializer,
   );
 
@@ -999,6 +1116,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_pipeline_stage(PipelineStage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_stage_span(StageSpan self, SseSerializer serializer);
 
   @protected
   void sse_encode_text_event(TextEvent self, SseSerializer serializer);
@@ -1071,6 +1194,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     TextToolChoice self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_thread_load(ThreadLoad self, SseSerializer serializer);
 
   @protected
   void sse_encode_timed_detection(

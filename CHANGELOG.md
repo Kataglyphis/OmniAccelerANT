@@ -48,6 +48,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The packaging script refuses a program or a plugin without ASLR, DEP or Control Flow Guard.
 - The shadow stack (`/CETCOMPAT`) stays off until the app has started on a CET-capable machine.
 
+### 2026-12-23 — the README shows which hardware is supported
+
+- A small table opens the README's highlights: the hardware, what runs on it, where inference runs and how far it is.
+  The feature-by-feature matrix stays in `docs/source/support-matrix.md`.
+
 ### 2026-12-23 — the tests' stand-in GPU image comes from ANTfrastructure
 
 - The Windows GPU tests build their ONNX Runtime install and wheel with ANTfrastructure's fixture. They test what
@@ -58,6 +63,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The licence list reads OxidANT's reviewed policy and texts, and `scripts/licenses/cargo-policy.json` holds only the
   eight crates missing there. Before, 32 crates were kept in both repositories, so each update had to be entered twice.
 - `ring` and `dart-sys` had texts in OxidANT's packages that the app's list lacked. It carries them now.
+
+### 2026-12-23 — Ctrl+K opens a command palette
+
+- Ctrl+K, Cmd+K or the search button in the app bar finds every page, AI mode, post and profile, and switches the theme
+  and the language. The palette and its shared commands are ANThology's, as on jonasheinle.de.
 
 ### 2026-12-23 — ANTfrastructure checks the finished Linux GPU packages
 
@@ -117,6 +127,30 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   that OxidANT's `models.lock` pins, not only the first model's three.
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
+
+### 2026-12-23 — the profiling page shows where a camera frame's time goes
+
+- The steps stand first, by their share of the recording. The way of a camera frame through the core is a row of bars,
+  each of which starts where the one before it ended. The page also tells how many frames the model left out.
+- *Measure* times each kind of operation inside the detection model, on the device chosen on the Stream page. On a
+  graphics card that is only the time to hand them over, and the page says so.
+- The page ranks the app's threads by processor time and follows the load of processor, graphics card and memory, a
+  sample a second. All charts cover the same seconds, and the exported trace holds the same recording.
+- The page's own frames do not count. After a few minutes the oldest steps make room. The page then says how many
+  seconds are left, and the charts keep the longest frame of each second.
+- OxidANT's `crates/probes` measures the core's part, in debug and profile builds only.
+- A model path typed on the Stream page now lasts until the app is closed, in every build, so that *Measure* times the
+  same model.
+
+### 2026-12-23 — the profiling page on Android and in the browser
+
+- Debug and profile builds for Android and the web have the page too. On Android it splits the way of each picture that
+  the Stream page hands to the model, and in the browser the inference worker times its own steps.
+
+### 2026-12-23 — every release is checked for profiling code
+
+- `check-no-profiling.sh` also reads `liboxidant.so` and every web build, the public site's too, and
+  `Test-NoProfiling.ps1` reads the Windows release. A lane fails when it finds a profiling marker there.
 
 ### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
 

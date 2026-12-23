@@ -47,7 +47,8 @@ branch that is not taken.
 [live site check](../../third_party/ANTfrastructure/docs/ftp-deploys.md#the-live-site-check). A console error, a missing
 file or a request to a foreign host fails it.
 
-- The pages come from `lib/app_pages.dart`. One whose `runsOn` leaves out the web, such as Profiling, is not opened.
+- The pages come from `lib/app_pages.dart`. One whose `runsOn` leaves out the web is not opened. Neither is Profiling,
+  because a release build does not have it.
 - A fixture plays an idle ObservANT: the real handshake with empty camera lists, so no camera is needed. It covers
   HTTP, not media. The ObservANT package tests cover media.
 - The page ObservANT serves itself is the board target. It leaves out AI and Images, which need ORT Web and HTTPS.

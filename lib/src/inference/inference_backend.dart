@@ -233,6 +233,7 @@ class ImageDetection {
     required this.height,
     required this.detections,
     required this.ms,
+    this.endedMs,
     this.engine,
   });
 
@@ -251,6 +252,7 @@ class ImageDetection {
           in (json['ms'] is Map ? json['ms']! as Map : const {}).entries)
         if (entry.value is num) '${entry.key}': (entry.value as num).toDouble(),
     },
+    endedMs: json['ended'] is num ? (json['ended']! as num).toDouble() : null,
     engine: json['engine'] is String ? json['engine']! as String : null,
   );
 
@@ -260,6 +262,9 @@ class ImageDetection {
 
   /// Milliseconds per step: decode, preprocess, run and postprocess.
   final Map<String, double> ms;
+
+  /// When the browser's worker had it, on the page's `performance.now()`; null without a worker.
+  final double? endedMs;
 
   /// The engine that ran the image, such as `ort on directml`; `null` where the build cannot name it.
   final String? engine;
