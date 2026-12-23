@@ -19,6 +19,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the K3 slides are about AI on RISC-V
+
+- The deck and the video script start with all key measurements of both jobs, computer vision and a language model as an
+  agent. The camera is one chapter now (`slides/spacemit-k3/`).
+- Two photos show the real board, its webcam and its box.
+- SpacemiT's new plugin for ONNX Runtime runs on the board. The detector needs 43 ms instead of 101, for half the
+  energy and with the same accuracy (`docs/source/camera-performance.md`, *SpacemiT's plugin*). The data is in
+  `docs/source/data/k3-vision-plugin.csv`, and the backlog item is no longer blocked.
+- `k3_ai_cores.py` and `coco_accuracy.py` can run the plugin with `--plugin LIBRARY`.
+- The A100 cores' scratch memory makes Qwen3 4B read 19 % and write 11 % faster (`docs/source/k3-benchmarks.md`).
+- A new chapter shows these results next to SpacemiT's own.
+
 ### 2026-12-23 — the K3 power test no longer depends on the machine's load
 
 - The fake `llama-bench` waits before it lowers the load. On a busy machine one reading of the next phase counted as

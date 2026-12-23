@@ -18,7 +18,9 @@ Each table on both pages comes from a CSV file:
 | File | One row is |
 | --- | --- |
 | [k3-vision-speed.csv](data/k3-vision-speed.csv) | A model with a number of threads: time, power, energy and heat |
+| [k3-vision-plugin.csv](data/k3-vision-plugin.csv) | SpacemiT's old or new software: time, power and energy |
 | [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
+| [k3-llm-scratch-memory.csv](data/k3-llm-scratch-memory.csv) | A speed test with or without the A100 cores' scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
 | [k3-llm-speed.csv](data/k3-llm-speed.csv) | Reading or writing with a model: tokens per second and energy |
@@ -97,9 +99,20 @@ OrchestrANT's `bench_tools.py` checks 42 cases: the right tool, the right argume
   the plain build `llama-rvv` for comparison.
 - The longer the text, the slower a model writes. On the A100 cores Qwen3 4B starts with 9.7 tokens/s. In the agent's
   test it writes 5.7 tokens/s after 1100 tokens and 3.5 after 2600.
-- llama.cpp has faster attention code for the A100 cores' scratch memory. It needs SpacemiT's library
-  `libspine_tcm.so`, which was not installed here. llama.cpp's
-  [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has slightly higher values.
+
+With SpacemiT's `libspine_tcm.so` in `LD_LIBRARY_PATH`, llama.cpp uses the A100 cores' scratch memory (`+TCM`). These runs
+are from another day:
+
+| Model | llama.cpp | Cores | Reads | Writes | Energy per written token |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3 4B | llama-ai+TCM | A100 | 90 tokens/s | 9.5 tokens/s | 2.8 J |
+| Qwen3 4B | llama-ai | A100 | 75 tokens/s | 8.5 tokens/s | 3.0 J |
+| Qwen3.5 2B | llama-ai+TCM | A100 | 94 tokens/s | 14.7 tokens/s | 1.7 J |
+
+- Qwen3 4B reads 19 % and writes 11 % faster with it. On this day the board wrote 12 % slower than in the table above,
+  so compare only runs of one day. Qwen3.5 2B has no run without the memory on this day.
+- llama.cpp's [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has 79.7 and
+  11.3 tokens/s for Qwen3 4B, with 128 tokens to read. The agent's test above ran without the memory.
 
 ## Repeat it
 

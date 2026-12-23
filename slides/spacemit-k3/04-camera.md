@@ -1,4 +1,4 @@
-# The camera
+# The first project: a camera
 
 ## One board takes the picture and serves it
 
@@ -47,7 +47,7 @@ Source: OmniAccelerANT, observant.md, as each board's /healthz reports it
 :::
 
 ::: notes
-For a cat camera 0.6 seconds is enough: a cat stays longer than that. The number matters because it is a CPU result on a chip that also has AI cores.
+For my camera 0.6 seconds is enough: a cat stays longer than that. The number matters because it is a CPU result on a chip that also has AI cores.
 :::
 
 ## Waiting is cheap, a viewer is not

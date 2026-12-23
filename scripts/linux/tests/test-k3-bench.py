@@ -141,6 +141,29 @@ class DetectorSpeed(WithPlug):
     def test_a_crash_is_reported_with_its_last_words(self) -> None:
         self.assertEqual(k3_ai_cores.measure([sys.executable, "-c", "raise SystemExit('no provider')"]), {"error": "exit 1: no provider"})
 
+    def test_the_plugin_gets_its_device_and_its_own_threads(self) -> None:
+        ort = mock.MagicMock()
+        ort.get_ep_devices.return_value = [mock.Mock(ep_name="CPUExecutionProvider"), device := mock.Mock(ep_name=k3_ai_cores.PLUGIN)]
+        ort.InferenceSession.return_value.get_providers.return_value = [k3_ai_cores.PLUGIN, "CPUExecutionProvider"]
+        with mock.patch.dict(sys.modules, onnxruntime=ort):
+            k3_ai_cores.open_on_ai_cores("m.onnx", 8, plugin="ep.so")
+            ort.register_execution_provider_library.assert_called_once_with("spacemit_ep", "ep.so")
+            ort.SessionOptions().add_provider_for_devices.assert_called_once_with([device], {"SPACEMIT_EP_INTRA_THREAD_NUM": "8"})
+            ort.InferenceSession.return_value.get_providers.return_value = ["CPUExecutionProvider"]
+            with self.assertRaisesRegex(SystemExit, "dropped"):
+                k3_ai_cores.open_on_ai_cores("m.onnx", 8, plugin="ep.so")
+            ort.get_ep_devices.return_value = []
+            with self.assertRaisesRegex(SystemExit, "offers no"):
+                k3_ai_cores.open_on_ai_cores("m.onnx", 8, plugin="ep.so")
+
+    def test_the_table_tells_the_plugin_and_the_scratch_memory_apart(self) -> None:
+        self.assertEqual(k3_ai_cores.build_name("", "libspert.so.1"), "SpacemiT")
+        self.assertEqual(k3_ai_cores.build_name("ep.so", "/lib/libspine_tcm.so.3.0.0"), "plugin+TCM")
+
+    def test_the_plugin_needs_its_library(self) -> None:
+        command = [sys.executable, str(BENCH / "k3_ai_cores.py"), "m.onnx", "--picture", "p.npy", "--runtime", "plugin, A100"]
+        self.assertIn("--plugin LIBRARY", subprocess.run(command, capture_output=True, text=True, check=False).stderr)
+
 
 class FakeObservant:
     """Answers each question with the next reply, and asks for approval before it changes a setting."""
@@ -365,7 +388,7 @@ class Tables(unittest.TestCase):
         docs = HERE.parents[2] / "docs/source"
         pages = "".join((docs / page).read_text(encoding="utf-8") for page in ("camera-performance.md", "k3-benchmarks.md"))
         files = sorted((docs / "data").glob("k3-*.csv"))
-        self.assertEqual(len(files), 5)
+        self.assertEqual(len(files), 7)
         for file in files:
             self.assertTrue(bench_table.print_table(str(file)) in pages, f"no page shows the table of {file.name}: print it with bench_table.py")
 

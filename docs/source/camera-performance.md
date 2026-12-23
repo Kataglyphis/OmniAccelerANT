@@ -196,12 +196,35 @@ Four things to know about SpacemiT's provider for ONNX Runtime (`spacemit-ort` 2
 - It fits one ONNX Runtime. It loads into SpacemiT's build `1.24.2+spacemit.a2`. With `1.31.1+spacemit.a0` the import
   stops at an undefined symbol, because it uses ONNX Runtime's internal C++ functions. It also needs `libspert.so.1` from
   SpacemiT's `spine-runtime`.
-- A plugin is on the way. SpacemiT [says in its source](https://github.com/spacemit-com/onnxruntime/commit/ce7a3f633390fe1b852d897cb538fb813a2c59f1)
-  that the provider now loads into an unchanged ONNX Runtime 1.31.1 through the standard plugin interface. The hub pins
-  that version. The published 2.0.9 cannot do it yet.
+- Its successor is a plugin: [spacemit-ep](https://github.com/spacemit-com/spacemit-ep). The next section has its results.
 - The unchanged model crashes it. Two of the model's `Clip` operators have no upper limit. With a limit filled in the
   model runs, and its results stay the same. `half_precision.py` fills it in, and `--keep-single` does only that.
 - It leaves some operators over. One helper thread on the X100 cores runs them in every measurement here.
+
+### SpacemiT's plugin
+
+`spacemit-ep` (MIT) loads into an unchanged ONNX Runtime from 1.31.1 on. The hub pins that version. SpacemiT publishes
+its source, but no package. Version 2.1.0-a4 ran here with SpacemiT's package `1.31.1+spacemit.a0`. It is untested with
+the hub's own build.
+
+| Model | ONNX Runtime | Cores | 8 threads |
+| --- | --- | --- | --- |
+| deim-16bit | SpacemiT | A100 | 101 ms, 2.0 J |
+| deim-16bit | plugin | A100 | 59 ms, 1.3 J |
+| deim-16bit | SpacemiT+TCM | A100 | 85 ms, 1.8 J |
+| deim-16bit | plugin+TCM | A100 | 43 ms, 1.0 J |
+
+TCM is the A100 cores' scratch memory. The accuracy with the plugin is 46.7, as with 2.0.9. The data is in
+[k3-vision-plugin.csv](data/k3-vision-plugin.csv). Four things to know:
+
+- The scratch memory needs `libspine_tcm.so` from SpacemiT's package `spacemit-tcm`. Unpack it and add its folder to
+  `LD_LIBRARY_PATH`. Without it the plugin runs, but slower and without a warning.
+- ResNet-50 shows the effect best. It takes 33 ms without this memory and 11.6 ms with it. SpacemiT's
+  [own result](https://github.com/spacemit-com/spacemit-ep-benchmark) is 10.3 ms.
+- Build it with SpacemiT's toolchain v1.2.4 and `scripts/build.sh riscv64 Release --release`. Turn off the compiler
+  cache. Set `ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true` if the build host has no automake.
+- To repeat this table, run `k3_ai_cores.py` with `--plugin LIBRARY` and an ONNX Runtime from 1.31.1 on.
+  `coco_accuracy.py detect` has the same option.
 
 Long load is unproven. Another K3 CoM260 owner
 [reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17) after minutes on all eight A100 cores. These runs

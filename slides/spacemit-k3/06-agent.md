@@ -1,6 +1,6 @@
 # Benchmark 2: A language model as an agent
 
-## The K3 answers questions about my camera
+## A language model on the K3 uses tools
 
 ::: flow
 1. **Question** “How many visits were there yesterday?”

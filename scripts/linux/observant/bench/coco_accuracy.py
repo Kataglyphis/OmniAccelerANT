@@ -19,18 +19,12 @@ def detect(args: argparse.Namespace) -> int:
     """Run the model on every picture and write its boxes in COCO's result format."""
     # The board brings these packages, so a static import fails the strict Python lane.
     np, image, ort = (importlib.import_module(name) for name in ("numpy", "PIL.Image", "onnxruntime"))
-    providers = ["CPUExecutionProvider"]
-    options = ort.SessionOptions()
-    options.intra_op_num_threads = args.threads
-    settings: list[dict[str, str]] = [{}]
-    if args.spacemit:
-        importlib.import_module("spacemit_ort")
-        providers = ["SpaceMITExecutionProvider"]
-        settings = [{"SPACEMIT_EP_INTRA_THREAD_NUM": str(args.threads)}]
-        options.intra_op_num_threads = 1
-    session = ort.InferenceSession(args.model, options, providers=providers, provider_options=settings)
-    if session.get_providers()[0] != providers[0]:
-        raise SystemExit(f"the session dropped {providers[0]}: {session.get_providers()}")
+    if args.spacemit or args.plugin:
+        session = importlib.import_module("k3_ai_cores").open_on_ai_cores(args.model, args.threads, plugin=args.plugin)
+    else:
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = args.threads
+        session = ort.InferenceSession(args.model, options, providers=["CPUExecutionProvider"])
     name = session.get_inputs()[0].name
     found: list[dict[str, Any]] = []
     pictures = sorted(Path(args.pictures).glob("*.jpg"))
@@ -53,7 +47,7 @@ def detect(args: argparse.Namespace) -> int:
             for row in rows
             if row[4] > 0.001
         ]
-    cores = args.cores or ("A100" if args.spacemit else "")
+    cores = args.cores or ("A100" if args.spacemit or args.plugin else "")
     Path(args.out).write_text(json.dumps({"model": Path(args.model).stem, "cores": cores, "pictures": [int(path.stem) for path in pictures], "found": found}))
     print(f"{len(pictures)} pictures, {len(found)} boxes, {busy / max(1, len(pictures)) * 1000:.0f} ms per picture -> {args.out}")
     return 0
@@ -101,6 +95,7 @@ def main() -> int:
     first.add_argument("out", help="the file for the answers")
     first.add_argument("--threads", type=int, default=8)
     first.add_argument("--spacemit", action="store_true", help="run on the K3's AI cores")
+    first.add_argument("--plugin", default="", help="run there with SpacemiT's libonnxruntime_ep_spacemit.so")
     first.add_argument("--cores", default="", help="the cores' name for the table")
     first.set_defaults(step=detect)
     second = steps.add_parser("score", help="anywhere: needs pycocotools")

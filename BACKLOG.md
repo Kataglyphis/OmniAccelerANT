@@ -123,17 +123,15 @@ what the owner's goal still lacks.
   of a core, so the time is not worth the cats. `fps = 15` in a board's `observant.toml`
   still halves the capture cost at once, at a less smooth stream. Blocked on the owner: 15 fps
   or not.
-- [b] **ObservANT on the K3's AI cores** (L, ★★). At best the model needs 100 ms there against 236 ms on the X100 cores
-  (`docs/source/camera-performance.md` § *The K3's AI cores*). Our ONNX Runtime runs there too, but needs 719 ms. It has
-  no code for SpacemiT's AI instructions. SpacemiT's provider has it. The published 2.0.9 loads only into SpacemiT's own
-  1.24.2 build. The next one is to load into an unchanged 1.31.1 as a plugin, and the hub pins that version. Then the
-  hub's riscv64 image can take it like its other plugin providers. Meanwhile, run the A100 cores for a day on the board,
-  since another owner reports stalls under long load. Done when the service on the K3 reports a `model_ms` near 100 with
-  the same visits. Blocked on SpacemiT: it has not published the plugin.
-- [b] **The K3's language models with the A100 cores' scratch memory** (S, ★). llama.cpp has faster attention code for
-  this memory, but it needs SpacemiT's `libspine_tcm.so` from the package `spacemit-tcm`. The values in
-  `docs/source/k3-benchmarks.md` are without it. The agent could gain the most, because its texts are long. Done when the
-  page has `agent.sh` values with and without the library. Blocked on the owner: the download to the board.
+- [ ] **ObservANT on the K3's AI cores** (L, ★★). SpacemiT's plugin needs 43 ms there against 236 ms on the X100 cores,
+  with the same accuracy (`docs/source/camera-performance.md` § *SpacemiT's plugin*). It ran with SpacemiT's package of
+  ONNX Runtime 1.31.1, not yet with the hub's. Next: the hub's riscv64 image builds it like its other plugin providers
+  and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
+  day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
+  `model_ms` near 43 with the same visits.
+- [ ] **ObservANT's agent with the A100 cores' scratch memory** (S, ★). With `libspine_tcm.so` Qwen3 4B reads 19 % and
+  writes 11 % faster (`docs/source/k3-benchmarks.md` § *Speed of the language models*). The agent's 26 questions ran
+  without it. Done when `agent_bench.py` has a result with it.
 - [ ] **ObservANT's agent takes a short list for "no visits"** (S, ★★). On the A100 cores, 7 of the 25 wrong
   answers in `docs/source/data/k3-llm-agent.csv` found no visits, although the log has them. OxidANT's `visits` tool
   (`crates/observant/src/ask_tools.rs`) lists the last `days` times 24 hours and does not mention older visits. Its
