@@ -18,10 +18,9 @@ software, my first project with it, and both benchmarks in detail.
 
 ### RISC-V can already do a lot
 
-Why do I do this? I want to show how much you can already do with RISC-V. PyTorch, ONNX Runtime, llama.cpp, OpenCV,
-FFmpeg, GStreamer, Python, Rust: all of that runs on this board. I have used it for months, and it already works quite
-well. This is not about the best performance. It is about showing that AI works on RISC-V with modern open-source tools.
-The speed can still grow.
+PyTorch, ONNX Runtime, llama.cpp, OpenCV, FFmpeg, GStreamer, Python, Rust: all of that runs on this board. I have used
+it for months, and it already works quite well. I want to show that AI works on RISC-V with modern open-source tools. It
+is not about the best speed. That can still grow.
 
 ### One RISC-V board, two AI jobs
 
@@ -94,7 +93,7 @@ Look at the last row. My camera uses only the X100 cores today. The other half i
 
 ### The fast memory is small, but very close
 
-You will hear me talk about fast memory. All eight AI cores together have only 3 megabytes of it. Think of a kitchen: the
+All eight AI cores together have only 3 megabytes of fast memory. Think of a kitchen: the
 normal memory is the pantry, and the fast memory is the worktop. It is small, but everything on it is at hand. So the
 software brings the model piece by piece. My detector needs 43 milliseconds with it and 59 without.
 
@@ -257,8 +256,8 @@ Runtime's vector code, and GitHub has no RISC-V machines. So I build the package
 
 ### Future work: where more speed may hide
 
-Is this the maximum? No, it is the best I have measured so far. An 8-bit detector could be faster, if it still finds the
-cats. The normal cores can calculate with 16 bits, but that switch is off in my build. The video unit is still idle. And
+Is this the maximum? No. An 8-bit detector could be faster, if it still finds the
+cats. The normal cores can calculate with 16 bits, but that switch is off in my build. The video unit is idle. And
 before my camera uses the AI cores, I want to see them work for a whole day.
 
 ### The kit cost $409 at launch

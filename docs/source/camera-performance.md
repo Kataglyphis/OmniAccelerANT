@@ -247,13 +247,13 @@ its source, but no package. Version 2.1.0-a4 ran here with SpacemiT's package `1
 | deim-16bit | plugin+TCM | A100 | 43 ms, 1.0 J |
 
 TCM is the A100 cores' scratch memory. The accuracy with the plugin is 46.7, as with 2.0.9. The data is in
-[k3-vision-plugin.csv](data/k3-vision-plugin.csv). Five things to know:
+[k3-vision-plugin.csv](data/k3-vision-plugin.csv). Seven things to know:
 
 - The scratch memory needs `libspine_tcm.so` from SpacemiT's package `spacemit-tcm`. Unpack it and add its folder to
   `LD_LIBRARY_PATH`. Without it the plugin runs, but slower and without a warning.
-- The hub's own ONNX Runtime 1.31.1 from the riscv64 `:latest` gives the same result: 42 ms with either library, and
-  the same boxes to the last bit. It needs the `libstdc++.so.6` of GCC 16, which ObservANT ships beside it and the
-  board's system lacks. To repeat it, build `ort_cores.c` with that image's headers and name the plugin instead of `ai`.
+- The hub's own ONNX Runtime 1.31.1 works too. Both libraries need 42 ms and give the same boxes to the last bit.
+- The hub's library needs GCC 16's `libstdc++.so.6`. The board's system lacks it. ObservANT ships it.
+- `ort_cores.c` repeats this test. Build it with the image's headers. Name the plugin's path instead of `ai`.
 - ResNet-50 shows the effect best. It takes 33 ms without this memory and 11.6 ms with it. SpacemiT's
   [own result](https://github.com/spacemit-com/spacemit-ep-benchmark) is 10.3 ms.
 - Build it with SpacemiT's toolchain v1.2.4 and `scripts/build.sh riscv64 Release --release`. Turn off the compiler
