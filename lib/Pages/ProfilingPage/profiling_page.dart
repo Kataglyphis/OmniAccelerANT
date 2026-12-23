@@ -1,17 +1,32 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:intl/intl.dart';
+import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
+import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
+    show AiPageFrame;
+import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/pipeline_section.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_colors.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/profiling_tiles.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/steps_section.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/threads_section.dart';
+import 'package:omni_accelerant/Pages/ProfilingPage/timeline_sections.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
+import 'package:omni_accelerant/src/profiling/rust_probes.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
+import 'package:omni_accelerant/src/rust/api/profiling.dart'
+    show OperatorProfile, profilingOperators;
 
 /// Where the time goes in debug and profile builds, over one recording of the [ProfilingRecorder].
 class ProfilingPage extends StatefulWidget {
@@ -20,6 +35,7 @@ class ProfilingPage extends StatefulWidget {
     required this.appAttributes,
     required this.footer,
     this.recorder,
+    this.measureOperators,
     this.refresh = const Duration(milliseconds: 500),
   });
 
@@ -29,7 +45,10 @@ class ProfilingPage extends StatefulWidget {
   /// Injected by widget tests; the app records with [ProfilingRecorder.instance].
   final ProfilingRecorder? recorder;
 
-  /// How often a running recording is shown; drawing it costs frame time too.
+  /// Injected by widget tests; the app asks its Rust core, when that core measures.
+  final Future<OperatorProfile> Function()? measureOperators;
+
+  /// The least time between two looks at a running recording.
   final Duration refresh;
 
   @override
@@ -40,7 +59,17 @@ class _ProfilingPageState extends State<ProfilingPage> {
   late final ProfilingRecorder _recorder =
       widget.recorder ?? ProfilingRecorder.instance;
   Timer? _timer;
+
+  /// When a press last started or stopped the recording, and the page had shown it.
+  int _pressedUs = -_doubleClickUs;
+  static const int _doubleClickUs = 500000;
+
+  /// Whether the model's operations are being timed. A recording would hold that load as if it were the app's.
+  bool _measuring = false;
   bool _visible = true;
+
+  /// What the page showed last. Off screen it keeps that: working it out anew would slow the next page's first frame.
+  Widget? _shown;
 
   @override
   void initState() {
@@ -51,21 +80,44 @@ class _ProfilingPageState extends State<ProfilingPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // The shell keeps every page alive; an off-screen one must not rebuild into the frames it measures.
+    // The shell keeps every page alive; only the visible one has its tickers on.
     _visible = TickerMode.valuesOf(context).enabled;
+    _recorder.pageVisible(visible: _visible);
   }
 
   @override
   void dispose() {
+    _recorder.pageVisible(visible: false);
     _timer?.cancel();
     super.dispose();
   }
 
-  void _follow() => _timer = Timer.periodic(widget.refresh, (_) {
-    if (_visible) setState(() {});
-  });
+  /// Looks at the running recording again and again. [drawing] is what the last look cost; it takes a twentieth of the
+  /// time at most, because a camera result that arrives meanwhile has to wait.
+  void _follow([Duration drawing = Duration.zero]) {
+    final Duration pause = drawing * 20 > widget.refresh
+        ? drawing * 20
+        : widget.refresh;
+    _timer = Timer(pause, () {
+      if (!_visible) return _follow();
+      late final int beginUs;
+      setState(() {});
+      WidgetsBinding.instance
+        // A hidden window draws its frame only once it is back, and that wait costs nothing.
+        ..scheduleFrameCallback((_) => beginUs = _recorder.now())
+        ..addPostFrameCallback((_) {
+          if (mounted && _recorder.recording) {
+            _follow(Duration(microseconds: _recorder.now() - beginUs));
+          }
+        });
+    });
+  }
 
-  void _toggle() => setState(() {
+  void _toggle() {
+    final int now = _recorder.now();
+    // The second half of a double click would undo the first, and a new recording replaces the old one.
+    if (now - _pressedUs < _doubleClickUs) return;
+    _pressedUs = now;
     if (_recorder.recording) {
       _recorder.stop();
       _timer?.cancel();
@@ -73,7 +125,31 @@ class _ProfilingPageState extends State<ProfilingPage> {
       _recorder.start();
       _follow();
     }
-  });
+    setState(() {});
+    // A click made while this look was drawn is handled only after it.
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _pressedUs = _recorder.now(),
+    );
+  }
+
+  Future<OperatorProfile> _measure(
+    Future<OperatorProfile> Function() operators,
+  ) async {
+    setState(() => _measuring = true);
+    try {
+      return await operators();
+    } finally {
+      if (mounted) setState(() => _measuring = false);
+    }
+  }
+
+  /// The Stream page's model on its device; only the plugin knows where an APK's model lies.
+  static Future<OperatorProfile> _askTheCore() async => profilingOperators(
+    modelPath: currentAppTarget == AppTarget.mobile
+        ? await NativeInferenceChannel.detectorModel() ?? ''
+        : WebcamControl.instance.modelPath,
+    device: WebcamControl.instance.device,
+  );
 
   Future<void> _export() async {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -85,7 +161,13 @@ class _ProfilingPageState extends State<ProfilingPage> {
         .replaceAll(':', '-');
     try {
       await files.saveBytes(
-        utf8.encode(chromeTrace(_recorder.spans)),
+        utf8.encode(
+          chromeTrace(
+            _recorder.spans,
+            load: _recorder.load,
+            threads: _recorder.threads,
+          ),
+        ),
         'omni-profile-$stamp.json',
         'application/json',
       );
@@ -98,282 +180,136 @@ class _ProfilingPageState extends State<ProfilingPage> {
 
   @override
   Widget build(BuildContext context) {
+    final Widget? shown = _shown;
+    return shown != null && !_visible ? shown : _shown = _look(context);
+  }
+
+  Widget _look(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ThemeData theme = Theme.of(context);
-    final List<ProfileSpan> spans = _recorder.spans;
-    final int seconds = _recorder.elapsed.inSeconds;
-    return SinglePage(
-      footer: widget.footer,
+    final ProfilingFigures figures = ProfilingFigures(_recorder);
+    final bool empty = figures.steps.isEmpty && figures.load.isEmpty;
+    final Future<OperatorProfile> Function()? measureOperators =
+        widget.measureOperators ?? (coreMeasures ? _askTheCore : null);
+    return AiPageFrame(
       appAttributes: widget.appAttributes,
-      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
+      footer: widget.footer,
       children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 960),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 16,
-                children: <Widget>[
-                  Text(
-                    l10n.profilingTitle,
-                    style: theme.textTheme.headlineSmall,
-                  ),
-                  Text(l10n.profilingHint),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: <Widget>[
-                      FilledButton.icon(
-                        onPressed: _toggle,
-                        icon: Icon(
-                          _recorder.recording
-                              ? Icons.stop
-                              : Icons.fiber_manual_record,
-                        ),
-                        label: Text(
-                          _recorder.recording
-                              ? l10n.profilingStop
-                              : l10n.profilingRecord,
-                        ),
-                      ),
-                      OutlinedButton.icon(
-                        onPressed: spans.isEmpty ? null : _export,
-                        icon: const Icon(Icons.download),
-                        label: Text(l10n.profilingExport),
-                      ),
-                      if (_recorder.recording)
-                        Text(l10n.profilingRecording(seconds))
-                      else if (spans.isNotEmpty)
-                        Text(l10n.profilingRecorded(seconds)),
-                    ],
-                  ),
-                  if (spans.isEmpty)
-                    Text(l10n.profilingEmpty)
-                  else
-                    ..._results(context, spans),
-                ],
-              ),
-            ),
+        Semantics(
+          header: true,
+          child: Text(
+            l10n.profilingTitle,
+            style: theme.textTheme.headlineSmall,
           ),
+        ),
+        Text(l10n.profilingHint),
+        if (kDebugMode)
+          Text(
+            l10n.profilingDebugBuild,
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        if (measureOperators == null)
+          Text(kIsWeb ? l10n.profilingNoCoreWeb : l10n.profilingNoCore),
+        _buttons(l10n, empty: empty),
+        if (_recorder.dropped)
+          Text(l10n.profilingCovered(_recorder.covered.inSeconds)),
+        if (empty) Text(l10n.profilingEmpty),
+        ..._results(
+          context,
+          figures,
+          empty: empty,
+          measureOperators: measureOperators,
         ),
       ],
     );
   }
 
-  List<Widget> _results(BuildContext context, List<ProfileSpan> spans) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final bool dark = Theme.of(context).brightness == Brightness.dark;
-    // Categorical blue, orange and aqua, checked for colour-blind separation on both card surfaces.
-    final Color buildColor = dark
-        ? const Color(0xFF338CED)
-        : const Color(0xFF257DE0);
-    final Color rasterColor = dark
-        ? const Color(0xFFE76624)
-        : const Color(0xFFF47230);
-    final Color detectionColor = dark
-        ? const Color(0xFF00A888)
-        : const Color(0xFF00B894);
-    final double refreshRate = View.of(context).display.refreshRate;
-    final double budgetMs = 1000 / (refreshRate > 1 ? refreshRate : 60);
-    final NumberFormat number = NumberFormat('#,##0.0', l10n.localeName);
-    String time(double ms) => ms >= 1000
-        ? '${number.format(ms / 1000)} s'
-        : '${number.format(ms)} ms';
-    final Map<ProfileStep, List<ProfileSpan>> steps =
-        <ProfileStep, List<ProfileSpan>>{
-          for (final ProfileStep step in ProfileStep.values)
-            step: <ProfileSpan>[],
-        };
-    for (final ProfileSpan span in spans) {
-      steps[span.step]!.add(span);
-    }
-    List<double> millis(ProfileStep step) => <double>[
-      for (final ProfileSpan span in steps[step]!) span.durationUs / 1000,
-    ];
-    final int frames = steps[ProfileStep.uiBuild]!.length;
-    final int late = framesOverBudget(spans, (budgetMs * 1000).round());
-    final ProfileSpan? camera = steps[ProfileStep.detection]!.lastOrNull;
-    final ProfileSpan? answer = steps[ProfileStep.answer]!.lastOrNull;
-
-    return <Widget>[
-      Wrap(
-        spacing: 12,
-        runSpacing: 12,
-        children: <Widget>[
-          if (frames > 0) ...<Widget>[
-            _Tile(label: l10n.profilingFrames, value: '$frames'),
-            _Tile(
-              label: l10n.profilingOverBudget,
-              value: '$late (${number.format(100 * late / frames)} %)',
-            ),
-          ],
-          if (camera != null) ...<Widget>[
-            _Tile(
-              label: l10n.profilingDetectionMedian,
-              value: time(
-                StepStats.of(
-                      steps[ProfileStep.detection]!.map((s) => s.durationUs),
-                    )!.medianUs /
-                    1000,
-              ),
-            ),
-            _Tile(
-              label: l10n.profilingFps,
-              value: number.format(camera.args['fps']),
-            ),
-          ],
-          if (answer != null) ...<Widget>[
-            _Tile(
-              label: l10n.profilingFirstToken,
-              value: time(answer.args['time_to_first_token_ms']!.toDouble()),
-            ),
-            _Tile(
-              label: l10n.profilingTokensPerSecond,
-              value: number.format(answer.args['tokens_per_second']),
-            ),
-          ],
-        ],
-      ),
-      if (frames > 0)
-        _Section(
-          title: l10n.profilingFrameChart,
-          child: ProfilingChart(
-            series: <ChartSeries>[
-              ChartSeries(
-                label: l10n.profilingStepUiBuild,
-                color: buildColor,
-                valuesMs: millis(ProfileStep.uiBuild),
-              ),
-              ChartSeries(
-                label: l10n.profilingStepRaster,
-                color: rasterColor,
-                valuesMs: millis(ProfileStep.raster),
-              ),
-            ],
-            limitMs: budgetMs,
-            limitLabel: l10n.profilingBudget(time(budgetMs)),
-            axisLabel: l10n.profilingFrameAxis,
-            format: time,
+  Widget _buttons(AppLocalizations l10n, {required bool empty}) {
+    final bool recording = _recorder.recording;
+    final int seconds = _recorder.elapsed.inSeconds;
+    return Wrap(
+      spacing: 12,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: <Widget>[
+        FilledButton.icon(
+          onPressed: _measuring ? null : _toggle,
+          icon: Icon(recording ? Icons.stop : Icons.fiber_manual_record),
+          label: Text(
+            recording
+                ? l10n.profilingStop
+                : empty
+                ? l10n.profilingRecord
+                : l10n.profilingRecordAgain,
           ),
         ),
-      if (camera != null)
-        _Section(
-          title: l10n.profilingDetectionChart,
-          child: ProfilingChart(
-            series: <ChartSeries>[
-              ChartSeries(
-                label: l10n.profilingStepDetection,
-                color: detectionColor,
-                valuesMs: millis(ProfileStep.detection),
-              ),
-            ],
-            axisLabel: l10n.profilingDetectionAxis,
-            format: time,
-          ),
+        OutlinedButton.icon(
+          onPressed: empty ? null : _export,
+          icon: const Icon(Icons.download),
+          label: Text(l10n.profilingExport),
         ),
-      _Section(
-        title: l10n.profilingSteps,
-        child: SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: DataTable(
-            columns: <DataColumn>[
-              DataColumn(label: Text(l10n.profilingStep)),
-              for (final String column in <String>[
-                l10n.profilingCount,
-                l10n.profilingMedian,
-                l10n.profilingP90,
-                l10n.profilingP99,
-                l10n.profilingMax,
-                l10n.profilingTotal,
-              ])
-                DataColumn(label: Text(column), numeric: true),
-            ],
-            rows: <DataRow>[
-              for (final ProfileStep step in ProfileStep.values)
-                if (StepStats.of(steps[step]!.map((s) => s.durationUs))
-                    case final StepStats stats)
-                  DataRow(
-                    cells: <DataCell>[
-                      DataCell(Text(_stepName(l10n, step))),
-                      DataCell(Text('${stats.count}')),
-                      for (final int us in <int>[
-                        stats.medianUs,
-                        stats.p90Us,
-                        stats.p99Us,
-                        stats.maxUs,
-                        stats.totalUs,
-                      ])
-                        DataCell(Text(time(us / 1000))),
-                    ],
-                  ),
-            ],
-          ),
-        ),
-      ),
-    ];
-  }
-
-  String _stepName(AppLocalizations l10n, ProfileStep step) => switch (step) {
-    ProfileStep.uiBuild => l10n.profilingStepUiBuild,
-    ProfileStep.raster => l10n.profilingStepRaster,
-    ProfileStep.detection => l10n.profilingStepDetection,
-    ProfileStep.answer => l10n.profilingStepAnswer,
-  };
-}
-
-/// One headline figure.
-class _Tile extends StatelessWidget {
-  const _Tile({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            Text(
-              label,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            Text(value, style: theme.textTheme.headlineSmall),
-          ],
-        ),
-      ),
+        if (recording)
+          Text(l10n.profilingRecording(seconds))
+        else if (!empty)
+          Text(l10n.profilingRecorded(seconds)),
+      ],
     );
   }
-}
 
-class _Section extends StatelessWidget {
-  const _Section({required this.title, required this.child});
-
-  final String title;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: <Widget>[
-          Text(title, style: Theme.of(context).textTheme.titleMedium),
-          const SizedBox(height: 8),
-          child,
-        ],
-      ),
-    ),
-  );
+  /// Where the time went, from the whole to its parts, and then the same recording over time.
+  List<Widget> _results(
+    BuildContext context,
+    ProfilingFigures figures, {
+    required bool empty,
+    required Future<OperatorProfile> Function()? measureOperators,
+  }) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    final ProfilingFormat format = ProfilingFormat(l10n.localeName);
+    final ProfilingColors colors = profilingColors(context);
+    // Flutter always says 60 Hz in a browser, which does not tell the rate.
+    final double told = kIsWeb ? 0 : View.of(context).display.refreshRate;
+    final double hertz = told > 1 ? told : 60;
+    final double budgetMs = 1000 / hertz;
+    return <Widget>[
+      if (!empty)
+        ProfilingTiles(figures: figures, budgetMs: budgetMs, format: format),
+      if (figures.steps.isNotEmpty)
+        StepsSection(figures: figures, color: colors.first, format: format),
+      if (figures.pipeline case final CameraPipeline pipeline)
+        PipelineSection(
+          pipeline: pipeline,
+          offered: figures.offered,
+          skipped: figures.skipped,
+          color: colors.third,
+          format: format,
+        ),
+      if (measureOperators != null)
+        OperatorsSection(
+          // Keeps its result while the cards around it come and go.
+          key: const ValueKey<String>('operators'),
+          measure: () => _measure(measureOperators),
+          recording: _recorder.recording,
+          color: colors.third,
+          format: format,
+        ),
+      if (figures.threads.isNotEmpty)
+        ThreadsSection(
+          threads: figures.threads,
+          color: colors.first,
+          format: format,
+        ),
+      if (!empty)
+        TimelineSections(
+          figures: figures,
+          budgetMs: budgetMs,
+          budgetLabel: told > 1
+              ? l10n.profilingBudget(format.time(budgetMs), hertz.round())
+              : l10n.profilingBudgetAssumed(
+                  format.time(budgetMs),
+                  hertz.round(),
+                ),
+          format: format,
+        ),
+    ];
+  }
 }

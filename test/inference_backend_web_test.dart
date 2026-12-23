@@ -5,6 +5,7 @@ import 'dart:js_interop';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omni_accelerant/src/profiling/profiling_clock_web.dart';
 import 'package:web/web.dart' as web;
 
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
@@ -203,13 +204,14 @@ onmessage = (event) => {
   const m = JSON.parse(event.data.request);
   const f = event.data.frame;
   postMessage(JSON.stringify({ id: m.id, ok: true, provenance: { build: 'cpu' }, width: f.width, height: f.height,
-    ms: { run: 1 }, detections: [{ box: [0, 0, 1, 1], score: 0.5, class: 0, label: m.op + ':' + (f instanceof ImageBitmap) }] }));
+    ms: { run: 1 }, ended: performance.timeOrigin + performance.now() - m.origin, detections: [{ box: [0, 0, 1, 1], score: 0.5, class: 0, label: m.op + ':' + (f instanceof ImageBitmap) }] }));
 };
 '''),
     );
     addTearDown(backend.dispose);
     final canvas = web.OffscreenCanvas(64, 48)..getContext('2d');
     final bitmap = canvas.transferToImageBitmap();
+    final int askedUs = profilingNow();
     final probe = await backend.detectFrame(
       WebCameraFrame(bitmap),
       threshold: 0.3,
@@ -218,6 +220,11 @@ onmessage = (event) => {
     expect(
       [d.width, d.height, d.detections.single.label],
       [64, 48, 'detectFrame:true'],
+    );
+    expect(
+      d.endedMs! * 1000,
+      allOf(greaterThan(askedUs - 1000), lessThan(profilingNow() + 1000)),
+      reason: 'the worker\'s end is on the clock the Profiling page records by',
     );
     expect(
       bitmap.width,

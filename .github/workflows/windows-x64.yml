@@ -121,6 +121,11 @@ jobs:
           & ./scripts/windows/Test-KntAbi.ps1
           -PluginDll "$env:BUILD_DIR_RELEASE/kataglyphis_native_inference_plugin.dll"
 
+      # Release drops the profiling page and the core's probes; the Linux x64 lane's profile build is the positive control.
+      - name: No profiling code (x64)
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: '& ./scripts/windows/Test-NoProfiling.ps1 -AppDir $env:BUILD_DIR_RELEASE'
+
       # Built in the image by Build-Windows.ps1, run here: flutter_windows.dll does not load in Server Core (0xC0000135).
       - name: Plugin gtest (x64)
         working-directory: ${{ steps.prep.outputs.workspace }}

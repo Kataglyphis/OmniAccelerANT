@@ -119,6 +119,30 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
+### 2026-12-23 — the profiling page shows where a camera frame's time goes
+
+- The steps stand first, by their share of the recording. The way of a camera frame through the core is a row of bars,
+  each of which starts where the one before it ended. The page also tells how many frames the model left out.
+- *Measure* times each kind of operation inside the detection model, on the device chosen on the Stream page. On a
+  graphics card that is only the time to hand them over, and the page says so.
+- The page ranks the app's threads by processor time and follows the load of processor, graphics card and memory, a
+  sample a second. All charts cover the same seconds, and the exported trace holds the same recording.
+- The page's own frames do not count. After a few minutes the oldest steps make room. The page then says how many
+  seconds are left, and the charts keep the longest frame of each second.
+- OxidANT's `crates/probes` measures the core's part, in debug and profile builds only.
+- A model path typed on the Stream page now lasts until the app is closed, in every build, so that *Measure* times the
+  same model.
+
+### 2026-12-23 — the profiling page on Android and in the browser
+
+- Debug and profile builds for Android and the web have the page too. On Android it splits the way of each picture that
+  the Stream page hands to the model, and in the browser the inference worker times its own steps.
+
+### 2026-12-23 — every release is checked for profiling code
+
+- `check-no-profiling.sh` also reads `liboxidant.so` and every web build, the public site's too, and
+  `Test-NoProfiling.ps1` reads the Windows release. A lane fails when it finds a profiling marker there.
+
 ### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
 
 - `web.yml` installs the ObservANT MSIX on the x64 runner and on `windows-11-arm`, starts it through its alias and
