@@ -59,6 +59,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   checks the tarball, the DEB and the AppImage. A dangling ONNX Runtime link in a package is refused now.
 - The suite packs its stand-ins with ANTfrastructure's fixture. The check of the image has a suite of its own.
 
+### 2026-12-23 — the emulator check waits for the first detection
+
+- `check-apk-on-emulator.sh` stopped waiting at the app's line "frame detection: the model is ...", which comes before
+  any result. A slow emulator then failed the Android lane after 45 seconds instead of 165. It now waits for a result.
+
 ### 2026-12-23 — the GPU installers are searched for stray ONNX Runtime DLLs
 
 - The packager checks the finished MSI and MSIX with ANTfrastructure's `Assert-PackagePayload`. It compares every listed

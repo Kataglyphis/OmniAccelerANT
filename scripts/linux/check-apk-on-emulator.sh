@@ -67,7 +67,8 @@ logcat_pid=$!
 sleep "$seconds"
 # TP-W5.3: the first detected frame; ARM code under the x86_64 AVD's translation loads the model slowly.
 for _ in $(seq 1 "$detect_seconds"); do
-  grep -q 'frame detection' "$logcat" && break
+  # Only a result, or an end without one: the app names its model first, which once ended the wait (run 51296341596).
+  grep -qE 'frame detection(: [a-z]+ on |: this APK ships no detector| failed to start)' "$logcat" && break
   sleep 1
 done
 pid="$("$adb" -s "$serial" shell pidof "$package" | tr -d '\r' || true)"

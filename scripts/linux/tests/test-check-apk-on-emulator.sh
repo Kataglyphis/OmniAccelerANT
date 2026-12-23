@@ -19,7 +19,8 @@ printf 'adb %s\n' "$*" >> "${STUB_CALLS}"
 case "$1 ${2:-}" in
   "install "*) exit 0 ;;
   "logcat -c") exit 0 ;;
-  "logcat -v") printf '%b' "${STUB_LOGCAT:-}"; [ -z "${STUB_FILLER:-}" ] || seq "${STUB_FILLER}" | sed 's/^/I chatty  : line /' ;;
+  "logcat -v") printf '%b' "${STUB_LOGCAT:-}"; [ -z "${STUB_FILLER:-}" ] || seq "${STUB_FILLER}" | sed 's/^/I chatty  : line /'
+    [ -z "${STUB_LATE:-}" ] || { sleep 2; printf '%b' "${STUB_LATE}"; } ;;
   "shell dumpsys") printf '  primaryCpuAbi=%s\n' "${STUB_ABI}" ;;
   "shell cmd") printf 'priority=0 preferredOrder=0\n%s\n' "${STUB_ACTIVITY}" ;;
   "shell am") exit 0 ;;
@@ -47,12 +48,15 @@ python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "w").writestr("
 
 # emulator [VAR=value ...]: the gate's rc on a healthy device, each VAR overriding one thing; 99 when the AVD was left running.
 emulator() {
-  local rc=0 apk="${work}/app.apk" arg
-  # STUB_APK picks the APK the gate is given, so it is read here rather than handed to env.
-  for arg in "$@"; do [[ "$arg" == STUB_APK=* ]] && apk="${arg#STUB_APK=}"; done
+  local rc=0 apk="${work}/app.apk" detect=0 arg
+  # STUB_APK and STUB_DETECT pick the gate's own arguments, so they are read here rather than handed to env.
+  for arg in "$@"; do
+    [[ "$arg" == STUB_APK=* ]] && apk="${arg#STUB_APK=}"
+    [[ "$arg" == STUB_DETECT=* ]] && detect="${arg#STUB_DETECT=}"
+  done
   : > "${STUB_CALLS}"
   env STUB_ABI=arm64-v8a STUB_ACTIVITY="${pkg}/.MainActivity" STUB_PID=4242 STUB_LOGCAT="${healthy}" "$@" \
-    bash "$gate" --apk "${apk}" --package "$pkg" --seconds 0 --detect-seconds 0 || rc=$?
+    bash "$gate" --apk "${apk}" --package "$pkg" --seconds 0 --detect-seconds "${detect}" || rc=$?
   # Every path that started the AVD must stop it, or the next lane step inherits a running emulator.
   if grep -q '^avd start' "${STUB_CALLS}" && ! grep -q '^avd stop' "${STUB_CALLS}"; then
     printf 'the AVD was left running\n'
@@ -70,6 +74,8 @@ t_assert_rc 0 grep -qx 'avd start cores=2' "${STUB_CALLS}"
 t_case "a source played, but no frame was detected (TP-W5.3)"
 t_assert_rc 1 emulator STUB_LOGCAT="${played}"
 t_assert_contains "$(emulator STUB_LOGCAT="${played}I flutter : frame detection: this APK ships no detector\n" 2>&1)" 'detected no frame'
+t_case "the line that names the model does not end the wait for the first result"
+t_assert_rc 0 emulator STUB_DETECT=20 STUB_LOGCAT="${played}I flutter : frame detection: the model is /files/models/deim.onnx\n" STUB_LATE="${detected}"
 t_case "an APK without the chain ORT may detect on tract"
 t_assert_rc 0 emulator STUB_LOGCAT="${played}I flutter : frame detection: tract on cpu, 0 box(es) in a 320x240 frame\n"
 t_case "an APK with the chain ORT must detect on ORT's xnnpack or cpu"
