@@ -271,6 +271,7 @@ jobs:
         --skip *-debug
         --skip *-natives-*
         --skip gstreamer-ai-web-frontend
+        --skip observant-web
         --skip *-test-results
         --skip bench-history-*
         --skip code-duplication-*

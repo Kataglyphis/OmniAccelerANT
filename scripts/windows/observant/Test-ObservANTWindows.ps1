@@ -59,12 +59,10 @@ function Start-Installed {
     [pscustomobject]@{ Process = $proc; Log = $log }
 }
 
-# Microsoft's own Store packages (its publisher ID 8wekyb3d8bbwe): a desktop's Media Foundation codecs, such as HEVC and VP9.
-$microsoftStore = '^' + [regex]::Escape("$env:ProgramFiles\WindowsApps\") + 'Microsoft\.[^\\]+_8wekyb3d8bbwe\\'
 function Get-ForeignModule {
     param([System.Diagnostics.Process]$Process)
     $Process.Refresh()
-    Select-ForeignModule -Process $Process -Root $prefix, $env:SystemRoot -IgnorePattern $microsoftStore
+    Select-ForeignModule -Process $Process -Root $prefix, $env:SystemRoot
 }
 
 # Inbound allow rules bound to the installed exe; empty where Windows Firewall is off.

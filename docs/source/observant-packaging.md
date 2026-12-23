@@ -6,14 +6,16 @@ Four packages from one bundle: `.deb`, AppImage, Flatpak and tarball. Installing
 ## Build
 
 Run it in the `:latest` image, privileged, because the Flatpak builder needs its own sandbox. `build/web` is the web
-lane's build.
+build of the same checkout.
 
 ```bash
 bash scripts/linux/observant/package-observant.sh --web-root build/web     # the packages land in out/
 ```
 
-CI builds all four for x64 and arm64 in `web.yml`. For riscv64, run it on the board in that board's own image; it writes
-the `.deb` and the tarball. A Raspberry Pi 5 cannot emulate riscv64, because its memory pages are larger than QEMU expects.
+CI builds all four for x64 and arm64 in `web.yml`. Only the amd64 image has ONNX Runtime Web's JavaScript, so the web lane
+finishes the page once and every other architecture takes it: `--web-root build/observant-web`, the run's artifact
+`observant-web`. For riscv64, run it with that page on the board in the board's own image; it writes the `.deb` and the
+tarball. A Raspberry Pi 5 cannot emulate riscv64, because its memory pages are larger than QEMU expects.
 
 ## What the bundle carries
 

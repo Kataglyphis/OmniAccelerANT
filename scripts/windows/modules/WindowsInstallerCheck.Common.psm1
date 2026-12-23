@@ -50,13 +50,16 @@ function Assert-Healthz {
     return $health
 }
 
+# Microsoft's own Store packages (its publisher ID 8wekyb3d8bbwe): a desktop's Media Foundation codecs, such as HEVC and VP9.
+$microsoftStore = '^' + [regex]::Escape("$env:ProgramFiles\WindowsApps\") + 'Microsoft\.[^\\]+_8wekyb3d8bbwe\\'
+
 function Select-ForeignModule {
-    # Loaded files outside every given root; a non-empty -IgnorePattern exempts OS-managed paths the roots cannot name.
-    param([Parameter(Mandatory)] $Process, [Parameter(Mandatory)][string[]] $Root, [string] $IgnorePattern = '')
+    # Loaded files outside every given root and outside Microsoft's Store packages.
+    param([Parameter(Mandatory)] $Process, [Parameter(Mandatory)][string[]] $Root)
     @($Process.Modules | ForEach-Object FileName | Where-Object {
             $file = $_
             @($Root | Where-Object { $file.StartsWith($_, [StringComparison]::OrdinalIgnoreCase) }).Count -eq 0 -and
-            (-not $IgnorePattern -or $file -notmatch $IgnorePattern)
+            $file -notmatch $microsoftStore
         })
 }
 

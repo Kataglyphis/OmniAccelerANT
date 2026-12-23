@@ -128,6 +128,15 @@ Describe 'Installer shared Windows checks' {
         }
     }
 
+    It 'calls a loaded file foreign unless the package, Windows or a Microsoft Store codec holds it' {
+        Import-BuildModule 'WindowsInstallerCheck.Common'
+        $store = "$env:ProgramFiles\WindowsApps"
+        $own = 'C:\app\own.dll', 'c:\windows\system32\ntdll.dll', "$store\Microsoft.HEVCVideoExtension_2.5.48.0_arm64__8wekyb3d8bbwe\arm64\mfH265Enc.dll"
+        $foreign = 'C:\gstreamer\gst.dll', "$store\Microsoft.Fake_1.0_x64__aaaaaaaaaaaaa\x.dll", "$store\Other_1.0_x64__8wekyb3d8bbwe\x.dll"
+        $process = [pscustomobject]@{ Modules = @($own + $foreign | ForEach-Object { [pscustomobject]@{ FileName = $_ } }) }
+        (Select-ForeignModule -Process $process -Root 'C:\app', 'C:\Windows') -join '|' | Should -Be ($foreign -join '|')
+    }
+
     It 'reads both MSIX manifests through the shared archive reader' {
         @(Get-Command Get-MsixArchiveInfo -ErrorAction SilentlyContinue).Count | Should -Be 1
         foreach ($relative in 'Test-OmniAccelerANTInstallers.ps1', 'observant/Test-ObservANTMsix.ps1') {

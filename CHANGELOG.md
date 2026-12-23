@@ -15,6 +15,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `kotlin-loop.sh` called `android/gradlew`, which only a Flutter build writes, so its first run stopped there. It now
   has Flutter write the file first, without building the APK.
 
+### 2026-12-23 — ObservANT's Linux packages can be built again
+
+- The package jobs wrote the page's licence list without the Flutter tree that built the page, and arm64 has no ONNX
+  Runtime Web of its own. The web lane now finishes the page once and hands it to both.
+- The check of the installed MSIX no longer calls Windows' own HEVC and VP9 codecs foreign, as the MSI's never did.
+
 ### 2026-12-23 — the web console capture runs for the first time
 
 - The CI image has Playwright since 23 December, so the capture no longer skips. It failed on the Stream page's

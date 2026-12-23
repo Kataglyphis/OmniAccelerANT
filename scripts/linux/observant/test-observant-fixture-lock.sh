@@ -30,7 +30,11 @@ built="$(find "${packages}" -maxdepth 1 -name "${package}-*-linux-*.tar.gz" | he
 [ -n "${built}" ] || { printf 'no %s tarball in %s\n' "${package}" "${packages}" >&2; exit 1; }
 tar -xzf "${built}" -C "${work}/producer" --strip-components=2 "${package}/bin/kataglyphis_observant"
 
-bash "${script_dir}/package-observant.sh" --web-root "${web_root}" --producer "${work}/producer/kataglyphis_observant" \
+# Without the page's own models: the web lane mirrored them, and packing 480 MB again proves nothing here.
+mkdir "${work}/page"
+tar -C "${web_root}" --exclude=./models -cf - . | tar -C "${work}/page" -xf -
+
+bash "${script_dir}/package-observant.sh" --web-root "${work}/page" --producer "${work}/producer/kataglyphis_observant" \
   --models-lock "${work}/models.lock" --out "${work}/out"
 
 failed=0
