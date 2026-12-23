@@ -72,6 +72,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 | Built app in Chrome, all routes, files and external hosts (`check-web-browser.sh`); its three planted-failure checks | | | | | yes |
 | Plugin gtest (`kataglyphis_native_inference_test`) | yes | built in the image, run on the host | yes, on the device | | |
 | Plugin C ABI (`knt_*`) | `check-knt-abi.sh` | `Test-KntAbi.ps1`, host | `Test-KntAbi.ps1`, device | | |
+| No profiling code in a release | `check-no-profiling.sh`; x64 also finds it in the profile build | `Test-NoProfiling.ps1`, host | `Test-NoProfiling.ps1`, device | `check-no-profiling.sh --apk` | `check-no-profiling.sh` |
 | G6 over the shipped tree | `check-bundle-closure.sh` | at build, again on the host | at the natives build, again on the device | | |
 | Every pipeline element from the bundled plugins alone (`check-bundle-gst-elements.sh`) | yes | | | | |
 | Bundle gate's mutation suite, the element gate's stub suite | yes | | | | |

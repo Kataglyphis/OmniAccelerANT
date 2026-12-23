@@ -114,6 +114,9 @@ jobs:
       - name: Plugin C ABI (arm64)
         run: '& ./scripts/windows/Test-KntAbi.ps1 -PluginDll "$env:APP_DIR\kataglyphis_native_inference_plugin.dll"'
 
+      - name: No profiling code (arm64)
+        run: '& ./scripts/windows/Test-NoProfiling.ps1 -AppDir $env:APP_DIR'
+
       # Built by Build-WindowsArm64App.ps1, run here against the staged natives.
       - name: Plugin gtest (arm64)
         run: '& ./scripts/windows/Invoke-PluginGTest.ps1 -BuildDir build\windows\arm64-clangcl -RuntimeDir $env:APP_DIR'
