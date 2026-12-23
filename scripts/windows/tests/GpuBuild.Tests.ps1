@@ -7,6 +7,11 @@ Describe 'Windows GPU preflight' {
         $script:workspace = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
         Import-Module (Join-Path $PSScriptRoot 'OmniTestFixtures.psm1') -Force
         Import-Module (Join-Path $PSScriptRoot '..\..\..\third_party\ANTfrastructure\windows\scripts\tests\TestHarness.psm1') -Function Invoke-WithTestFunction -ErrorAction Stop
+        Import-Module (Join-Path $PSScriptRoot '..\..\..\third_party\ANTfrastructure\windows\scripts\tests\WindowsOrtGpu.Fixture.psm1') -ErrorAction Stop
+        # Reads the variables BeforeEach set for the running test.
+        function Get-GpuBuildError([string] $Provider) {
+            Get-ThrowMessage { Assert-WindowsGpuBuild -Provider $Provider -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot $image.Chain }
+        }
         function Get-CandidateError([string] $Runner) { Get-ThrowMessage { Assert-WindowsInstallerCandidate -RunnerDir $Runner } }
         function New-CandidateDir([string] $Name) {
             $path = Join-Path $TestDrive $Name
@@ -20,11 +25,8 @@ Describe 'Windows GPU preflight' {
         $script:oldCopy = Get-Item Function:\global:Copy-ChainOrtBeside -ErrorAction SilentlyContinue
         $script:oldLicense = Get-Item Function:\global:Copy-OrtWheelLicenses -ErrorAction SilentlyContinue
         $oxidant = Join-Path $TestDrive 'oxidant'
-        $bin = Join-Path $TestDrive 'onnx\bin'
-        New-GpuOxidantFixture -Oxidant $oxidant -Bin $bin
-        foreach ($name in Get-GpuChainDllName) {
-            New-GpuImagePe -Path (Join-Path $bin $name) -Marker 1
-        }
+        New-GpuOxidantFixture -Oxidant $oxidant
+        $image = New-GpuRuntimeCase -Dir (Join-Path $TestDrive ([guid]::NewGuid().ToString('N')))
         function global:Copy-ChainOrtBeside { param($RequiredProvider) }
         function global:Copy-OrtWheelLicenses { param($ProviderDll, $DirectMlDll) }
     }
@@ -139,29 +141,29 @@ Describe 'Windows GPU preflight' {
     }
 
     It 'accepts CUDA only when the runtime and shared APIs are present' {
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider cuda -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Be ''
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider CUDA -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Be ''
-        Remove-Item -LiteralPath (Join-Path $bin 'onnxruntime_providers_shared.dll')
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider cuda -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'is missing'
+        Get-GpuBuildError cuda | Should -Be ''
+        Get-GpuBuildError CUDA | Should -Be ''
+        Remove-Item -LiteralPath "$($image.Chain)/bin/onnxruntime_providers_shared.dll"
+        Get-GpuBuildError cuda | Should -Match 'is missing'
     }
 
     It 'requires newer hub staging and wheel matching APIs' {
         function global:Copy-ChainOrtBeside { param($OnnxRoot) }
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider cuda -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'pinned ANTfrastructure'
+        Get-GpuBuildError cuda | Should -Match 'pinned ANTfrastructure'
         function global:Copy-ChainOrtBeside { param($RequiredProvider) }
         function global:Copy-OrtWheelLicenses { param($OrtDll) }
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider cuda -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'pinned ANTfrastructure'
+        Get-GpuBuildError cuda | Should -Match 'pinned ANTfrastructure'
     }
 
     It 'requires DirectML and the advertised DirectML capability' {
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider directml -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Be ''
+        Get-GpuBuildError directml | Should -Be ''
         function global:Copy-OrtWheelLicenses { param($ProviderDll) }
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider directml -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'DirectMlDll'
+        Get-GpuBuildError directml | Should -Match 'DirectMlDll'
         function global:Copy-OrtWheelLicenses { param($ProviderDll, $DirectMlDll) }
-        Remove-Item -LiteralPath (Join-Path $bin 'DirectML.dll')
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider directml -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'is missing'
+        Remove-Item -LiteralPath "$($image.Chain)/bin/DirectML.dll"
+        Get-GpuBuildError directml | Should -Match 'is missing'
         Set-Content -LiteralPath (Join-Path $oxidant 'crates\inference\Cargo.toml') -Value @('[package]', 'name = "old"')
-        Get-ThrowMessage { Assert-WindowsGpuBuild -Provider directml -Workspace $script:workspace -OxidantDir $oxidant -OnnxRoot (Split-Path $bin) } | Should -Match 'does not support strict'
+        Get-GpuBuildError directml | Should -Match 'does not support strict'
     }
 
     It 'keeps the Windows GPU candidates x64, separately labelled and preflighted' {

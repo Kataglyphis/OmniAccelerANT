@@ -19,6 +19,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   benchmarks. The text to speak is in `slides/spacemit-k3-video-script.md` (`docs/source/project-operations.md`, *Slide
   decks*).
 
+### 2026-12-23 — the tests' stand-in GPU image comes from ANTfrastructure
+
+- The Windows GPU tests build their ONNX Runtime install and wheel with ANTfrastructure's fixture. They test what
+  `WindowsGpuBuild.Common` decides itself; ANTfrastructure tests the comparison with the wheel.
+
 ### 2026-12-23 — the licence texts of the Rust crates come from OxidANT
 
 - The licence list reads OxidANT's reviewed policy and texts, and `scripts/licenses/cargo-policy.json` holds only the
