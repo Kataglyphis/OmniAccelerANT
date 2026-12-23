@@ -49,6 +49,7 @@ enum CameraPart {
   /// The copy into the video texture; the model gets the frame only after it.
   texture,
   waiting,
+  readBack,
   preprocess,
   model,
   postprocess,
@@ -67,7 +68,7 @@ class CameraPipeline {
   /// From the camera's sample to the result's arrival in the app.
   final StepStats total;
 
-  /// Null when no frame was measured on its whole way, as without the Rust core's probes.
+  /// Null when no frame was measured on its whole way, as with a release build of the Rust core.
   static CameraPipeline? of(Iterable<ProfileSpan> spans) {
     final Map<num, Map<ProfileStep, ProfileSpan>> frames =
         <num, Map<ProfileStep, ProfileSpan>>{};
@@ -99,6 +100,7 @@ class CameraPipeline {
   static const Set<ProfileStep> _steps = <ProfileStep>{
     ProfileStep.capture,
     ProfileStep.display,
+    ProfileStep.readBack,
     ProfileStep.preprocess,
     ProfileStep.model,
     ProfileStep.postprocess,
@@ -109,6 +111,7 @@ class CameraPipeline {
   static Map<CameraPart, int>? _partsOf(Map<ProfileStep, ProfileSpan> way) {
     final ProfileSpan? capture = way[ProfileStep.capture];
     final ProfileSpan? display = way[ProfileStep.display];
+    final ProfileSpan? readBack = way[ProfileStep.readBack];
     final ProfileSpan? preprocess = way[ProfileStep.preprocess];
     final ProfileSpan? model = way[ProfileStep.model];
     final ProfileSpan? postprocess = way[ProfileStep.postprocess];
@@ -123,7 +126,10 @@ class CameraPipeline {
     final Map<CameraPart, int> parts = <CameraPart, int>{
       CameraPart.capture: capture.durationUs,
       if (display != null) CameraPart.texture: display.endUs - capture.endUs,
-      CameraPart.waiting: preprocess.startUs - (display ?? capture).endUs,
+      CameraPart.waiting:
+          (readBack ?? preprocess).startUs - (display ?? capture).endUs,
+      if (readBack != null)
+        CameraPart.readBack: preprocess.startUs - readBack.startUs,
       CameraPart.preprocess: preprocess.durationUs,
       CameraPart.model: model.endUs - preprocess.endUs,
       CameraPart.postprocess: postprocess.endUs - model.endUs,

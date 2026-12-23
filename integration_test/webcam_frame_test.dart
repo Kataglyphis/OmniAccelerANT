@@ -88,7 +88,7 @@ void main() {
     if (Abi.current() != Abi.windowsArm64) {
       expect(
         CameraPipeline.of(recorder.spans)?.parts.keys,
-        CameraPart.values,
+        CameraPart.values.where((part) => part != CameraPart.readBack),
         reason:
             'no frame was timed on its whole way from the camera to the app',
       );

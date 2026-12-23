@@ -12,6 +12,8 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.d
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
+import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 
 class _Frame extends CameraFrame {
   const _Frame() : super(640, 480);
@@ -19,11 +21,12 @@ class _Frame extends CameraFrame {
 
 /// A camera that opens, lists two devices and hands out frames, or refuses as told.
 class _FakeCamera implements LocalCamera {
-  _FakeCamera({this.refusal, this.unavailable});
+  _FakeCamera({this.refusal, this.unavailable, this.onGrab});
 
   final CameraRefusal? refusal;
   @override
   final CameraRefusal? unavailable;
+  final void Function()? onGrab;
   final List<String?> opened = [];
   int closed = 0;
   bool _open = false;
@@ -57,6 +60,7 @@ class _FakeCamera implements LocalCamera {
 
   @override
   Future<CameraFrame?> grab() async {
+    onGrab?.call();
     final failure = grabError;
     if (failure != null) throw failure;
     return _open ? const _Frame() : null;
@@ -169,6 +173,60 @@ Widget _host(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets(
+    'a recording splits a frame into the grab, the worker\'s steps and the way back',
+    (tester) async {
+      var nowUs = 1000000;
+      final recorder = ProfilingRecorder(now: () => nowUs);
+      addTearDown(recorder.stop);
+      final backend = _FrameBackend();
+      await tester.pumpWidget(
+        _host(
+          CameraDetectionView(
+            backend: backend,
+            camera: _FakeCamera(onGrab: () => nowUs += 1000),
+            video: const SizedBox(),
+            recorder: recorder,
+          ),
+        ),
+      );
+      recorder.start();
+      await tester.tap(find.byKey(const Key('camera-start')));
+      await tester.pump();
+      await tester.pump();
+      // The worker began 2 ms after the grab, needed 24 ms, and its answer took 3 ms.
+      nowUs += 29000;
+      backend.frames.single.complete(
+        const InferenceProbe(
+          detection: ImageDetection(
+            width: 640,
+            height: 480,
+            ms: {'decode': 4, 'preprocess': 3, 'run': 15, 'postprocess': 2},
+            endedMs: 1027,
+            detections: [],
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final pipeline = CameraPipeline.of(recorder.spans)!;
+      expect(
+        pipeline.parts.map((part, stats) => MapEntry(part, stats.medianUs)),
+        <CameraPart, int>{
+          CameraPart.capture: 1000,
+          CameraPart.waiting: 2000,
+          CameraPart.readBack: 4000,
+          CameraPart.preprocess: 3000,
+          CameraPart.model: 15000,
+          CameraPart.postprocess: 2000,
+          CameraPart.delivery: 3000,
+        },
+      );
+      expect(recorder.spans.last.step, ProfileStep.detection);
+      expect(recorder.spans.last.durationUs, 24000);
+    },
+  );
+
   testWidgets(
     'frames go to the backend one at a time; boxes, rate and the camera list show',
     (tester) async {

@@ -17,7 +17,7 @@ add_library_argument() {
     *) files+=("$1") ;;
   esac
 }
-parse_entry_options '[--expect-present] [--apk FILE [--abi ABI]] [--source-root DIR] [libapp.so|liboxidant.so...]' \
+parse_entry_options '[--expect-present] [--apk FILE [--abi ABI]] [--source-root DIR] [libapp.so|liboxidant.so|main.dart.js|main.dart.wasm...]' \
   add_library_argument '--apk=apk:a path' '--abi=abi:a value' '--source-root=source_root:a path' \
   '+--expect-present=expect_present=1' -- "$@"
 
@@ -54,9 +54,9 @@ for i in "${!files[@]}"; do
   file="${files[$i]}"
   name="${names[$i]:-$file}"
   case "$(basename "$file")" in
-    libapp.so) marker="$dart_marker" ;;
+    libapp.so | main.dart.js | main.dart.wasm) marker="$dart_marker" ;;
     liboxidant.so) marker="$rust_marker" ;;
-    *) printf 'Error: %s is neither a libapp.so nor a liboxidant.so\n' "$name" >&2; exit 2 ;;
+    *) printf 'Error: %s is neither the compiled app nor its Rust core\n' "$name" >&2; exit 2 ;;
   esac
   if [ ! -f "$file" ]; then
     printf 'FAIL no file at %s\n' "$name" >&2

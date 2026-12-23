@@ -245,7 +245,7 @@ void main() {
       <String>['uiBuild'],
       <String>['raster'],
       <String>['capture', 'display'],
-      <String>['preprocess', 'model', 'postprocess', 'publish'],
+      <String>['readBack', 'preprocess', 'model', 'postprocess', 'publish'],
       <String>['detection'],
       <String>['answer'],
     ]);
@@ -271,17 +271,37 @@ void main() {
         ],
       ),
     ) as Map<String, dynamic>;
-    final List<dynamic> counters = <dynamic>[
+    final List<List<Object?>> counters = <List<Object?>>[
       for (final dynamic event in trace['traceEvents'] as List<dynamic>)
         if ((event as Map<String, dynamic>)['ph'] == 'C')
-          (event['name'], event['ts'], event['args'].toString()),
+          <Object?>[event['name'], event['ts'], event['args']],
     ];
-    expect(counters, <Object>[
-      ('CPU, percent of all cores', 10, '{app: 12.5, machine: 40.0}'),
-      ('Memory, MiB', 10, '{app: 300.0, graphics card: 2048.0}'),
-      ('Graphics card, percent', 10, '{all programs: 75.0}'),
-      ('CPU, percent of all cores', 20, '{app: 1.0}'),
-      ('Memory, MiB', 20, '{app: 301.0}'),
+    expect(counters, <List<Object>>[
+      <Object>[
+        'CPU, percent of all cores',
+        10,
+        <String, num>{'app': 12.5, 'machine': 40},
+      ],
+      <Object>[
+        'Memory, MiB',
+        10,
+        <String, num>{'app': 300, 'graphics card': 2048},
+      ],
+      <Object>[
+        'Graphics card, percent',
+        10,
+        <String, num>{'all programs': 75},
+      ],
+      <Object>[
+        'CPU, percent of all cores',
+        20,
+        <String, num>{'app': 1},
+      ],
+      <Object>[
+        'Memory, MiB',
+        20,
+        <String, num>{'app': 301},
+      ],
     ]);
     expect(
       (trace['otherData'] as Map<String, dynamic>)['cpu_time_by_thread_name'],

@@ -14,7 +14,7 @@ void main() {
       if (entity is! File || !entity.path.endsWith('_test.dart')) continue;
       final String source = entity.readAsStringSync();
       if (!source.contains("import 'dart:io'")) continue;
-      if (!RegExp(r"@TestOn\('vm'\)|testOn: 'vm'").hasMatch(source)) {
+      if (!RegExp(r"^@TestOn\('vm'\)", multiLine: true).hasMatch(source)) {
         silent.add(entity.path);
       }
     }

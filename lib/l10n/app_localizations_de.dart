@@ -1510,8 +1510,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingOverBudget => 'Frames über dem Budget';
 
   @override
-  String profilingBudget(String time) {
-    return 'Budget $time';
+  String profilingBudget(String time, int hertz) {
+    return 'Budget $time bei $hertz Hz';
   }
 
   @override
@@ -1584,6 +1584,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingStepDisplay => 'Kamera: in die Videotextur kopieren';
 
   @override
+  String get profilingStepReadBack => 'Modell: Bild als Bildpunkte zurücklesen';
+
+  @override
   String get profilingStepPreprocess => 'Modell: Eingabe vorbereiten';
 
   @override
@@ -1620,6 +1623,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilingPartWaiting => 'Auf das Modell warten';
+
+  @override
+  String get profilingPartReadBack => 'Als Bildpunkte zurücklesen';
 
   @override
   String get profilingPartPreprocess => 'Eingabe vorbereiten';

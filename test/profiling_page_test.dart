@@ -324,10 +324,16 @@ void main() {
     final ProfilingRecorder recorder = ProfilingRecorder(now: () => 0)..start();
     addTearDown(recorder.stop);
     _measure(recorder);
+    tester.view.display.refreshRate = 120;
+    addTearDown(tester.view.display.reset);
     await _pump(tester, recorder: recorder);
     expect(_readout('Interface: build a frame'), findsNothing);
 
     final Finder chart = find.byType(ProfilingChart).first;
+    expect(
+      tester.widget<ProfilingChart>(chart).limitLabel,
+      'Budget 8.3 ms at 120 Hz',
+    );
     final Finder plot = find.descendant(
       of: chart,
       matching: find.byType(CustomPaint),
@@ -385,11 +391,15 @@ void main() {
       of: find.byType(ValueBars),
       matching: find.byType(Container),
     );
-    expect(bars, findsNWidgets(CameraPart.values.length));
-    final Finder model = bars.at(CameraPart.model.index);
+    // Only a browser reads the picture back.
+    final List<CameraPart> parts = CameraPart.values
+        .where((CameraPart part) => part != CameraPart.readBack)
+        .toList();
+    expect(bars, findsNWidgets(parts.length));
+    final Finder model = bars.at(parts.indexOf(CameraPart.model));
     expect(
       tester.getSize(model).width /
-          tester.getSize(bars.at(CameraPart.waiting.index)).width,
+          tester.getSize(bars.at(parts.indexOf(CameraPart.waiting))).width,
       moreOrLessEquals(5),
       reason: '15 ms against 3 ms',
     );

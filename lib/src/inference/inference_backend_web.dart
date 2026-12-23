@@ -117,6 +117,7 @@ class WebInferenceBackend implements InferenceBackend {
       'op': op,
       'threshold': ?threshold,
       'backend': detector.name,
+      if (frame != null) 'origin': web.window.performance.timeOrigin,
     });
     if (frame != null) {
       // Transferred, not copied: the worker reads it once and closes it, so video memory is freed per frame.

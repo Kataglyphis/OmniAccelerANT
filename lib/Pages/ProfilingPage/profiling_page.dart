@@ -231,8 +231,9 @@ class _ProfilingPageState extends State<ProfilingPage> {
   List<Widget> _results(BuildContext context, List<ProfileSpan> spans) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ({Color build, Color raster, Color camera}) colors = _colors(context);
-    final double refreshRate = View.of(context).display.refreshRate;
-    final double budgetMs = 1000 / (refreshRate > 1 ? refreshRate : 60);
+    final double told = View.of(context).display.refreshRate;
+    final double refreshRate = told > 1 ? told : 60;
+    final double budgetMs = 1000 / refreshRate;
     final NumberFormat number = NumberFormat('#,##0.0', l10n.localeName);
     final String Function(double ms) time = _timeIn(l10n);
     final Map<ProfileStep, List<ProfileSpan>> steps =
@@ -327,7 +328,10 @@ class _ProfilingPageState extends State<ProfilingPage> {
               ),
             ],
             limit: budgetMs,
-            limitLabel: l10n.profilingBudget(time(budgetMs)),
+            limitLabel: l10n.profilingBudget(
+              time(budgetMs),
+              refreshRate.round(),
+            ),
             axisLabel: l10n.profilingFrameAxis,
             format: time,
           ),
@@ -412,6 +416,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
     ProfileStep.raster => l10n.profilingStepRaster,
     ProfileStep.capture => l10n.profilingStepCapture,
     ProfileStep.display => l10n.profilingStepDisplay,
+    ProfileStep.readBack => l10n.profilingStepReadBack,
     ProfileStep.preprocess => l10n.profilingStepPreprocess,
     ProfileStep.model => l10n.profilingStepModel,
     ProfileStep.postprocess => l10n.profilingStepPostprocess,
@@ -472,6 +477,7 @@ class _PipelineSection extends StatelessWidget {
     CameraPart.capture => l10n.profilingPartCapture,
     CameraPart.texture => l10n.profilingPartTexture,
     CameraPart.waiting => l10n.profilingPartWaiting,
+    CameraPart.readBack => l10n.profilingPartReadBack,
     CameraPart.preprocess => l10n.profilingPartPreprocess,
     CameraPart.model => l10n.profilingPartModel,
     CameraPart.postprocess => l10n.profilingPartPostprocess,

@@ -21,6 +21,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `Assert-WindowsGpuImage` uses the hub's `Assert-ChainOrtGpuRuntime`. It also covers the DNNL provider and, for NVIDIA,
   `DirectML.dll`, and it needs no scratch folder.
 
+### 2026-12-22 — the profiling page in the browser
+
+- Debug and profile builds of the web app have the *Profiling* page too. For the browser's camera the inference worker
+  sends when it finished, on the page's clock, so each step finds its place beside the app's own frames.
+- The recorder no longer reads Dart's `Timeline` there, which counts whole milliseconds in a browser. It takes the clock
+  that stamps the engine's frames.
+
 ### 2026-12-22 — CI installs ObservANT's MSIX, and the installer checks use the hub's helpers
 
 - `web.yml` installs the ObservANT MSIX on the x64 runner and on `windows-11-arm`, starts it through its alias and

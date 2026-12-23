@@ -27,10 +27,15 @@ printf 'ELF\0%s\0more' "$dart_marker" > "$profile/libapp.so"
 printf 'ELF\0%s\0more' "$rust_marker" > "$profile/liboxidant.so"
 printf 'ELF\0release only\0' | tee "$release/libapp.so" > "$release/liboxidant.so"
 cp "$profile/libapp.so" "$work/swapped/liboxidant.so"
+for web in main.dart.js main.dart.wasm; do
+  cp "$profile/libapp.so" "$profile/$web"
+  cp "$release/libapp.so" "$release/$web"
+done
 
 passes 'clean release libraries are refused' "$release/libapp.so" "$release/liboxidant.so"
+passes 'a clean web build is refused' "$release/main.dart.js" "$release/main.dart.wasm"
 passes 'the positive control fails' --expect-present "$profile/libapp.so" "$profile/liboxidant.so"
-for library in libapp.so liboxidant.so; do
+for library in libapp.so liboxidant.so main.dart.js main.dart.wasm; do
   refuses "a release $library with profiling code passes" "$profile/$library"
   refuses "a dirty $library passes behind a clean library" "$release/libapp.so" "$profile/$library"
   refuses "a $library whose marker is gone passes the positive control" --expect-present "$release/$library"

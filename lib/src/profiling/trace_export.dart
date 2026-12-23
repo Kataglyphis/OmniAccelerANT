@@ -19,6 +19,7 @@ const List<(String, Set<ProfileStep>)> _tracks = <(String, Set<ProfileStep>)>[
   (
     'Model thread: prepare, run, read the output, hand over',
     <ProfileStep>{
+      ProfileStep.readBack,
       ProfileStep.preprocess,
       ProfileStep.model,
       ProfileStep.postprocess,

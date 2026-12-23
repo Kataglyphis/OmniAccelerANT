@@ -64,6 +64,9 @@ bash scripts/linux/check-web-camera.sh
 
 omni_web_app_build
 
+echo "=== No profiling code in the release build ==="
+bash scripts/linux/check-no-profiling.sh build/web/main.dart.js build/web/main.dart.wasm
+
 echo "=== Smoke test: the build served, the shared web shell in place ==="
 antfrastructure_source linux/scripts/01-core/http-readiness.sh
 # A subshell, so the server's EXIT trap cannot replace setup_compiler_cache's sccache drain.

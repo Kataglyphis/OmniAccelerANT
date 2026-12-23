@@ -47,14 +47,12 @@ printf "    route: '/a',\n    runsOn: {\n      AppTarget.desktop,\n      AppTarg
 printf "    route: '/a',\n  if (flag)\n    AppPage(\n      route: '/cond',\n      runsOn: {AppTarget.desktop},\n    route: '/z',\n" > "$work/cond.dart"
 [ "$(bash "$reader" "$work/cond.dart" | tr '\n' ' ')" = '/a /cond /z ' ] || { echo 'FAIL: a page behind an if is not read' >&2; exit 1; }
 [ "$(bash "$reader" "$work/cond.dart" web | tr '\n' ' ')" = '/a /z ' ] || { echo 'FAIL: a page behind an if lost its runsOn' >&2; exit 1; }
-if grep -qxF -e /profiling <<<"$web"; then
-  echo 'FAIL: the web rail lists the desktop-only profiling page' >&2
-  exit 1
-fi
+grep -qxF -e /profiling <<<"$web" || { echo 'FAIL: the web rail lost the profiling page' >&2; exit 1; }
 
 caller="$root/scripts/linux/check-web-browser.sh"
 grep -qF -e 'app-page-routes.sh' "$caller" || { echo 'FAIL: the web check does not read the table' >&2; exit 1; }
 grep -qF -e 'app-page-routes.sh" "" web)' "$caller" || { echo 'FAIL: the web check visits pages the web build does not route' >&2; exit 1; }
+grep -qF -e 'grep -vxF -e /profiling ' "$caller" || { echo 'FAIL: the web check visits the profiling page, which a release build lacks' >&2; exit 1; }
 if grep -qF -e '/#/cameraSettings' "$caller"; then
   echo 'FAIL: the web check keeps its own copy of a table route' >&2
   exit 1

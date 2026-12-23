@@ -1,9 +1,10 @@
 import 'dart:collection';
-import 'dart:developer' show Timeline;
 import 'dart:ui' show FramePhase, FrameTiming;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
+import 'package:omni_accelerant/src/profiling/profiling_clock.dart'
+    if (dart.library.js_interop) 'package:omni_accelerant/src/profiling/profiling_clock_web.dart';
 import 'package:omni_accelerant/src/profiling/rust_probes.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
     show LoadSample, ThreadLoad;
@@ -11,8 +12,8 @@ import 'package:omni_accelerant/src/rust/api/profiling.dart'
 /// Whether this build measures itself: every build but release, whose tree shaking drops what only this guards.
 const bool profilingAvailable = !kReleaseMode;
 
-/// What a span measured; each is a row of the page's table. Only the Rust core's probes measure the camera steps from
-/// [capture] to [publish].
+/// What a span measured; each is a row of the page's table. The camera steps from [capture] to [publish] come from the
+/// Rust core's probes or from the browser's worker.
 enum ProfileStep {
   uiBuild,
   raster,
@@ -22,6 +23,9 @@ enum ProfileStep {
 
   /// That frame copied into the video texture, on the same thread.
   display,
+
+  /// A browser's picture read back as pixels, which its graphics card may hold.
+  readBack,
 
   /// The frame resized and normalised into the model's input.
   preprocess,
@@ -38,7 +42,7 @@ enum ProfileStep {
   answer,
 }
 
-/// One measured step on the Timeline clock, which FrameTiming shares: the engine takes its clock from Dart.
+/// One measured step on [profilingNow]'s clock, which FrameTiming shares.
 @immutable
 class ProfileSpan {
   const ProfileSpan(
@@ -70,7 +74,7 @@ abstract interface class ProfilingSource {
 class ProfilingRecorder {
   ProfilingRecorder({
     this.capacity = 60000,
-    this.now = _timelineNow,
+    this.now = profilingNow,
     this.sources = const <ProfilingSource>[],
   });
 
@@ -79,11 +83,9 @@ class ProfilingRecorder {
     sources: <ProfilingSource>[RustProbes()],
   );
 
-  static int _timelineNow() => Timeline.now;
-
   final int capacity;
 
-  /// Microseconds on the Timeline clock.
+  /// Microseconds on the clock that stamps FrameTiming.
   final int Function() now;
   final List<ProfilingSource> sources;
 
