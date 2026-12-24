@@ -6,6 +6,11 @@ name: Android · build + test
 on:
   workflow_dispatch:
   workflow_call:
+    inputs:
+      require-release-key:
+        description: A release sets it, and the lane then fails on an APK that the pinned release key did not sign.
+        type: boolean
+        default: false
 
 # Per lane and caller: a superseded run's verdict never matters, but another caller's run (a release) does.
 concurrency:
@@ -61,11 +66,22 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -l /dev/kvm
 
+      # Without the owner's secrets a debug key signs (docs/source/platforms.md § The APK's signing key).
+      - name: Prepare the signing key
+        id: signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          REQUIRE_RELEASE_KEY: ${{ inputs.require-release-key }}
+        run: bash scripts/linux/ci/android-signing-files.sh "${RUNNER_TEMP}/android-signing" >> "$GITHUB_OUTPUT"
+
       - name: Run container
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
           addon: android
-          extra-args: --device /dev/kvm --platform "${{ matrix.platform }}" ${{ steps.cc.outputs.docker-args }}
+          extra-args: --device /dev/kvm --platform "${{ matrix.platform }}" ${{ steps.cc.outputs.docker-args }} ${{ steps.signing.outputs.docker-args }}
           script: >-
             bash /workspace/scripts/linux/ci/ci-container-run-android.sh
             --arch "${{ matrix.arch }}"

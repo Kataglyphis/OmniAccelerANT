@@ -137,6 +137,7 @@ jobs:
           path: |
             out/omni-observant_*.deb
             out/omni-observant-*.AppImage
+            out/omni-observant-*.AppImage.zsync
             out/omni-observant-*.flatpak
             out/omni-observant-*-linux-*.tar.gz
           if-no-files-found: error
@@ -149,11 +150,11 @@ jobs:
           script: >-
             bash /workspace/scripts/linux/observant/test-observant-package.sh
 
-      # A fresh container: the updater installs and replaces fake omni-observant packages there.
+      # A fresh container: the updater installs and replaces fake omni-observant packages there; privileged for its small full disk.
       - name: Test the camera updater
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
-          extra-args: --platform "${{ matrix.platform }}" --user 0:0
+          extra-args: --privileged --platform "${{ matrix.platform }}" --user 0:0
           script: >-
             bash /workspace/scripts/linux/observant/test-observant-update.sh
 
@@ -226,6 +227,15 @@ jobs:
             C:\ws\out\omni-observant-*-windows-x64.msi
             -Photo
             C:\ws\third_party\ANThology\assets\images\cats\*.png
+
+      # A fresh container too: the check begins on a Windows without ObservANT.
+      - name: Upgrade the released MSI, and refuse the way back
+        uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-windows-container@develop
+        with:
+          file: C:\ws\scripts\windows\Test-MsiUpgrade.ps1
+          file-args: |
+            -Msi
+            C:\ws\out\omni-observant-*-windows-x64.msi
 
       # On the runner itself, since the container's Server Core cannot deploy an MSIX.
       - name: Test the MSIX
@@ -337,6 +347,12 @@ jobs:
         run: |
           & ./scripts/windows/observant/Test-ObservANTWindows.ps1 -Msi 'out\omni-observant-*-windows-arm64.msi' -Photo 'third_party\ANThology\assets\images\cats\*.png'
           if ($LASTEXITCODE) { throw "$LASTEXITCODE install check(s) failed" }
+
+      # From the latest release to this build and past it; it only installs and removes.
+      - name: Upgrade the released MSI, and refuse the way back
+        run: |
+          & ./scripts/windows/Test-MsiUpgrade.ps1 -Msi out/omni-observant-*-windows-arm64.msi
+          if ($LASTEXITCODE) { throw "$LASTEXITCODE upgrade check(s) failed" }
 
       - name: Test the MSIX
         if: ${{ !cancelled() }}

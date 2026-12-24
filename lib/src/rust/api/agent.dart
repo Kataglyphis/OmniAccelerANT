@@ -11,7 +11,7 @@ import 'text.dart';
 
 // These functions are ignored because they are not marked as `pub`: `flat`, `item`, `shadowed_read_tool`, `text_tool`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `AgentTools`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `call`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `tools`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `call`, `clone`, `clone`, `eq`, `eq`, `fmt`, `fmt`, `tools`
 
 AgentRunOptions agentDefaultOptions() =>
     RustLib.instance.api.crateApiAgentAgentDefaultOptions();

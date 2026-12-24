@@ -13,12 +13,12 @@ import 'webcam.dart';
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `DetectionRun`, `ModelCache`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `eq`, `fmt`
 
-/// The detector's class names, at their class ids.
 /// Names the detector model the app ships itself, such as the APK's copy in its files directory (TP-W5.3); call it
 /// once before the first detection. `KATAGLYPHIS_ONNX_MODEL` still wins.
 void useAppModel({required String path}) =>
     RustLib.instance.api.crateApiOnnxUseAppModel(path: path);
 
+/// The detector's class names, at their class ids.
 List<String> detectorLabels() =>
     RustLib.instance.api.crateApiOnnxDetectorLabels();
 
@@ -35,7 +35,7 @@ List<DetectionBox> detectRgba({
   classes: classes,
 );
 
-/// [`detect_rgba`] on a named device from [`inference_devices`]; an empty name keeps the default device. A device that cannot load fails with its name, it never falls back to the CPU.
+/// [`detect_rgba`] on a named device from [`inference_devices`]; `auto` or an empty name follows the camera stream's rule. A named device that cannot load fails with its name, it never falls back to the CPU.
 ImageDetectionRun detectRgbaOn({
   required String device,
   required List<int> rgba,
@@ -50,22 +50,25 @@ ImageDetectionRun detectRgbaOn({
   classes: classes,
 );
 
-/// [`detect_rgba_on`] the default device off the UI thread, for Android's camera frames, one a tick (TP-W5.3).
+/// [`detect_rgba_on`] `device` off the UI thread, for Android's camera frames, one a tick (TP-W5.3).
 /// `frame` is the caller's own count, by which the app's profiling page finds this frame's steps.
 Future<ImageDetectionRun> detectFrame({
+  required String device,
   required List<int> rgba,
   required int width,
   required int height,
   required int frame,
 }) => RustLib.instance.api.crateApiOnnxDetectFrame(
+  device: device,
   rgba: rgba,
   width: width,
   height: height,
   frame: frame,
 );
 
-/// Each ORT device this build registers, probed once per process with one kernel and no model.
-/// Not sync and never on a start path: with a GPU stack the probe takes seconds.
+/// Each ORT device this build registers and each further graphics card, probed once per process with one kernel and no
+/// model. Not sync and never on a start path: with a GPU stack the probe takes seconds. Empty on the web, where the page's
+/// own ONNX Runtime Web runs the models.
 Future<List<InferenceDevice>> inferenceDevices() =>
     RustLib.instance.api.crateApiOnnxInferenceDevices();
 
@@ -157,17 +160,35 @@ class ImageDetectionRun {
 
 /// An ORT device as [`inference_devices`] found it in this package on this host.
 class InferenceDevice {
-  /// `cpu`, `cuda`, `migraphx`, `directml`, `xnnpack` or `dnnl`: what `WebcamStreamConfig.device` takes.
+  /// What `WebcamStreamConfig.device` takes: `cpu`, `cuda`, `migraphx`, `directml`, `xnnpack` or `dnnl`, the plain
+  /// name for the default card, and `cuda:1` or `directml:1` for each further one.
   final String name;
+
+  /// `cpu` or `gpu`; `npu` is reserved, since nothing here runs on one yet.
+  final String kind;
+
+  /// The graphics card's own name; `None` for a CPU and where the driver names none.
+  final String? adapter;
   final bool loads;
 
   /// Why it does not load; `None` when it does.
   final String? reason;
 
-  const InferenceDevice({required this.name, required this.loads, this.reason});
+  const InferenceDevice({
+    required this.name,
+    required this.kind,
+    this.adapter,
+    required this.loads,
+    this.reason,
+  });
 
   @override
-  int get hashCode => name.hashCode ^ loads.hashCode ^ reason.hashCode;
+  int get hashCode =>
+      name.hashCode ^
+      kind.hashCode ^
+      adapter.hashCode ^
+      loads.hashCode ^
+      reason.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -175,6 +196,8 @@ class InferenceDevice {
       other is InferenceDevice &&
           runtimeType == other.runtimeType &&
           name == other.name &&
+          kind == other.kind &&
+          adapter == other.adapter &&
           loads == other.loads &&
           reason == other.reason;
 }

@@ -48,6 +48,7 @@ run_gate "brand icon tests" bash scripts/linux/tests/test-check-brand-icons.sh
 run_gate "cmake-format --check" run_cmake_format_check
 # The APK ABI gate's own suite (synthetic APKs): that it refuses an extra slice or a missing plugin.
 run_gate "apk abi gate tests" bash scripts/linux/tests/test-check-apk-abi.sh
+run_gate "apk identity gate tests" bash scripts/linux/tests/test-check-apk-identity.sh
 run_gate "rust toolchain gate tests" bash scripts/linux/tests/test-check-rust-toolchain.sh
 run_gate "emulator gate tests" bash scripts/linux/tests/test-check-apk-on-emulator.sh
 assert_gates
@@ -62,13 +63,7 @@ if maybe_truthy "$RUN_CODEQL"; then
 
   # No fallback build: a failed scan must fail the lane, not ship a plain APK.
   run_codeql_android "$FLUTTER_DIR" "$BUILD_MODE"
-  verify_flutter_package_license "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" '*flutter_assets/NOTICES.Z'
-  check_native_license_coverage "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" android
-  bash "$REPO_ROOT/scripts/linux/check-apk-abi.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
-  bash "$REPO_ROOT/scripts/linux/check-rust-toolchain.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
-  if [[ "$BUILD_MODE" == "release" ]]; then
-    bash "$REPO_ROOT/scripts/linux/check-no-profiling.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
-  fi
+  check_built_apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" "$BUILD_MODE"
 
   if [[ "$BUILD_MODE" == "release" ]]; then
     app_packaging_package_android_apk_outputs_tar "$MATRIX_ARCH" "$APP_NAME"

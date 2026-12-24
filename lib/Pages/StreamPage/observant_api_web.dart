@@ -31,12 +31,12 @@ Widget? remoteObservantTile(List<Widget> camera) =>
     RemoteObservantTile(controller: remoteObservant, camera: camera);
 
 /// The body of a GET to [path] on ObservANT; `null` when nothing answers it.
-Future<String?> _get(String path) async {
+Future<String?> _get(String path, {int timeoutMs = _timeoutMs}) async {
   try {
     final response = await web.window
         .fetch(
           observantUrl(path).toJS,
-          web.RequestInit(signal: web.AbortSignal.timeout(_timeoutMs)),
+          web.RequestInit(signal: web.AbortSignal.timeout(timeoutMs)),
         )
         .toDart;
     if (!response.ok) {
@@ -65,6 +65,10 @@ class _WebObservant implements ObservantApi {
 
   @override
   Future<String?> fetchObservantSettings() => _get('/settings');
+
+  // Its first answer starts each GPU driver.
+  @override
+  Future<String?> fetchDevices() => _get('/devices', timeoutMs: 60000);
 
   @override
   Future<bool> saveObservantSettings(Map<String, Object> update) =>

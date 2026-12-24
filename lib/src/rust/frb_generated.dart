@@ -80,7 +80,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
         stem: 'oxidant',
-        ioDirectory: '../../workspace/target/release/',
+        ioDirectory: 'third_party/OxidANT/target/release/',
         webPrefix: 'pkg/',
         wasmBindgenName: 'wasm_bindgen',
       );
@@ -119,6 +119,7 @@ abstract class RustLibApi extends BaseApi {
   double crateApiWebcamDefaultScoreThreshold();
 
   Future<ImageDetectionRun> crateApiOnnxDetectFrame({
+    required String device,
     required List<int> rgba,
     required int width,
     required int height,
@@ -587,6 +588,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<ImageDetectionRun> crateApiOnnxDetectFrame({
+    required String device,
     required List<int> rgba,
     required int width,
     required int height,
@@ -596,6 +598,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(device, serializer);
           sse_encode_list_prim_u_8_loose(rgba, serializer);
           sse_encode_u_32(width, serializer);
           sse_encode_u_32(height, serializer);
@@ -612,7 +615,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeErrorData: sse_decode_String,
         ),
         constMeta: kCrateApiOnnxDetectFrameConstMeta,
-        argValues: [rgba, width, height, frame],
+        argValues: [device, rgba, width, height, frame],
         apiImpl: this,
       ),
     );
@@ -620,7 +623,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiOnnxDetectFrameConstMeta => const TaskConstMeta(
     debugName: "detect_frame",
-    argNames: ["rgba", "width", "height", "frame"],
+    argNames: ["device", "rgba", "width", "height", "frame"],
   );
 
   @override
@@ -2277,12 +2280,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   InferenceDevice dco_decode_inference_device(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 3)
-      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return InferenceDevice(
       name: dco_decode_String(arr[0]),
-      loads: dco_decode_bool(arr[1]),
-      reason: dco_decode_opt_String(arr[2]),
+      kind: dco_decode_String(arr[1]),
+      adapter: dco_decode_opt_String(arr[2]),
+      loads: dco_decode_bool(arr[3]),
+      reason: dco_decode_opt_String(arr[4]),
     );
   }
 
@@ -3294,10 +3299,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   InferenceDevice sse_decode_inference_device(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_name = sse_decode_String(deserializer);
+    var var_kind = sse_decode_String(deserializer);
+    var var_adapter = sse_decode_opt_String(deserializer);
     var var_loads = sse_decode_bool(deserializer);
     var var_reason = sse_decode_opt_String(deserializer);
     return InferenceDevice(
       name: var_name,
+      kind: var_kind,
+      adapter: var_adapter,
       loads: var_loads,
       reason: var_reason,
     );
@@ -4541,6 +4550,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.name, serializer);
+    sse_encode_String(self.kind, serializer);
+    sse_encode_opt_String(self.adapter, serializer);
     sse_encode_bool(self.loads, serializer);
     sse_encode_opt_String(self.reason, serializer);
   }

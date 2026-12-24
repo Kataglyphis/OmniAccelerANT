@@ -57,7 +57,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageDetectionNativeHint =>
-      'Eine Bilddatei wählen. Sie bleibt auf diesem Rechner: Der Rust-Kern erkennt hier.';
+      'Eine Bilddatei wählen. Sie bleibt auf diesem Gerät: Der Rust-Kern erkennt hier.';
 
   @override
   String get imageDetectionFileType => 'Bilder';
@@ -529,6 +529,36 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cameraFrameRate => 'Bildrate';
+
+  @override
+  String get cameraRunsOn => 'Das Modell läuft auf';
+
+  @override
+  String get cameraRunsOnHelp =>
+      'Automatisch überlässt ObservANT die Wahl. Das Bild läuft weiter, während das Modell umzieht.';
+
+  @override
+  String get cameraDeviceAutomatic => 'Automatisch';
+
+  @override
+  String get cameraDeviceFind =>
+      'Suchen, was der Rechner dieser Kamera bietet; das kann einige Sekunden dauern';
+
+  @override
+  String get cameraDeviceSwitching => 'Wechselt …';
+
+  @override
+  String cameraDeviceFailed(String reason) {
+    return 'Das gewählte Gerät funktioniert hier nicht, darum läuft das Modell auf einem anderen: $reason';
+  }
+
+  @override
+  String cameraDeviceRefused(String device, String reason) {
+    return 'Hier nicht nutzbar: $device. $reason';
+  }
+
+  @override
+  String get cameraDevicesUnknown => 'Die Kamera hat ihre Geräte nicht genannt';
 
   @override
   String get cameraDetection => 'Erkennung';
@@ -1402,11 +1432,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String streamDetectionOff(String reason) {
     return 'Erkennung aus: $reason';
-  }
-
-  @override
-  String streamDetectionEngine(String engine, int count) {
-    return '$engine · $count gefunden';
   }
 
   @override

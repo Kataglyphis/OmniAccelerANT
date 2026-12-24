@@ -30,6 +30,9 @@ class _NoObservant implements ObservantApi {
   Future<String?> fetchObservantSettings() async => null;
 
   @override
+  Future<String?> fetchDevices() async => null;
+
+  @override
   Future<bool> saveObservantSettings(Map<String, Object> update) async => false;
 
   @override

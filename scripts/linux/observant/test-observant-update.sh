@@ -28,19 +28,22 @@ user_tools="$(mktemp -d)"
 chmod 755 "${user_tools}"
 chown 1001:1001 "${user_home}"
 cleanup() {
+  umount "${work}/small" 2>/dev/null
   [ -n "${server:-}" ] && kill "${server}" 2>/dev/null
   dpkg -P omni-observant >/dev/null 2>&1 || true
   rm -rf "${work}" "${user_home}" "${user_tools}" /var/lib/omni-observant-update-test
 }
 trap cleanup EXIT
 
-# A package named omni-observant at <version> for <arch>, with nothing in it but a marker; [ok|broken] is what its /healthz says once installed.
+# A package named omni-observant at <version> for <arch>, with a marker; [ok|broken] is what its /healthz says once installed, [MB] its size, [KB] the Installed-Size it claims.
 fake_deb() {
   local root="${work}/pkg-$1-$2"
   mkdir -p "${root}/DEBIAN" "${root}/usr/share/omni-observant-update-test"
   printf '%s\n' "$1" > "${root}/usr/share/omni-observant-update-test/version"
   printf 'Package: omni-observant\nVersion: %s\nArchitecture: %s\nMaintainer: test <t@t>\nDescription: fake\n' \
     "$1" "$2" > "${root}/DEBIAN/control"
+  [ "${4:-0}" = 0 ] || head -c "${4}000000" /dev/urandom > "${root}/usr/share/omni-observant-update-test/payload"
+  [ -z "${5:-}" ] || printf 'Installed-Size: %s\n' "$5" >> "${root}/DEBIAN/control"
   if [ -n "${3:-}" ]; then
     printf '#!/bin/sh\nprintf %%s %s > %s\n' "$(health_body "$3")" "${work}/www/healthz" > "${root}/DEBIAN/postinst"
     chmod 755 "${root}/DEBIAN/postinst"
@@ -91,8 +94,30 @@ root = sys.argv[1]
 class Releases(http.server.SimpleHTTPRequestHandler):
     def __init__(self, *a, **k):
         super().__init__(*a, directory=root, **k)
+    # "HTTP 500", "drop" (half of the file, then a cut connection) or "no size", for the assets named in <root>/trouble.
+    def trouble(self):
+        path = os.path.join(root, "trouble")
+        kind, _, name = open(path).read().partition(":") if os.path.exists(path) else ("", "", "")
+        return kind if name and self.path.endswith(name) else ""
+    def do_HEAD(self):
+        if self.trouble() == "no size":
+            self.send_response(200)
+            self.end_headers()
+        else:
+            super().do_HEAD()
     def do_GET(self):
-        if self.path == "/releases/latest":
+        trouble = self.trouble()
+        if trouble == "HTTP 500":
+            self.send_error(500)
+        elif trouble:
+            data = open(os.path.join(root, self.path.lstrip("/")), "rb").read()
+            self.send_response(200)
+            if trouble == "drop":
+                self.send_header("Content-Length", str(len(data)))
+                data = data[: len(data) // 2]
+            self.end_headers()
+            self.wfile.write(data)
+        elif self.path == "/releases/latest":
             latest = os.path.join(root, "latest")
             self.send_response(302)
             plain = os.path.join(root, "latest-plain")
@@ -123,8 +148,21 @@ export OMNI_OBSERVANT_RELEASES="http://127.0.0.1:${port}/releases"
 # The fakes' /healthz is a file the server hands out; seconds, not the board's minute and a half.
 export OMNI_OBSERVANT_HEALTHZ="http://127.0.0.1:${port}/healthz" OMNI_OBSERVANT_HEALTH_WAIT=2 OMNI_OBSERVANT_HEALTH_POLL=0.2
 
+# Where the service's CacheDirectory= would be, so nothing of a run outside this directory counts.
+cache="${work}/cache"
+export CACHE_DIRECTORY="${cache}"
 installed() { dpkg-query -W -f='${Version}' omni-observant 2>/dev/null; }
 update() { bash "${updater}" >"${work}/update.log" 2>&1; }
+# update_fails <reason>: the run exits 1, neither 0 nor curl's own code, and says why.
+update_fails() {
+  local rc=0
+  update || rc=$?
+  [ "${rc}" -eq 1 ] || return 1
+  grep -q "$1" "${work}/update.log"
+}
+trouble() { printf '%s:%s' "$1" "$2" > "${work}/www/trouble"; }
+no_trouble() { rm -f "${work}/www/trouble"; }
+kept_debs() { find "${cache}" -name '*.deb' -printf '%f\n' 2>/dev/null; }
 # check <name> <command...>: one assertion, run in this shell; a failed one shows the updater's log.
 check() {
   local rc=0
@@ -150,6 +188,7 @@ publish 1.1.0
 check "a newer release installs" update
 check "and is the installed version now" test "$(installed)" = 1.1.0
 check "and says what it did" grep -q 'installing omni-observant 1.1.0 over 1.0.0' "${work}/update.log"
+check "and keeps the installed .deb alone in the cache, to go back to" test "$(kept_debs)" = "omni-observant_1.1.0_${arch}.deb"
 
 check "the same release again changes nothing" update
 check "and says it is up to date" grep -q 'is up to date' "${work}/update.log"
@@ -163,7 +202,7 @@ fake_deb 1.2.0 "${arch}"
 publish 1.2.0
 printf '0000000000000000000000000000000000000000000000000000000000000000  omni-observant_1.2.0_%s.deb\n' "${arch}" \
   > "${work}/www/releases/download/v1.2.0/SHA256SUMS"
-check "a package that fails its checksum is not installed" bash -c "! bash '${updater}' >'${work}/update.log' 2>&1"
+check "a package that fails its checksum is not installed" update_fails 'does not match the release'
 check "the version stays after a bad checksum" test "$(installed)" = 1.1.0
 
 other=riscv64
@@ -174,6 +213,36 @@ check "a release without this architecture's package is no error" update
 check "and leaves the version alone" test "$(installed)" = 1.1.0
 check "and says why" grep -q "has no omni-observant_1.3.0_${arch}.deb" "${work}/update.log"
 
+printf '=== a download that fails ===\n'
+fake_deb 1.3.1 "${arch}" "" 3
+publish 1.3.1
+deb="omni-observant_1.3.1_${arch}.deb"
+trouble drop "${deb}"
+check "a dropped connection fails the update and says so" update_fails "cannot download .*${deb}: curl: (18)"
+trouble 'HTTP 500' "${deb}"
+check "a server error fails the update and says so" update_fails "cannot download .*${deb}: curl: (22).* 500"
+trouble 'HTTP 500' SHA256SUMS
+check "a server error on the checksums fails it too" update_fails 'cannot download .*SHA256SUMS'
+no_trouble
+rm "${work}/www/releases/download/v1.3.1/SHA256SUMS"
+check "a release without checksums is not installed" update_fails 'has no SHA256SUMS'
+publish 1.3.1
+check "an unreachable GitHub fails the update" bash -c "! OMNI_OBSERVANT_RELEASES=http://127.0.0.1:1 bash '${updater}' >'${work}/update.log' 2>&1"
+check "and names the address" grep -q 'cannot ask http://127.0.0.1:1/latest' "${work}/update.log"
+mkdir -p "${work}/small" && mount -t tmpfs -o size=2m tmpfs "${work}/small" || exit 2
+CACHE_DIRECTORY="${work}/small"
+check "a full disk fails the update before the download, naming the space" update_fails "downloading ${deb} needs 53 MB free in ${work}/small/update, which has 2 MB"
+trouble 'no size' "${deb}"
+check "a small disk is refused even when the server names no size" update_fails 'needs 50 MB free'
+no_trouble
+CACHE_DIRECTORY="${cache}"
+umount "${work}/small"
+check "none of them installed anything or left a download" test "$(installed) $(kept_debs)" = "1.1.0 omni-observant_1.1.0_${arch}.deb"
+fake_deb 1.3.2 "${arch}" "" 0 900000000000
+publish 1.3.2
+check "a package too large for /opt is not installed" update_fails 'installing 1.3.2 needs 921600050 MB free in /opt'
+check "and the version stays" test "$(installed)" = 1.1.0
+
 printf '=== the health check after an install ===\n'
 fake_deb 1.4.0 "${arch}" ok
 publish 1.4.0
@@ -182,6 +251,8 @@ check "and keeps the new version" test "$(installed)" = 1.4.0
 check "and says it was not judged" grep -q 'did not answer ok at .* before the update' "${work}/update.log"
 fake_deb 1.5.0 "${arch}" broken
 publish 1.5.0
+# The rollback uses the kept .deb: the release it came from is gone.
+rm -r "${work}/www/releases/download/v1.4.0"
 check "a release that does not come up ok fails the update" bash -c "! bash '${updater}' >'${work}/update.log' 2>&1"
 check "and the version before is put back" test "$(installed)" = 1.4.0
 check "and says so" grep -q 'putting 1.4.0 back and skipping 1.5.0' "${work}/update.log"
@@ -189,11 +260,22 @@ check "and remembers the version" test "$(cat /var/lib/omni-observant-update/ski
 check "the next night skips that version" update
 check "and says why" grep -q 'skipping 1.5.0: it failed its health check' "${work}/update.log"
 check "and stays on the version that works" test "$(installed)" = 1.4.0
+check "whose .deb is still the one kept" test "$(kept_debs)" = "omni-observant_1.4.0_${arch}.deb"
 fake_deb 1.6.0 "${arch}" ok
 publish 1.6.0
 check "the release after it installs and stays" update
 check "as the installed version" test "$(installed)" = 1.6.0
 check "and is judged ok" grep -q 'omni-observant 1.6.0 answers ok' "${work}/update.log"
+# A .deb installed by hand left no copy: the way back is downloaded first, and a failed download stops the update.
+rm "${cache}"/*.deb
+fake_deb 1.7.0 "${arch}" broken
+publish 1.7.0
+trouble drop "omni-observant_1.6.0_${arch}.deb"
+check "without the way back the update does not start" update_fails "cannot download .*omni-observant_1.6.0_${arch}.deb"
+check "and the version stays" test "$(installed)" = 1.6.0
+no_trouble
+check "with it, a broken release is put back" update_fails 'putting 1.6.0 back and skipping 1.7.0'
+check "to the version before, now kept" test "$(installed) $(kept_debs)" = "1.6.0 omni-observant_1.6.0_${arch}.deb"
 rm -f "${work}/www/healthz" /var/lib/omni-observant-update/skipped-version
 
 printf '=== --user, a user install ===\n'

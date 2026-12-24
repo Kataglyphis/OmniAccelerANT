@@ -6,6 +6,13 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// The release key's place and passwords; docs/source/platforms.md § The APK's signing key.
+val releaseKeystore: String? = System.getenv("OMNI_ANDROID_KEYSTORE")?.takeIf { it.isNotBlank() }
+
+fun signingValue(name: String): String =
+    System.getenv(name)?.takeIf { it.isNotBlank() }
+        ?: throw GradleException("OMNI_ANDROID_KEYSTORE names a release key, but $name is empty")
+
 android {
     namespace = "org.kataglyphis.omniaccelerant"
     // compileSdk, buildToolsVersion and ndkVersion come from the root
@@ -43,11 +50,21 @@ android {
         }
     }
 
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = signingValue("OMNI_ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = signingValue("OMNI_ANDROID_KEY_ALIAS")
+                keyPassword = signingValue("OMNI_ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // Without the release key a debug key signs, so a developer and a branch's lane still build.
+            signingConfig = signingConfigs.getByName(if (releaseKeystore != null) "release" else "debug")
         }
     }
 }

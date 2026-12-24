@@ -85,15 +85,16 @@ VS_VERSION_INFO VERSIONINFO
  FILETYPE VFT_APP
  FILESUBTYPE 0x0L
 BEGIN
+    // CompanyName and ProductName name the folder in %APPDATA% that holds the settings and models, so they never change.
     BLOCK "StringFileInfo"
     BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "omni_accelerant" "\0"
+            VALUE "FileDescription", "OmniAccelerANT" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "omni_accelerant" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2025-2026 Kataglyphis. MIT License." "\0"
             VALUE "OriginalFilename", "omni_accelerant.exe" "\0"
             VALUE "ProductName", "omni_accelerant" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"

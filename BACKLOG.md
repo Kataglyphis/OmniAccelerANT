@@ -106,23 +106,6 @@ what the owner's goal still lacks.
   `package-observant.sh` in the riscv64 `:latest` under QEMU, 20 to 30 times slower than the
   board's 8 min. Blocked on a runner, or on the hub making that QEMU path a lane. Owner 2026-11-30 (TP-W1.8): CI
   builds the riscv64 ObservANT; no riscv64 desktop app is a target.
-- [b] **A cheaper model, or a cheaper picture.** Measured 2026-10-14 at 01:00, one minute
-  each, CPU of the service process:
-  - the test Pi (Pi 5, imx219, rotate 180, dark): 3 % of a core, no model run;
-  - the second Pi 5 (imx708, rotate 270): 21 %, no model run: resampling the turned picture,
-    not the model. Since the camera captures 480x360 when turned a quarter (OxidANT
-    `capture_size`, 2026-10-14) it is 4 % at night and 10 % by day with 11 model runs a
-    minute; by daylight its turned picture is upright, undistorted and bordered as before;
-  - the riscv64 board (SpacemiT K3, C270, lit): 16 % of one of 8 cores, 12 model runs a minute.
-
-  The model stays at 640x640. Measured 2026-10-15 with ModelANT c9b81a4 (whose `--size` export
-  works since) on the 11 real arrival pictures of 2026-10-14, Pi 5, 2 threads, at the
-  cameras' 0.25: 640 found the cat in 6 at 273 ms a run, 480 in 4 at 171 ms, 320 in 1 at
-  97 ms. 480 lost both small cats at the living-room picture's edge and two feeding-trough
-  scores fell from 0.86 and 0.63 to 0.40 and 0.35; with the motion gate the boards spend 2-4 %
-  of a core, so the time is not worth the cats. `fps = 15` in a board's `observant.toml`
-  still halves the capture cost at once, at a less smooth stream. Blocked on the owner: 15 fps
-  or not.
 - [ ] **ObservANT on the K3's AI cores** (L, ★★). SpacemiT's plugin needs 43 ms there against 236 ms on the X100 cores,
   with the same accuracy (`docs/source/camera-performance.md` § *SpacemiT's plugin*). The hub's own
   ONNX Runtime 1.31.1 gives the same time and the same boxes. Next (hub CON370): the hub's riscv64 image builds it like its other plugin providers
@@ -164,19 +147,14 @@ what the owner's goal still lacks.
 
 ## Language AI
 
-- [b] **LAI-F4: microphone input in the app** (M, ★★). Hub language-AI milestone 3 (`docs/language-ai.md`). Owner 2026-12-08: Linux and Windows first. The hub's speech row names Whisper base or small, and the image's GenAI 0.19 has the Whisper builder (ANTfrastructure #612). Not started: the export, the package and the microphone capture are separate steps across three repos.
+- [b] **LAI-F4: microphone input in the app** (M, ★★). Linux has it since 2026-12-16: a clip, transcribed by Whisper base
+  on the CPU. Left, in the owner's order: Windows, the browser, Android, each once it is verified. Blocked on a verified
+  Windows build of OxidANT's `kataglyphis_speech`.
 
 - [b] **The web playground's stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
   for a stream with the usage last (owner decision, replacing LAI-F2's whole answer); the reader is tested on a fake
   transport and a fake fetch, but nobody read a cross-origin body as it arrived. Next: one run in a real browser
   against a real endpoint with CORS (owner). Done when a real server's answer appears word by word and Stop ends it. 2026-12-08, the owner's decision: the fake server now. `test-web-endpoint-stream.js` runs the reader in Chrome, cross-origin, against a fake OpenAI server with CORS: thirty words arrive over 3.5 s, the first at 124 ms, and a stop after five words ends the answer as cancelled and closes the request. Waiting for the owner: the real server.
-- **llguidance accepts the hub tiny model's tokenizer** (probe 2026-11-01, GenAI 0.17.0 in
-  `:latest` 7d4d4129). `set_guidance("json_schema", ...)` loaded on both the tiny model and
-  SmolLM2-135M; a schema with `maxLength`, no extra properties and fixed whitespace makes the tiny
-  model decode `{"a":"#$%"}` and stop at its end token, so schema tests need no SmolLM2 fallback.
-  An unbounded schema lets the tiny model emit whitespace until the budget ends. Windows x64's GenAI
-  has llguidance, and `text_generate_test.dart`'s schema case is wired into both Windows lanes
-  (arm64 skips it until hub LAI-H2), but no Windows run has answered it yet (TP-W2.2).
 
 ## Open — target parity (owner plan 2026-11-30)
 
@@ -197,7 +175,7 @@ accelerators. The owner's decisions of 2026-11-30, which override older wording 
 - MCP: neither server nor client for now.
 - GPU proof: a scripted hand run per machine that records a receipt; no self-hosted runners.
 - linux-arm64-nvidia: dropped, no lane and no release; the hub image stays.
-- Hailo: the Pi 5 AI HAT+ 2 (Hailo-10H) is the proof device; x64 Hailo ships opt-in as "Hailo (experimental,
+- Hailo, parked by the owner on 2026-12-24: the Pi 5 AI HAT+ 2 (Hailo-10H) is the proof device; x64 Hailo ships opt-in as "Hailo (experimental,
   unverified)", only when a device is found, never picked by `auto`, and a failing device errors, never falls back.
 - TensorRT beside CUDA. Extra accelerators: Snapdragon X (DirectML and QNN) and MIGraphX on Windows; no OpenVINO,
   no WebNN.
@@ -300,11 +278,6 @@ Owned elsewhere:
   `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere. Blocked: the owner's DirectML receipts on NVIDIA, AMD and Snapdragon (hardware).
-- [ ] **TP-W5.10: Android's camera page catches up with the desktop's** (M, ★★). The picture, the boxes and the engine's
-  name are there, proven on the lane's emulator (run 51187118110). Missing: the class picker and the score threshold
-  (C4), the device choice (C6), the frame rate and the time per frame (C7), the Images page (C8), and a check that the
-  APK's detector finds both cats of `two_cats.jpg`, as `--detect-check` does on the desktops (C2). Done when each of
-  these cells of `docs/parity.toml` has a test.
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
@@ -317,9 +290,9 @@ Owned elsewhere:
   (`webrtcsrc` into the knt texture, with OxidANT). Done when the Linux app shows a board's stream and status. Blocked: a board that streams ObservANT, and the Linux app on the same network (the owner's hand check).
 - [b] **TP-W5.7: ESP32 on Windows COMx and arm64 hosts; ObservANT forwards to a USB board** (S-M, ★★). Done when a
   board's LED reacts on a Windows host, an arm64 host and to an ObservANT detection. Blocked: an ESP32 on a Windows host, an arm64 host and a USB board (hardware).
-- [b] **TP-W5.9: GPU ObservANT** (M-L, ★★). The Windows ObservANT already stages DirectML.dll
-  (`Package-ObservANT.ps1` through `Copy-ChainOrtBeside`) and `/healthz` names the EP; on Windows it may need only the
-  selection and a receipt; Linux needs a GPU variant. Depends on TP-W3.1. Done when a receipt shows ObservANT on a GPU. Blocked: an ObservANT GPU receipt (TP-W3.1, hardware).
+- [b] **TP-W5.9: GPU ObservANT** (M-L, ★★). Windows runs it: on 2026-12-24 the package took 9 to 10.5 ms a picture with
+  DirectML on an RTX 2080, against about 104 ms on the CPU, and found the same two cats. The Camera page and the `device`
+  setting choose the card. Left: a GPU package for Linux, and a receipt. Blocked on TP-W3.1's hand runs.
 - [b] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). Linux and Windows have it (2026-12-01):
   OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`); the web has
   the browser loop with `set_observant_settings` behind Approve (2026-12-02, `test/agent_mode_test.dart`, the web
@@ -333,20 +306,10 @@ Owned elsewhere:
   Windows lanes, which runs none of its tests yet (TP-W2.2). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
   read tool (2026-12-02, `test-web-text-generation.sh`). Left: the Windows lanes, and one Qwen3-0.6B run per
   accelerator. Blocked: the Windows lanes and one Qwen3-0.6B run per accelerator (CI runners and GPUs).
-- [b] **TP-W6.10: the playground offers Qwen3 in the browser** (S, ★★). The worker loads `qwen3_0_6b` by `model`
-  with `tools` (2026-12-01; `OMNI_WEB_TEXT_LLM=qwen3` green in the image); the browser test checks the call, never
-  token ids, since ORT Web's wasm parts from native at token 85. The OxidANT pin carries `kataglyphis_text_web`'s
-  pycompat and tools since dd419cb6. The browser panel's picker passes `model`, and `build-docs-site.sh` mirrors
-  Qwen3 after SmolLM2 (2026-12-02, `test/browser_text_test.dart`, `test-build-docs-site.sh`). Left: the hosted
-  playground answering with Qwen3 after the next site deploy. Done when it does. Blocked: the hosted playground answers with Qwen3 only after a site deploy, which waits for the image rebuild (hub #592).
-- [b] **TP-W7.3: Hailo packaging and host contract** (M, ★). libhailort with its licence rows, the `hailo_pci` DKMS
-  and the video group, the flatpak device argument, the Windows driver; the shared contract is hub CON313. Blocked
-  on OxidANT TP-W7.2. Done when a package with a Hailo device found offers "Hailo (experimental, unverified)".
-- [b] **TP-W7.4: ObservANT on Hailo on the Pi 5 AI HAT+ 2** (M, ★). The proof device for Hailo. Blocked on OxidANT
-  TP-W7.2 and the HEF (hub CON315). Done when a board's `/healthz` names Hailo and a receipt matches the CPU's cats.
-- [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). Detector parity and SmolLM2 on WebGPU in Chrome on the
-  owner's GPU (the reduced WebGPU builds may lack `MatMulInteger`). Done when the browser port's hand protocol has a
-  dated result per GPU vendor. Blocked: a dated WebGPU result per GPU vendor, on the owner's GPU (hardware).
+- [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
+  ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
+  wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.
+  Left: AMD, and why SmolLM2 is slower. Blocked on the owner's RX 9070 XT.
 - [ ] **TP-W8.2: Playwright on Chromium and Firefox** (M, ★★). The web lane runs the console capture in both
   (`test-web-capture-engines.sh`); WebKit is out by the owner's decision (hub CON312). Left: the node suites
   (`check-web-browser.sh`, the CDP checks) run in Chrome only, and the mobile hand check (browser port step 12) is the
@@ -477,7 +440,6 @@ Owned elsewhere:
 
 ## Open — packaging
 
-
 - [b] **A rerun of only the failed GPU candidate jobs cannot find its producer** (S, ★★). Artifact names carry
   `github.run_attempt`, but `gh run rerun --failed` keeps a green producer's attempt-1 artifacts while the rerun
   clean-host job asks for attempt 2 (`windows-gpu-candidates.yml` run 46659120018: "Artifact not found for name:
@@ -541,13 +503,6 @@ Owned elsewhere:
 The owner's decisions of 2026-11-21 on the oxidation review (D1 to D17, all as recommended): this app keeps
 flutter_rust_bridge, drops its AccelerANTgine submodule, and takes new Rust API in one bundled regeneration.
 
-- [b] **Move the OxidANT pin to develop** (S–M, ★★★). The pin is d86529c6 (2026-12-02, llguidance and the agent loop
-  in `kataglyphis_text_web`); OxidANT develop is two commits further (df2815e1). On d86529c6 Linux x64 passed (run
-  46804850885), and run 46804851025 passed web, Android, Linux arm64 and the Windows arm64 app; Windows x64 Debug and
-  the Windows x64 ObservANT package failed on a runner without a Docker daemon, and the Windows arm64 device job
-  (*Cross build (arm64 natives) / run on windows-11-arm*) was skipped again. Left: the next move to OxidANT develop,
-  a `[ci all]` run on it, and a Windows arm64 device run that is not skipped. The pin is on OxidANT develop since 2026-12-08 (211a6584c). Blocked: a [ci all] run on it and a Windows arm64 device run.
-
 ## Open — native C++ gates from the BeschleunigerBallett comparison
 
 The owner's decisions of 2026-11-21 (D3, D8, D12 and the rest, as recommended); the shared pieces are hub CON290 to
@@ -572,13 +527,6 @@ CON294.
 
 ## Open — waiting on the owner
 
-- [b] **The docs build stays red until `:latest` is published again** (S, ★★★). Since 2026-12-07 the
-  hub's `stage-ort-web.py` takes only a schema 3 ONNX Runtime Web receipt. `:latest`
-  (`sha256:abb3030d…`, built 2026-11-26) still carries schema 2, so the docs build stops at
-  `ORT-WEB-STAGE FAIL: … not a schema 3 receipt` (nightly run 50947467090). No change here can fix it.
-  Blocked on whoever publishes the hub's `:latest` manifest. Done when `:latest` carries a schema 3
-  receipt and the docs run on `develop` is green.
-
 - [b] **False arrivals on the test Pi: nearly gone, one mark left.** On 2026-10-12 and 13 a drying rack at
   the bottom edge of the test Pi's frame made dozens of "visits" a day at 0.26 to 0.65, each
   with a clip encode, and one reached the phone. Since 2026-10-14 two fixes are in place:
@@ -592,6 +540,37 @@ CON294.
 
   Blocked on the owner marking the rack. Done when a day counts no visit the rack made,
   while a real cat still arrives.
+
+## Release and installers
+
+The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hailo does not hold it.
+
+- [b] **The Windows installers are signed** (M, ★★★). Without a signature Windows warns about an unknown publisher, and the
+  MSIX needs its test certificate imported first. The owner applies to a free service for open-source projects, such as
+  SignPath Foundation. Then `release.yml` signs the exe, the MSI and the MSIX. Blocked on the application.
+- [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
+  MSIs and their checksums; each later release sends the next one. Blocked on the release.
+
+## Ideas, for the owner to pick
+
+- **An apt repository** (M, ★★★): `apt upgrade` then brings the app and ObservANT to every Debian, Ubuntu and Raspberry Pi,
+  signed, and replaces ObservANT's own updater there.
+- **The app says when a new version is out** (S, ★★★): a line on the About page and a link to the release page, with a
+  switch to turn it off.
+- **Flathub** (M, ★★): both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is there.
+- **The fastest device by measurement** (S, ★★): a button beside the device list times each one on this computer's own
+  picture and picks the fastest.
+- **An NPU as a device** (L, ★★): the list already has a place for one. Snapdragon X through QNN is TP-W11.1; Intel and
+  AMD Ryzen AI need a provider in the hub's ONNX Runtime first.
+- **Two cameras in one ObservANT** (L, ★★): the feeding trough and the living room on one computer, sharing one model.
+
+## Later, parked by the owner on 2026-12-24
+
+- [b] **TP-W7.3: Hailo packaging and host contract** (M, ★). libhailort with its licence rows, the `hailo_pci` DKMS
+  and the video group, the flatpak device argument, the Windows driver; the shared contract is hub CON313. Blocked
+  on OxidANT TP-W7.2. Done when a package with a Hailo device found offers "Hailo (experimental, unverified)".
+- [b] **TP-W7.4: ObservANT on Hailo on the Pi 5 AI HAT+ 2** (M, ★). The proof device for Hailo. Blocked on OxidANT
+  TP-W7.2 and the HEF (hub CON315). Done when a board's `/healthz` names Hailo and a receipt matches the CPU's cats.
 
 ## Agentic loop
 

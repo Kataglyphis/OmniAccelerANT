@@ -38,6 +38,32 @@ run_flutter_common_checks() {
 
 KATAGLYPHIS_PLUGIN_PACKAGE="packages/kataglyphis_native_inference"
 
+# load_android_signing [dir]: the release key CI mounts, as the variables android/app/build.gradle.kts reads; none keeps the debug key.
+load_android_signing() {
+  local dir="${1:-/run/secrets/android-signing}" name
+  [[ -f "${dir}/keystore" ]] || return 0
+  export OMNI_ANDROID_KEYSTORE="${dir}/keystore"
+  for name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+    printf -v "OMNI_ANDROID_${name}" '%s' "$(cat "${dir}/$(tr 'A-Z_' 'a-z-' <<< "$name")")" || return 1
+    export "OMNI_ANDROID_${name?}"
+  done
+}
+
+# check_built_apk <apk> <build-mode>: every gate a finished APK passes before the emulator runs it.
+check_built_apk() {
+  local apk="$1" build_mode="$2" label signer=()
+  label="$(sed -n 's/^  display_name: //p' pubspec.yaml | tr -d '\r')"
+  if maybe_truthy "${OMNI_REQUIRE_RELEASE_KEY:-false}"; then signer=(--require-release-key); fi
+  verify_flutter_package_license "$apk" '*flutter_assets/NOTICES.Z' || return 1
+  check_native_license_coverage "$apk" android || return 1
+  bash scripts/linux/check-apk-abi.sh --apk "$apk" || return 1
+  bash scripts/linux/check-apk-identity.sh --apk "$apk" --label "$label" ${signer[@]+"${signer[@]}"} || return 1
+  bash scripts/linux/check-rust-toolchain.sh --apk "$apk" || return 1
+  if [[ "$build_mode" == "release" ]]; then
+    bash scripts/linux/check-no-profiling.sh --apk "$apk" || return 1
+  fi
+}
+
 # One shared gate checks both committed web assets and Android launcher resources.
 check_flutter_launcher_artifacts() {
   local check

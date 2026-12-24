@@ -35,6 +35,7 @@ class CameraSettingsPage extends StatelessWidget {
               fetchSettings: _observant.fetchObservantSettings,
               saveSettings: _observant.saveObservantSettings,
               fetchHealthz: _observant.fetchHealthz,
+              fetchDevices: _observant.fetchDevices,
               preview: (url) => cameraPreview(observantUrl(url)),
               detectionPicture: (url) =>
                   recentArrivalPicture(observantUrl(url)),

@@ -22,9 +22,14 @@ bridge; only detection metadata does.
 > `videoscale`. `setPipeline` refuses a pipeline with a missing element. Before, such a pipeline played with that
 > branch unlinked. Twice a second the Stream page
 > pulls the newest frame with the plugin's `latestFrame` and runs OxidANT's `detect_frame` on it, off the UI thread.
-> The boxes are drawn over the rotated picture, and the engine shows beneath it. The APK carries the image's Android
-> ORT, which has XNNPACK, and the detector with its LICENSE and NOTICE as assets. `detectorModel` copies them to the
-> files directory, and `useAppModel` names the copy. The emulator check needs a `frame detection: <backend> on <EP>`
+> The boxes are drawn over the rotated picture. Beneath it stand the frame rate, the time per frame and the engine, then
+> the desktop's class picker and threshold (`DetectionStats`, `DetectionControls`). Both start as on the desktop, with
+> class person at the core's threshold, and a change holds from the next frame on. Two frames a second is the ceiling, and
+> the core drops every score under 0.25 (`DETECT_SCORE_FLOOR`). The first frame waits for the model, so it counts in
+> neither figure. The device list is the desktop's too, and another choice
+> holds from the next frame on. The APK carries the image's Android ORT, which has XNNPACK, and the detector with its LICENSE and NOTICE as assets. `detectorModel` copies them to the
+> files directory, and `useAppModel` names the copy (`lib/src/inference/apk_detector.dart`), before the Images page's first
+> detection as well. The emulator check needs a `frame detection: <backend> on <EP>`
 > line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu. On the lane's emulator
 > it is XNNPACK.
 >

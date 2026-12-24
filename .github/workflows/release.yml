@@ -73,6 +73,8 @@ jobs:
       contents: read
       actions: write
     uses: ./.github/workflows/android.yml
+    with:
+      require-release-key: true
     secrets: inherit
 
   web:
@@ -109,6 +111,8 @@ jobs:
   gpu-promote:
     name: Promote receipted ${{ matrix.platform }} ${{ matrix.vendor }} x64 packages
     needs: [gpu-lin, gpu-win]
+    # A dry run publishes nothing, so it lists the other files without waiting for the owner's receipts.
+    if: ${{ !inputs.dry-run }}
     runs-on: ubuntu-26.04
     timeout-minutes: 30
     environment: gpu-receipts
@@ -253,7 +257,15 @@ jobs:
 
   # needs: every lane, so one red or cancelled lane means no tag and no release.
   release:
-    needs: [linux-x64, linux-arm64, windows-x64, windows-arm64, android, web, gpu-promote]
+    needs: [linux-x64, linux-arm64, windows-x64, windows-arm64, android, web, gpu-lin, gpu-win, gpu-promote]
+    # Spelled out, because a dry run's skipped gpu-promote would skip this job too; a real release needs every one.
+    if: >-
+      ${{ !cancelled()
+      && needs.linux-x64.result == 'success' && needs.linux-arm64.result == 'success'
+      && needs.windows-x64.result == 'success' && needs.windows-arm64.result == 'success'
+      && needs.android.result == 'success' && needs.web.result == 'success'
+      && needs.gpu-lin.result == 'success' && needs.gpu-win.result == 'success'
+      && (needs.gpu-promote.result == 'success' || (inputs.dry-run && needs.gpu-promote.result == 'skipped')) }}
     permissions:
       contents: write
     uses: Kataglyphis/ANTfrastructure/.github/workflows/release-publish.yml@develop
@@ -277,16 +289,18 @@ jobs:
         --skip code-duplication-*
         --skip *-coverage
         --skip *-tests
+        --skip *-clean-host-fixtures
         --include omni-observant-*/*
         --include omni-accelerant-installers-windows-*/*
         --include omni-accelerant-linux-*-packages/*.deb
         --include omni-accelerant-linux-*-packages/*.AppImage
+        --include omni-accelerant-linux-*-packages/*.AppImage.zsync
         --rename omni-accelerant-linux-*-packages/*.flatpak=omni-accelerant-{version}-{machine}.flatpak
         --rename omni-accelerant-linux-*-tar/*.tar.gz=omni-accelerant-{version}-linux-{arch}.tar.gz
         --unpack omni-accelerant-apk-*-tar
         --rename omni-accelerant-apk-*-tar/*/app-release.apk=omni-accelerant-{version}-android-arm64-v8a.apk
-        --zip windows-release-files=omni-accelerant-{version}-windows-x64.zip
-        --zip omni-accelerant-windows-arm64=omni-accelerant-{version}-windows-arm64.zip
+        --zip windows-release-files=omni-accelerant-{version}-windows-x64/omni-accelerant-{version}-windows-x64.zip
+        --zip omni-accelerant-windows-arm64=omni-accelerant-{version}-windows-arm64/omni-accelerant-{version}-windows-arm64.zip
         --expect omni-accelerant-{version}-windows-x64.zip
         --expect omni-accelerant-{version}-windows-arm64.zip
         --expect omni-accelerant-{version}-android-arm64-v8a.apk
@@ -302,3 +316,25 @@ jobs:
         --expect omni-accelerant-{version}-windows-arm64.msi
         --expect omni-accelerant-{version}-windows-x64.msix
         --expect omni-accelerant-{version}-windows-arm64.msix
+        --expect omni-accelerant-{version}-x86_64.AppImage
+        --expect omni-accelerant-{version}-aarch64.AppImage
+        --expect omni-accelerant-{version}-x86_64.flatpak
+        --expect omni-accelerant-{version}-aarch64.flatpak
+        --expect omni-accelerant-{version}-x86_64.AppImage.zsync
+        --expect omni-accelerant-{version}-aarch64.AppImage.zsync
+        --expect omni-accelerant-{version}-linux-x64.tar.gz
+        --expect omni-accelerant-{version}-linux-arm64.tar.gz
+        --expect omni-accelerant-{version}-windows-x64-testcert.cer
+        --expect omni-accelerant-{version}-windows-arm64-testcert.cer
+        --expect omni-observant-{version}-x86_64.AppImage
+        --expect omni-observant-{version}-aarch64.AppImage
+        --expect omni-observant-{version}-x86_64.AppImage.zsync
+        --expect omni-observant-{version}-aarch64.AppImage.zsync
+        --expect omni-observant-{version}-x86_64.flatpak
+        --expect omni-observant-{version}-aarch64.flatpak
+        --expect omni-observant-{version}-windows-x64.msix
+        --expect omni-observant-{version}-windows-arm64.msix
+        --expect omni-observant-{version}-windows-x64-testcert.cer
+        --expect omni-observant-{version}-windows-arm64-testcert.cer
+        --expect omni-observant-{version}-windows-x64.zip
+        --expect omni-observant-{version}-windows-arm64.zip

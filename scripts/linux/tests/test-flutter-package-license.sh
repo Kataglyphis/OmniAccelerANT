@@ -69,8 +69,9 @@ t_case 'both Android build paths call the shared launcher and APK license checks
 for lane in lane-android.sh ci-container-run-android.sh; do
   lane_source="$(cat "${script_dir}/../ci/${lane}")"
   t_assert_contains "$lane_source" 'check_flutter_launcher_artifacts'
-  t_assert_contains "$lane_source" 'verify_flutter_package_license "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"'
+  t_assert_contains "$lane_source" 'check_built_apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" "$BUILD_MODE"'
 done
+t_assert_contains "$(cat "${script_dir}/../lib/container-steps.sh")" "verify_flutter_package_license \"\$apk\" '*flutter_assets/NOTICES.Z' || return 1"
 
 t_case 'the shared launcher check rejects a missing Android icon'
 mkdir -p "$work/fixture/android/app/src/main"

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=OmniAccelerANT
+GenericName=Object Detection
+GenericName[de]=Objekterkennung
+Comment=Detect what your camera or a photo shows, and chat with a local AI
+Comment[de]=Erkennt, was Kamera oder Foto zeigen, und chattet mit einer lokalen KI
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=camera;webcam;detection;inference;AI;chat;speech;
+Keywords[de]=Kamera;Webcam;Erkennung;Inferenz;KI;Chat;Sprache;
+StartupNotify=true
+StartupWMClass=org.kataglyphis.omniaccelerant

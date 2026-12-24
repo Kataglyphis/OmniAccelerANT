@@ -39,15 +39,10 @@ flutter clean
 flutter pub get
 # TP-W5.3: the detector, its LICENSE and NOTICE, into the APK's assets (android/app/build.gradle.kts); after the clean.
 bash third_party/OxidANT/scripts/linux/fetch-models.sh --dest build/apk-models/models
+load_android_signing
 # android-arm64 is Flutter's name for kataglyphisAbi (android/build.gradle.kts): no libapp, Rust or sqlite3 for a dropped ABI.
 flutter build apk --"$BUILD_MODE" --target-platform android-arm64
-verify_flutter_package_license "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" '*flutter_assets/NOTICES.Z'
-check_native_license_coverage "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" android
-bash "$REPO_ROOT/scripts/linux/check-apk-abi.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
-bash "$REPO_ROOT/scripts/linux/check-rust-toolchain.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
-if [[ "$BUILD_MODE" == "release" ]]; then
-  bash "$REPO_ROOT/scripts/linux/check-no-profiling.sh" --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk"
-fi
+check_built_apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" "$BUILD_MODE"
 
 # The plugin's JVM test, fatal on purpose; Gradle is warm from the apk build, so it costs little.
 (cd android && ./gradlew :kataglyphis_native_inference:testDebugUnitTest --console=plain)
@@ -55,7 +50,8 @@ fi
 if maybe_truthy "$EMULATOR_SMOKE"; then
   application_id="$(sed -n 's/^[[:space:]]*applicationId = "\(.*\)"/\1/p' android/app/build.gradle.kts | tr -d '\r' | head -n 1)"
   bash "$REPO_ROOT/scripts/linux/check-apk-on-emulator.sh" \
-    --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" --package "$application_id"
+    --apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" --package "$application_id" \
+    --detect-photo third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg
 fi
 
 if [[ "$BUILD_MODE" == "release" ]]; then

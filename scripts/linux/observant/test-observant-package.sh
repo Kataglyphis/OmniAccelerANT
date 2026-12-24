@@ -169,19 +169,17 @@ packaged_gz_served() {
   gzip -dc "${file}.gz" | cmp -s - "${file}"
 }
 
-# TP-W8.10: the board serves /app/'s mirror as packaged, byte for byte: both manifests and each model's first file.
-mirror_served() {
-  local web="${prefix}/web" rel
-  for rel in ort/manifest.json models/manifest.json; do
-    test -s "${web}/${rel}" || return 1
-    curl -sf "http://$1:8080/${rel}" | cmp -s - "${web}/${rel}" || return 1
+# The Images and AI pages stay hidden on a board (owner, 2026-12-08), so their models and ORT Web stay out of the package.
+no_browser_models() { if ! test -e "${prefix}/web/models" && ! test -e "${prefix}/web/ort"; then return 0; fi; return 1; }
+
+# A board downloads the .deb every night a release is new, and a Pi Zero's card is small.
+within_budget() {
+  local file over=0
+  for file in "$@"; do
+    printf '      %s: %d MB\n' "$(basename "${file}")" $(($(stat -c %s "${file}") / 1000000))
+    [ "$(stat -c %s "${file}")" -le 150000000 ] || over=1
   done
-  jq -e '[.models[].name] | contains(["smollm2_135m_instruct_web", "qwen3_0_6b"]) and length >= 3' \
-    "${web}/models/manifest.json" >/dev/null || return 1
-  while read -r rel; do
-    curl -sf "http://$1:8080/${rel}" | cmp -s - "${web}/${rel}" || return 1
-  done < <(jq -r '.models[] | if .kind == "genai" then (.files[] | select(.file == "genai_config.json") | .path) else .path end' \
-    "${web}/models/manifest.json")
+  return "${over}"
 }
 
 # package-observant.sh leaves out the renderers this build's loader never asks for and the debug maps.
@@ -503,7 +501,7 @@ fresh_registry_worst_order_streams() {
   return "${rc}"
 }
 log_lacks() { if ! grep -q "$1" "$2"; then return 0; fi; return 1; }
-purged() { if ! test -e "${config}" && ! test -e "${prefix}"; then return 0; fi; return 1; }
+purged() { if ! test -e "${config}" && test -z "$(find /etc /opt /usr /var -path /var/lib/dpkg -prune -o -name '*omni-observant*' -print)"; then return 0; fi; return 1; }
 unit_masked() { if test "$(readlink /etc/systemd/system/omni-observant.service)" = /dev/null; then return 0; fi; return 1; }
 unit_enabled_unmasked() {
   if ! unit_masked && test -e /etc/systemd/system/multi-user.target.wants/omni-observant.service; then
@@ -550,6 +548,14 @@ legacy_visits_moved() {
   return 0
 }
 installed_copy_refuses() { if ! /usr/local/bin/omni-observant --install >/dev/null 2>&1; then return 0; fi; return 1; }
+# Runs the entry's own command, as a sign-in does.
+entry_removes_itself() {
+  local command
+  command="$(sed -n 's/^Exec=sh -c "\(.*\)"$/\1/p' "$1")"
+  [ -n "${command}" ] && sh -c "${command}"
+  if ! test -e "$1"; then return 0; fi
+  return 1
+}
 flatpak_gone() { if ! flatpak info --system "$1" >/dev/null 2>&1; then return 0; fi; return 1; }
 uninstalled() {
   if ! test -e "${prefix}" && ! test -e /etc/systemd/system/omni-observant.service &&
@@ -558,6 +564,8 @@ uninstalled() {
   fi
   return 1
 }
+
+check "no package is over 150 MB" within_budget "${deb}" "${appimage}" "${flatpak_bundle}"
 
 printf '=== the .deb ===\n'
 # An install from before ObservANT: its settings and visits must carry over.
@@ -634,7 +642,7 @@ pid=$!
 check "the page and /healthz answer on :8080" wait_healthz "${ip}"
 check "main.dart.wasm goes out as the packaged zopfli .gz" packaged_gz_served "${ip}" main.dart.wasm
 check "the web build ships without the renderers and debug maps no browser fetches" web_pruned
-check "the board serves /app/'s ORT Web and model mirror (TP-W8.10)" mirror_served "${ip}"
+check "the page carries no browser models and no ONNX Runtime Web" no_browser_models
 check "every file the server gzips ships its zopfli .gz" web_precompressed
 check "the board's page names its host, so its AI and Images pages stay hidden" board_marker_served "${ip}"
 check "a restart keeps the visit the photo counted" visit_remembered "${ip}"
@@ -682,8 +690,10 @@ dpkg -r omni-observant >"${work}/remove.log" 2>&1
 check "remove masks the unit, so nothing starts it" unit_masked
 dpkg -i "${deb}" </dev/null >"${work}/reinstall.log" 2>&1
 check "a reinstall after remove unmasks and enables it again" unit_enabled_unmasked
+mkdir -p /var/lib/omni-observant-update /var/cache/omni-observant-update
+touch /var/lib/omni-observant-update/skipped-version /var/cache/omni-observant-update/kept.deb
 dpkg --purge omni-observant >"${work}/purge.log" 2>&1
-check "purge removes the settings and ${prefix}" purged
+check "purge leaves no file named after it, the updater's included" purged
 
 printf '=== the AppImage ===\n'
 # No FUSE in a container; the runtime extracts instead and runs the same AppRun.
@@ -734,14 +744,16 @@ check "it keeps the cat's visits in its own state directory" grep -q "state: .*/
 frames="$(chrome_frames "http://${ip}:8080/" 20000)"
 printf '      Chrome played %s frame(s) over %s\n' "${frames}" "${ip}"
 check "headless Chrome plays the sandboxed stream from the LAN address" test "${frames:-0}" -ge 200
-check "its first start set up the sign-in autostart" grep -q "^Exec=flatpak run --command=omni-observant ${flatpak_id}$" "${autostart_entry}"
+check "its first start set up the sign-in autostart" grep -q "^Exec=sh -c \".* exec flatpak run --command=omni-observant ${flatpak_id};" "${autostart_entry}"
 kill "${pid}" 2>/dev/null
 flatpak kill "${flatpak_id}" >/dev/null 2>&1
 wait "${pid}" 2>/dev/null
 flatpak run --command=omni-observant "${flatpak_id}" --autostart off >/dev/null 2>&1
 check "--autostart off removes the sign-in entry" test ! -e "${autostart_entry}"
+flatpak run --command=omni-observant "${flatpak_id}" --autostart on >/dev/null 2>&1
 flatpak uninstall --system -y --noninteractive "${flatpak_id}" >/dev/null 2>&1
 check "flatpak uninstall leaves no app" flatpak_gone "${flatpak_id}"
+check "the next sign-in removes the entry of an app that is gone" entry_removes_itself "${autostart_entry}"
 
 printf '%s failure(s) in %d s\n' "${failures}" "${SECONDS}"
 if [ "${failures}" -gt 0 ]; then

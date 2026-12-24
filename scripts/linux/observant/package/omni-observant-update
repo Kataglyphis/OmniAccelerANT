@@ -22,10 +22,12 @@ if [ "${for_user}" = true ]; then
   installed="$(cat "${prefix}/share/${package}/version" 2>/dev/null || true)"
   kind="a user install in ${prefix}"
   state="${XDG_STATE_HOME:-${HOME}/.local/state}/${package}"
+  cache="${XDG_CACHE_HOME:-${HOME}/.cache}/${package}"
 else
   installed="$(dpkg-query -W -f='${Version}' "${package}" 2>/dev/null || true)"
   kind="a .deb"
   state="/var/lib/${package}-update"
+  cache="${CACHE_DIRECTORY:-/var/cache/${package}-update}"
 fi
 # A version that failed its health check here once is not installed again; the next release is.
 skipped="${state}/skipped-version"
@@ -51,8 +53,34 @@ newer() {
   fi
 }
 
+# fetch <url> <file> <seconds>: 0 when the file came whole, 4 when there is none (HTTP 404); any other failure ends the run.
+fetch() {
+  local said
+  if said="$(curl -fsSL --max-time "$3" -o "$2" -w '%{http_code}' "$1" 2>&1)"; then return 0; fi
+  [ "${said: -3}" != 404 ] || return 4
+  said="${said%???}"
+  echo "cannot download $1: ${said%$'\n'}" >&2
+  exit 1
+}
+# size_of <url>: its size in bytes, or 0 when the server names none.
+size_of() {
+  curl -fsSLI --max-time 60 "$1" 2>/dev/null | tr -d '\r' |
+    awk '/^HTTP\// { n = 0 } tolower($1) == "content-length:" { n = $2 } END { print n + 0 }' || true
+}
+# room_for <folder> <bytes> <what>: ends the run when the folder's disk has less than that and 50 MB to spare.
+room_for() {
+  local free need=$(( $2 / 1000000 + 50 ))
+  free="$(df -Pk "$1" | awk 'NR == 2 { print int($4 * 1.024 / 1000) }')"
+  [ "${free}" -lt "${need}" ] || return 0
+  echo "$3 needs ${need} MB free in $1, which has ${free} MB; staying on ${installed}" >&2
+  exit 1
+}
+
 # releases/latest redirects to releases/tag/v<version>: no API, no rate limit and no JSON to parse.
-latest_url="$(curl -fsSL --max-time 60 -o /dev/null -w '%{url_effective}' "${releases}/latest")"
+if ! latest_url="$(curl -fsSL --max-time 60 -o /dev/null -w '%{url_effective}' "${releases}/latest")"; then
+  echo "cannot ask ${releases}/latest for the newest release" >&2
+  exit 1
+fi
 latest="${latest_url##*/tag/v}"
 # No release yet, or one from before the v<version> tags (1.0.0+1), carries no ObservANT package.
 if [ -z "${latest}" ] || [ "${latest}" = "${latest_url}" ]; then
@@ -79,25 +107,40 @@ healthy() {
 }
 
 if [ "${for_user}" = true ]; then
-  # The tarball needs no FUSE, and the cache is on disk: /tmp may be RAM, and a Pi Zero has 512 MB.
+  # The tarball needs no FUSE.
   asset="${package}-${latest}-linux-${arch}.tar.gz"
-  work="${XDG_CACHE_HOME:-${HOME}/.cache}/${package}/update"
-  rm -rf "${work}"
-  mkdir -p "${work}"
 else
   asset="${package}_${latest}_${arch}.deb"
-  work="$(mktemp -d)"
 fi
+# The cache is on disk: /tmp may be RAM, and a Pi Zero has 512 MB.
+work="${cache}/update"
+rm -rf "${work}"
+mkdir -p "${work}"
 trap 'rm -rf "${work}"' EXIT
+# download <version> <asset> <folder>: the release's file there, checked against its SHA256SUMS; 4 when the release has none.
+download() {
+  local from="${releases}/download/v$1"
+  room_for "$3" "$(size_of "${from}/$2")" "downloading $2"
+  fetch "${from}/$2" "$3/$2" 1800 || return $?
+  fetch "${from}/SHA256SUMS" "$3/SHA256SUMS" 60 || { echo "release $1 has no SHA256SUMS; $2 is not used" >&2; exit 1; }
+  if ! (cd "$3" && awk -v file="$2" '$2 == file' SHA256SUMS | sha256sum -c --quiet - >/dev/null 2>&1); then
+    echo "$2 does not match the release's SHA256SUMS; not installed" >&2
+    exit 1
+  fi
+}
 # A release without this architecture's package (riscv64 has none) is not an error.
-if ! curl -fsSL --max-time 1800 -o "${work}/${asset}" "${releases}/download/v${latest}/${asset}"; then
+if ! download "${latest}" "${asset}" "${work}"; then
   echo "release ${latest} has no ${asset}; staying on ${installed}"
   exit 0
 fi
-curl -fsSL --max-time 60 -o "${work}/SHA256SUMS" "${releases}/download/v${latest}/SHA256SUMS"
-if ! (cd "${work}" && awk -v file="${asset}" '$2 == file' SHA256SUMS | sha256sum -c --quiet - >/dev/null 2>&1); then
-  echo "${asset} does not match the release's SHA256SUMS; not installed" >&2
-  exit 1
+if [ "${for_user}" = true ]; then
+  # The unpacked tarball, its installed copy and the kept old one.
+  unpacked="$(gzip -l "${work}/${asset}" | awk 'NR == 2 { print $2 }')"
+  room_for "${work}" $(( 2 * unpacked + 1024 * $(du -sk "${prefix}" | cut -f1) )) "installing ${latest}"
+else
+  # dpkg unpacks the new files beside the old ones.
+  unpacked="$(dpkg-deb -f "${work}/${asset}" Installed-Size)"
+  room_for /opt $(( 1024 * ${unpacked:-0} )) "installing ${latest}"
 fi
 # Only a board that answered ok before can be judged after: a stopped or broken one would roll back every night.
 was_healthy=false
@@ -107,11 +150,12 @@ kept=""
 if [ "${for_user}" = true ]; then
   cp -a "${prefix}" "${work}/kept" && kept="${work}/kept"
 else
+  # The last update left the installed .deb in the cache; an install by hand did not.
   old_asset="${package}_${installed}_${arch}.deb"
   mkdir -p "${work}/kept"
-  if curl -fsSL --max-time 1800 -o "${work}/kept/${old_asset}" "${releases}/download/v${installed}/${old_asset}" \
-    && curl -fsSL --max-time 60 -o "${work}/kept/SHA256SUMS" "${releases}/download/v${installed}/SHA256SUMS" \
-    && (cd "${work}/kept" && awk -v file="${old_asset}" '$2 == file' SHA256SUMS | sha256sum -c --quiet - >/dev/null 2>&1); then
+  if [ "$(dpkg-deb -f "${cache}/${old_asset}" Version 2>/dev/null || true)" = "${installed}" ]; then
+    kept="${cache}/${old_asset}"
+  elif download "${installed}" "${old_asset}" "${work}/kept"; then
     kept="${work}/kept/${old_asset}"
   else
     echo "release ${installed} has no ${old_asset} to go back to; a failed health check will only be reported" >&2
@@ -126,11 +170,20 @@ else
   DEBIAN_FRONTEND=noninteractive dpkg -i "${work}/${asset}"
 fi
 
+# keep_deb <file>: the installed .deb, alone in the cache, so the next update can go back to it without a download.
+keep_deb() {
+  [ "${for_user}" = false ] || return 0
+  mv -f "$1" "${work}/installed.deb"
+  rm -f "${cache}"/*.deb
+  mv "${work}/installed.deb" "${cache}/$(basename "$1")"
+}
 if [ "${was_healthy}" = false ]; then
+  keep_deb "${work}/${asset}"
   echo "${package} did not answer ok at ${health_url} before the update, so ${latest} is not judged"
   exit 0
 fi
 if healthy "${health_wait}"; then
+  keep_deb "${work}/${asset}"
   echo "${package} ${latest} answers ok at ${health_url}"
   exit 0
 fi
@@ -145,5 +198,6 @@ if [ "${for_user}" = true ]; then
   "${kept}/observant" --install --user
 else
   DEBIAN_FRONTEND=noninteractive dpkg -i "${kept}"
+  keep_deb "${kept}"
 fi
 exit 1

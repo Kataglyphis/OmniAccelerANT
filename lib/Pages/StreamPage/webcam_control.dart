@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
@@ -21,8 +22,11 @@ class WebcamControl extends DetectionSettings {
 
   static final WebcamControl instance = WebcamControl();
 
-  /// An `inferenceDevices` name or [autoDevice]; a named one that cannot load fails the start.
-  String device = autoDevice;
+  /// The device for the camera and for pictures: an `inferenceDevices` name or [autoDevice], kept between runs.
+  /// A named one that cannot load fails with its reason.
+  final ValueNotifier<String> chosenDevice = ValueNotifier<String>(autoDevice);
+
+  String get device => chosenDevice.value;
 
   /// The ONNX file to detect with, for the next start; empty for the app's own.
   String modelPath = '';
@@ -43,7 +47,7 @@ class WebcamControl extends DetectionSettings {
   /// The view's own slider, filter and device picker: no restart, the view starts with them.
   @override
   void remember({double? scoreThreshold, List<int>? classes, String? device}) {
-    this.device = device ?? this.device;
+    if (device != null) chosenDevice.value = device;
     super.remember(scoreThreshold: scoreThreshold, classes: classes);
   }
 
