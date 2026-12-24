@@ -63,9 +63,7 @@ class StagePair extends StatelessWidget {
           constraints: BoxConstraints(
             maxHeight: aiStageHeight(context) - (beside ? 32 : 180),
           ),
-          child: ClipRect(
-            child: picture,
-          ),
+          child: ClipRect(child: picture),
         );
         final Widget words = Column(
           crossAxisAlignment: beside

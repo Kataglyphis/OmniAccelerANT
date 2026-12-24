@@ -96,9 +96,7 @@ class StepsSection extends StatelessWidget {
       child: Container(
         width: largest > 0 ? _barWidth * figures.shareOf(step) / largest : 0,
         height: 10,
-        decoration: BoxDecoration(
-          color: color,
-        ),
+        decoration: BoxDecoration(color: color),
       ),
     );
   }

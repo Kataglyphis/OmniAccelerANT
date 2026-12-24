@@ -211,9 +211,7 @@ class _Mark extends StatelessWidget {
           child: Container(
             width: width,
             height: 14,
-            decoration: BoxDecoration(
-              color: color,
-            ),
+            decoration: BoxDecoration(color: color),
           ),
         ),
       );

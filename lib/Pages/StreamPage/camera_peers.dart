@@ -211,10 +211,7 @@ class _PeerCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 4,
               children: [
-                if (status != null)
-                  ClipRect(
-                    child: picture,
-                  ),
+                if (status != null) ClipRect(child: picture),
                 Text(
                   name.isEmpty ? Uri.parse(origin).host : name,
                   style: const TextStyle(fontWeight: FontWeight.bold),
