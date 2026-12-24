@@ -129,17 +129,24 @@ what the owner's goal still lacks.
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **ObservANT's agent takes a short list for "no visits"** (S, ★★). On the A100 cores, 7 of the 25 wrong
-  answers in `docs/source/data/k3-llm-agent.csv` found no visits, although the log has them. OxidANT's `visits` tool
-  (`crates/observant/src/ask_tools.rs`) lists the last `days` times 24 hours and does not mention older visits. Its
-  answer needs its first day and the number of older visits. Done when `scripts/linux/observant/bench/agent.sh` gets no
-  such answer from the same models.
-- [ ] **ObservANT's agent reads its instructions again for most questions** (S, ★★). OxidANT writes the current minute
-  into the system text (`crates/observant/src/ask.rs`), and Qwen3's template puts the tools behind it. So llama.cpp
-  cannot keep the 1000 tokens that follow. On the K3's A100 cores this costs 15 s: question 17 in
-  `docs/source/data/k3-llm-agent.csv` took 30 s, and question 18, asked in the same minute, took 7 s. Put the time and
-  the view into the question's own message. Done when `scripts/linux/observant/bench/agent.sh` needs under 25 s per
-  question with Qwen3 4B on the A100 cores.
+- [ ] **Ask the 26 questions again with the new agent** (S, ★★). OxidANT #181 stops two causes of wrong and slow answers.
+  A short list of visits names what it leaves out, and the instructions are read only once. `docs/source/k3-benchmarks.md`
+  still shows the agent before it. Move the OxidANT pin and build ObservANT for riscv64. Then run `agent.sh` with the
+  three models on the A100 cores. Done when no answer takes a missing day for "no visits" and Qwen3 4B needs under 25 s
+  per question. The tool cases and the accuracy on 500 pictures were measured only once too.
+- [ ] **ObservANT runs its model nonstop without a camera** (S, ★★). The moving test pattern passes the motion gate, so the
+  K3 spent two cores for a night on a picture that nobody films. OxidANT's `crates/observant/src/capture.rs` chooses the
+  pattern. Done when `/healthz` counts no model run while `camera` is the test pattern, except on request.
+- [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
+  after 1100 tokens and 3.5 after 2600. OxidANT can keep less of a tool's answer in the text. For Qwen3.5 2B, move
+  `k3-llama.sh` to a llama.cpp with ggml-org/llama.cpp#32194: its author measured 1.3 to 2.9 times the writing speed for
+  Qwen3.5 9B, whose head size is 256 too. Qwen3 4B has 128, where only reading got faster, by 17 %. Take #35658 too: it
+  fixes wrong answers in the same code. Both were open on 2026-12-24. Done when `k3_llm.py` measures at 0, 1024 and 2048
+  tokens of text, and `agent.sh` runs again with the new build.
+- [ ] **A viewer costs half a K3 core** (M, ★★). ObservANT encodes the video in software, once per viewer. The K3 has a video
+  unit, which the kernel offers as the V4L2 device `mvx`. It waits for hub CON375. Done when `viewer.sh` shows the lower cost.
+- [b] **The K3's watts come from an uncalibrated plug** (S, ★). It shows 295 V, so only comparisons hold. Blocked on the
+  owner: a second meter to calibrate it. Then the CSV files, the page and the slides need the factor.
 - [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
   at every thread count. Only the K3 was measured that way. Done when `docs/source/camera-performance.md` § *Comparing
   boards fairly* has a Pi 5 and a Pi 4 row from the same release. Two switches of ONNX Runtime are off in the hub's build

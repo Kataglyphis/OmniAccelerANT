@@ -19,8 +19,10 @@ Each table on both pages comes from a CSV file:
 | --- | --- |
 | [k3-vision-speed.csv](data/k3-vision-speed.csv) | A model with a number of threads: time, power, energy and heat |
 | [k3-vision-plugin.csv](data/k3-vision-plugin.csv) | SpacemiT's old or new software: time, power and energy |
+| [k3-vision-repeat.csv](data/k3-vision-repeat.csv) | The same on another day, with a row for each round |
 | [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
 | [k3-llm-scratch-memory.csv](data/k3-llm-scratch-memory.csv) | A speed test with or without the A100 cores' scratch memory |
+| [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day |
 | [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
@@ -55,6 +57,9 @@ in German:
 | LFM2.5 8B-A1B | A100 | 15 of 26 | 15 s | 393 J |
 | LFM2.5 8B-A1B | X100 | 15 of 26 | 22 s | 544 J |
 
+- Time and energy are medians of the 26 questions. A few long answers pull the mean up: for Qwen3 4B it is 38 s on the
+  A100 cores and 57 s on the X100 cores.
+- 26 questions are few. For 22 right answers, the 95 % range is 66 to 94 %.
 - Qwen3 4B gives the most right answers. It needs about three times as long as Qwen3.5 2B, and about three times the
   energy.
 - On the A100 cores an answer takes 25 to 32 % less time and 28 to 40 % less energy than on the X100 cores.
@@ -111,9 +116,28 @@ are from another day:
 | Qwen3.5 2B | llama-ai+TCM | A100 | 94 tokens/s | 14.7 tokens/s | 1.7 J |
 
 - Qwen3 4B reads 19 % and writes 11 % faster with it. On this day the board wrote 12 % slower than in the table above,
-  so compare only runs of one day. Qwen3.5 2B has no run without the memory on this day.
+  so compare only runs of one day.
 - llama.cpp's [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has 79.7 and
   11.3 tokens/s for Qwen3 4B, with 128 tokens to read. The agent's test above ran without the memory.
+
+All three models ran again on one other day, with and without the scratch memory:
+
+| Model | llama.cpp | Cores | Reads | Writes | Energy per written token |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3 4B | llama-ai+TCM | A100 | 92 tokens/s | 10.9 tokens/s | 2.3 J |
+| Qwen3 4B | llama-ai | A100 | 76 tokens/s | 9.6 tokens/s | 2.6 J |
+| Qwen3 4B | llama-ai | X100 | 50 tokens/s | 6.0 tokens/s | 3.9 J |
+| Qwen3.5 2B | llama-ai+TCM | A100 | 98 tokens/s | 16.5 tokens/s | 1.5 J |
+| Qwen3.5 2B | llama-ai | A100 | 90 tokens/s | 14.9 tokens/s | 1.6 J |
+| Qwen3.5 2B | llama-ai | X100 | 63 tokens/s | 9.8 tokens/s | 2.4 J |
+| LFM2.5 8B-A1B | llama-ai+TCM | A100 | 119 tokens/s | 21.4 tokens/s | 1.1 J |
+| LFM2.5 8B-A1B | llama-ai | A100 | 83 tokens/s | 17.4 tokens/s | 1.5 J |
+| LFM2.5 8B-A1B | llama-ai | X100 | 66 tokens/s | 13.2 tokens/s | 1.7 J |
+
+- The scratch memory helps LFM2.5 most: it reads 43 % faster. Qwen3 4B reads 21 % faster and Qwen3.5 2B 8 %. All
+  three write 11 to 23 % faster.
+- Compared with the days before, the largest change was 15 %.
+- No other setting was faster for Qwen3 4B: not fewer threads, not an 8-bit cache, not flash attention switched off.
 
 ### The agent with the scratch memory
 
@@ -157,14 +181,20 @@ amd64 PC:
 ```bash
 scp -r scripts/linux/observant/bench BOARD:
 scripts/linux/observant/bench/k3-llama.sh BOARD bench/llama
+scripts/linux/observant/bench/k3-plugin.sh BOARD bench/plugin
+ssh BOARD bench/k3-models.sh bench/models
 ```
 
 `k3-llama.sh` builds in the family image on the PC, because the same clang needed over four minutes for one file on the
-board. It makes two builds: `llama-ai` with SpacemiT's AI instructions and `llama-rvv` with plain vector code.
+board. `k3-models.sh` fetches the three models by revision and checksum, 8.4 GB in all. `k3-plugin.sh` brings the scratch
+memory's library along ([camera-performance.md](camera-performance.md#spacemits-plugin)). `k3-llama.sh` makes two builds: `llama-ai` with SpacemiT's AI instructions and `llama-rvv` with plain vector code.
 
-The speed test runs in that folder on the board:
+The speed test runs in that folder on the board. It
+[waits for a quiet board](camera-performance.md#repeat-the-benchmark). Leave out the first line to test without the scratch
+memory:
 
 ```bash
+export LD_LIBRARY_PATH=$PWD/plugin/tcm
 ./k3_llm.py model.gguf --build llama-ai A100 llama/llama-ai/llama-bench \
   --build llama-ai X100 llama/llama-ai/llama-bench --csv speed.csv
 ```
@@ -211,4 +241,4 @@ Only the scripts that start with `k3` need a K3. `agent.sh` asks any ObservANT t
 API. `coco_accuracy.py` scores any detector with this input and output. `plug_power.py` measures any command.
 
 `test-k3-bench.py` runs the benchmarks against fake llama.cpp programs, a fake plug and a fake ObservANT. It does not
-cover `coco_accuracy.py`, `k3-ai-cores.sh` and `k3-llama.sh`.
+cover `coco_accuracy.py`, `k3-ai-cores.sh`, `k3-llama.sh` and `k3-plugin.sh`.

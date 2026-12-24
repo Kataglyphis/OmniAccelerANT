@@ -58,7 +58,10 @@ def detector_speed(rows: list[Row]) -> str:
     threads = sorted({int(row["threads"]) for row in rows})
     lines = []
     for names, group_rows in group(rows, "model", "build", "cores").items():
-        cell = {int(row["threads"]): f"{shown(row['ms'])} ms" + (f", {shown(row['joules'], 1)} J" if row["joules"] else "") for row in group_rows if row["ms"]}
+        cell = {}
+        for (count,), rounds in group([row for row in group_rows if row["ms"]], "threads").items():
+            energy = median(rounds, "joules", "J", 1) if any(row["joules"] for row in rounds) else ""
+            cell[int(count)] = median(rounds, "ms", "ms") + (f", {energy}" if energy else "")
         lines.append([*names, *(cell.get(count, "failed") for count in threads)])
     return markdown(["Model", "ONNX Runtime", "Cores", *(f"{count} thread{'s' * (count > 1)}" for count in threads)], lines)
 
