@@ -66,15 +66,18 @@ function Select-ForeignModule {
 function Wait-Healthz {
     <#
     .SYNOPSIS
-        The service's /healthz body on :8080 within 40 s, or $null.
+        The service's /healthz body on :8080 once it says ok, else its last answer after 40 s, or $null without one.
     #>
+    $body = $null
     $deadline = (Get-Date).AddSeconds(40)
     do {
-        $body = try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:8080/healthz).Content } catch { $null }
-        if ($body) { return $body }
+        $answer = try { (Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:8080/healthz).Content } catch { $null }
+        if ($answer) { $body = $answer }
+        # The page answers a moment before the camera's first frame, with ok false.
+        if ($answer -match '"ok":true') { return $answer }
         Start-Sleep -Milliseconds 500
     } until ((Get-Date) -gt $deadline)
-    return $null
+    return $body
 }
 
 Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsixIdentity, Assert-Healthz, Wait-Healthz

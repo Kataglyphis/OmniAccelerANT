@@ -121,7 +121,9 @@ function Get-InstallTrace {
     }
     # A container has no firewall service, and the MSI then adds no rule.
     if ((Get-Service MpsSvc -ErrorAction SilentlyContinue)?.Status -eq 'Running') {
-        Get-NetFirewallRule -DisplayName $Product, "$Product (*" -ErrorAction SilentlyContinue | ForEach-Object { "firewall rule $($_.DisplayName)" }
+        # Windows writes a "TCP Query User{...}" rule itself when a program first listens on a public network, and no uninstaller owns it.
+        Get-NetFirewallRule -DisplayName $Product, "$Product (*" -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '^(TCP|UDP) Query User\{' } |
+            ForEach-Object { "firewall rule $($_.DisplayName) [$($_.Name), $($_.Direction) $($_.Action), $($_.Profile)]" }
     }
 }
 

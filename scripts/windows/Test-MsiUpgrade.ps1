@@ -64,7 +64,9 @@ function Assert-Refused([string]$Name, [string]$Path) {
 }
 
 Write-Host "=== $product $released -> $version -> $nextVersion ==="
-Assert-Test -Name "this Windows has no $product yet" { @(Get-InstallTrace -Product $product).Count -eq 0 -and @(Get-InstalledProduct -Name $product).Count -eq 0 }
+$before = @(Get-InstallTrace -Product $product)
+if ($before) { Write-Host "      there already: $($before -join ', ')" }
+Assert-Test -Name "this Windows has no $product yet" { $before.Count -eq 0 -and @(Get-InstalledProduct -Name $product).Count -eq 0 }
 Assert-Upgrade "the released $released" $PreviousMsi
 Assert-Upgrade "this build's $version over it" $Msi
 Assert-Upgrade "another build of $version" $rebuilt
