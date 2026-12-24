@@ -140,6 +140,27 @@ what the owner's goal still lacks.
   `docs/source/data/k3-llm-agent.csv` took 30 s, and question 18, asked in the same minute, took 7 s. Put the time and
   the view into the question's own message. Done when `scripts/linux/observant/bench/agent.sh` needs under 25 s per
   question with Qwen3 4B on the A100 cores.
+- [ ] **The K3 benchmarks accept a busy board** (S, ★★★). On 2026-12-24 the webcam was unplugged, and ObservANT kept two
+  X100 cores busy with its test pattern. `k3_ai_cores.py` then reported 666 to 699 ms for the X100 cores instead of 236 ms,
+  without a warning. With the camera at rest it was 223 to 231 ms again. The A100 cores repeated within 2 %. The K3 scripts need a check of the other processes' load before and
+  during each run, several rounds in random order, and a row that names the load. Done when `test-k3-bench.py` sees a run on
+  a busy board fail.
+- [ ] **The K3 benchmarks do not pin all their parts** (S, ★★). `docs/source/k3-benchmarks.md` links the three GGUF models
+  without a revision or a checksum. SpacemiT's plugin is a hand build, and `spacemit-tcm` 3.0.0+3 is fetched by hand. Pin each
+  by revision and sha256 in the scripts. Done when a K3 with nothing but ObservANT repeats every table from the page alone. The
+  plugin waits for hub CON370.
+- [ ] **ObservANT runs its model nonstop without a camera** (S, ★★). The moving test pattern passes the motion gate, so the
+  K3 spent two cores for a night on a picture that nobody films. OxidANT's `crates/observant/src/capture.rs` chooses the
+  pattern. Done when `/healthz` counts no model run while `camera` is the test pattern, except on request.
+- [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
+  after 1100 tokens and 3.5 after 2600. Two ways: OxidANT keeps less of a tool's answer in the text, and `k3-llama.sh` moves
+  to a llama.cpp with ggml-org/llama.cpp#32194, which speeds up attention on these cores. Take #35658 too: it fixes wrong
+  answers in the same code. Both were open on 2026-12-24. Done when `k3_llm.py` measures at 0, 1024 and 2048 tokens of
+  text, and `agent.sh` runs again with the new build.
+- [ ] **A viewer costs half a K3 core** (M, ★★). ObservANT encodes the video in software, once per viewer. The K3 has a video
+  unit, which the kernel offers as the V4L2 device `mvx`. It waits for hub CON375. Done when `viewer.sh` shows the lower cost.
+- [b] **The K3's watts come from an uncalibrated plug** (S, ★). It shows 295 V, so only comparisons hold. Blocked on the
+  owner: a second meter to calibrate it. Then the CSV files, the page and the slides need the factor.
 - [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
   at every thread count. Only the K3 was measured that way. Done when `docs/source/camera-performance.md` § *Comparing
   boards fairly* has a Pi 5 and a Pi 4 row from the same release. Two switches of ONNX Runtime are off in the hub's build

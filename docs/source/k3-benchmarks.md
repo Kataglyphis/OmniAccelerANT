@@ -55,6 +55,9 @@ in German:
 | LFM2.5 8B-A1B | A100 | 15 of 26 | 15 s | 393 J |
 | LFM2.5 8B-A1B | X100 | 15 of 26 | 22 s | 544 J |
 
+- Time and energy are medians of the 26 questions. A few long answers pull the mean up: for Qwen3 4B it is 38 s on the
+  A100 cores and 57 s on the X100 cores.
+- 26 questions are few. For 22 right answers, the 95 % range is 66 to 94 %.
 - Qwen3 4B gives the most right answers. It needs about three times as long as Qwen3.5 2B, and about three times the
   energy.
 - On the A100 cores an answer takes 25 to 32 % less time and 28 to 40 % less energy than on the X100 cores.
