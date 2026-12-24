@@ -200,7 +200,8 @@ Write-Host "wrote $zip"
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')
 if (-not $SkipMsi) {
     New-AppMsi -Context $context -Plan $plan -ExeName (Split-Path $payload.Exe -Leaf) -WxsFile (Join-Path $PSScriptRoot 'observant.wxs') `
-        -ProductName 'ObservANT' -Version $Version -Extensions @('WixToolset.UI.wixext', 'WixToolset.Firewall.wixext')
+        -ProductName 'ObservANT' -Version $Version -Extensions @('WixToolset.UI.wixext', 'WixToolset.Firewall.wixext') `
+        -WixVariables @{ IconFile = Join-Path $repoRoot 'windows\runner\resources\app_icon.ico' }
     Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 }
 if (-not $Msix) { return }
