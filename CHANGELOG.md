@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — the K3's benchmarks build their own parts and wait for a quiet board
+
+- `k3-plugin.sh` builds SpacemiT's plugin and `k3-models.sh` fetches the three language models, both by revision and
+  checksum. `k3-ai-cores.sh` measures the plugin with `PLUGIN_FOLDER`.
+- An unplugged webcam kept two cores busy, and a benchmark took that for a slow chip: 690 ms instead of 226. The K3
+  scripts now wait until other programs use less than one core and repeat a disturbed run.
+- `--rounds` repeats all settings in random order. Two new data files hold the repetition of 24 December.
+
 ### 2026-12-23 — the emulator check waits for the first detection
 
 - `check-apk-on-emulator.sh` stopped waiting at "frame detection: the model is …", which the app writes before it

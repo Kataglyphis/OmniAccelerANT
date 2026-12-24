@@ -140,15 +140,9 @@ what the owner's goal still lacks.
   `docs/source/data/k3-llm-agent.csv` took 30 s, and question 18, asked in the same minute, took 7 s. Put the time and
   the view into the question's own message. Done when `scripts/linux/observant/bench/agent.sh` needs under 25 s per
   question with Qwen3 4B on the A100 cores.
-- [ ] **The K3 benchmarks accept a busy board** (S, ★★★). On 2026-12-24 the webcam was unplugged, and ObservANT kept two
-  X100 cores busy with its test pattern. `k3_ai_cores.py` then reported 666 to 699 ms for the X100 cores instead of 236 ms,
-  without a warning. With the camera at rest it was 223 to 231 ms again. The A100 cores repeated within 2 %. The K3 scripts need a check of the other processes' load before and
-  during each run, several rounds in random order, and a row that names the load. Done when `test-k3-bench.py` sees a run on
-  a busy board fail.
-- [ ] **The K3 benchmarks do not pin all their parts** (S, ★★). `docs/source/k3-benchmarks.md` links the three GGUF models
-  without a revision or a checksum. SpacemiT's plugin is a hand build, and `spacemit-tcm` 3.0.0+3 is fetched by hand. Pin each
-  by revision and sha256 in the scripts. Done when a K3 with nothing but ObservANT repeats every table from the page alone. The
-  plugin waits for hub CON370.
+- [ ] **The K3 scripts need one run from the page alone** (S, ★★). `k3-plugin.sh`, `k3-models.sh` and the wait for a quiet
+  board came after the measurements, and `k3-ai-cores.sh` with `PLUGIN_FOLDER` never ran on a board. Done when a K3 with
+  nothing but ObservANT repeats every table of `docs/source/k3-benchmarks.md` and § *SpacemiT's plugin* from the pages.
 - [ ] **ObservANT runs its model nonstop without a camera** (S, ★★). The moving test pattern passes the motion gate, so the
   K3 spent two cores for a night on a picture that nobody films. OxidANT's `crates/observant/src/capture.rs` chooses the
   pattern. Done when `/healthz` counts no model run while `camera` is the test pattern, except on request.

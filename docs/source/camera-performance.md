@@ -211,6 +211,10 @@ The board needs ObservANT, Ubuntu 26.04 with `python3-numpy` and `python3-pil`, 
 nothing: it fetches SpacemiT's packages by checksum into a temporary folder. `--plug ADDRESS` adds the watts and joules
 of a [smart plug](#what-the-k3-draws).
 
+A busy board spoils a result. With an unplugged webcam ObservANT kept two cores busy. The X100 cores then needed 690 ms
+instead of 226. So each K3 script waits until other programs use less than one core. It repeats a disturbed run. The
+column `other_cores` names their load. `--rounds 4` repeats all settings in random order.
+
 For the accuracy, get the validation pictures and `instances_val2017.json` from [COCO](https://cocodataset.org/#download).
 Copy the first 500 pictures to the board and let the A100 cores find the objects. Then score the answers on a PC:
 
@@ -247,19 +251,34 @@ its source, but no package. Version 2.1.0-a4 ran here with SpacemiT's package `1
 | deim-16bit | plugin+TCM | A100 | 43 ms, 1.0 J |
 
 TCM is the A100 cores' scratch memory. The accuracy with the plugin is 46.7, as with 2.0.9. The data is in
-[k3-vision-plugin.csv](data/k3-vision-plugin.csv). Seven things to know:
+[k3-vision-plugin.csv](data/k3-vision-plugin.csv). On another day everything ran again, four or five times in turn:
 
-- The scratch memory needs `libspine_tcm.so` from SpacemiT's package `spacemit-tcm`. Unpack it and add its folder to
-  `LD_LIBRARY_PATH`. Without it the plugin runs, but slower and without a warning.
+| Model | ONNX Runtime | Cores | 8 threads |
+| --- | --- | --- | --- |
+| deim-32bit | ours | X100 | 226 ms |
+| deim-16bit | SpacemiT | A100 | 102 ms, 2.2 J |
+| deim-16bit | plugin | A100 | 60 ms, 1.4 J |
+| deim-16bit | SpacemiT+TCM | A100 | 86 ms, 1.9 J |
+| deim-16bit | plugin+TCM | A100 | 44 ms, 1.0 J |
+
+To repeat it, build the plugin on an amd64 PC. The script checks every download, and also brings `libspine_tcm.so`:
+
+```bash
+bench=scripts/linux/observant/bench
+$bench/k3-plugin.sh BOARD bench/plugin
+# On the board, in the folder bench:
+export PLUGIN_FOLDER=$PWD/plugin LD_LIBRARY_PATH=$PWD/plugin/tcm
+./k3-ai-cores.sh cats.jpg deim-32bit.onnx deim-16bit.onnx -- --threads 8 --rounds 4 --csv plugin.csv
+```
+
+Five things to know:
+
+- Without `plugin/tcm` in `LD_LIBRARY_PATH` the plugin runs too, but slower and without a warning.
 - The hub's own ONNX Runtime 1.31.1 works too. Both libraries need 42 ms and give the same boxes to the last bit.
 - The hub's library needs GCC 16's `libstdc++.so.6`. The board's system lacks it. ObservANT ships it.
 - `ort_cores.c` repeats this test. Build it with the image's headers. Name the plugin's path instead of `ai`.
 - ResNet-50 shows the effect best. It takes 33 ms without this memory and 11.6 ms with it. SpacemiT's
   [own result](https://github.com/spacemit-com/spacemit-ep-benchmark) is 10.3 ms.
-- Build it with SpacemiT's toolchain v1.2.4 and `scripts/build.sh riscv64 Release --release`. Turn off the compiler
-  cache. Set `ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true` if the build host has no automake.
-- To repeat this table, run `k3_ai_cores.py` with `--plugin LIBRARY` and an ONNX Runtime from 1.31.1 on.
-  `coco_accuracy.py detect` has the same option.
 
 Long load is unproven. Another K3 CoM260 owner
 [reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17) after minutes on all eight A100 cores. These runs

@@ -79,7 +79,8 @@ from the agent takes 23 seconds instead of 44.
 
 ### Three language models on the AI cores
 
-Three open models, one table. This test is without the fast memory, so the numbers are a little lower than before. Qwen3
+Three open models, one table. The first six rows are without the fast memory, so the numbers are a little lower than
+before. The last two rows are with it, from another day. It helps LFM2.5 most: it reads 49 percent faster. Qwen3
 with 4 billion parameters is the most reliable one: 22 of 26 questions and 40 of 42 tool cases. Its small brother needs
 only 11 seconds for an answer, but gets more of them wrong. More about that later.
 

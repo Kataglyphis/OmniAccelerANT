@@ -2,6 +2,7 @@
 """Time language models on a SpacemiT K3 with llama.cpp's llama-bench: reading, writing, power and heat."""
 
 import argparse
+import functools
 import importlib
 import json
 import os
@@ -15,7 +16,7 @@ from pathlib import Path
 ARCH = {"X100": "5064", "A100": "a064"}
 ON_AI_CORES = 'echo $$ > /proc/set_ai_thread && exec "$@"'
 SETTLE, EVERY, LIMIT = 6, 1, 900
-COLUMNS = ("model", "build", "cores", "threads", "test", "tokens", "tokens_per_second", "stddev", "watts", "joules_per_token", "celsius")
+COLUMNS = ("model", "build", "cores", "threads", "test", "tokens", "tokens_per_second", "stddev", "watts", "joules_per_token", "celsius", "other_cores")
 
 
 def command(build: str, cores: str, model: str, args: argparse.Namespace) -> list[str]:
@@ -101,15 +102,19 @@ def main() -> int:
     parser.add_argument("--rest", type=float, default=15, help="seconds of rest between two models, so that the chip cools down")
     parser.add_argument("--plug", default="", help="the address of a Tasmota plug that feeds the board, for its watts")
     parser.add_argument("--csv", help="also add the rows to this file")
+    quiet_board = importlib.import_module("quiet_board")
+    quiet_board.add_options(parser)
     args = parser.parse_args()
 
     rows = []
-    for model in args.model:
-        for name, cores, build in args.build:
-            for row in measure(command(build, cores, model, args), cores, args.plug):
-                rows.append({"model": Path(model).stem, "build": name, "cores": cores, "threads": args.threads} | row)
-                print(line(rows[-1]), flush=True)
-            threading.Event().wait(args.rest)
+    settings = [(model, *build) for model in args.model for build in args.build]
+    for model, name, cores, build in quiet_board.in_rounds(settings, args.rounds):
+        call = functools.partial(measure, command(build, cores, model, args), cores, args.plug)
+        tests, load = quiet_board.on_quiet_board(call, args.busy, args.patience)
+        for row in tests or [{"error": f"other programs used {load} cores"}]:
+            rows.append({"model": Path(model).stem, "build": name, "cores": cores, "threads": args.threads} | row | {"other_cores": load})
+            print(line(rows[-1]), flush=True)
+        threading.Event().wait(args.rest)
     if args.csv:
         importlib.import_module("bench_table").append(args.csv, COLUMNS, rows)
     return int(any("error" in row for row in rows))

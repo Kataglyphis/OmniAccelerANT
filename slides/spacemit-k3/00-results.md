@@ -179,12 +179,14 @@ This is the slide to pause the video on. Each row compares the best setting of e
 | **Power of the board** | 24 W | **22 W** | 26 W |
 | **Reads** | 76 tokens/s | **90 tokens/s** | 82 tokens/s |
 | **Writes** | 9.7 tokens/s | 15.0 tokens/s | **19.5 tokens/s** |
+| **Reads with the fast memory** | 89 tokens/s | 92 tokens/s | **118 tokens/s** |
+| **Writes with the fast memory** | 9.0 tokens/s | 16.6 tokens/s | **21.3 tokens/s** |
 :::
 
 ::: source
-Source: OmniAccelerANT, k3-llm-agent.csv, k3-llm-tools.csv and k3-llm-speed.csv
+Source: OmniAccelerANT, the files k3-llm-*.csv. The two rows with the fast memory are from another day
 :::
 
 ::: notes
-Three open models, all small enough for the board. This test is without the fast memory, so that all three have the same conditions. Qwen3 4B is the most reliable one. Qwen3.5 2B is the fastest one to a whole answer. LFM2.5 writes fastest, but makes more mistakes. The details come in the second benchmark.
+Three open models, all small enough for the board. The first six rows are without the fast memory. The last two rows are with it, from another day, so compare them with care. On that day I measured the speed of all three models again, with and without the fast memory. It helps LFM2.5 most: it reads 49 percent faster. I also repeated the detector several times. The AI cores came out within 2 percent of the first day, and the language models within 13 percent. Qwen3 4B is the most reliable one. Qwen3.5 2B is the fastest one to a whole answer. LFM2.5 writes fastest, but makes more mistakes. The details come in the second benchmark.
 :::
