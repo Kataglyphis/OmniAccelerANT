@@ -111,6 +111,6 @@ echo "=== Browser check: an explicit ObservANT address over http, mixed content,
 bash scripts/linux/check-web-browser.sh --remote
 
 echo "=== The page ObservANT serves, for its packages of every architecture ==="
-omni_observant_page build/web build/observant-web third_party/OxidANT/resources/models/models.lock
+omni_observant_page build/web build/observant-web
 
 echo "=== Web build completed successfully ==="

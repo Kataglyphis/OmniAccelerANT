@@ -117,11 +117,15 @@ void main() {
   });
 
   testWidgets(
-    'Android has no model for images and no speech, so neither shows',
+    'Android detects in pictures and has no speech, so only Images joins',
     (tester) async {
       debugDefaultTargetPlatformOverride = TargetPlatform.android;
       await _pump(tester, aiPlaygroundRoute);
-      expect(_offered(tester), <AiMode>[AiMode.chat, AiMode.agent]);
+      expect(_offered(tester), <AiMode>[
+        AiMode.chat,
+        AiMode.agent,
+        AiMode.images,
+      ]);
       debugDefaultTargetPlatformOverride = null;
     },
   );

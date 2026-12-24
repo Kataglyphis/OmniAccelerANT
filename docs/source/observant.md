@@ -43,7 +43,8 @@ Everything is plain HTTP on port 8080.
 | `/visits` | JSON: every visit of the last 30 days, newest first, as `[arrival, stay in seconds]` |
 | `/snapshot.jpg` | The latest picture with its boxes |
 | `/arrival.jpg`, `/arrival.mp4` | The last arrival's picture and 10 s video. `?t=<arrival time>` picks one of the last five, else `404` |
-| `/settings` | `GET` reads; `POST` as JSON changes `rotate` (0, 90, 180, 270), `score` (0.05 to 0.95), `name`, `ignore` and `classes` |
+| `/settings` | `GET` reads; `POST` as JSON changes `rotate` (0, 90, 180, 270), `score` (0.05 to 0.95), `name`, `ignore`, `classes` and `device` |
+| `/devices` | What the model can run on here: the CPU and each graphics card, with its name, and why one does not load. The first answer can take seconds |
 | `/webrtc-ws` | The stream's signalling, for at most `max_viewers` tabs (8) |
 
 **Who may ask**

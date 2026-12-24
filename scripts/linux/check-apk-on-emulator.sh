@@ -7,11 +7,12 @@ package=""
 # Two failing sources may each wait 15 s (gstreamer_native.cpp's wait_for_state) before videotestsrc plays.
 seconds=45
 detect_seconds=120
+detect_photo=""
 # shellcheck source=scripts/linux/lib/entry-options.sh
 source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/entry-options.sh"
-parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N] [--detect-seconds N]' '' \
+parse_entry_options '--apk FILE --package APPLICATION_ID [--seconds N] [--detect-seconds N] [--detect-photo FILE]' '' \
   '--apk=apk:a path' '--package=package:an application id' '--seconds=seconds:a number' \
-  '--detect-seconds=detect_seconds:a number' -- "$@"
+  '--detect-seconds=detect_seconds:a number' '--detect-photo=detect_photo:a path' -- "$@"
 
 if [ -z "$apk" ] || [ -z "$package" ]; then
   printf 'Error: --apk and --package are required\n' >&2
@@ -26,6 +27,10 @@ case "$package" in
 esac
 if [ ! -f "$apk" ]; then
   printf 'Error: no APK at %s\n' "$apk" >&2
+  exit 1
+fi
+if [ -n "$detect_photo" ] && [ ! -f "$detect_photo" ]; then
+  printf 'Error: no photo at %s\n' "$detect_photo" >&2
   exit 1
 fi
 
@@ -43,6 +48,41 @@ cleanup() {
   rm -f "$logcat"
 }
 trap cleanup EXIT
+
+# The app's own --detect-check on a photo, as the desktop packages run it; its verdict comes over logcat.
+detect_check() {
+  local photo="/data/local/tmp/${detect_photo##*/}" uid="" cats="" needed=""
+  "$adb" -s "$serial" shell am force-stop "$package"
+  # .SelfCheck is not exported: only root may start it, and for the same reason Flutter takes its arguments in a release.
+  "$adb" -s "$serial" root
+  for _ in $(seq 1 30); do
+    "$adb" -s "$serial" wait-for-device
+    uid="$("$adb" -s "$serial" shell id -u 2>/dev/null | tr -d '\r' || true)"
+    [ "$uid" != 0 ] || break
+    sleep 1
+  done
+  [ "$uid" = 0 ] || fail "adb has no root on ${serial} (uid '${uid}'), so nothing may start ${package}/.SelfCheck"
+  "$adb" -s "$serial" push "$detect_photo" "$photo"
+  "$adb" -s "$serial" shell chmod 644 "$photo"
+  "$adb" -s "$serial" logcat -c
+  "$adb" -s "$serial" logcat -v threadtime > "$logcat" 2>/dev/null &
+  logcat_pid=$!
+  "$adb" -s "$serial" shell am start -n "${package}/.SelfCheck" --esal dart_entrypoint_args "--detect-check,${photo}"
+  for _ in $(seq 0 "$detect_seconds"); do
+    ! grep -q 'Detect check' "$logcat" || break
+    sleep 1
+  done
+  kill "$logcat_pid" 2>/dev/null || true
+  wait "$logcat_pid" 2>/dev/null || true
+  logcat_pid=""
+  read -r cats needed < <(sed -nE 's/.*Detect check: ([0-9]+) cat.*at least ([0-9]+) required.*/\1 \2/p' "$logcat") || true
+  if [ -z "$cats" ] || [ "$cats" -lt "$needed" ]; then
+    printf -- '--- logcat, the check'"'"'s lines, last 40\n' >&2
+    grep -E " flutter |Detect check|ActivityTaskManager|onnxruntime|oxidant|AndroidRuntime|Fatal signal|${package}" "$logcat" | tail -n 40 >&2 || true
+    fail "$package found '${cats:-no answer}' cat(s) in ${detect_photo##*/} within ${detect_seconds}s"
+  fi
+  printf 'Detect check: %s cat(s) in %s, at least %s required\n' "$cats" "${detect_photo##*/}" "$needed"
+}
 
 # An arm64 app reads two cores in /proc/cpuinfo here; if sysfs has more, the image's ONNX Runtime dies as it loads (TP-W5.3).
 AVD_CORES=2 android-avd.sh start
@@ -129,3 +169,4 @@ printf '%s\n' "$detection"
 printf 'OK %s stayed up %ss on %s as arm64-v8a (pid %s, %s logcat line(s) of its own, first PLAYING at %s)\n' \
   "$package" "$seconds" "$serial" "$pid" "$(awk -v p="$pid" '$3 == p' "$logcat" | wc -l)" \
   "$(awk '/play set_state\(PLAYING\): SUCCESS/ { print $2; exit }' "$logcat")"
+[ -z "$detect_photo" ] || detect_check

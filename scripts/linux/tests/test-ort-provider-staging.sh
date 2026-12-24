@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# suite-lane-only: the family image's GenAI library
 set -euo pipefail
 # shellcheck source=scripts/linux/tests/fixture-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/fixture-common.sh"

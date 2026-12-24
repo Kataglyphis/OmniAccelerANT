@@ -8,6 +8,7 @@ config="${config_dir}/observant.toml"
 # The host's autostart directory; finish-arg xdg-config/autostart:create mounts it at this path.
 entry="${HOME}/.config/autostart/${FLATPAK_ID}.desktop"
 
+# No flatpak hook runs at an uninstall, so the entry removes itself at the next sign-in once the app is gone.
 write_entry() {
   mkdir -p "$(dirname "${entry}")"
   cat > "${entry}" <<EOF
@@ -15,7 +16,7 @@ write_entry() {
 Type=Application
 Name=ObservANT
 Comment=Starts ObservANT at sign-in; its page is http://localhost:8080/
-Exec=flatpak run --command=omni-observant ${FLATPAK_ID}
+Exec=sh -c "flatpak info ${FLATPAK_ID} >/dev/null 2>&1 && exec flatpak run --command=omni-observant ${FLATPAK_ID}; rm -f ~/.config/autostart/${FLATPAK_ID}.desktop"
 X-Flatpak=${FLATPAK_ID}
 Terminal=false
 EOF

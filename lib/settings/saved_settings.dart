@@ -50,6 +50,7 @@ class SavedSettings {
     this.languageCode,
     this.webcam,
     this.browserCamera,
+    this.device,
   });
 
   /// Reads what [toJson] wrote; a missing or mistyped field is left out rather than refusing the rest.
@@ -64,6 +65,10 @@ class SavedSettings {
         : null,
     webcam: SavedDetection.fromJson(json['webcam']),
     browserCamera: SavedDetection.fromJson(json['browserCamera']),
+    device: switch (json['device']) {
+      final String device when device.isNotEmpty => device,
+      _ => null,
+    },
   );
 
   final bool? lightMode;
@@ -78,6 +83,9 @@ class SavedSettings {
   /// The web build's camera on the Stream page.
   final SavedDetection? browserCamera;
 
+  /// What the native detector runs on, for the camera and for pictures; an `inferenceDevices` name or `auto`.
+  final String? device;
+
   ThemeMode? get themeMode => switch (lightMode) {
     true => ThemeMode.light,
     false => ThemeMode.dark,
@@ -90,12 +98,14 @@ class SavedSettings {
     String? languageCode,
     SavedDetection? webcam,
     SavedDetection? browserCamera,
+    String? device,
   }) => SavedSettings(
     lightMode: lightMode ?? this.lightMode,
     colorSeed: colorSeed ?? this.colorSeed,
     languageCode: languageCode ?? this.languageCode,
     webcam: webcam ?? this.webcam,
     browserCamera: browserCamera ?? this.browserCamera,
+    device: device ?? this.device,
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -104,6 +114,7 @@ class SavedSettings {
     'language': ?languageCode,
     'webcam': ?webcam?.toJson(),
     'browserCamera': ?browserCamera?.toJson(),
+    'device': ?device,
   };
 }
 
@@ -112,9 +123,14 @@ Future<SavedSettingsController> restoreSettings(
   TextStore store, {
   required DetectionSettings webcam,
   required DetectionSettings browserCamera,
-}) async => (await SavedSettingsController.load(store))
-  ..follow(webcam, browser: false)
-  ..follow(browserCamera, browser: true);
+  ValueNotifier<String>? device,
+}) async {
+  final controller = await SavedSettingsController.load(store)
+    ..follow(webcam, browser: false)
+    ..follow(browserCamera, browser: true);
+  if (device != null) controller.followDevice(device);
+  return controller;
+}
 
 /// Keeps [settings] in its store: every change is written, one write after the other.
 class SavedSettingsController {
@@ -172,6 +188,13 @@ class SavedSettingsController {
             : s.copyWith(webcam: SavedDetection.of(detection)),
       ),
     );
+  }
+
+  /// Gives [device] the saved choice, then saves each change of it.
+  void followDevice(ValueNotifier<String> device) {
+    device
+      ..value = settings.device ?? device.value
+      ..addListener(() => update((s) => s.copyWith(device: device.value)));
   }
 
   /// [runtime] with handlers that save the brightness, colour and language before the shell applies them.

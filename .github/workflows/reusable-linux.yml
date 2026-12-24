@@ -133,7 +133,7 @@ jobs:
           path: out/${{ inputs.app-name }}-linux-${{ inputs.arch }}.tar.gz
           if-no-files-found: error
 
-      # `error` fails only when NONE of the three globs matches.
+      # `error` fails only when none of the globs matches.
       - name: Upload Linux packages
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -142,6 +142,7 @@ jobs:
           path: |
             out/*.deb
             out/*.AppImage
+            out/*.AppImage.zsync
             out/*.flatpak
           if-no-files-found: error
 

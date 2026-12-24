@@ -21,7 +21,9 @@
             Manufacturer='$(var.Manufacturer)'
             Codepage='1252'/>
 
-        <MajorUpgrade DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
+        <!-- Same version too: each build has its own product code, so a second build of one version would install beside the first. -->
+        <MajorUpgrade AllowSameVersionUpgrades='yes'
+            DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
         <MediaTemplate EmbedCab='yes'/>
 
         <StandardDirectory Id='ProgramFiles64Folder'>

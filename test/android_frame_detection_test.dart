@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
@@ -18,14 +19,16 @@ final PluginFrame _frame = PluginFrame(
   rgba: Uint8List(4 * 2 * 4),
 );
 
-DetectionBox _box(double score) => DetectionBox(
+DetectionBox _box(double score, {int classId = 0}) => DetectionBox(
   x1: 0,
   y1: 0,
   x2: 1,
   y2: 1,
   score: score,
-  classId: PlatformInt64Util.from(0),
+  classId: PlatformInt64Util.from(classId),
 );
+
+DetectionSettings _settings() => DetectionSettings(scoreThreshold: 0.4);
 
 ImageDetectionRun _run(List<DetectionBox> boxes) => ImageDetectionRun(
   boxes: boxes,
@@ -36,17 +39,20 @@ ImageDetectionRun _run(List<DetectionBox> boxes) => ImageDetectionRun(
 
 void main() {
   test('it names the APK model once, then publishes confident boxes and the engine', () async {
-    final List<String> named = <String>[];
+    var named = 0;
     final AndroidFrameDetection detection = AndroidFrameDetection(
-      modelPath: () async => '/files/models/deim_dfine_n_coco.onnx',
-      useModel: named.add,
+      settings: _settings(),
+      nameModel: () async {
+        named++;
+        return '/files/models/deim_dfine_n_coco.onnx';
+      },
       frame: () async => _frame,
       detect: (_, _) async => _run(<DetectionBox>[_box(0.9), _box(0.1)]),
       period: const Duration(hours: 1),
     );
     await detection.start();
     await detection.start();
-    expect(named, <String>['/files/models/deim_dfine_n_coco.onnx']);
+    expect(named, 1);
     expect(detection.running, isTrue);
 
     await detection.tick();
@@ -68,8 +74,8 @@ void main() {
     addTearDown(recorder.stop);
     final List<int> numbers = <int>[];
     final AndroidFrameDetection detection = AndroidFrameDetection(
-      modelPath: () async => '/m.onnx',
-      useModel: (_) {},
+      settings: _settings(),
+      nameModel: () async => '/m.onnx',
       frame: () async {
         nowUs += 10000;
         return _frame;
@@ -80,6 +86,7 @@ void main() {
         nowUs += const <int, int>{0: 900000, 1: 90000}[number] ?? 40000;
         return _run(<DetectionBox>[_box(0.9), _box(0.1)]);
       },
+      clock: () => Duration(microseconds: nowUs),
       recorder: recorder,
       period: const Duration(hours: 1),
     );
@@ -127,12 +134,81 @@ void main() {
     expect(recorder.spans.last.args['fps'], 20, reason: 'a pause is no frame');
   });
 
+  test('the class filter and the threshold apply to the next frame', () async {
+    final DetectionSettings settings = _settings();
+    final AndroidFrameDetection detection = AndroidFrameDetection(
+      settings: settings,
+      nameModel: () async => '/m.onnx',
+      frame: () async => _frame,
+      detect: (_, _) async => _run(<DetectionBox>[
+        _box(0.9),
+        _box(0.8, classId: 15),
+        _box(0.3, classId: 15),
+      ]),
+      period: const Duration(hours: 1),
+    );
+    addTearDown(detection.dispose);
+    Future<List<(int, double)>> next() async {
+      await detection.tick();
+      return <(int, double)>[
+        for (final DetectionBox box in detection.live.value.boxes)
+          (box.classId.toInt(), box.score),
+      ];
+    }
+
+    await detection.start();
+    expect(await next(), <(int, double)>[(0, 0.9), (15, 0.8)]);
+    settings.remember(classes: <int>[15]);
+    expect(await next(), <(int, double)>[(15, 0.8)]);
+    settings.remember(scoreThreshold: 0.25);
+    expect(await next(), <(int, double)>[(15, 0.8), (15, 0.3)]);
+  });
+
+  test(
+    'the live state carries the frame rate and the time per frame',
+    () async {
+      Duration now = Duration.zero;
+      var detections = 0;
+      final AndroidFrameDetection detection = AndroidFrameDetection(
+        settings: _settings(),
+        nameModel: () async => '/m.onnx',
+        frame: () async => _frame,
+        detect: (_, _) async {
+          // The model loads inside the first call.
+          now += Duration(milliseconds: detections++ == 0 ? 900 : 40);
+          return _run(const <DetectionBox>[]);
+        },
+        clock: () => now,
+        period: const Duration(hours: 1),
+      );
+      addTearDown(detection.dispose);
+      Future<(double?, double?)> next() async {
+        await detection.tick();
+        final FrameDetections live = detection.live.value;
+        // Up to the next beat of the app's half second.
+        now += const Duration(milliseconds: 460);
+        return (live.fps, live.ms);
+      }
+
+      await detection.start();
+      expect(await next(), (null, null), reason: 'it waited for the model');
+      expect(await next(), (null, 40), reason: 'one frame is no rate yet');
+      expect(await next(), (2, 40));
+
+      detection.stop();
+      now += const Duration(minutes: 1);
+      await detection.start();
+      expect(await next(), (null, 40), reason: 'a pause is no slow frame');
+      expect(await next(), (2, 40));
+    },
+  );
+
   test(
     'a start whose model call throws shows the error and does not tick',
     () async {
       final AndroidFrameDetection detection = AndroidFrameDetection(
-        modelPath: () async => throw StateError('no controller'),
-        useModel: (_) {},
+        settings: _settings(),
+        nameModel: () async => throw StateError('no controller'),
         frame: () async => _frame,
         detect: (_, _) async => _run(const <DetectionBox>[]),
       );
@@ -146,8 +222,8 @@ void main() {
   test('an APK without a detector says so and does not tick', () async {
     var frames = 0;
     final AndroidFrameDetection detection = AndroidFrameDetection(
-      modelPath: () async => null,
-      useModel: (_) => fail('no model to name'),
+      settings: _settings(),
+      nameModel: () async => null,
       frame: () async {
         frames++;
         return _frame;
@@ -167,8 +243,8 @@ void main() {
       final Completer<ImageDetectionRun> slow = Completer<ImageDetectionRun>();
       var detects = 0;
       final AndroidFrameDetection detection = AndroidFrameDetection(
-        modelPath: () async => '/m.onnx',
-        useModel: (_) {},
+        settings: _settings(),
+        nameModel: () async => '/m.onnx',
         frame: () async => _frame,
         detect: (_, _) {
           detects++;
@@ -193,8 +269,8 @@ void main() {
       PluginFrame? next;
       final Completer<ImageDetectionRun> run = Completer<ImageDetectionRun>();
       final AndroidFrameDetection detection = AndroidFrameDetection(
-        modelPath: () async => '/m.onnx',
-        useModel: (_) {},
+        settings: _settings(),
+        nameModel: () async => '/m.onnx',
         frame: () async => next,
         detect: (_, _) => run.future,
         period: const Duration(hours: 1),

@@ -183,7 +183,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageDetectionNativeHint.
   ///
   /// In en, this message translates to:
-  /// **'Choose an image file. It stays on this computer: the Rust core detects here.'**
+  /// **'Choose an image file. It stays on this device: the Rust core detects here.'**
   String get imageDetectionNativeHint;
 
   /// No description provided for @imageDetectionFileType.
@@ -965,6 +965,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Frame rate'**
   String get cameraFrameRate;
+
+  /// No description provided for @cameraRunsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'The model runs on'**
+  String get cameraRunsOn;
+
+  /// No description provided for @cameraRunsOnHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic lets ObservANT decide. The picture keeps streaming while the model moves.'**
+  String get cameraRunsOnHelp;
+
+  /// No description provided for @cameraDeviceAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get cameraDeviceAutomatic;
+
+  /// No description provided for @cameraDeviceFind.
+  ///
+  /// In en, this message translates to:
+  /// **'Find what this camera\'s computer offers; it can take some seconds'**
+  String get cameraDeviceFind;
+
+  /// No description provided for @cameraDeviceSwitching.
+  ///
+  /// In en, this message translates to:
+  /// **'Switching …'**
+  String get cameraDeviceSwitching;
+
+  /// Under the device menu on the Camera page; the reason is ObservANT's own English text.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen device does not work here, so the model runs on another one: {reason}'**
+  String cameraDeviceFailed(String reason);
+
+  /// A device this package knows but the camera's computer cannot run; the reason is ObservANT's own English text.
+  ///
+  /// In en, this message translates to:
+  /// **'Not usable here: {device}. {reason}'**
+  String cameraDeviceRefused(String device, String reason);
+
+  /// No description provided for @cameraDevicesUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera did not answer with its devices'**
+  String get cameraDevicesUnknown;
 
   /// No description provided for @cameraDetection.
   ///
@@ -2321,12 +2369,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Detection is off: {reason}'**
   String streamDetectionOff(String reason);
-
-  /// No description provided for @streamDetectionEngine.
-  ///
-  /// In en, this message translates to:
-  /// **'{engine} · {count} found'**
-  String streamDetectionEngine(String engine, int count);
 
   /// No description provided for @streamDetectionNoModel.
   ///

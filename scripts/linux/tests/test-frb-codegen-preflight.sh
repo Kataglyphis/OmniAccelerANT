@@ -6,6 +6,8 @@ set -euo pipefail
 # shellcheck source=scripts/linux/tests/fixture-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/fixture-common.sh"
 repo="$(fixture_root)"
+FAKE_CARGO_EXPAND="$(sed -n "s/^CARGO_EXPAND_VERSION='\(.*\)'$/\1/p" "$repo/third_party/OxidANT/scripts/linux/frb-codegen.sh")"
+export FAKE_CARGO_EXPAND
 fixture_workdir
 mkdir -p "$work/bin" "$work/repo/scripts/linux" "$work/repo/third_party/OxidANT/src" "$work/repo/lib/src/rust" \
   "$work/repo/third_party/OxidANT/scripts/linux" "$work/repo/third_party/ANTfrastructure/linux/scripts/01-core"
@@ -57,7 +59,7 @@ esac
 FAKE
 cat > "$work/bin/cargo" <<'FAKE'
 #!/usr/bin/env bash
-if [[ "$1" == expand ]]; then echo 'cargo-expand 1.0.127'; exit 0; fi
+if [[ "$1" == expand ]]; then echo "cargo-expand ${FAKE_CARGO_EXPAND}"; exit 0; fi
 [[ "$1" == metadata ]]
 [[ ${FAKE_METADATA_FAIL:-0} != 1 ]]
 FAKE

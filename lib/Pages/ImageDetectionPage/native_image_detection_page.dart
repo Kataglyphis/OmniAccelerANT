@@ -9,12 +9,14 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 
-/// Still-image detection in the desktop app: a picture chosen in the system's file dialog, through the Rust core's `detectRgbaOn`.
+/// Still-image detection in the native apps: a picture chosen in the system's file dialog, through the Rust core's `detectRgbaOn`.
 class NativeImageDetectionPage extends StatefulWidget {
   const NativeImageDetectionPage({
     super.key,
@@ -44,8 +46,9 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
   String? _engine;
   String? _error;
   bool _busy = false;
-  // The picker's device; empty keeps the default device.
-  String _device = '';
+
+  /// The camera's device too: one choice for both pages.
+  WebcamControl get _control => WebcamControl.instance;
 
   /// Detects in the picture [source] hands over; none, or a failure, keeps the last one and its boxes.
   Future<void> _detectFrom(Future<Uint8List?> Function() source) async {
@@ -65,7 +68,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
         final detect = widget.detect;
         final ImageDetection found = await (detect != null
             ? detect(image)
-            : detectImageNatively(image, device: _device));
+            : detectImageNatively(image, device: _control.device));
         engine = found.engine;
         shown = (
           image: image,
@@ -78,6 +81,8 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
                 ),
         );
       }
+    } on NoApkDetector {
+      error = l10n.streamDetectionNoModel;
     } on Object catch (e) {
       error = l10n.imageDetectionFailed('$e');
     }
@@ -134,8 +139,9 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
             ExecutionProviderPicker(
               providers: ExecutionProviders.instance,
               offered: (p) => p.detectorDevices,
-              value: _device,
-              onChanged: (value) => setState(() => _device = value),
+              value: _control.device,
+              onChanged: (value) =>
+                  setState(() => _control.remember(device: value)),
               label: l10n.deviceNav,
               probeTooltip: l10n.epProbe,
               enabled: !_busy,

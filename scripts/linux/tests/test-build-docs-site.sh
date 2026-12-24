@@ -65,8 +65,7 @@ copied="$(grep -nx 'cp -R build/web "${APP_DIR}"' "${script}" | cut -d: -f1)"
 mirrored="$(grep -nx 'omni_web_app_mirror "${APP_DIR}" "${MODELS_LOCK}" "${TEXT_MODELS_LOCK}"' "${script}" | cut -d: -f1)"
 t_assert_eq "$((copied + 2))" "${mirrored:-none}" "the mirror runs right after the copy, which would delete an earlier models/"
 t_assert_ok grep -qxF '    --model "${models_lock}" "$(locked_model_name "${models_lock}")" \' <<<"${mirror_body}"
-# TP-W8.10: the board's package carries the same mirror, so its page has what /app/ has.
-t_assert_ok grep -qx '  omni_web_app_mirror "${out}" "${models_lock}" scripts/web/text-models.lock || return 1' "${lib}"
+t_assert_eq 0 "$(grep -c '^  *omni_web_app_mirror ' "${lib}")" "ObservANT's page hides the pages that would use the mirror, so its packages go without"
 
 t_case "the playground's browser models are mirrored in the same call, SmolLM2 first, unpacked from their lock with their release's texts"
 t_assert_ok grep -qx 'TEXT_MODELS_LOCK="scripts/web/text-models.lock"' "${script}"

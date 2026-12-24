@@ -1,0 +1,7 @@
+# What the finished APK may ask for, plugins included; scripts/linux/check-apk-identity.sh fails the Android lane on any difference.
+# The Stream page's camera.
+android.permission.CAMERA
+# The AI page's endpoint.
+android.permission.INTERNET
+# androidx.core's own guard for receivers inside the app; no other app and no user sees it.
+org.kataglyphis.omniaccelerant.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

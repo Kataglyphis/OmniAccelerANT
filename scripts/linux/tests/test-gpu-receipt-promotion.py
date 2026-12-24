@@ -408,6 +408,26 @@ class OwnerReceiptTests(unittest.TestCase):
         self.assertIn("artifact-ids: ${{ steps.hand.outputs.artifact-id }}", promote)
 
 
+class ReleaseConditionTests(unittest.TestCase):
+    """A release needs every lane and every receipt; only a dry run, which publishes nothing, goes without the receipts."""
+
+    def test_only_a_dry_run_skips_the_receipts(self):
+        text = (WORKFLOWS / "release.yml").read_text(encoding="utf-8")
+        promote, release = text.split("\n  gpu-promote:\n", 1)[1].split("\n  release:\n", 1)
+        self.assertIn("\n    if: ${{ !inputs.dry-run }}\n", promote)
+        needs = release.split("needs: [", 1)[1].split("]", 1)[0].split(", ")
+        condition = release.split("    if: >-\n", 1)[1].split("    permissions:\n", 1)[0]
+        self.assertIn("!cancelled()", condition)
+        lanes = [need for need in needs if need != "gpu-promote"]
+        self.assertGreaterEqual(len(lanes), 8)
+        for lane in lanes:
+            self.assertIn(f"&& needs.{lane}.result == 'success'", condition)
+        self.assertIn(
+            "&& (needs.gpu-promote.result == 'success' || (inputs.dry-run && needs.gpu-promote.result == 'skipped'))",
+            condition)
+        self.assertEqual(condition.count("||"), 1)
+
+
 class WorkflowNamingTests(unittest.TestCase):
     """release.yml must ask for exactly the names the candidate workflows and the intake upload."""
 

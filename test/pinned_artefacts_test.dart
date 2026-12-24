@@ -187,6 +187,13 @@ void main() {
     }, reason: '$module: the variant table moved');
   });
 
+  test('the Windows program keeps the name of its settings folder', () {
+    // path_provider builds %APPDATA%\\<CompanyName>\\<ProductName> from these two; a new name loses settings and models.
+    final String resource = _read('windows/runner/Runner.rc');
+    expect(resource, contains(r'VALUE "CompanyName", "com.example" "\0"'));
+    expect(resource, contains(r'VALUE "ProductName", "omni_accelerant" "\0"'));
+  });
+
   test('the browser database keeps its name and path', () {
     // Renaming either opens an empty database in every visitor's browser and orphans the old one.
     expect(omniIndexedDbName, 'kataglyphis_inference_engine');

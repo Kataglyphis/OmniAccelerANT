@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="console-application">
+  <id>@APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>ObservANT</name>
+  <summary>Turn a computer or Raspberry Pi with a camera into a cat spotter for your network</summary>
+  <summary xml:lang="de">Macht aus Rechner oder Raspberry Pi mit Kamera einen Katzenmelder fürs Heimnetz</summary>
+  <description>
+    <p>ObservANT shows a camera's live picture as a web page in your own network and draws a box around every object it
+      watches, cats unless you choose something else. It notes each visit with a photo and a short video.</p>
+    <p xml:lang="de">ObservANT zeigt das Livebild einer Kamera als Webseite im eigenen Netz und zeichnet einen Rahmen um alles,
+      worauf es achtet, ab Werk Katzen. Jeden Besuch hält es mit Foto und kurzem Video fest.</p>
+    <p>The detection runs on the device itself, and no picture leaves your network. Any browser in the network opens the
+      page, on port 8080 of the device.</p>
+    <p xml:lang="de">Die Erkennung läuft auf dem Gerät selbst, und kein Bild verlässt das eigene Netz. Jeder Browser im Netz
+      öffnet die Seite, auf Port 8080 des Geräts.</p>
+  </description>
+  <launchable type="desktop-id">@DESKTOP_ID@</launchable>
+  <provides>
+    <binary>omni-observant</binary>
+  </provides>
+  <developer id="de.jonasheinle">
+    <name>Kataglyphis</name>
+  </developer>
+  <url type="homepage">https://github.com/Kataglyphis/OmniAccelerANT</url>
+  <url type="help">https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant.md</url>
+  <url type="bugtracker">https://github.com/Kataglyphis/OmniAccelerANT/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <url type="details">https://github.com/Kataglyphis/OmniAccelerANT/releases/tag/v@VERSION@</url>
+    </release>
+  </releases>
+</component>

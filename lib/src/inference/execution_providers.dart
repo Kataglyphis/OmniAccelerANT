@@ -5,16 +5,33 @@ import 'package:omni_accelerant/src/rust/api/text.dart' as text;
 /// The device a webcam session takes unless the viewer names one: the core picks DirectML, then the CPU, on Windows.
 const String autoDevice = 'auto';
 
-/// How a device or GenAI provider is written for people; an unknown name shows as the core wrote it.
-String executionProviderLabel(String name) => switch (name) {
-  'cpu' => 'CPU',
-  'cuda' => 'CUDA',
-  'directml' || 'dml' => 'DirectML',
-  'migraphx' => 'MIGraphX',
-  'xnnpack' => 'XNNPACK',
-  'dnnl' => 'oneDNN',
-  _ => name,
-};
+/// How a device or GenAI provider is written for people; `cuda:1` is `CUDA 1`, and an unknown name shows as the core wrote it.
+String executionProviderLabel(String name) {
+  final int colon = name.indexOf(':');
+  if (colon > 0) {
+    final String provider = executionProviderLabel(name.substring(0, colon));
+    return '$provider ${name.substring(colon + 1)}';
+  }
+  return switch (name) {
+    'cpu' => 'CPU',
+    'cuda' => 'CUDA',
+    'directml' || 'dml' => 'DirectML',
+    'migraphx' => 'MIGraphX',
+    'xnnpack' => 'XNNPACK',
+    'dnnl' => 'oneDNN',
+    _ => name,
+  };
+}
+
+/// A device as a list shows it: what it is, its card where the driver names one, and the provider that runs it.
+/// `GPU · NVIDIA GeForce RTX 2080 (DirectML)`; a [kind] that is the whole name, as the plain CPU, stands alone.
+String deviceLabel(String name, {String kind = '', String? adapter}) {
+  final String provider = executionProviderLabel(name);
+  final String what = kind.toUpperCase();
+  final String card = adapter?.trim() ?? '';
+  if (what.isEmpty || what == provider) return provider;
+  return card.isEmpty ? '$what ($provider)' : '$what · $card ($provider)';
+}
 
 /// The bridge's probe of what this package loads on this host, run once on request: with a GPU stack it takes seconds.
 class ExecutionProviders extends ChangeNotifier {
@@ -55,6 +72,16 @@ class ExecutionProviders extends ChangeNotifier {
     for (final d in _devices ?? const <onnx.InferenceDevice>[])
       if (!d.loads) d,
   ];
+
+  /// [name] as a list shows it, with its card once the probe knows it.
+  String label(String name) {
+    for (final d in _devices ?? const <onnx.InferenceDevice>[]) {
+      if (d.name == name) {
+        return deviceLabel(name, kind: d.kind, adapter: d.adapter);
+      }
+    }
+    return executionProviderLabel(name);
+  }
 
   /// GenAI's names for the devices that load; `null` until [probe].
   List<String>? get textProviders => _text;
@@ -150,7 +177,7 @@ class _ExecutionProviderPickerState extends State<ExecutionProviderPicker> {
   // An empty name is the core's default device, as `auto` is: both read as the automatic choice.
   String _name(String value) => value == autoDevice || value.isEmpty
       ? widget.autoLabel
-      : executionProviderLabel(value);
+      : widget.providers.label(value);
 
   @override
   Widget build(BuildContext context) {
@@ -193,7 +220,7 @@ class _ExecutionProviderPickerState extends State<ExecutionProviderPicker> {
           Tooltip(
             message: <String>[
               for (final d in refused)
-                '${executionProviderLabel(d.name)}: ${d.reason ?? ''}',
+                '${providers.label(d.name)}: ${d.reason ?? ''}',
             ].join('\n'),
             child: const Padding(
               padding: EdgeInsets.all(8),

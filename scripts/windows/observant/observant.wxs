@@ -21,7 +21,9 @@
             Manufacturer='$(var.Manufacturer)'
             Codepage='1252'/>
 
-        <MajorUpgrade DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
+        <!-- Same version too: each build has its own product code, so a second build of one version would install beside the first. -->
+        <MajorUpgrade AllowSameVersionUpgrades='yes'
+            DowngradeErrorMessage='A newer version of [ProductName] is already installed. Setup will now exit.'/>
         <MediaTemplate EmbedCab='yes'/>
 
         <StandardDirectory Id='ProgramFiles64Folder'>
@@ -38,8 +40,11 @@
             <Component Id='Exe' Bitness='always64'>
                 <File Id='exe0' Name='kataglyphis_observant.exe' Source='$(var.ExeSource)' KeyPath='yes'>
                     <!-- Bound to the exe, not to ports, so http_port and the ICE range follow observant.toml; IgnoreFailure keeps a host without the firewall service installable. -->
-                    <fw:FirewallException Id='ObservANTFirewall' Name='$(var.ProductName)' Scope='localSubnet' IgnoreFailure='yes'
-                        Description='ObservANT page and its WebRTC media, for browsers on the local network'/>
+                    <fw:FirewallException Id='ObservANTFirewallDomain' Name='$(var.ProductName) (domain networks)' Profile='domain' Scope='localSubnet'
+                        IgnoreFailure='yes' Description='ObservANT page and its WebRTC media, for browsers on the local network'/>
+                    <!-- One rule per profile, since WiX takes one; on a public network, such as a cafe's Wi-Fi, no rule opens the page. -->
+                    <fw:FirewallException Id='ObservANTFirewallPrivate' Name='$(var.ProductName) (private networks)' Profile='private' Scope='localSubnet'
+                        IgnoreFailure='yes' Description='ObservANT page and its WebRTC media, for browsers on the local network'/>
                 </File>
             </Component>
         </DirectoryRef>
@@ -47,9 +52,9 @@
         <DirectoryRef Id='ApplicationProgramsFolder'>
             <Component Id='StartMenu' Bitness='always64'>
                 <Shortcut Id='StartMenuObservANT' Name='ObservANT' Description='Starts ObservANT; its page is http://localhost:8080/'
-                    Target='[!exe0]' WorkingDirectory='APPLICATIONFOLDER' Show='minimized'/>
+                    Target='[!exe0]' WorkingDirectory='APPLICATIONFOLDER' Show='minimized' Icon='ObservANT.ico'/>
                 <Shortcut Id='StartMenuPage' Name='ObservANT page' Description='Opens ObservANT in the browser'
-                    Target='[WindowsFolder]explorer.exe' Arguments='http://localhost:8080/'/>
+                    Target='[WindowsFolder]explorer.exe' Arguments='http://localhost:8080/' Icon='ObservANT.ico'/>
                 <RemoveFolder Id='RemoveStartMenuFolder' On='uninstall'/>
                 <RegistryValue Root='HKLM' Key='Software\Kataglyphis\ObservANT' Name='StartMenu' Type='integer' Value='1' KeyPath='yes'/>
             </Component>
@@ -59,7 +64,7 @@
         <StandardDirectory Id='StartupFolder'>
             <Component Id='StartAtLogon' Bitness='always64'>
                 <Shortcut Id='StartupObservANT' Name='$(var.ProductName)' Description='Starts ObservANT at logon'
-                    Target='[!exe0]' WorkingDirectory='APPLICATIONFOLDER' Show='minimized'/>
+                    Target='[!exe0]' WorkingDirectory='APPLICATIONFOLDER' Show='minimized' Icon='ObservANT.ico'/>
                 <RegistryValue Root='HKLM' Key='Software\Kataglyphis\ObservANT' Name='StartAtLogon' Type='integer' Value='1' KeyPath='yes'/>
             </Component>
         </StandardDirectory>
@@ -82,6 +87,9 @@
 
         <SetProperty Id='ARPINSTALLLOCATION' Value='[APPLICATIONFOLDER]' After='CostFinalize'/>
         <Property Id='ARPHELPLINK' Value='https://github.com/Kataglyphis/OmniAccelerANT'/>
+        <!-- The runner's icon file, built from the repo logo: Apps and features and the shortcuts show it. -->
+        <Icon Id='ObservANT.ico' SourceFile='$(var.IconFile)'/>
+        <Property Id='ARPPRODUCTICON' Value='ObservANT.ico'/>
 
         <ui:WixUI Id='WixUI_FeatureTree'/>
         <!-- Welcome goes straight to the feature tree; order 99 beats the extension's own license-dialog rows. -->
