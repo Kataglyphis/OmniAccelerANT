@@ -32,7 +32,7 @@ Describe 'Wait-Healthz' {
 }
 
 Describe 'Get-InstallTrace' {
-    It 'names a rule the installer left, and not the one Windows wrote itself' {
+    It 'names a rule the installer left, and not the one Windows wrote itself' -Skip:(-not $IsWindows) {
         InModuleScope 'WindowsMsiUpgrade.Common' {
             Mock Test-Path { $false }
             Mock Get-Service { [pscustomobject]@{ Status = 'Running' } }
