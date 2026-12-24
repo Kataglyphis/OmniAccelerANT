@@ -39,8 +39,9 @@ env -u KATAGLYPHIS_ORT_DEVICE -u KATAGLYPHIS_ONNX_BACKEND bash -c 'check "$@"' _
 env -u KATAGLYPHIS_ONNX_BACKEND KATAGLYPHIS_ORT_DEVICE=cpu bash -c 'check "$@"' _ "$work/cuda.so" cpu '<unset>'
 env -u KATAGLYPHIS_ONNX_BACKEND KATAGLYPHIS_ORT_DEVICE=CUDA bash -c 'check "$@"' _ "$work/cuda.so" CUDA ort
 env -u KATAGLYPHIS_ONNX_BACKEND KATAGLYPHIS_ORT_DEVICE=MiGraphX bash -c 'check "$@"' _ "$work/migraphx.so" MiGraphX ort
+env -u KATAGLYPHIS_ONNX_BACKEND KATAGLYPHIS_ORT_DEVICE=cuda:1 bash -c 'check "$@"' _ "$work/cuda.so" cuda:1 ort
 env KATAGLYPHIS_ORT_DEVICE=cuda KATAGLYPHIS_ONNX_BACKEND=tract bash -c 'check "$@"' _ "$work/cuda.so" cuda tract
-for invalid in migraphx typo ''; do
+for invalid in migraphx typo cuda: cuda:x cuda1 cpu:1 migraphx:1 ''; do
   fixture_refuses_logged "$work/invalid.log" 'Unsupported KATAGLYPHIS_ORT_DEVICE for this GPU package:' \
     "Unsupported device '$invalid' unexpectedly succeeded" \
     env -u KATAGLYPHIS_ONNX_BACKEND KATAGLYPHIS_ORT_DEVICE="$invalid" bash -c 'check "$@"' _ "$work/cuda.so" "$invalid" '<unset>'

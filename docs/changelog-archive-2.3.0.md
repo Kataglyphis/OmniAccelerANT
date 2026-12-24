@@ -3,6 +3,14 @@
 Every change between 2.2.1 (2026-10-18) and 2.3.0, newest first, as it was written down at the time. What changed for
 users is in the [changelog](../CHANGELOG.md).
 
+## 2026-12-24 — a GPU package starts on the card you name
+
+- `KATAGLYPHIS_ORT_DEVICE=cuda:1` and `directml:1` work in the GPU packages. They stopped the app before, although the
+  app's own list offers each card.
+- The install page says what a GPU package needs on Windows too: NVIDIA's asks for CUDA and cuDNN. It no longer calls
+  the RTX 20xx unsupported; the CUDA build has had kernels for it since 7 November.
+- `sqlite3` 3.9.4, with ANTfrastructure's pin of its web build.
+
 ## 2026-12-24 — the owner's details come from the Kataglyphis profile
 
 - The app reads name, links, photo and skills from `third_party/Kataglyphis/profile/`, as the website does. Its own
