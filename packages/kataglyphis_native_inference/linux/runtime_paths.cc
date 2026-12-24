@@ -51,6 +51,18 @@ std::string module_directory()
     return path.substr(0, slash);
 }
 
+#ifdef KATAGLYPHIS_DEFAULT_ORT_DEVICE
+// Whether `device` is the package's provider, or one card of it such as cuda:1.
+bool is_package_device(const std::string &device)
+{
+    const std::string provider = KATAGLYPHIS_DEFAULT_ORT_DEVICE;
+    if (device == provider) { return true; }
+    const std::string prefix = provider + ":";
+    return device.size() > prefix.size() && device.compare(0, prefix.size(), prefix) == 0
+           && device.find_first_not_of("0123456789", prefix.size()) == std::string::npos;
+}
+#endif
+
 void configure_bundle_paths()
 {
 #ifdef KATAGLYPHIS_DEFAULT_ORT_DEVICE
@@ -61,14 +73,12 @@ void configure_bundle_paths()
         for (char &character : normalized_device) {
             if (character >= 'A' && character <= 'Z') { character += 'a' - 'A'; }
         }
-        if (normalized_device != "cpu" && normalized_device != "auto"
-            && normalized_device != KATAGLYPHIS_DEFAULT_ORT_DEVICE) {
+        const bool package_device = is_package_device(normalized_device);
+        if (normalized_device != "cpu" && normalized_device != "auto" && !package_device) {
             std::fprintf(stderr, "Unsupported KATAGLYPHIS_ORT_DEVICE for this GPU package: %s\n", device);
             std::exit(EXIT_FAILURE);
         }
-        if (normalized_device == "cuda" || normalized_device == "migraphx") {
-            set_if_present("KATAGLYPHIS_ONNX_BACKEND", "ort");
-        }
+        if (package_device) { set_if_present("KATAGLYPHIS_ONNX_BACKEND", "ort"); }
     }
 #endif
     const std::string dir = module_directory();

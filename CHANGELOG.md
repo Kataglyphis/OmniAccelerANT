@@ -7,14 +7,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ### 2026-12-24 — the app wears the kataglyphis-theme
 
-- The app has the look of the family's slides: the brand's own colours, square parts and large titles, from
-  ANThology's `kataglyphisTheme`. The video frame, the detection boxes and the charts are square too, and
-  `test/square_corners_test.dart` keeps it that way.
-
-### 2026-12-24 — the docs site builds again
-
-- The web build's licence list names the files of the Kataglyphis profile. The list's test suite now runs on every pull
-  request and fails when `pubspec.yaml` ships a folder that the list does not cover.
+- The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
+  screen's button and the cookie notice. `test/square_corners_test.dart` keeps the Dart side that way.
 
 ## 2.3.0+6 — 2026-12-24
 
@@ -37,6 +31,7 @@ Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.
 
 - **Questions about the visits.** A language model answers from the visit list, on the Stream page or over `/ask`.
 - **Choose what the detection runs on** from its Camera page, without a restart.
+- **No work without a camera.** The model rests until one is back, which saves two busy processor cores.
 - **Safer updates.** A board goes back to the version before when the new one does not come up healthy.
 
 ### Packages
