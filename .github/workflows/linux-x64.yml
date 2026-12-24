@@ -101,6 +101,9 @@ jobs:
           bash scripts/linux/tests/test-frb-codegen-preflight.sh
           python3 scripts/linux/tests/test-frb-codegen-real-git.py
 
+      - name: The web build's licence list covers every asset the app ships
+        run: python3 scripts/licenses/tests/test_web_license_inventory.py
+
   # Tier 1's one config, as x64 release runs every app test; no needs: on lint, so a finding cannot skip tests; flat `with:` for -CheckParity.
   build:
     permissions:
