@@ -3,6 +3,7 @@
 
 import argparse
 import contextlib
+import functools
 import importlib
 import json
 import platform
@@ -27,7 +28,7 @@ PLUGIN_SESSION = {
 }
 CAT, SURE = 15, 0.4
 SETTLE, EVERY = 6, 1
-COLUMNS = ("model", "build", "onnx_runtime", "cores", "threads", "ms", "ms_p95", "ms_min", "ms_max", "runs", "watts", "joules", "celsius", "cats", "core_numbers")
+COLUMNS = ("model", "build", "onnx_runtime", "cores", "threads", "ms", "ms_p95", "ms_min", "ms_max", "runs", "watts", "joules", "celsius", "cats", "core_numbers", "other_cores")
 
 
 # The board brings NumPy, Pillow and SpacemiT's packages, so a static import fails the strict Python lane.
@@ -180,6 +181,8 @@ def main() -> int:
     parser.add_argument("--plugin", default="", help="SpacemiT's libonnxruntime_ep_spacemit.so, for an unchanged ONNX Runtime from 1.31.1 on")
     parser.add_argument("--plug", default="", help="the address of a Tasmota plug that feeds the board, for its watts")
     parser.add_argument("--csv", help="also add the rows to this file")
+    quiet_board = importlib.import_module("quiet_board")
+    quiet_board.add_options(parser)
     parser.add_argument("--provider-only", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.provider_only:
@@ -195,8 +198,9 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as work:
         picture = f"{work}/input.npy"
         np.save(picture, np.ascontiguousarray(load_picture(args.picture), dtype=np.float32))
-        for names, command in commands(args, picture):
-            row = names | measure(command, args.plug)
+        for names, command in quiet_board.in_rounds(list(commands(args, picture)), args.rounds):
+            result, load = quiet_board.on_quiet_board(functools.partial(measure, command, args.plug), args.busy, args.patience)
+            row: dict = names | (result or {"error": f"other programs used {load} cores"}) | {"other_cores": load}
             found = next((len(earlier["cats"]) for earlier in rows if "cats" in earlier), len(row.get("cats", [])))
             row["other"] = len(row.get("cats", [])) != found
             rows.append(row)

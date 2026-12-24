@@ -18,7 +18,7 @@ C++ plugin bridges frames to a Flutter texture through its `knt_push_frame` C AB
 | `firmware/` | `esp32-s3` (Rust companion), `esp32-s3-eye` (camera, with `rust_protocol`), `esp32-s3-probe`; each its own crate ([esp32.md](docs/source/esp32.md)) |
 | `scripts/linux/`, `scripts/windows/` | Thin wrappers over hub drivers, plus this repo's glue |
 | `scripts/licenses/vendor/llguidance/` | `parser` and `toktrie` manifests: the licence inventory's input, never built |
-| `third_party/` | The submodules `ANTfrastructure`, `OxidANT` (the Rust core) and `ANThology` (the shared Dart package) |
+| `third_party/` | The submodules `ANTfrastructure`, `OxidANT` (the Rust core), `ANThology` (the shared Dart package) and `Kataglyphis` (the owner's details) |
 
 Packages and crates: `kataglyphis_native_inference`, `rust_builder`, `omni-esp32s3`, `omni_esp32_eye_proto`,
 `omni-esp32s3-probe`, `llguidance`, `toktrie`.
@@ -39,9 +39,8 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
 
 ## 3. Critical invariant: submodule pins
 
-- Build only against the recorded gitlinks of `third_party/ANTfrastructure`, `third_party/OxidANT` and
-  `third_party/ANThology`; `git submodule update --checkout --recursive` restores them. A wanted drift moves
-  the gitlink and fixes the fallout in the same change.
+- Build only against the recorded gitlinks under `third_party/`; `git submodule update --checkout --recursive`
+  restores them. A wanted drift moves the gitlink and fixes the fallout in the same change.
 - For the newest code, run the hub's `git-sync-branches.sh`, then commit the gitlinks innermost repo first
   ([adopting § every checkout on its branch](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#putting-every-checkout-on-its-branch)).
 - `submodule-pins.yml` checks each checkout against its gitlink and each gitlink against its remote.

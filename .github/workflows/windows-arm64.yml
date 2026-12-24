@@ -54,9 +54,9 @@ jobs:
         with:
           persist-credentials: false
 
-      # ANThology is a pub path dependency; the hub pins Flutter and carries the arch gate; the Dart tests read OxidANT's Cargo.toml.
+      # ANThology is a pub path dependency; the hub pins Flutter and carries the arch gate; the app bundles the profile of Kataglyphis; the Dart tests read OxidANT's Cargo.toml.
       - name: Submodules the app build reads
-        run: git submodule update --init --depth 1 third_party/ANThology third_party/ANTfrastructure third_party/OxidANT
+        run: git submodule update --init --depth 1 third_party/ANThology third_party/ANTfrastructure third_party/Kataglyphis third_party/OxidANT
 
       - name: Read pinned Python version
         id: python
@@ -196,9 +196,9 @@ jobs:
         with:
           persist-credentials: false
 
-      # ANThology is a pub path dependency; the hub pins Flutter and carries the arch gate; the Dart tests read OxidANT's Cargo.toml.
+      # ANThology is a pub path dependency; the hub pins Flutter and carries the arch gate; the app bundles the profile of Kataglyphis; the Dart tests read OxidANT's Cargo.toml.
       - name: Submodules the app build reads
-        run: git submodule update --init --depth 1 third_party/ANThology third_party/ANTfrastructure third_party/OxidANT
+        run: git submodule update --init --depth 1 third_party/ANThology third_party/ANTfrastructure third_party/Kataglyphis third_party/OxidANT
 
       - name: Flutter (the image's version)
         run: |

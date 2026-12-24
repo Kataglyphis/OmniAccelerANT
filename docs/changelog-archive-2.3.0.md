@@ -3,6 +3,19 @@
 Every change between 2.2.1 (2026-10-18) and 2.3.0, newest first, as it was written down at the time. What changed for
 users is in the [changelog](../CHANGELOG.md).
 
+## 2026-12-24 — the owner's details come from the Kataglyphis profile
+
+- The app reads name, links, photo and skills from `third_party/Kataglyphis/profile/`, as the website does. Its own
+  copy is gone; it had drifted and still listed React and Node.js. Change a detail there, then bump the submodule here.
+
+## 2026-12-24 — the K3's benchmarks build their own parts and wait for a quiet board
+
+- `k3-plugin.sh` builds SpacemiT's plugin and `k3-models.sh` fetches the three language models, both by revision and
+  checksum. `k3-ai-cores.sh` measures the plugin with `PLUGIN_FOLDER`.
+- An unplugged webcam kept two cores busy, and a benchmark took that for a slow chip: 690 ms instead of 228. The K3
+  scripts now wait until other programs use less than one core and repeat a disturbed run.
+- `--rounds` repeats all settings in random order. Two new data files hold the repetition of 24 December.
+
 ## 2026-12-24 — choose the accelerator, card by card
 
 - OxidANT lists every graphics card as a device of its own, with its name: `directml`, `directml:1`, `cuda:1`. The Stream
