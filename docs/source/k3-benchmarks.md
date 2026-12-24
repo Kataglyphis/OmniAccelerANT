@@ -25,6 +25,7 @@ Each table on both pages comes from a CSV file:
 | [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day |
 | [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
+| [k3-llm-agent-lookup.csv](data/k3-llm-agent-lookup.csv) | The same questions to the newer agent, which looks everything up |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
 | [k3-llm-speed.csv](data/k3-llm-speed.csv) | Reading or writing with a model: tokens per second and energy |
 
@@ -151,6 +152,26 @@ Qwen3 4B answered the 26 questions to ObservANT again, with and without the scra
 - An answer takes 25 % less time and 20 % less energy with it. The board draws 25 W instead of 24 W.
 - The right answers differ by one, and that is noise.
 
+### The agent that looks everything up
+
+The agent above got a summary of the last seven days with every question. The models took it for the whole log, and
+did not look up the other days. The newer agent gives them only the camera's name and the date, so they must call a tool:
+
+| Model | Cores | Right answers | Time per question | Energy per question |
+| --- | --- | --- | --- | --- |
+| Qwen3 4B | A100+TCM | 26 of 26 | 16 s | 392 J |
+| Qwen3.5 2B | A100+TCM | 21 of 26 | 9 s | 210 J |
+| LFM2.5 8B-A1B | A100+TCM | 13 of 26 | 12 s | 318 J |
+| Qwen3 4B | A100 | 26 of 26 | 21 s | 539 J |
+| Qwen3.5 2B | A100 | 21 of 26 | 9 s | 205 J |
+| LFM2.5 8B-A1B | A100 | 13 of 26 | 15 s | 396 J |
+
+- Qwen3 4B gets every answer right and needs a third less time than the agent before it. It reads less text now.
+- 26 of 26 is a little lucky. In both questions that compare two days, the day named first is the right one.
+- On a PC the same model got 52 of 52 right on two other invented logs. The agent of the first table got 42.
+- Qwen3.5 2B gains a few answers. LFM2.5 8B-A1B gains nothing: in between, another version of the agent had 19 with it.
+  It keeps calling tools until its turns are over, or writes the call as text. Use Qwen3 4B for this agent.
+
 ### Time to the first token
 
 The wait before the first word is the time to read what the model does not know yet. This is llama.cpp's own log for
@@ -162,8 +183,8 @@ Qwen3 4B on the A100 cores with the scratch memory:
 | The same question, one minute later | 31 | 2.4 s |
 | "Rename this camera to Garden." right after it | 11 | 0.9 s |
 
-This run used an agent that sends the current minute with the question and not in front of the tools. OxidANT does not
-have this change yet. Its agent reads about 1000 tokens again whenever the minute changes, and that takes 14 s.
+This run used an agent that sends the current minute with the question and not in front of the tools. An agent with the
+minute in front reads about 1000 tokens again whenever it changes, and that takes 14 s. The newest one sends no clock.
 
 The slides hold a recording of three prompts to the same agent, right after a first run of them. It wrote 8.6 tokens/s:
 
@@ -209,15 +230,30 @@ takes one to four minutes:
 For the X100 cores, start it with `nice -n 10 ./k3-llama-server.sh X100`, as in the table above. The live camera needs
 the same cores, and `nice` lets it go first.
 
-Then ask the questions in a second shell. The agent is newer than release 2.2.1, so `OBSERVANT` names your
-[own build](observant-packaging.md#build):
+Then ask the questions. The agent is newer than release 2.3.0, so build it on the PC first. `k3-observant.sh` puts it
+beside the installed ObservANT, whose libraries it uses, and changes nothing there:
 
 ```bash
-OBSERVANT=./observant ./agent.sh http://127.0.0.1:8391 --model "Qwen3 4B" --cores A100 --csv agent.csv
+scripts/linux/observant/bench/k3-observant.sh BOARD bench/observant
+```
+
+In a second shell on the board, `OBSERVANT` names that build:
+
+```bash
+OBSERVANT=observant/observant ./agent.sh http://127.0.0.1:8391 --model "Qwen3 4B" --cores A100 --csv agent.csv
 ```
 
 `agent.sh` starts a second ObservANT with the invented log, without a camera, and stops it at the end. The questions
 change settings, so `agent_bench.py` refuses an ObservANT without this log. The camera in use stays as it is.
+
+One command asks all three models, on each kind of cores that you name. `+TCM` adds the scratch memory:
+
+```bash
+OBSERVANT=observant/observant ./k3-agent.sh models agent.csv A100+TCM A100 X100
+```
+
+`BENCH_LOG=1` invents another log, and so does every other number. Compare two versions of the agent on several logs: with
+one log alone, a few answers more or fewer are chance.
 
 The tool calls come from a checkout of OrchestrANT, for example on a PC with an SSH tunnel to port 8391:
 
@@ -241,4 +277,4 @@ Only the scripts that start with `k3` need a K3. `agent.sh` asks any ObservANT t
 API. `coco_accuracy.py` scores any detector with this input and output. `plug_power.py` measures any command.
 
 `test-k3-bench.py` runs the benchmarks against fake llama.cpp programs, a fake plug and a fake ObservANT. It does not
-cover `coco_accuracy.py`, `k3-ai-cores.sh`, `k3-llama.sh` and `k3-plugin.sh`.
+cover `coco_accuracy.py`, `k3-ai-cores.sh`, `k3-llama.sh`, `k3-observant.sh` and `k3-plugin.sh`.

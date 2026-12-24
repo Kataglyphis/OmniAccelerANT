@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — the K3's agent answers all 26 questions
+
+- **ObservANT's agent looks everything up.** OxidANT #190 gives the model no summary of the last days any more. On the K3
+  Qwen3 4B answers 26 of 26 questions, 19 before. `docs/source/data/k3-llm-agent-lookup.csv` has every answer, and
+  [the page](docs/source/k3-benchmarks.md#the-agent-that-looks-everything-up), the slides and the video script show it.
+- `k3-observant.sh` builds this checkout's ObservANT for a riscv64 board on a PC and puts it beside the installed one.
+- `k3-agent.sh` asks all three models with one command. `BENCH_LOG` invents another visit log, to compare two agents on
+  more than one.
+
 ### 2026-12-24 — the app wears the kataglyphis-theme
 
 - The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
