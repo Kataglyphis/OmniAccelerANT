@@ -43,10 +43,10 @@ docs/source/getting-started.md | avg-sentence | 13.7
 docs/source/getting-started.md | long-share | 4.7
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 2.0
-docs/source/install.md | avg-sentence | 14.0
-docs/source/install.md | long-share | 1.8
-docs/source/install.md | ids-per-k | 2.0
-docs/source/install.md | bold-per-k | 21.0
+docs/source/install.md | avg-sentence | 13.0
+docs/source/install.md | long-share | 0.0
+docs/source/install.md | ids-per-k | 1.0
+docs/source/install.md | bold-per-k | 20.0
 docs/source/observant-windows.md | avg-sentence | 18.4
 docs/source/observant-windows.md | long-share | 13.8
 docs/source/observant-windows.md | ids-per-k | 5.8

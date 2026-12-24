@@ -128,16 +128,17 @@ The packages above run inference on the CPU, and those for Windows also on the g
 | NVIDIA | CUDA: `omni-accelerant-nvidia_<version>_amd64.deb`, `omni-accelerant-nvidia-<version>-x86_64.AppImage`, `omni-accelerant-nvidia-linux-x64.tar.gz` | CUDA: `omni-accelerant-<version>-windows-x64-nvidia.msi`, `.msix` |
 | AMD | MIGraphX: the same names with `-amd` | DirectML: the same names with `-amd` |
 
-- **On Windows, try the standard package first.** It already runs on any DirectX 12 card through DirectML and needs
-  nothing but the driver.
+- On Windows, try the standard package first. It already runs on any DirectX 12 card through DirectML. It needs only the
+  driver.
 - **They come with releases from 2.3.0.** A release takes one only after a run by hand on a matching card
-  ([GPU receipts](gpu-packages.md#gpu-receipts)). Packages from a workflow run are named `unverified-omni-…`; CI has
+  ([GPU receipts](gpu-packages.md#gpu-receipts)). Packages from a workflow run are named `unverified-omni-…`. CI has
   proved only their CPU path.
-- **The NVIDIA packages need CUDA and cuDNN on the computer**, on Linux and on Windows, beside the driver. Without them
-  the app names the first missing library and still runs on the CPU. The versions are in the hub's
+- The NVIDIA packages need CUDA and cuDNN on the computer, on Linux and on Windows. The versions are in the hub's
   [§ *A GPU package's host runtime*](../../third_party/ANTfrastructure/docs/linux-accelerator-images.md#a-gpu-packages-host-runtime).
-- **The AMD package for Linux needs ROCm** (`libmigraphx_c.so.3`, `libamdhip64.so.7`). The one for Windows uses DirectML
-  and needs only the driver. No GPU package is a flatpak, and Linux arm64 has none for NVIDIA (owner, 2026-11-30).
+  Without them the app names the first missing library. It still runs on the CPU.
+- The AMD package for Linux needs ROCm (`libmigraphx_c.so.3`, `libamdhip64.so.7`). The one for Windows uses DirectML and
+  needs only the driver.
+- No GPU package is a flatpak. Linux arm64 has none for NVIDIA (owner, 2026-11-30).
 - **The default device is the variant's.** `KATAGLYPHIS_ORT_DEVICE` takes `cpu`, `auto` or the
   variant's own provider (`cuda`, `migraphx`, `directml`). CUDA and DirectML also take a card's number, as in `cuda:1`. Any
   other value stops the app with a message that names the setting. A device you choose in the app comes first. On a card the CUDA build
