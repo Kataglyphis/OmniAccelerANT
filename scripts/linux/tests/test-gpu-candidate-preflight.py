@@ -44,6 +44,10 @@ class CandidatePreflightTests(unittest.TestCase):
             "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs",
             'root_variable: "ORT_AMDGPU_EP_ROOT",',
         )
+        self.write(
+            "third_party/OxidANT/crates/inference/src/ort_plugin.rs",
+            "pub const CUDA: PluginLibrary = PluginLibrary {",
+        )
         base = "third_party/ANTfrastructure/linux/scripts/"
         self.write(
             base + "06-packaging/ort-runtime-bundle.sh",
@@ -194,6 +198,11 @@ class CandidatePreflightTests(unittest.TestCase):
         plugin = "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs"
         for relative, contents, message in (
             (plugin, "no plugin row", "ORT_AMDGPU_EP_ROOT"),
+            (
+                "third_party/OxidANT/crates/inference/src/ort_plugin.rs",
+                "pub use crate::ort_plugin_eps::MIGRAPHX;",
+                "CUDA: PluginLibrary",
+            ),
             (
                 packaging + "ort-runtime-bundle.sh",
                 "ort_host_runtime_needed()\nort_assert_no_bundled_host_runtime()",

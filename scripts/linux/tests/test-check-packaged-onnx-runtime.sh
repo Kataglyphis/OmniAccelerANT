@@ -18,7 +18,9 @@ STUB
 fixture_stub "$work/appimage" <<'STUB'
 [[ $# == 1 && "$1" == --onnx-check && ${APPIMAGE_EXTRACT_AND_RUN:-} == 1 ]]
 if [[ ${KATAGLYPHIS_ORT_DEVICE:-} == cuda ]]; then
-  echo 'ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register: Failed to load library libonnxruntime_providers_cuda.so with error: libcublasLt.so.13: cannot open shared object file: No such file or directory' >&2
+  module="$TMPDIR/appimage_extracted_0123456789abcdef0123456789abcdef/usr/lib/omni-accelerant-nvidia/lib/libonnxruntime_providers_cuda.so"
+  [[ ${BAD_CUDA:-} != outside ]] || module=/host/lib/libonnxruntime_providers_cuda.so
+  echo "ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register: $module: Failed to load library $module with error: libcublasLt.so.13: cannot open shared object file: No such file or directory" >&2
   exit 1
 fi
 runtime="$TMPDIR/appimage_extracted_0123456789abcdef0123456789abcdef/usr/lib/omni-accelerant-nvidia/lib/libonnxruntime.so"
@@ -59,26 +61,32 @@ fixture_stub "$work/nvidia/omni_accelerant" <<'STUB'
 printf '%s\n' "${KATAGLYPHIS_ORT_DEVICE:-}" >> "$DEVICES_SEEN"
 if [[ ${KATAGLYPHIS_ORT_DEVICE:-} == cuda ]]; then
   missing=libcublasLt.so.13
+  module="$(realpath "${BASH_SOURCE[0]%/*}")/lib/libonnxruntime_providers_cuda.so"
+  refused="$module: Failed to load library $module"
   case "${BAD_CUDA:-}" in
     ran) exit 0 ;;
     silent) echo 'ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register' >&2; exit 1 ;;
     shipped) missing=libonnxruntime_providers_shared.so ;;
+    # The old way of loading names no path, and fails on a real card as well.
+    in-tree) refused='Failed to load library libonnxruntime_providers_cuda.so' ;;
+    outside) refused='/host/lib/libonnxruntime_providers_cuda.so: Failed to load library' ;;
   esac
-  echo "ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register: Failed to load library libonnxruntime_providers_cuda.so with error: $missing: cannot open shared object file: No such file or directory" >&2
+  echo "ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register: $refused with error: $missing: cannot open shared object file: No such file or directory" >&2
   exit 1
 fi
-[[ ${KATAGLYPHIS_ORT_DEVICE:-} == cpu ]]
+[[ ${KATAGLYPHIS_ORT_DEVICE:-} == cpu || ${KATAGLYPHIS_ORT_DEVICE:-} == auto ]]
 printf 'calling init: %s\n' "${BASH_SOURCE[0]%/*}/lib/libonnxruntime.so" > "$LD_DEBUG_OUTPUT.fixture"
 STUB
 chmod +x "$work/nvidia/omni_accelerant"
 export DEVICES_SEEN="$work/devices"
 : > "$DEVICES_SEEN"
 bash "$check" bundle "$work/nvidia" > "$work/nvidia-bundle.log"
-[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu cuda ' ]] || { echo 'The NVIDIA bundle was not asked for cpu and cuda' >&2; exit 1; }
+[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu cuda auto ' ]] || { echo 'The NVIDIA bundle was not asked for cpu, cuda and auto' >&2; exit 1; }
 grep -Fq 'names the missing host library libcublasLt.so.13' "$work/nvidia-bundle.log"
-for fault in ran silent shipped; do
+for fault in ran silent shipped in-tree outside; do
   fixture_refuses_quiet "NVIDIA bundle accepted a $fault CUDA refusal" env BAD_CUDA=$fault bash "$check" bundle "$work/nvidia"
 done
+fixture_refuses_quiet 'NVIDIA AppImage accepted an outside CUDA refusal' env BAD_CUDA=outside bash "$check" appimage "$work/appimage" omni-accelerant-nvidia
 
 # An AMD package: after the CPU run, the named device must be refused through the package's own plugin module and auto must run.
 # shellcheck source=scripts/linux/lib/gpu-script-common.sh

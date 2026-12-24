@@ -114,6 +114,8 @@ names the ONNX Runtime it loads into with `ORT_LIB_LOCATION` while configuring t
 | `cuda` | `:latest-nvidia` | `/usr/local/lib/onnxruntime-gpu/lib` | `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so` |
 | `migraphx` (x64 only) | `:latest-rocm` | `/usr/local/lib/onnxruntime-cpu/lib` | AMD's plugin module `libmigraphx-ep.so`, from `$ORT_AMDGPU_EP_ROOT/lib` |
 
+CUDA is an ONNX Runtime plugin as well: OxidANT registers `libonnxruntime_providers_cuda.so` by path, from beside the
+runtime it loaded. The file keeps its old name but has no `GetProvider` entry any more.
 The rocm image builds no GPU ONNX Runtime and no in-tree MIGraphX provider: AMD's plugin module
 loads into the CPU build, and OxidANT registers it under the name `MIGraphX`
 ([hub contract](../../third_party/ANTfrastructure/docs/consumer-image-contract.md#amds-plugin-migraphx-ep)).
@@ -167,8 +169,9 @@ the hub's `verify-gpu-packages.sh`. Artifacts are named `unverified-omni-…`; n
 
 The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
 the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by
-name. That must fail and name a missing library the package does not ship. An AMD refusal must also come
-from `ProviderUnavailable: MIGraphX failed to register: <the package's own module>`. Then `auto` must run.
+name. That must fail and name a missing library the package does not ship. The refusal must also come
+from `ProviderUnavailable: <provider> failed to register: <the package's own module>`. Then `auto` must run.
+Windows asks the same of its CUDA packages (`Test-OnnxSelfCheck.ps1`).
 A hosted runner has no card, CUDA or ROCm. So this proves the refusal and the CPU path, not the GPU. Every package check
 unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's module to the
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the

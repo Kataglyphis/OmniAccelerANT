@@ -202,7 +202,6 @@ Owned elsewhere:
 - TP-W2.4, local text on Android: OxidANT TP-W2.4 (#78); GenAI for Android in the image: hub LAI-H6 (#588). The APK
   copies the image's `libonnxruntime{,-genai}.so` beside the Rust core. `agentTabOffered` opens the Agent tab once
   `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.
-- TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308. This repo's half is done (2026-12-08):
@@ -450,13 +449,12 @@ Owned elsewhere:
   built after that should run there instead. Done when a real NVIDIA package from a `linux-gpu-candidates.yml` run
   runs on the RTX 2080 or names it. Blocked: a real NVIDIA package on the RTX 2080 (hardware).
 
-- [b] **The NVIDIA packages have not run on a GPU they support** (S, ★★★). The Linux and Windows packages are built and
-  passed on the CPU, and hosted runners have no GPU. TP-W3.2. The owner's RTX 2080 qualifies: sm_75 has been in the
-  hub's `CUDA_ARCHITECTURES` since 2026-11-07 (`linux/scripts/01-core/versions.env`); whether the published
-  `:latest-nvidia` the candidates pull carries it is unchecked. Done on that card when `compare_detector_parity.py`
-  passes against the CPU and the profile shows the provider, recorded as a TP-W3.1 receipt for the tar, DEB, AppImage,
-  MSI and MSIX; the hub's `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
-  `release.yml`'s `gpu-promote` holds every release until this and the Linux AMD check are done. Blocked: the owner's RTX 2080 (hardware).
+- [b] **The NVIDIA packages have no receipt yet** (S, ★★★). TP-W3.2. On 2026-12-25 the Linux package's ONNX Runtime and
+  CUDA plugin ran the detector on the owner's RTX 2080, in the `:latest` container under WSL with OxidANT's plugin
+  registration: every operator on CUDA, and `compare_detector_parity.py` passed against the CPU. Left: the receipts
+  for the tar, DEB, AppImage, MSI and MSIX of the release run itself, with the two commands of
+  `docs/source/gpu-packages.md`. `release.yml`'s `gpu-promote` holds every release until this and the AMD checks are
+  done. DirectML on that card passed on 2026-12-24, without a receipt. Blocked: the release run (owner).
 
 - [b] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
   for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
@@ -485,15 +483,6 @@ Owned elsewhere:
   plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
   stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
   Blocked: an AMD card with the plugin module (hardware).
-
-- [b] **CUDA still loads through the in-tree provider** (S, ★★). TP-W3.6. Owner, 2026-11-12: only AMD moves now. The hub's
-  contract says the classic CUDA append is gone on the new NVIDIA image (hub CON256 f), and the published
-  `:latest-nvidia` is still the old one. Blocked on that image and on an OxidANT pin that registers the CUDA plugin.
-  Then, here: the `cuda` row of `omni_linux_ort_modules` (`rust_builder/linux/ort-device.cmake`),
-  `select_gpu_runtime` and `require_gpu_module_set` (`scripts/linux/lib/bundle-runtime.sh`), the module list of
-  `check-gpu-image-runtime.sh`, the ONNX Runtime row of `scripts/licenses/native-components.json`, and their
-  fixtures. Done when an NVIDIA candidate builds on the new
-  image and its package checks pass.
 
 ## Open — oxidation roadmap
 

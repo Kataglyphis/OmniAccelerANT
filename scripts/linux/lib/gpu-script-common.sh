@@ -5,7 +5,8 @@ GPU_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export GPU_SCRIPT_DIR
 # The hub's ORT_AMDGPU_EP_MODULE, repeated because the clean-host job checks out no hub; test-check-packaged-onnx-runtime.sh compares the two.
 GPU_AMD_PLUGIN_MODULE=libmigraphx-ep.so
-export GPU_AMD_PLUGIN_MODULE
+GPU_NVIDIA_PLUGIN_MODULE=libonnxruntime_providers_cuda.so
+export GPU_AMD_PLUGIN_MODULE GPU_NVIDIA_PLUGIN_MODULE
 
 # gpu_die <status> <message>: stops the whole script, so call it in the main shell and not inside a substitution.
 gpu_die() {
