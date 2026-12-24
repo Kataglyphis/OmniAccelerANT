@@ -22,7 +22,9 @@ HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[0] / "observant/bench"
 sys.path[:0] = [str(HERE), str(BENCH)]
 # ty resolves no import through the path above, so a static import fails the strict Python lane.
-agent_bench, bench_table, k3_ai_cores, k3_llm, plug_test = map(importlib.import_module, ("agent_bench", "bench_table", "k3_ai_cores", "k3_llm", "test-plug-power"))
+agent_bench, bench_table, k3_ai_cores, k3_llm, quiet_board, plug_test = map(
+    importlib.import_module, ("agent_bench", "bench_table", "k3_ai_cores", "k3_llm", "quiet_board", "test-plug-power")
+)
 
 TODAY = dt.date(2026, 12, 22)
 FAKE_BENCH = """#!{python}
@@ -74,7 +76,7 @@ class WithPlug(unittest.TestCase):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.work = Path(folder.name)
-        self.plug = SteadyPlug()
+        self.plug, self.load = SteadyPlug(), 0.1
         self.more = f"http://{self.plug.address}/more"
         self.addCleanup(self.plug.server.server_close)
         self.addCleanup(self.plug.server.shutdown)
@@ -86,7 +88,7 @@ class WithPlug(unittest.TestCase):
     def run_tool(self, module: object, *arguments: str) -> tuple[int, list[dict[str, str]]]:
         table = self.work / "table.csv"
         argv = ["tool", *arguments, "--plug", self.plug.address, "--csv", str(table)]
-        with mock.patch.object(sys, "argv", argv):
+        with mock.patch.object(sys, "argv", argv), mock.patch.multiple(quiet_board, WINDOW=0, with_load=lambda run: (run(), self.load)):
             status = module.main()  # ty: ignore[missing-attribute]
         with table.open(newline="") as file:
             return status, list(csv.DictReader(file))
@@ -122,6 +124,15 @@ class LanguageModelSpeed(WithPlug):
     def test_a_program_that_fails_is_reported(self) -> None:
         status, rows = self.run_tool(k3_llm, "broken.gguf", "--build", "ours", "X100", str(self.bench), "--rest", "0")
         self.assertEqual((status, rows[0]["tokens_per_second"]), (1, ""))
+
+    def test_a_busy_board_gives_an_error_and_no_time(self) -> None:
+        self.load = 2.0
+        status, rows = self.run_tool(k3_llm, "tiny.gguf", "--build", "ours", "X100", str(self.bench), "--rest", "0", "--patience", "0")
+        self.assertEqual((status, [(row["tokens_per_second"], row["other_cores"]) for row in rows]), (1, [("", "2.0")]))
+
+    def test_every_round_leaves_its_rows(self) -> None:
+        status, rows = self.run_tool(k3_llm, "tiny.gguf", "--build", "ours", "X100", str(self.bench), "--rest", "0", "--rounds", "2")
+        self.assertEqual((status, [row["test"] for row in rows]), (0, ["read", "write"] * 2))
 
     def test_only_the_ai_cores_need_the_kernels_switch(self) -> None:
         args = argparse.Namespace(threads=8, read=512, write=128, repeats=3)
@@ -163,6 +174,43 @@ class DetectorSpeed(WithPlug):
     def test_the_plugin_needs_its_library(self) -> None:
         command = [sys.executable, str(BENCH / "k3_ai_cores.py"), "m.onnx", "--picture", "p.npy", "--runtime", "plugin, A100"]
         self.assertIn("--plugin LIBRARY", subprocess.run(command, capture_output=True, text=True, check=False).stderr)
+
+
+class QuietBoard(unittest.TestCase):
+    def test_counts_the_work_of_other_programs_and_not_its_own(self) -> None:
+        work = "import time\nwhile time.process_time() < 1: pass"
+        with mock.patch.object(quiet_board, "board_seconds", side_effect=(100.0, 104.0)), mock.patch.object(quiet_board.time, "monotonic", side_effect=(0.0, 2.0)):
+            _, load = quiet_board.with_load(lambda: subprocess.run([sys.executable, "-c", work], check=True))
+        self.assertAlmostEqual(load, 1.5, delta=0.2)
+
+    def test_reads_the_cores_that_work_and_not_those_that_wait(self) -> None:
+        self.assertEqual(quiet_board.board_seconds("cpu  100 200 300 9999 8888 10 20 70 5 5\ncpu0 1 1 1 1"), 7.0)
+
+    def test_repeats_a_disturbed_run_until_the_board_is_quiet(self) -> None:
+        loads = iter((2.0, 0.1, 0.9, 0.1, 0.2))
+        ran: list[int] = []
+        with mock.patch.object(quiet_board, "with_load", lambda run: (run(), next(loads))), mock.patch.object(quiet_board, "WINDOW", 0):
+            self.assertEqual(quiet_board.on_quiet_board(lambda: ran.append(1) or len(ran), 0.5, 60), (2, 0.2))
+
+    def test_gives_up_when_the_patience_ends(self) -> None:
+        with mock.patch.object(quiet_board, "with_load", lambda run: (run(), 2.0)), mock.patch.object(quiet_board, "WINDOW", 0):
+            self.assertEqual(quiet_board.on_quiet_board(lambda: self.fail("the board was busy"), 0.5, 0), (None, 2.0))
+
+    def test_every_round_has_every_setting_once(self) -> None:
+        order = list(quiet_board.in_rounds(list("abcdef"), 3))
+        self.assertEqual("".join(order[:6]), "abcdef")
+        self.assertEqual([sorted(order[start : start + 6]) for start in (0, 6, 12)], [list("abcdef")] * 3)
+
+
+class Models(unittest.TestCase):
+    def test_a_file_with_another_checksum_is_refused(self) -> None:
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "curl").write_text('#!/bin/sh\nfor last; do case "$last" in *.part) echo other > "$last";; esac; done\n')
+            (Path(folder) / "curl").chmod(0o755)
+            call = ["bash", str(BENCH / "k3-models.sh"), f"{folder}/models", "qwen3-4b"]
+            done = subprocess.run(call, env=os.environ | {"PATH": f"{folder}:{os.environ['PATH']}"}, capture_output=True, text=True, timeout=30, check=False)
+            self.assertNotEqual(done.returncode, 0)
+            self.assertFalse(list(Path(folder).glob("models/*.gguf")), done.stdout)
 
 
 class FakeObservant:
@@ -361,6 +409,11 @@ class Tables(unittest.TestCase):
     def test_rounds_as_people_do(self) -> None:
         self.assertEqual([bench_table.shown(value, 1) for value in ("5.85", 5.84, 9.95)], ["5.9", "5.8", "10.0"])
 
+    def test_the_table_takes_the_median_of_the_rounds(self) -> None:
+        rounds = [{"model": "m", "build": "ours", "cores": "X100", "threads": 8, "ms": ms, "joules": ""} for ms in (300, 100, 110)]
+        bench_table.append(str(self.file), k3_ai_cores.COLUMNS, rounds)
+        self.assertTrue(bench_table.print_table(str(self.file)).endswith("| m | ours | X100 | 110 ms |"))
+
     def test_a_failed_setting_stays_visible(self) -> None:
         bench_table.append(str(self.file), k3_ai_cores.COLUMNS, [{"model": "m", "build": "ours", "cores": "X100", "threads": 1, "ms": 9.5, "joules": ""}, {"model": "m", "build": "ours", "cores": "X100", "threads": 2, "error": "exit 1"}])
         self.assertTrue(bench_table.print_table(str(self.file)).endswith("| m | ours | X100 | 10 ms | failed |"))
@@ -388,7 +441,7 @@ class Tables(unittest.TestCase):
         docs = HERE.parents[2] / "docs/source"
         pages = "".join((docs / page).read_text(encoding="utf-8") for page in ("camera-performance.md", "k3-benchmarks.md"))
         files = sorted((docs / "data").glob("k3-*.csv"))
-        self.assertEqual(len(files), 8)
+        self.assertEqual(len(files), 10)
         for file in files:
             self.assertTrue(bench_table.print_table(str(file)) in pages, f"no page shows the table of {file.name}: print it with bench_table.py")
 

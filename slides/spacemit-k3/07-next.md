@@ -26,6 +26,30 @@ Sources: SpacemiT Bianbu documentation, ONNX Runtime; OxidANT and OmniAccelerANT
 The first two points are the next steps for ObservANT. SpacemiT's plugin runs on my board, also with the ONNX Runtime from my own image. Before my camera uses it, the A100 cores need a long run: another owner of this board type reports stalls after minutes of full load. My longest run took 16 minutes, with short breaks, and showed none.
 :::
 
+## llama.cpp may soon be faster with long texts {tone=soft}
+
+::: {.chart height=4.6 title="Qwen3.5 9B on the A100 cores: writing, tokens per second (higher is better)"}
+| Text so far | With the change | Today |
+| --- | --- | --- |
+| None | 4.3 | 4.3 |
+| 2048 tokens | 4.2 | 2.7 |
+| 8192 tokens | 3.8 | 1.3 |
+:::
+
+::: {.points columns=3 height=2.4}
+- [**Up to 2.9 times as fast**]{.accent} The AI cores get quicker code for the part that looks back at the text.
+- **Not my numbers** The developer measured them on a K3. I have not tested it yet.
+- **Fewer wrong words** Another change fixes an error that made a small model repeat itself on a K3.
+:::
+
+::: source
+Sources: ggml-org/llama.cpp, pull requests 32194 and 35658, both still open on 24 December 2026
+:::
+
+::: notes
+llama.cpp is the open-source program that runs my language models. On the slide about the writing speed you saw that a long text makes a model slow. This change works on exactly that. It helps most with models like Qwen3.5, whose attention code does not use the AI instructions today. My Qwen3.5 2B is built the same way, so I expect a gain there. For Qwen3 4B I expect less: a similar model only read faster in the developer's test. Both changes are proposals. When they are part of llama.cpp, I will update it and run the same tests again.
+:::
+
 ## Future work: where more speed may hide
 
 ::: {.points columns=3 height=3}

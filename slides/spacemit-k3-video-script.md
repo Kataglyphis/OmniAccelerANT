@@ -79,7 +79,8 @@ from the agent takes 23 seconds instead of 44.
 
 ### Three language models on the AI cores
 
-Three open models, one table. This test is without the fast memory, so the numbers are a little lower than before. Qwen3
+Three open models, one table. The first six rows are without the fast memory, so the numbers are a little lower than
+before. The last two rows are with it, from another day. It helps LFM2.5 most: it reads 43 percent faster. Qwen3
 with 4 billion parameters is the most reliable one: 22 of 26 questions and 40 of 42 tool cases. Its small brother needs
 only 11 seconds for an answer, but gets more of them wrong. More about that later.
 
@@ -270,6 +271,12 @@ homework.
 The next step is clear: SpacemiT's plugin already runs with the ONNX Runtime from my image. Now the image has to bring
 it along, so that my camera can use the AI cores. Two smaller things are left: 4-bit models still crash in ONNX
 Runtime's vector code, and GitHub has no RISC-V machines. So I build the package for this board by hand.
+
+### llama.cpp may soon be faster with long texts
+
+Remember that long texts make the model slow? Help is on the way. Two changes for llama.cpp are waiting on GitHub. One
+makes writing up to 2.9 times as fast with a very long text. The other fixes wrong answers. These are not my numbers, and
+I have not tested it yet.
 
 ### Future work: where more speed may hide
 
