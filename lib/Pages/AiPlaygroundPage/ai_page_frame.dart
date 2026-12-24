@@ -18,11 +18,12 @@ const String streamRoute = '/stream';
 /// The Images page's route: off the rail, which has no room for a seventh entry on a phone.
 const String imageDetectionRoute = '/imageDetection';
 
-/// The targets that run the Images page: ORT Web in the browser, the Rust core and its fetched model on the desktop.
+/// The targets that run the Images page: ORT Web in the browser, the Rust core and the package's model elsewhere.
 const Set<AppTarget> imageDetectionTargets = <AppTarget>{
   AppTarget.web,
   AppTarget.hosted,
   AppTarget.desktop,
+  AppTarget.mobile,
 };
 
 /// Whether this build runs the Images page; elsewhere it has neither a route nor a place in the switch.

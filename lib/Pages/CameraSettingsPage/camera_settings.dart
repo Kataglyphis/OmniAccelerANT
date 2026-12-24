@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
+import 'package:omni_accelerant/Pages/CameraSettingsPage/device_chooser.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart'
     show arrivalPath, formatLastSeen;
 import 'package:omni_accelerant/Pages/StreamPage/observant_health.dart';
@@ -42,7 +43,19 @@ class ObservantSettings {
     this.ignore = const <Rect>[],
     this.classes,
     this.classesLocked = false,
+    this.device,
+    this.deviceSwitching = false,
+    this.deviceError,
   });
+
+  /// What its model should run on, `auto` or a name `GET /devices` lists; `null` for a camera that cannot choose.
+  final String? device;
+
+  /// [device] is still loading.
+  final bool deviceSwitching;
+
+  /// Why [device] does not run; the model then runs on another one.
+  final String? deviceError;
 
   /// Spots marked "not a cat"; an ObservANT camera before them sends none.
   final List<Rect> ignore;
@@ -85,6 +98,11 @@ class ObservantSettings {
             ]
           : null,
       classesLocked: json['privacy'] == 'pixelate',
+      device: json['device'] is String ? json['device'] as String : null,
+      deviceSwitching: json['device_switching'] == true,
+      deviceError: json['device_error'] is String
+          ? json['device_error'] as String
+          : null,
     );
   }
 }
@@ -116,7 +134,11 @@ class ObservantInfo {
     this.version = '',
     this.detections = const <RecentDetection>[],
     this.pixelated = false,
+    this.engine,
   });
+
+  /// What runs the model now, such as `ort on directml · yolov8n.onnx`; `null` while detection is off.
+  final String? engine;
 
   /// The privacy filter blocks out all but the detected animals; only the settings file sets it.
   final bool pixelated;
@@ -153,6 +175,7 @@ class ObservantInfo {
       camera: health.camera,
       version: health.version,
       pixelated: health.pixelated,
+      engine: health.engine,
       width: health.frameWidth,
       height: health.frameHeight,
       fps: health.frameFps,
@@ -193,6 +216,7 @@ class CameraSettingsPanel extends StatefulWidget {
     required this.fetchSettings,
     required this.saveSettings,
     required this.fetchHealthz,
+    required this.fetchDevices,
     this.preview = cameraPreview,
     this.previewInterval = const Duration(seconds: 3),
     this.detectionPicture = recentArrivalPicture,
@@ -206,6 +230,9 @@ class CameraSettingsPanel extends StatefulWidget {
 
   /// `GET /healthz`, or `null`.
   final Future<String?> Function() fetchHealthz;
+
+  /// `GET /devices`, or `null`; seconds on its first call.
+  final Future<String?> Function() fetchDevices;
 
   final Widget Function(String url) preview;
   final Duration previewInterval;
@@ -247,8 +274,9 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
         return;
       }
       setState(() => _frame++);
-      // With the picture, so "not a cat" offers the boxes it shows.
-      unawaited(_gate.run(_refreshInfo));
+      // With the picture, so "not a cat" offers the boxes it shows; a loading device reports in the settings.
+      final bool switching = _settings?.deviceSwitching ?? false;
+      unawaited(_gate.run(switching ? _load : _refreshInfo));
     });
   }
 
@@ -414,6 +442,16 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
             classes: classes,
             locked: settings.classesLocked,
             onChanged: (next) => _save({'classes': next}),
+          ),
+        ],
+        if (settings.device case final device?) ...[
+          _Heading(l10n.cameraRunsOn),
+          DeviceChooser(
+            device: device,
+            switching: settings.deviceSwitching,
+            error: settings.deviceError,
+            fetchDevices: widget.fetchDevices,
+            onChosen: (next) => _save({'device': next}),
           ),
         ],
         if (info != null) _InfoTable(info: info),
@@ -810,7 +848,10 @@ class _InfoTable extends StatelessWidget {
         (l10n.cameraResolution, '${info.width} × ${info.height}'),
       if (info.fps case final fps? when fps > 0)
         (l10n.cameraFrameRate, '$fps fps'),
-      (l10n.cameraDetection, info.inference ? l10n.cameraOn : l10n.cameraOff),
+      (
+        l10n.cameraDetection,
+        info.engine ?? (info.inference ? l10n.cameraOn : l10n.cameraOff),
+      ),
       (
         l10n.cameraPrivacy,
         info.pixelated ? l10n.cameraPrivacyPixelate : l10n.cameraPrivacyOff,

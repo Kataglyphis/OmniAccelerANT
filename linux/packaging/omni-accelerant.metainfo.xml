@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>@APP_ID@</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>OmniAccelerANT</name>
+  <summary>Detect objects in a camera picture and run AI models on your own computer</summary>
+  <summary xml:lang="de">Objekte im Kamerabild erkennen und KI-Modelle auf dem eigenen Rechner ausführen</summary>
+  <description>
+    <p>OmniAccelerANT draws a labelled box around every person, animal and thing its detection model finds in your camera
+      picture or in a photo. Everything runs on your own computer, and no picture leaves it.</p>
+    <p xml:lang="de">OmniAccelerANT zeichnet einen beschrifteten Rahmen um alles, was sein Erkennungsmodell im Kamerabild oder
+      in einem Foto findet. Alles läuft auf dem eigenen Rechner, und kein Bild verlässt ihn.</p>
+    <p>It also does:</p>
+    <p xml:lang="de">Außerdem kann es:</p>
+    <ul>
+      <li>Chat with a language model on this computer, or with any OpenAI-compatible server</li>
+      <li xml:lang="de">Mit einem Sprachmodell auf diesem Rechner oder mit jedem OpenAI-kompatiblen Server chatten</li>
+      <li>Turn a spoken clip into text</li>
+      <li xml:lang="de">Eine Sprachaufnahme in Text umwandeln</li>
+      <li>Watch and set up an ObservANT camera or an ESP32 camera board</li>
+      <li xml:lang="de">Eine ObservANT-Kamera oder ein ESP32-Kameraboard ansehen und einrichten</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">@DESKTOP_ID@</launchable>
+  <developer id="de.jonasheinle">
+    <name>Kataglyphis</name>
+  </developer>
+  <url type="homepage">https://github.com/Kataglyphis/OmniAccelerANT</url>
+  <url type="help">https://kataglyphisinferenceengine.jonasheinle.de</url>
+  <url type="bugtracker">https://github.com/Kataglyphis/OmniAccelerANT/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <caption>Two cats found in a photo</caption>
+      <caption xml:lang="de">Zwei Katzen, in einem Foto gefunden</caption>
+      <image>https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="@VERSION@" date="@DATE@">
+      <url type="details">https://github.com/Kataglyphis/OmniAccelerANT/releases/tag/v@VERSION@</url>
+    </release>
+  </releases>
+</component>

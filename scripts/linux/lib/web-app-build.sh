@@ -94,7 +94,7 @@ omni_web_app_build() {
   python3 -I scripts/licenses/web-license-inventory.py --write --app build/web || return 1
 }
 
-# omni_web_app_mirror <app> <models.lock> <text-models.lock>: /app/'s models (SmolLM2 first) and ORT Web, for the docs site and ObservANT.
+# omni_web_app_mirror <app> <models.lock> <text-models.lock>: /app/'s models (SmolLM2 first) and ORT Web, for the docs site.
 omni_web_app_mirror() {
   local app="${1:?app dir required}" models_lock="${2:?models.lock required}" text_lock="${3:?text-models.lock required}"
   python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "${app}" \
@@ -104,9 +104,9 @@ omni_web_app_mirror() {
   python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${app}"
 }
 
-# omni_observant_page <web build> <out> <models.lock>: the page an ObservANT serves; needs the tree that built it, and amd64 for ORT Web.
+# omni_observant_page <web build> <out>: the page an ObservANT serves; needs the tree that built it.
 omni_observant_page() {
-  local web="${1:?web build required}" out="${2:?output dir required}" models_lock="${3:?models.lock required}"
+  local web="${1:?web build required}" out="${2:?output dir required}"
   # Only a loader config naming enableWimp or preferWebParagraph fetches those renderers, and no browser fetches *.symbols.
   if grep -qE 'enableWimp|preferWebParagraph' < <(sed -n '/_flutter\.loader\.load(/,$p' "${web}/flutter_bootstrap.js"); then
     printf 'flutter_bootstrap.js asks for the wimp or webparagraph renderer, which this package leaves out\n' >&2
@@ -115,14 +115,12 @@ omni_observant_page() {
   rm -rf "${out}" && cp -R "${web}" "${out}" || return 1
   rm -rf "${out}/canvaskit/webparagraph" "${out}/canvaskit"/wimp.* || return 1
   find "${out}" -name '*.symbols' -delete || return 1
-  # The board's page has no HTTPS by default: the meta tag keeps its Images and AI pages off the rail.
+  # The meta tag keeps the Images and AI pages off the board's page, so no browser model or ORT Web travels with it.
   sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${out}/index.html" || return 1
   omni_is_observant_page "${out}" || {
     printf 'index.html has no <meta charset="UTF-8"> to stamp the board marker after\n' >&2
     return 1
   }
-  # TP-W8.10: /app/'s models and ORT Web, so the board's own page detects and chats offline; the licence page lists them.
-  omni_web_app_mirror "${out}" "${models_lock}" scripts/web/text-models.lock || return 1
   python3 -I scripts/licenses/web-license-inventory.py --write --app "${out}" || return 1
 }
 

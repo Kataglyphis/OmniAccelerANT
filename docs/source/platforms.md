@@ -50,6 +50,22 @@ block.
 
 `GSTREAMER_ROOT_ANDROID must be set` means that the image lost its variable. Fix the image; never set it here.
 
+### The APK's signing key
+
+Android installs an update only when the same key signed it. `android/app/release-certificate.sha256` pins the
+release key's certificate. The owner keeps the keystore, and nobody can make it again. Without it, every phone must
+uninstall the app before an update.
+
+| Who builds | What signs |
+| --- | --- |
+| CI in this repository | The release key, from the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD` |
+| A fork, or a build on a developer's machine | A debug key, so the build works and no phone takes it as an update |
+| A release (`require-release-key` in `android.yml`) | The pinned key, or the lane fails |
+
+`android-signing-files.sh` writes the secrets into files for the container. No command line and no log holds one.
+`check-apk-identity.sh` then checks the finished APK. Its signer must be the pinned one. Its name must match
+`pubspec.yaml`, and its permissions `android/app/apk-permissions.txt`.
+
 ## Raspberry Pi
 
 The camera service: [ObservANT](observant.md). The producer by hand:

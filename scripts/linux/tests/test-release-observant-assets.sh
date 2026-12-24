@@ -10,7 +10,8 @@ release="${RELEASE_ASSETS_WORKFLOW:-${repo}/.github/workflows/release.yml}"
 lane="${RELEASE_ASSETS_LANE:-${repo}/.github/workflows/web.yml}"
 
 package="$(sed -n 's/^package=//p' "${updater}")"
-downloads="$(grep -oE '[$][{]releases[}]/download/v[$][{]latest[}]/[^"]+' "${updater}" | sed 's|.*/||' | sort -u)" || :
+# download() fetches ${from}/$2, its asset argument, and ${from}/SHA256SUMS from the release's address.
+downloads="$(grep -oE 'fetch "[$][{]from[}]/[^"]+"' "${updater}" | sed 's|.*/||; s|"$||' | sort -u)" || :
 templates="$(sed -n 's/^ *asset="\(.*\)"$/\1/p' "${updater}")"
 # The architectures the ObservANT package job builds, from its matrix platforms.
 arches="$(awk '/^  [A-Za-z0-9_-]+:$/ { if (hit) exit; block = "" } { block = block $0 "\n" } /package-observant[.]sh/ { hit = 1 } END { if (hit) printf "%s", block }' "${lane}" |
@@ -25,11 +26,13 @@ t_assert_eq 'amd64 arm64' "$(printf '%s\n' "${arches}" | sort | xargs)"
 t_case 'every release download is an asset shape or the SHA256SUMS the hub publish step writes'
 while IFS= read -r name; do
   case "${name}" in
-    '${asset}'|SHA256SUMS) t_assert_ok true ;;
+    '$2'|SHA256SUMS) t_assert_ok true ;;
     *) t_assert_eq 'an asset or SHA256SUMS' "${name}" ;;
   esac
 done <<< "${downloads}"
-t_assert_contains "${downloads}" '${asset}'
+t_assert_eq '$2 SHA256SUMS' "$(printf '%s\n' "${downloads}" | xargs)"
+t_assert_ok grep -qF 'local from="${releases}/download/v$1"' "${updater}"
+t_assert_ok grep -qF 'download "${latest}" "${asset}" "${work}"' "${updater}"
 
 t_case 'release.yml expects every package the updater downloads'
 pkg_ref='${package}' ver_ref='${latest}' arch_ref='${arch}' ver='{version}'

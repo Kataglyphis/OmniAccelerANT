@@ -51,6 +51,7 @@ Future<void> _pump(
   required Future<String?> Function() fetchSettings,
   Future<bool> Function(Map<String, Object>)? save,
   Future<String?> Function()? fetchHealthz,
+  Future<String?> Function()? fetchDevices,
   Locale locale = const Locale('en'),
 }) {
   return tester.pumpWidget(
@@ -68,6 +69,7 @@ Future<void> _pump(
             fetchSettings: fetchSettings,
             saveSettings: save ?? (_) async => true,
             fetchHealthz: fetchHealthz ?? () async => _healthz,
+            fetchDevices: fetchDevices ?? () async => null,
             preview: _fakePreview,
             detectionPicture: _fakeDetection,
           ),
@@ -385,6 +387,7 @@ void main() {
                       },
                       saveSettings: cam.save,
                       fetchHealthz: () async => _healthz,
+                      fetchDevices: () async => null,
                       preview: _fakePreview,
                     ),
                   ),

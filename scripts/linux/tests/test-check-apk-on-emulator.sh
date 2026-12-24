@@ -19,7 +19,13 @@ printf 'adb %s\n' "$*" >> "${STUB_CALLS}"
 case "$1 ${2:-}" in
   "install "*) exit 0 ;;
   "logcat -c") exit 0 ;;
-  "logcat -v") printf '%b' "${STUB_LOGCAT:-}"; [ -z "${STUB_FILLER:-}" ] || seq "${STUB_FILLER}" | sed 's/^/I chatty  : line /'
+  "root "*) exit 0 ;;
+  "wait-for-device "*) exit 0 ;;
+  "push "*) exit "${STUB_PUSH_RC:-0}" ;;
+  "shell chmod") exit 0 ;;
+  "shell id") printf '%s\n' "${STUB_UID:-0}" ;;
+  "logcat -v") if grep -q ' root$' "${STUB_CALLS}"; then printf '%b' "${STUB_CHECK:-}"; exit 0; fi
+    printf '%b' "${STUB_LOGCAT:-}"; [ -z "${STUB_FILLER:-}" ] || seq "${STUB_FILLER}" | sed 's/^/I chatty  : line /'
     [ -z "${STUB_LATE:-}" ] || { sleep 2; printf '%b' "${STUB_LATE}"; } ;;
   "shell dumpsys") printf '  primaryCpuAbi=%s\n' "${STUB_ABI}" ;;
   "shell cmd") printf 'priority=0 preferredOrder=0\n%s\n' "${STUB_ACTIVITY}" ;;
@@ -48,15 +54,16 @@ python3 -I -c 'import sys, zipfile; zipfile.ZipFile(sys.argv[1], "w").writestr("
 
 # emulator [VAR=value ...]: the gate's rc on a healthy device, each VAR overriding one thing; 99 when the AVD was left running.
 emulator() {
-  local rc=0 apk="${work}/app.apk" detect=0 arg
+  local rc=0 apk="${work}/app.apk" detect=0 arg photo=()
   # The gate's own arguments, so they are read here rather than handed to env.
   for arg in "$@"; do
     [[ "$arg" == STUB_APK=* ]] && apk="${arg#STUB_APK=}"
     [[ "$arg" == DETECT_SECONDS=* ]] && detect="${arg#DETECT_SECONDS=}"
+    [[ "$arg" == DETECT_PHOTO=* ]] && photo=(--detect-photo "${arg#DETECT_PHOTO=}")
   done
   : > "${STUB_CALLS}"
   env STUB_ABI=arm64-v8a STUB_ACTIVITY="${pkg}/.MainActivity" STUB_PID=4242 STUB_LOGCAT="${healthy}" "$@" \
-    bash "$gate" --apk "${apk}" --package "$pkg" --seconds 0 --detect-seconds "${detect}" || rc=$?
+    bash "$gate" --apk "${apk}" --package "$pkg" --seconds 0 --detect-seconds "${detect}" "${photo[@]}" || rc=$?
   # Every path that started the AVD must stop it, or the next lane step inherits a running emulator.
   if grep -q '^avd start' "${STUB_CALLS}" && ! grep -q '^avd stop' "${STUB_CALLS}"; then
     printf 'the AVD was left running\n'
@@ -125,6 +132,32 @@ t_case "no launcher activity"
 t_assert_rc 1 emulator STUB_ACTIVITY='No activity found'
 t_case "the emulator does not boot"
 t_assert_rc 1 emulator STUB_BOOT_RC=1
+
+printf 'jpeg' > "${work}/two_cats.jpg"
+# checked [VAR=value ...]: a healthy run with the photo; STUB_CHECK is the self-check's own logcat.
+checked() { emulator DETECT_PHOTO="${work}/two_cats.jpg" "$@"; }
+found='I flutter : Detect check: 2 cat(s) at score 0.4 or more, at least 2 required.\n'
+t_case "the release APK finds both cats of the photo (TP-W5.10)"
+t_assert_rc 0 checked STUB_CHECK="${found}"
+t_assert_contains "$(checked STUB_CHECK="${found}" 2>&1)" 'Detect check: 2 cat(s) in two_cats.jpg'
+t_case "the photo goes through root to the alias no other app can start"
+t_assert_rc 0 grep -qF -- "shell am start -n ${pkg}/.SelfCheck --esal dart_entrypoint_args --detect-check,/data/local/tmp/two_cats.jpg" "${STUB_CALLS}"
+t_assert_rc 0 grep -qx 'adb -s emulator-5554 shell chmod 644 /data/local/tmp/two_cats.jpg' "${STUB_CALLS}"
+t_case "one cat is too few"
+t_assert_rc 1 checked STUB_CHECK='I flutter : Detect check: 1 cat(s) at score 0.4 or more, at least 2 required.\n'
+t_case "a check that fails is a failure, with its reason in the report"
+t_assert_rc 1 checked STUB_CHECK='I flutter : Detect check failed: this APK ships no detector\n'
+t_assert_contains "$(checked STUB_CHECK='I flutter : Detect check failed: this APK ships no detector\n' 2>&1)" 'ships no detector'
+t_case "a check that never answers is a failure"
+t_assert_rc 1 checked STUB_CHECK='I ActivityTaskManager: START u0\n'
+t_case "no root on the device, or a photo that does not arrive, is a failure"
+t_assert_rc 1 checked STUB_UID=2000 STUB_CHECK="${found}"
+t_assert_rc 1 checked STUB_PUSH_RC=1 STUB_CHECK="${found}"
+t_case "a photo that is not there fails before the emulator starts"
+t_assert_rc 1 emulator DETECT_PHOTO="${work}/none.jpg"
+t_assert_rc 1 grep -q '^avd start' "${STUB_CALLS}"
+t_case "the alias of the check is not exported, so no other app hands the app arguments"
+t_assert_grep "${KATAGLYPHIS_REPO_ROOT}/android/app/src/main/AndroidManifest.xml" 'android:name="\.SelfCheck" android:exported="false"'
 
 t_case "--package missing is a usage error"
 t_assert_rc 2 bash "$gate" --apk "${work}/app.apk"

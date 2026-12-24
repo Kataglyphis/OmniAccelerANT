@@ -7,6 +7,8 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/lib/script-paths.sh"
 # shellcheck source=scripts/linux/lib/antfrastructure.sh
 source "${script_dir}/../lib/antfrastructure.sh"
 source "${script_dir}/../lib/flutter-package-license.sh"
+# shellcheck source=scripts/linux/lib/package-metadata.sh
+source "${script_dir}/../lib/package-metadata.sh"
 # shellcheck source=scripts/linux/lib/bundle-runtime.sh
 source "${script_dir}/../lib/bundle-runtime.sh"
 # shellcheck source=scripts/linux/lib/cpu-floor.sh
@@ -64,7 +66,7 @@ case "$(uname -m)" in
   riscv64) deb_arch=riscv64; triplet=riscv64-linux-gnu; loader=ld-linux-riscv64-lp64d.so.1; desktop_formats=0 ;;
   *) printf 'unsupported architecture: %s\n' "$(uname -m)" >&2; exit 1 ;;
 esac
-tools=(patchelf dpkg-deb readelf ldd)
+tools=(patchelf dpkg-deb readelf ldd appstreamcli)
 [ "${desktop_formats}" = 0 ] || tools+=(appimagetool flatpak flatpak-builder)
 for tool in "${tools[@]}"; do
   command -v "${tool}" >/dev/null 2>&1 || { printf '%s not found\n' "${tool}" >&2; exit 1; }
@@ -96,11 +98,11 @@ mkdir -p "${bundle}/bin" "${bundle}/lib/gstreamer-1.0" "${bundle}/libexec" "${bu
   "${bundle}/share/doc/${package}"
 
 install -m 755 "${producer}" "${bundle}/bin/kataglyphis_observant"
-# The web lane hands over the finished page: its licence list needs the Flutter tree, and ORT Web's JS is in the amd64 image only.
+# The web lane hands over the finished page: its licence list needs the Flutter tree that built it.
 if omni_is_observant_page "${web_root}"; then
   cp -a "${web_root}" "${bundle}/web"
 else
-  (cd "${repo_root}" && omni_observant_page "${web_root}" "${bundle}/web" "${models_lock}")
+  (cd "${repo_root}" && omni_observant_page "${web_root}" "${bundle}/web")
 fi
 # Zopfli .gz beside each file the server gzips: smaller than its own gzip, and nothing to compress on the board.
 "${producer}" --precompress "${bundle}/web"
@@ -229,6 +231,11 @@ ${model_notice}
 Replace it with a model of your choice through 'model' in /etc/omni-accelerant/observant.toml.
 NOTICE
 
+# Only now: it exports the hub's version pins, which the producer's build must not see.
+antfrastructure_source linux/scripts/lib/app-packaging.sh
+app_id="org.kataglyphis.${package}"
+metainfo="${script_dir}/package/omni-observant.metainfo.xml"
+
 # --- the .deb --------------------------------------------------------------------------------
 deb="${work}/deb"
 mkdir -p "${deb}/DEBIAN" "${deb}${prefix}" "${deb}/usr/bin" "${deb}/usr/lib/systemd/system" \
@@ -244,26 +251,28 @@ for script in postinst prerm postrm; do
 done
 # observant.toml is postinst's, written once from the bundle's copy, so no upgrade asks about an edited one.
 printf '%s\n' /etc/ufw/applications.d/omni-observant > "${deb}/DEBIAN/conffiles"
-installed_kb="$(du -sk "${deb}" | cut -f1)"
 cat > "${deb}/DEBIAN/control" <<CONTROL
 Package: ${package}
 Version: ${version}
 Architecture: ${deb_arch}
-Maintainer: Kataglyphis <dev@kataglyphis.local>
+Maintainer: ${APP_PACKAGING_MAINTAINER}
 Section: video
 Priority: optional
-Installed-Size: ${installed_kb}
 Replaces: omni-accelerant-catcam
 Conflicts: omni-accelerant-catcam
-Homepage: https://github.com/Kataglyphis/OmniAccelerANT
-Description: ObservANT - camera, detection boxes (cats by default), WebRTC and its web page
- Picks the Raspberry Pi camera when one is attached, else a USB webcam, draws a
- box around every object it watches (cats unless set otherwise) and streams the
- picture to any browser on the LAN
- at http://<this-host>:8080/. Runs as the omni-observant service from boot; turn
- that off with: sudo systemctl disable --now omni-observant
+Description: camera that spots cats and shows its live picture as a web page
+ ObservANT picks the Raspberry Pi camera when one is attached, else a USB webcam,
+ draws a box around every object it watches (cats unless set otherwise) and
+ streams the picture to any browser on the LAN at http://<this-host>:8080/.
+ Runs as the omni-observant service from boot; turn that off with:
+ sudo systemctl disable --now omni-observant
  Settings: /etc/omni-accelerant/observant.toml. Firewall: sudo ufw allow OmniObservANT
 CONTROL
+# The .deb has a service and no menu entry to launch.
+sed '/<launchable /d' "${metainfo}" > "${work}/service.metainfo.xml"
+# The updater downloads with curl, and avahi answers for <host>.local. Never Depends: an older updater installs with a plain dpkg -i.
+APP_PACKAGING_METAINFO_FILE="${work}/service.metainfo.xml" APP_PACKAGING_DEB_RECOMMENDS="curl, ca-certificates, avahi-daemon" \
+  app_packaging_stage_deb_metadata "${deb}" "${package}" "${version}" "${app_id}" "${APP_PACKAGING_MAINTAINER}"
 
 mkdir -p "${out_dir}"
 deb_file="${out_dir}/${package}_${version}_${deb_arch}.deb"
@@ -281,6 +290,7 @@ if [ "${desktop_formats}" = 0 ]; then
 fi
 
 # --- the AppImage: the bundle in the foreground, or `sudo <AppImage> --install` --------------
+export APP_PACKAGING_METAINFO_FILE="${metainfo}"
 appdir="${work}/appdir"
 cp -a "${bundle}" "${appdir}"
 ln -s observant "${appdir}/AppRun"
@@ -292,6 +302,7 @@ write_desktop_entry() {
 Type=Application
 Name=ObservANT
 Comment=Camera, cat detection boxes and a WebRTC stream for any browser on the network
+Comment[de]=Kamera, Katzenerkennung und ein Livebild für jeden Browser im Netz
 Exec=$2
 Icon=$3
 Categories=AudioVideo;Video;
@@ -299,13 +310,10 @@ Terminal=true
 DESKTOP
 }
 write_desktop_entry "${appdir}/${package}.desktop" observant "${package}"
-antfrastructure_source linux/scripts/lib/app-packaging.sh
-runtime_file="$(app_packaging_appimage_runtime_file)"
+app_packaging_stage_metainfo "${appdir}/usr/share/metainfo/${app_id}.metainfo.xml" "${app_id}" "${package}.desktop" "${version}"
 appimage_file="${out_dir}/${package}-${version}-$(uname -m).AppImage"
-if ! APPIMAGE_EXTRACT_AND_RUN=1 NO_APPSTREAM=1 ARCH="$(uname -m)" \
-  appimagetool ${runtime_file:+--runtime-file "${runtime_file}"} "${appdir}" "${appimage_file}" >"${work}/appimagetool.log" 2>&1; then
+if ! app_packaging_build_appimage "${appdir}" "${appimage_file}" "${package}" "$(uname -m)" >"${work}/appimagetool.log" 2>&1; then
   cat "${work}/appimagetool.log" >&2
-  printf 'appimagetool failed for %s\n' "${appimage_file}" >&2
   exit 1
 fi
 verify_flutter_package_license "${appimage_file}" '*web/assets/NOTICES'
@@ -313,12 +321,13 @@ verify_ort_wheel_package_licenses "${appimage_file}" "${bundle}" .
 
 # The packaged runtime has no rpicam-vid, so Flatpak keeps the USB-camera entrypoint.
 package_observant_flatpak() {
-  local flatpak_id="org.kataglyphis.${package}" flatpak_work="${work}/flatpak" runtime_version flatpak_builder_rc=0
+  local flatpak_id="${app_id}" flatpak_work="${work}/flatpak" runtime_version flatpak_builder_rc=0
   mkdir -p "${flatpak_work}/files/bundle"
   cp -a "${bundle}/." "${flatpak_work}/files/bundle/"
   install -m 755 "${script_dir}/package/flatpak-omni-observant" "${flatpak_work}/files/omni-observant"
   install -m 644 "${repo_root}/images/logo.svg" "${flatpak_work}/files/${flatpak_id}.svg"
   write_desktop_entry "${flatpak_work}/files/${flatpak_id}.desktop" omni-observant "${flatpak_id}"
+  app_packaging_stage_metainfo "${flatpak_work}/files/${flatpak_id}.metainfo.xml" "${flatpak_id}" "${flatpak_id}.desktop" "${version}"
   runtime_version="$(sed -n 's/^FLATPAK_RUNTIME_VERSION=//p' "$(antfrastructure_path linux/scripts/01-core/versions.env)")"
   [ -n "${runtime_version}" ] || { printf 'no FLATPAK_RUNTIME_VERSION in the hub versions.env\n' >&2; exit 1; }
   # The image may lag the hub's pin, so fetch the runtime pair from Flathub.
@@ -341,6 +350,7 @@ modules:
       - install -Dm755 omni-observant /app/bin/omni-observant
       - install -Dm644 ${flatpak_id}.desktop /app/share/applications/${flatpak_id}.desktop
       - install -Dm644 ${flatpak_id}.svg /app/share/icons/hicolor/scalable/apps/${flatpak_id}.svg
+      - install -Dm644 ${flatpak_id}.metainfo.xml /app/share/metainfo/${flatpak_id}.metainfo.xml
     sources:
       - type: dir
         path: files
@@ -352,7 +362,7 @@ MANIFEST
     if [ "${flatpak_builder_rc}" -ne 0 ]; then printf 'flatpak-builder failed; it needs a privileged container for bubblewrap\n' >&2; fi
     exit 1
   fi
-  flatpak build-bundle "${flatpak_work}/repo" "${flatpak_work}/observant.flatpak" "${flatpak_id}"
+  app_packaging_flatpak_build_bundle "${flatpak_work}/repo" "${flatpak_work}/observant.flatpak" "${flatpak_id}"
   cp -f "${flatpak_work}/observant.flatpak" "${flatpak_file}"
   app_packaging_assert_artifact "${flatpak_file}" >/dev/null
 }

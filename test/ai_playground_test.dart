@@ -105,9 +105,14 @@ class _FakeRustApi extends Fake implements RustLibApi {
   Future<List<InferenceDevice>> crateApiOnnxInferenceDevices() async {
     probes++;
     return const <InferenceDevice>[
-      InferenceDevice(name: 'cpu', loads: true),
-      InferenceDevice(name: 'cuda', loads: false, reason: 'no CUDA driver'),
-      InferenceDevice(name: 'directml', loads: true),
+      InferenceDevice(name: 'cpu', kind: 'cpu', loads: true),
+      InferenceDevice(
+        name: 'cuda',
+        kind: 'gpu',
+        loads: false,
+        reason: 'no CUDA driver',
+      ),
+      InferenceDevice(name: 'directml', kind: 'gpu', loads: true),
     ];
   }
 

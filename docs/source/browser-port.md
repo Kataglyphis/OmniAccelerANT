@@ -12,8 +12,8 @@ family's own ONNX Runtime Web builds: DEIM detection on the Images page and Smol
 
 | Function | Native today | Web today | In the browser | Risk |
 | --- | --- | --- | --- | --- |
-| Still-image detection | Linux and Windows: the native Images page, a picture from the system's file dialog through the bridge's `detectRgba`; Android: none. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
-| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: a preview without detection | The Stream page's browser camera: `getUserMedia` frames to the worker, boxes over the video, fps and ms, and the same threshold and class filter (`lib/src/camera_view/`). `RustWebcamView` does not run on the web | Done on the Stream page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
+| Still-image detection | Linux, Windows and Android: the native Images page, a picture from the system's file dialog through the bridge's `detectRgbaOn`. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
+| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: the plugin's camera picture with the same boxes, figures, threshold and class filter ([camera-native.md](camera-native.md)) | The Stream page's browser camera: `getUserMedia` frames to the worker, boxes over the video, fps and ms, and the same threshold and class filter (`lib/src/camera_view/`). `RustWebcamView` does not run on the web | Done on the Stream page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
@@ -185,9 +185,10 @@ name, release and SHA-256, and the nodes on the build's provider out of all, fro
 A refusal stands above the picture: "Local inference is unavailable: ..." in English or German, with the worker's own
 message small under it. *Try an example* detects in a photo of two cats, so nobody needs a file.
 
-On Linux and Windows the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
-(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows), decoded by the engine and detected by the Rust core's `detectRgba` with every class, boxes at 0.4 or more. Android's switch leaves Images out: its APK has no
-model.
+In the native apps the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
+(ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows, the document picker on Android), decoded
+by the engine and detected by the Rust core's `detectRgbaOn` with every class, boxes at 0.4 or more. Android detects with
+the APK's own model and offers no device choice.
 
 ### Flutter web
 
