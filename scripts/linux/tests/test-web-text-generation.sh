@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The playground's browser model in Chrome through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256, a quota too small refused before the download; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
+# The playground's browser model in Chrome and Firefox through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256, a quota too small refused before the download; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -55,11 +55,13 @@ python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --ou
 
 failed=0
 runs=(cpu software-adapter)
+# Firefox takes the CPU build: the tiny model, then SmolLM2; Qwen3 adds only minutes there.
+[ "${OMNI_WEB_TEXT_LLM:-0}" = qwen3 ] || runs+=(firefox)
 # Advanced's WebGPU on the software adapter: the tiny model only, since SmolLM2 on SwiftShader takes minutes.
 [ "${OMNI_WEB_TEXT_LLM:-0}" != 0 ] || runs+=(forced-webgpu)
 for run in "${runs[@]}"; do
   gpu=() backend=auto
-  [ "$run" != cpu ] && gpu=(--gpu)
+  case "$run" in cpu) ;; firefox) gpu=(--firefox) ;; *) gpu=(--gpu) ;; esac
   [ "$run" = forced-webgpu ] && backend=webgpu
   node "$SCRIPT_DIR/web-text-worker.js" "$work/app" "$work/$run.json" ${gpu[@]+"${gpu[@]}"} ${tool[@]+"${tool[@]}"} --backend "$backend" --prompt "$prompt" --budget "$budget"
   node -e '
@@ -124,7 +126,7 @@ for run in "${runs[@]}"; do
       console.log(`${run}: tool round, ${r.tool.prompt_tokens} prompt tokens, ${r.tool.completion_tokens} new, ${r.tool.decode_tokens_per_s ? r.tool.decode_tokens_per_s.toFixed(1) : "?"} tok/s, call ${call ? `${call.name}(${call.arguments})` : "none"}`);
     }
     const caps = r.plan.provenance.capabilities || {};
-    if (run !== "cpu") check(caps.adapter && caps.adapter.is_fallback, "no software adapter answered, so the case proves nothing");
+    if (!["cpu", "firefox"].includes(run)) check(caps.adapter && caps.adapter.is_fallback, "no software adapter answered, so the case proves nothing");
     const files = r.requests.filter(model).length;
     console.log(`${run}: ${r.load.provenance.build} (${r.plan.provenance.reason}), ${r.plan.text.files} files, ${files} model fetches,`
       + ` ${pieces.length} streamed tokens ${JSON.stringify(text)}, ${r.round.decode_tokens_per_s ? r.round.decode_tokens_per_s.toFixed(1) : "?"} tok/s,`

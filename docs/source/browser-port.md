@@ -381,8 +381,8 @@ stays unchanged.
 - **Still images**: `scripts/linux/tests/test-web-image-detection.sh [app dir]` stages the image's ORT Web builds
   beside the built app, mirrors the model with the lock's license texts, and asks the worker to detect in
   `two_cats.jpg` through the hub check's `--worker --image`, once on the CPU build and once on JSPI on
-  SwiftShader's WebGPU. Each must find two cats at 0.4 or more, and the hub's `compare_detector_parity.py` must
-  match JSPI against CPU. The web lane runs it on amd64 after the build; on arm64 the image has no bundles and it
+  SwiftShader's WebGPU. `web-firefox-detect.js` asks the same of the image's Firefox. Each must find two cats at 0.4 or
+  more, and the hub's `compare_detector_parity.py` must match JSPI and Firefox against Chrome's CPU run. The web lane runs it on amd64 after the build; on arm64 the image has no bundles and it
   says SKIP.
 - **Text AI**: `scripts/linux/tests/test-web-text-generation.sh [app dir]` stages ORT Web beside the built app,
   packs the hub's tiny GenAI model as ModelANT packs SmolLM2 and mirrors it with the hub's `--genai`. Then
@@ -392,15 +392,16 @@ stays unchanged.
   reports progress, a chat round streams the fixture's tokens, a second turn sees the first, a cancel ends early,
   the schema `{"enum":[7]}` answers `7`, and a new worker loads from Cache Storage. Three agent runs follow: an
   approved act, a denied one, and a read tool answered without an approval. It runs once on the CPU and once with SwiftShader's
-  software adapter, where the text model must still pick the CPU build. A last run serves the mirror with one byte
+  software adapter, where the text model must still pick the CPU build. `--firefox` runs the same steps in Firefox, for the
+  tiny model and SmolLM2. A last run serves the mirror with one byte
   of `genai_config.json` changed, and the load must fail as `model-hash-mismatch`. `OMNI_WEB_TEXT_LLM=1` runs SmolLM2 from the
   real lock instead and wants `Paris`. `OMNI_WEB_TEXT_LLM=qwen3` runs Qwen3 by name, wants `Paris` and a
   `get_weather` call for Paris. Off amd64, `ORT_WEB_JS_DIR` may name the npm package's JS of the image's
   ORT version. The Dart side: `test/browser_text_test.dart` and, in Chrome, `test/text_engine_web_test.dart`.
 - **GPU proof**: a hand protocol on the owner's Windows or Intel Linux machine. It reads the adapter
   info and runs repeatedly.
-- **Browsers**: Chromium on desktop and Android with WebGPU. Safari and Firefox with WebGPU where they have
-  it, the CPU build where not, checked by a hand protocol: the image has only Chrome. JSPI needs Chrome 137,
+- **Browsers**: Chromium on desktop and Android with WebGPU. Firefox runs every page, the detector and the text model
+  in the web lane, on the CPU build. Safari and WebGPU outside Chromium need a check by hand. JSPI needs Chrome 137,
   Firefox 153 or Safari 27.
 - **Native regression**: the existing lanes stay unchanged.
 

@@ -307,10 +307,10 @@ Owned elsewhere:
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.
   Left: AMD, and why SmolLM2 is slower. Blocked on the owner's RX 9070 XT.
-- [ ] **TP-W8.2: Playwright on Chromium and Firefox** (M, ★★). The web lane runs the console capture in both
-  (`test-web-capture-engines.sh`); WebKit is out by the owner's decision (hub CON312). Left: the node suites
-  (`check-web-browser.sh`, the CDP checks) run in Chrome only, and the mobile hand check (browser port step 12) is the
-  owner's. Done when the web lane runs each suite in both.
+- [b] **TP-W8.2: the hosted app on a phone, by hand** (S, ★★). Since 2026-12-24 the web lane opens every page in Chrome and
+  Firefox and runs the detector and the text model in both. The back-off and remote ObservANT checks stay in Chrome, whose
+  DevTools they steer. WebKit is out by the owner's decision (hub CON312). Blocked on the owner: the check on a phone
+  (browser port step 12).
 - TP-W8.3, the hosted app as a PWA with a hint page: the browser port's step 13.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]] [--quota BYTES]: the app's inference worker chats in headless Chrome: with --agent first an agent run on a fake endpoint before any model loads, then plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
+// web-text-worker.js <app dir> <out.json> [--gpu] [--agent] [--model NAME [--tool-city CITY]] [--quota BYTES] [--firefox]: the app's inference worker chats in headless Chrome, or in Firefox: with --agent first an agent run on a fake endpoint before any model loads, then plan, load, a streamed round, cancel, a schema answered under llguidance, a round with a tool, agent runs and a cached reload. See docs/source/browser-port.md#tests
 'use strict';
 
 const fs = require('node:fs');
@@ -9,6 +9,7 @@ const hub = path.join(__dirname, '..', '..', '..', 'third_party', 'ANTfrastructu
 const { findChrome, launch, sleep } = require(path.join(hub, 'check-docs-sidebars.js'));
 const { WEBGPU_FLAGS } = require(path.join(hub, 'webgpu-canvas-readback.js'));
 const { serveRoutes, within, consoleLine, ISOLATION } = require(path.join(hub, 'ort-web-detector-parity.js'));
+const { runInFirefox } = require(path.join(__dirname, 'web-firefox.js'));
 
 // Runs in the page: the app's own worker, as the playground's text engine speaks to it.
 function chat(o) {
@@ -109,10 +110,11 @@ import ${JSON.stringify(o.worker)};`);
 
 async function main() {
   const [app, outFile, ...flags] = process.argv.slice(2);
-  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--agent] [--model NAME] [--tool-city CITY] [--quota BYTES]\n'); process.exit(2); }
+  if (!app || !outFile) { process.stderr.write('usage: web-text-worker.js <app dir> <out.json> [--gpu] [--backend B] [--prompt P] [--budget N] [--agent] [--model NAME] [--tool-city CITY] [--quota BYTES] [--firefox]\n'); process.exit(2); }
   const flag = (name, fallback) => { const i = flags.indexOf(name); return i >= 0 ? flags[i + 1] : fallback; };
-  const chrome = findChrome();
-  if (!chrome) { process.stderr.write('web-text-worker: no Chrome\n'); process.exit(2); }
+  const firefox = flags.includes('--firefox');
+  const chrome = firefox ? '' : findChrome();
+  if (!firefox && !chrome) { process.stderr.write('web-text-worker: no Chrome\n'); process.exit(2); }
   // Every request in order, so the report shows that no model file was asked for before loadText.
   const requests = [];
   // A fake OpenAI server, streamed as one: its first turn calls pick, every later one answers in words.
@@ -140,18 +142,24 @@ async function main() {
   const args = { worker: `${origin}/inference/inference_worker.mjs`, backend: flag('--backend', 'auto'), prompt: flag('--prompt', 'abc'),
     budget: Number(flag('--budget', '4')), model: flag('--model', ''), toolCity: flag('--tool-city', ''),
     agent: flags.includes('--agent'), quota: Number(flag('--quota', '0')) };
+  const expression = `(${chat})(${JSON.stringify(args)})`;
   let browser;
   let answer;
   try {
+    if (firefox) {
+      answer = await runInFirefox(server, expression, { headers: ISOLATION });
+      fs.writeFileSync(outFile, `${JSON.stringify({ ...answer, requests, logs }, null, 1)}\n`);
+      return;
+    }
     browser = await launch(chrome, flags.includes('--gpu') ? WEBGPU_FLAGS : ['--disable-gpu'], (m) => {
       if (m.method === 'Runtime.consoleAPICalled') logs.push(consoleLine(m.params));
     });
     await browser.send('Page.navigate', { url: `${origin}/` });
     for (let i = 0; i < 300 && !browser.loaded.length; i++) await sleep(100);
-    const reply = await browser.send('Runtime.evaluate', { expression: `(${chat})(${JSON.stringify(args)})`, awaitPromise: true, returnByValue: true }, 1800000);
+    const reply = await browser.send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true }, 1800000);
     answer = (reply.result && reply.result.result && reply.result.result.value) || { error: JSON.stringify(reply.result || reply.error) };
   } finally {
-    try { if (browser) await browser.close(); } finally { server.close(); }
+    try { if (browser) await browser.close(); } finally { server.closeAllConnections(); server.close(); }
   }
   fs.writeFileSync(outFile, `${JSON.stringify({ ...answer, requests, logs }, null, 1)}\n`);
 }

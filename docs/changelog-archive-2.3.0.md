@@ -3,6 +3,12 @@
 Every change between 2.2.1 (2026-10-18) and 2.3.0, newest first, as it was written down at the time. What changed for
 users is in the [changelog](../CHANGELOG.md).
 
+## 2026-12-24 — the browser's AI is tested in Firefox too
+
+- The web lane detects the two cats and runs the tiny model and SmolLM2 in Firefox. The boxes match Chrome's, and SmolLM2
+  answers Paris at the same speed.
+- Firefox opens every page of the app, not only seven. Both browsers take the list from `check-web-browser.sh --routes`.
+
 ## 2026-12-24 — the docs site builds again
 
 - The web build's licence list names the files of the Kataglyphis profile. The list's test suite now runs on every pull

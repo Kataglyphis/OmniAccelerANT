@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Images page's worker on two_cats.jpg in Chrome: two cats at 0.4 or more on the CPU build, nothing on a blank frame, JSPI on WebGPU within the hub's parity tolerances of it, and the photo as Chrome's camera. See docs/source/browser-port.md#tests
+# The Images page's worker on two_cats.jpg in Chrome and Firefox: two cats at 0.4 or more on the CPU build, nothing on a blank frame, JSPI on WebGPU within the hub's parity tolerances of it, and the photo as Chrome's camera. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -30,11 +30,15 @@ python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --ou
 
 # The camera view's path: the photo as a one-frame video Chrome plays as its camera, grabbed and sent by detectFrame.
 ffmpeg -loglevel error -i "$photo" -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -pix_fmt yuv420p -frames:v 1 "$work/cats.y4m"
-for build in cpu jspi camera; do
+for build in cpu jspi camera firefox; do
   source_args=(--build "$build" --image "$photo")
   [ "$build" = camera ] && source_args=(--build cpu --camera "$work/cats.y4m")
-  node "$check" --site "$work/app" --case jspi --worker inference/inference_worker.mjs "${source_args[@]}" \
-    --threshold 0.25 --out "$work/$build.json" >/dev/null
+  if [ "$build" = firefox ]; then
+    node "$SCRIPT_DIR/web-firefox-detect.js" "$work/app" "$photo" 0.25 "$work/$build.json"
+  else
+    node "$check" --site "$work/app" --case jspi --worker inference/inference_worker.mjs "${source_args[@]}" \
+      --threshold 0.25 --out "$work/$build.json" >/dev/null
+  fi
   # The comparator's format: the image's size and each detection's class, score and box.
   node -e '
     const fs = require("fs");
@@ -52,6 +56,7 @@ for build in cpu jspi camera; do
   ' "$work/$build.json" "$work/$build-detections.json" "$build"
 done
 python3 -I "$(antfrastructure_path shared/python/compare_detector_parity.py)" "$work/cpu-detections.json" "$work/jspi-detections.json"
+python3 -I "$(antfrastructure_path shared/python/compare_detector_parity.py)" "$work/cpu-detections.json" "$work/firefox-detections.json"
 # The contract's other half (TP-W1.9): a blank frame finds nothing, as the desktop's --onnx-check frame does.
 ffmpeg -loglevel error -f lavfi -i color=c=gray:s=640x480 -frames:v 1 "$work/blank.png"
 node "$check" --site "$work/app" --case jspi --worker inference/inference_worker.mjs --build cpu --image "$work/blank.png" \
