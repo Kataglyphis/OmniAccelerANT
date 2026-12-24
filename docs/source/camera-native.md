@@ -52,8 +52,9 @@ bridge; only detection metadata does.
 > reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
 > the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
 > variable when set, else DirectML, then the CPU, on Windows and the CPU elsewhere.
-> `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. DNNL is not offered until the
-> image ships `libdnnl.so.3` (hub CON191). An ObservANT camera's line shows its
+> `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. `dnnl` (oneDNN) runs in the
+> image, but no Linux package carries it. Both are slower than the plain CPU: on a Ryzen 9 5950X one picture takes
+> 30 ms on the CPU, 76 ms on XNNPACK and 788 ms on oneDNN (2026-12-25). An ObservANT camera's line shows its
 > `/healthz` `backend` and `execution_provider` in the same chip.
 >
 > **`omni_accelerant --detect-check IMAGE`** decodes the image with the engine's codecs, runs

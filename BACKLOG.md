@@ -319,10 +319,8 @@ Owned elsewhere:
 
 - [b] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP. Blocked: a Snapdragon X with DirectML and QNN (hardware).
-- [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load
-  (hub CON191; OxidANT's DNNL row). Done when camera-streaming.md names only what loads.
-      2026-12-08, the docs half: `camera-native.md` names only what loads (XNNPACK); DNNL is not offered until CON191
-      ships `libdnnl.so.3`, in source and proved by the next image build. Open: XNNPACK in the Windows chain ORT (hub CON319).
+- [b] **TP-W11.5: XNNPACK in the Windows chain ORT** (S, ★). Hub CON319 builds it in source. The docs half is done:
+  `camera-native.md` names what loads and how slow it is. Blocked on the next `:winamd64`.
 - [b] **TP-W11.6: detector variants per accelerator** (M, ★). fp16 and QDQ int8, each with a contract (ModelANT).
   Optional by decision. Blocked: the fp16 and QDQ detector exports from ModelANT; optional by decision.
 
@@ -537,15 +535,24 @@ The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hail
 - [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
   MSIs and their checksums; each later release sends the next one. Blocked on the release.
 
+## Next, after 2.3.0
+
+The owner picked these four on 2026-12-24.
+
+- [b] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
+  switch that turns the check off. Done when a test with a newer and an equal version shows and hides the line, and the
+  switch sends no request. Blocked on the 2.3.0 release.
+- [b] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
+  signed, and replaces ObservANT's own updater there. Done when a clean Ubuntu and a Pi upgrade both packages from it.
+  Blocked on the 2.3.0 release.
+- [b] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
+  there. Done when both are listed and install. Blocked on the 2.3.0 release.
+- [b] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
+  and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
+  in a test. Blocked on the 2.3.0 release.
+
 ## Ideas, for the owner to pick
 
-- **An apt repository** (M, ★★★): `apt upgrade` then brings the app and ObservANT to every Debian, Ubuntu and Raspberry Pi,
-  signed, and replaces ObservANT's own updater there.
-- **The app says when a new version is out** (S, ★★★): a line on the About page and a link to the release page, with a
-  switch to turn it off.
-- **Flathub** (M, ★★): both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is there.
-- **The fastest device by measurement** (S, ★★): a button beside the device list times each one on this computer's own
-  picture and picks the fastest.
 - **An NPU as a device** (L, ★★): the list already has a place for one. Snapdragon X through QNN is TP-W11.1; Intel and
   AMD Ryzen AI need a provider in the hub's ONNX Runtime first.
 - **Two cameras in one ObservANT** (L, ★★): the feeding trough and the living room on one computer, sharing one model.
