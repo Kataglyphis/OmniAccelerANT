@@ -271,6 +271,12 @@ The next step is clear: SpacemiT's plugin already runs with the ONNX Runtime fro
 it along, so that my camera can use the AI cores. Two smaller things are left: 4-bit models still crash in ONNX
 Runtime's vector code, and GitHub has no RISC-V machines. So I build the package for this board by hand.
 
+### llama.cpp may soon be faster with long texts
+
+Remember that long texts make the model slow? Help is on the way. Two changes for llama.cpp are waiting on GitHub. One
+makes writing up to 2.9 times as fast with a very long text. The other fixes wrong answers. These are not my numbers, and
+I have not tested it yet.
+
 ### Future work: where more speed may hide
 
 Is this the maximum? No. An 8-bit detector could be faster, if it still finds the cats. The normal cores can calculate

@@ -153,10 +153,11 @@ what the owner's goal still lacks.
   K3 spent two cores for a night on a picture that nobody films. OxidANT's `crates/observant/src/capture.rs` chooses the
   pattern. Done when `/healthz` counts no model run while `camera` is the test pattern, except on request.
 - [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
-  after 1100 tokens and 3.5 after 2600. Two ways: OxidANT keeps less of a tool's answer in the text, and `k3-llama.sh` moves
-  to a llama.cpp with ggml-org/llama.cpp#32194, which speeds up attention on these cores. Take #35658 too: it fixes wrong
-  answers in the same code. Both were open on 2026-12-24. Done when `k3_llm.py` measures at 0, 1024 and 2048 tokens of
-  text, and `agent.sh` runs again with the new build.
+  after 1100 tokens and 3.5 after 2600. OxidANT can keep less of a tool's answer in the text. For Qwen3.5 2B, move
+  `k3-llama.sh` to a llama.cpp with ggml-org/llama.cpp#32194: its author measured 1.3 to 2.9 times the writing speed for
+  Qwen3.5 9B, whose head size is 256 too. Qwen3 4B has 128, where only reading got faster, by 17 %. Take #35658 too: it
+  fixes wrong answers in the same code. Both were open on 2026-12-24. Done when `k3_llm.py` measures at 0, 1024 and 2048
+  tokens of text, and `agent.sh` runs again with the new build.
 - [ ] **A viewer costs half a K3 core** (M, ★★). ObservANT encodes the video in software, once per viewer. The K3 has a video
   unit, which the kernel offers as the V4L2 device `mvx`. It waits for hub CON375. Done when `viewer.sh` shows the lower cost.
 - [b] **The K3's watts come from an uncalibrated plug** (S, ★). It shows 295 V, so only comparisons hold. Blocked on the
