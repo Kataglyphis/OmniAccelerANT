@@ -575,7 +575,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | collection | 1.19.1 | https://pub.dev |
 | console | 4.1.0 | https://pub.dev |
 | cross_file | 0.3.5+5 | https://pub.dev |
-| csv | 8.2.0 | https://pub.dev |
+| csv | 9.0.0 | https://pub.dev |
 | cupertino_icons | 2.0.0 | https://pub.dev |
 | cupertino_ui | 1.1.8 | https://pub.dev |
 | fake_async | 1.3.3 | https://pub.dev |
