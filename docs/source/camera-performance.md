@@ -212,7 +212,7 @@ nothing: it fetches SpacemiT's packages by checksum into a temporary folder. `--
 of a [smart plug](#what-the-k3-draws).
 
 A busy board spoils a result. With an unplugged webcam ObservANT kept two cores busy. The X100 cores then needed 690 ms
-instead of 226. So each K3 script waits until other programs use less than one core. It repeats a disturbed run. The
+instead of 228. So each K3 script waits until other programs use less than one core. It repeats a disturbed run. The
 column `other_cores` names their load. `--rounds 4` repeats all settings in random order.
 
 For the accuracy, get the validation pictures and `instances_val2017.json` from [COCO](https://cocodataset.org/#download).
