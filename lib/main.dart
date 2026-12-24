@@ -35,6 +35,7 @@ import 'package:omni_accelerant/src/boot/url_options.dart';
 import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
+import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/third_party_licenses.dart';
@@ -91,6 +92,7 @@ Future<void> main([List<String> args = const <String>[]]) async {
     try {
       WidgetsFlutterBinding.ensureInitialized();
       await RustLib.init().timeout(const Duration(seconds: 20));
+      await requireApkDetector();
       final int cats = await runDetectCheck(await readSelfCheckFile(args[1]));
       finishSelfCheck(
         'Detect check: $cats cat(s) at score $detectCheckScore or more, '

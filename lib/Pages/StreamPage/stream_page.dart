@@ -8,8 +8,10 @@ import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
@@ -17,6 +19,7 @@ import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectorLabels;
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
 import 'package:omni_accelerant/Pages/StreamPage/plugin_pipeline_controller.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 // Stub on native, the WebRTC view on web.
@@ -87,7 +90,9 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   int get textureHeight => widget.webrtcSettings.texture.height;
 
   /// Android's detector on the plugin's frames (TP-W5.3); it runs while the picture plays.
-  final AndroidFrameDetection _detection = AndroidFrameDetection();
+  final AndroidFrameDetection _detection = AndroidFrameDetection(
+    settings: WebcamControl.instance,
+  );
 
   /// Android's pipeline on the plugin; no other platform plays one.
   late final PluginPipelineController _pipeline = PluginPipelineController(
@@ -95,8 +100,8 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     launchLine: (String source) => _pipelineBuilder.build(source),
   )..addListener(_pipelineChanged);
 
-  /// Class names for the boxes, read once from the Rust core when the first box is drawn.
-  late final List<String> _labels = detectorLabels();
+  /// Class names for Android's boxes and class picker; empty without the Rust core, as in a layout test.
+  List<String> _labels = const <String>[];
 
   _StartProblem? _startProblem;
   String _textureFailure = '';
@@ -131,7 +136,16 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    if (_usePluginPipeline) _loadLabels();
     textureId = _initNativeIfNeeded();
+  }
+
+  void _loadLabels() {
+    try {
+      _labels = detectorLabels();
+    } catch (error) {
+      debugPrint('Class names unavailable: $error');
+    }
   }
 
   /// Back on the screen the picture goes on, and a start the permission stopped is tried again.
@@ -333,6 +347,11 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
               _buildTextureWidget(),
               _buildPlaybackStatus(),
               _buildDetectionStatus(),
+              if (_labels.isNotEmpty)
+                DetectionControls(
+                  settings: WebcamControl.instance,
+                  labels: _labels,
+                ),
               if (developerDemos) ...<Widget>[
                 const Divider(),
                 _buildSectionTitle('GStreamer Controls'),
@@ -428,7 +447,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     ],
   );
 
-  /// The engine that detects, as the desktop chips name it, or why nothing does.
+  /// The rate, the time per frame and the engine, as under the desktop's picture, or why nothing detects.
   Widget _buildDetectionStatus() => ValueListenableBuilder<FrameDetections>(
     valueListenable: _detection.live,
     builder: (BuildContext context, FrameDetections live, _) {
@@ -446,9 +465,12 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
         );
       }
       if (live.engine.isEmpty) return const SizedBox.shrink();
-      return Text(
-        l10n.streamDetectionEngine(live.engine, live.boxes.length),
+      return DetectionStats(
         key: const Key('frame-detection'),
+        fps: live.fps,
+        ms: live.ms,
+        count: live.boxes.length,
+        engine: live.engine,
       );
     },
   );

@@ -185,7 +185,7 @@ void main() {
       final bool images = screens.getDataPagesConfig().any(
         (config) => config.getRoutingName() == imageDetectionRoute,
       );
-      expect(images, target == AppTarget.desktop);
+      expect(images, isTrue, reason: 'every native app detects in a picture');
       expect(imageDetectionAvailable(), images);
       final bool speech = screens.getDataPagesConfig().any(
         (config) => config.getRoutingName() == speechToTextRoute,

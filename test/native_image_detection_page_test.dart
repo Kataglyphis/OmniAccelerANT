@@ -6,8 +6,10 @@ import 'dart:convert';
 
 import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart';
@@ -40,6 +42,9 @@ class _Detector extends FakeDetectorLabelsApi {
   final List<(int, int, List<int>)> frames = [];
   final List<String> devices = [];
 
+  /// The models named and the detections, in the order the core got them.
+  final List<String> order = [];
+
   static final List<DetectionBox> _boxes = <DetectionBox>[
     _box(15, 0.93),
     _box(15, 0.81),
@@ -67,6 +72,7 @@ class _Detector extends FakeDetectorLabelsApi {
     required Int64List classes,
   }) {
     devices.add(device);
+    order.add('detect');
     frames.add((width, height, <int>[for (final c in classes) c.toInt()]));
     return ImageDetectionRun(
       boxes: _boxes,
@@ -75,12 +81,15 @@ class _Detector extends FakeDetectorLabelsApi {
       model: 'detector.onnx',
     );
   }
+
+  @override
+  void crateApiOnnxUseAppModel({required String path}) => order.add(path);
 }
 
 Future<void> _pumpNative(
   WidgetTester tester, {
   required FakeFileActions files,
-  required Future<ImageDetection> Function(Uint8List image) detect,
+  Future<ImageDetection> Function(Uint8List image)? detect,
   Locale locale = const Locale('en'),
 }) => pumpImagePage(
   tester,
@@ -104,6 +113,13 @@ FakeFileActions _picking(Uint8List bytes) =>
 
 void main() {
   final _Detector detector = _Detector();
+  // flutter_test's own default is Android, where a detection first asks the plugin for the APK's model.
+  final TargetPlatformVariant desktop = TargetPlatformVariant.only(
+    TargetPlatform.linux,
+  );
+  final TargetPlatformVariant android = TargetPlatformVariant.only(
+    TargetPlatform.android,
+  );
   setUpAll(() => RustLib.initMock(api: detector));
 
   testWidgets('the bridge sees the decoded frame and every class', (
@@ -122,7 +138,7 @@ void main() {
     expect(found.ms.keys, ['decode', 'run']);
     expect(detector.devices.last, '');
     expect(found.engine, 'ort on cpu · detector.onnx');
-  });
+  }, variant: desktop);
 
   testWidgets('the page names the engine that ran the picture', (tester) async {
     await _pumpNative(
@@ -175,7 +191,7 @@ void main() {
     expect(find.text('cat 93 %'), findsOneWidget);
     expect(find.text('cat 81 %'), findsOneWidget);
     expect(find.textContaining('dog'), findsNothing);
-  });
+  }, variant: desktop);
 
   testWidgets('German names the cats Katze', (tester) async {
     final ImageDetection? found = await tester.runAsync(
@@ -189,7 +205,66 @@ void main() {
     );
     await _choose(tester);
     expect(find.text('Katze 93 %'), findsOneWidget);
-  });
+  }, variant: desktop);
+
+  /// Answers the plugin's `detectorModel` with [path] for the rest of the test.
+  void apkShips(WidgetTester tester, String? path) {
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(
+      NativeInferenceChannel.channel,
+      (MethodCall call) async => call.method == 'detectorModel' ? path : null,
+    );
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(
+        NativeInferenceChannel.channel,
+        null,
+      ),
+    );
+  }
+
+  testWidgets(
+    'on Android the APK\'s model is named before the first detection, and no device is offered',
+    (tester) async {
+      apkShips(tester, '/files/models/detector.onnx');
+      detector.order.clear();
+      await _pumpNative(tester, files: _picking(_png));
+      expect(find.byKey(const Key('inference-details')), findsNothing);
+      await tester.runAsync(() async {
+        await tester.tap(find.byKey(const Key('detection-pick')));
+        while (!detector.order.contains('detect')) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      await tester.pump();
+      expect(detector.order, <String>['/files/models/detector.onnx', 'detect']);
+      expect(detector.devices.last, '');
+      expect(find.text('cat 93 %'), findsOneWidget);
+    },
+    variant: android,
+  );
+
+  testWidgets('an APK without a detector says so and detects nothing', (
+    tester,
+  ) async {
+    apkShips(tester, null);
+    detector.order.clear();
+    await _pumpNative(tester, files: _picking(_png));
+    await tester.runAsync(() async {
+      await tester.tap(find.byKey(const Key('detection-pick')));
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    await tester.pump();
+    expect(
+      find.text('This APK ships no detector, so nothing is detected'),
+      findsOneWidget,
+    );
+    expect(detector.order, isEmpty);
+  }, variant: android);
+
+  testWidgets('the desktop offers its devices', (tester) async {
+    await _pumpNative(tester, files: _picking(_png));
+    expect(find.byKey(const Key('inference-details')), findsOneWidget);
+  }, variant: desktop);
 
   testWidgets('an empty result says nothing reached the threshold', (
     tester,
@@ -286,5 +361,6 @@ void main() {
       await tester.pump();
       expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
     },
+    variant: desktop,
   );
 }

@@ -183,7 +183,7 @@ abstract class AppLocalizations {
   /// No description provided for @imageDetectionNativeHint.
   ///
   /// In en, this message translates to:
-  /// **'Choose an image file. It stays on this computer: the Rust core detects here.'**
+  /// **'Choose an image file. It stays on this device: the Rust core detects here.'**
   String get imageDetectionNativeHint;
 
   /// No description provided for @imageDetectionFileType.
@@ -2321,12 +2321,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Detection is off: {reason}'**
   String streamDetectionOff(String reason);
-
-  /// No description provided for @streamDetectionEngine.
-  ///
-  /// In en, this message translates to:
-  /// **'{engine} · {count} found'**
-  String streamDetectionEngine(String engine, int count);
 
   /// No description provided for @streamDetectionNoModel.
   ///

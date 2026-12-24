@@ -4,6 +4,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
     show Int64List;
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
+import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectRgbaOn;
 
@@ -29,7 +30,7 @@ const List<String> imageDetectionMimeTypes = <String>[
   'image/bmp',
 ];
 
-/// Decodes [encoded] and detects every class in it through the bridge's `detectRgbaOn` on [device] (empty keeps the default device); boxes under [threshold] are left out.
+/// Decodes [encoded] and detects every class in it through the bridge's `detectRgbaOn` on [device] (empty keeps the default device); boxes under [threshold] are left out. An APK without a detector ends in [NoApkDetector].
 Future<ImageDetection> detectImageNatively(
   Uint8List encoded, {
   double threshold = imageDetectionThreshold,
@@ -38,6 +39,7 @@ Future<ImageDetection> detectImageNatively(
   final Stopwatch watch = Stopwatch()..start();
   final (Uint8List rgba, int width, int height) = await decodeRgba(encoded);
   final double decodeMs = watch.elapsedMicroseconds / 1000;
+  await requireApkDetector();
   watch.reset();
   final run = detectRgbaOn(
     device: device,

@@ -57,7 +57,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get imageDetectionNativeHint =>
-      'Eine Bilddatei wählen. Sie bleibt auf diesem Rechner: Der Rust-Kern erkennt hier.';
+      'Eine Bilddatei wählen. Sie bleibt auf diesem Gerät: Der Rust-Kern erkennt hier.';
 
   @override
   String get imageDetectionFileType => 'Bilder';
@@ -1402,11 +1402,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String streamDetectionOff(String reason) {
     return 'Erkennung aus: $reason';
-  }
-
-  @override
-  String streamDetectionEngine(String engine, int count) {
-    return '$engine · $count gefunden';
   }
 
   @override

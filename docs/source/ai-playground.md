@@ -14,7 +14,7 @@ and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/
 | --- | --- | --- |
 | Chat | `/aiPlayground` | every platform |
 | Agent | `/aiPlayground` | Linux, Windows, the web ([below](#agent-mode)) |
-| Images | `/imageDetection` | Linux, Windows, the web ([browser-port.md § *Provenance*](browser-port.md#provenance)) |
+| Images | `/imageDetection` | Linux, Windows, Android, the web ([browser-port.md § *Provenance*](browser-port.md#provenance)) |
 | Speech | `/speechToText` | Linux |
 
 An empty conversation says what to do first. It shows the model to load and what that model is good for, then

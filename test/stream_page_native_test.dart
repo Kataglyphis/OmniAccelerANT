@@ -5,14 +5,23 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import 'package:anthology/Testing/real_fonts.dart';
 import 'package:omni_accelerant/Pages/StreamPage/plugin_pipeline_controller.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
+import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart';
+import 'package:omni_accelerant/src/rust/api/webcam.dart';
+import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
+import 'support/fake_detector_labels.dart';
 import 'support/stream_page_app.dart';
 
 /// Stands in for the plugin: records every call, fails `setPipeline` for each source in [missing], and refuses every method in [refused].
@@ -22,7 +31,11 @@ class _FakePlugin {
     this.createFails = false,
     this.refused = const <String>{},
     this.commandFailures = const <String, (String, String)>{},
+    this.detector,
   });
+
+  /// The APK's detector; null ships none. With one, every `latestFrame` is a 4x2 picture.
+  final String? detector;
 
   final Set<String> missing;
   final bool createFails;
@@ -51,7 +64,12 @@ class _FakePlugin {
   Future<Object?> handle(MethodCall call) async {
     if (call.method == 'detectorModel' || call.method == 'latestFrame') {
       detectionCalls.add(call.method);
-      return null;
+      if (detector == null || call.method == 'detectorModel') return detector;
+      return <String, Object>{
+        'width': 4,
+        'height': 2,
+        'rgba': Uint8List(4 * 2 * 4),
+      };
     }
     if (call.method == 'pipelineFailure') return silence;
     calls.add(call);
@@ -89,6 +107,38 @@ class _FakePlugin {
         return null;
     }
   }
+}
+
+/// The Rust core's detector: a person and a cat in every frame.
+class _FakeCore extends FakeDetectorLabelsApi {
+  @override
+  double crateApiWebcamDefaultScoreThreshold() => 0.4;
+
+  @override
+  void crateApiOnnxUseAppModel({required String path}) {}
+
+  @override
+  Future<ImageDetectionRun> crateApiOnnxDetectFrame({
+    required List<int> rgba,
+    required int width,
+    required int height,
+    required int frame,
+  }) async => ImageDetectionRun(
+    boxes: <DetectionBox>[
+      for (final (int id, double score) in <(int, double)>[(0, 0.9), (15, 0.6)])
+        DetectionBox(
+          x1: 0,
+          y1: 0,
+          x2: 2,
+          y2: 2,
+          score: score,
+          classId: PlatformInt64Util.from(id),
+        ),
+    ],
+    backend: 'ort',
+    executionProvider: 'xnnpack',
+    model: 'detector.onnx',
+  );
 }
 
 /// Answers permission_handler's channel as Android would: the camera's status is [status].
@@ -618,6 +668,72 @@ void main() {
         await tester.tap(find.text(_retry(tester)));
         await pumpAWhile(tester);
         expect(plugin.methods.where((m) => m == 'create'), hasLength(2));
+
+        await unmountApp(tester);
+      },
+      variant: android,
+    );
+  });
+
+  group('with a detector in the APK', () {
+    setUpAll(() => RustLib.initMock(api: _FakeCore()));
+    tearDownAll(RustLib.dispose);
+
+    testWidgets(
+      'the class picker and the threshold change the boxes, and the line names the pace and the engine',
+      (WidgetTester tester) async {
+        final WebcamControl control = WebcamControl.instance;
+        addTearDown(
+          () => control.remember(scoreThreshold: 0.4, classes: const <int>[0]),
+        );
+        await grant(tester);
+        await pumpStreamPageApp(
+          tester,
+          _FakePlugin(detector: '/files/detector.onnx').handle,
+        );
+        List<String> boxes() => <String>[
+          for (final OverlayBox box
+              in tester
+                      .widgetList<DetectionOverlay>(
+                        find.byType(DetectionOverlay, skipOffstage: false),
+                      )
+                      .firstOrNull
+                      ?.frame
+                      .boxes ??
+                  const <OverlayBox>[])
+            box.label,
+        ];
+        const Duration beat = Duration(milliseconds: 500);
+        await tester.pump(beat);
+        await tester.pump();
+        expect(boxes(), <String>['person'], reason: 'the desktop\'s default');
+
+        await tester.ensureVisible(
+          find.byKey(const ValueKey<String>('classPicker')),
+        );
+        await tester.tap(find.byKey(const ValueKey<String>('classPicker')));
+        await pumpAWhile(tester);
+        await tester.tap(find.byKey(const ValueKey<String>('classAll')));
+        await tester.pump(beat);
+        await pumpAWhile(tester);
+        expect(boxes(), <String>['person', 'cat']);
+
+        tester
+            .widget<Slider>(
+              find.byKey(const ValueKey<String>('thresholdSlider')),
+            )
+            .onChanged!(0.7);
+        await tester.pump(beat);
+        await pumpAWhile(tester);
+        expect(boxes(), <String>['person']);
+        expect(find.byType(DetectionControls), findsOneWidget);
+
+        final DetectionStats stats = tester.widget<DetectionStats>(
+          find.byKey(const Key('frame-detection')),
+        );
+        expect(stats.engine, 'ort on xnnpack · detector.onnx');
+        expect(stats.count, 1);
+        expect(stats.ms, isNotNull);
 
         await unmountApp(tester);
       },

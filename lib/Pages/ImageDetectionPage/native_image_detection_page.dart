@@ -1,20 +1,20 @@
-import 'dart:typed_data';
-
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
 
-/// Still-image detection in the desktop app: a picture chosen in the system's file dialog, through the Rust core's `detectRgbaOn`.
+/// Still-image detection in the native apps: a picture chosen in the system's file dialog, through the Rust core's `detectRgbaOn`.
 class NativeImageDetectionPage extends StatefulWidget {
   const NativeImageDetectionPage({
     super.key,
@@ -78,6 +78,8 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
                 ),
         );
       }
+    } on NoApkDetector {
+      error = l10n.streamDetectionNoModel;
     } on Object catch (e) {
       error = l10n.imageDetectionFailed('$e');
     }
@@ -126,22 +128,24 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
             alignment: Alignment.centerLeft,
             child: ExecutionProviderChip(engine: engine),
           ),
-        DetailsTile(
-          key: const Key('inference-details'),
-          title: l10n.inferenceDetails,
-          childrenPadding: const EdgeInsets.all(16),
-          children: <Widget>[
-            ExecutionProviderPicker(
-              providers: ExecutionProviders.instance,
-              offered: (p) => p.detectorDevices,
-              value: _device,
-              onChanged: (value) => setState(() => _device = value),
-              label: l10n.deviceNav,
-              probeTooltip: l10n.epProbe,
-              enabled: !_busy,
-            ),
-          ],
-        ),
+        // The core takes a named device only on Linux and Windows; Android keeps its automatic one.
+        if (defaultTargetPlatform != TargetPlatform.android)
+          DetailsTile(
+            key: const Key('inference-details'),
+            title: l10n.inferenceDetails,
+            childrenPadding: const EdgeInsets.all(16),
+            children: <Widget>[
+              ExecutionProviderPicker(
+                providers: ExecutionProviders.instance,
+                offered: (p) => p.detectorDevices,
+                value: _device,
+                onChanged: (value) => setState(() => _device = value),
+                label: l10n.deviceNav,
+                probeTooltip: l10n.epProbe,
+                enabled: !_busy,
+              ),
+            ],
+          ),
       ],
     );
   }

@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — Android can update itself, and does what the desktop does
+
+- One release key signs every APK from CI, so a phone takes the next version as an update. An APK installed before this
+  has another key and must be uninstalled once.
+- The app is called OmniAccelerANT on the phone. It asks only for the camera and the network; the microphone and storage
+  permissions its plugins brought are gone.
+- The camera page has the class picker, the threshold, the frame rate and the time per frame. The Images page is there.
+- The lane's emulator checks that the release APK finds both cats of a photo.
+
 ### 2026-12-24 — every dependency is current
 
 - The submodules follow their `develop`: ANTfrastructure ea7ab334, OxidANT 5b05f368 and ANThology 727cd63.
