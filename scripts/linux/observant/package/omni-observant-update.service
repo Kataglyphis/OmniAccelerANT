@@ -6,5 +6,8 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+# The downloads and the installed .deb, on disk and root's alone.
+CacheDirectory=omni-observant-update
+CacheDirectoryMode=0700
 # Root, because dpkg installs the package; the timer starts it, never boot.
 ExecStart=/opt/omni-observant/libexec/omni-observant-update

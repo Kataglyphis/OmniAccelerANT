@@ -11,6 +11,7 @@ desktop_fn="$(t_fn_src "${subject}" write_desktop_entry)" || exit 1
 flatpak_fn="${desktop_fn}"$'\n'"$(t_fn_src "${subject}" package_observant_flatpak)" || exit 1
 commit_fn="$(t_fn_src "${hub_packaging}" app_packaging_assert_flatpak_committed)" || exit 1
 artifact_fn="$(t_fn_src "${hub_packaging}" app_packaging_assert_artifact)" || exit 1
+bundle_fn="$(t_fn_src "${hub_packaging}" app_packaging_flatpak_build_bundle)" || exit 1
 root="$(mktemp -d "${TMPDIR:-/tmp}/observant-flatpak-verdict.XXXXXX")" || exit 1
 trap 'rm -rf -- "${root}"' EXIT
 mkdir -p "${root}/bin" "${root}/bundle" "${root}/out"
@@ -41,20 +42,23 @@ probe() {
   mkdir -p "${root}/${label}/work" "${root}/${label}/out"
   : > "${root}/${label}/calls"
   env PATH="${root}/bin:${PATH}" CASE_ROOT="${root}/${label}" STUB_LOG="${root}/${label}/calls" \
-    OBSERVANT_FN="${flatpak_fn}" COMMIT_FN="${commit_fn}" ARTIFACT_FN="${artifact_fn}" \
+    OBSERVANT_FN="${flatpak_fn}" COMMIT_FN="${commit_fn}" ARTIFACT_FN="${artifact_fn}" BUNDLE_FN="${bundle_fn}" \
     VERSION_FILE="${root}/versions.env" REPO_ROOT="${repo}" "$@" bash -c '
       set -euo pipefail
       eval "$OBSERVANT_FN"
       eval "$COMMIT_FN"
       eval "$ARTIFACT_FN"
+      eval "$BUNDLE_FN"
       antfrastructure_path() { printf "%s\n" "$VERSION_FILE"; }
       app_packaging_ensure_flatpak_runtime() { :; }
+      app_packaging_stage_metainfo() { :; }
       work="$CASE_ROOT/work"
       bundle="${CASE_ROOT%/*}/bundle"
       script_dir="$REPO_ROOT/scripts/linux/observant"
       repo_root="$REPO_ROOT"
       out_dir="$CASE_ROOT/out"
       package=omni-observant
+      app_id=org.kataglyphis.omni-observant
       version=1.2.3
       flatpak_file="$out_dir/${package}-${version}-$(uname -m).flatpak"
       package_observant_flatpak

@@ -137,6 +137,7 @@ jobs:
           path: |
             out/omni-observant_*.deb
             out/omni-observant-*.AppImage
+            out/omni-observant-*.AppImage.zsync
             out/omni-observant-*.flatpak
             out/omni-observant-*-linux-*.tar.gz
           if-no-files-found: error
@@ -149,11 +150,11 @@ jobs:
           script: >-
             bash /workspace/scripts/linux/observant/test-observant-package.sh
 
-      # A fresh container: the updater installs and replaces fake omni-observant packages there.
+      # A fresh container: the updater installs and replaces fake omni-observant packages there; privileged for its small full disk.
       - name: Test the camera updater
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
-          extra-args: --platform "${{ matrix.platform }}" --user 0:0
+          extra-args: --privileged --platform "${{ matrix.platform }}" --user 0:0
           script: >-
             bash /workspace/scripts/linux/observant/test-observant-update.sh
 

@@ -112,6 +112,7 @@ if [[ -d "$bundle_dir/lib" ]]; then
 			fi
 		done
 		APP_NAME="$(gpu_package_name "$APP_NAME" "$GPU_RUNTIME_KIND")"
+		use_gpu_package_identity "$GPU_RUNTIME_KIND"
 	fi
 fi
 

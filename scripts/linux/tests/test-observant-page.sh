@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# omni_observant_page on a stand-in web build, the mirror and the licence list stubbed; not covered: a finished package, which web.yml builds.
+# omni_observant_page on a stand-in web build, the licence list stubbed; not covered: a finished package, which web.yml builds.
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
@@ -17,16 +17,15 @@ _page() {
   touch "${work}/web/.last_build_id" "${work}/web/canvaskit/"{skwasm.wasm,wimp.wasm,skwasm.js.symbols}
 }
 # shellcheck disable=SC2317  # both replace what omni_observant_page calls
-omni_web_app_mirror() { printf 'mirror %s\n' "$*" >> "${work}/calls"; return "${MIRROR_RC:-0}"; }
+omni_web_app_mirror() { mkdir -p "$1/models" "$1/ort" && touch "$1/models/manifest.json" "$1/ort/manifest.json"; }
 # shellcheck disable=SC2317
-python3() { printf 'python3 %s\n' "$*" >> "${work}/calls"; }
+python3() { printf 'python3 %s\n' "$*" >> "${work}/calls"; return "${PYTHON_RC:-0}"; }
 
-t_case "the page gets its marker and its models before the licence list, and loses what no board fetches"
+t_case "the page gets its marker before the licence list, no browser model or ORT Web, and loses what no board fetches"
 _page '{}'
-t_assert_ok omni_observant_page "${work}/web" "${work}/out" the.lock
+t_assert_ok omni_observant_page "${work}/web" "${work}/out"
 t_assert_ok omni_is_observant_page "${work}/out"
-t_assert_eq "mirror ${work}/out the.lock scripts/web/text-models.lock
-python3 -I scripts/licenses/web-license-inventory.py --write --app ${work}/out" "$(cat "${work}/calls")"
+t_assert_eq "python3 -I scripts/licenses/web-license-inventory.py --write --app ${work}/out" "$(cat "${work}/calls")"
 t_assert_eq "./.last_build_id
 ./canvaskit/skwasm.wasm
 ./flutter_bootstrap.js
@@ -38,19 +37,19 @@ t_assert_ok test -f "${work}/web/canvaskit/wimp.wasm"
 
 t_case "a loader that asks for a renderer the page leaves out is refused"
 _page '{enableWimp: true}'
-t_assert_rc 1 omni_observant_page "${work}/web" "${work}/out" the.lock
+t_assert_rc 1 omni_observant_page "${work}/web" "${work}/out"
 
-t_case "a page without the charset line, and a mirror that fails, stop it"
+t_case "a page without the charset line, and a licence list that fails, stop it"
 _page '{}'
 printf '<head></head>\n' > "${work}/web/index.html"
-t_assert_rc 1 omni_observant_page "${work}/web" "${work}/out" the.lock
+t_assert_rc 1 omni_observant_page "${work}/web" "${work}/out"
 _page '{}'
-MIRROR_RC=1
-t_assert_rc 1 omni_observant_page "${work}/web" "${work}/out" the.lock
+PYTHON_RC=1
+t_assert_rc 1 omni_observant_page "${work}/web" "${work}/out"
 
 t_case "both package jobs take the lane's finished page, and no release carries it"
 workflow="${repo}/.github/workflows/web.yml"
-t_assert_ok grep -q '^omni_observant_page build/web build/observant-web ' "${repo}/scripts/linux/ci/ci-container-run-web-linux.sh"
+t_assert_ok grep -qx 'omni_observant_page build/web build/observant-web' "${repo}/scripts/linux/ci/ci-container-run-web-linux.sh"
 t_assert_eq 2 "$(grep -c 'name: observant-web$' "${workflow}")"
 t_assert_ok grep -qx '            --web-root /workspace/build/observant-web' "${workflow}"
 t_assert_ok grep -qx '        --skip observant-web' "${repo}/.github/workflows/release.yml"
