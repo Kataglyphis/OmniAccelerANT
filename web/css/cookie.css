@@ -9,7 +9,6 @@
 	width: min(27rem, calc(100% - 2rem));
 	padding: 1.25rem;
 	border: 1px solid var(--kg-line);
-	border-radius: 14px;
 	background: var(--kg-panel);
 	box-shadow: 0 0.5rem 2rem color-mix(in srgb, #000 22%, transparent);
 	color: var(--kg-text);

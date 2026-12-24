@@ -203,7 +203,6 @@ class _PeerCard extends StatelessWidget {
       target: LinkTarget.blank,
       builder: (context, followLink) => InkWell(
         onTap: followLink,
-        borderRadius: BorderRadius.circular(8),
         child: SizedBox(
           width: 176,
           child: Padding(
@@ -212,11 +211,7 @@ class _PeerCard extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: 4,
               children: [
-                if (status != null)
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: picture,
-                  ),
+                if (status != null) ClipRect(child: picture),
                 Text(
                   name.isEmpty ? Uri.parse(origin).host : name,
                   style: const TextStyle(fontWeight: FontWeight.bold),

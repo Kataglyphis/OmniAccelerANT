@@ -387,8 +387,7 @@ class _DetectionStatusLineState extends State<DetectionStatusLine> {
           ),
         // Keyed by the visit, which ObservANT counts after storing its frame; last_seen moves every run.
         if (status.visits > 0)
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
+          ClipRect(
             child: widget.arrivalImage(
               widget.observantUrl('/arrival.jpg?visit=${status.visits}'),
               l10n.detectionLastArrival,
@@ -538,7 +537,6 @@ class _ClipTile extends StatelessWidget {
     target: LinkTarget.blank,
     builder: (context, followLink) => InkWell(
       onTap: followLink,
-      borderRadius: BorderRadius.circular(6),
       child: Padding(
         padding: const EdgeInsets.all(4),
         child: Column(
@@ -547,8 +545,7 @@ class _ClipTile extends StatelessWidget {
           children: [
             // The arrival's own picture, so the right video is found at a glance.
             ExcludeSemantics(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
+              child: ClipRect(
                 child: SizedBox(width: 96, height: 72, child: _film(context)),
               ),
             ),

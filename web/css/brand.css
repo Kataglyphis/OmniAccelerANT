@@ -52,7 +52,7 @@
   min-height: 2.75rem;
   padding: 0.5rem 1.125rem;
   border: 1px solid var(--kg-line);
-  border-radius: 10px;
+  border-radius: 0;
   background: var(--kg-panel);
   color: var(--kg-text);
   font: 500 1rem / 1.25 var(--brand-font-main);

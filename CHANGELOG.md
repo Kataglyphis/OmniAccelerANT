@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — the app wears the kataglyphis-theme
+
+- The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
+  screen's button and the cookie notice. `test/square_corners_test.dart` keeps the Dart side that way.
+
 ## 2.3.0+6 — 2026-12-24
 
 Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
