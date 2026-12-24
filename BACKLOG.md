@@ -117,9 +117,6 @@ what the owner's goal still lacks.
   still shows the agent before it. Move the OxidANT pin and build ObservANT for riscv64. Then run `agent.sh` with the
   three models on the A100 cores. Done when no answer takes a missing day for "no visits" and Qwen3 4B needs under 25 s
   per question. The tool cases and the accuracy on 500 pictures were measured only once too.
-- [ ] **ObservANT runs its model nonstop without a camera** (S, ★★). The moving test pattern passes the motion gate, so the
-  K3 spent two cores for a night on a picture that nobody films. OxidANT's `crates/observant/src/capture.rs` chooses the
-  pattern. Done when `/healthz` counts no model run while `camera` is the test pattern, except on request.
 - [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
   after 1100 tokens and 3.5 after 2600. OxidANT can keep less of a tool's answer in the text. For Qwen3.5 2B, move
   `k3-llama.sh` to a llama.cpp with ggml-org/llama.cpp#32194: its author measured 1.3 to 2.9 times the writing speed for

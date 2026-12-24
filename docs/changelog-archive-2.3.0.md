@@ -3,6 +3,17 @@
 Every change between 2.2.1 (2026-10-18) and 2.3.0, newest first, as it was written down at the time. What changed for
 users is in the [changelog](../CHANGELOG.md).
 
+## 2026-12-24 — the docs site builds again
+
+- The web build's licence list names the files of the Kataglyphis profile. The list's test suite now runs on every pull
+  request and fails when `pubspec.yaml` ships a folder that the list does not cover.
+
+## 2026-12-24 — ObservANT rests without a camera, and the app wears the brand's theme
+
+- OxidANT e2577f0: the model no longer runs on the test pattern that stands in for a missing camera.
+- ANThology 9d817c7: `kataglyphisTheme` brings the brand's own colours, square parts and larger titles, as on the slides.
+  `csv` 9 comes with it.
+
 ## 2026-12-24 — a GPU package starts on the card you name
 
 - `KATAGLYPHIS_ORT_DEVICE=cuda:1` and `directml:1` work in the GPU packages. They stopped the app before, although the
