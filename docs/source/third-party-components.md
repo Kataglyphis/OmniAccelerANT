@@ -551,7 +551,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | Package | Version | Source |
 | --- | --- | --- |
 | anthology | 3.0.0 | path |
-| archive | 4.7.1 | https://pub.dev |
+| archive | 4.8.0 | https://pub.dev |
 | args | 2.7.0 | https://pub.dev |
 | async | 2.13.1 | https://pub.dev |
 | boolean_selector | 2.1.2 | https://pub.dev |
@@ -564,7 +564,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | collection | 1.19.1 | https://pub.dev |
 | console | 4.1.0 | https://pub.dev |
 | cross_file | 0.3.5+5 | https://pub.dev |
-| csv | 8.1.0 | https://pub.dev |
+| csv | 8.2.0 | https://pub.dev |
 | cupertino_icons | 2.0.0 | https://pub.dev |
 | cupertino_ui | 1.1.8 | https://pub.dev |
 | fake_async | 1.3.3 | https://pub.dev |
@@ -594,7 +594,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | hooks | 2.2.0 | https://pub.dev |
 | http | 1.7.0 | https://pub.dev |
 | http_parser | 4.1.3 | https://pub.dev |
-| image | 4.13.1 | https://pub.dev |
+| image | 4.14.0 | https://pub.dev |
 | intl | 0.20.3 | https://pub.dev |
 | jni | 1.3.0 | https://pub.dev |
 | jni_flutter | 1.1.1 | https://pub.dev |
@@ -639,7 +639,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | pub_semver | 2.2.1 | https://pub.dev |
 | record | 7.2.0 | https://pub.dev |
 | record_android | 2.3.0 | https://pub.dev |
-| record_darwin | 2.0.0 | https://pub.dev |
+| record_darwin | 2.0.1 | https://pub.dev |
 | record_linux | 2.2.0 | https://pub.dev |
 | record_platform_interface | 2.2.0 | https://pub.dev |
 | record_use | 1.1.1 | https://pub.dev |
@@ -648,7 +648,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | scroll_to_index | 3.0.1 | https://pub.dev |
 | sky_engine | 0.0.0 | sdk |
 | source_span | 1.10.2 | https://pub.dev |
-| sqlite3 | 3.9.3 | https://pub.dev |
+| sqlite3 | 3.9.4 | https://pub.dev |
 | stack_trace | 1.12.2 | https://pub.dev |
 | stream_channel | 2.1.4 | https://pub.dev |
 | string_scanner | 1.4.1 | https://pub.dev |
