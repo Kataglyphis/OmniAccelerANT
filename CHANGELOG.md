@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — the owner's details come from the Kataglyphis profile
+
+- The app reads name, links, photo and skills from `third_party/Kataglyphis/profile/`, as the website does. Its own
+  copy is gone; it had drifted and still listed React and Node.js. Change a detail there, then bump the submodule here.
+
 ### 2026-12-24 — every dependency is current
 
 - The submodules follow their `develop`: ANTfrastructure ea7ab334, OxidANT 5b05f368 and ANThology 727cd63.

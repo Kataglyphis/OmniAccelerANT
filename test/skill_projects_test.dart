@@ -12,8 +12,9 @@ import 'package:omni_accelerant/Pages/AboutMePage/skill_projects.dart';
 
 Set<String> _skills(String language) {
   final Map<String, dynamic> groups = jsonDecode(
-    File('assets/settings/user_settings/user_skills_$language.json')
-        .readAsStringSync(),
+    File(
+      'third_party/Kataglyphis/profile/skills/$language.json',
+    ).readAsStringSync(),
   ) as Map<String, dynamic>;
   return <String>{
     for (final dynamic group in groups.values)

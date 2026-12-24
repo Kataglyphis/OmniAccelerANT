@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:anthology/kataglyphis_profile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -48,28 +49,29 @@ typedef OmniBootstrapData = (
   WebRTCSettings,
 );
 
-const String userSettingsFilePath =
-    "assets/settings/user_settings/global_user_settings.json";
 const String appSettingsFilePath = "assets/settings/app_settings.json";
 const String blogSettingsFilePath = "assets/settings/blog_settings.json";
 const String webrtcSettingsFilePath = "assets/settings/webrtc_settings.json";
 
 /// Loads all settings files in parallel; a bad or missing file is logged and rethrown.
+/// The owner's details come from the Kataglyphis repository ([profilePath]), not from this one.
 Future<OmniBootstrapData> loadAppSettings([SettingsLoader? loader]) async {
   final SettingsLoader settings = loader ?? SettingsLoader();
   final List<Object> results = await Future.wait<Object>([
-    settings.loadShared(
-      userSettingsPath: userSettingsFilePath,
-      appSettingsPath: appSettingsFilePath,
-      blogSettingsPath: blogSettingsFilePath,
-    ),
+    settings.load(appSettingsFilePath, parseAppSettings),
+    settings.load(profilePath, parseKataglyphisProfile),
+    settings.load(blogSettingsFilePath, parseBlogPageConfigs),
     settings.load(
       webrtcSettingsFilePath,
       (json) => WebRTCSettings.fromJsonFile(json as Map<String, dynamic>),
     ),
   ]);
-  final (appSettings, userSettings, blogConfigs) = results[0] as SharedSettings;
-  return (appSettings, userSettings, blogConfigs, results[1] as WebRTCSettings);
+  return (
+    results[0] as AppSettings,
+    results[1] as UserSettings,
+    results[2] as List<BlogPageConfig>,
+    results[3] as WebRTCSettings,
+  );
 }
 
 Future<void> main([List<String> args = const <String>[]]) async {
