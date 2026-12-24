@@ -225,9 +225,8 @@ class WebLicenseInventoryTest(unittest.TestCase):
 
     def test_every_asset_the_pubspec_ships_has_a_rule(self) -> None:
         pubspec = (inventory.ROOT / "pubspec.yaml").read_text(encoding="utf-8")
-        block = re.search(r"^  assets:\n((?: {4}.*\n)+)", pubspec, re.MULTILINE)
-        self.assertIsNotNone(block)
-        assets = re.findall(r"^ {4}- (\S+)$", block[1], re.MULTILINE)
+        block = re.split(r"\n(?! {4})", pubspec.partition("\n  assets:\n")[2])[0]
+        assets = re.findall(r"^ {4}- (\S+)$", block, re.MULTILINE)
         self.assertIn("assets/licenses/", assets)
         rules = [glob for rule in json.loads(inventory.TABLE.read_text())["components"] for glob in rule["files"]]
         # A sample name stands in for a folder's files: the submodules may be absent here.
