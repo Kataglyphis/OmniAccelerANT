@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
 # The real linux/ window code on a stand-in Flutter view under Xvfb: its class and title against the menu entry; not covered: Wayland, GNOME's header bar, a real dock.
+# suite-lane-only: GTK 3's headers and Xvfb
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 # shellcheck source=scripts/linux/tests/harness-bootstrap.sh
 source "$(dirname "${BASH_SOURCE[0]}")/harness-bootstrap.sh"
-# The push hook runs on hosts without GTK's headers; in CI and in the image a missing one fails below.
-if [ -z "${CI:-}${KATAGLYPHIS_IN_CONTAINER:-}" ] && ! pkg-config --exists gtk+-3.0 2>/dev/null; then
-  echo "  SKIP [test-linux-window-class.sh] this host lacks GTK 3's headers"
-  exit 77
-fi
 t_workdir
 entry="${repo}/linux/packaging/omni-accelerant.desktop"
 
