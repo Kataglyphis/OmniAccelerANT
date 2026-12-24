@@ -8,7 +8,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-24 — every dependency is current
 
 - The submodules follow their `develop`: ANTfrastructure ea7ab334, OxidANT 5b05f368 and ANThology 727cd63.
-- Refreshed locks: `archive`, `csv`, `image`, `record_darwin` and `sqlite3` for the app, `thiserror` for the ESP32
+- Refreshed locks: `archive`, `csv`, `image` and `record_darwin` for the app, `thiserror` for the ESP32
   firmware. The licence list is regenerated from them.
 
 ### 2026-12-23 — the emulator check waits for the first detection
