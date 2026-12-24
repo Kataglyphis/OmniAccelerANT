@@ -146,7 +146,15 @@
  {
   "id": "consumer.omni-lane-android.sh-license",
   "target": "scripts/linux/ci/lane-android.sh",
-  "find": "verify_flutter_package_license \"build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk\" '*flutter_assets/NOTICES.Z'",
+  "find": "check_built_apk \"build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk\" \"$BUILD_MODE\"",
+  "replace": ": # removed APK checks",
+  "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
+  "why": "The Flutter artifact and launcher checks must remain effective."
+ },
+ {
+  "id": "consumer.omni-built-apk-license",
+  "target": "scripts/linux/lib/container-steps.sh",
+  "find": "verify_flutter_package_license \"$apk\" '*flutter_assets/NOTICES.Z' || return 1",
   "replace": ": # removed APK license check",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
@@ -162,8 +170,8 @@
  {
   "id": "consumer.omni-ci-container-run-android.sh-license",
   "target": "scripts/linux/ci/ci-container-run-android.sh",
-  "find": "verify_flutter_package_license \"build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk\" '*flutter_assets/NOTICES.Z'",
-  "replace": ": # removed APK license check",
+  "find": "check_built_apk \"build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk\" \"$BUILD_MODE\"",
+  "replace": ": # removed APK checks",
   "test": "bash scripts/linux/tests/test-flutter-package-license.sh",
   "why": "The Flutter artifact and launcher checks must remain effective."
  },

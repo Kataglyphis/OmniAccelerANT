@@ -17,6 +17,7 @@ import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
 import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
@@ -111,6 +112,9 @@ class _FakePlugin {
 
 /// The Rust core's detector: a person and a cat in every frame.
 class _FakeCore extends FakeDetectorLabelsApi {
+  /// The device of each frame, as the page named it.
+  final List<String> devices = <String>[];
+
   @override
   double crateApiWebcamDefaultScoreThreshold() => 0.4;
 
@@ -119,26 +123,33 @@ class _FakeCore extends FakeDetectorLabelsApi {
 
   @override
   Future<ImageDetectionRun> crateApiOnnxDetectFrame({
+    required String device,
     required List<int> rgba,
     required int width,
     required int height,
     required int frame,
-  }) async => ImageDetectionRun(
-    boxes: <DetectionBox>[
-      for (final (int id, double score) in <(int, double)>[(0, 0.9), (15, 0.6)])
-        DetectionBox(
-          x1: 0,
-          y1: 0,
-          x2: 2,
-          y2: 2,
-          score: score,
-          classId: PlatformInt64Util.from(id),
-        ),
-    ],
-    backend: 'ort',
-    executionProvider: 'xnnpack',
-    model: 'detector.onnx',
-  );
+  }) async {
+    devices.add(device);
+    return ImageDetectionRun(
+      boxes: <DetectionBox>[
+        for (final (int id, double score) in <(int, double)>[
+          (0, 0.9),
+          (15, 0.6),
+        ])
+          DetectionBox(
+            x1: 0,
+            y1: 0,
+            x2: 2,
+            y2: 2,
+            score: score,
+            classId: PlatformInt64Util.from(id),
+          ),
+      ],
+      backend: 'ort',
+      executionProvider: 'xnnpack',
+      model: 'detector.onnx',
+    );
+  }
 }
 
 /// Answers permission_handler's channel as Android would: the camera's status is [status].
@@ -676,7 +687,8 @@ void main() {
   });
 
   group('with a detector in the APK', () {
-    setUpAll(() => RustLib.initMock(api: _FakeCore()));
+    final _FakeCore core = _FakeCore();
+    setUpAll(() => RustLib.initMock(api: core));
     tearDownAll(RustLib.dispose);
 
     testWidgets(
@@ -727,6 +739,17 @@ void main() {
         await pumpAWhile(tester);
         expect(boxes(), <String>['person']);
         expect(find.byType(DetectionControls), findsOneWidget);
+
+        addTearDown(() => control.remember(device: autoDevice));
+        expect(core.devices.last, autoDevice);
+        tester
+            .widget<ExecutionProviderPicker>(
+              find.byType(ExecutionProviderPicker, skipOffstage: false),
+            )
+            .onChanged('xnnpack');
+        await tester.pump(beat);
+        await pumpAWhile(tester);
+        expect(core.devices.last, 'xnnpack', reason: 'from the next frame on');
 
         final DetectionStats stats = tester.widget<DetectionStats>(
           find.byKey(const Key('frame-detection')),

@@ -127,7 +127,7 @@ error. Native builds hand all three to OxidANT's `text_generate`: its endpoint b
 same three fields, and a local model takes the seed as GenAI's `random_seed`, the schema through
 llguidance and the stop strings itself, ending with finish reason `stop`. A local model without
 llguidance answers a schema with `json_schema is unsupported on this lane`, shown above the
-conversation. Windows x64's GenAI has llguidance (hub LAI-H2); arm64's link and device run are open.
+conversation. GenAI has llguidance on Windows x64 and arm64.
 In the browser, llguidance runs in OxidANT's `kataglyphis_text_web`.
 
 ## Using it

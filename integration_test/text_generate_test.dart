@@ -13,7 +13,6 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart'
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
-import 'support/platform.dart';
 import 'support/rust_lib.dart';
 
 /// The lane writes the hub's tiny GenAI model and names the root the app downloads OxidANT's llm.lock models into.
@@ -169,9 +168,6 @@ void main() {
       debugPrint('tiny model schema answer: $text');
       expect((text, done.finishReason), ('7', TextFinishReason.stop));
     },
-    skip: isArm64Windows()
-        ? 'llguidance is not linked on Windows arm64 yet (hub LAI-H2)'
-        : false,
   );
 
   test('a served archive is checked before it is unpacked: a changed byte fails, the right bytes decode defg', () async {

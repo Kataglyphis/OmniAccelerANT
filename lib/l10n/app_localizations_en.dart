@@ -532,6 +532,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraFrameRate => 'Frame rate';
 
   @override
+  String get cameraRunsOn => 'The model runs on';
+
+  @override
+  String get cameraRunsOnHelp =>
+      'Automatic lets ObservANT decide. The picture keeps streaming while the model moves.';
+
+  @override
+  String get cameraDeviceAutomatic => 'Automatic';
+
+  @override
+  String get cameraDeviceFind =>
+      'Find what this camera\'s computer offers; it can take some seconds';
+
+  @override
+  String get cameraDeviceSwitching => 'Switching …';
+
+  @override
+  String cameraDeviceFailed(String reason) {
+    return 'The chosen device does not work here, so the model runs on another one: $reason';
+  }
+
+  @override
+  String cameraDeviceRefused(String device, String reason) {
+    return 'Not usable here: $device. $reason';
+  }
+
+  @override
+  String get cameraDevicesUnknown =>
+      'The camera did not answer with its devices';
+
+  @override
   String get cameraDetection => 'Detection';
 
   @override

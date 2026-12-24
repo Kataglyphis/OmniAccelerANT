@@ -45,7 +45,9 @@ class _FakeRustApi extends Fake implements RustLibApi {
   @override
   Future<List<InferenceDevice>> crateApiOnnxInferenceDevices() async {
     probes++;
-    return const <InferenceDevice>[InferenceDevice(name: 'cpu', loads: true)];
+    return const <InferenceDevice>[
+      InferenceDevice(name: 'cpu', kind: 'cpu', loads: true),
+    ];
   }
 
   /// Holds the next listing until completed, as the core's device monitor takes about a second.
@@ -290,9 +292,14 @@ void main() {
       final WebcamControl control = WebcamControl();
       final ExecutionProviders providers = ExecutionProviders(
         devices: () async => const <InferenceDevice>[
-          InferenceDevice(name: 'cpu', loads: true),
-          InferenceDevice(name: 'cuda', loads: false, reason: 'no driver'),
-          InferenceDevice(name: 'directml', loads: true),
+          InferenceDevice(name: 'cpu', kind: 'cpu', loads: true),
+          InferenceDevice(
+            name: 'cuda',
+            kind: 'gpu',
+            loads: false,
+            reason: 'no driver',
+          ),
+          InferenceDevice(name: 'directml', kind: 'gpu', loads: true),
         ],
         textProviders: () async => const <String>['cpu', 'dml'],
       );
@@ -301,8 +308,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey<String>('epPicker')));
       await tester.pumpAndSettle();
-      expect(find.text('CUDA'), findsNothing);
-      await tester.tap(find.text('DirectML').last);
+      expect(find.textContaining('CUDA'), findsNothing);
+      await tester.tap(find.text('GPU (DirectML)').last);
       await tester.pumpAndSettle();
       expect(control.device, 'directml');
 

@@ -6,6 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/camera_settings.dart';
+import 'package:omni_accelerant/Pages/CameraSettingsPage/device_chooser.dart';
 import 'package:omni_accelerant/Pages/StreamPage/visit_questions.dart';
 import 'package:omni_accelerant/Pages/StreamPage/visit_stats.dart';
 
@@ -25,6 +26,18 @@ void main() {
     expect(settings.ignore, isEmpty);
     expect(settings.classes, <String>['cat']);
     expect(settings.classesLocked, isFalse);
+    expect(settings.device, 'auto');
+    expect(settings.deviceSwitching, isFalse);
+    expect(settings.deviceError, isNull);
+  });
+
+  test('/devices reads into the menu, the card of each among them', () {
+    final devices = ObservantDevice.parseList(_golden('devices'))!;
+    expect(devices.map((d) => (d.label, d.loads, d.reason)), <Object>[
+      ('CPU', true, null),
+      ('GPU · Fake GPU 1 (DirectML)', true, null),
+      ('GPU · Fake GPU 2 (DirectML 1)', false, 'no driver'),
+    ]);
   });
 
   test('/visits reads into one finished stay', () {

@@ -199,6 +199,22 @@
   "cameraDevice": "Camera",
   "cameraResolution": "Resolution",
   "cameraFrameRate": "Frame rate",
+  "cameraRunsOn": "The model runs on",
+  "cameraRunsOnHelp": "Automatic lets ObservANT decide. The picture keeps streaming while the model moves.",
+  "cameraDeviceAutomatic": "Automatic",
+  "cameraDeviceFind": "Find what this camera's computer offers; it can take some seconds",
+  "cameraDeviceSwitching": "Switching …",
+  "cameraDeviceFailed": "The chosen device does not work here, so the model runs on another one: {reason}",
+  "@cameraDeviceFailed": {
+    "description": "Under the device menu on the Camera page; the reason is ObservANT's own English text.",
+    "placeholders": { "reason": { "type": "String" } }
+  },
+  "cameraDeviceRefused": "Not usable here: {device}. {reason}",
+  "@cameraDeviceRefused": {
+    "description": "A device this package knows but the camera's computer cannot run; the reason is ObservANT's own English text.",
+    "placeholders": { "device": { "type": "String" }, "reason": { "type": "String" } }
+  },
+  "cameraDevicesUnknown": "The camera did not answer with its devices",
   "cameraDetection": "Detection",
   "cameraOn": "on",
   "cameraOff": "off",

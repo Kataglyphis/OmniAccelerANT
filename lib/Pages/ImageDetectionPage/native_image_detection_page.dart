@@ -1,13 +1,15 @@
+import 'dart:typed_data';
+
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
+import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
@@ -44,8 +46,9 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
   String? _engine;
   String? _error;
   bool _busy = false;
-  // The picker's device; empty keeps the default device.
-  String _device = '';
+
+  /// The camera's device too: one choice for both pages.
+  WebcamControl get _control => WebcamControl.instance;
 
   /// Detects in the picture [source] hands over; none, or a failure, keeps the last one and its boxes.
   Future<void> _detectFrom(Future<Uint8List?> Function() source) async {
@@ -65,7 +68,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
         final detect = widget.detect;
         final ImageDetection found = await (detect != null
             ? detect(image)
-            : detectImageNatively(image, device: _device));
+            : detectImageNatively(image, device: _control.device));
         engine = found.engine;
         shown = (
           image: image,
@@ -128,24 +131,23 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
             alignment: Alignment.centerLeft,
             child: ExecutionProviderChip(engine: engine),
           ),
-        // The core takes a named device only on Linux and Windows; Android keeps its automatic one.
-        if (defaultTargetPlatform != TargetPlatform.android)
-          DetailsTile(
-            key: const Key('inference-details'),
-            title: l10n.inferenceDetails,
-            childrenPadding: const EdgeInsets.all(16),
-            children: <Widget>[
-              ExecutionProviderPicker(
-                providers: ExecutionProviders.instance,
-                offered: (p) => p.detectorDevices,
-                value: _device,
-                onChanged: (value) => setState(() => _device = value),
-                label: l10n.deviceNav,
-                probeTooltip: l10n.epProbe,
-                enabled: !_busy,
-              ),
-            ],
-          ),
+        DetailsTile(
+          key: const Key('inference-details'),
+          title: l10n.inferenceDetails,
+          childrenPadding: const EdgeInsets.all(16),
+          children: <Widget>[
+            ExecutionProviderPicker(
+              providers: ExecutionProviders.instance,
+              offered: (p) => p.detectorDevices,
+              value: _control.device,
+              onChanged: (value) =>
+                  setState(() => _control.remember(device: value)),
+              label: l10n.deviceNav,
+              probeTooltip: l10n.epProbe,
+              enabled: !_busy,
+            ),
+          ],
+        ),
       ],
     );
   }

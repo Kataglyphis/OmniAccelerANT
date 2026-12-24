@@ -11,7 +11,6 @@ import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
-import 'support/platform.dart';
 import 'support/rust_lib.dart';
 
 final String _tinyModel = () {
@@ -260,8 +259,5 @@ void main() {
       expect(run.finish, AgentFinish.budget);
       expect(session.ran, isEmpty, reason: 'no act was offered a decision');
     },
-    skip: isArm64Windows()
-        ? 'llguidance is not linked on Windows arm64 yet (hub LAI-H2)'
-        : false,
   );
 }

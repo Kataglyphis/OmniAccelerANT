@@ -160,6 +160,7 @@ Future<void> main([List<String> args = const <String>[]]) async {
     appTextStore(savedSettingsName),
     webcam: WebcamControl.instance,
     browserCamera: browserDetectionSettings,
+    device: WebcamControl.instance.chosenDevice,
   );
   registerFallbackFontLicenses();
   registerThirdPartyLicenses();

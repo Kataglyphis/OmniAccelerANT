@@ -110,9 +110,7 @@ t_assert_fails python3 "$coverage" --platform linux --table "$work/table.json" "
 
 t_case 'every package path runs the coverage gate and ships the inventory'
 t_assert_contains "$(cat "${repo}/scripts/linux/lib/packaging-common.sh")" 'check_native_license_coverage "$bundle" linux'
-for lane in lane-android.sh ci-container-run-android.sh; do
-  t_assert_contains "$(cat "${repo}/scripts/linux/ci/${lane}")" 'check_native_license_coverage "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" android'
-done
+t_assert_contains "$(cat "${repo}/scripts/linux/lib/container-steps.sh")" 'check_native_license_coverage "$apk" android || return 1'
 omni_ps="$(cat "${repo}/scripts/windows/Package-OmniAccelerANT.ps1")"
 t_assert_contains "$omni_ps" 'Assert-NativeLicenseCoverage -Path $AppDir -RepoRoot $repoRoot'
 t_assert_contains "$omni_ps" "-Notice 'data/flutter_assets/NOTICES.Z'"

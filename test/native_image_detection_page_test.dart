@@ -136,7 +136,7 @@ void main() {
       [('cat', 15, 0.93), ('cat', 15, 0.81), ('99', 99, 0.5)],
     );
     expect(found.ms.keys, ['decode', 'run']);
-    expect(detector.devices.last, '');
+    expect(detector.devices.last, 'auto');
     expect(found.engine, 'ort on cpu · detector.onnx');
   }, variant: desktop);
 
@@ -223,12 +223,12 @@ void main() {
   }
 
   testWidgets(
-    'on Android the APK\'s model is named before the first detection, and no device is offered',
+    'on Android the APK\'s model is named before the first detection, and its devices are offered',
     (tester) async {
       apkShips(tester, '/files/models/detector.onnx');
       detector.order.clear();
       await _pumpNative(tester, files: _picking(_png));
-      expect(find.byKey(const Key('inference-details')), findsNothing);
+      expect(find.byKey(const Key('inference-details')), findsOneWidget);
       await tester.runAsync(() async {
         await tester.tap(find.byKey(const Key('detection-pick')));
         while (!detector.order.contains('detect')) {
@@ -237,7 +237,7 @@ void main() {
       });
       await tester.pump();
       expect(detector.order, <String>['/files/models/detector.onnx', 'detect']);
-      expect(detector.devices.last, '');
+      expect(detector.devices.last, 'auto');
       expect(find.text('cat 93 %'), findsOneWidget);
     },
     variant: android,

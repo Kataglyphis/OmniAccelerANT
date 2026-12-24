@@ -91,6 +91,24 @@ void main() {
     expect(settings.webcam, isNull);
   });
 
+  test('the chosen device survives a restart', () async {
+    final first = await SavedSettingsController.load(store);
+    final chosen = ValueNotifier<String>('auto');
+    first.followDevice(chosen);
+    expect(chosen.value, 'auto');
+    chosen.value = 'directml:1';
+    await first.saved;
+
+    final second = await SavedSettingsController.load(store);
+    final restored = ValueNotifier<String>('auto');
+    second.followDevice(restored);
+    expect(restored.value, 'directml:1');
+    expect(
+      SavedSettings.fromJson(<String, Object?>{'device': 3}).device,
+      isNull,
+    );
+  });
+
   test(
     'nothing saved, or an unreadable file, starts from the defaults',
     () async {

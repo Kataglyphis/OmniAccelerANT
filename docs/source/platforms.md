@@ -52,9 +52,9 @@ block.
 
 ### The APK's signing key
 
-Android installs an update only when the same key signed it. The release key was created on 2026-12-24, and
-`android/app/release-certificate.sha256` pins its certificate. The owner keeps the keystore; nobody can make it again,
-and without it every phone has to uninstall the app before it takes a newer one.
+Android installs an update only when the same key signed it. `android/app/release-certificate.sha256` pins the
+release key's certificate. The owner keeps the keystore, and nobody can make it again. Without it, every phone must
+uninstall the app before an update.
 
 | Who builds | What signs |
 | --- | --- |
@@ -62,9 +62,9 @@ and without it every phone has to uninstall the app before it takes a newer one.
 | A fork, or a build on a developer's machine | A debug key, so the build works and no phone takes it as an update |
 | A release (`require-release-key` in `android.yml`) | The pinned key, or the lane fails |
 
-`android-signing-files.sh` writes the secrets into files that the container mounts, so no command line and no log holds
-one. `check-apk-identity.sh` then compares the finished APK's signer with the pin, its name with `pubspec.yaml`, and its
-permissions with `android/app/apk-permissions.txt`.
+`android-signing-files.sh` writes the secrets into files for the container. No command line and no log holds one.
+`check-apk-identity.sh` then checks the finished APK. Its signer must be the pinned one. Its name must match
+`pubspec.yaml`, and its permissions `android/app/apk-permissions.txt`.
 
 ## Raspberry Pi
 

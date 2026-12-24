@@ -157,7 +157,8 @@ update() { bash "${updater}" >"${work}/update.log" 2>&1; }
 update_fails() {
   local rc=0
   update || rc=$?
-  [ "${rc}" -eq 1 ] && grep -q "$1" "${work}/update.log"
+  [ "${rc}" -eq 1 ] || return 1
+  grep -q "$1" "${work}/update.log"
 }
 trouble() { printf '%s:%s' "$1" "$2" > "${work}/www/trouble"; }
 no_trouble() { rm -f "${work}/www/trouble"; }

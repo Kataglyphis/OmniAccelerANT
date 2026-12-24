@@ -15,6 +15,7 @@ import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/Pages/StreamPage/android_frame_detection.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectorLabels;
 import 'package:omni_accelerant/Pages/StreamPage/gstreamer_pipeline.dart';
@@ -92,6 +93,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   /// Android's detector on the plugin's frames (TP-W5.3); it runs while the picture plays.
   final AndroidFrameDetection _detection = AndroidFrameDetection(
     settings: WebcamControl.instance,
+    device: () => WebcamControl.instance.device,
   );
 
   /// Android's pipeline on the plugin; no other platform plays one.
@@ -347,11 +349,13 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
               _buildTextureWidget(),
               _buildPlaybackStatus(),
               _buildDetectionStatus(),
-              if (_labels.isNotEmpty)
+              if (_labels.isNotEmpty) ...<Widget>[
                 DetectionControls(
                   settings: WebcamControl.instance,
                   labels: _labels,
                 ),
+                _buildDevicePicker(),
+              ],
               if (developerDemos) ...<Widget>[
                 const Divider(),
                 _buildSectionTitle('GStreamer Controls'),
@@ -446,6 +450,20 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       ),
     ],
   );
+
+  /// What Android's detector runs on, the desktop's picker; the next frame takes the choice.
+  Widget _buildDevicePicker() {
+    final l10n = AppLocalizations.of(context)!;
+    return ExecutionProviderPicker(
+      providers: ExecutionProviders.instance,
+      offered: (p) => p.detectorDevices,
+      value: WebcamControl.instance.device,
+      label: l10n.deviceNav,
+      probeTooltip: l10n.epProbe,
+      onChanged: (String device) =>
+          setState(() => WebcamControl.instance.remember(device: device)),
+    );
+  }
 
   /// The rate, the time per frame and the engine, as under the desktop's picture, or why nothing detects.
   Widget _buildDetectionStatus() => ValueListenableBuilder<FrameDetections>(

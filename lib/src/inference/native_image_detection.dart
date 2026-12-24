@@ -5,6 +5,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart'
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
+import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectRgbaOn;
 
@@ -34,7 +35,7 @@ const List<String> imageDetectionMimeTypes = <String>[
 Future<ImageDetection> detectImageNatively(
   Uint8List encoded, {
   double threshold = imageDetectionThreshold,
-  String device = '',
+  String device = autoDevice,
 }) async {
   final Stopwatch watch = Stopwatch()..start();
   final (Uint8List rgba, int width, int height) = await decodeRgba(encoded);

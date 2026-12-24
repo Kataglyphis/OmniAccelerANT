@@ -17,7 +17,10 @@ _page() {
   touch "${work}/web/.last_build_id" "${work}/web/canvaskit/"{skwasm.wasm,wimp.wasm,skwasm.js.symbols}
 }
 # shellcheck disable=SC2317  # both replace what omni_observant_page calls
-omni_web_app_mirror() { mkdir -p "$1/models" "$1/ort" && touch "$1/models/manifest.json" "$1/ort/manifest.json"; }
+omni_web_app_mirror() {
+  mkdir -p "$1/models" "$1/ort"
+  touch "$1/models/manifest.json" "$1/ort/manifest.json"
+}
 # shellcheck disable=SC2317
 python3() { printf 'python3 %s\n' "$*" >> "${work}/calls"; return "${PYTHON_RC:-0}"; }
 

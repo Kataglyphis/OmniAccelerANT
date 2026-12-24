@@ -375,11 +375,11 @@ void main() {
     addTearDown(RustLib.dispose);
     WebcamControl.instance
       ..modelPath = 'models/cat.onnx'
-      ..device = 'cuda';
+      ..chosenDevice.value = 'cuda';
     addTearDown(
       () => WebcamControl.instance
         ..modelPath = ''
-        ..device = autoDevice,
+        ..chosenDevice.value = autoDevice,
     );
     await pumpProfilingPage(tester, recorder: ProfilingRecorder(now: () => 0));
     await tester.tap(find.text('Measure'));

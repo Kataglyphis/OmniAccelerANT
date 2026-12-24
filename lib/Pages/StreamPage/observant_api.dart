@@ -18,6 +18,9 @@ abstract interface class ObservantApi {
   /// ObservANT's `/settings`.
   Future<String?> fetchObservantSettings();
 
+  /// ObservANT's `/devices`: what its model can run on. The first answer takes seconds where a GPU driver loads.
+  Future<String?> fetchDevices();
+
   /// Changes the values in [update] on ObservANT; JSON, as it takes no other body.
   Future<bool> saveObservantSettings(Map<String, Object> update);
 

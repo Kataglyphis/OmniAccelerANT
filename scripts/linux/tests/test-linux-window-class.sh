@@ -66,9 +66,11 @@ t_case "the window code builds as linux/CMakeLists.txt defines its application i
 app_id="$(sed -n 's/^set(APPLICATION_ID "\(.*\)")\r*$/\1/p' "${repo}/linux/CMakeLists.txt")"
 t_assert_eq org.kataglyphis.omniaccelerant "${app_id}" "it names the settings folder, so it never changes"
 gtk_flags="$(pkg-config --cflags --libs gtk+-3.0)"
+# Copies, because an include in quotes looks beside the source first and would find Flutter's own registrant.
+cp "${repo}/linux/main.cc" "${repo}/linux/my_application.cc" "${repo}/linux/my_application.h" "${work}/"
 # shellcheck disable=SC2086 # pkg-config prints separate flags.
-built="$(g++ -std=c++17 "-DAPPLICATION_ID=\"${app_id}\"" -I"${work}/include" -I"${repo}/linux" \
-  "${repo}/linux/main.cc" "${repo}/linux/my_application.cc" -o "${work}/omni_accelerant" ${gtk_flags} 2>&1)"
+built="$(g++ -std=c++17 "-DAPPLICATION_ID=\"${app_id}\"" -I"${work}/include" \
+  "${work}/main.cc" "${work}/my_application.cc" -o "${work}/omni_accelerant" ${gtk_flags} 2>&1)"
 t_assert_eq 0 "$?" "${built}"
 
 t_case "the window's class is the menu entry's StartupWMClass, and its title the app's name"

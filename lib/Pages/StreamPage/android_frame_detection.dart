@@ -65,10 +65,12 @@ OverlayFrame overlayFrameOf(FrameDetections live, List<String> labels) =>
       ],
     );
 
-/// Pulls a frame each [period] while started, one at a time, and publishes what [detect] finds in [live].
+/// Pulls a frame each [period] while started, one at a time, and publishes what [detect] finds in [live]. `device` is
+/// asked before each frame, so another choice holds from the next one on.
 class AndroidFrameDetection {
   AndroidFrameDetection({
     required this.settings,
+    String Function()? device,
     Future<String?> Function()? nameModel,
     Future<PluginFrame?> Function()? frame,
     Future<ImageDetectionRun> Function(PluginFrame frame, int number)? detect,
@@ -81,6 +83,7 @@ class AndroidFrameDetection {
        _detect =
            detect ??
            ((PluginFrame f, int number) => detectFrame(
+             device: device?.call() ?? '',
              rgba: f.rgba,
              width: f.width,
              height: f.height,

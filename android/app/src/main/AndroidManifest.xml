@@ -35,7 +35,7 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- Only root starts it (check-apk-on-emulator.sh), so Flutter takes its --detect-check arguments in a release too. -->
+        <!-- Only root starts it (check-apk-on-emulator.sh), so Flutter takes its detect-check arguments in a release too. -->
         <activity-alias android:name=".SelfCheck" android:exported="false" android:targetActivity=".MainActivity" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

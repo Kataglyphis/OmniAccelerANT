@@ -3,6 +3,25 @@
 Every change between 2.2.1 (2026-10-18) and 2.3.0, newest first, as it was written down at the time. What changed for
 users is in the [changelog](../CHANGELOG.md).
 
+## 2026-12-24 — choose the accelerator, card by card
+
+- OxidANT lists every graphics card as a device of its own, with its name: `directml`, `directml:1`, `cuda:1`. The Stream
+  and Images pages show them, on Android too, and keep the choice.
+- ObservANT's Camera page has the same list. It asks for it only on a click, because the first answer starts each GPU
+  driver. The model moves while the picture keeps streaming, and a device that does not load is named with its reason.
+- `detect_frame` takes a device.
+- Windows arm64 runs the schema and forced-tool tests too: its GenAI has had llguidance since 7 December.
+
+## 2026-12-24 — installers that say what they are
+
+- The Linux packages carry AppStream data, a licence, a changelog and an update address. ObservANT's no longer carry the
+  480 MB of browser models for pages that are hidden on a board; none may pass 150 MB.
+- ObservANT's updater checks the free space first, names each download error and keeps its files on disk.
+- Both MSIs replace another build of the same version, and `Test-MsiUpgrade.ps1` upgrades the latest release in CI.
+- ObservANT's firewall rules hold on domain and private networks only.
+- The Linux window has the app's name and the class of its menu entry.
+- `release.yml` expects every released file by name. A dry run no longer waits for the GPU receipts.
+
 ## 2026-12-24 — Android can update itself, and does what the desktop does
 
 - One release key signs every APK from CI, so a phone takes the next version as an update. An APK installed before this
