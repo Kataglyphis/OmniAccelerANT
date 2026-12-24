@@ -13,7 +13,7 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 ## Which file
 
-`<version>` is the release's version, e.g. `2.2.1`.
+`<version>` is the release's version, e.g. `2.3.0`.
 
 | System | File | Installs to |
 | --- | --- | --- |

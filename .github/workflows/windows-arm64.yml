@@ -165,6 +165,12 @@ jobs:
           & ./scripts/windows/Test-OmniAccelerANTInstallers.ps1 -Msi out/omni-accelerant-*-windows-arm64.msi -Msix out/omni-accelerant-*-windows-arm64.msix -Arch arm64 -CheckOnnx -DetectImage third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg -TextModel $tiny
           if ($LASTEXITCODE) { throw "$LASTEXITCODE installer check(s) failed" }
 
+      # From the latest release to this build and past it; it only installs and removes.
+      - name: Upgrade the released MSI, and refuse the way back
+        run: |
+          & ./scripts/windows/Test-MsiUpgrade.ps1 -Msi out/omni-accelerant-*-windows-arm64.msi
+          if ($LASTEXITCODE) { throw "$LASTEXITCODE upgrade check(s) failed" }
+
       - name: Upload the installers
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
