@@ -9,10 +9,10 @@ source "$SCRIPT_DIR/../lib/antfrastructure.sh"
 
 build_dir="${1:-build/web}"
 capture="$(antfrastructure_path linux/webserver/scripts/flutter_capture_console_errors.py)"
-# The app's web pages (app_pages.dart's routes for the web target).
-routes=(/ /stream /cameraSettings /device /aiPlayground /landingPage /aboutMe)
+# The pages check-web-browser.sh opens in Chrome, without the /# the capture adds itself.
+routes="$(bash "$SCRIPT_DIR/../check-web-browser.sh" --routes)"
 args=()
-for route in "${routes[@]}"; do args+=(--route "$route"); done
+while IFS= read -r route; do args+=(--route "${route#/#}"); done <<<"$routes"
 
 : "${CHROME_EXECUTABLE:?CHROME_EXECUTABLE names the Chrome for Testing of the image}"
 
@@ -23,4 +23,4 @@ for engine in chromium firefox; do
         --chromium-bin "$CHROME_EXECUTABLE" --screenshot-path "build/capture-${engine}.png" \
         --expect-error /webrtc-ws --expect-error "WebSocket error Error" "${args[@]}"
 done
-echo "OK: the console capture ran in Chromium and Firefox"
+echo "OK: the console capture opened $((${#args[@]} / 2)) pages each in Chromium and Firefox"

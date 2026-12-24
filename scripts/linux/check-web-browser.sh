@@ -5,6 +5,24 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/linux/lib/web-smoke-env.sh
 source "$SCRIPT_DIR/lib/web-smoke-env.sh"
 
+# Hash paths are GoRouter's URL strategy; the web rail, every branch and every blog post.
+rail="$(bash "$SCRIPT_DIR/app-page-routes.sh" "" web)"
+# A release build has no profiling page, and the error page in its place would pass.
+rail="$(grep -vxF -e /profiling <<<"$rail")"
+routes=(/)
+while IFS= read -r route; do routes+=("/#${route}"); done <<<"$rail"
+routes+=(/#/imageDetection /#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
+  /#/copyright /#/openSourceLicenses /#/errorPage /#/blockEntries)
+while IFS= read -r route; do routes+=("/#${route}"); done < <(
+  python3 -c 'import json; print("\n".join(item["routingName"] for item in json.load(open("assets/settings/blog_settings.json"))))'
+)
+
+# --routes: the list alone, for the check of the other browsers.
+if [[ "${1:-}" == "--routes" ]]; then
+  printf '%s\n' "${routes[@]}"
+  exit 0
+fi
+
 # --remote: the Stream page's explicit ObservANT address against a fixture camera; it serves the build itself.
 if [[ "${1:-}" == "--remote" ]]; then
   exec node "$SCRIPT_DIR/tests/web-remote-observant.js" "$(antfrastructure_path linux/scripts/check-docs-sidebars.js)" "${2:-build/web}"
@@ -32,17 +50,6 @@ if ((${#server_args[@]})); then
   exit 0
 fi
 
-# Hash paths are GoRouter's URL strategy; the web rail, every branch and every blog post.
-rail="$(bash "$SCRIPT_DIR/app-page-routes.sh" "" web)"
-# A release build has no profiling page, and the error page in its place would pass.
-rail="$(grep -vxF -e /profiling <<<"$rail")"
-routes=(/)
-while IFS= read -r route; do routes+=("/#${route}"); done <<<"$rail"
-routes+=(/#/imageDetection /#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
-  /#/copyright /#/openSourceLicenses /#/errorPage /#/blockEntries)
-while IFS= read -r route; do routes+=("/#${route}"); done < <(
-  python3 -c 'import json; print("\n".join(item["routingName"] for item in json.load(open("assets/settings/blog_settings.json"))))'
-)
 # The hub rejects every external host, so gstatic.com, googleapis.com and google.com also fail.
 node "$(antfrastructure_path linux/scripts/check-live-site.js)" "$base/" "${routes[@]}" \
   --files "$build_dir" --scrolls 10 --settle-ms 2000

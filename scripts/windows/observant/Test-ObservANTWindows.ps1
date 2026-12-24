@@ -100,9 +100,12 @@ function Test-SameBytes {
 }
 
 Write-Host '=== install ==='
-Assert-Test -Name 'the MSI opens the firewall to the local subnet for its exe, and installs where it cannot' {
-    $rows = @(Get-MsiRow -Path $Msi -Query 'SELECT `Program`, `RemoteAddresses`, `Attributes` FROM `Wix5FirewallException`')
-    $rows.Count -eq 1 -and $rows[0][0] -eq '[#exe0]' -and $rows[0][1] -eq 'LocalSubnet' -and ([int]$rows[0][2] -band 1)
+# Profile 1 is domain and 2 is private; 4, public, must have no rule.
+Assert-Test -Name 'the MSI opens domain and private networks to the local subnet for its exe, never public ones, and installs where it cannot' {
+    $rows = @(Get-MsiRow -Path $Msi -Query 'SELECT `Program`, `RemoteAddresses`, `Attributes`, `Profile` FROM `Wix5FirewallException`')
+    $rows | ForEach-Object { Write-Host "      rule: $($_ -join ' ')" }
+    $other = @($rows | Where-Object { $_[0] -ne '[#exe0]' -or $_[1] -ne 'LocalSubnet' -or -not ([int]$_[2] -band 1) })
+    $other.Count -eq 0 -and (@($rows | ForEach-Object { $_[3] } | Sort-Object) -join ' ') -eq '1 2'
 }
 # A container has no firewall service; the MSI then skips the rule, and only a host can show it.
 $firewallOn = (Get-Service MpsSvc -ErrorAction SilentlyContinue).Status -eq 'Running'
@@ -119,7 +122,8 @@ Assert-Test -Name 'the Start menu has ObservANT and its page' {
 if ($firewallOn) {
     Assert-Test -Name 'Windows Firewall lets the local subnet reach the exe' {
         $rules = @(Get-ExeFirewallRule)
-        $rules.Count -gt 0 -and @($rules | Get-NetFirewallAddressFilter | Where-Object { $_.RemoteAddress -contains 'LocalSubnet' }).Count -gt 0
+        $local = @($rules | Get-NetFirewallAddressFilter | Where-Object { $_.RemoteAddress -contains 'LocalSubnet' })
+        $local.Count -eq 2 -and (@($rules | ForEach-Object { [string]$_.Profile } | Sort-Object) -join ' ') -eq 'Domain Private'
     }
 } else { Write-Host 'SKIP  the firewall rule itself: this Windows runs no firewall service' }
 
