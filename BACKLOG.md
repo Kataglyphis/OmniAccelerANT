@@ -129,20 +129,11 @@ what the owner's goal still lacks.
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **ObservANT's agent takes a short list for "no visits"** (S, ★★). On the A100 cores, 7 of the 25 wrong
-  answers in `docs/source/data/k3-llm-agent.csv` found no visits, although the log has them. OxidANT's `visits` tool
-  (`crates/observant/src/ask_tools.rs`) lists the last `days` times 24 hours and does not mention older visits. Its
-  answer needs its first day and the number of older visits. Done when `scripts/linux/observant/bench/agent.sh` gets no
-  such answer from the same models.
-- [ ] **ObservANT's agent reads its instructions again for most questions** (S, ★★). OxidANT writes the current minute
-  into the system text (`crates/observant/src/ask.rs`), and Qwen3's template puts the tools behind it. So llama.cpp
-  cannot keep the 1000 tokens that follow. On the K3's A100 cores this costs 15 s: question 17 in
-  `docs/source/data/k3-llm-agent.csv` took 30 s, and question 18, asked in the same minute, took 7 s. Put the time and
-  the view into the question's own message. Done when `scripts/linux/observant/bench/agent.sh` needs under 25 s per
-  question with Qwen3 4B on the A100 cores.
-- [ ] **The K3 scripts need one run from the page alone** (S, ★★). `k3-plugin.sh`, `k3-models.sh` and the wait for a quiet
-  board came after the measurements, and `k3-ai-cores.sh` with `PLUGIN_FOLDER` never ran on a board. Done when a K3 with
-  nothing but ObservANT repeats every table of `docs/source/k3-benchmarks.md` and § *SpacemiT's plugin* from the pages.
+- [ ] **Ask the 26 questions again with the new agent** (S, ★★). OxidANT #181 stops two causes of wrong and slow answers.
+  A short list of visits names what it leaves out, and the instructions are read only once. `docs/source/k3-benchmarks.md`
+  still shows the agent before it. Move the OxidANT pin and build ObservANT for riscv64. Then run `agent.sh` with the
+  three models on the A100 cores. Done when no answer takes a missing day for "no visits" and Qwen3 4B needs under 25 s
+  per question. The tool cases and the accuracy on 500 pictures were measured only once too.
 - [ ] **ObservANT runs its model nonstop without a camera** (S, ★★). The moving test pattern passes the motion gate, so the
   K3 spent two cores for a night on a picture that nobody films. OxidANT's `crates/observant/src/capture.rs` chooses the
   pattern. Done when `/healthz` counts no model run while `camera` is the test pattern, except on request.

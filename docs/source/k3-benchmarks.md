@@ -19,10 +19,10 @@ Each table on both pages comes from a CSV file:
 | --- | --- |
 | [k3-vision-speed.csv](data/k3-vision-speed.csv) | A model with a number of threads: time, power, energy and heat |
 | [k3-vision-plugin.csv](data/k3-vision-plugin.csv) | SpacemiT's old or new software: time, power and energy |
-| [k3-vision-repeat.csv](data/k3-vision-repeat.csv) | The same on another day: one of four or five rounds |
+| [k3-vision-repeat.csv](data/k3-vision-repeat.csv) | The same on another day, with a row for each round |
 | [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
 | [k3-llm-scratch-memory.csv](data/k3-llm-scratch-memory.csv) | A speed test with or without the A100 cores' scratch memory |
-| [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day, without a plug |
+| [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day |
 | [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
@@ -124,19 +124,19 @@ All three models ran again on one other day, with and without the scratch memory
 
 | Model | llama.cpp | Cores | Reads | Writes | Energy per written token |
 | --- | --- | --- | --- | --- | --- |
-| Qwen3 4B | llama-ai+TCM | A100 | 89 tokens/s | 9.0 tokens/s | not measured |
-| Qwen3 4B | llama-ai | A100 | 75 tokens/s | 8.6 tokens/s | not measured |
-| Qwen3 4B | llama-ai | X100 | 49 tokens/s | 6.1 tokens/s | not measured |
-| Qwen3.5 2B | llama-ai+TCM | A100 | 92 tokens/s | 16.6 tokens/s | not measured |
-| Qwen3.5 2B | llama-ai | A100 | 91 tokens/s | 15.0 tokens/s | not measured |
-| Qwen3.5 2B | llama-ai | X100 | 65 tokens/s | 10.2 tokens/s | not measured |
-| LFM2.5 8B-A1B | llama-ai+TCM | A100 | 118 tokens/s | 21.3 tokens/s | not measured |
-| LFM2.5 8B-A1B | llama-ai | A100 | 79 tokens/s | 19.3 tokens/s | not measured |
-| LFM2.5 8B-A1B | llama-ai | X100 | 70 tokens/s | 13.2 tokens/s | not measured |
+| Qwen3 4B | llama-ai+TCM | A100 | 92 tokens/s | 10.9 tokens/s | 2.3 J |
+| Qwen3 4B | llama-ai | A100 | 76 tokens/s | 9.6 tokens/s | 2.6 J |
+| Qwen3 4B | llama-ai | X100 | 50 tokens/s | 6.0 tokens/s | 3.9 J |
+| Qwen3.5 2B | llama-ai+TCM | A100 | 98 tokens/s | 16.5 tokens/s | 1.5 J |
+| Qwen3.5 2B | llama-ai | A100 | 90 tokens/s | 14.9 tokens/s | 1.6 J |
+| Qwen3.5 2B | llama-ai | X100 | 63 tokens/s | 9.8 tokens/s | 2.4 J |
+| LFM2.5 8B-A1B | llama-ai+TCM | A100 | 119 tokens/s | 21.4 tokens/s | 1.1 J |
+| LFM2.5 8B-A1B | llama-ai | A100 | 83 tokens/s | 17.4 tokens/s | 1.5 J |
+| LFM2.5 8B-A1B | llama-ai | X100 | 66 tokens/s | 13.2 tokens/s | 1.7 J |
 
-- The scratch memory helps LFM2.5 most: it reads 49 % faster. Qwen3 4B reads 18 % faster, Qwen3.5 2B only 1 %. All
-  three write 6 to 11 % faster.
-- Compared with the days before, no value moved by more than 13 %.
+- The scratch memory helps LFM2.5 most: it reads 43 % faster. Qwen3 4B reads 21 % faster and Qwen3.5 2B 8 %. All
+  three write 11 to 23 % faster.
+- Compared with the days before, the largest change was 15 %.
 - No other setting was faster for Qwen3 4B: not fewer threads, not an 8-bit cache, not flash attention switched off.
 
 ### The agent with the scratch memory

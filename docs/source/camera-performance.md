@@ -251,15 +251,20 @@ its source, but no package. Version 2.1.0-a4 ran here with SpacemiT's package `1
 | deim-16bit | plugin+TCM | A100 | 43 ms, 1.0 J |
 
 TCM is the A100 cores' scratch memory. The accuracy with the plugin is 46.7, as with 2.0.9. The data is in
-[k3-vision-plugin.csv](data/k3-vision-plugin.csv). On another day everything ran again, four or five times in turn:
+[k3-vision-plugin.csv](data/k3-vision-plugin.csv). On another day the scripts below ran
+several rounds:
 
 | Model | ONNX Runtime | Cores | 8 threads |
 | --- | --- | --- | --- |
-| deim-32bit | ours | X100 | 226 ms |
-| deim-16bit | SpacemiT | A100 | 102 ms, 2.2 J |
-| deim-16bit | plugin | A100 | 60 ms, 1.4 J |
-| deim-16bit | SpacemiT+TCM | A100 | 86 ms, 1.9 J |
-| deim-16bit | plugin+TCM | A100 | 44 ms, 1.0 J |
+| deim-32bit | ours | X100 | 228 ms, 5.7 J |
+| deim-32bit | ours | A100 | 725 ms, 15.7 J |
+| deim-32bit | SpacemiT | A100 | 202 ms, 4.3 J |
+| deim-32bit | plugin+TCM | A100 | 107 ms, 2.5 J |
+| deim-16bit | ours | X100 | 248 ms, 6.1 J |
+| deim-16bit | ours | A100 | 755 ms, 15.7 J |
+| deim-16bit | SpacemiT | A100 | 98 ms, 1.9 J |
+| deim-16bit | plugin | A100 | 55 ms, 1.2 J |
+| deim-16bit | plugin+TCM | A100 | 42 ms, 0.9 J |
 
 To repeat it, build the plugin on an amd64 PC. The script checks every download, and also brings `libspine_tcm.so`:
 
