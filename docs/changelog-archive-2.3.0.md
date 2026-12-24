@@ -8,6 +8,9 @@ users is in the [changelog](../CHANGELOG.md).
 - The web lane detects the two cats and runs the tiny model and SmolLM2 in Firefox. The boxes match Chrome's, and SmolLM2
   answers Paris at the same speed.
 - Firefox opens every page of the app, not only seven. Both browsers take the list from `check-web-browser.sh --routes`.
+- ObservANT's Windows install checks expect the firewall rules for domain and private networks, wait for the camera's
+  first frame, and skip a rule Windows wrote itself.
+- The OxidANT pin moves to e1cb2ef6: ModelANT 90f3e50 and `clipboard-win` 5.5.1.
 
 ## 2026-12-24 — the docs site builds again
 
