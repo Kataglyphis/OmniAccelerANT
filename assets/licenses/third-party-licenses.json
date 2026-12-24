@@ -16406,14 +16406,19 @@
    ],
    "texts": [
     {
-     "name": "workspace/LICENSE-ZLIB",
-     "provenance": "https://github.com/etemesi254/zune-image/blob/69502ce83fdfecdd0beefd677e2abb3781b29d98/LICENSE-ZLIB",
-     "sha256": "7fa429541e55b1509909e058f2d21a37467e4958ec713b357f6e0cf9dc4ee352"
+     "name": "workspace/LICENSE-APACHE",
+     "provenance": "https://github.com/etemesi254/zune-image/blob/2f9086b07cdf5a36621ce18f79d310f99b751de9/crates/zune-inflate/LICENSE-APACHE",
+     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     {
-     "name": "workspace/LICENSE.md",
-     "provenance": "https://github.com/etemesi254/zune-image/blob/69502ce83fdfecdd0beefd677e2abb3781b29d98/LICENSE.md",
-     "sha256": "e870d7fd7819a9f0453c62798cb52ae95d148a8c91dc2de1d983f997143c72de"
+     "name": "workspace/LICENSE-MIT",
+     "provenance": "https://github.com/etemesi254/zune-image/blob/2f9086b07cdf5a36621ce18f79d310f99b751de9/crates/zune-inflate/LICENSE-MIT",
+     "sha256": "d30047bca3b516639339a3c279bb84c3483124fb5a9dafe3c75056a85090e745"
+    },
+    {
+     "name": "workspace/LICENSE-ZLIB",
+     "provenance": "https://github.com/etemesi254/zune-image/blob/2f9086b07cdf5a36621ce18f79d310f99b751de9/crates/zune-inflate/LICENSE-ZLIB",
+     "sha256": "d201d14804d3bcd3b944147173175e4abfbd838b7c8069b6bd3452496bf13e6c"
     }
    ],
    "used_by": [
@@ -16479,7 +16484,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "4.7.1"
+   "version": "4.8.0"
   },
   {
    "ecosystem": "dart",
@@ -16583,7 +16588,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "8.1.0"
+   "version": "8.2.0"
   },
   {
    "ecosystem": "dart",
@@ -16823,7 +16828,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "4.13.1"
+   "version": "4.14.0"
   },
   {
    "ecosystem": "dart",
@@ -17183,7 +17188,7 @@
    "note": "Text in Flutter's NOTICES; dev-only transitive packages are included.",
    "source": "https://pub.dev",
    "texts": [],
-   "version": "2.0.0"
+   "version": "2.0.1"
   },
   {
    "ecosystem": "dart",
@@ -17435,15 +17440,15 @@
   }
  ],
  "inputs": {
-  "pubspec.lock": "b6be5d4e3931ad79ff20d016dd5c7a0746ac004e02d6882e43311271ed779680",
+  "pubspec.lock": "0d1684b62235c2ce9933e6c97ca25ecab22ff89cbd066424fb88628d6046c620",
   "scripts/licenses/cargo-policy.json": "dfe3e9412fdbae8430b10872a4976d95f5e2caaec5c41bf439d2f5c8528ad319",
   "scripts/licenses/native-components.json": "3b741e799f14fa0bf98fb3fb18018169125ea66a37d29300a3b37b8f81107045",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "6701f607cf09a78a1427a0ae76b430991dabd527f22d22e71b275f793af6f991",
-  "third_party/OxidANT/packaging/cargo-license-policy.json": "a5cae214605e5d9c675ad85b4688a8023ae98ad037596edd8b065450d97ecea7"
+  "third_party/OxidANT/Cargo.lock": "c12a3d82d3bcb38a5e2843f55f9842004931e63d909bc69ca7885ef51560cec0",
+  "third_party/OxidANT/packaging/cargo-license-policy.json": "5a8d2e2131560c81d0cd588758525cd53839fba65ad393538bd00fa633d6a27a"
  },
  "schema": 1,
  "text_files": [
