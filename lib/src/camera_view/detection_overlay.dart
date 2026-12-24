@@ -167,7 +167,6 @@ class DetectionOverlayPainter extends CustomPainter {
     if (frame.boxes.isEmpty || source.width <= 0 || source.height <= 0) return;
     final sx = size.width / source.width;
     final sy = size.height / source.height;
-    const corner = Radius.circular(4);
     Paint line(Color color, double width) => Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = width
@@ -185,10 +184,9 @@ class DetectionOverlayPainter extends CustomPainter {
         ),
     ];
     for (final rect in rects) {
-      final edge = RRect.fromRectAndRadius(rect, corner);
       canvas
-        ..drawRRect(edge, rim)
-        ..drawRRect(edge, stroke);
+        ..drawRect(rect, rim)
+        ..drawRect(rect, stroke);
     }
     // The tags come last, so no box's edge runs through a name.
     final tags = <Rect>[];
@@ -208,7 +206,7 @@ class DetectionOverlayPainter extends CustomPainter {
         tags,
       );
       tags.add(tag);
-      canvas.drawRRect(RRect.fromRectAndRadius(tag, corner), fill);
+      canvas.drawRect(tag, fill);
       text
         ..paint(canvas, tag.topLeft + const Offset(5, 1))
         ..dispose();

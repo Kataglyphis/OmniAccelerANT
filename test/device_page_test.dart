@@ -150,13 +150,7 @@ String _chip(WidgetTester tester) {
 
 Color? _swatch(WidgetTester tester) {
   final Container swatch = tester.widget<Container>(
-    find.byWidgetPredicate(
-      (Widget w) =>
-          w is Container &&
-          w.decoration is BoxDecoration &&
-          (w.decoration! as BoxDecoration).borderRadius ==
-              BorderRadius.circular(6),
-    ),
+    find.byKey(const Key('deviceLedSwatch')),
   );
   return (swatch.decoration! as BoxDecoration).color;
 }

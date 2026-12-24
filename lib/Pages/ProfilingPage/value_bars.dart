@@ -211,12 +211,7 @@ class _Mark extends StatelessWidget {
           child: Container(
             width: width,
             height: 14,
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: const BorderRadiusDirectional.horizontal(
-                end: Radius.circular(4),
-              ),
-            ),
+            decoration: BoxDecoration(color: color),
           ),
         ),
       );

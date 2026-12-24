@@ -391,8 +391,7 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
           style: Theme.of(context).textTheme.headlineSmall,
         ),
         if (_lostSince case final since?) _LostNote(since: since),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(6),
+        ClipRect(
           child: CustomPaint(
             foregroundPainter: _IgnoredPainter(settings.ignore),
             child: widget.preview('/snapshot.jpg?frame=$_frame'),
@@ -784,7 +783,7 @@ class _DetectionCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
-          ClipRRect(borderRadius: BorderRadius.circular(6), child: picture),
+          ClipRect(child: picture),
           Text(time, style: Theme.of(context).textTheme.bodySmall),
           if (ignored)
             Text(
