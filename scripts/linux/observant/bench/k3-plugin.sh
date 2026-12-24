@@ -42,7 +42,8 @@ git config --global --add safe.directory '*'
 export ACLOCAL=true AUTOMAKE=true AUTOCONF=true AUTOHEADER=true
 unset CMAKE_C_COMPILER_LAUNCHER CMAKE_CXX_COMPILER_LAUNCHER
 cores="$(nproc)"
-export RISCV_ROOT_PATH=/work/toolchain SPACEMIT_EP_INSTALL_DIR=/work/sdk CMAKE_GENERATOR=Ninja CMAKE_BUILD_PARALLEL_LEVEL="$((cores / 3 + 1))"
+jobs="$((cores / 3 + 1))"
+export RISCV_ROOT_PATH=/work/toolchain SPACEMIT_EP_INSTALL_DIR=/work/sdk CMAKE_GENERATOR=Ninja CMAKE_BUILD_PARALLEL_LEVEL="${jobs}"
 bash scripts/build.sh riscv64 Release --release -DSPACEMIT_EP_DEPS_SOURCE=UPSTREAM -DSPINE_KERNEL_DEPS_SOURCE=UPSTREAM \
   -DSPACEMIT_EP_BUILD_PYTHON=OFF > /work/build.log 2>&1
 BUILD
