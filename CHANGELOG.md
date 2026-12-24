@@ -9,6 +9,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The app reads name, links, photo and skills from `third_party/Kataglyphis/profile/`, as the website does. Its own
   copy is gone; it had drifted and still listed React and Node.js. Change a detail there, then bump the submodule here.
+- The web build's licence list names the profile's files, so the docs site builds again. A test now fails when
+  `pubspec.yaml` ships a folder that the list does not cover.
 
 ### 2026-12-24 — every dependency is current
 
