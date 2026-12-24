@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The real linux/ window code on a stand-in Flutter view under Xvfb: its class and title against the menu entry; not covered: Wayland, GNOME's header bar, a real dock.
-# suite-lane-only: GTK 3's headers and Xvfb
 set -uo pipefail
+# suite-lane-only: GTK 3's headers and Xvfb
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 # shellcheck source=scripts/linux/tests/harness-bootstrap.sh
