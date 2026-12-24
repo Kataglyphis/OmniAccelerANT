@@ -3,6 +3,7 @@
 library;
 
 import 'package:anthology/SocialMedia/Settings/social_media_settings.dart';
+import 'package:anthology/kataglyphis_profile.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -35,6 +36,17 @@ void main() {
       expect(config.routingName, startsWith('/'));
       final ByteData post = await rootBundle.load(config.filePath);
       expect(post.lengthInBytes, greaterThan(0), reason: config.filePath);
+    }
+
+    expect(userSettings.assetPathImgOfMe, startsWith(kataglyphisRoot));
+    for (final String asset in <String?>[
+      userSettings.assetPathImgOfMe,
+      userSettings.aboutMeFileDe,
+      userSettings.aboutMeFileEn,
+      userSettings.aboutMeFileFr,
+    ].nonNulls) {
+      final ByteData file = await rootBundle.load(asset);
+      expect(file.lengthInBytes, greaterThan(0), reason: asset);
     }
 
     // A network without an icon in ANThology renders as an empty footer button.

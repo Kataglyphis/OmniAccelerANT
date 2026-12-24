@@ -62,7 +62,9 @@ flutter:
     - assets/documents/
     - assets/data/
     - assets/settings/
-    - assets/settings/user_settings/
+    # The owner's details and skills, from their one source.
+    - third_party/Kataglyphis/profile/
+    - third_party/Kataglyphis/profile/skills/
     - assets/licenses/
     # The Images pages' example (lib/Pages/ImageDetectionPage/detection_stage.dart).
     - assets/images/two-cats.jpg
