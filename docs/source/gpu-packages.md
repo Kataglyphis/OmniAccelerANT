@@ -67,6 +67,11 @@ and the `render` and `video` groups, never WSL
 ([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)). It also needs at least
 15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes about six minutes per format.
 
+**What a Windows host needs:** the driver, `gh`, `python` and an elevated `pwsh`. NVIDIA also needs CUDA and cuDNN in the
+versions of the hub's
+[§ *A GPU package's host runtime*](../../third_party/ANTfrastructure/docs/linux-accelerator-images.md#a-gpu-packages-host-runtime),
+with their `bin` folders on `PATH`. Without them the check stops at its first CUDA run, after the CPU run has passed.
+
 **What `gpu-promote` accepts**
 
 - Only receipts whose `actor` and `triggering_actor` are the repository's owner count. It takes the newest one per

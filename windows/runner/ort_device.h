@@ -11,7 +11,11 @@ inline bool IsAllowedOrtDevice(std::wstring device, const std::wstring &provider
   std::transform(device.begin(), device.end(), device.begin(), [](wchar_t ch) {
     return ch >= L'A' && ch <= L'Z' ? ch + (L'a' - L'A') : ch;
   });
-  return device == L"cpu" || device == L"auto" || device == provider;
+  if (device == L"cpu" || device == L"auto" || device == provider) { return true; }
+  // One card of the provider, such as cuda:1.
+  const std::wstring prefix = provider + L":";
+  return device.size() > prefix.size() && device.compare(0, prefix.size(), prefix) == 0 &&
+         device.find_first_not_of(L"0123456789", prefix.size()) == std::wstring::npos;
 }
 
 inline bool ConfigureOrtDevice(const wchar_t *provider) {
