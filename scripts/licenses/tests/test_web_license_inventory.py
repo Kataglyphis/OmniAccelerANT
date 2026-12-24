@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -221,6 +222,16 @@ class WebLicenseInventoryTest(unittest.TestCase):
         self.fixture.put("mystery.bin", "?")
         self.assert_fails(inventory.write, "mystery.bin is shipped but has no license entry")
         self.assertFalse((self.fixture.app / inventory.STORE).exists())
+
+    def test_every_asset_the_pubspec_ships_has_a_rule(self) -> None:
+        pubspec = (inventory.ROOT / "pubspec.yaml").read_text(encoding="utf-8")
+        block = re.split(r"\n(?! {4})", pubspec.partition("\n  assets:\n")[2])[0]
+        assets = re.findall(r"^ {4}- (\S+)$", block, re.MULTILINE)
+        self.assertIn("assets/licenses/", assets)
+        rules = [glob for rule in json.loads(inventory.TABLE.read_text())["components"] for glob in rule["files"]]
+        # A sample name stands in for a folder's files: the submodules may be absent here.
+        shipped = [f"assets/{asset}file.json" if asset.endswith("/") else f"assets/{asset}" for asset in assets]
+        self.assertEqual([], [rel for rel in shipped if not inventory.glob_match(rel, rules)])
 
     def test_an_ort_file_outside_its_manifest_fails(self) -> None:
         self.fixture.put("ort/1.24.0-0123456789abcdef/ort.jspi.min.mjs", "bundle")

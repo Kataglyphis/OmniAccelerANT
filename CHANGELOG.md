@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — the docs site builds again
+
+- The web build's licence list names the files of the Kataglyphis profile. The list's test suite now runs on every pull
+  request and fails when `pubspec.yaml` ships a folder that the list does not cover.
+
 ## 2.3.0+6 — 2026-12-24
 
 Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
