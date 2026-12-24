@@ -98,9 +98,6 @@ class StepsSection extends StatelessWidget {
         height: 10,
         decoration: BoxDecoration(
           color: color,
-          borderRadius: const BorderRadiusDirectional.horizontal(
-            end: Radius.circular(3),
-          ),
         ),
       ),
     );

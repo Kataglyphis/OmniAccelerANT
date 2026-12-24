@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-24 — the app wears the kataglyphis-theme
+
+- The app has the look of the family's slides: the brand's own colours, square parts and large titles, from
+  ANThology's `kataglyphisTheme`. The video frame, the detection boxes and the charts are square too, and
+  `test/square_corners_test.dart` keeps it that way.
+
 ### 2026-12-24 — the owner's details come from the Kataglyphis profile
 
 - The app reads name, links, photo and skills from `third_party/Kataglyphis/profile/`, as the website does. Its own

@@ -63,8 +63,7 @@ class StagePair extends StatelessWidget {
           constraints: BoxConstraints(
             maxHeight: aiStageHeight(context) - (beside ? 32 : 180),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+          child: ClipRect(
             child: picture,
           ),
         );

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
-import 'package:anthology/Theme/editorial_theme.dart';
+import 'package:anthology/Theme/kataglyphis_theme.dart';
 import 'package:anthology/Widgets/CommandPalette/command_palette.dart';
 import 'package:anthology/Widgets/CommandPalette/shared_commands.dart';
 import 'package:anthology/app_settings.dart';
@@ -182,7 +182,7 @@ class App extends StatelessWidget {
     final int? seed = kept?.colorSeed;
     return KataglyphisAppShell<OmniBootstrapData>(
       loadBootstrapData: loadAppSettings,
-      themeBuilder: editorialTheme,
+      themeBuilder: kataglyphisTheme,
       overlayBuilder: (context, child, router) => CommandPalette(
         commands: (context) => appCommands(context, router),
         texts: sharedPaletteTexts,

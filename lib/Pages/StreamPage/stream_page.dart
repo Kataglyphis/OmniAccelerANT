@@ -44,9 +44,6 @@ const double kWebRTCAspectRatio = 4 / 3;
 /// Border width for video containers.
 const double kVideoBorderWidth = 2.0;
 
-/// Border radius for WebRTC view container.
-const double kWebRTCBorderRadius = 8.0;
-
 // StreamPage Widget
 
 /// Video stream page: WebRTC on web, the Rust webcam on Windows and Linux, the plugin's GStreamer texture on Android.
@@ -307,7 +304,6 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       ),
       decoration: BoxDecoration(
         border: Border.all(color: Colors.grey, width: kVideoBorderWidth),
-        borderRadius: BorderRadius.circular(kWebRTCBorderRadius),
       ),
       // ObservANT draws its boxes into the picture, so its frame has no overlay.
       child: DetectionFrame(aspectRatio: kWebRTCAspectRatio, picture: child),

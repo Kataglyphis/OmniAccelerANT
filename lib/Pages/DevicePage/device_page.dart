@@ -333,6 +333,7 @@ class _DevicePanelState extends State<_DevicePanel> {
             ),
             const SizedBox(width: 12),
             Container(
+              key: const Key('deviceLedSwatch'),
               width: 28,
               height: 28,
               decoration: BoxDecoration(
@@ -343,7 +344,6 @@ class _DevicePanelState extends State<_DevicePanel> {
                   _blue.round(),
                 ),
                 border: Border.all(color: Theme.of(context).dividerColor),
-                borderRadius: BorderRadius.circular(6),
               ),
             ),
           ],
