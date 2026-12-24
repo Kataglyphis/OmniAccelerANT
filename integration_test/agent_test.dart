@@ -224,40 +224,37 @@ void main() {
     );
   });
 
-  test(
-    'the tiny model calls the forced read tool each step until the step budget ends the run',
-    () async {
-      expect(_tinyModel, isNotEmpty, reason: 'the lane passes it');
-      final defaults = agentDefaultOptions();
-      final g = defaults.generation;
-      final session = BridgeAgentSession(
-        acts: agentActs(_Recording(WebcamControl())),
-        source: TextSource(modelDir: _tinyModel, provider: 'cpu'),
-        messages: <TextMessage>[_user('abc')],
-        options: AgentRunOptions(
-          maxSteps: 2,
-          maxTokens: defaults.maxTokens,
-          maxMillis: defaults.maxMillis,
-          toolTimeoutMillis: defaults.toolTimeoutMillis,
-          generation: TextOptions(
-            maxNewTokens: 48,
-            temperature: 0,
-            topP: 1,
-            topK: g.topK,
-            stop: const <String>[],
-            tools: const <TextTool>[],
-            toolChoice: TextToolChoice.function,
-            toolChoiceName: 'webcam_status',
-          ),
+  test('the tiny model calls the forced read tool each step until the step budget ends the run', () async {
+    expect(_tinyModel, isNotEmpty, reason: 'the lane passes it');
+    final defaults = agentDefaultOptions();
+    final g = defaults.generation;
+    final session = BridgeAgentSession(
+      acts: agentActs(_Recording(WebcamControl())),
+      source: TextSource(modelDir: _tinyModel, provider: 'cpu'),
+      messages: <TextMessage>[_user('abc')],
+      options: AgentRunOptions(
+        maxSteps: 2,
+        maxTokens: defaults.maxTokens,
+        maxMillis: defaults.maxMillis,
+        toolTimeoutMillis: defaults.toolTimeoutMillis,
+        generation: TextOptions(
+          maxNewTokens: 48,
+          temperature: 0,
+          topP: 1,
+          topK: g.topK,
+          stop: const <String>[],
+          tools: const <TextTool>[],
+          toolChoice: TextToolChoice.function,
+          toolChoiceName: 'webcam_status',
         ),
-      );
-      final run = await _drive(session, (_) => false);
-      expect(run.failure, isNull);
-      expect(run.calls, <String>['webcam_status read', 'webcam_status read']);
-      expect(run.results, <bool>[true, true]);
-      expect(jsonDecode(run.contents[0]), containsPair('available', true));
-      expect(run.finish, AgentFinish.budget);
-      expect(session.ran, isEmpty, reason: 'no act was offered a decision');
-    },
-  );
+      ),
+    );
+    final run = await _drive(session, (_) => false);
+    expect(run.failure, isNull);
+    expect(run.calls, <String>['webcam_status read', 'webcam_status read']);
+    expect(run.results, <bool>[true, true]);
+    expect(jsonDecode(run.contents[0]), containsPair('available', true));
+    expect(run.finish, AgentFinish.budget);
+    expect(session.ran, isEmpty, reason: 'no act was offered a decision');
+  });
 }
