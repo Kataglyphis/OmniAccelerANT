@@ -35,6 +35,25 @@ function Get-CheckedMsixView {
     }
 }
 
+function Assert-MsiSigner {
+    <#
+    .SYNOPSIS
+        Asserts that the MSI carries the lasting certificate's intact signature when the -testcert.cer beside it is that certificate; another build's MSI is unsigned.
+    #>
+    param([Parameter(Mandatory)][string] $Path, [string] $Pinned = (Join-Path $PSScriptRoot '..\installer\release-certificate.cer'))
+    $cer = $Path -replace '\.msi$', '-testcert.cer'
+    $expected = (Get-PfxCertificate -FilePath $Pinned).Thumbprint
+    if (-not (Test-Path -LiteralPath $cer) -or (Get-PfxCertificate -FilePath $cer).Thumbprint -ne $expected) {
+        Write-Host '      a build without the lasting certificate: its MSI has no signature to check'
+        return
+    }
+    $signature = Get-AuthenticodeSignature -LiteralPath $Path
+    # A root nobody has trusted yet reads as UnknownError; a changed file reads as HashMismatch.
+    Assert-Test -Name 'the MSI carries the lasting certificate and is unchanged' {
+        $signature.SignerCertificate.Thumbprint -eq $expected -and [string]$signature.Status -in 'Valid', 'UnknownError', 'NotTrusted'
+    }
+}
+
 function Assert-MsixIdentity {
     # GetAttribute: unambiguous where an attribute shares its name with an XmlNode property.
     param([Parameter(Mandatory)] $Identity, [Parameter(Mandatory)][string] $Label, [Parameter(Mandatory)][hashtable] $Expected)
@@ -80,4 +99,4 @@ function Wait-Healthz {
     return $body
 }
 
-Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsixIdentity, Assert-Healthz, Wait-Healthz
+Export-ModuleMember -Function Select-ForeignModule, Resolve-OneFile, Get-CheckedMsixView, Assert-MsiSigner, Assert-MsixIdentity, Assert-Healthz, Wait-Healthz

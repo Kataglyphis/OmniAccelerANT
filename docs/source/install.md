@@ -55,12 +55,12 @@ page opens `/dev/video*`.
 ## Windows
 
 **MSI.** Double-click it, or `msiexec /i omni-accelerant-<version>-windows-x64.msi`. It needs
-administrator rights, installs per machine and adds *OmniAccelerANT* to the Start menu. The MSI is not
-code-signed, so SmartScreen may ask first (*More info* → *Run anyway*).
+administrator rights, installs per machine and adds *OmniAccelerANT* to the Start menu. The
+project's own certificate signs it. Windows does not know that certificate, so SmartScreen may ask first. Choose
+*More info*, then *Run anyway*.
 
-**MSIX and its test certificate.** The MSIX is signed with a self-signed certificate made for that one
-build; its public half is the `-testcert.cer` beside it in the release. Windows installs the MSIX only
-once that certificate is trusted. From an **elevated** PowerShell:
+**MSIX and its certificate.** The same certificate signs the MSIX. Its public half is the `-testcert.cer`
+beside it. Windows installs the MSIX only once that certificate is trusted. From an **elevated** PowerShell:
 
 ```powershell
 Import-Certificate -FilePath .\omni-accelerant-<version>-windows-x64-testcert.cer `
@@ -68,7 +68,8 @@ Import-Certificate -FilePath .\omni-accelerant-<version>-windows-x64-testcert.ce
 Add-AppxPackage -Path .\omni-accelerant-<version>-windows-x64.msix
 ```
 
-Each release has its own certificate: import the `.cer` of the release you install. `0x800B0109` means
+You import it once: from 2.3.0 on, both programs keep this certificate. Older releases had one per build. Windows then
+accepts whatever the project signs. To undo that, remove it under *Manage computer certificates* → *Trusted People*. `0x800B0109` means
 the certificate is not in `LocalMachine\TrustedPeople`; more failures:
 [ANTfrastructure's certificate notes](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/windows/scripts/certificates/README.md).
 Start it from the Start menu. Both installers are removed under *Settings* → *Apps*; the MSIX's

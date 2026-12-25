@@ -66,13 +66,13 @@ Describe 'Windows GPU preflight' {
 
     It 'checks the executable before creating installer outputs' {
         $packager = Read-RepoText 'scripts\windows\Package-OmniAccelerANT.ps1'
-        Test-TextBefore -Text $packager -First 'Assert-WindowsInstallerCandidate -RunnerDir $AppDir' -Later 'New-AppMsi', 'New-AppMsix' | Should -Be $true
+        Test-TextBefore -Text $packager -First 'Assert-WindowsInstallerCandidate -RunnerDir $AppDir' -Later 'New-AppMsi', 'New-ReleaseMsix' | Should -Be $true
     }
 
     It 'packages only a program and a plugin with ASLR, DEP and Control Flow Guard' {
         $packager = Read-RepoText 'scripts\windows\Package-OmniAccelerANT.ps1'
         $check = "Assert-PeHardening -Path (Join-Path `$AppDir 'omni_accelerant.exe'), (Join-Path `$AppDir 'kataglyphis_native_inference_plugin.dll')"
-        Test-TextBefore -Text $packager -First $check -Later 'New-AppMsi', 'New-AppMsix' | Should -Be $true
+        Test-TextBefore -Text $packager -First $check -Later 'New-AppMsi', 'New-ReleaseMsix' | Should -Be $true
     }
 
     It 'publishes GPU installer candidates only after both finished-package checks' {

@@ -39,7 +39,7 @@ docs/source/getting-started.md | avg-sentence | 13.7
 docs/source/getting-started.md | long-share | 4.7
 docs/source/getting-started.md | ids-per-k | 0.0
 docs/source/getting-started.md | bold-per-k | 2.0
-docs/source/install.md | avg-sentence | 13.0
+docs/source/install.md | avg-sentence | 12.2
 docs/source/install.md | long-share | 0.0
 docs/source/install.md | ids-per-k | 1.0
 docs/source/install.md | bold-per-k | 20.0

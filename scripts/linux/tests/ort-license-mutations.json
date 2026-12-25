@@ -854,5 +854,61 @@
   "replace": "",
   "test": "bash scripts/linux/tests/test-observant-spacemit-plugin.sh",
   "why": "The riscv64 package would list the device spacemit and never load it."
+ },
+ {
+  "id": "consumer.omni-pinned-signer",
+  "target": "scripts/windows/modules/WindowsReleaseSigning.Common.psm1",
+  "find": "if ($found -ne $expected) { throw",
+  "replace": "if ($false) { throw",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "A swapped secret would sign with a certificate nobody trusts, and every user's next MSIX update would fail."
+ },
+ {
+  "id": "consumer.omni-main-must-sign",
+  "target": "scripts/windows/modules/WindowsReleaseSigning.Common.psm1",
+  "find": "if ($env:GITHUB_REF -eq 'refs/heads/main') { throw",
+  "replace": "if ($false) { throw",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "A release without the secret would ship an unsigned MSI and a throwaway certificate."
+ },
+ {
+  "id": "consumer.omni-lasting-msix",
+  "target": "scripts/windows/modules/WindowsReleaseSigning.Common.psm1",
+  "find": "-Pfx ($lasting ? $release : $Pfx)",
+  "replace": "-Pfx $Pfx",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "The hub would sign the MSIX with a throwaway certificate although the lasting one is there."
+ },
+ {
+  "id": "consumer.omni-msi-signature-intact",
+  "target": "scripts/windows/modules/WindowsInstallerCheck.Common.psm1",
+  "find": " -and [string]$signature.Status -in 'Valid', 'UnknownError', 'NotTrusted'",
+  "replace": "",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "An MSI changed after it was signed would pass the install test."
+ },
+ {
+  "id": "consumer.omni-rehearsal-no-submit",
+  "target": "scripts/linux/gpu-rehearsal.sh",
+  "find": " --no-submit --work \"$root/receipt\"",
+  "replace": " --work \"$root/receipt\"",
+  "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
+  "why": "A rehearsal would file a receipt that a release may take."
+ },
+ {
+  "id": "consumer.omni-rehearsal-exit",
+  "target": "scripts/linux/gpu-rehearsal.sh",
+  "find": "exit \"$rc\"\n",
+  "replace": "exit 0\n",
+  "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
+  "why": "A failed rehearsal would look like a passed one."
+ },
+ {
+  "id": "consumer.omni-rehearsal-stdin",
+  "target": "scripts/linux/gpu-rehearsal.sh",
+  "find": "  </dev/null 2>&1",
+  "replace": "  2>&1",
+  "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
+  "why": "Over SSH the receipt script would swallow the rest of the script."
  }
 ]

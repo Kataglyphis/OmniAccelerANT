@@ -44,7 +44,7 @@ param(
 
 $repoRoot = Get-EntryRepoRoot
 Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common',
-    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppFolder.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common')
+    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppFolder.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common', 'WindowsReleaseSigning.Common')
 
 $package = 'omni-observant'
 if (-not $ModelsLock) { $ModelsLock = Join-Path $repoRoot 'third_party\OxidANT\resources\models\models.lock' }
@@ -198,6 +198,7 @@ Compress-Archive -Path $final -DestinationPath $zip
 Assert-AppInstallerLicense -Plan $plan -Path $zip -Prefix "$package/"
 Write-Host "wrote $zip"
 
+Import-BuildModule @('WindowsMsix.Signing')
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')
 if (-not $SkipMsi) {
     # Windows finds the installed ObservANT by this UpgradeCode, and carries the features its user chose over by their ids.
@@ -211,11 +212,13 @@ if (-not $SkipMsi) {
             IconFile            = Join-Path $repoRoot 'windows\runner\resources\app_icon.ico'
             Extras              = Join-Path $PSScriptRoot 'observant-extras.wxi'
         }
+    Add-ReleaseMsiSignature -Context $context -Plan $plan
     Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 }
 if (-not $Msix) { return }
 
-Import-BuildModule @('WindowsMsix.Signing')
-New-AppMsix -Context $context -Plan $plan -ManifestTemplate (Join-Path $PSScriptRoot 'AppxManifest.xml') -LogoPath (Join-Path $WebRoot 'icons\Icon-512.png') `
-    -Version "$Version.0" -Publisher $MsixPublisher -Pfx $MsixPfx
+New-ReleaseMsix -Context $context -Plan $plan -Pfx $MsixPfx -Msix @{
+    ManifestTemplate = Join-Path $PSScriptRoot 'AppxManifest.xml'; LogoPath = Join-Path $WebRoot 'icons\Icon-512.png'
+    Version          = "$Version.0"; Publisher = $MsixPublisher
+}
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix

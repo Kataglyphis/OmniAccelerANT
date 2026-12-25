@@ -109,8 +109,8 @@ uninstalled cleanly through UAC:
 An MSIX installs only when Windows trusts its signer:
 - `-MsixPfx` signs with your certificate; its password goes in `MSIX_PFX_PASSWORD`, and
   `-MsixPublisher` must equal its subject.
-- Without it, a certificate made for that build signs, and its `.cer` lands beside the
-  package. Import it into `LocalMachine\TrustedPeople` (admin), then double-click the `.msix`.
+- Without it, the [project's own certificate](windows-builds.md#the-apps-windows-installers) signs, or in a build without
+  it one made for that build. Its `.cer` lands beside the package. Import it into `LocalMachine\TrustedPeople` (admin), then double-click the `.msix`.
 - `Package-ObservANT.ps1` refuses an unsigned result, because the hub's signing step only
   warns when it fails.
 

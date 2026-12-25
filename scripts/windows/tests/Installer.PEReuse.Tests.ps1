@@ -36,7 +36,7 @@ BeforeAll {
         Get-ScriptCommandCount $ast 'Copy-OrtWheelLicenses' | Should -Be ([int]($OrtSource -eq 'Copy-OrtWheelLicenses'))
         $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppInstallerLicense')
         foreach ($installer in 'Msi', 'Msix') {
-            $built = @(Get-TestAstCommands -Ast $ast -Name "New-App$installer")
+            $built = @(Get-TestAstCommands -Ast $ast -Name @{ Msi = 'New-AppMsi'; Msix = 'New-ReleaseMsix' }[$installer])
             $check = @($checks | Where-Object { $_.Extent.Text -ceq "Assert-AppInstallerLicense -Plan `$plan -Path `$plan.$installer" })
             "$($built.Count) $($check.Count)" | Should -Be '1 1'
             Test-CommandAfter $check[0] $built[0] | Should -Be $true
@@ -131,6 +131,43 @@ Describe 'Installer shared Windows checks' {
         }
     }
 
+    It 'checks the MSI signature only where the lasting certificate signed' {
+        Import-BuildModule @('WindowsMsix.Signing', 'WindowsInstallerCheck.Common')
+        if (-not (Get-Command Get-AuthenticodeSignature -ErrorAction Ignore)) { function global:Get-AuthenticodeSignature { param([string]$LiteralPath) $LiteralPath } }
+        foreach ($name in 'lasting', 'other') { $null = New-TestSigningCertificate -Subject 'CN=Pub' -PfxPath "$TestDrive/$name.pfx" -CerPath "$TestDrive/$name.cer" }
+        foreach ($case in @(
+                @{ Beside = 'lasting'; Signer = 'lasting'; Status = 'UnknownError'; Verdict = '1 0' }
+                @{ Beside = 'lasting'; Signer = 'lasting'; Status = 'HashMismatch'; Verdict = '0 1' }
+                @{ Beside = 'lasting'; Signer = 'other'; Status = 'UnknownError'; Verdict = '0 1' }
+                @{ Beside = 'other'; Signer = 'other'; Status = 'NotSigned'; Verdict = '0 0' })) {
+            Copy-Item -LiteralPath "$TestDrive/$($case.Beside).cer" -Destination "$TestDrive/signed-testcert.cer" -Force
+            $signature = [pscustomobject]@{ SignerCertificate = Get-PfxCertificate -FilePath "$TestDrive/$($case.Signer).cer"; Status = $case.Status }
+            Mock -ModuleName WindowsInstallerCheck.Common Get-AuthenticodeSignature { $signature }.GetNewClosure()
+            Initialize-SmokeTestRun
+            Assert-MsiSigner -Path "$TestDrive/signed.msi" -Pinned "$TestDrive/lasting.cer"
+            $summary = Get-SmokeTestSummary
+            "$($summary.Passed) $($summary.Failed)" | Should -Be $case.Verdict
+        }
+        foreach ($relative in 'Test-OmniAccelerANTInstallers.ps1', 'observant/Test-ObservANTWindows.ps1') { Get-ScriptCommandCount (Get-SiblingScriptAst $relative) 'Assert-MsiSigner' | Should -Be 1 }
+    }
+
+    It 'signs with the pinned certificate only, and with none when the build has no secret' {
+        Import-BuildModule @('WindowsMsix.Signing', 'WindowsReleaseSigning.Common')
+        foreach ($name in 'lasting', 'other') { $null = New-TestSigningCertificate -Subject 'CN=Pub' -PfxPath "$TestDrive/$name.pfx" -CerPath "$TestDrive/$name.cer" -Password (ConvertTo-SecureString 'fixture' -AsPlainText -Force) }
+        $before = $env:WINDOWS_SIGNING_PFX_BASE64, $env:MSIX_PFX_PASSWORD, $env:GITHUB_REF
+        try {
+            $env:MSIX_PFX_PASSWORD = 'fixture'
+            $env:WINDOWS_SIGNING_PFX_BASE64 = ''
+            $env:GITHUB_REF = 'refs/heads/main'
+            Get-ThrowMessage { Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" } | Should -Match 'main must sign'
+            $env:GITHUB_REF = 'refs/heads/develop'
+            Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" -Pinned "$TestDrive/lasting.cer" | Should -Be $false
+            $env:WINDOWS_SIGNING_PFX_BASE64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$TestDrive/lasting.pfx"))
+            Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" -Pinned "$TestDrive/lasting.cer" | Should -Be $true
+            Get-ThrowMessage { Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" -Pinned "$TestDrive/other.cer" } | Should -Match 'release-certificate.cer is'
+        } finally { $env:WINDOWS_SIGNING_PFX_BASE64, $env:MSIX_PFX_PASSWORD, $env:GITHUB_REF = $before }
+    }
+
     It 'calls a loaded file foreign unless the package, Windows or a Microsoft Store codec holds it' {
         Import-BuildModule 'WindowsInstallerCheck.Common'
         $store = "$env:ProgramFiles\WindowsApps"
@@ -149,6 +186,38 @@ Describe 'Installer shared Windows checks' {
         }
         $module = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\modules\WindowsInstallerCheck.Common.psm1')
         Get-ScriptCommandCount $module 'Get-MsixArchiveInfo' | Should -Be 1
+    }
+
+    It 'hands the lasting certificate to the hub''s MSIX step, and a caller''s own first' {
+        Import-BuildModule @('WindowsScripts.Shared', 'WindowsMsix.Signing', 'WindowsAppFolder.Common', 'WindowsReleaseSigning.Common')
+        $script:handed = @()
+        Mock -ModuleName WindowsReleaseSigning.Common New-AppMsix { $script:handed += ($Pfx -split '[\\/]')[-1] }
+        Mock -ModuleName WindowsReleaseSigning.Common Save-ReleaseSigningPfx { $script:secret }
+        $plan = [pscustomobject]@{ WorkDir = "$TestDrive/work"; Msix = "$TestDrive/lasting-app.msix" }
+        $msix = @{ ManifestTemplate = 'm'; LogoPath = 'l'; Version = '1.2.3.0'; Publisher = 'CN=Pub' }
+        $cer = "$TestDrive/lasting-app-testcert.cer"
+        $script:secret = $false
+        New-ReleaseMsix -Context @{} -Plan $plan -Msix $msix
+        $script:secret = $true
+        New-ReleaseMsix -Context @{} -Plan $plan -Msix $msix -Pfx 'own.pfx'
+        Test-Path -LiteralPath $cer | Should -Be $false
+        New-ReleaseMsix -Context @{} -Plan $plan -Msix $msix
+        $script:handed | Should -Be @('', 'own.pfx', 'release.pfx')
+        Get-FileHash -LiteralPath $cer | ForEach-Object Hash | Should -Be (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot '../installer/release-certificate.cer')).Hash
+        Test-Path -LiteralPath "$TestDrive/work/release-signing" | Should -Be $false
+    }
+
+    It 'signs each packager''s MSI before anything checks it' {
+        foreach ($relative in 'Package-OmniAccelerANT.ps1', 'observant/Package-ObservANT.ps1') {
+            $ast = Get-SiblingScriptAst $relative
+            Get-ScriptCommandCount $ast 'New-AppMsix' | Should -Be 0
+            Get-ScriptCommandCount $ast 'New-ReleaseMsix' | Should -Be 1
+            $sign = @(Get-TestAstCommands -Ast $ast -Name 'Add-ReleaseMsiSignature')
+            $sign.Count | Should -Be 1
+            Test-CommandAfter $sign[0] @(Get-TestAstCommands -Ast $ast -Name 'New-AppMsi')[0] | Should -Be $true
+            $check = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppInstallerLicense' | Where-Object { $_.Extent.Text -match 'Msi$' })
+            Test-CommandAfter $check[0] $sign[0] | Should -Be $true
+        }
     }
 
     It 'checks every package of both packagers through one plan and the shared licence check (mutation)' {

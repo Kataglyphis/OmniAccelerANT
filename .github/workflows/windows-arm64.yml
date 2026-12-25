@@ -136,7 +136,11 @@ jobs:
       - name: WiX for the installers
         run: ./third_party/ANTfrastructure/windows/scripts/host/Install-Wix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
 
+      # Without the owner's secrets a throwaway certificate signs (docs/source/windows-builds.md § The app's Windows installers).
       - name: Package the app (MSI, MSIX)
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          MSIX_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
         run: '& ./scripts/windows/Package-OmniAccelerANT.ps1 -AppDir $env:APP_DIR -Arch arm64 -OutDir out'
 
       # As a user does: msiexec and Add-AppxPackage, the app started from each install, then both removed.

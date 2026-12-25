@@ -56,6 +56,15 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
    `N` is the card's DXGI adapter index, from the hub's `verify-dxgi-adapter.py`.
 3. Approve `gpu-promote` once all four receipts are filed.
 
+**Rehearse first.** One file does steps 1 and 2 on any host and files nothing: it checks the tools, clones the run's
+commit into a new folder, picks the card and writes a log. It needs no checkout, so it also runs on a new host over SSH.
+
+- Linux: `ssh USER@HOST 'bash -s -- RUN amd' < scripts/linux/gpu-rehearsal.sh`
+- Windows, admin pwsh: copy `scripts/windows/Invoke-GpuRehearsal.ps1` there, then
+  `pwsh -File Invoke-GpuRehearsal.ps1 -RunId RUN -Vendor amd`. It takes the vendor's card with the most memory.
+
+`--check-only` (`-CheckOnly`) stops before the test.
+
 **What a command does.** It downloads the candidate and checks its digest and the clean-host receipt. It runs the
 packaged detector on CPU and GPU in every format and requires equal results and a provider profile. A test frame goes
 through the plugin's texture, and the small GenAI model decodes a text. Then it files the receipt through

@@ -259,7 +259,9 @@ Owned elsewhere:
   release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,
   RTX 2080 Windows `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia`, RX 9070 XT Linux
   `bash scripts/linux/gpu-hand-receipt.sh RUN amd`, RX 9070 XT Windows `pwsh -File
-  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`. Done
+  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`.
+  Rehearsed on 2026-12-25 with the candidates of `bcadbaad`: NVIDIA on both systems and AMD on Windows pass. AMD on Linux is
+  open: the machine must boot Linux. Done
   when a release dry run promotes a receipted package and refuses one without a receipt. Blocked: the owner's GPU hand receipts (hardware).
 - [b] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
   GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
@@ -524,9 +526,10 @@ CON294.
 
 The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hailo does not hold it.
 
-- [b] **The Windows installers are signed** (M, ★★★). Without a signature Windows warns about an unknown publisher, and the
-  MSIX needs its test certificate imported first. The owner applies to a free service for open-source projects, such as
-  SignPath Foundation. Then `release.yml` signs the exe, the MSI and the MSIX. Blocked on the application.
+- [b] **The Windows installers are signed** (M, ★★★). The project's own certificate signs the MSI and the MSIX since
+  2026-12-25, but Windows still warns about an unknown publisher, and the MSIX needs that certificate imported first. A
+  certificate Windows knows would end both, for example from SignPath Foundation, free for open-source projects. Blocked on
+  the owner's application, which they postponed without a date.
 - [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
   MSIs and their checksums; each later release sends the next one. Blocked on the release.
 
