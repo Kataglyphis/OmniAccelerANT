@@ -59,6 +59,7 @@ Assert-Test -Name "it is $product with UpgradeCode $($identity.UpgradeCode)" {
     $read = { param($name) @(Get-MsiRow -Path $Msi -Query "SELECT ``Value`` FROM ``Property`` WHERE ``Property`` = '$name'" | ForEach-Object { $_ }) -join '|' }
     (& $read 'ProductName') -ceq $product -and (& $read 'UpgradeCode') -eq "{$($identity.UpgradeCode)}"
 }
+Assert-MsiSigner -Path $Msi
 $log = Join-Path $env:TEMP "omni-accelerant-msi-$PID.log"
 Assert-Test -Name 'msiexec installs it silently' { Invoke-Msiexec -ArgumentList '/i', "`"$Msi`"" -Log $log; $true }
 Assert-Test -Name "it installs into $prefix, oxidant.dll beside the exe and no bin\" {

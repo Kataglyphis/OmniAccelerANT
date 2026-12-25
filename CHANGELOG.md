@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — one lasting signature for the Windows installers
+
+- The MSI and the MSIX of both programs carry the project's own certificate instead of a new one per build. Whoever
+  imported it once can install every later MSIX, and a changed installer shows.
+- Windows still warns about an unknown publisher, because the certificate is self-signed.
+- On `main` a build without the certificate fails, and so does one with another certificate.
+
 ### 2026-12-25 — ObservANT can use the AI cores of a K3
 
 - On a SpacemiT K3 the settings page offers the device `spacemit`. It runs the model on the AI cores, where a hand build

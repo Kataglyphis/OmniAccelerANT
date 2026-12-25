@@ -128,6 +128,43 @@ Describe 'Installer shared Windows checks' {
         }
     }
 
+    It 'checks the MSI signature only where the lasting certificate signed' {
+        Import-BuildModule @('WindowsMsix.Signing', 'WindowsInstallerCheck.Common')
+        if (-not (Get-Command Get-AuthenticodeSignature -ErrorAction Ignore)) { function global:Get-AuthenticodeSignature { param([string]$LiteralPath) $LiteralPath } }
+        foreach ($name in 'lasting', 'other') { $null = New-TestSigningCertificate -Subject 'CN=Pub' -PfxPath "$TestDrive/$name.pfx" -CerPath "$TestDrive/$name.cer" }
+        foreach ($case in @(
+                @{ Beside = 'lasting'; Signer = 'lasting'; Status = 'UnknownError'; Verdict = '1 0' }
+                @{ Beside = 'lasting'; Signer = 'lasting'; Status = 'HashMismatch'; Verdict = '0 1' }
+                @{ Beside = 'lasting'; Signer = 'other'; Status = 'UnknownError'; Verdict = '0 1' }
+                @{ Beside = 'other'; Signer = 'other'; Status = 'NotSigned'; Verdict = '0 0' })) {
+            Copy-Item -LiteralPath "$TestDrive/$($case.Beside).cer" -Destination "$TestDrive/signed-testcert.cer" -Force
+            $signature = [pscustomobject]@{ SignerCertificate = Get-PfxCertificate -FilePath "$TestDrive/$($case.Signer).cer"; Status = $case.Status }
+            Mock -ModuleName WindowsInstallerCheck.Common Get-AuthenticodeSignature { $signature }.GetNewClosure()
+            Initialize-SmokeTestRun
+            Assert-MsiSigner -Path "$TestDrive/signed.msi" -Pinned "$TestDrive/lasting.cer"
+            $summary = Get-SmokeTestSummary
+            "$($summary.Passed) $($summary.Failed)" | Should -Be $case.Verdict
+        }
+        foreach ($relative in 'Test-OmniAccelerANTInstallers.ps1', 'observant/Test-ObservANTWindows.ps1') { Get-ScriptCommandCount (Get-SiblingScriptAst $relative) 'Assert-MsiSigner' | Should -Be 1 }
+    }
+
+    It 'signs with the pinned certificate only, and with none when the build has no secret' {
+        Import-BuildModule @('WindowsMsix.Signing', 'WindowsAppInstallers.Common')
+        foreach ($name in 'lasting', 'other') { $null = New-TestSigningCertificate -Subject 'CN=Pub' -PfxPath "$TestDrive/$name.pfx" -CerPath "$TestDrive/$name.cer" -Password (ConvertTo-SecureString 'fixture' -AsPlainText -Force) }
+        $before = $env:WINDOWS_SIGNING_PFX_BASE64, $env:MSIX_PFX_PASSWORD, $env:GITHUB_REF
+        try {
+            $env:MSIX_PFX_PASSWORD = 'fixture'
+            $env:WINDOWS_SIGNING_PFX_BASE64 = ''
+            $env:GITHUB_REF = 'refs/heads/main'
+            Get-ThrowMessage { Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" } | Should -Match 'main must sign'
+            $env:GITHUB_REF = 'refs/heads/develop'
+            Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" -Pinned "$TestDrive/lasting.cer" | Should -Be $false
+            $env:WINDOWS_SIGNING_PFX_BASE64 = [Convert]::ToBase64String([IO.File]::ReadAllBytes("$TestDrive/lasting.pfx"))
+            Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" -Pinned "$TestDrive/lasting.cer" | Should -Be $true
+            Get-ThrowMessage { Save-ReleaseSigningPfx -Path "$TestDrive/out.pfx" -Pinned "$TestDrive/other.cer" } | Should -Match 'release-certificate.cer is'
+        } finally { $env:WINDOWS_SIGNING_PFX_BASE64, $env:MSIX_PFX_PASSWORD, $env:GITHUB_REF = $before }
+    }
+
     It 'calls a loaded file foreign unless the package, Windows or a Microsoft Store codec holds it' {
         Import-BuildModule 'WindowsInstallerCheck.Common'
         $store = "$env:ProgramFiles\WindowsApps"
@@ -154,7 +191,7 @@ Describe 'Installer shared Windows checks' {
         $source | Should -Be 'WindowsScripts.Shared'
         $modulePath = if ($env:OMNI_APP_INSTALLERS_SOURCE) { $env:OMNI_APP_INSTALLERS_SOURCE } else { Join-Path $PSScriptRoot '..\modules\WindowsAppInstallers.Common.psm1' }
         $ast = Get-TestScriptAst -ScriptPath $modulePath
-        $calls = @(Get-TestAstCommands -Ast $ast -Name 'Initialize-BuildDirectory')
+        $calls = @(Get-TestAstCommands -Ast $ast -Name 'Initialize-BuildDirectory' | Where-Object { $_.Extent.Text -match 'stage' })
         Assert-TestAstCommand -Command $calls -Text 'Initialize-BuildDirectory -Path @($signing, $stage) -Empty'
     }
 

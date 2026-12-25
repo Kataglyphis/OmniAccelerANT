@@ -7,7 +7,7 @@
     chain ONNX Runtime, the GStreamer subset and data\ beside it. The MSI installs it per machine under Program Files
     with a Start menu shortcut; the MSIX carries msix_config's identity_name and msix_version. A GPU variant gets its own
     MSI UpgradeCode, product name and MSIX identity (Get-WindowsInstallerIdentity), so it installs beside the CPU one.
-    Without -MsixPfx a throwaway test certificate signs the MSIX, and its .cer lands beside it. Needs WiX 7 (in
+    WINDOWS_SIGNING_PFX_BASE64 (password in MSIX_PFX_PASSWORD) signs both; without it the MSI stays unsigned and a throwaway certificate signs the MSIX. Needs WiX 7 (in
     $env:WIX or on PATH) and the Windows SDK's makeappx and signtool; Test-OmniAccelerANTInstallers.ps1 checks both.
 .PARAMETER AppDir
     The runner folder: x64's runner\<preset>, arm64's build\windows\arm64\runner\Release.
