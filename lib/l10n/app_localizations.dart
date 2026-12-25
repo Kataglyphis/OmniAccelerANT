@@ -1410,6 +1410,12 @@ abstract class AppLocalizations {
   /// **'Exchanging ICE candidates.'**
   String get webrtcExchangingCandidates;
 
+  /// No description provided for @webrtcNoPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera answers, but its video does not arrive. A firewall, a guest Wi-Fi or a VPN often blocks it. This page keeps trying.'**
+  String get webrtcNoPicture;
+
   /// No description provided for @webrtcSeeConsole.
   ///
   /// In en, this message translates to:

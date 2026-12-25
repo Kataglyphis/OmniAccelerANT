@@ -415,6 +415,7 @@
   "webrtcPeerNotStarted": "Could not start the connection.",
   "webrtcNoCamera": "Signalling is up, but no camera has announced itself. Start kataglyphis_observant on the camera host.",
   "webrtcExchangingCandidates": "Exchanging ICE candidates.",
+  "webrtcNoPicture": "The camera answers, but its video does not arrive. A firewall, a guest Wi-Fi or a VPN often blocks it. This page keeps trying.",
   "webrtcSeeConsole": "See the browser console for the underlying error.",
   "visitStats": "Visits",
   "@visitStats": {

@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/js/gstwebrtc_api_interop.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_controller.dart';
+import 'package:omni_accelerant/Pages/StreamPage/wait_sign.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webrtc_view_api.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 
@@ -326,11 +327,7 @@ class _WebRTCViewState extends State<WebRTCView> {
                     size: 32,
                   )
                 else
-                  const SizedBox(
-                    width: 32,
-                    height: 32,
-                    child: CircularProgressIndicator(strokeWidth: 3),
-                  ),
+                  const WaitSign(),
                 const SizedBox(height: 12),
                 Text(
                   _headline(l10n, stage),

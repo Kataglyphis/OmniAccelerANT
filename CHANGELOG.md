@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — a camera page without a video says why, and rests
+
+- When a firewall or a guest Wi-Fi blocks the video, the Stream page said "Negotiating the video stream" for ever. After
+  two attempts it now names the cause, and tries again ever more rarely, down to once a minute.
+- The waiting ring stops after 20 seconds. It redrew the page about 50 times a second, all night if need be.
+
 ### 2026-12-25 — the shared code moves up
 
 - OxidANT with `jiff` 1.1, `minijinja` 3.1, `windows` 0.101 and `wasm-bindgen` 0.2.131, ANThology and ANTfrastructure at

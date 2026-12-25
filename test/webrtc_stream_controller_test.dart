@@ -346,6 +346,62 @@ void main() {
   );
 
   testWidgets(
+    'a video that never arrives is named, and tried again ever more rarely',
+    (WidgetTester tester) async {
+      final _FakeClient client = _FakeClient();
+      final WebRTCStreamController controller = WebRTCStreamController(
+        client,
+        reconnectionTimeoutMs: 5000,
+      );
+      controller.attach();
+      client.connected();
+      client.announce('cam');
+      await tester.pump(const Duration(seconds: 15));
+      client.connected();
+      expect(
+        controller.stage,
+        WebRTCStage.negotiating,
+        reason: 'one attempt without a picture may be a dead socket',
+      );
+      final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
+      void expectNamed(String when) {
+        expect(controller.stage, WebRTCStage.failed, reason: when);
+        expect(
+          controller.detail?.call(l10n),
+          l10n.webrtcNoPicture,
+          reason: when,
+        );
+      }
+
+      await tester.pump(const Duration(seconds: 15));
+      expectNamed('after the second attempt');
+      for (final int pause in const <int>[15, 15, 30, 60, 60]) {
+        final int before = client.reconnects;
+        await tester.pump(Duration(seconds: pause - 1));
+        expect(client.reconnects, before);
+        await tester.pump(const Duration(seconds: 1));
+        expect(client.reconnects, before + 1);
+        expectNamed('while the connection is rebuilt');
+        client.connected();
+        expectNamed('during the next attempt');
+        await tester.pump(const Duration(seconds: 15));
+        expect(client.sessions.last.closed, isTrue);
+      }
+      // The server itself goes away: that is the news now.
+      client.disconnected();
+      expect(controller.stage, WebRTCStage.connecting);
+      // Back in a network that lets the video through, the page is as new.
+      client.connected();
+      client.sessions.last.streaming();
+      expect(controller.stage, WebRTCStage.streaming);
+      client.sessions.last.failed();
+      await tester.pump(const Duration(seconds: 3));
+      expect(controller.stage, WebRTCStage.negotiating);
+      controller.dispose();
+    },
+  );
+
+  testWidgets(
     'back from a long absence, the tab starts on a fresh signalling connection',
     (WidgetTester tester) async {
       final (WebRTCStreamController controller, _FakeClient client) =

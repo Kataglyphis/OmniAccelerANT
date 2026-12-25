@@ -142,6 +142,11 @@ class WebRTCStreamController extends ChangeNotifier {
   int? _lastFrames;
   int _unchangedReports = 0;
   Timer? _negotiationTimer;
+
+  /// Sessions in a row that brought no picture. One may be a dead socket; from the second on the network is to blame.
+  int _withoutPicture = 0;
+  bool _rebuilding = false;
+  bool get _pictureBlocked => _withoutPicture >= 2;
   ConsumerSessionHandle? _session;
   String? _sessionProducer;
   Object? _sessionToken;
@@ -267,6 +272,8 @@ class WebRTCStreamController extends ChangeNotifier {
       _drops,
     ).inMilliseconds;
     _client.retryAfter(wait);
+    // This controller's own new attempt is no lost server: the reason for it stays on the page.
+    if (_rebuilding && _pictureBlocked) return;
     _set(WebRTCStage.connecting, (l10n) => l10n.webrtcSignallingLost(wait));
   }
 
@@ -295,6 +302,7 @@ class WebRTCStreamController extends ChangeNotifier {
       streaming: () {
         if (identical(_sessionToken, token)) {
           _negotiationTimer?.cancel();
+          _withoutPicture = 0;
           _set(WebRTCStage.streaming);
         }
       },
@@ -311,18 +319,39 @@ class WebRTCStreamController extends ChangeNotifier {
     }
     _session = session;
     _sessionProducer = target;
-    _set(WebRTCStage.negotiating);
+    if (_pictureBlocked) {
+      _set(WebRTCStage.failed, _noPicture);
+    } else {
+      _set(WebRTCStage.negotiating);
+    }
     _negotiationTimer?.cancel();
     _negotiationTimer = Timer(negotiationTimeout, () {
       if (!identical(_sessionToken, token)) return;
       // No answer, or an answer and never a frame: the socket is dead without knowing it, or ICE found no way.
       _closeSession();
-      _client.reconnect();
+      _withoutPicture++;
+      if (!_pictureBlocked) {
+        _client.reconnect();
+        return;
+      }
+      _set(WebRTCStage.failed, _noPicture);
+      _retryTimer?.cancel();
+      _retryTimer = Timer(
+        backoffDelay(negotiationTimeout, _withoutPicture),
+        () {
+          _retryTimer = null;
+          _rebuilding = true;
+          _client.reconnect();
+          _rebuilding = false;
+        },
+      );
     });
     if (!session.connect()) {
       _failAndRetry((l10n) => l10n.webrtcPeerNotStarted);
     }
   }
+
+  static String _noPicture(AppLocalizations l10n) => l10n.webrtcNoPicture;
 
   String? _pickProducer() {
     final List<String> available = _client.availableProducers();
