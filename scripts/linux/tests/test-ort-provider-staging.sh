@@ -12,7 +12,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$work/genai/lib" "$work/project/linux" "$work/project/cargokit/cmake" "$work/ort" "$work/third_party/OxidANT/crates/inference" \
   "$work/amdgpu/lib" "$work/no-module/lib"
-# The CMake asks the pinned hub for the plugin module's name and place, as a build does.
+# The CMake takes the chain proof and the plugin module's place from the pinned hub, as a build does.
 ln -s "${ANTFRASTRUCTURE_DIR:-$root/third_party/ANTfrastructure}" "$work/third_party/ANTfrastructure"
 cp "$root/rust_builder/linux/CMakeLists.txt" "$work/project/linux/CMakeLists.txt"
 cp "$root/rust_builder/linux/ort-device.cmake" "$root/rust_builder/linux/oxidant-ort-devices.cmake" "$work/project/linux/"
@@ -28,12 +28,12 @@ function(apply_cargokit)
   file(WRITE "${CMAKE_BINARY_DIR}/build-env.txt" "${CARGOKIT_EXTRA_ENV}")
 endfunction()
 EOF
-printf '/opt/onnxruntime/onnxruntime/core/\n' > "$work/ort/libonnxruntime.so"
+printf '/opt/onnxruntime/onnxruntime/core/session/inference_session.cc\n' > "$work/ort/libonnxruntime.so"
 printf 'shared\n' > "$work/ort/libonnxruntime_providers_shared.so"
 printf 'cuda\n' > "$work/ort/libonnxruntime_providers_cuda.so"
 printf 'plugin\n' > "$work/amdgpu/lib/libmigraphx-ep.so"
 # Only :latest-nvidia has GenAI's CUDA half, so the CUDA cases take a fixture GenAI install.
-printf '/opt/onnxruntime-genai/build/\n' > "$work/genai/lib/libonnxruntime-genai.so"
+printf '/opt/onnxruntime-genai/build/Linux/Release/_deps/dlib-src/dlib/matrix/matrix_trsm.h\n' > "$work/genai/lib/libonnxruntime-genai.so"
 printf 'genai cuda\n' > "$work/genai/lib/libonnxruntime-genai-cuda.so"
 cat > "$work/x64-toolchain.cmake" <<'EOF'
 set(CMAKE_SYSTEM_NAME Linux)
@@ -47,9 +47,9 @@ configure() {
     toolchain=(-D "CMAKE_TOOLCHAIN_FILE=$work/x64-toolchain.cmake")
   fi
   # Set in every case: the rocm image exports its own root, which would stand in for a missing fixture module.
-  local genai_root=''
-  [[ "$1" != cuda ]] || genai_root="$work/genai"
-  ONNX_GENAI_ROOT="$genai_root" ORT_LIB_LOCATION="$work/ort" ORT_AMDGPU_EP_ROOT="${AMD_ROOT:-$work/amdgpu}" KATAGLYPHIS_ORT_PROVIDER="$1" \
+  local genai_root="${GENAI_DIR:-}"
+  [[ "$1" != cuda || -n "$genai_root" ]] || genai_root="$work/genai"
+  ONNX_GENAI_ROOT="$genai_root" ORT_LIB_LOCATION="${ORT_DIR:-$work/ort}" ORT_AMDGPU_EP_ROOT="${AMD_ROOT:-$work/amdgpu}" KATAGLYPHIS_ORT_PROVIDER="$1" \
     cmake -S "$work/project" -B "$work/build-$1" "${toolchain[@]}" > "$work/$1.log" 2>&1
 }
 # core_device <provider> <value>: the device the core is built for; the CPU package names none and takes every device.
@@ -75,11 +75,16 @@ grep -Fq "$work/build-migraphx/linux/libmigraphx-ep.so" "$work/build-migraphx/bu
 fixture_refuses 'AMD bundle unexpectedly contains an in-tree provider' grep -q 'libonnxruntime_providers_' "$work/build-migraphx/bundled.txt"
 rm -rf "$work/build-migraphx"
 AMD_ROOT="$work/no-module" fixture_refuses 'An image without the plugin module unexpectedly configured' configure migraphx
-grep -Fq 'provider is missing' "$work/migraphx.log"
-rm "$work/third_party/ANTfrastructure"
-fixture_refuses 'A hub without the plugin helper unexpectedly configured' configure migraphx
-grep -Fq "plugin module's name and place" "$work/migraphx.log"
-ln -s "${ANTFRASTRUCTURE_DIR:-$root/third_party/ANTfrastructure}" "$work/third_party/ANTfrastructure"
+grep -Fq "AMD's plugin MIGraphX module is not at" "$work/migraphx.log"
+# OxidANT's loader names the chain folder too, so the folder alone is no ONNX Runtime of the chain.
+mkdir "$work/foreign"
+printf '/opt/onnxruntime/onnxruntime/core/\n' > "$work/foreign/libonnxruntime.so"
+ORT_DIR="$work/foreign" fixture_refuses 'A foreign ONNX Runtime unexpectedly configured' configure cpu
+grep -Fq "libonnxruntime.so is not the family's chain build" <<< "$(tr -s ' \n' ' ' < "$work/cpu.log")"
+mkdir -p "$work/foreign/lib"
+printf '/opt/onnxruntime-genai/build/\n' > "$work/foreign/lib/libonnxruntime-genai.so"
+GENAI_DIR="$work/foreign" fixture_refuses 'A foreign GenAI unexpectedly configured' configure cpu
+grep -Fq "libonnxruntime-genai.so is not the family's chain build" <<< "$(tr -s ' \n' ' ' < "$work/cpu.log")"
 for provider in invalid off 0; do
   fixture_refuses "Unknown provider $provider unexpectedly succeeded" configure "$provider"
 done
@@ -115,6 +120,7 @@ printf 'genai cuda\n' > "$work/genai/lib/libonnxruntime-genai-cuda.so"
 rm "$work/ort/libonnxruntime_providers_cuda.so"
 rm -rf "$work/build-cuda"
 fixture_refuses 'Missing provider unexpectedly succeeded' configure cuda
+grep -Fq 'provider is missing' "$work/cuda.log"
 if [[ -n "${ORT_TEST_REAL_PROVIDER:-}" ]]; then
   real_dir="$(fixture_real_provider_dir)" || exit $?
   ORT_LIB_LOCATION="$real_dir" KATAGLYPHIS_ORT_PROVIDER="$ORT_TEST_REAL_PROVIDER" \

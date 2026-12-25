@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — one proof for the chain's ONNX Runtime
+
+- The Linux build asks the hub's `ChainOnnxRuntime.cmake` whether ONNX Runtime and GenAI are the family's own build,
+  and where AMD's plugin module is. It carried its own copy of all three.
+- The proof is now a whole source path in the library, not only the folder. The image's libraries hold one.
+
 ### 2026-12-25 — the APK takes its Android SDK from the hub
 
 - `android/build.gradle.kts` applies ANTfrastructure's `image-sdk.gradle`, which puts every module on the compile SDK,

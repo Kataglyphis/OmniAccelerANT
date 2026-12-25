@@ -648,12 +648,28 @@
   "why": "An AMD build must stage the image's plugin module into the bundle."
  },
  {
-  "id": "consumer.omni-amd-staged-module-must-exist",
+  "id": "consumer.omni-gpu-staged-module-must-exist",
   "target": "rust_builder/linux/CMakeLists.txt",
   "find": "  if(NOT EXISTS \"${_ort_source}\" OR IS_DIRECTORY \"${_ort_source}\")",
   "replace": "  if(FALSE)",
   "test": "bash scripts/linux/tests/test-ort-provider-staging.sh",
   "why": "A GPU build on an image without its module must stop and name the missing file."
+ },
+ {
+  "id": "consumer.omni-linux-ort-chain-proof",
+  "target": "rust_builder/linux/CMakeLists.txt",
+  "find": "kataglyphis_assert_chain_onnxruntime(\"${ONNXRUNTIME_REAL}\")\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-ort-provider-staging.sh",
+  "why": "ORT_LIB_LOCATION can name any ONNX Runtime, and only the family's own build may be bundled."
+ },
+ {
+  "id": "consumer.omni-linux-genai-chain-proof",
+  "target": "rust_builder/linux/CMakeLists.txt",
+  "find": "kataglyphis_assert_chain_genai(\"${GENAI_CHAIN_LIB}\")\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-ort-provider-staging.sh",
+  "why": "ONNX_GENAI_ROOT can name any GenAI, and only the family's own build may be bundled."
  },
  {
   "id": "consumer.omni-amd-preflight-oxidant-registers",

@@ -30,32 +30,17 @@ function(omni_linux_ort_device output oxidant_dir)
       PARENT_SCOPE)
 endfunction()
 
-# The GPU modules a package of this provider carries beside ONNX Runtime; the hub names AMD's plugin module and its place in the image.
+# The GPU modules a package of this provider carries beside ONNX Runtime; AMD's needs the hub's ChainOnnxRuntime.cmake.
 function(
   omni_linux_ort_modules
   output
   provider
-  ort_lib_dir
-  hub_dir)
+  ort_lib_dir)
   set(_modules "")
   if(provider STREQUAL "cuda")
     set(_modules "${ort_lib_dir}/libonnxruntime_providers_shared.so" "${ort_lib_dir}/libonnxruntime_providers_cuda.so")
   elseif(provider STREQUAL "migraphx")
-    execute_process(
-      COMMAND bash -c [=[set -e; source "$1"; printf '%s/%s' "$(ort_amdgpu_ep_dir)" "${ORT_AMDGPU_EP_MODULE:?}"]=] _
-              "${hub_dir}/linux/scripts/06-packaging/ort-runtime-bundle.sh"
-      RESULT_VARIABLE _status
-      OUTPUT_VARIABLE _modules)
-    if(NOT
-       _status
-       STREQUAL
-       "0"
-       OR _modules STREQUAL "")
-      message(
-        FATAL_ERROR
-          "MIGraphX builds need the plugin module's name and place from ANTfrastructure's ort-runtime-bundle.sh under ${hub_dir}"
-      )
-    endif()
+    kataglyphis_amdgpu_ep_module(_modules)
   endif()
   set(${output}
       "${_modules}"

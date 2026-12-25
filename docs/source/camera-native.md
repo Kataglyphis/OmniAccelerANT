@@ -124,7 +124,7 @@ The AMD launcher preloads the bundle's `libgcc_s.so.1` (`bundle-loader.sh --gcc-
 engine exports its own `_Unwind_*`, which ends the exception ROCm throws and catches while MIGraphX
 loads in `std::terminate`
 ([hub failure mode](../../third_party/ANTfrastructure/docs/linux-cross-failures.md#a-flutter-app-on-rocm-aborts-with-filesystem_error)).
-`rust_builder/linux/ort-device.cmake` asks the pinned hub for the module's name and place.
+`rust_builder/linux/ort-device.cmake` asks the pinned hub where the module is.
 `rust_builder` hands the provider to Cargo as `KATAGLYPHIS_PACKAGE_ORT_DEVICE`, on Windows too. OxidANT then
 takes that device by default, and an explicit `KATAGLYPHIS_ORT_DEVICE` still overrides it. A named GPU device never
 falls back to tract. A GPU package accepts `cpu`, `auto` or its own device (`cuda`, `migraphx` or `directml`). With any
@@ -261,7 +261,8 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
   `libonnxruntime*` resolves only from `ORT_LIB_LOCATION`, else
   `/usr/local/lib/onnxruntime-cpu/lib`, and only once that directory's `libonnxruntime.so`
   proves to be the chain build: ORT embeds its source path through `__FILE__`, the chain's is
-  `/opt/onnxruntime/onnxruntime/core/`, and the variable alone proves nothing. Never from the
+  `/opt/onnxruntime/onnxruntime/core/`, and the variable alone proves nothing
+  ([hub proof](../../third_party/ANTfrastructure/docs/chain-onnxruntime-in-cmake.md)). Never from the
   ld.so cache, where `/opt/opencv5/lib` carries a second copy that sorts first.
   The Rust core dlopens `libonnxruntime.so`, so it is already there when the packer starts
   (`rust_builder/linux/CMakeLists.txt` stages that soname from the chain directory on every
@@ -271,7 +272,7 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
   ORT;
 - **ONNX Runtime GenAI**, the chain's `libonnxruntime-genai.so` with llguidance linked in, staged
   by the same CMake from `ONNX_GENAI_ROOT` (else `/usr/local/lib/onnxruntime-genai`) after the
-  `/opt/onnxruntime-genai/build/` source path proves it the chain build (2026-11-30). OxidANT loads the
+  same proof for GenAI's checkout, `/opt/onnxruntime-genai/`. OxidANT loads the
   chain ORT by path first, so GenAI's own run path to the image's ORT is never used. The
   CUDA build also takes `libonnxruntime-genai-cuda.so`, which GenAI loads from beside itself. The
   `:latest-nvidia` GenAI has no `$ORIGIN` and keeps its bytes, so `check-bundle-closure.sh` gives
