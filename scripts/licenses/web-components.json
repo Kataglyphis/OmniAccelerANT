@@ -21,6 +21,7 @@
     "inference/inference_worker.mjs",
     "esp32/esp32-serial.mjs",
     "flutter_bootstrap.js",
+    "offline_worker.js",
     "assets/assets/**",
     "assets/third_party/Kataglyphis/profile/**",
     "assets/web-licenses/**"

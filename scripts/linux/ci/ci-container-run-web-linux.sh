@@ -92,6 +92,9 @@ node scripts/linux/tests/test-web-endpoint-stream.js
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web
 
+echo "=== The app without a connection, in Chrome and Firefox: it starts, detects, and never mixes two builds ==="
+bash scripts/linux/tests/test-web-offline.sh build/web
+
 echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a schema under llguidance, the agent loop, the cache ==="
 bash scripts/linux/tests/test-web-text-generation.sh build/web
 
