@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the Windows lanes install the WiX that the image has
+
+- The x64, arm64 and GPU lanes take WiX and its UI extension from the hub's `versions.env`, now 7.0.1. They typed 7.0.0.
+- `Install-PinnedWix.ps1` holds the step for all three. It stops when the pin is not a WiX 7, whose EULA alone was accepted.
+
 ### 2026-12-25 — a Windows package never lacks a GStreamer plugin
 
 - The x64 build stops when GStreamer, its plugin folder or one of the app's ten plugins is missing, as the arm64 build

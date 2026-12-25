@@ -179,13 +179,8 @@ jobs:
           dotnet-version: '11.0.x'
       - name: WiX for the installer candidates
         shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $wix = Join-Path $env:RUNNER_TEMP 'wix'
-          dotnet tool install --tool-path $wix wix --version 7.0.0
-          & (Join-Path $wix 'wix.exe') eula accept wix7
-          & (Join-Path $wix 'wix.exe') extension add --global WixToolset.UI.wixext/7.0.0
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "WIX=$wix"
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: ./scripts/windows/Install-PinnedWix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
       - name: Package unverified GPU MSI and MSIX candidates
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}

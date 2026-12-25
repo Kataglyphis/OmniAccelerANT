@@ -153,15 +153,9 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      # WiX 7.0.0, as the image pins it (the hub's Install-ScoopTools.ps1); the owner accepted wix7's EULA on 2026-10-01.
       - name: WiX for the installers
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $wix = Join-Path $env:RUNNER_TEMP 'wix'
-          dotnet tool install --tool-path $wix wix --version 7.0.0
-          & (Join-Path $wix 'wix.exe') eula accept wix7
-          & (Join-Path $wix 'wix.exe') extension add --global WixToolset.UI.wixext/7.0.0
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "WIX=$wix"
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: ./scripts/windows/Install-PinnedWix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
 
       # The native-license gate runs `python`, which on this host is only the Store alias.
       - name: Read the pinned Python
