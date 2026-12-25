@@ -33,10 +33,12 @@ mirror_body="$(sed -n '/^omni_web_app_mirror() {$/,/^}$/p' "${lib}")"
 t_assert_ok grep -qx '  python3 -I "$(antfrastructure_path linux/scripts/lib/stage-ort-web.py)" --out "${app}"' <<<"${mirror_body}"
 t_assert_eq 1 "$(grep -c 'stage-ort-web.py' <<<"${mirror_body}")"
 
-t_case "the web license inventory is the site build's last step, and the web build writes one too"
-t_assert_eq 'python3 -I scripts/licenses/web-license-inventory.py --write --app "${APP_DIR}"' \
-  "$(grep -v '^[[:space:]]*$' "${script}" | tail -n 1)"
-t_assert_ok grep -q 'web-license-inventory.py --write --app build/web || return 1' "${repo}/scripts/linux/lib/web-app-build.sh"
+t_case "the web license inventory and then the offline worker's file list end the site build, and the web build alike"
+t_assert_eq 'python3 -I scripts/licenses/web-license-inventory.py --write --app "${APP_DIR}"
+python3 -I scripts/linux/web-offline-files.py --app "${APP_DIR}"' "$(grep -v '^[[:space:]]*\(#.*\)\?$' "${script}" | tail -n 2)"
+t_assert_eq '  python3 -I scripts/licenses/web-license-inventory.py --write --app build/web || return 1
+  python3 -I scripts/linux/web-offline-files.py --app build/web || return 1' \
+  "$(sed -n '/^omni_web_app_build() {$/,/^}$/p' "${lib}" | grep -v '^ *#' | tail -n 3 | head -n 2)"
 
 t_case "the web build refuses profiling code, for the lane and the public site alike"
 t_assert_ok grep -qx '  bash scripts/linux/check-no-profiling.sh build/web/main.dart.js build/web/main.dart.wasm || return 1' "${lib}"

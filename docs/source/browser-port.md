@@ -199,8 +199,7 @@ the APK's own model and offers no device choice.
   dart2js and dart2wasm.
 - Capture the camera with own `getUserMedia` code; `camera_web` gives no frame stream.
 - Send frames to the worker as a transferred `VideoFrame` or `ImageBitmap`. Only results come back.
-- `web/flutter_bootstrap.js` registers Flutter's service worker. Check what it caches before the ORT and
-  model paths go live.
+- Flutter's own service worker only unregisters itself. The app has its own, see *Offline*.
 
 ### Text AI
 
@@ -358,6 +357,26 @@ first and waits again: the README's picture is the Images page after its example
 
 The rest of the docs site keeps the hub's docs-site `.htaccess`. The template jotrockenmitlocken deploys
 stays unchanged.
+
+## Offline
+
+After one visit the hosted app starts without a connection. A browser can install it from its address bar.
+
+- `web/offline_worker.js` is the service worker. Online it changes nothing: every file comes from the network, so a
+  release is never one visit late. Offline it answers with the files it kept.
+- It keeps what the page has loaded: the app itself, then each page's files once they are used. Detection in a photo works
+  offline after it has run once. The inference worker keeps the models itself.
+- `scripts/linux/web-offline-files.py` writes the SHA-256 of every file into the worker, as the build's last step. The
+  worker keeps a file only if its bytes match, so two builds never mix, not even while an upload is half done.
+- A new build takes over what the last one had kept, then deletes it. ORT's path changes with its version, so
+  detection needs one run online after an ORT update.
+- `web/javascript/offline.js` registers the worker after the app's first frame and shows a notice without a connection.
+- `web/javascript/browser-check.js` tells a browser without WebAssembly or module scripts that it is too old. An in-app
+  browser without a camera is sent to Safari or Chrome.
+- A page that ObservANT serves has none of this: without its board it has nothing to show.
+
+`scripts/linux/tests/test-web-offline.sh` runs it all in Chrome and Firefox: a cut connection, two cats offline, a
+half-uploaded build and a full one. Safari needs a check by hand.
 
 ## Tests
 
