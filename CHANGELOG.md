@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — ObservANT can use the AI cores of a K3
+
+- On a SpacemiT K3 the settings page offers the device `spacemit`. It runs the model on the AI cores, where a hand build
+  took 43 to 59 ms instead of 236 ms. It is off until someone chooses it.
+- The riscv64 package carries SpacemiT's plugin and its licence texts when the image it is built in has them. The
+  published image does not have them yet.
+
 ### 2026-12-25 — a camera page without a video says why, and rests
 
 - When a firewall or a guest Wi-Fi blocks the video, the Stream page said "Negotiating the video stream" for ever. After
