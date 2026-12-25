@@ -35,12 +35,34 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-25 — Renovate's report runs on Linux again
 
 - `scripts/linux/renovate-local.sh` is the hub's own wrapper now. The old one did not name the repository, so the report
-  stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script.
+  stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script. It takes
+  no root as argument any more.
+
+### 2026-12-25 — CUDA starts again
+
+- **The NVIDIA packages could not use any NVIDIA card.** ONNX Runtime's CUDA provider is a plugin in the images since
+  November, and OxidANT still loaded it the old way. `auto` hid it by falling back to the CPU. Fixed in OxidANT.
+- The package checks of both systems now demand that `cuda` is refused at the package's own plugin. Before, a machine
+  without CUDA gave the same message for a good and a broken package.
 
 ### 2026-12-24 — the app wears the kataglyphis-theme
 
 - The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
   screen's button and the cookie notice. `test/square_corners_test.dart` keeps the Dart side that way.
+
+### 2026-12-25 — faster answers on the K3, and a Pi 5 row
+
+- `k3-llama.sh` builds llama.cpp with two open upstream changes. After 2048 tokens of text Qwen3 4B reads 44 % faster.
+  A question to ObservANT's agent takes 13 s instead of 16 s, and all 26 answers are still right.
+- `k3_llm.py --text-before` measures the speed after a longer text.
+- `k3_load_test.py` loads the K3's AI cores for a day and stops when the live camera suffers.
+- `docs/source/camera-performance.md` compares the Pi 5 with one to four threads. Two stay the right setting.
+
+### 2026-12-25 — the improved agent on the K3
+
+- ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes
+  21 s instead of 33 s on the same cores, and 16 s with their scratch memory.
+  The table and the data are in `docs/source/k3-benchmarks.md`.
 
 ## 2.3.0+6 — 2026-12-24
 

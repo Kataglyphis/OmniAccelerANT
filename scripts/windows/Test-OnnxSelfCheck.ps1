@@ -6,6 +6,7 @@
     A zero exit proves the self-check completed, not that a GPU executed operators. With -DetectImage the app's
     --detect-check must also find at least two confident cats in that photo and must exit 1 on a blank image.
     With -TextModel the app's --text-check must decode that model with the bundled GenAI and exit 1 without it.
+    A package with the CUDA plugin must also refuse cuda here, where PATH has no CUDA, naming the package's own plugin.
 .PARAMETER DetectImage
     A photo with two cats, such as OxidANT's crates/inference/tests/fixtures/two_cats.jpg.
 .PARAMETER TextModel
@@ -30,25 +31,30 @@ if (-not (Test-Path -LiteralPath $ort -PathType Leaf)) { throw "No bundled ONNX 
 $windows = [Environment]::GetEnvironmentVariable('SystemRoot')
 if (-not $windows) { throw 'SystemRoot is required to isolate the self-check PATH.' }
 
-# The app's exit code for one check, run on the CPU with only Windows on PATH and no model or runtime override.
-function Invoke-AppCheck([string[]]$Arguments) {
+# The app's exit code for one check, with only Windows on PATH and no model or runtime override; its messages go to $script:said.
+function Invoke-AppCheck([string[]]$Arguments, [string]$Device = 'cpu') {
     $start = [Diagnostics.ProcessStartInfo]::new()
     $start.FileName = $exe
     $start.WorkingDirectory = $dir
     $start.UseShellExecute = $false
     $start.CreateNoWindow = $true
     foreach ($argument in $Arguments) { $start.ArgumentList.Add($argument) }
-    $start.Environment['KATAGLYPHIS_ORT_DEVICE'] = 'cpu'
+    $start.Environment['KATAGLYPHIS_ORT_DEVICE'] = $Device
+    $start.RedirectStandardError = $start.RedirectStandardOutput = $true
     $start.Environment['KATAGLYPHIS_ONNX_BACKEND'] = 'ort'
     $null = $start.Environment.Remove('KATAGLYPHIS_ONNX_MODEL')
     $start.Environment['ORT_DYLIB_PATH'] = $ort
     $null = $start.Environment.Remove('ONNX_ROOT')
     $start.Environment['PATH'] = @((Join-Path $windows 'System32'), $windows) -join [IO.Path]::PathSeparator
     $process = [Diagnostics.Process]::Start($start)
+    # Both pipes are read while the app runs: a full one would stop it.
+    $streams = $process.StandardOutput.ReadToEndAsync(), $process.StandardError.ReadToEndAsync()
     try {
         if (-not $process.WaitForExit($TimeoutSeconds * 1000)) {
             throw "$($Arguments -join ' ') did not finish within $TimeoutSeconds seconds."
         }
+        $script:said = (@($streams | ForEach-Object { $_.GetAwaiter().GetResult() }) -join "`n").Trim()
+        if ($script:said) { Write-Host $script:said }
         return $process.ExitCode
     } finally {
         if (-not $process.HasExited) { $process.Kill(); $process.WaitForExit() }
@@ -59,6 +65,17 @@ function Invoke-AppCheck([string[]]$Arguments) {
 $code = Invoke-AppCheck @('--onnx-check')
 if ($code -ne 0) { throw "ONNX self-check failed with exit code $code." }
 Write-Host 'ONNX model inference passed on the CPU; GPU placement was not checked.'
+
+$plugin = Join-Path $dir 'onnxruntime_providers_cuda.dll'
+if (Test-Path -LiteralPath $plugin -PathType Leaf) {
+    $code = Invoke-AppCheck @('--onnx-check') -Device 'cuda'
+    if ($code -eq 0) { throw 'cuda ran although PATH has no CUDA.' }
+    # Loading the provider the old way names no path, and fails on a real card as well.
+    if ($script:said -notmatch ('failed to register: (\\\\\?\\)?' + [regex]::Escape($plugin) + ': ')) {
+        throw "cuda was not refused at the registration of the package's plugin $plugin."
+    }
+    Write-Host 'Without CUDA on PATH the package refused cuda by naming its own plugin.'
+}
 
 if ($DetectImage) {
     $photo = (Resolve-Path -LiteralPath $DetectImage).Path
@@ -80,4 +97,4 @@ if ($TextModel) {
     $code = Invoke-AppCheck @('--text-check', "$tiny.missing")
     if ($code -ne 1) { throw "--text-check on a missing model exited $code, not 1." }
     Write-Host "--text-check decoded $tiny and failed on a missing one."
-}
+}

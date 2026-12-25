@@ -9,6 +9,9 @@ fi
 board="$1"
 folder="$2"
 llama_commit=e251ff1fd3fb062bd2c7dda9d0c228039f1b06b8
+# ggml-org/llama.cpp#32194, faster with longer texts: the commit it starts from and its newest one.
+attention_from=08c00f2becc85024ef5cb4d705e402bf9a65b0a0
+attention_to=940a2063c76de5e4fb7b2251bf4966f3e13702a9
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 engine="${ENGINE:-$(command -v nerdctl || command -v docker)}"
 # shellcheck source=scripts/linux/lib/antfrastructure.sh
@@ -21,6 +24,9 @@ trap 'rm -rf "${work}"' EXIT
 git -C "${work}" init -q llama
 git -C "${work}/llama" fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "${llama_commit}"
 git -C "${work}/llama" checkout -q FETCH_HEAD
+git -C "${work}/llama" fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "${attention_from}" "${attention_to}"
+git -C "${work}/llama" diff "${attention_from}" "${attention_to}" -- ggml/src/ggml-cpu/spacemit | git -C "${work}/llama" apply --3way
+python3 -I "${here}/k3_llama_fixes.py" "${work}/llama/ggml/src/ggml-cpu/spacemit"
 
 # The board's own C library, so that the programs fit it.
 mkdir "${work}/sysroot"

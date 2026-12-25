@@ -22,8 +22,8 @@ HERE = Path(__file__).resolve().parent
 BENCH = HERE.parents[0] / "observant/bench"
 sys.path[:0] = [str(HERE), str(BENCH)]
 # ty resolves no import through the path above, so a static import fails the strict Python lane.
-agent_bench, bench_table, k3_ai_cores, k3_llm, quiet_board, plug_test = map(
-    importlib.import_module, ("agent_bench", "bench_table", "k3_ai_cores", "k3_llm", "quiet_board", "test-plug-power")
+agent_bench, bench_table, k3_ai_cores, k3_llama_fixes, k3_llm, k3_load_test, quiet_board, plug_test = map(
+    importlib.import_module, ("agent_bench", "bench_table", "k3_ai_cores", "k3_llama_fixes", "k3_llm", "k3_load_test", "quiet_board", "test-plug-power")
 )
 
 TODAY = dt.date(2026, 12, 22)
@@ -33,8 +33,9 @@ if "broken.gguf" in sys.argv: sys.exit("no such model")
 for step in ("1/2: starting", "1/2: warmup prompt run", "1/2: prompt run 1/1", "2/2: starting", "2/2: warmup generation run", "2/2: generation run 1/1"):
     print(f"llama-bench: benchmark {{step}}", file=sys.stderr, flush=True)
     if "run" in step: urllib.request.urlopen("{more}").read()
-print(json.dumps({{"n_prompt": 512, "n_gen": 0, "avg_ts": 100.0, "stddev_ts": 0.5}}))
-print(json.dumps({{"n_prompt": 0, "n_gen": 128, "avg_ts": 10.0, "stddev_ts": 0.1}}))
+depth = int(sys.argv[sys.argv.index("-d") + 1])
+print(json.dumps({{"n_prompt": 512, "n_gen": 0, "n_depth": depth, "avg_ts": 100.0, "stddev_ts": 0.5}}))
+print(json.dumps({{"n_prompt": 0, "n_gen": 128, "n_depth": depth, "avg_ts": 10.0, "stddev_ts": 0.1}}))
 """
 FAKE_OBSERVANT = """#!{python}
 import http.server, json, os, pathlib, sys, tomllib
@@ -106,6 +107,11 @@ class LanguageModelSpeed(WithPlug):
         self.assertEqual(status, 0)
         self.assertEqual([(row["test"], row["tokens"], row["watts"], row["joules_per_token"]) for row in rows], [("read", "512", "20.0", "0.2"), ("write", "128", "20.0", "2.0")])
 
+    def test_with_text_before_there_is_a_speed_and_no_power(self) -> None:
+        status, rows = self.run_tool(k3_llm, "tiny.gguf", "--build", "ours", "X100", str(self.bench), "--rest", "0", "--text-before", "1024")
+        self.assertEqual((status, [(row["text_before"], row["tokens_per_second"], row["watts"]) for row in rows]), (0, [("1024", "100.0", ""), ("1024", "10.0", "")]))
+        self.assertTrue(bench_table.print_table(str(self.work / "table.csv")).endswith("| tiny | ours | X100 | 1024 | 100 tokens/s | 10.0 tokens/s |"))
+
     def test_keeps_the_power_of_reading_and_writing_apart(self) -> None:
         samples: list[tuple[float, float]] = []
 
@@ -135,7 +141,7 @@ class LanguageModelSpeed(WithPlug):
         self.assertEqual((status, [row["test"] for row in rows]), (0, ["read", "write"] * 2))
 
     def test_only_the_ai_cores_need_the_kernels_switch(self) -> None:
-        args = argparse.Namespace(threads=8, read=512, write=128, repeats=3)
+        args = argparse.Namespace(threads=8, read=512, write=128, repeats=3, text_before="0")
         self.assertEqual(k3_llm.command("bench", "X100", "m", args)[0], "bench")
         on_ai = k3_llm.command("bench", "A100", "m", args)
         self.assertIn("/proc/set_ai_thread", on_ai[2])
@@ -393,6 +399,72 @@ class LanguageModelServer(unittest.TestCase):
         self.assertTrue(said.endswith("--reasoning off\n"), said)
 
 
+class LoadTest(unittest.TestCase):
+    """k3_load_test.py: a day of load that ends as soon as the camera suffers."""
+
+    def load(self, bench: str, *options: str, health: dict | None = None, celsius: int = 40) -> tuple[int, str, list[dict]]:
+        """Run the test against a fake llama-bench, heat and camera; return its exit code, last words and rows."""
+        states = iter([{"ok": True}, *([health] * 1000 if health else [])])
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / "thermal_zone0").mkdir()
+            (root / "thermal_zone0/temp").write_text(f"{celsius}000")
+            (root / "bench").write_text(f"#!/bin/sh\n{bench}\n")
+            (root / "bench").chmod(0o755)
+            call = ["test", str(root / "bench"), "some.gguf", "--every", "0.02", "--zones", folder, "--csv", str(root / "rows.csv"), *options]
+            with (
+                mock.patch.object(k3_llm, "ON_AI_CORES", 'exec "$@"'), mock.patch.object(sys, "argv", call), mock.patch("builtins.print") as said,
+                mock.patch.object(k3_load_test, "camera", lambda _url: next(states, {"ok": True, "frame_age_s": 0, "model_runs": 7})),
+            ):  # fmt: skip
+                code = k3_load_test.main()
+            rows = (root / "rows.csv").read_text().splitlines() if (root / "rows.csv").exists() else []
+            return code, said.call_args.args[0], list(csv.DictReader(rows))
+
+    def test_all_hours(self) -> None:
+        """The load repeats until the time is over, and the rows hold its speeds."""
+        speeds = """echo '{"n_prompt": 2048, "n_gen": 0, "avg_ts": 90.123}'; echo '{"n_prompt": 0, "n_gen": 512, "avg_ts": 8.5}'"""
+        code, said, rows = self.load(speeds, "--hours", "0.0003")
+        self.assertEqual((code, said), (0, "0.0003 hours under full load, and the camera stayed healthy"))
+        self.assertEqual([rows[-1][name] for name in ("model", "reads", "writes", "celsius", "camera_ok", "camera_model_runs")], ["some", "90.12", "8.5", "40", "1", "7"])
+
+    def test_what_ends_it(self) -> None:
+        """A camera that suffers, a hot chip and a broken llama-bench each end the test."""
+        waits = "exec sleep 30"
+        for reason, bench, options, health, celsius in (
+            ("the camera was not healthy for 0 seconds", waits, ("--patience", "0.1"), {"ok": False}, 40),
+            ("the camera was not healthy for 0 seconds", waits, ("--patience", "0.1"), {"ok": True, "frame_age_s": 9}, 40),
+            ("the chip reached 91 C", waits, (), None, 91),
+            ("llama-bench failed three times in a row, last with exit 5", "exit 5", (), None, 40),
+        ):
+            with self.subTest(reason=reason, health=health):
+                code, said, _ = self.load(bench, *options, health=health, celsius=celsius)
+                self.assertEqual((code, said), (1, f"stopped: {reason}"))
+
+    def test_no_camera(self) -> None:
+        """Without a camera that answers, nothing would notice the harm, so the load does not start."""
+        with mock.patch.object(sys, "argv", ["test", "bench", "m", "--csv", "x", "--camera", "http://127.0.0.1:1/healthz"]), mock.patch("builtins.print") as said:
+            self.assertEqual(k3_load_test.main(), 1)
+        self.assertIn("no healthy camera", said.call_args.args[0])
+
+
+class LlamaFixes(unittest.TestCase):
+    def test_writes_the_instruction_as_the_published_words(self) -> None:
+        # The words are those of buddy-mlir and ruapu for the same registers.
+        for registers, published in (("v16, v8, v12", "0x9ec4482b"), ("v18, v2, v10", "0x9ea1492b"), ("v2, v0, v0", "0x9e00412b")):
+            self.assertEqual(k3_llama_fixes.VFWMADOT.sub(k3_llama_fixes.word, f"vfwmadot   {registers}, fp16"), f".word {published}")
+
+    def test_fixes_both_files_and_says_when_llama_cpp_changed(self) -> None:
+        with tempfile.TemporaryDirectory() as name:
+            rows, words = Path(name) / "rvv_kernels.cpp", Path(name) / "ime2_kernels.cpp"
+            rows.write_text("float M[QLEN] = { -INFINITY };  // maximum KQ value\n")
+            words.write_text('"vfwmadot       v16, v1, v2, fp16  "\n')
+            with mock.patch.object(sys, "argv", ["tool", name]):
+                self.assertEqual(k3_llama_fixes.main(), 0)
+                self.assertIn("std::fill_n(M, QLEN, -INFINITY);", rows.read_text())
+                self.assertIn(".word 0x9e20c82b", words.read_text())
+                self.assertEqual(k3_llama_fixes.main(), 1)
+
+
 class Tables(unittest.TestCase):
     def setUp(self) -> None:
         folder = tempfile.TemporaryDirectory()
@@ -441,7 +513,7 @@ class Tables(unittest.TestCase):
         docs = HERE.parents[2] / "docs/source"
         pages = "".join((docs / page).read_text(encoding="utf-8") for page in ("camera-performance.md", "k3-benchmarks.md"))
         files = sorted((docs / "data").glob("k3-*.csv"))
-        self.assertEqual(len(files), 10)
+        self.assertEqual(len(files), 13)
         for file in files:
             self.assertTrue(bench_table.print_table(str(file)) in pages, f"no page shows the table of {file.name}: print it with bench_table.py")
 

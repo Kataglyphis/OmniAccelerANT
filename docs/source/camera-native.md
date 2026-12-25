@@ -52,8 +52,9 @@ bridge; only detection metadata does.
 > reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
 > the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
 > variable when set, else DirectML, then the CPU, on Windows and the CPU elsewhere.
-> `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. DNNL is not offered until the
-> image ships `libdnnl.so.3` (hub CON191). An ObservANT camera's line shows its
+> `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. `dnnl` (oneDNN) runs in the
+> image, but no Linux package carries it. Both are slower than the plain CPU: on a Ryzen 9 5950X one picture takes
+> 30 ms on the CPU, 76 ms on XNNPACK and 788 ms on oneDNN (2026-12-25). An ObservANT camera's line shows its
 > `/healthz` `backend` and `execution_provider` in the same chip.
 >
 > **`omni_accelerant --detect-check IMAGE`** decodes the image with the engine's codecs, runs
@@ -114,6 +115,8 @@ names the ONNX Runtime it loads into with `ORT_LIB_LOCATION` while configuring t
 | `cuda` | `:latest-nvidia` | `/usr/local/lib/onnxruntime-gpu/lib` | `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so` |
 | `migraphx` (x64 only) | `:latest-rocm` | `/usr/local/lib/onnxruntime-cpu/lib` | AMD's plugin module `libmigraphx-ep.so`, from `$ORT_AMDGPU_EP_ROOT/lib` |
 
+CUDA is an ONNX Runtime plugin as well: OxidANT registers `libonnxruntime_providers_cuda.so` by path, from beside the
+runtime it loaded. The file keeps its old name but has no `GetProvider` entry any more.
 The rocm image builds no GPU ONNX Runtime and no in-tree MIGraphX provider: AMD's plugin module
 loads into the CPU build, and OxidANT registers it under the name `MIGraphX`
 ([hub contract](../../third_party/ANTfrastructure/docs/consumer-image-contract.md#amds-plugin-migraphx-ep)).
@@ -167,8 +170,9 @@ the hub's `verify-gpu-packages.sh`. Artifacts are named `unverified-omni-…`; n
 
 The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
 the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by
-name. That must fail and name a missing library the package does not ship. An AMD refusal must also come
-from `ProviderUnavailable: MIGraphX failed to register: <the package's own module>`. Then `auto` must run.
+name. That must fail and name a missing library the package does not ship. The refusal must also come
+from `ProviderUnavailable: <provider> failed to register: <the package's own module>`. Then `auto` must run.
+Windows asks the same of its CUDA packages (`Test-OnnxSelfCheck.ps1`).
 A hosted runner has no card, CUDA or ROCm. So this proves the refusal and the CPU path, not the GPU. Every package check
 unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's module to the
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the

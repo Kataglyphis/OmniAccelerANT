@@ -546,7 +546,7 @@
  {
   "id": "consumer.omni-amd-packaged-named-refusal",
   "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "omni_verify_plugin_refusal \"$kind\" \"$runtime_root\" \"${variant:-}\" \"$work/logs/named.log\"",
+  "find": "omni_verify_plugin_refusal \"$kind\" \"$runtime_root\" \"${variant:-}\" \"$work/logs/named.log\" \"$gpu\"",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
   "why": "Without a card the named device must fail at the registration of the package's own plugin module."
@@ -586,7 +586,7 @@
  {
   "id": "consumer.omni-amd-refusal-inside-bundle",
   "target": "scripts/linux/lib/verify-onnx-loader-trace.sh",
-  "find": "    [[ \"$reported\" == \"$runtime_root/$module\" ]] || { echo 'MIGraphX was refused through a plugin module outside the bundle' >&2; return 1; }",
+  "find": "    [[ \"$reported\" == \"$runtime_root/$module\" ]] || { echo \"$name was refused through a plugin module outside the bundle\" >&2; return 1; }",
   "replace": "    :",
   "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
   "why": "A refusal through a host's plugin module says nothing about the package's."
@@ -594,7 +594,7 @@
  {
   "id": "consumer.omni-amd-refusal-inside-appimage",
   "target": "scripts/linux/lib/verify-onnx-loader-trace.sh",
-  "find": "    [[ \"$reported\" =~ $expected ]] || { echo 'MIGraphX was refused through a plugin module outside the AppImage' >&2; return 1; }",
+  "find": "    [[ \"$reported\" =~ $expected ]] || { echo \"$name was refused through a plugin module outside the AppImage\" >&2; return 1; }",
   "replace": "    :",
   "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
   "why": "A refusal through a module outside the AppImage's extraction says nothing about the package's."

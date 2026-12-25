@@ -22,7 +22,7 @@ COLUMNS = ("model", "build", "cores", "threads", "test", "tokens", "tokens_per_s
 def command(build: str, cores: str, model: str, args: argparse.Namespace) -> list[str]:
     """Return the call of one llama-bench, on the AI cores through the kernel's switch."""
     bench = [build, "-m", model, "-t", str(args.threads), "-p", str(args.read), "-n", str(args.write), "-r", str(args.repeats)]
-    bench += ["-o", "jsonl", "--progress"]
+    bench += ["-d", args.text_before, "-o", "jsonl", "--progress"]
     return ["sh", "-c", ON_AI_CORES, "sh", *bench] if cores == "A100" else bench
 
 
@@ -48,8 +48,11 @@ def follow(progress: Iterable[str], samples: list[tuple[float, float]]) -> tuple
 
 
 def values(result: dict, watts: float | None, celsius: int) -> dict:
-    """Name the values of one test."""
+    """Name the values of one test. With text before it, the watts would be those of reading that text."""
+    before = result.get("n_depth", 0)
+    watts = None if before else watts
     return {
+        "text_before": before,
         "test": "read" if result["n_prompt"] else "write", "tokens": result["n_prompt"] or result["n_gen"],
         "tokens_per_second": round(result["avg_ts"], 2), "stddev": round(result["stddev_ts"], 2),
         "watts": watts or "", "joules_per_token": round(watts / result["avg_ts"], 3) if watts else "", "celsius": celsius,
@@ -87,7 +90,8 @@ def line(row: dict) -> str:
     if "error" in row:
         return f"{head} FAILED {row['error']}"
     energy = f"  {row['watts']} W  {row['joules_per_token']} J per token" if row["watts"] else ""
-    return f"{head} {row['test']:5s} {row['tokens']:4d} tokens  {row['tokens_per_second']:7.2f} per second (+-{row['stddev']}){energy}  {row['celsius']} C"
+    after = f" after {row['text_before']}" if row.get("text_before") else ""
+    return f"{head} {row['test']:5s} {row['tokens']:4d} tokens{after}  {row['tokens_per_second']:7.2f} per second (+-{row['stddev']}){energy}  {row['celsius']} C"
 
 
 def main() -> int:
@@ -98,6 +102,7 @@ def main() -> int:
     parser.add_argument("--threads", type=int, default=8)
     parser.add_argument("--read", type=int, default=512, help="tokens to read")
     parser.add_argument("--write", type=int, default=128, help="tokens to write")
+    parser.add_argument("--text-before", default="0", metavar="TOKENS", help="how much text the model holds already, such as 0,1024,2048")
     parser.add_argument("--repeats", type=int, default=2, help="runs of each, after a warm-up")
     parser.add_argument("--rest", type=float, default=15, help="seconds of rest between two models, so that the chip cools down")
     parser.add_argument("--plug", default="", help="the address of a Tasmota plug that feeds the board, for its watts")
@@ -116,7 +121,7 @@ def main() -> int:
             print(line(rows[-1]), flush=True)
         threading.Event().wait(args.rest)
     if args.csv:
-        importlib.import_module("bench_table").append(args.csv, COLUMNS, rows)
+        importlib.import_module("bench_table").append(args.csv, COLUMNS if args.text_before == "0" else (*COLUMNS, "text_before"), rows)
     return int(any("error" in row for row in rows))
 
 
