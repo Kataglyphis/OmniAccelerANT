@@ -57,6 +57,10 @@ require_gpu_module_set() {
   local lib="${1:?library directory required}" file
   if [[ "$GPU_RUNTIME_KIND" == cuda ]]; then
     [[ -f "$lib/libonnxruntime_providers_shared.so" ]] || { echo 'Error: shared ORT provider is missing' >&2; return 1; }
+    if [[ -f "$lib/libonnxruntime-genai.so" && ! -f "$lib/$GENAI_CUDA_MODULE" ]]; then
+      printf 'Error: a CUDA bundle carries GenAI without %s, so its text would run on the CPU\n' "$GENAI_CUDA_MODULE" >&2
+      return 1
+    fi
     return 0
   fi
   for file in "$lib"/libonnxruntime_providers_*; do
@@ -65,9 +69,12 @@ require_gpu_module_set() {
   return 0
 }
 
-# The GPU module loads vendor libraries from the user's host SDK.
+# GenAI's CUDA half, which it dlopens from beside itself.
+GENAI_CUDA_MODULE=libonnxruntime-genai-cuda.so
+
+# The GPU modules load vendor libraries from the user's host SDK.
 prepare_gpu_host_runtime() {
-  local bundle="${1:?bundle required}" lib="$1/lib" module needed
+  local bundle="${1:?bundle required}" lib="$1/lib" module needed genai_needed
   GPU_RUNTIME_SONAMES=()
   GPU_RUNTIME_MODULE=""
   select_gpu_runtime "$lib" || return 1
@@ -79,6 +86,10 @@ prepare_gpu_host_runtime() {
   GPU_RUNTIME_MODULE="lib/${module##*/}"
   needed="$(ort_host_runtime_needed "$module" "$GPU_RUNTIME_KIND")" || return 1
   [[ -n "$needed" ]] || { echo 'Error: GPU provider has no host-runtime dependencies' >&2; return 1; }
+  if [[ -f "$lib/$GENAI_CUDA_MODULE" ]]; then
+    genai_needed="$(ort_host_runtime_needed "$lib/$GENAI_CUDA_MODULE" cuda)" || return 1
+    needed="$(printf '%s\n' "$needed" "$genai_needed" | sort -u)"
+  fi
   while IFS= read -r needed; do
     [[ -n "$needed" ]] || continue
     GPU_RUNTIME_SONAMES+=("$needed")

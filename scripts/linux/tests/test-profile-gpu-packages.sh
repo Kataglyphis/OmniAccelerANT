@@ -188,13 +188,12 @@ EOF
   cmp "$work/expected" "$SEEN"
   decoded=$device
   [[ "$device" != migraphx ]] || decoded=cpu
-  for run in "$evidence" "$work/cpu-text-evidence-$vendor-$arch"; do
-    [[ "$run" == "$evidence" ]] || REFUSED_TEXT_FORMAT=all PROFILE_EVIDENCE_DIR="$run" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
-    [[ $(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["text_execution_provider"])' "$run/results.json") == "$decoded" ]] || {
-      echo "The results do not record the $decoded decode" >&2; exit 1;
-    }
-    decoded=cpu
-  done
+  [[ $(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["text_execution_provider"])' "$evidence/results.json") == "$decoded" ]] || {
+    echo "The results do not record the $decoded decode" >&2; exit 1;
+  }
+  # A CUDA package that decodes on the CPU in every format is still refused; MIGraphX's only decode is the CPU's.
+  [[ "$device" == migraphx ]] || fixture_refuses_quiet 'A CUDA package with its text on the CPU was accepted' \
+    env REFUSED_TEXT_FORMAT=all bash "$check" "$work/packages" "$vendor" "$arch" "$device"
   for format in tar deb appimage; do
     [[ -f "$evidence/$format/webcam.json" && -f "$evidence/$format/text-gpu.json" ]] || { echo "Missing $format app-check evidence" >&2; exit 1; }
   done

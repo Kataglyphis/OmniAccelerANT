@@ -18,7 +18,7 @@ WEBCAM = {
     "windows-nvidia-x64": "cuda",
     "windows-amd-x64": "directml",
 }
-# The GenAI provider the decode asks for first; OxidANT's text route has no MIGraphX, so that one is refused.
+# The GenAI provider the decode asks for first; only MIGraphX, unproven on a card, may still be refused.
 TEXT = {
     "linux-nvidia-x64": "cuda",
     "linux-nvidia-arm64": "cuda",
@@ -92,7 +92,7 @@ def collect(evidence: Path, tuple_name: str) -> dict:
 
 
 def validate(path: Path, tuple_name: str) -> dict:
-    """Refuse results filed under another tuple, a webcam session off its GPU, or a CPU decode without its reason."""
+    """Refuse results filed under another tuple, a webcam session off its GPU, or a CPU decode without its reason or where the GPU one works."""
     return validate_data(read_json(path), tuple_name)
 
 
@@ -116,6 +116,8 @@ def validate_data(data: dict, tuple_name: str) -> dict:
             raise ValueError("a GPU decode carries a refusal")
     elif data["text_execution_provider"] != "cpu" or not refusal.strip():
         raise ValueError("a CPU decode must name why the GPU one failed")
+    elif TEXT[tuple_name] != "migraphx":
+        raise ValueError(f"the package can run its text on {TEXT[tuple_name]}, yet it ran on the CPU: {refusal}")
     return data
 
 

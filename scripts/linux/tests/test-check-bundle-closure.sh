@@ -136,6 +136,8 @@ cp "${_cuda_ref}/lib/libonnxruntime.so.1" "${_cuda}/lib/libonnxruntime.so"
 _elf "${_cuda}/lib/libstdc++.so.6" '' ''
 # The :latest-nvidia GenAI: RUNPATH /usr/local/lib/onnxruntime-gpu/lib only, and ORT reached by dlopen.
 _elf "${_cuda}/lib/libonnxruntime-genai.so" '' '/usr/local/lib/onnxruntime-gpu/lib' OrtGetApiBase
+# Its CUDA half takes two CUDA libraries from the host that the provider does not name.
+_elf "${_cuda}/lib/libonnxruntime-genai-cuda.so" 'libcudart.so.13,libcurand.so.10,libcufft.so.12,libstdc++.so.6' ''
 _elf "${_cuda}/omni_accelerant.bin" '' ''
 chmod +x "${_cuda}/omni_accelerant.bin"
 mkdir -p "${_cuda}/lib/glibc"
@@ -146,6 +148,12 @@ t_assert_contains "$(bash "${_census}" --reference "${_cuda_ref}/lib" "${_cuda}"
   "the fixture needs the option: alone the census cannot resolve GenAI's ORT"
 t_assert_eq 0 "$(_cuda_gate_rc "${_cuda}")" "CUDA closure with GenAI"
 t_assert_contains "$(_cuda_gate "${_cuda}")" "(library path lib/glibc:lib)" "the census was told the launcher's path"
+rm "${_cuda}/lib/libonnxruntime-genai-cuda.so"
+t_assert_eq 1 "$(_cuda_gate_rc "${_cuda}")" "GenAI without its CUDA half"
+t_assert_contains "$(_cuda_gate "${_cuda}")" "without libonnxruntime-genai-cuda.so" "the refusal names the missing library"
+_elf "${_cuda}/lib/libonnxruntime-genai-cuda.so" 'libcudart.so.13,libcurand.so.10,libunknown.so.1' ''
+t_assert_eq 1 "$(_cuda_gate_rc "${_cuda}")" "a CUDA half that needs a library no host SDK has"
+_elf "${_cuda}/lib/libonnxruntime-genai-cuda.so" 'libcudart.so.13,libcurand.so.10' ''
 sed -i 's/export LD_LIBRARY_PATH=/export BROKEN_PATH=/' "${_cuda}/omni_accelerant"
 t_assert_eq 1 "$(_cuda_gate_rc "${_cuda}")" "a CUDA launcher without the library path"
 

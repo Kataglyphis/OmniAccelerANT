@@ -115,7 +115,7 @@ The **AI** page answers from one of two sources:
 - **Local model** (Linux, Windows): a language model run inside the app. The packages ship the runtime but no
   model: pick one under **Language models on this device** and press **Download**. The app fetches it from the
   release OxidANT's `resources/models/llm.lock` names, checks its SHA-256 before unpacking and keeps it in its
-  support directory. Keep **Execution provider** on CPU: the packaged GenAI is proven on the CPU only.
+  support directory. **Execution provider** offers the CPU and each graphics card that works.
 
 Details: [AI Playground](ai-playground.md).
 

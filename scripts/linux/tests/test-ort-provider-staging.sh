@@ -10,7 +10,7 @@ genai=/usr/local/lib/onnxruntime-genai/lib/libonnxruntime-genai.so
 [ -e "$genai" ] || { printf 'prerequisite missing: %s, from the family image\n' "$genai" >&2; exit 1; }
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-mkdir -p "$work/project/linux" "$work/project/cargokit/cmake" "$work/ort" "$work/third_party/OxidANT/crates/inference" \
+mkdir -p "$work/genai/lib" "$work/project/linux" "$work/project/cargokit/cmake" "$work/ort" "$work/third_party/OxidANT/crates/inference" \
   "$work/amdgpu/lib" "$work/no-module/lib"
 # The CMake asks the pinned hub for the plugin module's name and place, as a build does.
 ln -s "${ANTFRASTRUCTURE_DIR:-$root/third_party/ANTfrastructure}" "$work/third_party/ANTfrastructure"
@@ -31,6 +31,9 @@ printf '/opt/onnxruntime/onnxruntime/core/\n' > "$work/ort/libonnxruntime.so"
 printf 'shared\n' > "$work/ort/libonnxruntime_providers_shared.so"
 printf 'cuda\n' > "$work/ort/libonnxruntime_providers_cuda.so"
 printf 'plugin\n' > "$work/amdgpu/lib/libmigraphx-ep.so"
+# Only :latest-nvidia has GenAI's CUDA half, so the CUDA cases take a fixture GenAI install.
+printf '/opt/onnxruntime-genai/build/\n' > "$work/genai/lib/libonnxruntime-genai.so"
+printf 'genai cuda\n' > "$work/genai/lib/libonnxruntime-genai-cuda.so"
 cat > "$work/x64-toolchain.cmake" <<'EOF'
 set(CMAKE_SYSTEM_NAME Linux)
 set(CMAKE_SYSTEM_PROCESSOR x86_64)
@@ -43,17 +46,21 @@ configure() {
     toolchain=(-D "CMAKE_TOOLCHAIN_FILE=$work/x64-toolchain.cmake")
   fi
   # Set in every case: the rocm image exports its own root, which would stand in for a missing fixture module.
-  ORT_LIB_LOCATION="$work/ort" ORT_AMDGPU_EP_ROOT="${AMD_ROOT:-$work/amdgpu}" KATAGLYPHIS_ORT_PROVIDER="$1" \
+  local genai_root=''
+  [[ "$1" != cuda ]] || genai_root="$work/genai"
+  ONNX_GENAI_ROOT="$genai_root" ORT_LIB_LOCATION="$work/ort" ORT_AMDGPU_EP_ROOT="${AMD_ROOT:-$work/amdgpu}" KATAGLYPHIS_ORT_PROVIDER="$1" \
     cmake -S "$work/project" -B "$work/build-$1" "${toolchain[@]}" > "$work/$1.log" 2>&1
 }
 configure cpu
 test ! -e "$work/build-cpu/linux/libonnxruntime_providers_shared.so"
-fixture_refuses 'CPU bundle unexpectedly contains a GPU provider' grep -q 'libonnxruntime_providers_' "$work/build-cpu/bundled.txt"
+fixture_refuses 'CPU bundle unexpectedly contains a GPU provider' grep -q 'libonnxruntime_providers_\|genai-cuda' "$work/build-cpu/bundled.txt"
 configure cuda
 for name in libonnxruntime_providers_shared.so libonnxruntime_providers_cuda.so; do
   cmp "$work/ort/$name" "$work/build-cuda/linux/$name"
   grep -Fq "$work/build-cuda/linux/$name" "$work/build-cuda/bundled.txt"
 done
+cmp "$work/genai/lib/libonnxruntime-genai-cuda.so" "$work/build-cuda/linux/libonnxruntime-genai-cuda.so"
+grep -Fq "$work/build-cuda/linux/libonnxruntime-genai-cuda.so" "$work/build-cuda/bundled.txt"
 fixture_refuses 'CUDA bundle unexpectedly contains the AMD plugin module' grep -q 'libmigraphx-ep' "$work/build-cuda/bundled.txt"
 # An AMD build carries the image's plugin module and no in-tree provider, although the fixture runtime has two.
 configure migraphx
@@ -112,6 +119,11 @@ if [[ -n "${ORT_TEST_REAL_OXIDANT:-}" ]]; then
       exit 1
     }
 fi
+rm "$work/genai/lib/libonnxruntime-genai-cuda.so"
+rm -rf "$work/build-cuda"
+fixture_refuses "A CUDA build without GenAI's CUDA half unexpectedly configured" configure cuda
+grep -Fq 'provider is missing' "$work/cuda.log"
+printf 'genai cuda\n' > "$work/genai/lib/libonnxruntime-genai-cuda.so"
 rm "$work/ort/libonnxruntime_providers_cuda.so"
 rm -rf "$work/build-cuda"
 fixture_refuses 'Missing provider unexpectedly succeeded' configure cuda
@@ -120,7 +132,7 @@ if [[ -n "${ORT_TEST_REAL_PROVIDER:-}" ]]; then
   ORT_LIB_LOCATION="$real_dir" KATAGLYPHIS_ORT_PROVIDER="$ORT_TEST_REAL_PROVIDER" \
     cmake -S "$work/project" -B "$work/build-real" > "$work/real.log" 2>&1
   case "$ORT_TEST_REAL_PROVIDER" in
-    cuda) real_modules=("$real_dir/libonnxruntime_providers_shared.so" "$real_dir/libonnxruntime_providers_cuda.so") ;;
+    cuda) real_modules=("$real_dir/libonnxruntime_providers_shared.so" "$real_dir/libonnxruntime_providers_cuda.so" "${genai%/*}/libonnxruntime-genai-cuda.so") ;;
     migraphx) real_modules=("${ORT_AMDGPU_EP_ROOT:?the real plugin root is required}/lib/libmigraphx-ep.so") ;;
   esac
   for module in "${real_modules[@]}"; do
