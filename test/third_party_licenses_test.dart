@@ -33,6 +33,16 @@ void main() {
         ),
       );
       expect(
+        textOf('GNU C Library'),
+        contains('Source: https://launchpad.net/ubuntu/+source/glibc/'),
+      );
+      expect(
+        textOf('serialport 4.10.1'),
+        contains(
+          'Source: https://static.crates.io/crates/serialport/serialport-4.10.1.crate',
+        ),
+      );
+      expect(
         entries.where(
           (entry) => entry.packages.any((name) => name.startsWith('serde ')),
         ),

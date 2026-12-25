@@ -23,6 +23,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `Invoke-Renovate.ps1` removes the file with GitHub's token also when the container cannot start.
 
+### 2026-12-25 — the packages name the source of their GNU and Mozilla code
+
+- For a library or crate under a GNU or Mozilla license, such as GStreamer, glibc and serialport, the inventory gives the
+  source of exactly the shipped version. Before, it gave the project's address. Its check fails without that address.
+- The app's licences page shows the source of every native library and crate.
+- The browser app names the source of its gstwebrtc-api at gst-plugins-rs 0.14.4, whose files the shipped source map holds.
+  Before, it named the main branch, which has changed since.
+
 ### 2026-12-25 — native licences come from the hub's one catalogue
 
 - The name, licence, holders and texts of 48 native libraries come from ANTfrastructure's licence catalogue, which reads

@@ -194,10 +194,42 @@
  {
   "id": "consumer.omni-catalogue-linked",
   "target": "scripts/licenses/generate-third-party-licenses.py",
-  "find": "[*row[\"files\"], *linked]",
-  "replace": "row[\"files\"]",
+  "find": "catalogue.texts(row[\"id\"], [*row[\"files\"], *linked])",
+  "replace": "catalogue.texts(row[\"id\"], row[\"files\"])",
   "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
   "why": "A library linked into the Android plugin has no file, and its texts must still ship."
+ },
+ {
+  "id": "consumer.omni-native-source",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "\"source\": shipped_source(row[\"id\"], [*row[\"files\"], *linked], catalogue),",
+  "replace": "\"source\": known.get(\"source\", known[\"url\"]),",
+  "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
+  "why": "GStreamer and glibc would ship with their project's address, not the source of the shipped version."
+ },
+ {
+  "id": "consumer.omni-crate-source-check",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "            errors += check_crate_source(component)\n",
+  "replace": "            pass\n",
+  "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
+  "why": "A Mozilla-licensed crate could ship without the source of its version."
+ },
+ {
+  "id": "consumer.omni-crate-source",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "        source = crate_source(package)\n",
+  "replace": "        pass\n",
+  "test": "python3 scripts/licenses/tests/test_workspace_license.py",
+  "why": "A regenerated list would name serialport's project, not the source of the shipped version."
+ },
+ {
+  "id": "consumer.omni-web-source",
+  "target": "scripts/licenses/web-license-inventory.py",
+  "find": "            if SOURCE_LICENSE.search(rule[\"license\"]) and not exact:",
+  "replace": "            if False:",
+  "test": "python3 scripts/licenses/tests/test_web_license_inventory.py",
+  "why": "The browser app could name a moving branch as the source of its Mozilla-licensed code."
  },
  {
   "id": "consumer.omni-cargo-policy-base",

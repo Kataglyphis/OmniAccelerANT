@@ -19,8 +19,8 @@ from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "third_party/ANTfrastructure/linux/scripts/06-packaging"))
-from third_party_notices_catalogue import Catalogue
-from third_party_notices_core import NoticeError
+from third_party_notices_catalogue import Catalogue, names_version
+from third_party_notices_core import SOURCE_LICENSE, NoticeError
 
 TABLE = Path(__file__).resolve().parent / "web-components.json"
 STORE = "assets/web-licenses"
@@ -302,6 +302,10 @@ class Inventory:
                 continue
             texts = [ref for spec in rule["texts"] for ref in self.rule_texts(rule, spec, roots)]
             self.check_embeds(rule, files)
+            version = rule.get("source_version")
+            exact = version and names_version(rule["source"], [{"version": version}])
+            if SOURCE_LICENSE.search(rule["license"]) and not exact:
+                self.error(f"{rule['id']} ({rule['license']}): the source is not that of source_version {version}: {rule['source']}")
             component = {key: rule[key] for key in ("group", "id", "name", "license", "source")}
             component.update(files=files, texts=texts)
             if any(spec.get("notices") == "engine" for spec in rule["texts"]):

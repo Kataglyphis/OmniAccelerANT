@@ -126,7 +126,7 @@
    "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND BSL-1.0 AND LicenseRef-Giesen-float16 AND Apache-2.0 WITH LLVM-exception",
    "name": "ONNX Runtime",
    "note": "Parts: MIT (ONNX Runtime); MIT (nlohmann/json, date, SafeInt, GSL, WIL and mimalloc, linked in); Apache-2.0 (Abseil, FlatBuffers, ONNX, KleidiAI and code from TensorFlow, linked in); BSD-3-Clause (Protocol Buffers, RE2, XNNPACK, Dawn and CUTLASS, linked in); BSD-2-Clause (cpuinfo, linked in); MPL-2.0 (Eigen, with the thread pool that comes from it); BSL-1.0 (Boost.MP11); BSD-2-Clause (pthreadpool, linked in); MIT (FXdiv, FP16 and utf8_range, linked in); Apache-2.0 AND MIT (cuDNN's C++ frontend, in the CUDA provider on Linux and Windows); Apache-2.0 (code of TensorRT-LLM, in the CUDA provider on Linux and Windows); LicenseRef-Giesen-float16 (the conversion of 16-bit floating point numbers); Apache-2.0 WITH LLVM-exception (the size of an inlined vector, from LLVM). Eigen's source is https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, and that of its changed thread pool https://github.com/microsoft/onnxruntime/tree/v1.31.1. Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime.",
-   "source": "https://github.com/microsoft/onnxruntime",
+   "source": "android, linux: https://github.com/microsoft/onnxruntime/tree/v1.31.1, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime; windows: https://github.com/microsoft/onnxruntime/tree/v1.31.1, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/onnxruntime",
    "texts": [
     {
      "name": "LICENSE",
@@ -245,7 +245,7 @@
    "license": "MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0)",
    "name": "ONNX Runtime GenAI, with llguidance linked in",
    "note": "Parts: MIT (GenAI, onnxruntime-extensions and llguidance); MIT (the libraries that Microsoft's lists name); MPL-2.0 (the Unicode tables of UniLib); BSL-1.0 (dlib, linked in); IJG (libjpeg, linked in on Linux and Android); libpng-2.0 (libpng, linked in on Linux and Android); Zlib (zlib, linked in on Linux and Android); MIT (minja); HPND (the resampling of pictures, from Pillow); Unlicense OR MIT-0 (dr_libs). This software is based in part on the work of the Independent JPEG Group. UniLib's source is https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer. GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/vendor/llguidance/Cargo.lock.",
-   "source": "https://github.com/microsoft/onnxruntime-genai",
+   "source": "android, windows: https://github.com/microsoft/onnxruntime-genai/tree/d01b2441a72d4e3223415b9b08474c6e65fbc028; linux: https://github.com/microsoft/onnxruntime-genai/tree/d01b2441a72d4e3223415b9b08474c6e65fbc028, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime-genai",
    "texts": [
     {
      "name": "LICENSE",
@@ -494,7 +494,7 @@
    "license": "LGPL-2.1-or-later AND BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND",
    "name": "GNU C Library",
    "note": "Parts: LGPL-2.1-or-later (the library); BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND (the parts that LICENSES names, among them Digital's resolver code (LicenseRef-DEC-BIND)). Unmodified copies of the build image's Ubuntu glibc; its corresponding source is Ubuntu's glibc source package.",
-   "source": "https://launchpad.net/ubuntu/+source/glibc",
+   "source": "https://launchpad.net/ubuntu/+source/glibc/2.43-2ubuntu2.9",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -527,7 +527,7 @@
    "license": "GPL-3.0-or-later WITH GCC-exception-3.1 AND MIT AND HPND-sell-variant AND (Apache-2.0 OR BSL-1.0) AND BSL-1.0 AND GPL-2.0-or-later WITH GCC-exception-2.0 AND LGPL-2.1-or-later WITH GCC-exception-2.0",
    "name": "GCC runtime libraries",
    "note": "Parts: GPL-3.0-or-later WITH GCC-exception-3.1 (the libraries); MIT (fast_float, in libstdc++); HPND-sell-variant (the containers of libstdc++ from the Standard Template Library); Apache-2.0 OR BSL-1.0 (the printing of floating point numbers in libstdc++, from Ryu); BSL-1.0 (shared_ptr, from Boost); GPL-2.0-or-later WITH GCC-exception-2.0 (the demangler of libstdc++); LGPL-2.1-or-later WITH GCC-exception-2.0 (the software floating point of libgcc).",
-   "source": "https://ftp.gnu.org/gnu/gcc/",
+   "source": "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz",
    "texts": [
     {
      "name": "GPL-3.0.txt",
@@ -634,7 +634,7 @@
    ],
    "name": "GStreamer",
    "note": "Parts: LGPL-2.0-or-later (most files, by their headers); LGPL-2.1-or-later (the files whose headers name version 2.1 or later); LGPL-2.1-only (the VC-1 parser of videoparsersbad, the gstmse library, and the androidmedia plugin); LGPL-2.0-only (the MPEG-4 audio depayloader of the rtp plugin); BSD-2-Clause (the dtls and openh264 plugins); BSD-2-Clause (the sctp plugin and the gstsctp library); BSD-2-Clause (the socket code of usrsctp in the sctp plugin); BSD-3-Clause (usrsctp in the sctp plugin); BSD-3-Clause (dboolhuff in the rtp plugin); BSD-3-Clause (the VP8 and VP9 code of codecparsers, from the WebM project); BSD-3-Clause (the VP9 and H.264 decoders of gstcodecs, from Chromium); BSD-3-Clause (KissFFT in gstfft); BSD-3-Clause (the processor check of the core library, from xsimd); BSD-3-Clause (strcasestr in the core library, from BSD); MIT (parts of the rtsp and isomp4 plugins and of the rtsp and sdp libraries); MIT (drm_fourcc.h in gstvideo); MIT (the mipmap code of gstd3dshader and gstd3d12, on Windows only); ISC (a macro of the androidmedia plugin, on Android only); Apache-2.0 (two functions of the androidmedia plugin, on Android only); LicenseRef-Ooura-Bessel (Takuya Ooura's Bessel function in gstaudio). The vpx plugin on Windows links libvpx statically. Built from GStreamer's monorepo by the ANTfrastructure image; the Android plugin links the GStreamer Android SDK statically.",
-   "source": "https://gitlab.freedesktop.org/gstreamer/gstreamer",
+   "source": "android: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2; linux: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/gstreamer; windows: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/gstreamer",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -770,7 +770,7 @@
    "license": "LGPL-2.0-or-later AND LGPL-3.0-or-later",
    "name": "GStreamer Editing Services",
    "note": "Parts: LGPL-2.0-or-later (most files, by their headers); LGPL-3.0-or-later (ges-auto-transition, ges-smart-adder, ges-smart-video-mixer and ges-effect-asset.h).",
-   "source": "https://gitlab.freedesktop.org/gstreamer/gstreamer",
+   "source": "linux: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2; windows: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/gstreamer",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -820,7 +820,7 @@
    ],
    "name": "GLib",
    "note": "Parts: LGPL-2.1-or-later (the library); MIT (the lookup of the user's folders on Linux and Android, from xdg-user-dirs); LicenseRef-GBSearchArray (Tim Janik's GBSearchArray); MPL-1.1 (cmph, in the girepository library only).",
-   "source": "https://gitlab.gnome.org/GNOME/glib",
+   "source": "android: https://download.gnome.org/sources/glib/2.82/glib-2.82.4.tar.xz; linux: https://launchpad.net/ubuntu/+source/glib2.0/2.88.0-1ubuntu0.1; windows: https://download.gnome.org/sources/glib/2.86/glib-2.86.3.tar.xz",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -891,7 +891,7 @@
     "android"
    ],
    "name": "proxy-libintl",
-   "source": "https://github.com/frida/proxy-libintl",
+   "source": "https://github.com/frida/proxy-libintl/tree/0.5",
    "texts": [
     {
      "name": "LGPL-2.0.txt",
@@ -1239,7 +1239,7 @@
    "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
    "name": "LAME",
    "note": "Parts: LGPL-2.0-or-later (the library); LGPL-2.1-or-later (the ReplayGain analysis).",
-   "source": "https://lame.sourceforge.io/",
+   "source": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
    "texts": [
     {
      "name": "LGPL-2.0.txt",
@@ -1332,7 +1332,8 @@
    "copyright": [
     "1998-2026 The OpenSSL Project Authors",
     "1995-1998 Eric A. Young, Tim J. Hudson",
-    "2017-2025 Stephan Mueller"
+    "2017-2025 Stephan Mueller",
+    "2007 KISA (Korea Information Security Agency)"
    ],
    "ecosystem": "native",
    "files": {
@@ -1341,15 +1342,20 @@
      "libssl-*.dll"
     ]
    },
-   "license": "Apache-2.0 AND BSD-3-Clause",
+   "license": "Apache-2.0 AND BSD-3-Clause AND BSD-Source-Code",
    "name": "OpenSSL",
-   "note": "Parts: Apache-2.0 (the libraries); BSD-3-Clause (the jitterentropy library, which Ubuntu links into libcrypto).",
+   "note": "Parts: Apache-2.0 (the libraries); BSD-3-Clause (the jitterentropy library, which Ubuntu links into libcrypto); BSD-Source-Code (the SEED cipher).",
    "source": "https://github.com/openssl/openssl",
    "texts": [
     {
      "name": "LICENSE.txt",
      "provenance": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/LICENSE.txt (4.1.1)",
      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    {
+     "name": "seed.c.txt",
+     "provenance": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/crypto/seed/seed.c (4.1.1)",
+     "sha256": "e8a4487a1feabcbbf7bb7199122cb4534b9917bf61e970c53bbc11c3ae7d8e0a"
     }
    ]
   },
@@ -1378,7 +1384,8 @@
    "copyright": [
     "2006-2010, 2013 Collabora Ltd.",
     "2006-2010 Nokia Corporation",
-    "2004-2005 Google Inc."
+    "2004-2005 Google Inc.",
+    "1986 Gary S. Brown"
    ],
    "ecosystem": "native",
    "files": {
@@ -1386,10 +1393,10 @@
      "nice-10.dll"
     ]
    },
-   "license": "(LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause",
+   "license": "(LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause AND LicenseRef-Brown-crc32",
    "name": "libnice",
-   "note": "Parts: LGPL-2.1-only OR MPL-1.1 (the library); BSD-3-Clause (the pseudo-TCP code, from libjingle).",
-   "source": "https://gitlab.freedesktop.org/libnice/libnice",
+   "note": "Parts: LGPL-2.1-only OR MPL-1.1 (the library); BSD-3-Clause (the pseudo-TCP code, from libjingle); LicenseRef-Brown-crc32 (the CRC-32 code of the STUN messages, from FreeBSD).",
+   "source": "https://gitlab.freedesktop.org/libnice/libnice/-/tree/0.1.23",
    "texts": [
     {
      "name": "COPYING",
@@ -1410,6 +1417,11 @@
      "name": "pseudotcp.c.txt",
      "provenance": "https://libnice.freedesktop.org/releases/libnice-0.1.23.tar.gz libnice-0.1.23/agent/pseudotcp.c (0.1.23)",
      "sha256": "013f1be74ba898861fa2da0632980cd29755a7a7617cee4f0d290c4dce854ef8"
+    },
+    {
+     "name": "stuncrc32.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/libnice/libnice/-/raw/0.1.23/stun/stuncrc32.c (0.1.23)",
+     "sha256": "9643cd07ef71a5c5dc26f8ed0c7ecc0426625d122333aad27d6a3f2a032188c5"
     }
    ]
   },
@@ -1428,7 +1440,7 @@
    "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
    "name": "libsoup",
    "note": "Parts: LGPL-2.0-or-later (the library); LGPL-2.1-or-later (the WebSocket code, from Cockpit, and the body stream of HTTP/2). Its NTLM code holds Phil Karn's public domain DES implementation.",
-   "source": "https://gitlab.gnome.org/GNOME/libsoup",
+   "source": "https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.5.tar.xz",
    "texts": [
     {
      "name": "LGPL-2.0.txt",
@@ -1456,7 +1468,7 @@
    "license": "MIT AND BSD-3-Clause AND MPL-2.0",
    "name": "libpsl",
    "note": "Parts: MIT (the library); BSD-3-Clause (the search in the compiled list, from Chromium); MPL-2.0 (the Public Suffix List, compiled in).",
-   "source": "https://github.com/rockdaboot/libpsl",
+   "source": "https://github.com/rockdaboot/libpsl/tree/0.21.5",
    "texts": [
     {
      "name": "LICENSE",
@@ -1511,7 +1523,7 @@
    "license": "LGPL-2.1-or-later AND ISC",
    "name": "libmicrodns",
    "note": "Parts: LGPL-2.1-or-later (the library); ISC (its compatibility layer).",
-   "source": "https://github.com/videolabs/libmicrodns",
+   "source": "https://github.com/videolabs/libmicrodns/tree/0.2.0",
    "texts": [
     {
      "name": "COPYING",
@@ -1544,7 +1556,7 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "JSON-GLib",
-   "source": "https://gitlab.gnome.org/GNOME/json-glib",
+   "source": "https://download.gnome.org/sources/json-glib/1.10/json-glib-1.10.8.tar.xz",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -1565,7 +1577,7 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "GdkPixbuf",
-   "source": "https://gitlab.gnome.org/GNOME/gdk-pixbuf",
+   "source": "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.6.tar.xz",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -1714,7 +1726,7 @@
     "android"
    ],
    "name": "GNU libiconv",
-   "source": "https://www.gnu.org/software/libiconv/",
+   "source": "https://ftp.gnu.org/gnu/libiconv/libiconv-1.15.tar.gz",
    "texts": [
     {
      "name": "LGPL-2.0.txt",
@@ -1789,7 +1801,7 @@
    "license": "LGPL-2.1-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND IJG AND BSD-2-Clause",
    "name": "libv4l (v4l-utils)",
    "note": "Parts: LGPL-2.1-or-later (the library); LGPL-2.0-or-later (the MR97310A decoder); BSD-3-Clause (tinyjpeg); IJG (tinyjpeg's inverse transform, from the Independent JPEG Group); BSD-2-Clause (the system call layer). This software is based in part on the work of the Independent JPEG Group.",
-   "source": "https://git.linuxtv.org/v4l-utils.git",
+   "source": "https://launchpad.net/ubuntu/+source/v4l-utils/1.32.0-2ubuntu1",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -1826,7 +1838,7 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "libudev (systemd)",
-   "source": "https://github.com/systemd/systemd",
+   "source": "https://launchpad.net/ubuntu/+source/systemd/259.9-0ubuntu0.1",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -1847,7 +1859,7 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "libgudev",
-   "source": "https://gitlab.gnome.org/GNOME/libgudev",
+   "source": "https://launchpad.net/ubuntu/+source/libgudev/238-7build1",
    "texts": [
     {
      "name": "LGPL-2.1.txt",
@@ -13665,7 +13677,7 @@
    "ecosystem": "cargo",
    "license": "MPL-2.0",
    "name": "serialport",
-   "source": "https://github.com/serialport/serialport-rs",
+   "source": "https://static.crates.io/crates/serialport/serialport-4.10.1.crate",
    "targets": [
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -15584,7 +15596,7 @@
    "ecosystem": "cargo",
    "license": "MIT OR GPL-3.0-only",
    "name": "unescaper",
-   "source": "https://github.com/hack-ink/unescaper",
+   "source": "https://static.crates.io/crates/unescaper/unescaper-0.1.10.crate",
    "targets": [
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",

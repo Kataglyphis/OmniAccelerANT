@@ -165,10 +165,11 @@
    "group": "javascript",
    "name": "gstwebrtc-api with webrtc-adapter, sdp and the webpack runtime",
    "license": "MPL-2.0 AND BSD-3-Clause AND MIT",
-   "source": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/tree/main/net/webrtc/gstwebrtc-api",
+   "source": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/tree/0.14.4/net/webrtc/gstwebrtc-api",
+   "source_version": "0.14.4",
    "files": [
-    "javascript/webrtc/gstwebrtc-api-*.esm.js",
-    "javascript/webrtc/gstwebrtc-api-*.esm.js.map"
+    "javascript/webrtc/gstwebrtc-api-3.0.0.esm.js",
+    "javascript/webrtc/gstwebrtc-api-3.0.0.esm.js.map"
    ],
    "embeds": [
     "sdp",

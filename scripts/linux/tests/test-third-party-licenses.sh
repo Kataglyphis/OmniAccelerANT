@@ -16,7 +16,7 @@ fresh_tree() {
   mkdir -p "$work/tree/docs/source" "$work/tree/assets" "$work/tree/scripts" \
     "$work/tree/third_party/OxidANT/packaging" "$work/tree/$hub/shared" "$work/tree/$hub/linux/scripts/06-packaging"
   cp -a "${repo}/$hub/shared/licenses" "$work/tree/$hub/shared/"
-  cp "${repo}/$hub/linux/scripts/06-packaging/third_party_notices_"{catalogue,core}.py "$work/tree/$hub/linux/scripts/06-packaging/"
+  cp "${repo}/$hub/linux/scripts/06-packaging/third_party_notices_"{catalogue,core,tree}.py "$work/tree/$hub/linux/scripts/06-packaging/"
   cp -a "${repo}/scripts/licenses" "$work/tree/scripts/"
   cp -a "${repo}/assets/licenses" "$work/tree/assets/"
   cp "${repo}/docs/source/third-party-components.md" "$work/tree/docs/source/"
@@ -61,6 +61,20 @@ t_assert_fails check_tree
 fresh_tree
 sed -i 's/  dependency: "direct main"/  dependency: "direct dev"/' "$work/tree/pubspec.lock"
 t_assert_fails check_tree
+
+t_case 'GNU and Mozilla code names the source of the shipped version'
+fresh_tree
+python3 - "$work/tree/$hub/shared/licenses/native-components.json" <<'PY'
+import json, pathlib, sys
+path = pathlib.Path(sys.argv[1])
+data = json.loads(path.read_text(encoding="utf-8"))
+next(row for row in data["components"] if row["id"] == "gstreamer")["sources"].pop("android")
+path.write_text(json.dumps(data), encoding="utf-8")
+PY
+t_assert_contains "$(check_tree 2>&1)" 'gstreamer: the license catalogue names no source of the version on android'
+fresh_tree
+sed -i 's|https://static.crates.io/crates/serialport/serialport-4.10.1.crate|https://github.com/serialport/serialport-rs|' "$work/tree/assets/licenses/third-party-licenses.json"
+t_assert_contains "$(check_tree 2>&1)" 'serialport@4.10.1 (MPL-2.0): no source of this version: https://github.com/serialport/serialport-rs'
 
 t_case 'the native table and the texts repeat nothing that the licence catalogue has'
 t_assert_ok python3 "${repo}/$hub/linux/scripts/verify_native_licenses.py" "${repo}/scripts/licenses/native-components.json" --texts "${repo}/scripts/licenses/texts"

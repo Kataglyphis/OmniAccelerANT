@@ -51,8 +51,13 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 builds with, including the hub's security bumps. After a GenAI pin or one of those bumps moves, copy the files again
 and apply both bumps. The `lib.rs` files there are stubs.
 
-**Not covered:** code linked statically or header-only is listed by hand. Source offers for LGPL components are
-not produced. The Visual C++ runtime is listed with its terms' URL only. ObservANT's native files have no coverage gate
+**Source of GNU and Mozilla code:** the inventory, the app's licences page and the
+[component list](third-party-components.md) name the source of exactly the shipped version: for a library the
+catalogue's address, for a crate its archive on crates.io. `--write` and `--check` fail without it. It is an address,
+so the packages carry no source archive. In the browser app a row of `web-components.json` for such code needs
+`source_version`, the release that its `source` names.
+
+**Not covered:** code linked statically or header-only is listed by hand. The Visual C++ runtime is listed with its terms' URL only. ObservANT's native files have no coverage gate
 yet.
 
 ## The web build's inventory

@@ -22,8 +22,14 @@ ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
 HUB_PACKAGING = ROOT / "third_party/ANTfrastructure/linux/scripts/06-packaging"
 sys.path.insert(0, str(HUB_PACKAGING))
-from third_party_notices_catalogue import Catalogue, is_catalogue_row, packaged_name
-from third_party_notices_core import NoticeError
+from third_party_notices_catalogue import (
+    Catalogue,
+    is_catalogue_row,
+    names_version,
+    packaged_name,
+)
+from third_party_notices_core import SOURCE_LICENSE, NoticeError
+from third_party_notices_tree import crate_source
 
 NATIVE = HERE / "native-components.json"
 POLICY = HERE / "cargo-policy.json"
@@ -113,6 +119,19 @@ def own_component(row: dict[str, Any]) -> dict[str, Any]:
     return {key: row[key] for key in answers if key in row} | {"texts": texts}
 
 
+def shipped_source(ident: str, platforms: list[str], catalogue: Catalogue) -> str:
+    """Where the source lies; for a GNU or Mozilla license that of the shipped version, per platform where they differ."""
+    known = catalogue.component(ident)
+    if not SOURCE_LICENSE.search(known["spdx"]):
+        return known.get("source", known["url"])
+    found: dict[str, list[str]] = {}
+    for platform in sorted(platforms):
+        found.setdefault(catalogue.source(ident, platform), []).append(platform)
+    if len(found) == 1:
+        return next(iter(found))
+    return "; ".join(f"{', '.join(names)}: {url}" for url, names in found.items())
+
+
 def shared_component(row: dict[str, Any], catalogue: Catalogue) -> dict[str, Any]:
     """The entry of a row that gives only an id; the hub's licence catalogue has the answers and the texts."""
     catalogue.check_row(row)
@@ -128,7 +147,7 @@ def shared_component(row: dict[str, Any], catalogue: Catalogue) -> dict[str, Any
     entry = {
         "name": known["name"],
         "license": known["spdx"],
-        "source": known.get("source", known["url"]),
+        "source": shipped_source(row["id"], [*row["files"], *linked], catalogue),
         "files": row["files"],
         "texts": texts,
     }
@@ -252,6 +271,9 @@ def merge_staged_package(
 ) -> None:
     """Add one staged crate's root, target and license texts to its inventory entry."""
     key = f"{package['name']}@{package['version']}"
+    source = package.get("repository") or package.get("source") or "path"
+    if SOURCE_LICENSE.search(package.get("license") or ""):
+        source = crate_source(package)
     entry = crates.setdefault(
         key,
         {
@@ -259,7 +281,7 @@ def merge_staged_package(
             "name": package["name"],
             "version": package["version"],
             "license": package.get("license") or "",
-            "source": package.get("repository") or package.get("source") or "path",
+            "source": source,
             "texts": [],
             "used_by": set(),
             "targets": set(),
@@ -479,6 +501,22 @@ def check_sources(index: dict[str, Any]) -> list[str]:
     return errors
 
 
+def check_crate_source(crate: dict[str, Any]) -> list[str]:
+    """A crate under a GNU or Mozilla license names the source of its own version, or of the commit it was built from."""
+    source = crate["source"]
+    if not SOURCE_LICENSE.search(crate["license"]) or (
+        "https://" in source
+        and (
+            names_version(source, [{"version": crate["version"]}])
+            or re.search(r"#[0-9a-f]{40}$", source)
+        )
+    ):
+        return []
+    return [
+        f"{crate['name']}@{crate['version']} ({crate['license']}): no source of this version: {source}"
+    ]
+
+
 def check_store(index: dict[str, Any]) -> list[str]:
     errors: list[str] = []
     store: dict[str, str] = {}
@@ -496,6 +534,8 @@ def check_store(index: dict[str, Any]) -> list[str]:
             for text in component["texts"]
             if text["sha256"] not in store
         ]
+        if component["ecosystem"] == "cargo":
+            errors += check_crate_source(component)
         if component["ecosystem"] == "cargo" and not component["texts"]:
             errors.append(
                 f"{component['name']}@{component['version']}: no license text"
