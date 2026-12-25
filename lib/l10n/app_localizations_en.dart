@@ -809,6 +809,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get webrtcExchangingCandidates => 'Exchanging ICE candidates.';
 
   @override
+  String get webrtcNoPicture =>
+      'The camera answers, but its video does not arrive. A firewall, a guest Wi-Fi or a VPN often blocks it. This page keeps trying.';
+
+  @override
   String get webrtcSeeConsole =>
       'See the browser console for the underlying error.';
 

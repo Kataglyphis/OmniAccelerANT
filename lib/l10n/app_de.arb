@@ -219,6 +219,7 @@
   "webrtcPeerNotStarted": "Die Verbindung konnte nicht gestartet werden.",
   "webrtcNoCamera": "Der Signalisierungsserver läuft, aber keine Kamera hat sich gemeldet. Starten Sie kataglyphis_observant auf dem Kamerarechner.",
   "webrtcExchangingCandidates": "ICE-Kandidaten werden ausgetauscht.",
+  "webrtcNoPicture": "Die Kamera antwortet, aber ihr Video kommt nicht an. Oft sperrt es eine Firewall, ein Gast-WLAN oder ein VPN. Diese Seite versucht es weiter.",
   "webrtcSeeConsole": "Den zugrunde liegenden Fehler zeigt die Browser-Konsole.",
   "visitStats": "Besuche",
   "visitStatsNone": "Keine Besuche in den letzten {days} Tagen.",

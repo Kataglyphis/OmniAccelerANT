@@ -809,6 +809,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'ICE-Kandidaten werden ausgetauscht.';
 
   @override
+  String get webrtcNoPicture =>
+      'Die Kamera antwortet, aber ihr Video kommt nicht an. Oft sperrt es eine Firewall, ein Gast-WLAN oder ein VPN. Diese Seite versucht es weiter.';
+
+  @override
   String get webrtcSeeConsole =>
       'Den zugrunde liegenden Fehler zeigt die Browser-Konsole.';
 
