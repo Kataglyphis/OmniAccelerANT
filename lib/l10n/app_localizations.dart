@@ -108,77 +108,11 @@ abstract class AppLocalizations {
   /// **'About me'**
   String get aboutme;
 
-  /// No description provided for @quotations.
-  ///
-  /// In en, this message translates to:
-  /// **'Quotations'**
-  String get quotations;
-
-  /// No description provided for @books.
-  ///
-  /// In en, this message translates to:
-  /// **'Books'**
-  String get books;
-
-  /// No description provided for @games.
-  ///
-  /// In en, this message translates to:
-  /// **'Games'**
-  String get games;
-
-  /// No description provided for @gamesDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Funny Games and what there is to know about'**
-  String get gamesDescription;
-
-  /// No description provided for @booksDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Books worth reading'**
-  String get booksDescription;
-
-  /// No description provided for @films.
-  ///
-  /// In en, this message translates to:
-  /// **'Films'**
-  String get films;
-
-  /// No description provided for @filmsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Films worth watching'**
-  String get filmsDescription;
-
-  /// No description provided for @data.
-  ///
-  /// In en, this message translates to:
-  /// **'Data'**
-  String get data;
-
   /// No description provided for @stream.
   ///
   /// In en, this message translates to:
   /// **'Stream'**
   String get stream;
-
-  /// No description provided for @quotationsDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Collection of various quotations I am inspired by or just can laugh about'**
-  String get quotationsDescription;
-
-  /// No description provided for @aiPlayground.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Playground'**
-  String get aiPlayground;
-
-  /// No description provided for @renderingPlayground.
-  ///
-  /// In en, this message translates to:
-  /// **'Rendering Playground'**
-  String get renderingPlayground;
 
   /// No description provided for @imageDetectionNativeHint.
   ///

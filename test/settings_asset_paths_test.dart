@@ -1,4 +1,4 @@
-// Declared assets must exist AND be bundled: pubspec's `assets/documents/` entry is not recursive.
+// Every asset that the settings name must exist, here or in the package that ships it.
 @TestOn('vm')
 library;
 
@@ -191,35 +191,6 @@ void main() {
         'packages/shared/assets/missing.md',
         'packages/unknown/assets/present.md',
       ]);
-    });
-  });
-
-  group('present documents are actually bundled', () {
-    test('pubspec.yaml lists every assets/documents subdirectory', () {
-      // An unlisted directory ships nothing, and rootBundle fails as if the file were missing.
-      final String pubspec = File('${root.path}/pubspec.yaml')
-          .readAsStringSync();
-      final Directory documents = Directory('${root.path}/assets/documents');
-      if (!documents.existsSync()) return;
-
-      final List<String> unlisted = documents
-          .listSync()
-          .whereType<Directory>()
-          .map(
-            (Directory d) =>
-                'assets/documents/${d.uri.pathSegments.where((String s) => s.isNotEmpty).last}/',
-          )
-          .where((String rel) => !pubspec.contains(rel))
-          .toList();
-
-      expect(
-        unlisted,
-        isEmpty,
-        reason:
-            'these directories exist but pubspec.yaml does not list them, so '
-            'Flutter bundles nothing from them:\n  ${unlisted.join('\n  ')}\n'
-            "pubspec's `assets/documents/` entry is not recursive.",
-      );
     });
   });
 }

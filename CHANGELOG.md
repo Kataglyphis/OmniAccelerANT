@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the website's lists leave the app
+
+- Four CSV lists of books, films, games and quotations, an old README of BeschleunigerBallett and eleven texts for the
+  website's pages are gone. Nothing in the app read them, but every package carried them.
+
 ### 2026-12-25 — the K3's accuracy numbers name their resize
 
 - `camera-performance.md` says that the benchmark scales with a bilinear filter, while the shipped detector takes the

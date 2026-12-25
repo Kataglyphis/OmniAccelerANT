@@ -59,7 +59,6 @@ flutter:
   uses-material-design: true
   # Only app-specific assets; the shared corpus is referenced as `packages/anthology/assets/...`.
   assets:
-    - assets/documents/
     - assets/data/
     - assets/settings/
     # The owner's details and skills, from their one source.
