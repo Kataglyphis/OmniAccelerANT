@@ -5,6 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — a failed Renovate run leaves no token behind
+
+- `Invoke-Renovate.ps1` removes the file with GitHub's token also when the container cannot start.
+
 ### 2026-12-25 — both MSIs come from the family's one WiX source
 
 - The app and ObservANT are packed from ANTfrastructure's MSI source with its `WindowsAppFolder.Common`. What only
