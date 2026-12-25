@@ -93,10 +93,13 @@ proxy worker does not work with the WebGPU provider.
   `{id, done: false, progress: {bytes, total}}` on the way. `generate` `{id, op, messages, tools, options}` streams
   `{id, token, text, done: false}` per token and ends with `{id, ok, done: true, provenance, ms, stop_reason}` and the
   token counts. `cancel` `{target}` ends that generate after its current token, with `stop_reason: cancelled`.
+- A `generate` with an `endpoint` `{url, model, apiKey}` asks that server and needs no loaded model. Its pieces carry
+  no `token`. Its end says `answered_by: endpoint`
+  ([ai-playground.md](ai-playground.md#an-endpoint-in-the-browser)).
 - The text model picks its build itself: WebGPU only when a real adapter answers, the CPU build otherwise, and a
   software adapter such as SwiftShader counts as none. *Advanced* may ask for WebGPU or the CPU. The playground's
   text engine (`lib/src/inference/text_engine*.dart`) starts a worker of its own, so a new choice gets a new
-  worker and the Images page keeps its build.
+  worker and the Images page keeps its build. A server's answers come through a third one.
 
 ### Where each piece lives
 
@@ -367,6 +370,12 @@ stays unchanged.
 - The endpoint's tool calls: `scripts/linux/tests/test-endpoint-tool-calls.sh` replays the hub's
   `third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json` through `endpoint-generate.mjs` in node. It covers the request body, whole
   answers and streams. A reader that drops, merges or reorders a call fails it.
+- The Chat's endpoint: `scripts/linux/tests/test-web-endpoint-stream.js <app dir>` runs the built app's worker in
+  Chrome against a fake server on another origin. The loop's wasm may come only with the first answer. Thirty words
+  must arrive as the body streams. A stop after five ends the answer and closes the request. One before the wasm came
+  sends none, for Chat and Agent alike. Thinking stays apart, and a server may answer whole. A 503 keeps its name and
+  the server's words. A tool call alone and a missing wasm have their own. The server must get the messages and the
+  token limit as the page sent them.
 - **Detector parity**: DEIM on `two_cats.jpg` in each ORT build, against the native ORT CPU run, with the
   tolerances of the hub's `compare_detector_parity.py`, run CPU, GPU, then GPU again. The old rule holds too:
   at least two cats at 0.4 or more.

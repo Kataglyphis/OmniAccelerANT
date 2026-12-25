@@ -149,9 +149,11 @@ what the owner's goal still lacks.
   Windows build of OxidANT's `kataglyphis_speech`.
 
 - [b] **The web playground's stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
-  for a stream with the usage last (owner decision, replacing LAI-F2's whole answer); the reader is tested on a fake
-  transport and a fake fetch, but nobody read a cross-origin body as it arrived. Next: one run in a real browser
-  against a real endpoint with CORS (owner). Done when a real server's answer appears word by word and Stop ends it. 2026-12-08, the owner's decision: the fake server now. `test-web-endpoint-stream.js` runs the reader in Chrome, cross-origin, against a fake OpenAI server with CORS: thirty words arrive over 3.5 s, the first at 124 ms, and a stop after five words ends the answer as cancelled and closes the request. Waiting for the owner: the real server.
+  for a stream with the usage last (owner decision, replacing LAI-F2's whole answer). `test-web-endpoint-stream.js` runs
+  the built app's worker in Chrome, cross-origin, against a fake OpenAI server with CORS (owner, 2026-12-08: the fake
+  server now): thirty words arrive over 3.5 s, and a stop after five ends the answer as cancelled and closes the
+  request. Waiting for the owner: one run in a real browser against a real endpoint with CORS. Done when its answer
+  appears word by word and Stop ends it.
 
 ## Open — target parity (owner plan 2026-11-30)
 

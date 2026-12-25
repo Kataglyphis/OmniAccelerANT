@@ -27,14 +27,13 @@ under *Model and settings*.
 | --- | --- | --- |
 | Endpoint | every platform | An OpenAI-compatible server by base URL, model and optional API key. The default is `http://127.0.0.1:18200` with `smollm2_135m_instruct-cpu`, OrchestrANT's `orchestrant-serve` on ModelANT's SmolLM2 |
 | Local model | Linux, Windows | A model from OxidANT's `llm.lock`, downloaded in the app ([below](#downloading-a-model)), run in the app's process on the chain's ONNX Runtime GenAI with the CPU, CUDA or DirectML provider |
-| Local model | web | ModelANT's SmolLM2-135M web export in the browser's inference worker on ORT Web, WebGPU or CPU; the web's default ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
+| Local model | web | ModelANT's SmolLM2-135M web export or Qwen3-0.6B in the browser's inference worker on ORT Web, WebGPU or CPU; SmolLM2 is the web's default ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
 
-Native builds go through OxidANT's `text_generate`, which streams each piece as it is decoded. The
-web build's endpoint source has no such bridge, so it asks the endpoint for a stream and shows each piece as its bytes
-arrive; a server that answers whole instead is shown at once, with a decode rate of 0 and the request's
-whole time as the time to the first token. The native local
-option is offered only where `text_local_available` loads the chain GenAI, which only the build image
-installs: no app package stages GenAI yet.
+Native builds go through OxidANT's `text_generate`, which streams each piece as it is decoded. The web build asks its
+inference worker, for both sources ([an endpoint in the browser](#an-endpoint-in-the-browser)). There a server that
+answers whole instead of streaming is shown at once, with a decode rate of 0 and the request's whole time as the time
+to the first token. The native local option is offered only where `text_local_available` loads the chain GenAI, which
+the Linux and Windows packages carry.
 
 The local source offers OxidANT's `textProviders()`: `cpu`, `cuda` or `dml` for each device that
 loads. `inferenceDevices()` probes them once per process, when the settings show. A provider that cannot load is not
@@ -59,45 +58,36 @@ click into `<support directory>/models/llm/` (`native_model_store.dart`, `native
 The web build has no such list: its *Local* source is the browser model the site mirrors, each file checked by
 SHA-256 in the worker, and a mismatch is worded the same way ([browser-port.md § *Text AI*](browser-port.md#text-ai)).
 
-## The web build's endpoint client
+## An endpoint in the browser
 
-The web build asks for a stream (`'stream': true`, with `stream_options.include_usage` so the token counts
-come last), by the owner's decision of 2026-11-16 that replaced LAI-F2's whole answer. It reads whatever comes, in plain Dart that also runs on the VM:
+The web build has no client of its own. An inference worker answers a chat from an endpoint as it runs the
+[agent](#agent-mode): one turn of OxidANT's loop, without tools. The page gets the same `piece`, `done` and
+`failed` events as from the bridge on native builds. The browser's model has another worker, so a new model or device
+leaves a server's answer running.
 
-| File | What it does |
+| Part | What it does |
 | --- | --- |
-| `endpoint_reply.dart` | Reads a reply: the `data:` lines of an event stream, or a body without any as one whole answer. Splits thinking from the answer |
-| `endpoint_chat.dart` | The client: the request, the limit, Stop, and the `piece` and `done` events the page takes from the bridge on native builds |
-| `web_endpoint.dart` | The browser half only: `fetch`, its abort, and the body's bytes as they arrive |
+| The hub's `endpoint-generate.mjs` | The request, a streamed or a whole reply, the server's errors, the limits and the figures ([docs-sites.md § *Generating text over an endpoint*](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#generating-text-over-an-endpoint)) |
+| OxidANT's `text_web` | Thinking split from the answer, a reply without words, the kind and the words of each failure ([text.md § *The browser*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#the-browser)) |
+| `web/inference/inference_worker.mjs` | Joins the two (`generate` with an `endpoint`), and *Stop* |
 
-- **A server's error is shown in its own words.** An `error` in a 200 answer or in a stream line
-  ends the answer with its text, whether it is an object with a `message` (OpenAI) or the text
-  itself (Ollama). A status outside 200 to 299 fails with `the endpoint answered HTTP <status>:` and
-  the first 2000 bytes of the body. An answer without choices, or one that is no JSON, says so and
-  shows its start; an empty one says that it is empty.
-- **Thinking is not the answer.** `reasoning_content` (llama-server, vLLM) and `reasoning` (Ollama)
-  are counted and never shown. So is a `<think>...</think>` block inside the text, also one that
-  never closes or whose tag is cut over two chunks, and the white space that follows the block.
-  Tags other than `<think>` pass through as text. The rules are those of OxidANT's `answer.rs`,
-  which native builds run since the pin of 2026-11-12.
-- **A `</think>` without its `<think>`** means the chat template opened the block in the prompt, so
-  all text before it was thinking. A whole answer shows none of it. A stream has shown it by then
-  and cannot take it back; the answer follows it.
-- **A reply without a word is a failure, not an empty bubble**: `the model gave no answer
-  (finish_reason length): it spent its budget thinking (412 characters of thinking, 128 tokens);
-  set a larger maximum of new tokens or switch thinking off at the endpoint`. A model that only
-  thought and ended by itself reads `it only thought (...); switch thinking off at the endpoint`,
-  because a larger budget does not help there. Without thinking the message is its first part
-  alone. The thinking itself is shown nowhere yet.
-- **A silent endpoint fails after 300 s**, OxidANT's limit for a request. Here it runs until the
-  first byte and again after each one, and the request is aborted when it passes. A server sends
-  a whole answer only when the model is done, so for such a server this limits the whole answer.
-- **Stop** aborts the request. The answer keeps the text it had and is marked as stopped.
+- The server must allow the page's origin (CORS).
+- The loop comes with the first answer: about 1.5 MB of compressed wasm, which a loaded browser model has fetched
+  already. A visitor who only looks at the page does not pay for it.
+- An error is shown in the server's own words, small under the sentence of its kind.
+- Thinking is not the answer. It stands one tap away under it. When a server's chat template opens the `<think>` block
+  in the prompt, a stream has shown the text before a lone `</think>` and cannot take it back. The answer follows it.
+- A reply without a word is a failure, not an empty bubble. Its message says whether the model spent its budget
+  thinking or only thought, and what helps.
+- An endpoint that sends nothing for the client's limit fails. The limit starts again with every byte, so a long
+  streamed answer is not cut. A server that answers whole sends nothing until the model is done, so there it limits
+  the whole answer.
+- *Stop* ends the request. The answer keeps the text and the token count it had and is marked as stopped. Chat and
+  Agent each have their own. A question stopped while the loop loads never reaches the server.
+- A file of the loop that does not arrive fails the answer with a sentence of its own (`MissingPagePart`). The next
+  question gets a new worker, since Firefox remembers a failed import as long as its worker lives.
 
-A streamed answer is read piece by piece, and the time to the first
-token and the decode rate are then measured as OxidANT measures them. Native builds read replies
-in OxidANT, not here. There a reply without words ends as the `noAnswer` failure, and the page
-shows its sentence.
+## Failures in words
 
 Each failure kind has its sentence in `lib/Pages/AiPlaygroundPage/text_failure.dart`. The page shows it with
 the bridge's own message small under it. The switch
@@ -119,23 +109,20 @@ and the defaults apply.
 ## Seed, JSON schema and stop strings
 
 Under the temperature the form takes a seed (empty draws a fresh answer each time), a JSON schema
-the answer must follow (empty for free text) and stop strings, one per line. The web build sends
+the answer must follow (empty for free text) and stop strings, one per line. An endpoint gets
 them as OpenAI's `seed`, `response_format` (`{"type": "json_schema", "json_schema": {"name":
-"response", "schema": ..., "strict": true}}`) and `stop` (`endpoint_request.dart`); a field left
-empty is left out of the request. A schema that is not a JSON object fails the request with its
-error. Native builds hand all three to OxidANT's `text_generate`: its endpoint backend sends the
-same three fields, and a local model takes the seed as GenAI's `random_seed`, the schema through
-llguidance and the stop strings itself, ending with finish reason `stop`. A local model without
-llguidance answers a schema with `json_schema is unsupported on this lane`, shown above the
-conversation. GenAI has llguidance on Windows x64 and arm64.
-In the browser, llguidance runs in OxidANT's `kataglyphis_text_web`.
+"response", "schema": ..., "strict": true}}`) and `stop`; a field left empty is left out of the request. A schema
+that is not a JSON object fails the request with its error. A native local model takes the seed as GenAI's
+`random_seed`, the schema through llguidance and the stop strings itself, ending with finish reason `stop`. The chain
+builds GenAI with llguidance on Linux and Windows; a GenAI without it answers a schema with
+`json_schema is unsupported on this lane`. In the browser, llguidance runs in OxidANT's `kataglyphis_text_web`.
 
 ## Using it
 
 Each message is sent with the system prompt and the whole conversation before it. While an answer
 runs, the button stops it after its current token, and the answer is marked as stopped. Under each
-finished answer the page shows the token count, the time to the first token and the decode rate. A
-failure, such as an unreachable endpoint or a missing model, appears above the conversation.
+finished answer the page shows the token count, the time to the first token, the decode rate and, one tap away, the
+model's thinking. A failure, such as an unreachable endpoint or a missing model, appears above the conversation.
 "New conversation" clears it and brings the start back.
 
 ## Agent mode
@@ -159,29 +146,26 @@ Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservAN
 
 Natively the run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
 Windows), otherwise the configured endpoint. On the web it runs on the loaded browser model. Until one is loaded, it
-runs on the configured endpoint through the hub's `endpoint-generate.mjs` (TP-W6.11). The server must allow the
-page's origin (CORS). The picker offers SmolLM2 and Qwen3-0.6B. Under the question the page names who
-answers it.
+runs on the configured endpoint ([an endpoint in the browser](#an-endpoint-in-the-browser)). Under the question the
+page names who answers it.
 
 ## Tests
 
 `test/ai_playground_test.dart` drives the controller and the view with a fake backend: streaming,
-the figures, the conversation history, waiting and stopping, and a failure. It also checks that the
-bridge client hands the settings to a mocked Rust core.
+the figures, the conversation history, waiting and stopping, a failure's sentence and reason, and a reply of only
+white space. It also checks that the bridge client hands the settings to a mocked Rust core.
 
-`test/endpoint_reply_test.dart` and `test/endpoint_chat_test.dart` run on the VM and in Chrome. The
-first reads stream lines, whole answers and `<think>` blocks, also a closing tag alone. The second
-drives the client through a fake transport: both reply forms, the three places thinking arrives in,
-a reply that was only thinking, a server's errors, both silences, Stop, and a body cut inside a line
-or a character. The 300 s limit is tested as a short one; no test waits 300 s.
-`test/web_endpoint_test.dart` runs in Chrome only, on a fake `fetch`
-(`test/support/fake_fetch.dart`): the request, its abort, the failures above as the page shows
-them, and a body read as it arrives. No test talks to a real server.
+An endpoint in the browser: `test/browser_text_test.dart` checks that the settings reach the worker without a loaded
+model, and that each failure name finds its kind. `test/text_engine_web_test.dart` checks the step and the figures
+against a small worker in Chrome. The web lane's `scripts/linux/tests/test-web-endpoint-stream.js` runs the built
+worker against a fake server of another origin: [browser-port.md § *Tests*](browser-port.md#tests). The request, both
+reply forms, the limits and every refusal are the hub's tests (`test-endpoint-generate.sh`), the split of the thinking
+and a reply without words OxidANT's. No test talks to a real server.
 
 `test/ai_playground_settings_test.dart` saves settings with a planted API key, reads every byte
 under the store's directory and finds no trace of it, then restores the rest in a second controller,
 as a restart does. It also covers a broken file, a store that cannot write, the default store through
-the mocked support directory, the request body and the three new fields.
+the mocked support directory and the seed, schema and stop fields.
 
 `test/agent_mode_test.dart` maps every bridge event, runs an approved act before its result, never a denied one,
 refuses bad arguments, picks the model and drives the panel to Approve. It also checks the ObservANT act.

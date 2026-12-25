@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'dart:convert';
 import 'dart:js_interop';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -23,9 +24,10 @@ web.Worker Function() _worker(String script) => () {
   );
 };
 
-/// The inference worker's text protocol in miniature: progress before the load's answer, three pieces, and cancel.
+/// The inference worker's text protocol in miniature: progress before the load's answer, three pieces, an endpoint's
+/// answer and cancel.
 const String _fake = '''
-let cancelled = false;
+let cancelled = null;
 let agentRun = null;
 const send = (m) => postMessage(JSON.stringify(m));
 onmessage = async (event) => {
@@ -37,7 +39,14 @@ onmessage = async (event) => {
     send({ id: m.id, done: false, progress: { bytes: 1000000, total: 2000000 } });
     send({ id: m.id, ok: true, provenance, text, device: { memory_gb: 8, ios: false } });
   }
-  if (m.op === 'cancel') { cancelled = true; send({ id: m.id, ok: true, cancelled: true }); }
+  if (m.op === 'cancel') {
+    cancelled = m.target;
+    send({ id: m.id, ok: true, cancelled: true });
+    if (m.target === agentRun) {
+      send({ id: agentRun, done: false, event: { kind: 'done', finish: 'cancelled' } });
+      send({ id: agentRun, ok: true, done: true });
+    }
+  }
   if (m.op === 'agent' && m.endpoint) {
     send({ id: m.id, done: false, event: { kind: 'piece', text: JSON.stringify(m.endpoint) } });
     send({ id: m.id, ok: true, done: true, answered_by: 'endpoint' });
@@ -58,14 +67,21 @@ onmessage = async (event) => {
     }
   }
   if (m.op === 'agent' && m.messages.length === 0) send({ id: m.id, ok: false, done: true, error: { code: 'invalid_options', message: 'no messages' } });
+  if (m.op === 'generate' && m.endpoint) {
+    const { op, id, ...asked } = m;
+    send({ id, done: false, text: JSON.stringify(asked) });
+    send({ id, ok: true, done: true, answered_by: 'endpoint', model: m.endpoint.model, stop_reason: 'length', tool_calls: [], thinking: 'hm', thinking_chars: 9,
+      prompt_tokens: 7, completion_tokens: 3, time_to_first_token_ms: 12.5, decode_tokens_per_s: 40.5 });
+    return;
+  }
   if (m.op === 'generate') {
     if (m.options.json_schema) { send({ id: m.id, ok: false, done: true, error: { code: 'json_schema_unsupported', message: 'no grammar' } }); return; }
     for (const piece of ['de', 'f', 'g']) {
       await new Promise((r) => setTimeout(r, 30));
-      if (cancelled) break;
+      if (cancelled === m.id) break;
       send({ id: m.id, done: false, token: 1, text: piece + '|' + m.messages[0].content + '|' + m.options.max_new_tokens });
     }
-    send({ id: m.id, ok: true, done: true, stop_reason: cancelled ? 'cancelled' : 'length', completion_tokens: 3 });
+    send({ id: m.id, ok: true, done: true, stop_reason: cancelled === m.id ? 'cancelled' : 'length', completion_tokens: 3 });
   }
 };
 ''';
@@ -78,6 +94,12 @@ const _options = TextOptions(
   topP: 1,
   topK: 50,
   stop: <String>[],
+);
+const _act = TextTool(
+  name: 'set_observant_settings',
+  description: 'a',
+  parameters: '{}',
+  acts: true,
 );
 const _messages = <TextMessage>[
   TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'abc'),
@@ -123,7 +145,61 @@ void main() {
     );
   });
 
-  test('cancel names the running generate, which ends cancelled', () async {
+  test('an endpoint goes along with the messages and every option, and its figures come back', () async {
+    final engine = WebTextEngine(createWorker: _worker(_fake));
+    addTearDown(engine.dispose);
+    const options = TextOptions(
+      tools: <TextTool>[],
+      toolChoice: TextToolChoice.auto,
+      maxNewTokens: 4,
+      temperature: 0.7,
+      topP: 0.9,
+      topK: 50,
+      seed: 42,
+      jsonSchema: '{"type":"object"}',
+      stop: <String>['END'],
+    );
+    final events = await engine
+        .generate(
+          _messages,
+          options,
+          endpoint: (url: 'http://e:1', model: 'm', apiKey: 'k'),
+        )
+        .toList();
+    expect(jsonDecode(events.first.text!), <String, Object?>{
+      'messages': <Object?>[
+        <String, Object?>{'role': 'user', 'content': 'abc'},
+      ],
+      'options': <String, Object?>{
+        'max_new_tokens': 4,
+        'temperature': 0.7,
+        'top_p': 0.9,
+        'top_k': 50,
+        'seed': 42,
+        'json_schema': '{"type":"object"}',
+        'stop': <Object?>['END'],
+      },
+      'endpoint': <String, Object?>{
+        'url': 'http://e:1',
+        'model': 'm',
+        'apiKey': 'k',
+      },
+    });
+    final done = events.last;
+    expect(
+      (
+        done.finishReason,
+        done.promptTokens,
+        done.completionTokens,
+        done.timeToFirstTokenMs,
+        done.decodeTokensPerSecond,
+      ),
+      (TextFinishReason.length, 7, 3, 12.5, 40.5),
+    );
+    expect((done.thinking, done.thinkingChars), ('hm', 9));
+  });
+
+  test('cancel names the running generate, which ends cancelled; the next answer is read as usual', () async {
     final engine = WebTextEngine(createWorker: _worker(_fake));
     addTearDown(engine.dispose);
     final events = <TextEvent>[];
@@ -137,6 +213,64 @@ void main() {
       events.where((e) => e.kind == TextEventKind.piece).length,
       lessThan(3),
     );
+    final next = await engine.generate(_messages, _options).toList();
+    expect(next, hasLength(4));
+    expect(next.last.finishReason, TextFinishReason.length);
+  });
+
+  test('a chat answer and an agent run stop each on its own', () async {
+    final engine = WebTextEngine(createWorker: _worker(_fake));
+    addTearDown(engine.dispose);
+    final answer = engine.generate(_messages, _options).toList();
+    final run = await engine
+        .runAgent(_messages, const <TextTool>[_act], _budget)
+        .map((e) {
+          if (e.kind == AgentEventKind.approvalNeeded) engine.cancelAgent();
+          return e;
+        })
+        .toList();
+    expect(run.last.finish, 'cancelled');
+    expect((await answer).last.finishReason, TextFinishReason.length);
+    var ended = false;
+    final waiting = engine
+        .runAgent(_messages, const <TextTool>[_act], _budget)
+        .toList()
+        .whenComplete(() => ended = true);
+    final stopped = await engine.generate(_messages, _options).map((e) {
+      engine.cancel();
+      return e;
+    }).toList();
+    expect(stopped.last.finishReason, TextFinishReason.cancelled);
+    engine.cancel();
+    // The worker answers in order, so after this the Stop above has had its effect.
+    await engine.plan(BrowserTextBackend.cpu);
+    expect(
+      ended,
+      isFalse,
+      reason: "with no answer left, the chat's Stop ends nothing",
+    );
+    engine.cancelAgent();
+    expect((await waiting).map((e) => e.kind), <AgentEventKind>[
+      AgentEventKind.toolCall,
+      AgentEventKind.approvalNeeded,
+      AgentEventKind.done,
+    ]);
+  });
+
+  test('a file that did not arrive fails the answer, and the next question gets a new worker', () async {
+    var made = 0;
+    final broken = _worker('''
+onmessage = (event) => postMessage(JSON.stringify({ id: JSON.parse(event.data).id, ok: false, done: true, error: { code: 'part-missing', message: 'x.mjs' } }));
+''');
+    final working = _worker(_fake);
+    final engine = WebTextEngine(
+      createWorker: () => made++ == 0 ? broken() : working(),
+    );
+    addTearDown(engine.dispose);
+    final failed = await engine.generate(_messages, _options).toList();
+    expect(failed.single.failure, const MissingPagePart('x.mjs'));
+    final next = await engine.generate(_messages, _options).toList();
+    expect((made, next.last.kind), (2, TextEventKind.done));
   });
 
   test('a JSON schema comes back as the refusal the page words', () async {
@@ -159,14 +293,8 @@ void main() {
   test('an agent run streams the loop\'s events and sends each decision to that run', () async {
     final engine = WebTextEngine(createWorker: _worker(_fake));
     addTearDown(engine.dispose);
-    const act = TextTool(
-      name: 'set_observant_settings',
-      description: 'a',
-      parameters: '{}',
-      acts: true,
-    );
     final events = <AgentEventItem>[];
-    await engine.runAgent(_messages, const <TextTool>[act], _budget).forEach((
+    await engine.runAgent(_messages, const <TextTool>[_act], _budget).forEach((
       e,
     ) {
       events.add(e);
@@ -188,7 +316,7 @@ void main() {
     );
     final refused = await engine.runAgent(
       const <TextMessage>[],
-      const <TextTool>[act],
+      const <TextTool>[_act],
       _budget,
     ).toList();
     expect(refused.last.kind, AgentEventKind.failed);
@@ -196,7 +324,7 @@ void main() {
     final remote = await engine
         .runAgent(
           _messages,
-          const <TextTool>[act],
+          const <TextTool>[_act],
           _budget,
           endpoint: (url: 'http://e:1', model: 'm', apiKey: null),
         )

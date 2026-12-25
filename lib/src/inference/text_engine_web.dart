@@ -62,7 +62,11 @@ class WebTextEngine implements TextEngine {
   }
 
   @override
-  Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) {
+  Stream<TextEvent> generate(
+    List<TextMessage> messages,
+    TextOptions options, {
+    TextEndpoint? endpoint,
+  }) {
     final events = StreamController<TextEvent>();
     late final int id;
     id = _worker.send(
@@ -70,6 +74,7 @@ class WebTextEngine implements TextEngine {
         'op': 'generate',
         'messages': _messagesJson(messages),
         'options': textOptionsJson(options),
+        if (endpoint != null) 'endpoint': textEndpointJson(endpoint),
       },
       (reply) {
         final event = textEventOf(reply);
@@ -84,8 +89,12 @@ class WebTextEngine implements TextEngine {
   }
 
   @override
-  void cancel() {
-    final target = _generating ?? _agentRun;
+  void cancel() => _cancel(_generating);
+
+  @override
+  void cancelAgent() => _cancel(_agentRun);
+
+  void _cancel(int? target) {
     if (target != null) _worker.tell({'op': 'cancel', 'target': target});
   }
 
@@ -94,7 +103,7 @@ class WebTextEngine implements TextEngine {
     List<TextMessage> messages,
     List<TextTool> tools,
     AgentRunOptions options, {
-    AgentEndpoint? endpoint,
+    TextEndpoint? endpoint,
   }) {
     final events = StreamController<AgentEventItem>();
     late final int id;
@@ -104,7 +113,7 @@ class WebTextEngine implements TextEngine {
         'messages': _messagesJson(messages),
         'tools': [for (final t in tools) textToolJson(t)],
         'options': agentOptionsJson(options),
-        if (endpoint != null) 'endpoint': agentEndpointJson(endpoint),
+        if (endpoint != null) 'endpoint': textEndpointJson(endpoint),
       },
       (reply) {
         final event = reply['event'];

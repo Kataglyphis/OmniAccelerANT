@@ -96,6 +96,10 @@ flutter run --web-header=Cross-Origin-Opener-Policy=same-origin \
   --web-header=Cross-Origin-Embedder-Policy=require-corp
 ```
 
+This build has no detection, no Chat, no agent and no ESP32 link. They need OxidANT's modules in `web/vision/`,
+`web/text/` and `web/esp32/`. `omni_web_app_build` (`scripts/linux/lib/web-app-build.sh`) builds those too. The web lane
+runs it.
+
 Why the dated nightly and the headers: [The web build](web-build.md).
 
 ## When the image is at fault

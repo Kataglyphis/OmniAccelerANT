@@ -4,6 +4,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/app_localizations_de.dart';
 import 'package:omni_accelerant/l10n/app_localizations_en.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 void main() {
@@ -26,6 +27,28 @@ void main() {
     expect(
       describeTextFailure(TextFailureKind.noAnswer, en),
       'The model gave no answer; ask again or put the question differently.',
+    );
+  });
+
+  test('a file of the page that did not arrive is no broken model folder', () {
+    TextFailure refused(String code) => textEventOf(<String, Object?>{
+      'ok': false,
+      'error': <String, Object?>{'code': code, 'message': 'x.mjs'},
+    })!.failure!;
+    for (final code in <String>['part-missing', 'worker-failed']) {
+      expect(refused(code), const MissingPagePart('x.mjs'));
+      expect(
+        describeFailedTurn(refused(code), en),
+        'A part of this page did not load; ask again, or reload the page.',
+      );
+    }
+    expect(
+      describeFailedTurn(refused('part-missing'), de),
+      'Ein Teil dieser Seite ließ sich nicht laden; bitte erneut fragen oder die Seite neu laden.',
+    );
+    expect(
+      describeFailedTurn(refused('model-missing'), en),
+      describeTextFailure(TextFailureKind.modelLoadFailed, en),
     );
   });
 

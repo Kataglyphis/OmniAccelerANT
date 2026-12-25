@@ -479,6 +479,10 @@
   "@aiErrorModelLoad": {
     "description": "Shown when the language model directory does not load (kind model_load_failed)."
   },
+  "aiErrorPagePart": "A part of this page did not load; ask again, or reload the page.",
+  "@aiErrorPagePart": {
+    "description": "Shown in the browser when a file of the page itself does not arrive as a question is asked."
+  },
   "aiErrorLibrary": "This build cannot run a model itself; use an endpoint.",
   "@aiErrorLibrary": {
     "description": "Shown when ONNX Runtime GenAI is missing (kind library_unavailable)."

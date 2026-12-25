@@ -136,7 +136,12 @@ class InferenceWorker {
     } on FormatException {
       return;
     }
-    if (reply is Map) _give(reply['id'], reply.cast<String, Object?>());
+    if (reply is! Map) return;
+    _give(reply['id'], reply.cast<String, Object?>());
+    // Firefox keeps a failed import as long as its worker lives, so the next step gets a new one.
+    if (reply['error'] case {'code': 'part-missing'}) {
+      _end('part-missing', 'a part of this page did not load');
+    }
   }
 
   void _give(Object? id, Map<String, Object?> reply) {

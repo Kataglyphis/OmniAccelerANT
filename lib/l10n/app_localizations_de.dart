@@ -902,6 +902,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Modell ließ sich nicht laden; bitte den Modellordner prüfen.';
 
   @override
+  String get aiErrorPagePart =>
+      'Ein Teil dieser Seite ließ sich nicht laden; bitte erneut fragen oder die Seite neu laden.';
+
+  @override
   String get aiErrorLibrary =>
       'Diese Version kann kein Modell selbst ausführen; bitte einen Server nutzen.';
 
