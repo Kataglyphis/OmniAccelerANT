@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the detector's benchmark takes its length from the hub
+
+- `quality-report.toml` reads the number of runs from `QUALITY_PERF_DETECTOR_RUNS`, which the hub's report sets from
+  `perf-host.json`. It is 30 as before, now for every repository.
+
 ### 2026-12-25 — one proof for the chain's ONNX Runtime
 
 - The Linux build asks the hub's `ChainOnnxRuntime.cmake` whether ONNX Runtime and GenAI are the family's own build,
