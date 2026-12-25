@@ -1,7 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
-import 'package:omni_accelerant/src/rust/api/webcam.dart';
 
 /// The Stream page's view while it is shown; it runs the session on its texture.
 abstract interface class WebcamHost {
@@ -17,8 +16,7 @@ abstract interface class WebcamHost {
 
 /// The Rust webcam's threshold, classes, device, model and session, shared by the Stream page and the agent's acts.
 class WebcamControl extends DetectionSettings {
-  WebcamControl()
-    : super(classes: const <int>[0], defaultThreshold: defaultScoreThreshold);
+  WebcamControl() : super(classes: const <int>[0]);
 
   static final WebcamControl instance = WebcamControl();
 

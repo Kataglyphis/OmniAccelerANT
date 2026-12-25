@@ -7,10 +7,8 @@ import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
+import 'package:omni_accelerant/src/inference/start_score.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectRgbaOn;
-
-/// The score a box needs to be shown on the Images page, natively and in the browser.
-const double imageDetectionThreshold = 0.4;
 
 /// What Flutter's image codec decodes, as the Images pages' file dialogs filter it.
 const List<String> imageDetectionExtensions = <String>[
@@ -31,10 +29,9 @@ const List<String> imageDetectionMimeTypes = <String>[
   'image/bmp',
 ];
 
-/// Decodes [encoded] and detects every class in it through the bridge's `detectRgbaOn` on [device] (empty keeps the default device); boxes under [threshold] are left out. An APK without a detector ends in [NoApkDetector].
+/// Decodes [encoded] and detects every class in it through the bridge's `detectRgbaOn` on [device] (empty keeps the default device); boxes under the [startScore] are left out. An APK without a detector ends in [NoApkDetector].
 Future<ImageDetection> detectImageNatively(
   Uint8List encoded, {
-  double threshold = imageDetectionThreshold,
   String device = autoDevice,
 }) async {
   final Stopwatch watch = Stopwatch()..start();
@@ -51,6 +48,7 @@ Future<ImageDetection> detectImageNatively(
   );
   final double runMs = watch.elapsedMicroseconds / 1000;
   final List<String> labels = detectorClassNames();
+  final double threshold = startScore();
   return ImageDetection(
     width: width,
     height: height,

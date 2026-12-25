@@ -62,9 +62,12 @@ void main() {
     expect(find.byKey(const Key('detection-error')), findsNothing);
     expect(files.picks.single.extensions, contains('jpg'));
     debugPrint(tester.widget<Text>(summary).data);
-    // The page shows boxes at 0.4 or more, the same bar as --detect-check.
+    // The photo's own bar, as --detect-check's: two cats at 40 % or more.
     expect(
-      find.textContaining(RegExp(r'^(cat|Katze) \d')).evaluate().length,
+      find
+          .textContaining(RegExp(r'^(cat|Katze) ([4-9]\d|100) %'))
+          .evaluate()
+          .length,
       greaterThanOrEqualTo(2),
     );
   }, skip: !(Platform.isLinux || Platform.isWindows));

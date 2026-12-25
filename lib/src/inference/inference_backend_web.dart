@@ -42,7 +42,7 @@ class WebInferenceBackend implements InferenceBackend {
   Future<InferenceProbe> load() => _ask({'op': 'load'});
 
   @override
-  Future<InferenceProbe> detect(Uint8List image, {double threshold = 0.4}) =>
+  Future<InferenceProbe> detect(Uint8List image, {required double threshold}) =>
       _ask(
         {'op': 'detect', 'threshold': threshold},
         // A copy of its own, not transferred: the page still shows the image from these bytes.
@@ -59,7 +59,7 @@ class WebInferenceBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   }) {
     if (frame is! WebCameraFrame) {
       return Future.value(

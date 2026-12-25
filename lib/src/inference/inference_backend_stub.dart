@@ -26,7 +26,7 @@ class _NativeInferenceBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detect(
     Uint8List image, {
-    double threshold = 0.4,
+    required double threshold,
   }) async => _refusal;
 
   @override
@@ -35,7 +35,7 @@ class _NativeInferenceBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   }) async => _refusal;
 
   @override

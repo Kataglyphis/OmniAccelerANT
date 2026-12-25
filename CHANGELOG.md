@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — every detection starts at 0.25
+
+- The browser's camera and the Images page showed a box from a score of 0.4 on, all other cameras from 0.25. Now they
+  start at 0.25 too and show more boxes. A threshold that the browser has saved stays as it is.
+- The number stands in OxidANT alone. Natively the Rust core names it, and the web build writes it into the app.
+
 ### 2026-12-25 — the browser's Chat asks a server through the worker
 
 - In the browser the Chat now reaches a server as the Agent does: in the inference worker, with the hub's client and

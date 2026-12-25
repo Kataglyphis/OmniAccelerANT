@@ -82,8 +82,8 @@ void main() {
       for (final InferenceProbe probe in <InferenceProbe>[
         await backend.plan(),
         await backend.load(),
-        await backend.detect(Uint8List(4)),
-        await backend.detectFrame(_Frame()),
+        await backend.detect(Uint8List(4), threshold: 0.25),
+        await backend.detectFrame(_Frame(), threshold: 0.25),
       ]) {
         expect(probe.ok, isFalse);
         expect(probe.errorCode, notWebCode);

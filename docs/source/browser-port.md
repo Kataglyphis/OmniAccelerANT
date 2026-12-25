@@ -83,6 +83,10 @@ proxy worker does not work with the WebGPU provider.
   class filter offers the worker's `classNames` and filters the answer; its threshold goes with each frame.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
+- Every camera and the Images page start at OxidANT's `DEFAULT_SCORE_THRESHOLD` (`start_score.dart`). Natively the Rust
+  core names it. A browser may run without the core, so `omni_web_app_build` writes the number into the app as
+  `OMNI_START_SCORE`. The worker has no number of its own. A build without that number, open without the core, leaves no
+  box out.
 - `omni_web_app_build` builds `web/vision/` with `third_party/OxidANT/scripts/linux/vision-core-web.sh`, which also checks
   ModelANT's contract on the wasm module in node against the native results. It builds `web/text/` the same way with
   `third_party/OxidANT/scripts/linux/text-web.sh`, which checks the tokenizer's prompt ids against native and GenAI.
@@ -193,8 +197,8 @@ message small under it. *Try an example* detects in a photo of two cats, so nobo
 
 In the native apps the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
 (ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows, the document picker on Android), decoded
-by the engine and detected by the Rust core's `detectRgbaOn` with every class, boxes at 0.4 or more. Android detects with
-the APK's own model and offers no device choice.
+by the engine and detected by the Rust core's `detectRgbaOn` with every class, from the start score up. Android detects
+with the APK's own model and offers no device choice.
 
 ### Flutter web
 

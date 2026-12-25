@@ -151,7 +151,7 @@ async function detectPixels(message, readPixels) {
   const data = await output.getData();
   ms.run = performance.now() - at;
   at = performance.now();
-  const rows = vision.decode(Uint32Array.from(output.dims), data, message.threshold ?? 0.4, mapping, false, CLASSES);
+  const rows = vision.decode(Uint32Array.from(output.dims), data, message.threshold, mapping, false, CLASSES);
   mapping.free();
   const detections = [];
   for (let i = 0; i < rows.length; i += 6) {

@@ -37,7 +37,7 @@ DetectionBox _box(int classId, double score) => DetectionBox(
   classId: PlatformInt64Util.from(classId),
 );
 
-/// Two cats, a dog under the threshold and an id past the label list, as the Rust core answers for every class.
+/// Two cats, a dog just under the start score and an id past the label list just over it, as the Rust core answers.
 class _Detector extends FakeDetectorLabelsApi {
   final List<(int, int, List<int>)> frames = [];
   final List<String> devices = [];
@@ -48,8 +48,8 @@ class _Detector extends FakeDetectorLabelsApi {
   static final List<DetectionBox> _boxes = <DetectionBox>[
     _box(15, 0.93),
     _box(15, 0.81),
-    _box(16, 0.39),
-    _box(99, 0.5),
+    _box(16, 0.29),
+    _box(99, 0.31),
   ];
 
   @override
@@ -133,7 +133,7 @@ void main() {
     expect((found!.width, found.height), (2, 3));
     expect(
       [for (final d in found.detections) (d.label, d.classId, d.score)],
-      [('cat', 15, 0.93), ('cat', 15, 0.81), ('99', 99, 0.5)],
+      [('cat', 15, 0.93), ('cat', 15, 0.81), ('99', 99, 0.31)],
     );
     expect(found.ms.keys, ['decode', 'run']);
     expect(detector.devices.last, 'auto');
@@ -276,7 +276,10 @@ void main() {
           const ImageDetection(width: 2, height: 3, detections: [], ms: {}),
     );
     await _choose(tester);
-    expect(find.text('Nothing found at 0.4 or more.'), findsOneWidget);
+    expect(
+      find.text('Nothing found at $fakeStartScore or more.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets(

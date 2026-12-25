@@ -416,6 +416,14 @@
   "why": "The web check opens a release build, where the error page stands in for the profiling page and passes."
  },
  {
+  "id": "consumer.omni-web-start-score",
+  "target": "scripts/linux/lib/web-app-build.sh",
+  "find": " --dart-define=\"OMNI_START_SCORE=${start_score}\"",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-web-app-build.sh",
+  "why": "A browser may run without the Rust core, so the web build must write OxidANT's start score into the app."
+ },
+ {
   "id": "consumer.omni-package-model-from-lock",
   "target": "scripts/linux/observant/lib/locked-model.sh",
   "find": "name=\"$(awk '!/^[[:space:]]*#/ && $2 ~ /\\.onnx$/ { print $2; exit }' \"${1:?lock required}\")\"",
