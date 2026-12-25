@@ -23,9 +23,11 @@ Each table on both pages comes from a CSV file:
 | [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
 | [k3-llm-scratch-memory.csv](data/k3-llm-scratch-memory.csv) | A speed test with or without the A100 cores' scratch memory |
 | [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day |
+| [k3-llm-longer-text.csv](data/k3-llm-longer-text.csv) | The speed after 0, 1024 or 2048 tokens of text, with two versions of llama.cpp |
 | [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
 | [k3-llm-agent-new.csv](data/k3-llm-agent-new.csv) | The same questions to the improved agent |
+| [k3-llm-agent-llama-new.csv](data/k3-llm-agent-llama-new.csv) | The improved agent with the newer llama.cpp |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
 | [k3-llm-speed.csv](data/k3-llm-speed.csv) | Reading or writing with a model: tokens per second and energy |
 
@@ -99,6 +101,18 @@ empty day names the latest visit before it. Nothing in the instructions changes 
 - A question may take longer than the median: up to 43 s with Qwen3 4B and the scratch memory, 60 s without it.
 - The invented log ends on the day of the test, so its right answers differ from the first table's.
 
+A day later the same agent ran with the [newer llama.cpp](#speed-after-a-longer-text):
+
+| Model | Cores | Right answers | Time per question | Energy per question |
+| --- | --- | --- | --- | --- |
+| Qwen3 4B | A100+TCM | 26 of 26 | 13 s | not measured |
+| Qwen3.5 2B | A100+TCM | 23 of 26 | 7 s | not measured |
+| LFM2.5 8B-A1B | A100+TCM | 10 of 26 | 10 s | not measured |
+
+- The answers take 12 to 23 % less time. The longest answer of Qwen3 4B took 33 s instead of 43 s.
+- Each question ran once, and the log's days moved on. So two or three right answers more or less say nothing about
+  llama.cpp.
+
 ### Tool calls
 
 OrchestrANT's `bench_tools.py` checks 42 cases: the right tool, the right arguments, and no tool where none is needed:
@@ -127,24 +141,16 @@ OrchestrANT's `bench_tools.py` checks 42 cases: the right tool, the right argume
   more: it is 2.4 times as fast.
 - `llama-ai` is also the faster build on the X100 cores, so both kinds of cores run it here. The table has one row with
   the plain build `llama-rvv` for comparison.
-- The longer the text, the slower a model writes. On the A100 cores Qwen3 4B starts with 9.7 tokens/s. In the agent's
-  test it writes 5.7 tokens/s after 1100 tokens and 3.5 after 2600.
+- The longer the text, the slower a model gets ([below](#speed-after-a-longer-text)).
 
-With SpacemiT's `libspine_tcm.so` in `LD_LIBRARY_PATH`, llama.cpp uses the A100 cores' scratch memory (`+TCM`). These runs
-are from another day:
+With SpacemiT's `libspine_tcm.so` in `LD_LIBRARY_PATH`, llama.cpp uses the A100 cores' scratch memory (`+TCM`). The first
+test of it, and all three models on another day:
 
 | Model | llama.cpp | Cores | Reads | Writes | Energy per written token |
 | --- | --- | --- | --- | --- | --- |
 | Qwen3 4B | llama-ai+TCM | A100 | 90 tokens/s | 9.5 tokens/s | 2.8 J |
 | Qwen3 4B | llama-ai | A100 | 75 tokens/s | 8.5 tokens/s | 3.0 J |
 | Qwen3.5 2B | llama-ai+TCM | A100 | 94 tokens/s | 14.7 tokens/s | 1.7 J |
-
-- Qwen3 4B reads 19 % and writes 11 % faster with it. On this day the board wrote 12 % slower than in the table above,
-  so compare only runs of one day.
-- llama.cpp's [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has 79.7 and
-  11.3 tokens/s for Qwen3 4B, with 128 tokens to read. The agent's test above ran without the memory.
-
-All three models ran again on one other day, with and without the scratch memory:
 
 | Model | llama.cpp | Cores | Reads | Writes | Energy per written token |
 | --- | --- | --- | --- | --- | --- |
@@ -160,20 +166,49 @@ All three models ran again on one other day, with and without the scratch memory
 
 - The scratch memory helps LFM2.5 most: it reads 43 % faster. Qwen3 4B reads 21 % faster and Qwen3.5 2B 8 %. All
   three write 11 to 23 % faster.
-- Compared with the days before, the largest change was 15 %.
+- Compared with the days before, the largest change was 15 %. So compare only runs of one day.
+- llama.cpp's [own table](https://github.com/ggml-org/llama.cpp/blob/master/docs/build-riscv64-spacemit.md) has 79.7 and
+  11.3 tokens/s for Qwen3 4B, with 128 tokens to read.
 - No other setting was faster for Qwen3 4B: not fewer threads, not an 8-bit cache, not flash attention switched off.
 
-### The agent with the scratch memory
+### Speed after a longer text
 
-Qwen3 4B answered the 26 questions to ObservANT again, with and without the scratch memory on one day:
+The agent's instructions, the question and the answers of its tools fill 1100 to 2600 tokens. The more text a model
+holds, the slower it gets. Two open changes to llama.cpp help: [#32194](https://github.com/ggml-org/llama.cpp/pull/32194)
+makes this case faster, and [#35658](https://github.com/ggml-org/llama.cpp/pull/35658) corrects a wrong start value in the
+same code. `k3-llama.sh` builds with both since 25 December 2026. `+new` marks this build:
+
+| Model | llama.cpp | Cores | Text before | Reads | Writes |
+| --- | --- | --- | --- | --- | --- |
+| Qwen3 4B | llama-ai+TCM | A100 | 0 | 91 tokens/s | 10.8 tokens/s |
+| Qwen3 4B | llama-ai+TCM | A100 | 1024 | 57 tokens/s | 9.2 tokens/s |
+| Qwen3 4B | llama-ai+TCM | A100 | 2048 | 43 tokens/s | 8.0 tokens/s |
+| Qwen3 4B | llama-ai+TCM+new | A100 | 0 | 100 tokens/s | 10.8 tokens/s |
+| Qwen3 4B | llama-ai+TCM+new | A100 | 1024 | 77 tokens/s | 9.4 tokens/s |
+| Qwen3 4B | llama-ai+TCM+new | A100 | 2048 | 61 tokens/s | 8.3 tokens/s |
+| Qwen3.5 2B | llama-ai+TCM | A100 | 0 | 95 tokens/s | 16.6 tokens/s |
+| Qwen3.5 2B | llama-ai+TCM | A100 | 1024 | 88 tokens/s | 15.3 tokens/s |
+| Qwen3.5 2B | llama-ai+TCM | A100 | 2048 | 80 tokens/s | 14.1 tokens/s |
+| Qwen3.5 2B | llama-ai+TCM+new | A100 | 0 | 99 tokens/s | 16.5 tokens/s |
+| Qwen3.5 2B | llama-ai+TCM+new | A100 | 1024 | 95 tokens/s | 16.2 tokens/s |
+| Qwen3.5 2B | llama-ai+TCM+new | A100 | 2048 | 95 tokens/s | 15.9 tokens/s |
+| LFM2.5 8B-A1B | llama-ai+TCM | A100 | 0 | 117 tokens/s | 21.3 tokens/s |
+| LFM2.5 8B-A1B | llama-ai+TCM | A100 | 1024 | 107 tokens/s | 20.5 tokens/s |
+| LFM2.5 8B-A1B | llama-ai+TCM | A100 | 2048 | 99 tokens/s | 20.0 tokens/s |
+| LFM2.5 8B-A1B | llama-ai+TCM+new | A100 | 0 | 119 tokens/s | 21.3 tokens/s |
+| LFM2.5 8B-A1B | llama-ai+TCM+new | A100 | 1024 | 113 tokens/s | 20.9 tokens/s |
+| LFM2.5 8B-A1B | llama-ai+TCM+new | A100 | 2048 | 109 tokens/s | 20.6 tokens/s |
+
+- After 2048 tokens Qwen3 4B reads 44 % faster than before, and Qwen3.5 2B 19 %. Writing gained 3 to 13 %.
+- Both versions write the same text. Three models answered a short and a long prompt word for word alike.
+- All values come from the A100 cores with their scratch memory, and are the median of two rounds.
+
+The first agent answered the questions with and without the scratch memory too. It saved 25 % of the time:
 
 | Model | Cores | Right answers | Time per question | Energy per question |
 | --- | --- | --- | --- | --- |
 | Qwen3 4B | A100+TCM | 23 of 26 | 23 s | 571 J |
 | Qwen3 4B | A100 | 24 of 26 | 30 s | 717 J |
-
-- An answer takes 25 % less time and 20 % less energy with it. The board draws 25 W instead of 24 W.
-- The right answers differ by one, and that is noise.
 
 ### Time to the first token
 
@@ -189,13 +224,7 @@ Qwen3 4B on the A100 cores with the scratch memory:
 This run used an agent that sends the current minute with the question and not in front of the tools. The first version
 read about 1000 tokens again whenever the minute changed, and that took 14 s. The improved agent does not.
 
-The slides hold a recording of three prompts to the same agent, right after a first run of them. It wrote 8.6 tokens/s:
-
-| Prompt | First token | Whole answer |
-| --- | --- | --- |
-| Visits on two days together, `day_summary` for each | 3.1 s | 34 s |
-| The name of the cat's owner, which no tool knows | 2.5 s | 6 s |
-| Turn the picture by 180 degrees, until it asks for a yes | 1.3 s | 4 s |
+The slides hold a recording of three prompts to the same agent. The first word came after 1.3 to 3.1 s.
 
 ## Repeat it
 
@@ -222,6 +251,9 @@ export LD_LIBRARY_PATH=$PWD/plugin/tcm
 ./k3_llm.py model.gguf --build llama-ai A100 llama/llama-ai/llama-bench \
   --build llama-ai X100 llama/llama-ai/llama-bench --csv speed.csv
 ```
+
+`--text-before 0,1024,2048` repeats the table with the longer text. A file with this option has a column more, so give it a
+CSV file of its own.
 
 The agent tests need a model server. Start it on the board. llama.cpp rearranges a model for the A100 cores first, which
 takes one to four minutes:
@@ -252,6 +284,17 @@ python benchmarks/bench_tools.py --base-url http://127.0.0.1:8391 --model "Qwen3
 
 Every script adds its rows to the file behind `--csv`, so several models share one file. `--plug ADDRESS` adds the energy
 from a [smart plug](camera-performance.md#what-the-k3-draws). Without one, the tables say "not measured".
+
+### A day of full load
+
+`k3_load_test.py` keeps all eight A100 cores busy for 24 hours with one model after another. Every 30 seconds it writes
+down the speed, the heat and the health of the live camera. It stops as soon as the camera is unhealthy for three minutes
+or the chip gets hotter than 90 °C. Without a healthy camera it does not start. Let it outlive your SSH session:
+
+```bash
+export LD_LIBRARY_PATH=$PWD/plugin/tcm
+nohup ./k3_load_test.py llama/llama-ai/llama-bench models/*.gguf --csv load.csv > load.log 2>&1 &
+```
 
 ### A thinking model needs an option
 

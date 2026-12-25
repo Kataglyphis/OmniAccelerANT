@@ -97,9 +97,18 @@ def model_speed(rows: list[Row]) -> str:
     return markdown(["Model", "llama.cpp", "Cores", "Reads", "Writes", "Energy per written token"], lines)
 
 
+def model_speed_with_text(rows: list[Row]) -> str:
+    """One line per model, build, cores and length of the text that the model holds already."""
+    lines = []
+    for names, tests in group(rows, "model", "build", "cores", "text_before").items():
+        read, write = ([row for row in tests if row["test"] == test] for test in ("read", "write"))
+        lines.append([*names, median(read, "tokens_per_second", "tokens/s"), median(write, "tokens_per_second", "tokens/s", 1)])
+    return markdown(["Model", "llama.cpp", "Cores", "Text before", "Reads", "Writes"], lines)
+
+
 # A column that only this kind of file has.
 TABLES: dict[str, Callable[[list[Row]], str]] = {
-    "average_precision": accuracy, "question": answers, "case": tool_use, "tokens_per_second": model_speed, "ms": detector_speed,
+    "average_precision": accuracy, "question": answers, "case": tool_use, "text_before": model_speed_with_text, "tokens_per_second": model_speed, "ms": detector_speed,
 }  # fmt: skip
 
 
