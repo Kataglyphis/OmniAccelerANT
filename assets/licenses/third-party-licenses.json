@@ -7185,12 +7185,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io inventory@0.3.27",
+     "provenance": "crates.io inventory@0.3.29",
      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io inventory@0.3.27",
+     "provenance": "crates.io inventory@0.3.29",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
@@ -7198,7 +7198,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "0.3.27",
+   "version": "0.3.29",
    "wasm_roots": [
     "kataglyphis_observant"
    ]
@@ -7396,42 +7396,6 @@
    "texts": [
     {
      "name": "package/COPYING",
-     "provenance": "crates.io jiff-core@0.1.8",
-     "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
-    },
-    {
-     "name": "package/LICENSE-MIT",
-     "provenance": "crates.io jiff-core@0.1.8",
-     "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
-    }
-   ],
-   "used_by": [
-    "kataglyphis_observant",
-    "oxidant"
-   ],
-   "version": "0.1.8",
-   "wasm_roots": [
-    "kataglyphis_observant",
-    "oxidant"
-   ]
-  },
-  {
-   "ecosystem": "cargo",
-   "license": "Unlicense OR MIT",
-   "name": "jiff-core",
-   "source": "https://github.com/BurntSushi/jiff",
-   "targets": [
-    "aarch64-linux-android",
-    "aarch64-pc-windows-msvc",
-    "aarch64-unknown-linux-gnu",
-    "riscv64gc-unknown-linux-gnu",
-    "wasm32-unknown-unknown",
-    "x86_64-pc-windows-msvc",
-    "x86_64-unknown-linux-gnu"
-   ],
-   "texts": [
-    {
-     "name": "package/COPYING",
      "provenance": "crates.io jiff-core@1.1.1",
      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
     },
@@ -7468,12 +7432,12 @@
    "texts": [
     {
      "name": "package/COPYING",
-     "provenance": "crates.io jiff-static@0.2.46",
+     "provenance": "crates.io jiff-static@1.1.1",
      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io jiff-static@0.2.46",
+     "provenance": "crates.io jiff-static@1.1.1",
      "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
     }
    ],
@@ -7481,7 +7445,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "0.2.46",
+   "version": "1.1.1",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -7500,12 +7464,12 @@
    "texts": [
     {
      "name": "package/COPYING",
-     "provenance": "crates.io jiff-tzdb-platform@0.1.3",
+     "provenance": "crates.io jiff-tzdb-platform@1.0.0",
      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io jiff-tzdb-platform@0.1.3",
+     "provenance": "crates.io jiff-tzdb-platform@1.0.0",
      "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
     }
    ],
@@ -7513,7 +7477,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "0.1.3",
+   "version": "1.0.0",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -7532,12 +7496,12 @@
    "texts": [
     {
      "name": "package/COPYING",
-     "provenance": "crates.io jiff-tzdb@0.1.10",
+     "provenance": "crates.io jiff-tzdb@1.0.0",
      "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io jiff-tzdb@0.1.10",
+     "provenance": "crates.io jiff-tzdb@1.0.0",
      "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
     }
    ],
@@ -7545,43 +7509,7 @@
     "kataglyphis_observant",
     "oxidant"
    ],
-   "version": "0.1.10",
-   "wasm_roots": [
-    "kataglyphis_observant",
-    "oxidant"
-   ]
-  },
-  {
-   "ecosystem": "cargo",
-   "license": "Unlicense OR MIT",
-   "name": "jiff",
-   "source": "https://github.com/BurntSushi/jiff",
-   "targets": [
-    "aarch64-linux-android",
-    "aarch64-pc-windows-msvc",
-    "aarch64-unknown-linux-gnu",
-    "riscv64gc-unknown-linux-gnu",
-    "wasm32-unknown-unknown",
-    "x86_64-pc-windows-msvc",
-    "x86_64-unknown-linux-gnu"
-   ],
-   "texts": [
-    {
-     "name": "package/COPYING",
-     "provenance": "crates.io jiff@0.2.46",
-     "sha256": "01c266bced4a434da0051174d6bee16a4c82cf634e2679b6155d40d75012390f"
-    },
-    {
-     "name": "package/LICENSE-MIT",
-     "provenance": "crates.io jiff@0.2.46",
-     "sha256": "0f96a83840e146e43c0ec96a22ec1f392e0680e6c1226e6f3ba87e0740af850f"
-    }
-   ],
-   "used_by": [
-    "kataglyphis_observant",
-    "oxidant"
-   ],
-   "version": "0.2.46",
+   "version": "1.0.0",
    "wasm_roots": [
     "kataglyphis_observant",
     "oxidant"
@@ -7634,12 +7562,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io js-sys@0.3.107",
+     "provenance": "crates.io js-sys@0.3.108",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io js-sys@0.3.107",
+     "provenance": "crates.io js-sys@0.3.108",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
@@ -7650,7 +7578,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "0.3.107",
+   "version": "0.3.108",
    "wasm_roots": [
     "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
@@ -8899,29 +8827,6 @@
   },
   {
    "ecosystem": "cargo",
-   "license": "Apache-2.0",
-   "name": "memo-map",
-   "source": "https://github.com/mitsuhiko/memo-map",
-   "targets": [
-    "wasm32-unknown-unknown"
-   ],
-   "texts": [
-    {
-     "name": "package/LICENSE",
-     "provenance": "crates.io memo-map@0.3.4",
-     "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
-    }
-   ],
-   "used_by": [
-    "kataglyphis_text_web"
-   ],
-   "version": "0.3.4",
-   "wasm_roots": [
-    "kataglyphis_text_web"
-   ]
-  },
-  {
-   "ecosystem": "cargo",
    "license": "MIT",
    "name": "metrics",
    "source": "https://github.com/metrics-rs/metrics",
@@ -8984,14 +8889,14 @@
    "texts": [
     {
      "name": "package/LICENSE",
-     "provenance": "crates.io minijinja-contrib@2.24.0",
+     "provenance": "crates.io minijinja-contrib@3.1.0",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     }
    ],
    "used_by": [
     "kataglyphis_text_web"
    ],
-   "version": "2.24.0",
+   "version": "3.1.0",
    "wasm_roots": [
     "kataglyphis_text_web"
    ]
@@ -9007,14 +8912,14 @@
    "texts": [
     {
      "name": "package/LICENSE",
-     "provenance": "crates.io minijinja@2.24.0",
+     "provenance": "crates.io minijinja@3.1.0",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     }
    ],
    "used_by": [
     "kataglyphis_text_web"
    ],
-   "version": "2.24.0",
+   "version": "3.1.0",
    "wasm_roots": [
     "kataglyphis_text_web"
    ]
@@ -10403,12 +10308,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io pastey@0.2.3",
+     "provenance": "crates.io pastey@0.2.4",
      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io pastey@0.2.3",
+     "provenance": "crates.io pastey@0.2.4",
      "sha256": "23f18e03dc49df91622fe2a76176497404e46ced8a715d9d2b67a7446571cca3"
     }
    ],
@@ -10417,7 +10322,7 @@
     "kataglyphis_text_web",
     "oxidant"
    ],
-   "version": "0.2.3",
+   "version": "0.2.4",
    "wasm_roots": [
     "kataglyphis_observant",
     "kataglyphis_text_web"
@@ -15315,19 +15220,19 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io wasm-bindgen-futures@0.4.80",
+     "provenance": "crates.io wasm-bindgen-futures@0.4.81",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io wasm-bindgen-futures@0.4.80",
+     "provenance": "crates.io wasm-bindgen-futures@0.4.81",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
    "used_by": [
     "oxidant"
    ],
-   "version": "0.4.80",
+   "version": "0.4.81",
    "wasm_roots": [
     "oxidant"
    ]
@@ -15349,12 +15254,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io wasm-bindgen-macro-support@0.2.130",
+     "provenance": "crates.io wasm-bindgen-macro-support@0.2.131",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io wasm-bindgen-macro-support@0.2.130",
+     "provenance": "crates.io wasm-bindgen-macro-support@0.2.131",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
@@ -15365,7 +15270,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "0.2.130",
+   "version": "0.2.131",
    "wasm_roots": [
     "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
@@ -15391,12 +15296,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io wasm-bindgen-macro@0.2.130",
+     "provenance": "crates.io wasm-bindgen-macro@0.2.131",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io wasm-bindgen-macro@0.2.130",
+     "provenance": "crates.io wasm-bindgen-macro@0.2.131",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
@@ -15407,7 +15312,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "0.2.130",
+   "version": "0.2.131",
    "wasm_roots": [
     "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
@@ -15433,12 +15338,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io wasm-bindgen-shared@0.2.130",
+     "provenance": "crates.io wasm-bindgen-shared@0.2.131",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io wasm-bindgen-shared@0.2.130",
+     "provenance": "crates.io wasm-bindgen-shared@0.2.131",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
@@ -15449,7 +15354,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "0.2.130",
+   "version": "0.2.131",
    "wasm_roots": [
     "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
@@ -15475,12 +15380,12 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io wasm-bindgen@0.2.130",
+     "provenance": "crates.io wasm-bindgen@0.2.131",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io wasm-bindgen@0.2.130",
+     "provenance": "crates.io wasm-bindgen@0.2.131",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
@@ -15491,7 +15396,7 @@
     "kataglyphis_vision_core_web",
     "oxidant"
    ],
-   "version": "0.2.130",
+   "version": "0.2.131",
    "wasm_roots": [
     "kataglyphis_esp32_proto_web",
     "kataglyphis_observant",
@@ -15511,19 +15416,19 @@
    "texts": [
     {
      "name": "package/LICENSE-APACHE",
-     "provenance": "crates.io web-sys@0.3.107",
+     "provenance": "crates.io web-sys@0.3.108",
      "sha256": "a60eea817514531668d7e00765731449fe14d059d3249e0bc93b36de45f759f2"
     },
     {
      "name": "package/LICENSE-MIT",
-     "provenance": "crates.io web-sys@0.3.107",
+     "provenance": "crates.io web-sys@0.3.108",
      "sha256": "378f5840b258e2779c39418f3f2d7b2ba96f1c7917dd6be0713f88305dbda397"
     }
    ],
    "used_by": [
     "oxidant"
    ],
-   "version": "0.3.107",
+   "version": "0.3.108",
    "wasm_roots": [
     "oxidant"
    ]
@@ -15687,6 +15592,33 @@
    "texts": [
     {
      "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-collections@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-collections@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-collections",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
      "provenance": "crates.io windows-collections@0.3.2",
      "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
     },
@@ -15714,6 +15646,33 @@
    "texts": [
     {
      "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-core@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-core@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-core",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
      "provenance": "crates.io windows-core@0.62.2",
      "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
     },
@@ -15728,6 +15687,33 @@
     "oxidant"
    ],
    "version": "0.62.2"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-future",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-future@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-future@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
   },
   {
    "ecosystem": "cargo",
@@ -15876,6 +15862,33 @@
    "texts": [
     {
      "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-numerics@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-numerics@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-numerics",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
      "provenance": "crates.io windows-numerics@0.3.1",
      "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
     },
@@ -15890,6 +15903,60 @@
     "oxidant"
    ],
    "version": "0.3.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-reference",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-reference@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-reference@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-result",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-result@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-result@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
   },
   {
    "ecosystem": "cargo",
@@ -15917,6 +15984,33 @@
     "oxidant"
    ],
    "version": "0.4.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-strings",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-strings@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-strings@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
   },
   {
    "ecosystem": "cargo",
@@ -16066,6 +16160,33 @@
    "texts": [
     {
      "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-threading@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-threading@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-threading",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
      "provenance": "crates.io windows-threading@0.2.1",
      "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
     },
@@ -16080,6 +16201,60 @@
     "oxidant"
    ],
    "version": "0.2.1"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows-time",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows-time@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows-time@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT OR Apache-2.0",
+   "name": "windows",
+   "source": "https://github.com/microsoft/windows-rs",
+   "targets": [
+    "aarch64-pc-windows-msvc",
+    "x86_64-pc-windows-msvc"
+   ],
+   "texts": [
+    {
+     "name": "package/license-apache-2.0",
+     "provenance": "crates.io windows@0.101.0",
+     "sha256": "c16f8dcf1a368b83be78d826ea23de4079fe1b4469a0ab9ee20563f37ff3d44b"
+    },
+    {
+     "name": "package/license-mit",
+     "provenance": "crates.io windows@0.101.0",
+     "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "0.101.0"
   },
   {
    "ecosystem": "cargo",
@@ -17774,7 +17949,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "845d7e7482eafa3177f3a52637aca6dea505fb6195293dcec1dadc106743304a",
+  "third_party/OxidANT/Cargo.lock": "e61fccb098308db99503b03119ecd43d1df33cfb5060f7f38acf900acaa58cfe",
   "third_party/OxidANT/packaging/cargo-license-policy.json": "6d0f6e8813560d3604d6b9ecd2cf20a08a9258855b4904c77f3314f6c145e5ea"
  },
  "schema": 1,

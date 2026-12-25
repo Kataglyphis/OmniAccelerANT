@@ -108,8 +108,9 @@ what the owner's goal still lacks.
   builds the riscv64 ObservANT; no riscv64 desktop app is a target.
 - [ ] **ObservANT on the K3's AI cores** (L, ★★). SpacemiT's plugin needs 43 ms there against 236 ms on the X100 cores,
   with the same accuracy (`docs/source/camera-performance.md` § *SpacemiT's plugin*). The hub's own
-  ONNX Runtime 1.31.1 gives the same time and the same boxes. Next (hub CON370): the hub's riscv64 image builds it like its other plugin providers
-  and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
+  ONNX Runtime 1.31.1 gives the same time and the same boxes. Next (hub CON370): the hub's riscv64 image builds it like its other plugin providers,
+  and ObservANT gets a setting for it. `libspine_tcm.so` comes from the board, by `sudo apt install spacemit-tcm`: its
+  package names no licence, so nobody may ship it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
 - [ ] **The agent reads more text than it needs** (S, ★). With the newer llama.cpp a question takes 13 s with Qwen3 4B on
