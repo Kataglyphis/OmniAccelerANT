@@ -92,6 +92,8 @@ omni_web_app_build() {
   bash scripts/linux/check-no-profiling.sh build/web/main.dart.js build/web/main.dart.wasm || return 1
   # Last, so it reads every file the build wrote; the licences page shows it, and a file without an entry fails here.
   python3 -I scripts/licenses/web-license-inventory.py --write --app build/web || return 1
+  # After the inventory, whose files the worker lists too.
+  python3 -I scripts/linux/web-offline-files.py --app build/web || return 1
 }
 
 # omni_web_app_mirror <app> <models.lock> <text-models.lock>: /app/'s models (SmolLM2 first) and ORT Web, for the docs site.
@@ -115,6 +117,8 @@ omni_observant_page() {
   rm -rf "${out}" && cp -R "${web}" "${out}" || return 1
   rm -rf "${out}/canvaskit/webparagraph" "${out}/canvaskit"/wimp.* || return 1
   find "${out}" -name '*.symbols' -delete || return 1
+  # A board's page registers no offline worker (javascript/offline.js).
+  rm -f "${out}/offline_worker.js" || return 1
   # The meta tag keeps the Images and AI pages off the board's page, so no browser model or ORT Web travels with it.
   sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${out}/index.html" || return 1
   omni_is_observant_page "${out}" || {

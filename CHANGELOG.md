@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the browser app works offline
+
+- After one visit the hosted app starts without a connection, and detection in photos works once it has run online. The
+  page says when it is offline.
+- A browser that is too old gets a hint instead of a white page. An in-app browser without a camera is sent to Safari
+  or Chrome.
+
 ### 2026-12-25 — CUDA starts again
 
 - **The NVIDIA packages could not use any NVIDIA card.** ONNX Runtime's CUDA provider is a plugin in the images since

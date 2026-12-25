@@ -1,0 +1,31 @@
+/* What the page itself has to say over the app: no connection, or the wrong browser. Its colours are brand.css's. */
+.page-notice {
+	position: fixed;
+	top: max(0.5rem, env(safe-area-inset-top));
+	left: 50%;
+	z-index: 12;
+	box-sizing: border-box;
+	width: max-content;
+	max-width: calc(100% - 1rem);
+	padding: 0.5rem 1rem;
+	transform: translateX(-50%);
+	border: 1px solid var(--kg-line);
+	background: var(--kg-panel);
+	color: var(--kg-text);
+	font: 400 0.9375rem / 1.4 var(--brand-font-main);
+}
+
+.page-notice:empty {
+	display: none;
+}
+
+/* The connection notice covers part of the app's bar, which must stay usable. */
+#offline-notice {
+	pointer-events: none;
+}
+
+.page-notice--alone {
+	top: 40%;
+	width: min(27rem, calc(100% - 2rem));
+	padding: 1.25rem;
+}

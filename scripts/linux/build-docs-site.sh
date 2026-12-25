@@ -81,5 +81,7 @@ cp -R build/web "${APP_DIR}"
 omni_web_app_mirror "${APP_DIR}" "${MODELS_LOCK}" "${TEXT_MODELS_LOCK}"
 echo "[Info] The web app is in ${APP_DIR}, served at ${BASE_HREF}"
 
-# Last: the licences page lists every file the app ships, so anything staged into the app goes above this line.
+# After everything else: the licences page lists every file the app ships, so anything staged into the app goes above this line.
 python3 -I scripts/licenses/web-license-inventory.py --write --app "${APP_DIR}"
+# Last: the offline worker lists the inventory's files too.
+python3 -I scripts/linux/web-offline-files.py --app "${APP_DIR}"
