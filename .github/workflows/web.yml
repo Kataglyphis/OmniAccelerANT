@@ -199,8 +199,18 @@ jobs:
 
       - name: Package
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-windows-container@develop
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          MSIX_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
         with:
           file: C:\ws\scripts\windows\observant\Package-ObservANT.ps1
+          extra-args: |
+            -e
+            WINDOWS_SIGNING_PFX_BASE64
+            -e
+            MSIX_PFX_PASSWORD
+            -e
+            GITHUB_REF
           file-args: |
             -WebRoot
             C:\ws\build\web
@@ -287,9 +297,19 @@ jobs:
 
       - name: Package
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-windows-container@develop
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          MSIX_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
         with:
           target-arch: arm64
           file: C:\ws\scripts\windows\observant\Package-ObservANT.ps1
+          extra-args: |
+            -e
+            WINDOWS_SIGNING_PFX_BASE64
+            -e
+            MSIX_PFX_PASSWORD
+            -e
+            GITHUB_REF
           file-args: |
             -WebRoot
             C:\ws\build\web

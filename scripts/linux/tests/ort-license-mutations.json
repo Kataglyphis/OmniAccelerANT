@@ -814,6 +814,30 @@
   "replace": "",
   "test": "bash scripts/linux/tests/test-observant-spacemit-plugin.sh",
   "why": "The riscv64 package would list the device spacemit and never load it."
+ },
+ {
+  "id": "consumer.omni-pinned-signer",
+  "target": "scripts/windows/modules/WindowsAppInstallers.Common.psm1",
+  "find": "if ($found -ne $expected) { throw",
+  "replace": "if ($false) { throw",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "A swapped secret would sign with a certificate nobody trusts, and every user's next MSIX update would fail."
+ },
+ {
+  "id": "consumer.omni-main-must-sign",
+  "target": "scripts/windows/modules/WindowsAppInstallers.Common.psm1",
+  "find": "if ($env:GITHUB_REF -eq 'refs/heads/main') { throw",
+  "replace": "if ($false) { throw",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "A release without the secret would ship an unsigned MSI and a throwaway certificate."
+ },
+ {
+  "id": "consumer.omni-msi-signature-intact",
+  "target": "scripts/windows/modules/WindowsInstallerCheck.Common.psm1",
+  "find": " -and [string]$signature.Status -in 'Valid', 'UnknownError', 'NotTrusted'",
+  "replace": "",
+  "test": "pwsh -NoProfile -Command \"Import-Module Pester; exit (Invoke-Pester -Path scripts/windows/tests/Installer.PEReuse.Tests.ps1 -PassThru -Output None).FailedCount\"",
+  "why": "An MSI changed after it was signed would pass the install test."
  },
  {
   "id": "consumer.omni-rehearsal-no-submit",

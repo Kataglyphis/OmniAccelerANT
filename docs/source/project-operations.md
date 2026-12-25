@@ -143,7 +143,7 @@ Branches, `[ci <lane>]` tokens and the release itself follow the
 | Platform | The app | ObservANT |
 | --- | --- | --- |
 | Linux x64 and arm64 | DEB, AppImage, Flatpak, tarball | DEB, AppImage, Flatpak, tarball |
-| Windows x64 and arm64 | MSI, MSIX with its test certificate, ZIP | MSI, MSIX with its test certificate, ZIP |
+| Windows x64 and arm64 | MSI, MSIX with its certificate, ZIP | MSI, MSIX with its certificate, ZIP |
 | Android | The arm64-v8a APK | |
 
 The `collect:` block in `release.yml` names these files. An upload that no option names fails the release, and so does

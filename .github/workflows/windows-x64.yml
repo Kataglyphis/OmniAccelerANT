@@ -177,7 +177,11 @@ jobs:
         with:
           python-version: ${{ steps.python.outputs.version }}
 
+      # Without the owner's secrets a throwaway certificate signs (docs/source/windows-builds.md § The app's Windows installers).
       - name: Package the app (MSI, MSIX)
+        env:
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+          MSIX_PFX_PASSWORD: ${{ secrets.WINDOWS_SIGNING_PFX_PASSWORD }}
         working-directory: ${{ steps.prep.outputs.workspace }}
         run: '& ./scripts/windows/Package-OmniAccelerANT.ps1 -AppDir $env:BUILD_DIR_RELEASE -Arch x64 -OutDir out'
 

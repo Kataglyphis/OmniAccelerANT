@@ -197,6 +197,7 @@ Compress-Archive -Path $final -DestinationPath $zip
 Assert-AppInstallerLicense -Plan $plan -Path $zip -Prefix "$package/"
 Write-Host "wrote $zip"
 
+Import-BuildModule @('WindowsMsix.Signing')
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')
 if (-not $SkipMsi) {
     New-AppMsi -Context $context -Plan $plan -ExeName (Split-Path $payload.Exe -Leaf) -WxsFile (Join-Path $PSScriptRoot 'observant.wxs') `
@@ -206,7 +207,6 @@ if (-not $SkipMsi) {
 }
 if (-not $Msix) { return }
 
-Import-BuildModule @('WindowsMsix.Signing')
 New-AppMsix -Context $context -Plan $plan -ManifestTemplate (Join-Path $PSScriptRoot 'AppxManifest.xml') -LogoPath (Join-Path $WebRoot 'icons\Icon-512.png') `
     -Version "$Version.0" -Publisher $MsixPublisher -Pfx $MsixPfx
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix

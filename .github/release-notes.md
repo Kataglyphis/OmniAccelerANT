@@ -21,8 +21,8 @@
 
 - **You have an NVIDIA or AMD graphics card?** The files with `nvidia` or `amd` in the name run the detection on it:
   [what they need](https://github.com/Kataglyphis/OmniAccelerANT/blob/v{version}/docs/source/install.md#gpu-variants).
-- **Windows warns about an unknown publisher?** The installers are not code-signed yet. Choose *More info*, then
-  *Run anyway*.
+- **Windows warns about an unknown publisher?** The installers carry the project's own signature, which Windows does not
+  know. Choose *More info*, then *Run anyway*.
 - **Every other format, and how to install each:**
   [the app](https://github.com/Kataglyphis/OmniAccelerANT/blob/v{version}/docs/source/install.md),
   [ObservANT](https://github.com/Kataglyphis/OmniAccelerANT/blob/v{version}/docs/source/observant-install.md).

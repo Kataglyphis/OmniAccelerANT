@@ -97,8 +97,11 @@ Every release carries an MSI and a signed MSIX for x64 and arm64. `Package-OmniA
 on the CI host; ObservANT shares the code in `WindowsAppInstallers.Common.psm1`.
 
 - **MSI:** installs per machine into `Program Files\OmniAccelerANT` and upgrades in place. The version is `pubspec.yaml`'s.
-- **MSIX:** signed with a test certificate made for that build. Trust the `-testcert.cer` beside it under
-  `LocalMachine\TrustedPeople` before installing.
+- **MSIX:** trust the `-testcert.cer` beside it under `LocalMachine\TrustedPeople` before installing.
+- **Signature:** the project's lasting self-signed certificate signs the MSI and the MSIX. It comes from the secrets
+  `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` and must be `scripts/windows/installer/release-certificate.cer`.
+  A build without the secrets, such as a fork's, leaves the MSI unsigned and signs the MSIX with a throwaway certificate;
+  on `main` it fails instead. The programs inside the packages carry no signature of their own.
 - `Test-OmniAccelerANTInstallers.ps1` installs both, checks architecture, shortcut, signature and licences, starts the app as a
   double-click would, and removes it.
 

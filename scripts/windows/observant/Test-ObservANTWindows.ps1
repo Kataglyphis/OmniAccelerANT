@@ -30,6 +30,7 @@ $startup = Join-Path $env:ProgramData "Microsoft\Windows\Start Menu\Programs\Sta
 $work = Join-Path $env:TEMP "observant-test-$PID"
 $null = New-Item -ItemType Directory -Force -Path $work
 $Msi = Resolve-OneFile $Msi 'Msi' 'MSI'
+Assert-MsiSigner -Path $Msi
 # A wildcard is fine, and the copy has a plain name: an & in a path splits cmd's command line, which docker run goes through.
 $source = Get-ChildItem -Path $Photo -File | Select-Object -First 1
 if (-not $source) { throw "no photo at $Photo" }

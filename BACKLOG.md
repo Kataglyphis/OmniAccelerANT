@@ -524,9 +524,10 @@ CON294.
 
 The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hailo does not hold it.
 
-- [b] **The Windows installers are signed** (M, ★★★). Without a signature Windows warns about an unknown publisher, and the
-  MSIX needs its test certificate imported first. The owner applies to a free service for open-source projects, such as
-  SignPath Foundation. Then `release.yml` signs the exe, the MSI and the MSIX. Blocked on the application.
+- [b] **The Windows installers are signed** (M, ★★★). The project's own certificate signs the MSI and the MSIX since
+  2026-12-25, but Windows still warns about an unknown publisher, and the MSIX needs that certificate imported first. A
+  certificate Windows knows would end both, for example from SignPath Foundation, free for open-source projects. Blocked on
+  the owner's application, which they postponed without a date.
 - [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
   MSIs and their checksums; each later release sends the next one. Blocked on the release.
 
