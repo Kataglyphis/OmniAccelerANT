@@ -60,6 +60,8 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
 commit into a new folder, picks the card and writes a log. It needs no checkout, so it also runs on a new host over SSH.
 
 - Linux: `ssh USER@HOST 'bash -s -- RUN amd' < scripts/linux/gpu-rehearsal.sh`
+- WSL on a Windows host, with this machine's GitHub login passed through the pipe, never on a command line:
+  `{ echo "export GH_TOKEN=$(gh auth token)"; cat scripts/linux/gpu-rehearsal.sh; } | ssh USER@HOST 'wsl -- bash -ls -- RUN amd'`
 - Windows, admin pwsh: copy `scripts/windows/Invoke-GpuRehearsal.ps1` there, then
   `pwsh -File Invoke-GpuRehearsal.ps1 -RunId RUN -Vendor amd`. It takes the vendor's card with the most memory.
 
@@ -80,7 +82,8 @@ and, for AMD, the `render` and `video` groups. It also needs at least
 - NVIDIA runs in `:latest`. `GPU_CUDA_LIBS` names a folder with the libraries of CUDA and cuDNN out of `:latest-nvidia`
   ([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)).
 - AMD runs in `:latest-rocm`, on the first card that is no processor graphics. An image older than the hub's rebuilt
-  `librocdxg` hangs there; `GPU_ROCDXG_LIB` then names a newer copy of that file.
+  `librocdxg` hangs there. `GPU_ROCDXG_LIB` then names a copy that the hub's `build-rocdxg.sh`
+  builds; over SSH add `export GPU_ROCDXG_LIB=...` to the `echo`.
 - WSL hides an AMD card's PCI entry, where ONNX Runtime looks for devices. The command mounts one with the ids ROCm
   reads from the card, so the receipt proves the package on the card, not that the app finds it under WSL.
 
