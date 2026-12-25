@@ -8,12 +8,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/harness-bootstrap.sh"
 repo="${KATAGLYPHIS_REPO_ROOT}"
 t_workdir
 coverage="${repo}/scripts/licenses/check-native-coverage.py"
+hub=third_party/ANTfrastructure
 
 # fresh_tree: the generator's inputs and outputs, copied so a mutation cannot touch the checkout.
 fresh_tree() {
   rm -rf "$work/tree"
   mkdir -p "$work/tree/docs/source" "$work/tree/assets" "$work/tree/scripts" \
-    "$work/tree/third_party/OxidANT/packaging"
+    "$work/tree/third_party/OxidANT/packaging" "$work/tree/$hub/shared" "$work/tree/$hub/linux/scripts/06-packaging"
+  cp -a "${repo}/$hub/shared/licenses" "$work/tree/$hub/shared/"
+  cp "${repo}/$hub/linux/scripts/06-packaging/third_party_notices_"{catalogue,core}.py "$work/tree/$hub/linux/scripts/06-packaging/"
   cp -a "${repo}/scripts/licenses" "$work/tree/scripts/"
   cp -a "${repo}/assets/licenses" "$work/tree/assets/"
   cp "${repo}/docs/source/third-party-components.md" "$work/tree/docs/source/"
@@ -44,8 +47,11 @@ fresh_tree
 sed -i 's/^rayon = \["dep:rayon"\]/rayon = []/' "$work/tree/scripts/licenses/vendor/llguidance/parser/Cargo.toml"
 t_assert_fails check_tree
 fresh_tree
-printf 'altered\n' >> "$work/tree/scripts/licenses/texts/native/gstreamer/COPYING"
-t_assert_fails check_tree
+printf 'altered\n' >> "$work/tree/$hub/shared/licenses/texts/standard/LGPL-2.1.txt"
+t_assert_contains "$(check_tree 2>&1)" 'standard/LGPL-2.1.txt'
+fresh_tree
+printf 'altered\n' >> "$work/tree/LICENSE"
+t_assert_contains "$(check_tree 2>&1)" 'LICENSE does not match its pinned sha256'
 fresh_tree
 rm "$work/tree/assets/licenses/third-party-license-texts-1.json"
 t_assert_fails check_tree
@@ -55,6 +61,9 @@ t_assert_fails check_tree
 fresh_tree
 sed -i 's/  dependency: "direct main"/  dependency: "direct dev"/' "$work/tree/pubspec.lock"
 t_assert_fails check_tree
+
+t_case 'the native table and the texts repeat nothing that the licence catalogue has'
+t_assert_ok python3 "${repo}/$hub/linux/scripts/verify_native_licenses.py" "${repo}/scripts/licenses/native-components.json" --texts "${repo}/scripts/licenses/texts"
 
 t_case 'every shipped native file needs a table entry'
 mkdir -p "$work/linux/lib/gstreamer-1.0"

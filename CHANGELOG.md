@@ -23,6 +23,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `Invoke-Renovate.ps1` removes the file with GitHub's token also when the container cannot start.
 
+### 2026-12-25 — native licences come from the hub's one catalogue
+
+- The name, licence, holders and texts of 48 native libraries come from ANTfrastructure's licence catalogue, which reads
+  the files of the shipped version. The native table gives only ids and file names, and 50 copied texts are gone.
+- The app's licences page names a library's copyright holders, and which part of it has which licence.
+- GStreamer, GLib, LAME, libnice, libpsl, libmicrodns, libv4l, PCRE2, glibc, WebRTC audio processing and AMD's provider
+  plugin now list the licences of their parts. ORC is BSD-2-Clause only, and libiconv LGPL-2.0-or-later.
+- The packages ship DirectML's two Microsoft texts. The web list takes four of its texts from the catalogue.
+
 ### 2026-12-25 — both MSIs come from the family's one WiX source
 
 - The app and ObservANT are packed from ANTfrastructure's MSI source with its `WindowsAppFolder.Common`. What only

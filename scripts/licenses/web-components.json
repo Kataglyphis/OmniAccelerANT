@@ -153,9 +153,7 @@
    ],
    "texts": [
     {
-     "path": "scripts/licenses/texts/native/sqlite/LICENSE.md",
-     "sha256": "c9053892d578840a196d588ff68baa9bc0f5240eb215fb9cf91cd6b0b3209305",
-     "provenance": "https://raw.githubusercontent.com/sqlite/sqlite/master/LICENSE.md (fetched 2026-10-27)"
+     "catalogue": "sqlite/3.55.0/LICENSE.txt"
     },
     {
      "notices": "sqlite3"
@@ -178,9 +176,7 @@
    ],
    "texts": [
     {
-     "path": "scripts/licenses/texts/web/gstwebrtc-api/LICENSE-MPL-2.0",
-     "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85",
-     "provenance": "https://gitlab.freedesktop.org/gstreamer/gst-plugins-rs/-/raw/1afff3711855238433862c0ce3bf34918e500386/net/webrtc/gstwebrtc-api/LICENSE-MPL-2.0 (tag 0.15.4, gstwebrtc-api 3.0.0)"
+     "catalogue": "standard/MPL-2.0.txt"
     },
     {
      "path": "scripts/licenses/texts/web/webrtc-adapter/LICENSE",
@@ -240,9 +236,7 @@
    ],
    "texts": [
     {
-     "path": "scripts/licenses/texts/web/roboto/LICENSE",
-     "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
-     "provenance": "https://raw.githubusercontent.com/googlefonts/roboto/v2.138/LICENSE; the font's name table says Roboto 2.137 under Apache-2.0"
+     "catalogue": "standard/Apache-2.0.txt"
     }
    ]
   },
@@ -257,9 +251,7 @@
    ],
    "texts": [
     {
-     "path": "scripts/licenses/texts/web/material-icons/LICENSE",
-     "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd",
-     "provenance": "https://raw.githubusercontent.com/google/material-design-icons/4.0.0/LICENSE"
+     "catalogue": "standard/Apache-2.0.txt"
     }
    ]
   },

@@ -20,16 +20,18 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 HERE = Path(__file__).resolve().parent
+HUB_PACKAGING = ROOT / "third_party/ANTfrastructure/linux/scripts/06-packaging"
+sys.path.insert(0, str(HUB_PACKAGING))
+from third_party_notices_catalogue import Catalogue, is_catalogue_row, packaged_name
+from third_party_notices_core import NoticeError
+
 NATIVE = HERE / "native-components.json"
 POLICY = HERE / "cargo-policy.json"
 ASSET_DIR = ROOT / "assets" / "licenses"
 INDEX = ASSET_DIR / "third-party-licenses.json"
 TEXT_PREFIX = "third-party-license-texts-"
 DOC = ROOT / "docs" / "source" / "third-party-components.md"
-STAGER = (
-    ROOT
-    / "third_party/ANTfrastructure/linux/scripts/06-packaging/stage-cargo-licenses.py"
-)
+STAGER = HUB_PACKAGING / "stage-cargo-licenses.py"
 CHUNK_BYTES = 400_000
 DESKTOP = [
     "x86_64-unknown-linux-gnu",
@@ -99,38 +101,61 @@ def input_digests() -> dict[str, str]:
     return {name: digest((ROOT / name).read_bytes()) for name in INPUTS}
 
 
+def own_component(row: dict[str, Any]) -> dict[str, Any]:
+    """The entry of a row with its own answers, and its pinned texts as (name, bytes, provenance)."""
+    texts = []
+    for text in row["texts"]:
+        data = (ROOT / text["path"]).read_bytes()
+        if digest(data) != text["sha256"]:
+            raise ValueError(f"{text['path']} does not match its pinned sha256")
+        texts.append((Path(text["path"]).name, data, text["provenance"]))
+    answers = ("name", "license", "source", "files", "note")
+    return {key: row[key] for key in answers if key in row} | {"texts": texts}
+
+
+def shared_component(row: dict[str, Any], catalogue: Catalogue) -> dict[str, Any]:
+    """The entry of a row that gives only an id; the hub's licence catalogue has the answers and the texts."""
+    catalogue.check_row(row)
+    known = catalogue.component(row["id"])
+    linked = row.get("linked", [])
+    texts = []
+    for path, sources in catalogue.texts(row["id"], [*row["files"], *linked]).items():
+        read_from = dict.fromkeys(
+            f"{source['url']} {source.get('member', '')}".strip() + f" ({source['version']})"
+            for source in sources
+        )
+        texts.append((packaged_name(path), catalogue.read(path), "; ".join(read_from)))
+    entry = {
+        "name": known["name"],
+        "license": known["spdx"],
+        "source": known.get("source", known["url"]),
+        "files": row["files"],
+        "texts": texts,
+    }
+    if known.get("copyright"):
+        entry["copyright"] = known["copyright"]
+    if linked:
+        entry["linked"] = linked
+    note = " ".join(filter(None, (catalogue.notice(row["id"]), row.get("note"))))
+    return entry | ({"note": note} if note else {})
+
+
 def native_components(texts: dict[str, str]) -> list[dict[str, Any]]:
+    catalogue = Catalogue()
     result = []
-    for item in load_json(NATIVE)["components"]:
-        refs = []
-        for text in item["texts"]:
-            data = (ROOT / text["path"]).read_bytes()
-            if digest(data) != text["sha256"]:
-                raise ValueError(f"{text['path']} does not match its pinned sha256")
-            texts[text["sha256"]] = decode(data)
-            refs.append(
-                {
-                    "name": Path(text["path"]).name,
-                    "sha256": text["sha256"],
-                    "provenance": text["provenance"],
-                }
-            )
-        if not refs and not item.get("note"):
+    for row in load_json(NATIVE)["components"]:
+        shared = is_catalogue_row(row)
+        entry = shared_component(row, catalogue) if shared else own_component(row)
+        if not entry["texts"] and not entry.get("note"):
             raise ValueError(
-                f"native component {item['id']} has neither texts nor a note"
+                f"native component {row['id']} has neither texts nor a note"
             )
-        entry = {
-            "ecosystem": "native",
-            "name": item["name"],
-            "license": item["license"],
-            "source": item["source"],
-            "files": item["files"],
-            "texts": refs,
-        }
-        for key in ("note", "license_url"):
-            if key in item:
-                entry[key] = item[key]
-        result.append(entry)
+        refs = []
+        for name, data, provenance in entry["texts"]:
+            sha = digest(data)
+            texts[sha] = decode(data)
+            refs.append({"name": name, "sha256": sha, "provenance": provenance})
+        result.append({"ecosystem": "native", **entry, "texts": refs})
     return result
 
 
@@ -352,6 +377,16 @@ def cell(value: str) -> str:
     return value.replace("|", "\\|").replace("\n", " ")
 
 
+def shipped_files(component: dict[str, Any]) -> str:
+    """The table's cell for a native component: its files per platform, and where the app links it in."""
+    cells = {
+        platform: ", ".join(f"`{pattern}`" for pattern in patterns)
+        for platform, patterns in component["files"].items()
+    }
+    cells |= dict.fromkeys(component.get("linked", []), "linked statically")
+    return "; ".join(f"{platform}: {cells[platform]}" for platform in sorted(cells))
+
+
 def render_doc(index: dict[str, Any]) -> str:
     groups = {
         name: [c for c in index["components"] if c["ecosystem"] == name]
@@ -362,9 +397,9 @@ def render_doc(index: dict[str, Any]) -> str:
         "# Third-party components",
         "",
         "Every open-source component that OmniAccelerANT and ObservANT packages ship, generated from the",
-        "lockfiles and `scripts/licenses/native-components.json`. The texts ship in every package as",
-        "`assets/licenses/third-party-licenses.json` and its text files, and the app's licenses page lists them;",
-        "Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:",
+        "lockfiles, `scripts/licenses/native-components.json` and ANTfrastructure's licence catalogue. The texts",
+        "ship in every package as `assets/licenses/third-party-licenses.json` and its text files, and the app's",
+        "licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:",
         "[licences.md](licences.md#the-third-party-inventory).",
         "",
         f"## Native code and data ({len(groups['native'])})",
@@ -373,12 +408,9 @@ def render_doc(index: dict[str, Any]) -> str:
         "| --- | --- | --- | --- |",
     ]
     for c in groups["native"]:
-        files = "; ".join(
-            f"{platform}: {', '.join(f'`{p}`' for p in patterns)}"
-            for platform, patterns in sorted(c["files"].items())
-        )
+        files = shipped_files(c) or c.get("note", "")
         lines.append(
-            f"| {cell(c['name'])} | {cell(c['license'])} | {c['source']} | {cell(files) or cell(c.get('note', ''))} |"
+            f"| {cell(c['name'])} | {cell(c['license'])} | {c['source']} | {cell(files)} |"
         )
     lines += [
         "",
@@ -440,7 +472,7 @@ def check_sources(index: dict[str, Any]) -> list[str]:
         c for c in index["components"] if c["ecosystem"] == "native"
     ]:
         errors.append(
-            "native components differ from scripts/licenses/native-components.json"
+            "native components differ from scripts/licenses/native-components.json or the hub's licence catalogue"
         )
     if dart_packages() != [c for c in index["components"] if c["ecosystem"] == "dart"]:
         errors.append("Dart packages differ from pubspec.lock")
@@ -562,6 +594,7 @@ def main() -> int:
         TypeError,
         json.JSONDecodeError,
         subprocess.CalledProcessError,
+        NoticeError,
     ) as error:
         print(f"FAIL: {error}", file=sys.stderr)
         return 1

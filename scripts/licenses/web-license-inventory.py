@@ -18,6 +18,10 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "third_party/ANTfrastructure/linux/scripts/06-packaging"))
+from third_party_notices_catalogue import Catalogue
+from third_party_notices_core import NoticeError
+
 TABLE = Path(__file__).resolve().parent / "web-components.json"
 STORE = "assets/web-licenses"
 INDEX = f"{STORE}/index.json"
@@ -273,6 +277,8 @@ class Inventory:
             if not texts:
                 self.error(f"{rule['id']}: {NOTICES} has no {keep} notice")
             return texts
+        if "catalogue" in spec:
+            return [self.add_text(spec["catalogue"], text_of(Catalogue().read(spec["catalogue"])))]
         data = (ROOT / spec["path"]).read_bytes()
         if hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() != spec["sha256"]:
             self.error(f"{spec['path']} does not match its pinned sha256")
@@ -514,7 +520,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         inventory, errors = (write if args.write else check)(args.app, args.project, args.table)
-    except (InventoryError, OSError, KeyError, TypeError, ValueError) as error:
+    except (InventoryError, NoticeError, OSError, KeyError, TypeError, ValueError) as error:
         print(f"WEB-LICENSES FAIL: {error}", file=sys.stderr)
         return 1
     for message in errors:

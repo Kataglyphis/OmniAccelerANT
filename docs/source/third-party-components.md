@@ -2,12 +2,12 @@
 # Third-party components
 
 Every open-source component that OmniAccelerANT and ObservANT packages ship, generated from the
-lockfiles and `scripts/licenses/native-components.json`. The texts ship in every package as
-`assets/licenses/third-party-licenses.json` and its text files, and the app's licenses page lists them;
-Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
+lockfiles, `scripts/licenses/native-components.json` and ANTfrastructure's licence catalogue. The texts
+ship in every package as `assets/licenses/third-party-licenses.json` and its text files, and the app's
+licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 [licences.md](licences.md#the-third-party-inventory).
 
-## Native code and data (52)
+## Native code and data (53)
 
 | Component | License | Source | Shipped files |
 | --- | --- | --- | --- |
@@ -15,53 +15,54 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | OxidANT | MIT | https://github.com/Kataglyphis/OxidANT | android: `liboxidant.so`; linux: `liboxidant.so`; windows: `oxidant.dll` |
 | Flutter engine and embedders | BSD-3-Clause | https://github.com/flutter/flutter | android: `libflutter.so`, `libapp.so`; linux: `libflutter_linux_gtk.so`, `libapp.so`; windows: `flutter_windows.dll` |
 | Flutter plugins from pub.dev | see the dart ecosystem | https://pub.dev | android: `libdartjni.so`; linux: `liburl_launcher_linux_plugin.so`, `libfile_saver_plugin.so`, `libfile_selector_linux_plugin.so`, `librecord_linux_plugin.so`; windows: `url_launcher_windows_plugin.dll`, `permission_handler_windows_plugin.dll`, `file_saver_plugin.dll`, `file_selector_windows_plugin.dll`, `record_windows_plugin.dll` |
-| ONNX Runtime | MIT | https://github.com/microsoft/onnxruntime | android: `libonnxruntime.so`; linux: `libonnxruntime.so`, `libonnxruntime.so.*`, `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so`; windows: `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `onnxruntime_providers_cuda.dll`, `onnxruntime_providers_dnnl.dll` |
+| ONNX Runtime | MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND BSL-1.0 AND LicenseRef-Giesen-float16 AND Apache-2.0 WITH LLVM-exception | https://github.com/microsoft/onnxruntime | android: `libonnxruntime.so`; linux: `libonnxruntime.so`, `libonnxruntime.so.*`, `libonnxruntime_providers_shared.so`, `libonnxruntime_providers_cuda.so`; windows: `onnxruntime.dll`, `onnxruntime_providers_shared.dll`, `onnxruntime_providers_cuda.dll`, `onnxruntime_providers_dnnl.dll` |
 | oneDNN (oneAPI Deep Neural Network Library) | Apache-2.0 AND BSD-3-Clause AND BSL-1.0 | https://github.com/uxlfoundation/oneDNN | windows: `dnnl.dll` |
-| ONNX Runtime GenAI, with llguidance linked in | MIT | https://github.com/microsoft/onnxruntime-genai | android: `libonnxruntime-genai.so`; linux: `libonnxruntime-genai.so`, `libonnxruntime-genai-cuda.so`; windows: `onnxruntime-genai.dll`, `onnxruntime-genai-cuda.dll` |
-| ONNX Runtime MIGraphX execution provider plugin (AMD) | MIT | https://github.com/onnxruntime/onnxruntime-ep-amdgpu | linux: `libmigraphx-ep.so` |
+| ONNX Runtime GenAI, with llguidance linked in | MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0) | https://github.com/microsoft/onnxruntime-genai | android: `libonnxruntime-genai.so`; linux: `libonnxruntime-genai.so`, `libonnxruntime-genai-cuda.so`; windows: `onnxruntime-genai.dll`, `onnxruntime-genai-cuda.dll` |
+| ONNX Runtime plugin execution provider for AMD GPUs (MIGraphX) | MIT AND Apache-2.0 AND BSD-3-Clause AND BSL-1.0 | https://github.com/onnxruntime/onnxruntime-ep-amdgpu | linux: `libmigraphx-ep.so` |
 | Microsoft DirectML | LicenseRef-Microsoft-DirectML | https://www.nuget.org/packages/Microsoft.AI.DirectML | windows: `DirectML.dll` |
-| Microsoft Visual C++ runtime | LicenseRef-Microsoft-VC-Redist | https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files | windows: `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`, `msvcp140_*.dll`, `concrt140.dll`, `vcomp140.dll` |
-| SQLite | blessing | https://sqlite.org | android: `libsqlite3.so`; linux: `libsqlite3.so`; windows: `sqlite3.dll`, `sqlite3-3.dll` |
-| GNU C Library | LGPL-2.1-or-later | https://sourceware.org/glibc | linux: `ld-linux-*.so.*`, `libc.so.6`, `libm.so.6`, `libmvec.so.1`, `libpthread.so.0`, `libdl.so.2`, `librt.so.1`, `libresolv.so.2`, `libutil.so.1`, `libanl.so.1`, `libnss_*.so.2` |
-| GCC runtime libraries (libstdc++, libgcc_s) | GPL-3.0-or-later WITH GCC-exception-3.1 | https://gcc.gnu.org | linux: `libstdc++.so.6`, `libgcc_s.so.1` |
+| Microsoft Visual C++ runtime | LicenseRef-Microsoft-VC-Redistributable | https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files | windows: `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`, `msvcp140_*.dll`, `concrt140.dll`, `vcomp140.dll` |
+| SQLite | blessing | https://sqlite.org/ | android: `libsqlite3.so`; linux: `libsqlite3.so`; windows: `sqlite3.dll`, `sqlite3-3.dll` |
+| GNU C Library | LGPL-2.1-or-later AND BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND | https://launchpad.net/ubuntu/+source/glibc | linux: `ld-linux-*.so.*`, `libc.so.6`, `libm.so.6`, `libmvec.so.1`, `libpthread.so.0`, `libdl.so.2`, `librt.so.1`, `libresolv.so.2`, `libutil.so.1`, `libanl.so.1`, `libnss_*.so.2` |
+| GCC runtime libraries | GPL-3.0-or-later WITH GCC-exception-3.1 AND MIT AND HPND-sell-variant AND (Apache-2.0 OR BSL-1.0) AND BSL-1.0 AND GPL-2.0-or-later WITH GCC-exception-2.0 AND LGPL-2.1-or-later WITH GCC-exception-2.0 | https://ftp.gnu.org/gnu/gcc/ | linux: `libstdc++.so.6`, `libgcc_s.so.1` |
 | LLVM libc++ | Apache-2.0 WITH LLVM-exception | https://github.com/llvm/llvm-project | android: `libc++_shared.so` |
-| GStreamer (core, base, good, bad, plugins, editing services) | LGPL-2.1-or-later | https://gitlab.freedesktop.org/gstreamer/gstreamer | linux: `libgst*.so`, `libgst*.so.*`, `libges-*.so*`; windows: `gst*.dll`, `ges-1.0-0.dll` |
-| GLib (glib, gobject, gio, gmodule, gthread, girepository) | LGPL-2.1-or-later | https://gitlab.gnome.org/GNOME/glib | linux: `libglib-2.0.so*`, `libgobject-2.0.so*`, `libgio-2.0.so*`, `libgmodule-2.0.so*`, `libgthread-2.0.so*`, `libgirepository-*.so*`; windows: `glib-2.0-0.dll`, `gobject-2.0-0.dll`, `gio-2.0-0.dll`, `gmodule-2.0-0.dll`, `gthread-2.0-0.dll`, `girepository-2.0-0.dll` |
-| libffi | MIT | https://github.com/libffi/libffi | linux: `libffi.so*`; windows: `ffi-7.dll` |
-| proxy-libintl | LGPL-2.0-or-later | https://github.com/frida/proxy-libintl | windows: `intl-8.dll` |
-| ORC | BSD-2-Clause AND BSD-3-Clause | https://gitlab.freedesktop.org/gstreamer/orc | linux: `liborc-0.4.so*`, `liborc-test-0.4.so*`; windows: `orc-0.4-0.dll`, `orc-test-0.4-0.dll` |
-| libjpeg-turbo | IJG AND BSD-3-Clause AND Zlib | https://github.com/libjpeg-turbo/libjpeg-turbo | linux: `libjpeg.so*`, `libturbojpeg.so*`; windows: `jpeg-*.dll`, `turbojpeg-*.dll` |
-| libpng | libpng-2.0 | https://github.com/pnggroup/libpng | linux: `libpng16.so*`; windows: `png16-16.dll` |
-| zlib | Zlib | https://github.com/madler/zlib | linux: `libz.so*`; windows: `z-1.dll` |
+| GStreamer | LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-2.1-only AND LGPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND MIT AND ISC AND Apache-2.0 AND LicenseRef-Ooura-Bessel | https://gitlab.freedesktop.org/gstreamer/gstreamer | android: linked statically; linux: `libgst*.so`, `libgst*.so.*`; windows: `gst*.dll` |
+| GStreamer Editing Services | LGPL-2.0-or-later AND LGPL-3.0-or-later | https://gitlab.freedesktop.org/gstreamer/gstreamer | linux: `libges-*.so*`; windows: `ges-1.0-0.dll` |
+| GLib | LGPL-2.1-or-later AND MIT AND LicenseRef-GBSearchArray AND MPL-1.1 | https://gitlab.gnome.org/GNOME/glib | android: linked statically; linux: `libglib-2.0.so*`, `libgobject-2.0.so*`, `libgio-2.0.so*`, `libgmodule-2.0.so*`, `libgthread-2.0.so*`, `libgirepository-*.so*`; windows: `glib-2.0-0.dll`, `gobject-2.0-0.dll`, `gio-2.0-0.dll`, `gmodule-2.0-0.dll`, `gthread-2.0-0.dll`, `girepository-2.0-0.dll` |
+| libffi | MIT | https://github.com/libffi/libffi | android: linked statically; linux: `libffi.so*`; windows: `ffi-7.dll` |
+| proxy-libintl | LGPL-2.0-or-later | https://github.com/frida/proxy-libintl | android: linked statically; windows: `intl-8.dll` |
+| ORC | BSD-2-Clause | https://gitlab.freedesktop.org/gstreamer/orc | android: linked statically; linux: `liborc-0.4.so*`, `liborc-test-0.4.so*`; windows: `orc-0.4-0.dll`, `orc-test-0.4-0.dll` |
+| libjpeg-turbo | IJG AND BSD-3-Clause AND Zlib | https://github.com/libjpeg-turbo/libjpeg-turbo | android: linked statically; linux: `libjpeg.so*`, `libturbojpeg.so*`; windows: `jpeg-*.dll`, `turbojpeg-*.dll` |
+| libpng | libpng-2.0 | https://github.com/pnggroup/libpng | android: linked statically; linux: `libpng16.so*`; windows: `png16-16.dll` |
+| zlib | Zlib | https://github.com/madler/zlib | android: linked statically; linux: `libz.so*`; windows: `z-1.dll` |
 | FLAC | BSD-3-Clause | https://github.com/xiph/flac | windows: `FLAC-*.dll` |
 | libogg | BSD-3-Clause | https://github.com/xiph/ogg | windows: `ogg.dll` |
-| libvorbis | BSD-3-Clause | https://github.com/xiph/vorbis | windows: `vorbis-0.dll`, `vorbisenc-2.dll`, `vorbisfile-3.dll` |
+| libvorbis | BSD-3-Clause AND TU-Berlin-1.0 | https://github.com/xiph/vorbis | windows: `vorbis-0.dll`, `vorbisenc-2.dll`, `vorbisfile-3.dll` |
 | libtheora | BSD-3-Clause | https://github.com/xiph/theora | windows: `theora-0.dll`, `theoradec-1.dll`, `theoraenc-1.dll` |
 | Opus | BSD-3-Clause | https://github.com/xiph/opus | windows: `opus-0.dll` |
 | Fraunhofer FDK AAC | FDK-AAC | https://github.com/mstorsjo/fdk-aac | windows: `fdk-aac-2.dll` |
-| LAME | LGPL-2.0-or-later | https://lame.sourceforge.io | windows: `mp3lame-0.dll` |
+| LAME | LGPL-2.0-or-later AND LGPL-2.1-or-later | https://lame.sourceforge.io/ | windows: `mp3lame-0.dll` |
 | OpenH264 | BSD-2-Clause | https://github.com/cisco/openh264 | windows: `openh264-7.dll` |
 | OpenJPEG | BSD-2-Clause | https://github.com/uclouvain/openjpeg | windows: `openjp2-7.dll` |
 | liblc3 | Apache-2.0 | https://github.com/google/liblc3 | windows: `lc3-1.dll` |
-| OpenSSL | Apache-2.0 | https://github.com/openssl/openssl | windows: `libcrypto-*.dll`, `libssl-*.dll` |
-| libsrtp | BSD-3-Clause | https://github.com/cisco/libsrtp | windows: `srtp2-1.dll` |
-| libnice | MPL-1.1 OR LGPL-2.1-only | https://gitlab.freedesktop.org/libnice/libnice | windows: `nice-10.dll` |
-| libsoup | LGPL-2.0-or-later | https://gitlab.gnome.org/GNOME/libsoup | windows: `soup-3.0-0.dll` |
-| libpsl | MIT | https://github.com/rockdaboot/libpsl | windows: `psl-5.dll` |
+| OpenSSL | Apache-2.0 AND BSD-3-Clause | https://github.com/openssl/openssl | windows: `libcrypto-*.dll`, `libssl-*.dll` |
+| libSRTP | BSD-3-Clause | https://github.com/cisco/libsrtp | windows: `srtp2-1.dll` |
+| libnice | (LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause | https://gitlab.freedesktop.org/libnice/libnice | windows: `nice-10.dll` |
+| libsoup | LGPL-2.0-or-later AND LGPL-2.1-or-later | https://gitlab.gnome.org/GNOME/libsoup | windows: `soup-3.0-0.dll` |
+| libpsl | MIT AND BSD-3-Clause AND MPL-2.0 | https://github.com/rockdaboot/libpsl | windows: `psl-5.dll` |
 | nghttp2 | MIT | https://github.com/nghttp2/nghttp2 | windows: `nghttp2-1.dll` |
-| libmicrodns | LGPL-2.1-or-later | https://github.com/videolabs/libmicrodns | windows: `microdns.dll` |
+| libmicrodns | LGPL-2.1-or-later AND ISC | https://github.com/videolabs/libmicrodns | windows: `microdns.dll` |
 | JSON-GLib | LGPL-2.1-or-later | https://gitlab.gnome.org/GNOME/json-glib | windows: `json-glib-1.0-0.dll` |
 | GdkPixbuf | LGPL-2.1-or-later | https://gitlab.gnome.org/GNOME/gdk-pixbuf | windows: `gdk_pixbuf-2.0-0.dll` |
-| Graphene | MIT | https://github.com/ebassi/graphene | linux: `libgraphene-1.0.so*`; windows: `graphene-1.0-0.dll` |
-| WebRTC audio processing | BSD-3-Clause | https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing | windows: `webrtc-audio-processing-*.dll` |
-| PCRE2 | BSD-3-Clause WITH PCRE2-exception | https://github.com/PCRE2Project/pcre2 | windows: `pcre2-*.dll` |
-| GNU libiconv | LGPL-2.1-or-later | https://www.gnu.org/software/libiconv | windows: `iconv*.dll` |
+| Graphene | MIT | https://github.com/ebassi/graphene | android: linked statically; linux: `libgraphene-1.0.so*`; windows: `graphene-1.0-0.dll` |
+| WebRTC audio processing | BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND LicenseRef-FFTPACK AND LicenseRef-Ooura-FFT AND LicenseRef-Olesen-FFT AND LicenseRef-spl-sqrt-floor | https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing | windows: `webrtc-audio-processing-*.dll` |
+| PCRE2 | BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause | https://github.com/PCRE2Project/pcre2 | android: linked statically; windows: `pcre2-*.dll` |
+| GNU libiconv | LGPL-2.0-or-later | https://www.gnu.org/software/libiconv/ | android: linked statically |
 | libdrm | MIT | https://gitlab.freedesktop.org/mesa/drm | linux: `libdrm.so*` |
 | Wayland client libraries | MIT | https://gitlab.freedesktop.org/wayland/wayland | linux: `libwayland-client.so*`, `libwayland-egl.so*` |
-| libv4l (v4l-utils) | LGPL-2.1-or-later | https://git.linuxtv.org/v4l-utils.git | linux: `libv4l2.so*`, `libv4lconvert.so*` |
+| libv4l (v4l-utils) | LGPL-2.1-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND IJG AND BSD-2-Clause | https://git.linuxtv.org/v4l-utils.git | linux: `libv4l2.so*`, `libv4lconvert.so*` |
 | libudev (systemd) | LGPL-2.1-or-later | https://github.com/systemd/systemd | linux: `libudev.so*` |
 | libgudev | LGPL-2.1-or-later | https://gitlab.gnome.org/GNOME/libgudev | linux: `libgudev-1.0.so*` |
-| Noto Color Emoji and Noto Sans Symbols 2 | OFL-1.1 | https://github.com/notofonts | Web fallback fonts; the OFL text ships as packages/anthology/assets/licenses/noto-fallback-fonts-OFL.txt and is on the app's licenses page. |
+| Noto Color Emoji and Noto Sans Symbols 2 | OFL-1.1 | https://github.com/notofonts | web: `fallback-fonts/**` |
 | DEIM-D-FINE-N COCO detection model | Apache-2.0 | https://github.com/Kataglyphis/ModelANT | Data, not code: the model's own LICENSE and NOTICE ship in every package that bundles it, beside the .onnx file or in ObservANT's share folder. |
 
 ## Rust crates (495)

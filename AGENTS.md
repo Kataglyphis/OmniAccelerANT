@@ -77,7 +77,7 @@ App and Rust core:
 Packages and licences ([licences.md](docs/source/licences.md#what-each-package-must-carry)):
 
 - Regenerate `assets/licenses/` with `scripts/licenses/generate-third-party-licenses.py --write` after a
-  lockfile, gitlink or native-table change; a new shipped native file needs its original text.
+  lockfile, gitlink or native-table change; a new shipped native file needs a row there.
 - Check each finished package for the complete project licence and the ORT wheel's texts, matched by hash.
 - Ship only the image's chain ORT; never copy one in by hand. A G6 census that calls `liboxidant.so` or
   `oxidant.dll` `UNPROVEN` or `STALE` means an old hub pin: move the pin, never OxidANT

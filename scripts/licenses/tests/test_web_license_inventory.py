@@ -344,11 +344,21 @@ class WebLicenseInventoryTest(unittest.TestCase):
 
     def test_a_pinned_text_that_changed_fails(self) -> None:
         table = json.loads(inventory.TABLE.read_text())
-        next(r for r in table["components"] if r["id"] == "sqlite3-wasm")["texts"][0]["sha256"] = "0" * 64
+        next(r for r in table["components"] if r["id"] == "omni-accelerant")["texts"][0]["sha256"] = "0" * 64
         changed = self.fixture.root / "table.json"
         changed.write_text(json.dumps(table))
         _, errors = inventory.write(self.fixture.app, self.fixture.project, changed)
         self.assertTrue(any("does not match its pinned sha256" in error for error in errors), errors)
+
+    def test_a_text_that_the_catalogue_lacks_fails(self) -> None:
+        table = json.loads(inventory.TABLE.read_text())
+        next(r for r in table["components"] if r["id"] == "sqlite3-wasm")["texts"][0]["catalogue"] = "sqlite/gone.txt"
+        changed = self.fixture.root / "table.json"
+        changed.write_text(json.dumps(table))
+        args = ["--write", "--app", str(self.fixture.app), "--project", str(self.fixture.project), "--table", str(changed)]
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(1, inventory.main(args))
+        self.assertIn("sqlite/gone.txt", err.getvalue())
 
     def test_the_command_line_passes_and_fails(self) -> None:
         args = ["--app", str(self.fixture.app), "--project", str(self.fixture.project)]

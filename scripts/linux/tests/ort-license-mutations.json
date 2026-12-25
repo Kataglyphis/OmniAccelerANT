@@ -186,10 +186,18 @@
  {
   "id": "consumer.omni-third-party-text-pin",
   "target": "scripts/licenses/generate-third-party-licenses.py",
-  "find": "            if digest(data) != text[\"sha256\"]:",
-  "replace": "            if False:",
+  "find": "        if digest(data) != text[\"sha256\"]:",
+  "replace": "        if False:",
   "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
   "why": "A vendored license text is pinned by its digest."
+ },
+ {
+  "id": "consumer.omni-catalogue-linked",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "[*row[\"files\"], *linked]",
+  "replace": "row[\"files\"]",
+  "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
+  "why": "A library linked into the Android plugin has no file, and its texts must still ship."
  },
  {
   "id": "consumer.omni-cargo-policy-base",

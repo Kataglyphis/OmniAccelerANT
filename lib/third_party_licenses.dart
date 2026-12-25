@@ -7,7 +7,7 @@ import 'package:flutter/services.dart';
 const String thirdPartyLicenseIndexPath =
     'assets/licenses/third-party-licenses.json';
 
-/// One licence entry per inventoried component that carries its own text, read from [bundle].
+/// One licence entry per inventoried component that carries its own text, below its holders and its note, read from [bundle].
 Stream<LicenseEntry> thirdPartyLicenses(AssetBundle bundle) async* {
   final index = jsonDecode(
     await bundle.loadString(thirdPartyLicenseIndexPath),
@@ -28,9 +28,16 @@ Stream<LicenseEntry> thirdPartyLicenses(AssetBundle bundle) async* {
     }
     final version = component['version'] as String?;
     final name = component['name'] as String;
-    yield LicenseEntryWithLineBreaks(<String>[
-      version == null ? name : '$name $version',
-    ], refs.map((ref) => texts[ref['sha256'] as String]!).join('\n\n'));
+    final holders = component['copyright'] as List<dynamic>?;
+    final note = component['note'] as String?;
+    yield LicenseEntryWithLineBreaks(
+      <String>[version == null ? name : '$name $version'],
+      <String>[
+        if (holders != null) 'Copyright ${holders.join('; ')}',
+        ?note,
+        for (final ref in refs) texts[ref['sha256'] as String]!,
+      ].join('\n\n'),
+    );
   }
 }
 
