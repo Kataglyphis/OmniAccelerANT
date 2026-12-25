@@ -113,16 +113,12 @@ t_assert_contains "$(cat "${repo}/scripts/linux/lib/packaging-common.sh")" 'chec
 t_assert_contains "$(cat "${repo}/scripts/linux/lib/container-steps.sh")" 'check_native_license_coverage "$apk" android || return 1'
 omni_ps="$(cat "${repo}/scripts/windows/Package-OmniAccelerANT.ps1")"
 t_assert_contains "$omni_ps" 'Assert-NativeLicenseCoverage -Path $AppDir -RepoRoot $repoRoot'
-t_assert_contains "$omni_ps" "-Notice 'data/flutter_assets/NOTICES.Z'"
+t_assert_contains "$omni_ps" "Assert-AppFolderLicense -Path \$AppDir -RepoRoot \$repoRoot -Notice 'data/flutter_assets/NOTICES.Z'"
 observant_ps="$(cat "${repo}/scripts/windows/observant/Package-ObservANT.ps1")"
-t_assert_contains "$observant_ps" "-Notice 'web/assets/NOTICES'"
+t_assert_contains "$observant_ps" "Assert-AppFolderLicense -Path \$final -RepoRoot \$repoRoot -Notice 'web/assets/NOTICES'"
 for packager_ps in "$omni_ps" "$observant_ps"; do
   t_assert_contains "$packager_ps" 'Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi'
   t_assert_contains "$packager_ps" 'Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix'
 done
-installers_ps="$(cat "${repo}/scripts/windows/modules/WindowsAppInstallers.Common.psm1")"
-t_assert_contains "$installers_ps" 'Assert-AppFolderLicense -Path $AppDir -RepoRoot $RepoRoot -Notice $Notice'
-t_assert_contains "$installers_ps" 'Text = Get-LicenseTextTable -Root $AppDir'
-t_assert_contains "$installers_ps" 'Assert-PackageLicenses -Path $Path -Text $Plan.Text'
 
 t_summary

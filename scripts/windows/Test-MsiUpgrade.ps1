@@ -3,7 +3,7 @@
 .SYNOPSIS
     Upgrades an installed release to -Msi, refuses the way back, and checks that one entry stays and then nothing; as admin, on a throwaway Windows.
 .DESCRIPTION
-    Works for every MSI of this repo, since both .wxs name their folder, shortcuts and registry key after the product.
+    Works for every MSI of this repo, since the hub's WiX source names folder, shortcuts and registry key after the product.
     Each check prints PASS or FAIL; the exit code is the number of failures. Copies of -Msi with other product codes stand
     in for a second build of its version and for the next version, so the checks also mean something while -Msi still has
     the released version. It starts no program: Test-OmniAccelerANTInstallers.ps1 and Test-ObservANTWindows.ps1 do that.
@@ -32,7 +32,7 @@ $null = New-Item -ItemType Directory -Force -Path $work
 $log = Join-Path $work 'msiexec.log'
 
 if ($PreviousMsi) { $PreviousMsi = Resolve-OneFile $PreviousMsi 'PreviousMsi' 'MSI' }
-else { $PreviousMsi = (Get-ReleasedAsset -Name (Split-Path -Leaf $Msi).Replace($version, '{version}') -Destination (Join-Path $work 'released')).Path }
+else { $PreviousMsi = Get-ReleasedMsi -Msi $Msi -Repository 'Kataglyphis/OmniAccelerANT' -Destination (Join-Path $work 'released') }
 $released = [version](Get-MsiProperty -Path $PreviousMsi -Name ProductVersion)
 if ($released -gt $version) { throw "the released $product $released is newer than $version, so nothing here is an upgrade" }
 

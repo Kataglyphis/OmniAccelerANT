@@ -170,7 +170,7 @@ jobs:
       - name: WiX for the installer candidates
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}
-        run: ./scripts/windows/Install-PinnedWix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
+        run: ./third_party/ANTfrastructure/windows/scripts/host/Install-Wix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
       - name: Package unverified GPU MSI and MSIX candidates
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}

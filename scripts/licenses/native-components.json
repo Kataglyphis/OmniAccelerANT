@@ -1067,7 +1067,7 @@
    "source": "https://github.com/Kataglyphis/ModelANT",
    "files": {},
    "texts": [],
-   "note": "Data, not code: the model's own LICENSE and NOTICE ship beside its .onnx file in every package that bundles it."
+   "note": "Data, not code: the model's own LICENSE and NOTICE ship in every package that bundles it, beside the .onnx file or in ObservANT's share folder."
   }
  ]
 }

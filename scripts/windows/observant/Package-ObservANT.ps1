@@ -44,7 +44,7 @@ param(
 
 $repoRoot = Get-EntryRepoRoot
 Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common',
-    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsAppInstallers.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common')
+    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppFolder.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common')
 
 $package = 'omni-observant'
 if (-not $ModelsLock) { $ModelsLock = Join-Path $repoRoot 'third_party\OxidANT\resources\models\models.lock' }
@@ -184,8 +184,9 @@ $payload = New-OrtProvenPayload -ExePath (Join-Path $stage (Split-Path $Producer
     -IncludeDirectory @('lib', 'libexec', 'models', 'web', 'share')
 $null = Copy-OrtWheelLicenses -OrtDll (Join-Path $final 'onnxruntime.dll') -WheelDir (Get-OrtChainWheelStore) -Destination $final
 $null = Copy-MsvcRuntimeNotice -Root $final
-$plan = New-AppInstallerPlan -AppDir $final -Arch $packageArch -OutBase (Join-Path $OutDir "$package-$Version-windows-$packageArch") `
-    -WorkDir 'C:\observant-out' -RepoRoot $repoRoot -Notice 'web/assets/NOTICES'
+Assert-AppFolderLicense -Path $final -RepoRoot $repoRoot -Notice 'web/assets/NOTICES'
+$plan = New-AppInstallerPlan -AppDir $final -Manufacturer 'Kataglyphis' -Arch $packageArch -LicenseFile (Join-Path $repoRoot 'LICENSE') `
+    -OutBase (Join-Path $OutDir "$package-$Version-windows-$packageArch") -WorkDir 'C:\observant-out'
 $fileCount = @(Get-ChildItem $final -Recurse -File).Count
 $sizeMb = [math]::Round((Get-ChildItem $final -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
 Write-Host "bundle: $fileCount files, $sizeMb MB, ORT proved: $($payload.LoadsOrt)"
@@ -199,9 +200,17 @@ Write-Host "wrote $zip"
 
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')
 if (-not $SkipMsi) {
-    New-AppMsi -Context $context -Plan $plan -ExeName (Split-Path $payload.Exe -Leaf) -WxsFile (Join-Path $PSScriptRoot 'observant.wxs') `
-        -ProductName 'ObservANT' -Version $Version -Extensions @('WixToolset.UI.wixext', 'WixToolset.Firewall.wixext') `
-        -WixVariables @{ IconFile = Join-Path $repoRoot 'windows\runner\resources\app_icon.ico' }
+    # Windows finds the installed ObservANT by this UpgradeCode, and carries the features its user chose over by their ids.
+    New-AppMsi -Context $context -Plan $plan -ExeName (Split-Path $payload.Exe -Leaf) -ProductName 'ObservANT' -Version $Version `
+        -Extensions @('WixToolset.UI.wixext', 'WixToolset.Firewall.wixext') -WixVariables @{
+            UpgradeCode         = 'ECBCC716-5845-47EF-BE09-1E43D404DEFC'; FeatureId = 'ObservANT'; ShortcutId = 'StartMenuObservANT'
+            HelpLink            = 'https://github.com/Kataglyphis/OmniAccelerANT'
+            Description         = 'ObservANT: camera, detection boxes (cats by default) and a WebRTC stream for any browser on the network'
+            ShortcutDescription = 'Starts ObservANT; its page is http://localhost:8080/'; ShortcutShow = 'minimized'
+            MenuTitle           = 'Start menu shortcuts'; MenuText = 'ObservANT, and ObservANT page for the browser.'
+            IconFile            = Join-Path $repoRoot 'windows\runner\resources\app_icon.ico'
+            Extras              = Join-Path $PSScriptRoot 'observant-extras.wxi'
+        }
     Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 }
 if (-not $Msix) { return }

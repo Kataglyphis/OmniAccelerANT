@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<!-- What ObservANT adds to the hub's MSI (third_party/ANTfrastructure/docs/msi-packages.md): firewall rules, a shortcut to its page, and the start at logon. -->
+<Include xmlns='http://wixtoolset.org/schemas/v4/wxs'
+         xmlns:fw='http://wixtoolset.org/schemas/v4/wxs/firewall'>
+    <?if $(var.Slot) = exe?>
+    <!-- Bound to the exe, not to ports, so http_port and the ICE range follow observant.toml; IgnoreFailure keeps a host without the firewall service installable. -->
+    <fw:FirewallException Id='ObservANTFirewallDomain' Name='$(var.ProductName) (domain networks)' Profile='domain' Scope='localSubnet'
+        IgnoreFailure='yes' Description='ObservANT page and its WebRTC media, for browsers on the local network'/>
+    <!-- One rule per profile, since WiX takes one; on a public network, such as a cafe's Wi-Fi, no rule opens the page. -->
+    <fw:FirewallException Id='ObservANTFirewallPrivate' Name='$(var.ProductName) (private networks)' Profile='private' Scope='localSubnet'
+        IgnoreFailure='yes' Description='ObservANT page and its WebRTC media, for browsers on the local network'/>
+    <?elseif $(var.Slot) = menu?>
+    <Shortcut Id='StartMenuPage' Name='ObservANT page' Description='Opens ObservANT in the browser'
+        Target='[WindowsFolder]explorer.exe' Arguments='http://localhost:8080/' Icon='Product.ico'/>
+    <?elseif $(var.Slot) = feature?>
+    <Feature Id='StartAtLogonFeature' Title='Start at logon'
+        Description='Starts ObservANT at every logon. Turn it off here, or later in Task Manager under Startup apps.' AllowAbsent='yes'>
+        <!-- With Scope perMachine (ALLUSERS=1) this is the all-users Startup folder: every logon starts ObservANT, in that user's session. -->
+        <Component Id='StartAtLogon' Directory='StartupFolder'>
+            <Shortcut Id='StartupObservANT' Name='$(var.ProductName)' Description='Starts ObservANT at logon'
+                Target='[!exe0]' WorkingDirectory='APPLICATIONFOLDER' Show='minimized' Icon='Product.ico'/>
+            <RegistryValue Root='HKLM' Key='Software\$(var.Manufacturer)\$(var.ProductName)' Name='StartAtLogon' Type='integer' Value='1' KeyPath='yes'/>
+        </Component>
+    </Feature>
+    <?endif?>
+</Include>

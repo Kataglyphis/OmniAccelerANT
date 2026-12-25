@@ -43,10 +43,10 @@ docs/source/install.md | avg-sentence | 13.0
 docs/source/install.md | long-share | 0.0
 docs/source/install.md | ids-per-k | 1.0
 docs/source/install.md | bold-per-k | 20.0
-docs/source/observant-windows.md | avg-sentence | 18.4
-docs/source/observant-windows.md | long-share | 13.8
+docs/source/observant-windows.md | avg-sentence | 18.2
+docs/source/observant-windows.md | long-share | 13.6
 docs/source/observant-windows.md | ids-per-k | 5.8
-docs/source/observant-windows.md | bold-per-k | 10.0
+docs/source/observant-windows.md | bold-per-k | 9.9
 docs/source/observant.md | avg-sentence | 12.4
 docs/source/observant.md | long-share | 3.9
 docs/source/observant.md | ids-per-k | 0.0

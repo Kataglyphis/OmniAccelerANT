@@ -94,8 +94,9 @@ The runner ships the image's ONNX Runtime and proves it. Never copy one in by ha
 ## The app's Windows installers
 
 Every release carries an MSI and a signed MSIX for x64 and arm64. `Package-OmniAccelerANT.ps1` makes both from the runner folder
-on the CI host; ObservANT shares the code in `WindowsAppInstallers.Common.psm1`. `Install-PinnedWix.ps1` first installs the WiX
-version that the hub pins for its image.
+on the CI host with the hub's `WindowsAppFolder.Common`, as ObservANT's packager does
+([its page](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/msi-packages.md)). The hub's `Install-Wix.ps1`
+first installs the WiX version that the hub pins for its image.
 
 - **MSI:** installs per machine into `Program Files\OmniAccelerANT` and upgrades in place. The version is `pubspec.yaml`'s.
 - **MSIX:** signed with a test certificate made for that build. Trust the `-testcert.cer` beside it under

@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — both MSIs come from the family's one WiX source
+
+- The app and ObservANT are packed from ANTfrastructure's MSI source with its `WindowsAppFolder.Common`. What only
+  ObservANT has is in `scripts/windows/observant/observant-extras.wxi`. A new MSI replaces an installed copy as before.
+- `License.rtf` beside the program is made from `LICENSE`. Its words about the detection model moved to the model's entry
+  on the licences page.
+- `Test-MsiUpgrade.ps1` finds the released MSI with ANTfrastructure's `Get-ReleasedMsi`.
+
 ### 2026-12-25 — the detector's benchmark takes its length from the hub
 
 - `quality-report.toml` reads the number of runs from `QUALITY_PERF_DETECTOR_RUNS`, which the hub's report sets from
@@ -110,7 +118,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-25 — the Windows lanes install the WiX that the image has
 
 - The x64, arm64 and GPU lanes take WiX and its UI extension from the hub's `versions.env`, now 7.0.1. They typed 7.0.0.
-- `Install-PinnedWix.ps1` holds the step for all three. It stops when the pin is not a WiX 7, whose EULA alone was accepted.
+- The hub's `Install-Wix.ps1` holds the step for all three. It stops when the pin is not a WiX 7, whose EULA alone was accepted.
 
 ### 2026-12-25 — a Windows package never lacks a GStreamer plugin
 

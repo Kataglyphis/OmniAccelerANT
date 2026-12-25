@@ -62,7 +62,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | libudev (systemd) | LGPL-2.1-or-later | https://github.com/systemd/systemd | linux: `libudev.so*` |
 | libgudev | LGPL-2.1-or-later | https://gitlab.gnome.org/GNOME/libgudev | linux: `libgudev-1.0.so*` |
 | Noto Color Emoji and Noto Sans Symbols 2 | OFL-1.1 | https://github.com/notofonts | Web fallback fonts; the OFL text ships as packages/anthology/assets/licenses/noto-fallback-fonts-OFL.txt and is on the app's licenses page. |
-| DEIM-D-FINE-N COCO detection model | Apache-2.0 | https://github.com/Kataglyphis/ModelANT | Data, not code: the model's own LICENSE and NOTICE ship beside its .onnx file in every package that bundles it. |
+| DEIM-D-FINE-N COCO detection model | Apache-2.0 | https://github.com/Kataglyphis/ModelANT | Data, not code: the model's own LICENSE and NOTICE ship in every package that bundles it, beside the .onnx file or in ObservANT's share folder. |
 
 ## Rust crates (495)
 

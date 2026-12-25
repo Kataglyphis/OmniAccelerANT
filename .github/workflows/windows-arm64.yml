@@ -134,7 +134,7 @@ jobs:
           dotnet-version: '11.0.x'
 
       - name: WiX for the installers
-        run: ./scripts/windows/Install-PinnedWix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
+        run: ./third_party/ANTfrastructure/windows/scripts/host/Install-Wix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
 
       - name: Package the app (MSI, MSIX)
         run: '& ./scripts/windows/Package-OmniAccelerANT.ps1 -AppDir $env:APP_DIR -Arch arm64 -OutDir out'

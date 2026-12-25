@@ -25,7 +25,10 @@ BeforeAll {
     function Assert-PackagerLicenseWiring([string] $Relative, [string] $Notice, [string] $OrtSource, [string] $OrtText) {
         $ast = Get-SiblingScriptAst $Relative
         $plan = @(Get-TestAstCommands -Ast $ast -Name 'New-AppInstallerPlan')
-        Get-CommandTextCount $plan -Contains "-Notice '$Notice'", '-RepoRoot $repoRoot' | Should -Be 1
+        Get-CommandTextCount $plan -Contains "-LicenseFile (Join-Path `$repoRoot 'LICENSE')" | Should -Be 1
+        $folder = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppFolderLicense')
+        Get-CommandTextCount $folder -Contains "-Notice '$Notice'", '-RepoRoot $repoRoot' | Should -Be 1
+        Test-CommandAfter $plan[0] $folder[0] | Should -Be $true
         # The plan lists the folder's texts, so ONNX Runtime's are there and proved before it.
         $source = @(Get-TestAstCommands -Ast $ast -Name $OrtSource)
         Get-CommandTextCount $source -Contains $OrtText | Should -Be 1
@@ -146,16 +149,6 @@ Describe 'Installer shared Windows checks' {
         }
         $module = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\modules\WindowsInstallerCheck.Common.psm1')
         Get-ScriptCommandCount $module 'Get-MsixArchiveInfo' | Should -Be 1
-    }
-
-    It 'uses the shared directory reset for MSIX signing and staging' {
-        Import-BuildModule 'WindowsAppInstallers.Common'
-        $source = & (Get-Module WindowsAppInstallers.Common) { (Get-Command Initialize-BuildDirectory -ErrorAction Stop).Source }
-        $source | Should -Be 'WindowsScripts.Shared'
-        $modulePath = if ($env:OMNI_APP_INSTALLERS_SOURCE) { $env:OMNI_APP_INSTALLERS_SOURCE } else { Join-Path $PSScriptRoot '..\modules\WindowsAppInstallers.Common.psm1' }
-        $ast = Get-TestScriptAst -ScriptPath $modulePath
-        $calls = @(Get-TestAstCommands -Ast $ast -Name 'Initialize-BuildDirectory')
-        Assert-TestAstCommand -Command $calls -Text 'Initialize-BuildDirectory -Path @($signing, $stage) -Empty'
     }
 
     It 'checks every package of both packagers through one plan and the shared licence check (mutation)' {
