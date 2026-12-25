@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the CPU self-check through the package's own ORT; a GPU package must also refuse its GPU by name, naming the missing host library.
+# Run the CPU self-check through the package's own ORT; a GPU package must also take its GPU by default and name the missing host library.
 set -euo pipefail
 # shellcheck source=scripts/linux/lib/gpu-script-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/gpu-script-common.sh"
@@ -48,11 +48,11 @@ clean=(env -u LD_PRELOAD -u LD_AUDIT -u LD_LIBRARY_PATH -u LD_DEBUG -u LD_DEBUG_
 omni_verify_ort_loader_trace "$kind" "$runtime_root" "${variant:-}" "$work/logs/loader"
 echo 'Packaged CPU inference loaded the bundle ONNX Runtime'
 [[ -n "$gpu" ]] || exit 0
-# The hosts this check runs on have no GPU runtime: the package's own device must be refused, by the host library it lacks.
-if "${clean[@]}" KATAGLYPHIS_ORT_DEVICE="$gpu" KATAGLYPHIS_ONNX_BACKEND=ort \
+# No device is named, so the one built into the package applies. These hosts have no GPU runtime: it must be refused, by the host library it lacks.
+if "${clean[@]}" KATAGLYPHIS_ONNX_BACKEND=ort \
   xvfb-run -a timeout 90 "$launcher" --onnx-check > "$work/logs/named.log" 2>&1; then
   cat "$work/logs/named.log" >&2
-  gpu_die 1 "$gpu inference succeeded where no GPU runtime was expected"
+  gpu_die 1 "the $gpu package ran without a GPU runtime: it does not know its own device, or this host has one"
 fi
 cat "$work/logs/named.log"
 omni_verify_missing_host_library "$runtime_root" "$work/logs/named.log"
@@ -61,4 +61,4 @@ omni_verify_plugin_refusal "$kind" "$runtime_root" "${variant:-}" "$work/logs/na
 "${clean[@]}" KATAGLYPHIS_ORT_DEVICE=auto KATAGLYPHIS_ONNX_BACKEND=ort \
   LD_DEBUG=libs LD_DEBUG_OUTPUT="$work/logs/auto" xvfb-run -a timeout 90 "$launcher" --onnx-check
 omni_verify_ort_loader_trace "$kind" "$runtime_root" "${variant:-}" "$work/logs/auto"
-echo "Packaged $gpu was refused by name through the packaged plugin module, and auto ran on the CPU"
+echo "The package took $gpu by itself, was refused through its own plugin module, and auto ran on the CPU"

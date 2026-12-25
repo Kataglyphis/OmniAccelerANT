@@ -328,7 +328,7 @@ jobs:
         with:
           python-version: ${{ steps.python.outputs.version }}
 
-      # The runner's gcc and Ninja compile the provider header and CMake definitions; nothing else runs this suite.
+      # The runner's gcc and Ninja compile the GPU marker and configure the CMake files; nothing else runs this suite.
       - name: Windows provider selection (test-ort-device.py)
         shell: pwsh
         run: |

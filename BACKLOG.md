@@ -266,8 +266,8 @@ Owned elsewhere:
   (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
   first `[ci gpu-lin]` run green on the real packages, and the same for the Windows GPU installers. Blocked: the first [ci gpu-lin] run on the real packages and the Windows GPU installers (GPU runners).
 - [b] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
-  runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
-  `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
+  runner default to `auto` (the CPU package, no device named; the core runs DirectML when it loads, else the CPU),
+  `cpu` builds the core for the CPU without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
   `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
   and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere. Blocked: the owner's DirectML receipts on NVIDIA, AMD and Snapdragon (hardware).
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in

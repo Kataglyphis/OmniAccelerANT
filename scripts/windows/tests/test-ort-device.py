@@ -1,8 +1,8 @@
 # suite-runner: .github/workflows/windows-x64.yml
 """Exercise Windows provider configuration without building the application."""
 
-import os
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -11,7 +11,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 NL = chr(10)
 MODULE = ROOT / "windows/runner/ort_device.cmake"
-HEADER = ROOT / "windows/runner/ort_device.h"
 
 
 class OrtDeviceTests(unittest.TestCase):
@@ -73,33 +72,29 @@ class OrtDeviceTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("x64 only", result.stderr)
 
-    def test_runtime_device_allowlist(self):
-        source = self.path / "test.cpp"
-        binary = self.path / "test.exe"
-        source.write_text(
-            f'#include "{HEADER.as_posix()}"\n'
-            'int main() {\n'
-            '  if (!IsAllowedOrtDevice(L"cuda", L"cuda")) return 1;\n'
-            '  if (!IsAllowedOrtDevice(L"CPU", L"cuda")) return 2;\n'
-            '  if (!IsAllowedOrtDevice(L"auto", L"directml")) return 3;\n'
-            '  if (!IsAllowedOrtDevice(L"DirectML", L"directml")) return 4;\n'
-            '  if (IsAllowedOrtDevice(L"directml", L"cuda")) return 5;\n'
-            '  if (IsAllowedOrtDevice(L"", L"cuda")) return 6;\n'
-            '  if (!IsAllowedOrtDevice(L"cuda:1", L"cuda") || !IsAllowedOrtDevice(L"DirectML:0", L"directml")) return 13;\n'
-            '  for (auto bad : {L"cuda:", L"cuda:x", L"cuda1", L"cpu:1", L"directml:1"})\n'
-            '    if (IsAllowedOrtDevice(bad, L"cuda")) return 14;\n'
-            '  const wchar_t *name = L"KATAGLYPHIS_ORT_DEVICE";\n'
-            '  if (!SetEnvironmentVariableW(name, nullptr)) return 7;\n'
-            '  if (!ConfigureOrtDevice(L"cuda")) return 8;\n'
-            '  wchar_t value[32] = {};\n'
-            '  if (GetEnvironmentVariableW(name, value, 32) != 4 || std::wstring(value) != L"cuda") return 9;\n'
-            '  if (!SetEnvironmentVariableW(name, L"CPU") || !ConfigureOrtDevice(L"cuda")) return 10;\n'
-            '  if (GetEnvironmentVariableW(name, value, 32) != 3 || std::wstring(value) != L"CPU") return 11;\n'
-            '  if (!SetEnvironmentVariableW(name, L"directml") || ConfigureOrtDevice(L"cuda")) return 12;\n'
-            '  return 0;\n}\n', encoding="utf-8"
-        )
-        subprocess.run(["g++", "-std=c++17", "-Wall", "-Wextra", "-Werror", str(source), "-o", str(binary)], check=True)
-        subprocess.run([str(binary)], check=True, env=os.environ.copy())
+    def test_the_core_is_built_for_the_device_of_the_package(self):
+        app = self.path / "app"
+        for name in ("rust_builder/windows/CMakeLists.txt", "rust_builder/linux/oxidant-ort-devices.cmake",
+                     "windows/runner/ort_device.cmake"):
+            copy = app / name
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, copy)
+        cargokit = app / "rust_builder/cargokit/cmake/cargokit.cmake"
+        cargokit.parent.mkdir(parents=True)
+        cargokit.write_text('function(apply_cargokit)\n  message(STATUS "core: ${CARGOKIT_EXTRA_ENV};")\nendfunction()\n',
+                            encoding="utf-8")
+        manifest = app / "third_party/OxidANT/crates/inference/Cargo.toml"
+        manifest.parent.mkdir(parents=True)
+        manifest.write_text('[package.metadata.kataglyphis]\nort-devices = ["cuda", "directml"]\n', encoding="utf-8")
+        (app / "windows/CMakeLists.txt").write_text(NL.join((
+            "cmake_minimum_required(VERSION 3.14)", "project(app LANGUAGES CXX)",
+            "add_subdirectory(../rust_builder/windows rust_builder)", "",
+        )), encoding="utf-8")
+        for provider, device in (("auto", ""), ("cpu", "cpu"), ("cuda", "cuda"), ("directml", "directml")):
+            result = subprocess.run(["cmake", "-S", str(app / "windows"), "-B", str(self.path / provider), "-G", "Ninja",
+                                     f"-DOMNI_WINDOWS_ORT_PROVIDER={provider}"], capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn(f"core: KATAGLYPHIS_PACKAGE_ORT_DEVICE={device};", result.stdout)
 
     def test_gpu_marker_survives_optimization_and_stripping(self):
         runner_cmake = (ROOT / "windows/runner/CMakeLists.txt").read_text(encoding="utf-8")
@@ -116,12 +111,12 @@ class OrtDeviceTests(unittest.TestCase):
         subprocess.run(["g++", "-std=c++17", "-O2", "-flto", "-s", str(source), "-o", str(binary)], check=True)
         self.assertIn(b"OMNI_ACCELERANT_GPU_VARIANT_directml_V1", binary.read_bytes())
 
-    def test_auto_defines_nothing_cpu_pins_the_device_and_only_a_gpu_is_marked(self):
+    def test_only_a_gpu_package_is_marked(self):
         runner = (ROOT / "windows/runner/CMakeLists.txt").read_text(encoding="utf-8")
         start = runner.index("omni_windows_ort_device(_ort_device")
         block = runner[runner.index(NL, start) + 1:runner.index("# Add preprocessor definitions for the build version.")]
-        self.assertEqual(block.count("target_compile_definitions"), 2, block)
-        for device, expected in (("auto", "defs=defs-NOTFOUND"), ("cpu", 'defs=OMNI_WINDOWS_ORT_DEVICE=L"cpu"'),
+        self.assertEqual(block.count("target_compile_definitions"), 1, block)
+        for device, expected in (("auto", "defs=defs-NOTFOUND"), ("cpu", "defs=defs-NOTFOUND"),
                                  ("directml", 'OMNI_WINDOWS_ORT_MARKER="OMNI_ACCELERANT_GPU_VARIANT_directml_V1"')):
             project = self.path / device
             project.mkdir()
@@ -140,22 +135,19 @@ class OrtDeviceTests(unittest.TestCase):
     def test_actual_cmake_definitions_compile_a_runnable_gpu_marker(self):
         runner = (ROOT / "windows/runner/CMakeLists.txt").read_text(encoding="utf-8")
         definitions = re.findall(
-            r'^[ \t]*target_compile_definitions\(\s*\$\{BINARY_NAME\}\s+PRIVATE\s+"OMNI_WINDOWS_ORT_(?:DEVICE|MARKER)=.*?"\s*\)',
+            r'^[ \t]*target_compile_definitions\(\s*\$\{BINARY_NAME\}\s+PRIVATE\s+"OMNI_WINDOWS_ORT_MARKER=.*?"\s*\)',
             runner,
             flags=re.DOTALL | re.MULTILINE,
         )
-        self.assertEqual(len(definitions), 2)
-        self.assertEqual(sum("OMNI_WINDOWS_ORT_DEVICE=" in item for item in definitions), 1)
-        self.assertEqual(sum("OMNI_WINDOWS_ORT_MARKER=" in item for item in definitions), 1)
+        self.assertEqual(len(definitions), 1)
         (self.path / "CMakeLists.txt").write_text(
             'cmake_minimum_required(VERSION 3.14)\nproject(marker LANGUAGES CXX)\n'
             'set(BINARY_NAME probe)\nset(_ort_device directml)\nadd_executable(probe probe.cpp)\n'
             + "\n".join(definitions) + "\n", encoding="utf-8"
         )
         (self.path / "probe.cpp").write_text(
-            '#include <windows.h>\n#include <cwchar>\n'
-            'int main() { OutputDebugStringA(OMNI_WINDOWS_ORT_MARKER); '
-            'return std::wcscmp(OMNI_WINDOWS_ORT_DEVICE, L"directml"); }\n', encoding="utf-8"
+            '#include <windows.h>\nint main() { OutputDebugStringA(OMNI_WINDOWS_ORT_MARKER); return 0; }\n',
+            encoding="utf-8",
         )
         build = self.path / "build"
         subprocess.run(["cmake", "-S", str(self.path), "-B", str(build), "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release"], check=True, capture_output=True)

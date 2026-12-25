@@ -33,6 +33,7 @@ import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart' show checkOrtDevice;
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/third_party_licenses.dart';
@@ -46,6 +47,12 @@ Future<OmniBootstrapData> loadAppSettings() => SettingsLoader().loadShared(
   'assets/settings/webrtc_settings.json',
   (json) => WebRTCSettings.fromJsonFile(json as Map<String, dynamic>),
 );
+
+/// The settings, once the core has taken the device it was started with; the shell shows a refusal in the app's place.
+Future<OmniBootstrapData> loadBootData() async {
+  if (rustCoreAvailable) checkOrtDevice();
+  return loadAppSettings();
+}
 
 Future<void> main([List<String> args = const <String>[]]) async {
   if (!kIsWeb && args.isNotEmpty && args.first == '--onnx-profile-image') {
@@ -156,7 +163,7 @@ class App extends StatelessWidget {
     final SavedSettings? kept = saved?.settings;
     final int? seed = kept?.colorSeed;
     return KataglyphisAppShell<OmniBootstrapData>(
-      loadBootstrapData: loadAppSettings,
+      loadBootstrapData: loadBootData,
       themeBuilder: kataglyphisTheme,
       overlayBuilder: (context, child, router) => CommandPalette(
         commands: (context) => appCommands(context, router),

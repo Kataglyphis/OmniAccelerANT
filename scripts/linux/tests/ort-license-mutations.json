@@ -344,12 +344,28 @@
   "why": "The release lane fails when a missing model passes the text check."
  },
  {
-  "id": "consumer.omni-runtime-model-is-the-only-onnx",
-  "target": "packages/kataglyphis_native_inference/linux/runtime_paths.cc",
-  "find": "return count == 1 ? found : std::string{};",
-  "replace": "return found;",
-  "test": "bash scripts/linux/tests/test-ort-runtime-default.sh",
-  "why": "A bundle with several models names no default rather than the first readdir returns."
+  "id": "consumer.omni-core-gets-the-package-device",
+  "target": "rust_builder/linux/CMakeLists.txt",
+  "find": "set(CARGOKIT_EXTRA_ENV \"KATAGLYPHIS_PACKAGE_ORT_DEVICE=${_package_device}\")",
+  "replace": "set(CARGOKIT_EXTRA_ENV \"KATAGLYPHIS_PACKAGE_ORT_DEVICE=\")",
+  "test": "bash scripts/linux/tests/test-ort-provider-staging.sh",
+  "why": "A GPU package's core must be built for its provider, or the package starts on the CPU without a word."
+ },
+ {
+  "id": "consumer.omni-cpu-package-names-no-device",
+  "target": "rust_builder/linux/CMakeLists.txt",
+  "find": "if(_package_device STREQUAL \"cpu\")",
+  "replace": "if(FALSE)",
+  "test": "bash scripts/linux/tests/test-ort-provider-staging.sh",
+  "why": "The CPU package takes every device its host registers, such as xnnpack; a device of its own would refuse them."
+ },
+ {
+  "id": "consumer.omni-cargokit-extra-env",
+  "target": "rust_builder/cargokit/cmake/cargokit.cmake",
+  "find": "    list(APPEND CARGOKIT_ENV ${CARGOKIT_EXTRA_ENV})\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-cargokit-build-env.sh",
+  "why": "A re-sync of cargokit that drops this patch would build every GPU package for the CPU."
  },
  {
   "id": "consumer.omni-one-ort-device-reader",
@@ -742,6 +758,14 @@
   "replace": "    :",
   "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
   "why": "A bundle that carries the CUDA provider must be asked for its named device (TP-W3.3)."
+ },
+ {
+  "id": "consumer.omni-gpu-packaged-takes-its-own-device",
+  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
+  "find": "if \"${clean[@]}\" KATAGLYPHIS_ONNX_BACKEND=ort \\",
+  "replace": "if \"${clean[@]}\" KATAGLYPHIS_ORT_DEVICE=\"$gpu\" KATAGLYPHIS_ONNX_BACKEND=ort \\",
+  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
+  "why": "Naming the device would pass a package whose core lost it on the way through the build."
  },
  {
   "id": "consumer.omni-gpu-refusal-names-missing-library",

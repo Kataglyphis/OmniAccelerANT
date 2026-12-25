@@ -15,8 +15,8 @@ docs/source/browser-port.md | avg-sentence | 15.3
 docs/source/browser-port.md | long-share | 5.4
 docs/source/browser-port.md | ids-per-k | 0.0
 docs/source/browser-port.md | bold-per-k | 2.8
-docs/source/camera-native.md | avg-sentence | 21.6
-docs/source/camera-native.md | long-share | 20.7
+docs/source/camera-native.md | avg-sentence | 21.3
+docs/source/camera-native.md | long-share | 19.9
 docs/source/camera-native.md | ids-per-k | 5.6
 docs/source/camera-native.md | bold-per-k | 7.2
 docs/source/camera-performance.md | avg-sentence | 14.2
@@ -55,7 +55,7 @@ docs/source/overview.md | avg-sentence | 11.4
 docs/source/overview.md | long-share | 0.0
 docs/source/overview.md | ids-per-k | 1.0
 docs/source/overview.md | bold-per-k | 9.0
-docs/source/platforms.md | avg-sentence | 11.0
+docs/source/platforms.md | avg-sentence | 10.9
 docs/source/platforms.md | long-share | 0.0
 docs/source/platforms.md | ids-per-k | 0.0
 docs/source/platforms.md | bold-per-k | 3.0
@@ -67,8 +67,8 @@ docs/source/support-matrix.md | avg-sentence | 14.5
 docs/source/support-matrix.md | long-share | 6.8
 docs/source/support-matrix.md | ids-per-k | 6.0
 docs/source/support-matrix.md | bold-per-k | 20.0
-docs/source/testing.md | avg-sentence | 23.7
-docs/source/testing.md | long-share | 25.2
+docs/source/testing.md | avg-sentence | 23.6
+docs/source/testing.md | long-share | 25.0
 docs/source/testing.md | ids-per-k | 0.0
 docs/source/testing.md | bold-per-k | 4.9
 docs/source/upgrade-guide.md | avg-sentence | 10.4

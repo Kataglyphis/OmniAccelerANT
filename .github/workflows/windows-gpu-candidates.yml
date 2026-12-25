@@ -165,7 +165,7 @@ jobs:
       - name: Run the bundled model with ONNX Runtime CPU
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}
-        run: ./scripts/windows/Test-OnnxSelfCheck.ps1 -AppDir build/windows/x64/runner/x64-ClangCL-Windows-Release
+        run: ./scripts/windows/Test-OnnxSelfCheck.ps1 -AppDir build/windows/x64/runner/x64-ClangCL-Windows-Release -OrtProvider '${{ matrix.provider }}'
       - name: Upload unverified runner candidate
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

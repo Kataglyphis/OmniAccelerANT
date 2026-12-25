@@ -5,6 +5,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — OxidANT alone decides what a package runs on
+
+- A GPU package's device is one build value now, `KATAGLYPHIS_PACKAGE_ORT_DEVICE`. `rust_builder` hands it to Cargo on
+  Linux and Windows, and OxidANT holds the rule. The app had it in C++ twice, in `runtime_paths.cc` and `ort_device.h`.
+- A device from another package no longer ends the app. Its window names the setting and what the package takes, on both
+  systems. Linux wrote a line to the terminal, and Windows showed a box without the reason.
+- OxidANT also finds the bundle's model, ONNX Runtime and GStreamer plugins itself. A browser that the app opens no longer
+  inherits the first two paths. It gets GStreamer's only after a camera was used.
+- The checks of a finished GPU package start it without naming a device. One that lost its provider on the way through
+  the build fails now; before, it would have run on the CPU unnoticed.
+- The check of `ONNXRUNTIME_ROOT` is gone: nothing in the app compiles against ONNX Runtime since AccelerANTgine left.
+
 ### 2026-12-25 — what the website has too comes from ANThology
 
 - The three blog posts and their archive, the start-up settings, the fallback fonts' licence, the retried load and the

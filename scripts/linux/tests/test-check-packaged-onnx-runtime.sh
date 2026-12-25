@@ -17,7 +17,7 @@ if [[ ${BAD_RUNTIME:-} == mixed ]]; then printf 'calling init: /host/libonnxrunt
 STUB
 fixture_stub "$work/appimage" <<'STUB'
 [[ $# == 1 && "$1" == --onnx-check && ${APPIMAGE_EXTRACT_AND_RUN:-} == 1 ]]
-if [[ ${KATAGLYPHIS_ORT_DEVICE:-} == cuda ]]; then
+if [[ -z ${KATAGLYPHIS_ORT_DEVICE+x} ]]; then
   module="$TMPDIR/appimage_extracted_0123456789abcdef0123456789abcdef/usr/lib/omni-accelerant-nvidia/lib/libonnxruntime_providers_cuda.so"
   [[ ${BAD_CUDA:-} != outside ]] || module=/host/lib/libonnxruntime_providers_cuda.so
   echo "ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register: $module: Failed to load library $module with error: libcublasLt.so.13: cannot open shared object file: No such file or directory" >&2
@@ -32,7 +32,7 @@ STUB
 chmod +x "$work/bundle/omni_accelerant" "$work/appimage"
 touch "$work/bundle/lib/libonnxruntime.so"
 export PATH="$work/bin:$PATH" RUNNER_TEMP="$work/runner"
-export LD_LIBRARY_PATH=/host-sdk ORT_DYLIB_PATH=/host/libonnxruntime.so ONNX_ROOT=/host ORT_AMDGPU_EP_ROOT=/host/plugin-root
+export LD_LIBRARY_PATH=/host-sdk ORT_DYLIB_PATH=/host/libonnxruntime.so ONNX_ROOT=/host ORT_AMDGPU_EP_ROOT=/host/plugin-root KATAGLYPHIS_ORT_DEVICE=cpu
 bash "$check" bundle "$work/bundle"
 bash "$check" appimage "$work/appimage" omni-accelerant-nvidia
 for fault in outside malformed missing mixed; do
@@ -53,17 +53,18 @@ touch "$work/external/libonnxruntime.so"
 ln -s "$work/external" "$work/bundle/lib"
 fixture_refuses_quiet 'Escaping runtime directory accepted' bash "$check" bundle "$work/bundle"
 
-# An NVIDIA package: after the CPU run, its CUDA must be refused by a host library it does not ship.
+# An NVIDIA package: after the CPU run, a start without a device must take CUDA and be refused by a host library it does not ship.
 mkdir -p "$work/nvidia/lib"
 touch "$work/nvidia/lib/libonnxruntime.so" "$work/nvidia/lib/libonnxruntime_providers_cuda.so" "$work/nvidia/lib/libonnxruntime_providers_shared.so"
 fixture_stub "$work/nvidia/omni_accelerant" <<'STUB'
 [[ $# == 1 && "$1" == --onnx-check && ${KATAGLYPHIS_ONNX_BACKEND:-} == ort ]]
-printf '%s\n' "${KATAGLYPHIS_ORT_DEVICE:-}" >> "$DEVICES_SEEN"
-if [[ ${KATAGLYPHIS_ORT_DEVICE:-} == cuda ]]; then
+printf '%s\n' "${KATAGLYPHIS_ORT_DEVICE-unset}" >> "$DEVICES_SEEN"
+if [[ -z ${KATAGLYPHIS_ORT_DEVICE+x} ]]; then
   missing=libcublasLt.so.13
   module="$(realpath "${BASH_SOURCE[0]%/*}")/lib/libonnxruntime_providers_cuda.so"
   refused="$module: Failed to load library $module"
   case "${BAD_CUDA:-}" in
+    # A core that lost the package's device runs on the CPU.
     ran) exit 0 ;;
     silent) echo 'ONNX model inference failed: ProviderUnavailable: CUDAExecutionProvider failed to register' >&2; exit 1 ;;
     shipped) missing=libonnxruntime_providers_shared.so ;;
@@ -81,14 +82,14 @@ chmod +x "$work/nvidia/omni_accelerant"
 export DEVICES_SEEN="$work/devices"
 : > "$DEVICES_SEEN"
 bash "$check" bundle "$work/nvidia" > "$work/nvidia-bundle.log"
-[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu cuda auto ' ]] || { echo 'The NVIDIA bundle was not asked for cpu, cuda and auto' >&2; exit 1; }
+[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu unset auto ' ]] || { echo 'The NVIDIA bundle was not started with cpu, without a device and with auto' >&2; exit 1; }
 grep -Fq 'names the missing host library libcublasLt.so.13' "$work/nvidia-bundle.log"
 for fault in ran silent shipped in-tree outside; do
   fixture_refuses_quiet "NVIDIA bundle accepted a $fault CUDA refusal" env BAD_CUDA=$fault bash "$check" bundle "$work/nvidia"
 done
 fixture_refuses_quiet 'NVIDIA AppImage accepted an outside CUDA refusal' env BAD_CUDA=outside bash "$check" appimage "$work/appimage" omni-accelerant-nvidia
 
-# An AMD package: after the CPU run, the named device must be refused through the package's own plugin module and auto must run.
+# An AMD package: after the CPU run, a start without a device must be refused through the package's own plugin module and auto must run.
 # shellcheck source=scripts/linux/lib/gpu-script-common.sh
 source "$root/scripts/linux/lib/gpu-script-common.sh"
 # shellcheck source=/dev/null
@@ -105,9 +106,9 @@ STUB
 [[ $# == 1 && "$1" == --onnx-check && ${KATAGLYPHIS_ONNX_BACKEND:-} == ort ]]
 [[ -z ${LD_LIBRARY_PATH+x} && -z ${ORT_DYLIB_PATH+x} && -z ${ONNX_ROOT+x} && -z ${ORT_AMDGPU_EP_ROOT+x} ]]
 [[ "$package_kind" == bundle ]] || lib="$TMPDIR/$lib"
-printf '%s\n' "${KATAGLYPHIS_ORT_DEVICE:-}" >> "$DEVICES_SEEN"
-case "${KATAGLYPHIS_ORT_DEVICE:-}" in
-  migraphx)
+printf '%s\n' "${KATAGLYPHIS_ORT_DEVICE-unset}" >> "$DEVICES_SEEN"
+case "${KATAGLYPHIS_ORT_DEVICE-unset}" in
+  unset)
     module="$lib/libmigraphx-ep.so"
     case "${BAD_PLUGIN:-}" in
       ran) exit 0 ;;
@@ -130,19 +131,19 @@ amd_stub "$work/amd/omni_accelerant" "$work/amd/lib" bundle
 amd_stub "$work/amd.AppImage" appimage_extracted_0123456789abcdef0123456789abcdef/usr/lib/omni-accelerant-amd/lib appimage
 : > "$DEVICES_SEEN"
 bash "$check" bundle "$work/amd" > "$work/amd-bundle.log"
-[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu migraphx auto ' ]] || { echo 'The AMD bundle was not asked for cpu, migraphx and auto' >&2; exit 1; }
-grep -Fq 'refused by name through the packaged plugin module' "$work/amd-bundle.log"
+[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu unset auto ' ]] || { echo 'The AMD bundle was not started with cpu, without a device and with auto' >&2; exit 1; }
+grep -Fq 'took migraphx by itself, was refused through its own plugin module' "$work/amd-bundle.log"
 grep -Fq 'names the missing host library libmigraphx_c.so.3' "$work/amd-bundle.log"
 : > "$DEVICES_SEEN"
 bash "$check" appimage "$work/amd.AppImage" omni-accelerant-amd >/dev/null
-[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu migraphx auto ' ]] || { echo 'The AMD AppImage was not asked for cpu, migraphx and auto' >&2; exit 1; }
+[[ "$(tr '\n' ' ' < "$DEVICES_SEEN")" == 'cpu unset auto ' ]] || { echo 'The AMD AppImage was not started with cpu, without a device and with auto' >&2; exit 1; }
 for fault in ran silent outside probe absent; do
   fixture_refuses_quiet "AMD bundle accepted a $fault plugin refusal" env BAD_PLUGIN=$fault bash "$check" bundle "$work/amd"
   fixture_refuses_quiet "AMD AppImage accepted a $fault plugin refusal" env BAD_PLUGIN=$fault bash "$check" appimage "$work/amd.AppImage" omni-accelerant-amd
 done
 fixture_refuses_quiet 'AMD bundle accepted a failing auto run' env BAD_AUTO=fails bash "$check" bundle "$work/amd"
 fixture_refuses_quiet 'AMD AppImage accepted a failing auto run' env BAD_AUTO=fails bash "$check" appimage "$work/amd.AppImage" omni-accelerant-amd
-# A package without the module is asked for the CPU only: its launcher has no named device to refuse.
+# A package without the module is asked for the CPU only: it has no device of its own to refuse.
 : > "$DEVICES_SEEN"
 rm "$work/amd/lib/$GPU_AMD_PLUGIN_MODULE"
 bash "$check" bundle "$work/amd" >/dev/null
