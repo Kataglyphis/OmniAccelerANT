@@ -73,7 +73,6 @@ jobs:
           python3 scripts/linux/preflight-gpu-candidate.py --profile-contract
           python3 scripts/linux/tests/test-gpu-profile-metadata.py
           python3 scripts/linux/tests/test-profile-package-preflight.py
-          python3 scripts/linux/tests/test-gpu-profile-evidence.py
           bash scripts/linux/tests/test-clean-host-gpu-receipt.sh
           bash scripts/linux/tests/test-profile-gpu-packages.sh
       - name: Select supported GPU candidates

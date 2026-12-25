@@ -82,50 +82,6 @@ class ProfileMetadataTests(unittest.TestCase):
         (package / self.names[1]).unlink()
         self.command(META, "select", package, success=False)
 
-    def test_evidence_identity_is_bound_to_candidate_and_run(self):
-        env = self.env | {
-            "GPU_PROFILE_ARTIFACT_ID": "789",
-            "GPU_PROFILE_ARTIFACT_DIGEST": "sha256:" + "d" * 64,
-            "GPU_PROFILE_RECEIPT_SHA256": "e" * 64,
-        }
-        metadata = self.root / "evidence-identity.json"
-        candidate = self.root / "candidate-identity.json"
-        self.command(META, "create", candidate, env=env)
-        self.command(META, "evidence", metadata, env=env)
-        self.command(
-            META,
-            "resolve-evidence",
-            metadata,
-            "--candidate-metadata",
-            candidate,
-            env=env,
-        )
-        self.command(META, "resolve-evidence", metadata, env=env, success=False)
-        original = json.loads(metadata.read_text())
-        for key, value in {
-            "run_attempt": "3",
-            "artifact_id": "999",
-            "artifact_digest": "sha256:" + "a" * 64,
-            "files": [
-                self.names[0],
-                "omni-accelerant-nvidia_2_amd64.deb",
-                self.names[2],
-            ],
-            "profile_artifact_id": "0",
-            "profile_artifact_digest": "bad",
-            "receipt_sha256": "not-a-sha",
-        }.items():
-            metadata.write_text(json.dumps(original | {key: value}), encoding="utf-8")
-            self.command(
-                META,
-                "resolve-evidence",
-                metadata,
-                "--candidate-metadata",
-                candidate,
-                env=env,
-                success=False,
-            )
-
     def test_all_supported_tuples_and_forbidden_arm_rocm(self):
         for vendor, arch, deb, machine in (
             ("nvidia", "x64", "amd64", "x86_64"),

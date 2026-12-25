@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the prototype that checked GPU evidence is gone
+
+- `verify-gpu-profile-evidence.py` checked what the self-hosted GPU jobs uploaded. Those jobs are gone, and only its own
+  test still started it. The packages are proven by the [owner's receipts](docs/source/gpu-packages.md).
+- Its test and the evidence steps of `gpu-profile-metadata.py` went with it.
+
 ### 2026-12-25 — the website's lists leave the app
 
 - Four CSV lists of books, films, games and quotations, an old README of BeschleunigerBallett and eleven texts for the
