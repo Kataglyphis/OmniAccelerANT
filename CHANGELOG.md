@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the shared code at its newest state, evening
+
+- OxidANT, ANTfrastructure and ANThology move up. The browser's tokenizer is now `tokenizers` 1, and the licence list
+  follows.
+- In the browser, a chat with an own server ends after five minutes of silence, not after five minutes in all, and an
+  empty answer names the server's own reason.
+- In the browser, a server that is unreachable, refuses, falls silent or sends an over-long line now gets its own message
+  instead of "generation failed".
+
 ### 2026-12-25 — one lasting signature for the Windows installers
 
 - The MSI and the MSIX of both programs carry the project's own certificate instead of a new one per build. Whoever
