@@ -42,9 +42,10 @@ Each of these holds the Android build together. Change one only with a green And
 ### Android SDK components pinned to the image
 
 The image's SDK is read-only, so Gradle cannot install a missing component and stops with
-`The SDK directory is not writable`. The `extra` block in `android/build.gradle.kts` pins compile SDK, build tools, NDK and
-CMake to what the image carries, for our modules and the plugins'. It must stand above the `evaluationDependsOn(":app")`
-block.
+`The SDK directory is not writable`. `android/build.gradle.kts` therefore applies the hub's
+[`image-sdk.gradle`](../../third_party/ANTfrastructure/docs/addon-images.md#an-app-builds-on-the-images-sdk-parts).
+It puts our modules and the plugins' on the compile SDK, build tools, NDK and CMake the image ships, and gives
+`kataglyphisAbi` and `kataglyphisCmake` their values. The line must stand above the `evaluationDependsOn(":app")` block.
 
 ### The Android GStreamer SDK comes from the image
 

@@ -91,7 +91,7 @@ scripts/agentic-loop/prompts/executor-overlay.md | avg-sentence | 17.6
 scripts/agentic-loop/prompts/executor-overlay.md | long-share | 6.2
 scripts/agentic-loop/prompts/executor-overlay.md | ids-per-k | 0.0
 scripts/agentic-loop/prompts/executor-overlay.md | bold-per-k | 8.0
-scripts/agentic-loop/prompts/planner-overlay.md | avg-sentence | 25.8
+scripts/agentic-loop/prompts/planner-overlay.md | avg-sentence | 25.7
 scripts/agentic-loop/prompts/planner-overlay.md | long-share | 30.0
 scripts/agentic-loop/prompts/planner-overlay.md | ids-per-k | 0.0
 scripts/agentic-loop/prompts/planner-overlay.md | bold-per-k | 4.0

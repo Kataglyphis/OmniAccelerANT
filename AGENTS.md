@@ -112,7 +112,7 @@ Image, toolchains and Windows ([platforms.md](docs/source/platforms.md#build-pit
 
 - Fix an image gap in the image. Never bring back a workaround, `--gcc-toolchain` or a
   `GSTREAMER_ROOT_ANDROID` probe.
-- Pin Android SDK components to the image in `android/build.gradle.kts`; the APK is arm64-v8a only.
+- Take Android SDK versions from the hub's `image-sdk.gradle`; the APK is arm64-v8a only.
 - Build `liboxidant` with OxidANT's rustup toolchain, never a floating `stable`; keep Cargokit's local
   patches when you bump it.
 - Keep the Rust manifest path counted from the resolved plugin dir on Linux and the unresolved one on Windows.

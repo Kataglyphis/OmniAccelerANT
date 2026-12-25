@@ -40,7 +40,7 @@ flutter pub get
 # TP-W5.3: the detector, its LICENSE and NOTICE, into the APK's assets (android/app/build.gradle.kts); after the clean.
 bash third_party/OxidANT/scripts/linux/fetch-models.sh --dest build/apk-models/models
 load_android_signing
-# android-arm64 is Flutter's name for kataglyphisAbi (android/build.gradle.kts): no libapp, Rust or sqlite3 for a dropped ABI.
+# android-arm64 is Flutter's name for kataglyphisAbi (the hub's image-sdk.gradle): no libapp, Rust or sqlite3 for a dropped ABI.
 flutter build apk --"$BUILD_MODE" --target-platform android-arm64
 check_built_apk "build/app/outputs/flutter-apk/app-${BUILD_MODE}.apk" "$BUILD_MODE"
 

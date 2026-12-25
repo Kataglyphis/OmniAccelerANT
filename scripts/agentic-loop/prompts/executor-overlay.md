@@ -29,8 +29,8 @@ host-native CMake here: the host's cmake is Strawberry Perl's 3.29.2 out of
   `doc/api/` are gitignored. If `git status` shows them, leave them alone.
 - **Deliberate traps — do not "fix" them:** committed generated code under
   `lib/src/rust/`; `omniIndexedDbName` in `lib/src/db/sqlite3_storage.dart`;
-  the Android SDK pins, which live once, in `android/build.gradle.kts`'s
-  `extra` block; and the pieces AGENTS.md § 2 (What ANTfrastructure owns) marks as
+  the Android SDK versions, which `android/build.gradle.kts` takes from the hub's
+  `image-sdk.gradle`; and the pieces AGENTS.md § 2 (What ANTfrastructure owns) marks as
   deliberately not reused.
 - **Read `AGENTS.md` before editing build scripts** — § 4 lists the traps that
   each cost at least one real run.

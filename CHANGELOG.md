@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the APK takes its Android SDK from the hub
+
+- `android/build.gradle.kts` applies ANTfrastructure's `image-sdk.gradle`, which puts every module on the compile SDK,
+  build tools, NDK and CMake the image ships. The five values were typed here and had to follow the image by hand.
+
 ### 2026-12-25 — ObservANT can use the AI cores of a K3
 
 - On a SpacemiT K3 the settings page offers the device `spacemit`. It runs the model on the AI cores, where a hand build
