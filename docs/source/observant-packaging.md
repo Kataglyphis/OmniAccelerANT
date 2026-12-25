@@ -21,7 +21,9 @@ tarball. A Raspberry Pi 5 cannot emulate riscv64, because its memory pages are l
 
 Everything lives in `/opt/omni-observant`:
 
-- the producer, the GStreamer plugins it uses and NSS's crypto modules;
+- the producer, the GStreamer plugins it uses and NSS's crypto modules. `scripts/linux/observant/lib/gst-plugins.sh` names
+  the plugins, for the Raspberry Pi bundle too, and
+  [the hub's script](../../third_party/ANTfrastructure/docs/linux-package-launchers.md#gstreamer-in-a-bundle) copies them;
 - the image's ONNX Runtime, proved before packaging, and the detection model with its licence;
 - the web app with the models and ONNX Runtime Web of the hosted `/app/`, and its licence list;
 - the image's loader, glibc and libstdc++, which are newer than any current distribution's.

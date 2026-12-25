@@ -31,8 +31,9 @@ without the VC++ redist.
 
 **One folder.** `C:\Program Files\ObservANT` holds:
 - `kataglyphis_observant.exe`;
-- the DLLs it and its plugins import (the hub's `Copy-PeImportClosure`), plus the VC++
-  runtime, which a clean Windows lacks;
+- the DLLs it and its plugins import (the hub's `Copy-PeImportClosure`), plus the
+  [VC++ runtime](../../third_party/ANTfrastructure/docs/windows-package-runtime.md#the-vc-runtime), which a clean Windows
+  lacks;
 - the GStreamer plugin subset in `lib\gstreamer-1.0`, with Media Foundation and kernel
   streaming for the camera, and `openh264` as the stream's codec. **openh264 is a required
   plugin on Windows**, because the image builds no `vpx`;

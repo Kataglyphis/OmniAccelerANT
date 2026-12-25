@@ -59,8 +59,5 @@ t_case "the Windows plugin list carries no webrtcsink either: that bundle has no
 windows_plugins="${KATAGLYPHIS_REPO_ROOT}/scripts/windows/modules/WindowsCapturePlugins.Common.psm1"
 t_assert_rc 0 grep -q "'gstvideotestsrc'" "${windows_plugins}"
 t_assert_rc 1 grep -q 'gstrswebrtc' "${windows_plugins}"
-t_case "the producer bundle refuses to ship without its scanner"
-t_assert_rc 0 grep -q "gst-plugin-scanner not found in the image.*exit 1" \
-  "${KATAGLYPHIS_REPO_ROOT}/scripts/linux/observant/package-producer-bundle.sh"
 
 t_summary

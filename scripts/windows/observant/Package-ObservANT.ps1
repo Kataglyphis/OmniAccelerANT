@@ -43,7 +43,7 @@ param(
 . (Join-Path $PSScriptRoot '..\Initialize-EntryScript.ps1')
 
 $repoRoot = Get-EntryRepoRoot
-Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common',
+Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common', 'WindowsMediaRuntime.Common',
     'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppFolder.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common', 'WindowsReleaseSigning.Common')
 
 $package = 'omni-observant'
@@ -97,13 +97,8 @@ $plugins = 'coreelements', 'app', 'videoconvertscale', 'videorate', 'videofilter
 'webrtc', 'nice', 'dtls', 'srtp', 'sctp', 'rtpmanager', 'rtp', 'openh264'
 # isomp4 muxes the arrival clip; without it the service records none and says so.
 $optional = 'vpx', 'd3d11', 'isomp4'
-foreach ($name in $plugins + $optional) {
-    $dll = Join-Path $runtime "lib\gstreamer-1.0\gst$name.dll"
-    if (Test-Path -LiteralPath $dll) { Copy-Item -LiteralPath $dll -Destination $plugDir }
-    elseif ($name -in $plugins) { throw "GStreamer plugin $name is not in the image ($dll)" }
-    else { Write-Warning "optional plugin $name is not in the image" }
-}
-Copy-Item -LiteralPath (Join-Path $runtime 'libexec\gstreamer-1.0\gst-plugin-scanner.exe') -Destination $scanDir
+$null = Copy-GStreamerPlugin -Name $plugins -OptionalName $optional -Destination $plugDir -Arch $arch
+Copy-Item -LiteralPath (Get-GStreamerPluginScanner -Arch $arch) -Destination $scanDir
 
 # Before the closure: the producer loads ORT at run time, so only ORT's own imports name what it needs (msvcp140_1.dll).
 Copy-ChainOrtBeside -OnnxRoot $env:ONNX_ROOT -Destination $stage | Out-Null
@@ -114,24 +109,9 @@ $searchDirs = if ($arch -eq 'arm64') { @(Get-ProductDllSearchPath -Arch $arch) }
 $closure = Copy-PeImportClosure -Path $roots -SearchDirectory $searchDirs -Destination $stage -Arch $arch
 Write-Host "DLL closure: $($closure.Count) file(s) from $runtime\bin"
 
-# A clean Windows has no VC++ runtime, and the closure leaves System32's names to the OS.
-$vcNames = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($bin in @(Get-ChildItem $stage -Recurse -Include '*.dll', '*.exe' -File)) {
-    foreach ($name in @(Get-PeImportNames -Path $bin.FullName -IncludeDelayLoad)) {
-        if ($name -match '^(vcruntime|msvcp|concrt)\d+(_\d+)?\.dll$') { $null = $vcNames.Add($name) }
-    }
-}
-foreach ($name in $vcNames) {
-    if ($arch -eq 'arm64') {
-        # The closure took it from the arm64 redist; System32's would be x64.
-        if (-not (Test-Path -LiteralPath (Join-Path $stage $name))) { throw "arm64 VC++ runtime $name is not in the redist the closure searched" }
-        continue
-    }
-    $src = Join-Path $env:SystemRoot "System32\$name"
-    if (-not (Test-Path -LiteralPath $src)) { throw "VC++ runtime $name is imported but not in System32" }
-    Copy-Item -LiteralPath $src -Destination $stage
-}
-Write-Host "VC++ runtime: $(@($vcNames) -join ', ')"
+# A clean Windows has no VC++ runtime; on arm64 the closure above may already have taken it from the redist.
+$vcRuntime = @(Copy-MsvcRuntime -Root $stage -Arch $arch)
+Write-Host "VC++ runtime added: $($vcRuntime.Count) file(s)"
 
 $modelDir = Join-Path $stage 'models'
 if ($Model) {

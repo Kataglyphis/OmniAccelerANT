@@ -16,7 +16,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
-Import-BuildModule @('WindowsCrossBundle.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsCapturePlugins.Common')
+Import-BuildModule @('WindowsCrossBundle.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsMediaRuntime.Common', 'WindowsCapturePlugins.Common')
 # G6 and its stamp, as the x64 runner gets them; the app job re-proves the stamp on the device.
 Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtRunner.Common')
 
@@ -43,8 +43,7 @@ Copy-Item -LiteralPath $ortDll -Destination $runtime
 # The chain layout checks every PE against the target, so arm64 is named before GenAI is staged and G6 runs.
 $env:WINDOWS_TARGET_ARCH = 'arm64'
 $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $runtime
-$pluginDir = if ($env:GSTREAMER_PLUGIN_DIR) { $env:GSTREAMER_PLUGIN_DIR } else { 'C:\runtime\lib\gstreamer-1.0' }
-Copy-CapturePlugin -Source $pluginDir -Destination (Join-Path $runtime 'gstreamer-1.0')
+$null = Copy-CapturePlugin -Destination (Join-Path $runtime 'gstreamer-1.0') -Arch arm64
 
 $seeds = @(Get-ChildItem -LiteralPath $runtime -Filter '*.dll' -File -Recurse | ForEach-Object FullName)
 $added = @(Copy-PeImportClosure -Path $seeds -SearchDirectory @(Get-ProductDllSearchPath -Arch arm64) -Destination $runtime -Arch arm64)

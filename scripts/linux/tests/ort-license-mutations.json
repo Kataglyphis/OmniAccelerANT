@@ -72,6 +72,70 @@
   "why": "The Pi bundle checks its original notices."
  },
  {
+  "id": "consumer.omni-glibc-names-from-the-hub",
+  "target": "scripts/linux/lib/bundle-runtime.sh",
+  "find": "  \"${GLIBC_SONAMES[@]}\"\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-check-bundle-closure.sh",
+  "why": "Without the hub's list the closure would copy glibc into lib/ and give it a RUNPATH."
+ },
+ {
+  "id": "consumer.omni-glibc-list-unreadable",
+  "target": "scripts/linux/lib/bundle-runtime.sh",
+  "find": "glibc_sonames GLIBC_SONAMES || return 1\n",
+  "replace": "glibc_sonames GLIBC_SONAMES || true\n",
+  "test": "bash scripts/linux/tests/test-check-bundle-closure.sh",
+  "why": "With an empty list the gate would ask for glibc inside lib/, where a package must not have it."
+ },
+ {
+  "id": "consumer.observant-pi-bundle-one-plugin-list",
+  "target": "scripts/linux/observant/package-producer-bundle.sh",
+  "find": "-s -- \"${OBSERVANT_GST_PLUGINS[@]}\"",
+  "replace": "-s -- coreelements app rswebrtc webrtc dtls",
+  "test": "bash scripts/linux/tests/test-observant-gstreamer.sh",
+  "why": "The Pi bundle runs the packages' producer, so it needs their plugins: without srtp no stream is encrypted, and none runs."
+ },
+ {
+  "id": "consumer.observant-pi-bundle-nss-modules",
+  "target": "scripts/linux/observant/package-producer-bundle.sh",
+  "find": "bash /hub-scripts/06-packaging/gstreamer-bundle.sh nss --plugins /out/gstreamer-1.0 --dest /out/lib\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-observant-gstreamer.sh",
+  "why": "libsrtp2's NSS opens its modules at run time; without them a stream connects and carries no media."
+ },
+ {
+  "id": "consumer.observant-pi-launcher-own-gstreamer",
+  "target": "scripts/linux/observant/package-producer-bundle.sh",
+  "find": "printf '%s\\n' \"${gst_launch_env}\" >> \"${bundle_dir}/run.sh\"\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-observant-gstreamer.sh",
+  "why": "A launcher without the hub's lines loads the Pi's own plugins into another GStreamer."
+ },
+ {
+  "id": "consumer.observant-package-nss-modules",
+  "target": "scripts/linux/observant/package-observant.sh",
+  "find": "gst_bundle nss --plugins \"${bundle}/lib/gstreamer-1.0\" --dest \"${bundle}/lib\"\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-observant-gstreamer.sh",
+  "why": "libsrtp2's NSS opens its modules at run time; without them a stream connects and carries no media."
+ },
+ {
+  "id": "consumer.observant-package-scanner-loader",
+  "target": "scripts/linux/observant/package-observant.sh",
+  "find": " --loader \"lib/${loader}\"\n",
+  "replace": "\n",
+  "test": "bash scripts/linux/tests/test-observant-gstreamer.sh",
+  "why": "The bundled scanner needs the bundle's glibc; without the wrapper webrtcsink finds no codec."
+ },
+ {
+  "id": "consumer.observant-launcher-own-gstreamer",
+  "target": "scripts/linux/observant/package-observant.sh",
+  "find": "${gst_launch_env}\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-observant-gstreamer.sh",
+  "why": "A launcher without the hub's lines loads the host's plugins into another GStreamer."
+ },
+ {
   "id": "consumer.omni-license-verifier",
   "target": "scripts/linux/lib/flutter-package-license.sh",
   "find": "  bash \"$verifier\" \"$package\" \"${rules[@]}\"",

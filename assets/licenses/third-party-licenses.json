@@ -488,6 +488,7 @@
      "libresolv.so.2",
      "libutil.so.1",
      "libanl.so.1",
+     "libnsl.so.1",
      "libnss_*.so.2"
     ]
    },
@@ -18772,7 +18773,7 @@
  "inputs": {
   "pubspec.lock": "1c6281e176fa41f717f02fdeaddb5aea5a17e2af914abb39fc658d534efb5c97",
   "scripts/licenses/cargo-policy.json": "dfe3e9412fdbae8430b10872a4976d95f5e2caaec5c41bf439d2f5c8528ad319",
-  "scripts/licenses/native-components.json": "41084ad8d5aed49fc9525cb679c5baff86b11bee9638e96dafe8df27a5aee611",
+  "scripts/licenses/native-components.json": "92d3ce3df5b45d35c88379ce8976c7efc22c5dbb0c779d7141fea7a5f9dabb8d",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",

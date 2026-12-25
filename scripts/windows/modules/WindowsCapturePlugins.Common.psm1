@@ -1,6 +1,6 @@
 #requires -Version 7.0
 
-# GStreamer loads its plugins by name, so no import table shows a missing one: the app starts and finds no camera.
+# The camera's GStreamer plugins, one list for both Windows builds; callers import the hub's WindowsMediaRuntime.Common, which finds them.
 
 Set-StrictMode -Version Latest
 
@@ -10,14 +10,8 @@ $script:CapturePlugins = 'gstcoreelements', 'gstapp', 'gsttypefindfunctions', 'g
 
 function Copy-CapturePlugin {
     # All of them, or an error that names the missing ones before the first copy.
-    param([Parameter(Mandatory)][string] $Source, [Parameter(Mandatory)][string] $Destination)
-    # A module does not see its caller's preference, and a failed copy must stop the build too.
-    $ErrorActionPreference = 'Stop'
-    $files = @($script:CapturePlugins | ForEach-Object { Join-Path $Source "$_.dll" })
-    $missing = @($files | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) } | Split-Path -LeafBase)
-    if ($missing.Count -gt 0) { throw "GStreamer plugins missing from $Source`: $($missing -join ', ')." }
-    $null = New-Item -ItemType Directory -Force -Path $Destination
-    Copy-Item -LiteralPath $files -Destination $Destination -Force
+    param([Parameter(Mandatory)][string] $Destination, [string] $Arch = '')
+    Copy-GStreamerPlugin -Name $script:CapturePlugins -Destination $Destination -Arch $Arch
 }
 
 Export-ModuleMember -Function Copy-CapturePlugin

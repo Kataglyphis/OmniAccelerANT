@@ -40,6 +40,22 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   plugin now list the licences of their parts. ORC is BSD-2-Clause only, and libiconv LGPL-2.0-or-later.
 - The packages ship DirectML's two Microsoft texts. The web list takes four of its texts from the catalogue.
 
+### 2026-12-25 — the hub packs GStreamer and starts the local lanes
+
+- **The Raspberry Pi bundle carries the same GStreamer plugins as the ObservANT packages.** It lacked `srtp` and `rsrtp`,
+  which a stream needs, `rawparse`, which the Pi's camera needs, and the modules that NSS loads by itself.
+- Both Linux bundles of ObservANT take the plugins, the scanner, NSS and the launcher's variables from ANTfrastructure's
+  `gstreamer-bundle.sh`. A missing NSS module now stops the packaging. A host's `GST_PLUGIN_PATH_1_0`,
+  `GST_PLUGIN_SCANNER_1_0` and `GST_REGISTRY_1_0` no longer win over the bundle's own GStreamer.
+- ObservANT for Windows takes the VC++ runtime from Visual Studio's redist, no longer from the container's System32.
+- `Invoke-LinuxLane.ps1` runs what the lane's workflow file says, through ANTfrastructure's container runner, and stops at
+  whatever it cannot read there. The second list of arguments is gone, and `-CheckParity` with it.
+- The web lane runs without `--privileged`, as in CI. A parameter that the driver does not know or a lane has no flag for
+  is refused; an unknown one was ignored, and the whole lane started. `-Docs` is one of these for the web and Android lanes.
+- The licence table knows `libnsl.so.1`, which ANTfrastructure's launcher now brings with the bundled glibc. A test compares
+  the table with ANTfrastructure's list of glibc's libraries.
+- `Get-DetectorModelFile.ps1` reads the model lock through ANTfrastructure's `WindowsDataLock.Common`.
+
 ### 2026-12-25 — both MSIs come from the family's one WiX source
 
 - The app and ObservANT are packed from ANTfrastructure's MSI source with its `WindowsAppFolder.Common`. What only

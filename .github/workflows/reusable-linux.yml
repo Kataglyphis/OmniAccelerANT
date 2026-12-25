@@ -74,7 +74,7 @@ jobs:
           mounts: 'sccache:/var/cache/sccache'
           env: 'SCCACHE_CACHE_SIZE=1500M'
 
-      # --run-docs false: docs.yml builds the site. Invoke-LinuxLane.ps1 -CheckParity parses extra-args and script.
+      # --run-docs false: docs.yml builds the site. Invoke-LinuxLane.ps1 runs what extra-args and script say.
       - name: Run container
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:

@@ -208,6 +208,7 @@
      "libresolv.so.2",
      "libutil.so.1",
      "libanl.so.1",
+     "libnsl.so.1",
      "libnss_*.so.2"
     ]
    },

@@ -101,6 +101,17 @@ t_assert_fails python3 "$coverage" --platform linux "$work/linux"
 mkdir -p "$work/empty"
 t_assert_fails python3 "$coverage" --platform linux "$work/empty"
 
+t_case "every library of the hub's glibc list has an entry, as the bundled loader brings them all"
+mkdir -p "$work/glibc"
+while IFS= read -r name; do
+  case "$name" in
+    'ld-linux*.so*') for name in ld-linux-x86-64.so.2 ld-linux-aarch64.so.1; do t_fake_elf "$work/glibc/$name" 62; done ;;
+    *) t_fake_elf "$work/glibc/$name" 62 ;;
+  esac
+done < <(grep '^[^#]' "${repo}/third_party/ANTfrastructure/linux/scripts/06-packaging/glibc-sonames.txt")
+t_assert_ok test -s "$work/glibc/libc.so.6"
+t_assert_ok python3 "$coverage" --platform linux "$work/glibc"
+
 t_case 'Windows names match case-insensitively and an unknown DLL fails'
 mkdir -p "$work/windows/gstreamer-1.0"
 : > "$work/windows/OMNI_ACCELERANT.EXE"

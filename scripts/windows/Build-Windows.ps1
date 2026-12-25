@@ -62,6 +62,7 @@ Import-BuildModule @(
     'WindowsOrtRunner.Common'   # project-local: stamp the G6 proof of the runner's chain ONNX Runtime
     'WindowsGpuBuild.Common'    # project-local: fail before the build when GPU requirements are absent
     'WindowsFlutterAot.Common'  # project-local: the installed AOT snapshot matches the current kernel
+    'WindowsMediaRuntime.Common' # the image's GStreamer plugins by name
     'WindowsCapturePlugins.Common' # project-local: the camera's GStreamer plugins, all or none
 )
 # G6 and the hub's chain-ORT staging beside the exe; an older hub pin lacks them.
@@ -582,7 +583,7 @@ try {
             # No ORT-family DLL (only the next step may stage one), nor gstopencv: nothing imports it, and its OpenCV is not shipped.
             Copy-Item -Path (Join-Path $gstBin "*.dll") -Exclude @('onnxruntime*.dll', 'DirectML.dll', 'gstopencv-*.dll') -Destination $currentBuildDirFull -Force
             # gstreamer-1.0\ is the Rust side's GST_PLUGIN_PATH.
-            Copy-CapturePlugin -Source (Join-Path (Split-Path $gstBin -Parent) "lib\gstreamer-1.0") -Destination (Join-Path $currentBuildDirFull "gstreamer-1.0")
+            $null = Copy-CapturePlugin -Destination (Join-Path $currentBuildDirFull "gstreamer-1.0")
             Write-BuildLog -Context $context -Message "GStreamer core DLLs and capture plugins bundled from $gstBin"
         }
 

@@ -185,7 +185,7 @@ cd ~/cat-cam && PATH=/usr/sbin:$PATH bash scripts/linux/observant/serve.sh
 Media is WebRTC UDP, browser ↔ Zero, direct on the LAN. `--no-inference` is the next step up
 from this `gst-launch` bring-up. If the container is too heavy for the board,
 `scripts/linux/observant/package-producer-bundle.sh` exports a container-less aarch64 bundle
-(producer + pruned GStreamer + the image's glibc, ~180 MB, in `build/observant/pi-bundle/`)
+(producer + the packages' GStreamer plugins + the image's glibc, in `build/observant/pi-bundle/`)
 that runs against the host's libcamera with no container and no toolchain; `--deploy HOST`
 rsyncs it to `HOST:observant/`. Its ONNX Runtime is the image's chain copy
 (`ORT_LIB_LOCATION`), and the assembling image run ends with ANTfrastructure's G6 census over

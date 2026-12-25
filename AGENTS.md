@@ -142,7 +142,6 @@ Run every check locally first, in the family image
 | Native Linux lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1` (`-Arch arm64` needs QEMU) | CI image |
 | Any command with both sccache levels, on Linux ([standard](third_party/ANTfrastructure/docs/sccache-standard.md); a host run is refused) | `bash scripts/linux/run-in-container.sh <command>` | CI image |
 | Android or web lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -Lane android` (or `-Lane web`) | CI image |
-| Check a lane against its workflow | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -CheckParity` | host |
 | Dart gate alone | `pwsh scripts/windows/Invoke-DartChecks.ps1` | CI image |
 | Windows build | `scripts/windows/Build-Windows.ps1`, in `:winamd64` ([windows-builds.md](docs/source/windows-builds.md#build-in-the-container)) | Windows image |
 | Run a Windows build | `.\scripts\windows\Start-Windows.ps1 -Configuration x64-ClangCL-Windows-Release` | Windows host |
