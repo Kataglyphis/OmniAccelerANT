@@ -50,6 +50,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   `run-lint-gates.sh` read them there, so they no longer have to match by hand.
 - Seven steps that read the hub's Python version themselves are the hub's `setup-pinned-python` now, and the Pester job
   on Linux is the hub's. The labels of three README badges come from the hub's script.
+- `.github/actionlint.yaml` and `.github/FUNDING.yml` are gone. The hub's lint names the same two labels, and the
+  account's `.github` repository gives every repository the sponsor button.
 
 ### 2026-12-25 — one frame store for the picture on Windows and Linux
 
