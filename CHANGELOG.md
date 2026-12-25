@@ -17,6 +17,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
   screen's button and the cookie notice. `test/square_corners_test.dart` keeps the Dart side that way.
 
+### 2026-12-25 — faster answers on the K3, and a Pi 5 row
+
+- `k3-llama.sh` builds llama.cpp with two open upstream changes. After 2048 tokens of text Qwen3 4B reads 44 % faster.
+  A question to ObservANT's agent takes 13 s instead of 16 s, and all 26 answers are still right.
+- `k3_llm.py --text-before` measures the speed after a longer text.
+- `k3_load_test.py` loads the K3's AI cores for a day and stops when the live camera suffers.
+- `docs/source/camera-performance.md` compares the Pi 5 with one to four threads. Two stay the right setting.
+
 ### 2026-12-25 — the improved agent on the K3
 
 - ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes

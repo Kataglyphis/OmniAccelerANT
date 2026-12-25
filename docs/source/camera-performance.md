@@ -117,8 +117,8 @@ core (65 kB). The first Flutter frame came after 4.5 to 6.4 s on the board with 
 minute and keeps the main thread 1.9 % busy.
 
 What it says:
-- **The model is 99 % of a detection.** Two threads are the fastest setting on a Pi 5; four
-  are no faster.
+- **The model is 99 % of a detection.** Two threads are the right setting on a Pi 5; more
+  threads gain almost nothing.
 - **Every viewer costs an encoder**: webrtcsink encodes once per viewer, about 15 % of a Pi 5
   core and half a K3 core each.
 - **Plain HTTP costs 0.75 MB a visit**: Flutter loads `skwasm_heavy` (2.29 MB compressed)
@@ -130,18 +130,21 @@ What it says:
 
 ObservANT gives the model two threads on every board (`inference_threads`). So the baseline compares equal settings. It
 does not show each board's best, because a Raspberry Pi 5 has four cores and the K3 has eight X100 cores. This table
-does. All rows run DEIM-D-FINE-N on our own ONNX Runtime build. The K3 rows are from December 2026, the Pi 5 row is the
-baseline's:
+does. All rows run DEIM-D-FINE-N on our own ONNX Runtime build. They are from December 2026, except the last one, which
+is the baseline's:
 
-| Time per run | 1 thread | 2 threads | 4 threads | 7 threads | 8 threads |
-| --- | --- | --- | --- | --- | --- |
-| K3, in the service | 1026 ms | 597 ms | 358 ms | 281 ms | 297 ms |
-| K3, the model alone | 1002 ms | 579 ms | 333 ms | 244 ms | 232 ms |
-| Pi 5, the model alone | 420 ms | 258 ms | 265 ms | | |
+| Time per run | 1 thread | 2 threads | 3 threads | 4 threads | 7 threads | 8 threads |
+| --- | --- | --- | --- | --- | --- | --- |
+| K3, in the service | 1026 ms | 597 ms | | 358 ms | 281 ms | 297 ms |
+| Pi 5, in the service | 432 ms | 315 ms | 305 ms | 325 ms | | |
+| K3, the model alone | 1002 ms | 579 ms | | 333 ms | 244 ms | 232 ms |
+| Pi 5, the model alone | 420 ms | 258 ms | | 265 ms | | |
 
-- With two threads each, the Pi 5 is 1.8 times as fast in the service: 332 against 597 ms.
-- With the best setting of each, the boards are about level: 281 ms on the K3, 332 ms on the Pi 5.
-- The Pi 5 was not measured again, and its service was measured with two threads only.
+- With two threads each, the Pi 5 is 1.9 times as fast in the service: 315 against 597 ms.
+- With the best setting of each, the boards are about level: 281 ms on the K3, 305 ms on the Pi 5.
+- Two threads stay the right setting on a Pi 5. A third saves 3 % of the time and costs 20 % more processor time. A fourth
+  makes it slower.
+- The Pi 5 row is one run with release 2.3.0's service. The board's own camera ran beside it, and Home Assistant too.
 - The two builds are not equally tuned. Our riscv64 build turns on ONNX Runtime's blocked convolution kernels, as a
   part of `onnxruntime_USE_RVV`. The Arm switch, `onnxruntime_USE_ARM_NEON_NCHWC`, is off by default, and our arm64 build
   does not set it. So a Pi 5 may become faster. Nobody has measured it yet.

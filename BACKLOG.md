@@ -112,21 +112,22 @@ what the owner's goal still lacks.
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
-  after 1100 tokens and 3.5 after 2600. OxidANT can keep less of a tool's answer in the text. For Qwen3.5 2B, move
-  `k3-llama.sh` to a llama.cpp with ggml-org/llama.cpp#32194: its author measured 1.3 to 2.9 times the writing speed for
-  Qwen3.5 9B, whose head size is 256 too. Qwen3 4B has 128, where only reading got faster, by 17 %. Take #35658 too: it
-  fixes wrong answers in the same code. Both were open on 2026-12-24. Done when `k3_llm.py` measures at 0, 1024 and 2048
-  tokens of text, and `agent.sh` runs again with the new build.
-- [ ] **A viewer costs half a K3 core** (M, ★★). ObservANT encodes the video in software, once per viewer. The K3 has a video
-  unit, which the kernel offers as the V4L2 device `mvx`. It waits for hub CON375. Done when `viewer.sh` shows the lower cost.
+- [ ] **The agent reads more text than it needs** (S, ★). With the newer llama.cpp a question takes 13 s with Qwen3 4B on
+  the K3, and most of it is writing (`docs/source/k3-benchmarks.md` § *Speed after a longer text*). OxidANT can still
+  keep less of a tool's answer in the text. Done when `agent.sh` shows the same right answers in less time. When
+  llama.cpp takes #32194 and #35658, drop `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64
+  image is published with llama.cpp (hub CON372), take the programs from there.
+- [ ] **A viewer costs half a K3 core** (M, ★★). ObservANT encodes the video in software, once per viewer. The K3's video
+  unit does the same for 0.01 of a core instead of 0.74 (720p, 30 pictures per second, 2026-12-25). GStreamer's own
+  encoder element does not appear for it, and hub CON375 has the reason and the fix. Then the service's user needs the
+  group `video`. Done when `viewer.sh` shows the lower cost.
 - [b] **The K3's watts come from an uncalibrated plug** (S, ★). It shows 295 V, so only comparisons hold. Blocked on the
   owner: a second meter to calibrate it. Then the CSV files, the page and the slides need the factor.
 - [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
-  at every thread count. Only the K3 was measured that way. Done when `docs/source/camera-performance.md` § *Comparing
-  boards fairly* has a Pi 5 and a Pi 4 row from the same release. Two switches of ONNX Runtime are off in the hub's build
-  and worth a run of their own: `onnxruntime_USE_ARM_NEON_NCHWC` on a Pi 5, and `onnxruntime_USE_RVV_ZVFH` with the
-  half-precision model on the K3's X100 cores. Blocked on the owner: access to the boards.
+  at every thread count. The K3 and the Pi 5 are done. Done when `docs/source/camera-performance.md` § *Comparing boards
+  fairly* has a Pi 4 row too. Two switches of ONNX Runtime are off in the hub's build and worth a run of their own:
+  `onnxruntime_USE_ARM_NEON_NCHWC` on a Pi 5, and `onnxruntime_USE_RVV_ZVFH` with the half-precision model on the K3's
+  X100 cores (hub CON374). Blocked on the owner: access to a Pi 4.
 - [b] **A board's speed is watched only by hand** (S, ★★). `scripts/linux/observant/bench/model.sh` and
   `viewer.sh` measure a board when someone runs them, against the baseline of 2026-10-14
   (camera-streaming.md, *Measuring performance*); the one `--perf-host` baseline is a desktop's
