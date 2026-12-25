@@ -319,7 +319,8 @@ async function loopRun(message, request) {
   running.set(message.id, { abort, local: !remote });
   const by = remote ? { answered_by: 'endpoint', model: remote.model ?? null } : { answered_by: 'local' };
   try {
-    // A Stop ends the answer at once, also while its files load or never come; then nothing goes to the server.
+    // A Stop ends the answer at once, also while its files load or never come; then nothing goes to the server. While
+    // this script itself is on its way, the page does that (inference_worker_web.dart, giveUp).
     const stopped = new Promise((resolve) => { abort.signal.addEventListener('abort', () => resolve(null)); });
     const parts = await Promise.race([runParts(remote), stopped]);
     if (!parts) {

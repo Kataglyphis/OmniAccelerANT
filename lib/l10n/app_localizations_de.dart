@@ -207,6 +207,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inferenceErrorWorker => 'der Inferenz-Worker ist nicht gestartet';
 
   @override
+  String get inferenceErrorPagePart =>
+      'ein Teil dieser Seite ließ sich nicht laden';
+
+  @override
   String get inferenceErrorTimeout =>
       'der Inferenz-Worker hat nicht rechtzeitig geantwortet';
 

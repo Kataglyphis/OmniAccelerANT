@@ -38,6 +38,9 @@ class InferenceWorker {
   web.Worker? _worker;
   int _nextId = 0;
 
+  /// Whether the running worker has answered yet. Until then its own scripts may be late, or never come.
+  bool _heard = false;
+
   /// Sends [step] and returns its id. [onReply] hears each answer until the one without `done: false`; a failed worker
   /// answers with a refusal, and never before this returns.
   int send(
@@ -100,11 +103,22 @@ class InferenceWorker {
   void tell(Map<String, Object?> step) =>
       _worker?.postMessage(jsonEncode({'id': ++_nextId, ...step}).toJS);
 
+  /// Ends step [id] here with [replies] if its worker has not answered yet, as that one hears no message either. It
+  /// goes too once nothing waits for it, so that the next step gets a new one instead of the same late file.
+  void giveUp(int id, List<Map<String, Object?>> replies) {
+    if (_heard || !_listeners.containsKey(id)) return;
+    for (final reply in replies) {
+      _give(id, reply);
+    }
+    if (_listeners.isEmpty) _end('stopped', 'nothing waits for the worker');
+  }
+
   /// Ends the worker and refuses what still waits.
   void dispose() => _end('disposed', 'the page closed the worker');
 
   web.Worker _start() {
     final worker = _create();
+    _heard = false;
     worker.onmessage = ((web.MessageEvent event) => _answer(event.data)).toJS;
     // A worker whose script or import fails to load only says so here.
     worker.onerror = ((web.Event event) {
@@ -137,6 +151,7 @@ class InferenceWorker {
       return;
     }
     if (reply is! Map) return;
+    _heard = true;
     _give(reply['id'], reply.cast<String, Object?>());
     // Firefox keeps a failed import as long as its worker lives, so the next step gets a new one.
     if (reply['error'] case {'code': 'part-missing'}) {

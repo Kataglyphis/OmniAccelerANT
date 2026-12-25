@@ -56,6 +56,7 @@
   "inferenceErrorFetch": "eine Datei ließ sich nicht herunterladen",
   "inferenceErrorNotStaged": "diese Seite veröffentlicht keinen ONNX-Runtime-Build für diesen Browser",
   "inferenceErrorWorker": "der Inferenz-Worker ist nicht gestartet",
+  "inferenceErrorPagePart": "ein Teil dieser Seite ließ sich nicht laden",
   "inferenceErrorTimeout": "der Inferenz-Worker hat nicht rechtzeitig geantwortet",
   "inferenceErrorNotWeb": "sie läuft in der Browser-Version dieser App",
   "inferenceReasonUnknown": "Grund: {code}",

@@ -89,13 +89,25 @@ class WebTextEngine implements TextEngine {
   }
 
   @override
-  void cancel() => _cancel(_generating);
+  void cancel() => _cancel(_generating, const <Map<String, Object?>>[
+    {'ok': true, 'done': true, 'stop_reason': 'cancelled'},
+  ]);
 
   @override
-  void cancelAgent() => _cancel(_agentRun);
+  void cancelAgent() => _cancel(_agentRun, const <Map<String, Object?>>[
+    {
+      'done': false,
+      'event': <String, Object?>{'kind': 'done', 'finish': 'cancelled'},
+    },
+    {'ok': true, 'done': true},
+  ]);
 
-  void _cancel(int? target) {
-    if (target != null) _worker.tell({'op': 'cancel', 'target': target});
+  /// Stops the step [target]; [ended] is the worker's own answer to that, for one that cannot give it yet.
+  void _cancel(int? target, List<Map<String, Object?>> ended) {
+    if (target == null) return;
+    _worker
+      ..tell({'op': 'cancel', 'target': target})
+      ..giveUp(target, ended);
   }
 
   @override

@@ -204,6 +204,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inferenceErrorWorker => 'the inference worker did not start';
 
   @override
+  String get inferenceErrorPagePart => 'a part of this page did not load';
+
+  @override
   String get inferenceErrorTimeout =>
       'the inference worker did not answer in time';
 

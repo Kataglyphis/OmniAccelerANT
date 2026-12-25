@@ -61,6 +61,7 @@
   "inferenceErrorFetch": "a file could not be downloaded",
   "inferenceErrorNotStaged": "this site publishes no ONNX Runtime build for this browser",
   "inferenceErrorWorker": "the inference worker did not start",
+  "inferenceErrorPagePart": "a part of this page did not load",
   "inferenceErrorTimeout": "the inference worker did not answer in time",
   "inferenceErrorNotWeb": "it runs in the browser version of this app",
   "inferenceReasonUnknown": "Reason: {code}",

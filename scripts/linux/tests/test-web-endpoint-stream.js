@@ -97,6 +97,8 @@ function scenario({ base, stopAt, long, held, gone }) {
     out.ready = await ask({ op: 'cancel', target: 0 });
     await fetch('/mark/asked');
     out.full = await answer('words');
+    // Without a loop the marks below would wait for a file that nobody asks for.
+    if (!out.full.ok) return { error: `the first answer failed: ${JSON.stringify(out.full.error)}` };
     out.stopped = await answer('words', (id, parts) => { if (parts === stopAt) cancel(id); });
     out.thinking = await answer('thinking', undefined, long);
     out.loading = await answer('loading');
@@ -105,7 +107,7 @@ function scenario({ base, stopAt, long, held, gone }) {
     const slow = client(held);
     const early = slow.answer('words');
     const agent = slow.answer('words', undefined, 64, 'agent');
-    await fetch('/mark/held');
+    await Promise.race([fetch('/mark/held'), early]);
     slow.cancel(1);
     out.early = await early;
     slow.cancel(2);

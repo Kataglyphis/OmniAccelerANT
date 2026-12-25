@@ -512,6 +512,9 @@ void main() {
       apiKey: 'k',
     ), reason: 'with no model loaded, an endpoint source runs the loop there');
     expect(server.agentTools, const <TextTool>[read, act]);
+    bridge.approve('c0');
+    expect(server.decided, <String>['approve c0 - false']);
+    server.decided.clear();
     bridge.cancel();
     expect((server.agentCancels, server.cancels), (1, 0));
     unawaited(server.agent!.close());
@@ -957,21 +960,24 @@ void main() {
     expect(find.text('x.mjs'), findsOneWidget);
   });
 
-  testWidgets('any other failed load is named with its code', (tester) async {
+  testWidgets('any other failed load is worded, with its code under it', (
+    tester,
+  ) async {
     final (_, engine) = await _open(tester);
-    await tester.tap(find.text('Load model (141 MB)'));
-    await tester.pump();
-    engine.loading!.complete(
-      const TextEngineReply.refused('model-missing', 'no such model'),
-    );
-    await tester.pumpAndSettle();
-    expect(
-      find.text(
-        'The browser model is unavailable: the model is not published here',
-      ),
-      findsOneWidget,
-    );
-    expect(find.text('model-missing: no such model'), findsOneWidget);
+    for (final (code, reason) in <(String, String)>[
+      ('model-missing', 'the model is not published here'),
+      ('part-missing', 'a part of this page did not load'),
+    ]) {
+      await tester.tap(find.text('Load model (141 MB)'));
+      await tester.pump();
+      engine.loading!.complete(TextEngineReply.refused(code, 'x'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('The browser model is unavailable: $reason'),
+        findsOneWidget,
+      );
+      expect(find.text('$code: x'), findsOneWidget);
+    }
     expect(find.text('Load model (141 MB)'), findsOneWidget);
   });
 

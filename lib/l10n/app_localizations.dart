@@ -432,6 +432,12 @@ abstract class AppLocalizations {
   /// **'the inference worker did not start'**
   String get inferenceErrorWorker;
 
+  /// No description provided for @inferenceErrorPagePart.
+  ///
+  /// In en, this message translates to:
+  /// **'a part of this page did not load'**
+  String get inferenceErrorPagePart;
+
   /// No description provided for @inferenceErrorTimeout.
   ///
   /// In en, this message translates to:

@@ -1,6 +1,7 @@
 @TestOn('browser')
 library;
 
+import 'dart:async';
 import 'dart:convert';
 import 'dart:js_interop';
 
@@ -84,6 +85,11 @@ onmessage = async (event) => {
     send({ id: m.id, ok: true, done: true, stop_reason: cancelled === m.id ? 'cancelled' : 'length', completion_tokens: 3 });
   }
 };
+''';
+
+/// A worker that misses one of its files.
+const String _broken = '''
+onmessage = (event) => postMessage(JSON.stringify({ id: JSON.parse(event.data).id, ok: false, done: true, error: { code: 'part-missing', message: 'x.mjs' } }));
 ''';
 
 const _options = TextOptions(
@@ -200,7 +206,13 @@ void main() {
   });
 
   test('cancel names the running generate, which ends cancelled; the next answer is read as usual', () async {
-    final engine = WebTextEngine(createWorker: _worker(_fake));
+    var made = 0;
+    final engine = WebTextEngine(
+      createWorker: () {
+        made++;
+        return _worker(_fake)();
+      },
+    );
     addTearDown(engine.dispose);
     final events = <TextEvent>[];
     final done = engine.generate(_messages, _options).forEach((e) {
@@ -216,6 +228,7 @@ void main() {
     final next = await engine.generate(_messages, _options).toList();
     expect(next, hasLength(4));
     expect(next.last.finishReason, TextFinishReason.length);
+    expect(made, 1, reason: 'a worker that answers keeps its loaded model');
   });
 
   test('a chat answer and an agent run stop each on its own', () async {
@@ -257,14 +270,37 @@ void main() {
     ]);
   });
 
+  test('a Stop ends a step whose worker never came, and the next question gets a new worker', () async {
+    const silent = 'onmessage = () => {};';
+    final workers = <String>[_fake, silent, silent, _broken];
+    final engine = WebTextEngine(
+      createWorker: () => _worker(workers.removeLast())(),
+    );
+    addTearDown(engine.dispose);
+    // The first one answered, which says nothing about the second.
+    await engine.generate(_messages, _options).drain<void>();
+    final answer = engine.generate(_messages, _options).toList();
+    var answered = false;
+    unawaited(answer.then((_) => answered = true));
+    final run = engine.runAgent(_messages, const <TextTool>[], _budget);
+    final events = run.toList();
+    engine.cancelAgent();
+    expect((await events).single.finish, 'cancelled');
+    expect(answered, isFalse, reason: "the agent's Stop is not the chat's");
+    engine.cancel();
+    expect((await answer).single.finishReason, TextFinishReason.cancelled);
+    final again = engine.generate(_messages, _options).toList();
+    engine.cancel();
+    expect((await again).single.finishReason, TextFinishReason.cancelled);
+    final next = await engine.generate(_messages, _options).toList();
+    expect(next.last.finishReason, TextFinishReason.length);
+    expect(workers, isEmpty);
+  });
+
   test('a file that did not arrive fails the answer, and the next question gets a new worker', () async {
     var made = 0;
-    final broken = _worker('''
-onmessage = (event) => postMessage(JSON.stringify({ id: JSON.parse(event.data).id, ok: false, done: true, error: { code: 'part-missing', message: 'x.mjs' } }));
-''');
-    final working = _worker(_fake);
     final engine = WebTextEngine(
-      createWorker: () => made++ == 0 ? broken() : working(),
+      createWorker: () => _worker(made++ == 0 ? _broken : _fake)(),
     );
     addTearDown(engine.dispose);
     final failed = await engine.generate(_messages, _options).toList();
