@@ -20,9 +20,9 @@ Describe 'Install-PinnedWix' {
             }
             return [pscustomobject]@{ Dir = $dir; Wix = (Join-Path $dir 'wix'); Log = (Join-Path $dir 'calls.log'); JobEnv = (Join-Path $dir 'job.env') }
         }
-        function Invoke-Case([object] $Case, [string] $WixVersion = $null) {
+        function Invoke-Case([object] $Case, [string] $WixVersion = $null, [string] $UiVersion = $null) {
             $path = (Join-Path $Case.Dir 'dotnet') + [IO.Path]::PathSeparator + $env:PATH
-            Invoke-WithEnv @{ PATH = $path; FAKE_LOG = $Case.Log; GITHUB_ENV = $Case.JobEnv; WIX_VERSION = $WixVersion; WIX_UI_EXT_VERSION = $null } {
+            Invoke-WithEnv @{ PATH = $path; FAKE_LOG = $Case.Log; GITHUB_ENV = $Case.JobEnv; WIX_VERSION = $WixVersion; WIX_UI_EXT_VERSION = $UiVersion } {
                 & (Join-Path $PSScriptRoot '..\Install-PinnedWix.ps1') -Destination $Case.Wix
             }
         }
@@ -37,6 +37,15 @@ Describe 'Install-PinnedWix' {
             "wix extension add --global WixToolset.UI.wixext/$(Get-Pin 'WIX_UI_EXT_VERSION')"
         )
         Get-Content -LiteralPath $case.JobEnv | Should -Be "WIX=$($case.Wix)"
+    }
+
+    It 'takes the UI extension''s version from a pin of its own' {
+        $case = New-Case
+        Invoke-Case $case -UiVersion '7.9.9'
+        @(Get-Content -LiteralPath $case.Log)[0, 2] | Should -Be @(
+            "dotnet tool install --tool-path $($case.Wix) wix --version $(Get-Pin 'WIX_VERSION')"
+            'wix extension add --global WixToolset.UI.wixext/7.9.9'
+        )
     }
 
     It 'installs nothing when the pin is a major whose EULA nobody accepted' {

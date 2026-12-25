@@ -68,6 +68,12 @@ Describe 'WindowsCapturePlugins.Common' {
         { Invoke-BundleStep $root } | Should -Throw $Message
     }
 
+    It 'ends the x64 build when that step fails' {
+        $switches = @($script:step[0].CommandElements | Where-Object { $_ -is [System.Management.Automation.Language.CommandParameterAst] } | ForEach-Object ParameterName)
+        $switches | Should -Contain 'Critical'
+        $switches | Should -Not -Contain 'AllowFailure'
+    }
+
     It 'holds the only plugin list of <File>' -ForEach @(@{ File = 'Build-Windows.ps1' }, @{ File = 'Build-WindowsArm64Natives.ps1' }) {
         $ast = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot "..\$File")
         @(Get-TestAstCommands -Ast $ast -Name 'Copy-CapturePlugin').Count | Should -Be 1
