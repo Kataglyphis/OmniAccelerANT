@@ -21,6 +21,9 @@ promotion finds the receipt.
 --work is a new directory (default ~/.cache/omni-gpu-receipts/RUN-ATTEMPT-linux-VENDOR);
 its evidence/ keeps the profiles and parity outputs.
 GH_REPO overrides the repository (default Kataglyphis/OmniAccelerANT).
+
+Under WSL the packages run in the family image. GPU_CUDA_LIBS then names a
+folder with CUDA's and cuDNN's libraries, copied out of the :latest-nvidia image.
 EOF
 }
 
@@ -52,6 +55,12 @@ read -r _ _ provider <<< "$facts"
 for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do
   command -v "$tool" >/dev/null || gpu_die 1 "Required tool missing: $tool"
 done
+cuda_libs=''
+if [[ -e /dev/dxg ]]; then
+  cuda_libs=$(realpath -e "${GPU_CUDA_LIBS:-/nonexistent}" 2>/dev/null) ||
+    gpu_die 1 'Under WSL, GPU_CUDA_LIBS must name a folder with the libraries of CUDA and cuDNN'
+  engine=$(command -v nerdctl || command -v docker) || gpu_die 1 'Required tool missing: nerdctl or docker'
+fi
 repository=${GH_REPO:-Kataglyphis/OmniAccelerANT}
 repo=$(cd "$GPU_SCRIPT_DIR/../.." && pwd)
 
@@ -89,9 +98,18 @@ gh api "repos/$repository/actions/artifacts/$artifact_id/zip" > "$root/archive/c
 [[ "$(sha256sum "$root/archive/candidate.zip" | cut -d' ' -f1)" == "${artifact_digest#sha256:}" ]] ||
   gpu_die 1 'The downloaded archive does not match the artifact digest'
 
-GPU_REPOSITORY=$repository GPU_REVISION=$sha GPU_RUN_ID=$run_id GPU_RUN_ATTEMPT=$attempt \
-  GPU_ARTIFACT_ID=$artifact_id GPU_ARTIFACT_DIGEST=$artifact_digest GPU_ARTIFACT_FILES=$files \
-  bash "$GPU_SCRIPT_DIR/gpu-receipt-profile.sh" "$root" "$vendor" x64 "$provider"
+export GPU_REPOSITORY=$repository GPU_REVISION=$sha GPU_RUN_ID=$run_id GPU_RUN_ATTEMPT=$attempt
+export GPU_ARTIFACT_ID=$artifact_id GPU_ARTIFACT_DIGEST=$artifact_digest GPU_ARTIFACT_FILES=$files
+profile=(bash "$GPU_SCRIPT_DIR/gpu-receipt-profile.sh" "$root" "$vendor" x64 "$provider")
+if [[ -n "$cuda_libs" ]]; then
+  image=$(bash "$repo/third_party/ANTfrastructure/linux/scripts/ci-image-ref.sh")
+  # The checkout and the work folder keep their paths, so the receipt's evidence reads the same as on a native host.
+  container=("$engine" run --rm --user 0 --device /dev/dxg -v /usr/lib/wsl:/usr/lib/wsl:ro -v "$cuda_libs:/cuda:ro"
+    -v "$repo:$repo:ro" -v "$root:$root" -w "$repo" -e LD_LIBRARY_PATH=/cuda:/usr/lib/wsl/lib)
+  for name in GPU_{REPOSITORY,REVISION,RUN_ID,RUN_ATTEMPT,ARTIFACT_ID,ARTIFACT_DIGEST,ARTIFACT_FILES,VENDOR,ARCH}; do container+=(-e "$name"); done
+  profile=("${container[@]}" "$image" "${profile[@]}")
+fi
+"${profile[@]}"
 receipt="$root/evidence/receipt.json" results="$root/evidence/results.json"
 python3 -I "$GPU_SCRIPT_DIR/check-gpu-hand-receipt.py" "$receipt" --tuple "linux-$vendor-x64" --run-id "$run_id" \
   --repository "$repository" --results "$results" >/dev/null
