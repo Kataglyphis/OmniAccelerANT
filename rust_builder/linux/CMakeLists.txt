@@ -20,7 +20,7 @@ apply_cargokit(
   oxidant
   "")
 
-# ort dlopens ORT, so no ELF dependency bundles it. See docs/source/camera-streaming.md § Relocatable Linux bundles
+# ort dlopens ORT, so no ELF dependency bundles it. See docs/source/camera-native.md § Relocatable Linux bundles
 set(oxidant_extra_bundled_libraries "")
 if(DEFINED ENV{ORT_LIB_LOCATION}
    AND NOT

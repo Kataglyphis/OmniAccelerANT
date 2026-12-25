@@ -1,4 +1,4 @@
-// Keeps integration_test/performance_test.dart's frame timings in out/perf/frontend.json for ANTfrastructure's frontend-perf-report.py.
+// Keeps integration_test/performance_test.dart's frame timings in out/perf/frontend.json for ANTfrastructure's bench-history.py (flutter-frame).
 import 'dart:convert';
 import 'dart:io';
 

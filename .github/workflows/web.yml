@@ -85,7 +85,7 @@ jobs:
           retention-days: 1
           if-no-files-found: error
 
-  # The installable ObservANT (docs/source/camera-streaming.md § The ObservANT package) around this run's web build.
+  # The installable ObservANT (docs/source/observant-packaging.md) around this run's web build.
   observant:
     name: ObservANT package (${{ matrix.arch }})
     needs: build
@@ -167,7 +167,7 @@ jobs:
             bash /workspace/scripts/linux/observant/test-observant-fixture-lock.sh
             /workspace/build/observant-web
 
-  # The Windows ObservANT (docs/source/camera-streaming.md § The Windows ObservANT): the MSI around this run's web build, installed in :winamd64.
+  # The Windows ObservANT (docs/source/observant-windows.md): the MSI around this run's web build, installed in :winamd64.
   observant-windows:
     name: ObservANT package (windows x64)
     needs: build

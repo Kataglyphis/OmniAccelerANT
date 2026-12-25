@@ -164,8 +164,8 @@ Windows and a Linux host are in
   hand on a Raspberry Pi (camera-native.md § *Relocatable Linux bundles*).
 - The frame timings run on Linux x64 alone: a profile build costs minutes, and one arch is enough
   to see the Dart side get slower. `reusable-linux.yml` keeps the default branch's last 20
-  `out/perf/frontend.json` in `.perf-baseline/` and writes the comparison with their median into
-  the run's summary (thresholds: § *Rules that keep a green run honest*).
+  results as `bench-history-frontend-perf-x64` artifacts. The run's summary compares with their median
+  (thresholds: § *Rules that keep a green run honest*).
 - The webcam frame test runs on Linux and Windows: both plugins answer `hasPushedFrame`. Windows builds one
   integration app per target, so `desktop_test.dart` runs `simple_test.dart` and the frame test in it.
 - The release lane's `detect check` gate follows the launch smoke: the packaged app must find two
@@ -204,7 +204,7 @@ xvfb-run -a flutter test integration_test/simple_test.dart -d linux
 # Frame timings in profile mode, and where a slow frame spends its time.
 xvfb-run -a flutter drive --profile -d linux --driver=test_driver/perf_driver.dart \
   --target=integration_test/performance_test.dart
-python3 third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/frontend-perf-report.py out/perf/frontend.json
+python3 third_party/ANTfrastructure/linux/scripts/bench-history.py report --format flutter-frame --result out/perf/frontend.json
 
 # Rust, as CI runs it (fetches the model, demands GPU, model and GStreamer), in :latest:
 (cd third_party/OxidANT && bash scripts/linux/ci-container-steps.sh test)

@@ -7,7 +7,7 @@
     GStreamer plugins import (VC++ runtime included), the plugin subset in lib\gstreamer-1.0, the plugin scanner,
     the chain ONNX Runtime (proved by the hub's G6 census), the model and the web build. The exe finds all of it
     beside itself (OxidANT's install.rs). The MSI installs it per machine and starts it at every logon through
-    the Startup folder; docs/source/camera-streaming.md § The Windows ObservANT has the rest.
+    the Startup folder; docs/source/observant-windows.md has the rest.
 .PARAMETER WebRoot
     The Flutter web build (the web lane's build\web). Required.
 .PARAMETER Model
