@@ -339,7 +339,7 @@ class WebcamStreamConfig {
   final String modelPath;
   final double scoreThreshold;
 
-  /// An `inference_devices` name, or `auto`: the package's `KATAGLYPHIS_ORT_DEVICE` when set, else DirectML
+  /// An `inference_devices` name, or `auto`: `KATAGLYPHIS_ORT_DEVICE` when set, else the package's device, else DirectML
   /// falling back to the CPU on Windows and the CPU elsewhere. A named device that cannot load fails the start.
   final String device;
 
