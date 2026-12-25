@@ -48,7 +48,7 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
 
    | Machine | System | Command |
    | --- | --- | --- |
-   | RTX 2080 | Linux, native | `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia` |
+   | RTX 2080 | Linux, native or WSL | `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia` |
    | RTX 2080 | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia` |
    | RX 9070 XT | Linux, native | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
    | RX 9070 XT | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N` |
@@ -63,7 +63,8 @@ through the plugin's texture, and the small GenAI model decodes a text. Then it 
 text is expected on the CPU, with the reason recorded.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
-and the `render` and `video` groups, never WSL
+and the `render` and `video` groups. AMD needs native Linux: its card hangs under WSL. NVIDIA may run in the
+`:latest` container under WSL (owner, 2026-12-25)
 ([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)). It also needs at least
 15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes about six minutes per format.
 

@@ -71,7 +71,7 @@ if (Test-Path -LiteralPath $plugin -PathType Leaf) {
     $code = Invoke-AppCheck @('--onnx-check') -Device 'cuda'
     if ($code -eq 0) { throw 'cuda ran although PATH has no CUDA.' }
     # Loading the provider the old way names no path, and fails on a real card as well.
-    if ($script:said -notmatch ('failed to register: ' + [regex]::Escape($plugin) + ': ')) {
+    if ($script:said -notmatch ('failed to register: (\\\\\?\\)?' + [regex]::Escape($plugin) + ': ')) {
         throw "cuda was not refused at the registration of the package's plugin $plugin."
     }
     Write-Host 'Without CUDA on PATH the package refused cuda by naming its own plugin.'

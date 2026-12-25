@@ -8,8 +8,8 @@ usage() {
   cat <<'EOF'
 usage: gpu-hand-receipt.sh RUN_ID nvidia|amd [--selection all] [--scope default] [--work DIR] [--no-submit]
 
-Run from a checkout at the run's commit, on the machine with that vendor's GPU,
-booted into Linux (not WSL). It downloads the run's candidate (release.yml, or
+Run from a checkout at the run's commit, on the machine with that vendor's GPU.
+amd needs native Linux; nvidia may also run under WSL. It downloads the run's candidate (release.yml, or
 linux-gpu-candidates.yml with verify-gpu), checks the archive digest and the
 clean-host receipt, runs profile-gpu-packages.sh on the tar, DEB and AppImage
 with the CPU and the GPU, runs the webcam test pattern and a GenAI decode on
@@ -46,6 +46,8 @@ done
 [[ "$run_id" =~ ^[1-9][0-9]{0,19}$ ]] || gpu_die 2 'RUN_ID must be a workflow run id'
 [[ "$selection" =~ ^[a-z0-9-]{1,32}$ && "$scope" =~ ^[a-z][a-z0-9-]{0,31}$ ]] || gpu_die 2 'Invalid --selection or --scope'
 facts=$(gpu_target_facts "$vendor" x64) || exit 2
+# An RX 9070 XT hangs at its first HIP copy under WSL (hub CON202), so the run would never end.
+[[ "$vendor" != amd || ! -e /dev/dxg ]] || gpu_die 1 'amd needs native Linux: the card hangs under WSL'
 read -r _ _ provider <<< "$facts"
 for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do
   command -v "$tool" >/dev/null || gpu_die 1 "Required tool missing: $tool"
