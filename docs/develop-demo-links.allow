@@ -3,11 +3,14 @@
 # Format: verify_site_links.py --print-keys lines. Two-way: a key that resolves now is STALE; delete it.
 missing	develop/app/css/brand.css
 missing	develop/app/css/cookie.css
+missing	develop/app/css/page-notice.css
 missing	develop/app/favicon.png
 missing	develop/app/flutter_bootstrap.js
 missing	develop/app/icons/Icon-192.png
+missing	develop/app/javascript/browser-check.js
 missing	develop/app/javascript/cookies.js
 missing	develop/app/javascript/init.js
+missing	develop/app/javascript/offline.js
 missing	develop/app/javascript/sky-compass.js
 missing	develop/app/javascript/utils.js
 missing	develop/app/manifest.json

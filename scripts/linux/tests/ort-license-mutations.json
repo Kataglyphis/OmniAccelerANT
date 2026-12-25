@@ -822,5 +822,21 @@
   "replace": "",
   "test": "bash scripts/linux/tests/test-elf-hardening.sh",
   "why": "The lane graded only the plugin's hardening, and the program shipped without BIND_NOW and a stack protector."
+ },
+ {
+  "id": "consumer.omni-spacemit-notices",
+  "target": "scripts/linux/observant/lib/spacemit-plugin.sh",
+  "find": "  stage_plugin_ep_notices \"${root}\" \"${bundle}/licenses/onnxruntime-ep-spacemit\"",
+  "replace": "  :",
+  "test": "bash scripts/linux/tests/test-observant-spacemit-plugin.sh",
+  "why": "The package would hand on SpacemiT's libraries without their licence texts."
+ },
+ {
+  "id": "consumer.omni-spacemit-staged",
+  "target": "scripts/linux/observant/package-observant.sh",
+  "find": "omni_stage_spacemit_plugin \"${bundle}\"\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-observant-spacemit-plugin.sh",
+  "why": "The riscv64 package would list the device spacemit and never load it."
  }
 ]
