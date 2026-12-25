@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — Renovate's report runs on Linux again
+
+- `scripts/linux/renovate-local.sh` is the hub's own wrapper now. The old one did not name the repository, so the report
+  stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script.
+
 ### 2026-12-24 — the app wears the kataglyphis-theme
 
 - The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
