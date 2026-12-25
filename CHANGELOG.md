@@ -12,6 +12,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Windows still warns about an unknown publisher, because the certificate is self-signed.
 - On `main` a build without the certificate fails, and so does one with another certificate.
 
+### 2026-12-25 — one file rehearses the test on a graphics card
+
+- `gpu-rehearsal.sh` and `Invoke-GpuRehearsal.ps1` try a run's GPU packages on any host, over SSH too, and file nothing.
+  They check the tools and the disk, fetch the run's own scripts and pick the right card.
+- The AMD Windows packages passed on an RX 9070 XT: the detector from MSI and MSIX, the
+  webcam path and text ran on the card.
+
 ### 2026-12-25 — ObservANT can use the AI cores of a K3
 
 - On a SpacemiT K3 the settings page offers the device `spacemit`. It runs the model on the AI cores, where a hand build
