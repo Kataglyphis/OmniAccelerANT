@@ -547,6 +547,16 @@ The owner picked these four on 2026-12-24.
   and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
   in a test. Blocked on the 2.3.0 release.
 
+Found while testing 2.3.0:
+
+- [b] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
+  an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
+  compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
+  Blocked on the 2.3.0 release.
+- [b] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
+  `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
+  both call OxidANT and their tests still pass. Blocked on the 2.3.0 release.
+
 ## Ideas, for the owner to pick
 
 - **An NPU as a device** (L, ★★): the list already has a place for one. Snapdragon X through QNN is TP-W11.1; Intel and
