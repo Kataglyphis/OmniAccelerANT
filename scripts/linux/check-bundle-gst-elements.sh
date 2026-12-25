@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every pipeline element must load from the bundle's own plugins, as the app loads them. See docs/source/camera-streaming.md § Relocatable Linux bundles
+# Every pipeline element must load from the bundle's own plugins, as the app loads them. See docs/source/camera-native.md § Relocatable Linux bundles
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

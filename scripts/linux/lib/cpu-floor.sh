@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The amd64 packages' x86-64-v3 floor for this app's own clang and Rust code; sourced, sets no shell options. See docs/source/camera-streaming.md § The amd64 CPU floor
+# The amd64 packages' x86-64-v3 floor for this app's own clang and Rust code; sourced, sets no shell options. See docs/source/camera-native.md § The amd64 CPU floor
 
 OMNI_AMD64_MARCH='-march=x86-64-v3'
 OMNI_AMD64_RUST_CPU='-C target-cpu=x86-64-v3'

@@ -18,42 +18,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aboutme => 'Über mich';
 
   @override
-  String get quotations => 'Zitate';
-
-  @override
-  String get books => 'Bücher';
-
-  @override
-  String get games => 'Spiele';
-
-  @override
-  String get gamesDescription =>
-      'Bemerkenswerte Spiele und was es zu wissen gibt';
-
-  @override
-  String get booksDescription => 'Lesenswerte Bücher';
-
-  @override
-  String get films => 'Filme';
-
-  @override
-  String get filmsDescription => 'Sehenswerte Filme';
-
-  @override
-  String get data => 'Data';
-
-  @override
   String get stream => 'Stream';
-
-  @override
-  String get quotationsDescription =>
-      'Sammlung verschiedener Zitate, die mich inspirieren oder über die ich einfach lachen kann';
-
-  @override
-  String get aiPlayground => 'KI Spielwiese';
-
-  @override
-  String get renderingPlayground => 'Rendering Spielwiese';
 
   @override
   String get imageDetectionNativeHint =>

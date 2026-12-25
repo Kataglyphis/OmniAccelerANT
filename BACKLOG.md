@@ -27,7 +27,7 @@ what the owner's goal still lacks.
   Done when `/healthz` names it there and a browser plays it.
 - [b] **A real cat's arrival on the owner's phone, picture first and video after.** Since
   2026-10-12 the test Pi's ObservANT posts to the owner's Home Assistant, whose automation
-  (`docs/source/camera-streaming.md`, *A phone notification with the picture*) sends
+  (`docs/source/observant-alerts.md`, *Home Assistant*) sends
   arrivals at 0.45 or more to the phone with `/arrival.jpg`, and updates that notification
   with a tap to `/arrival.mp4?t=` once the clip's event comes. Test arrivals posted to that
   webhook reached the phone; the service's own arrival and clip POSTs are proven against
@@ -71,7 +71,7 @@ what the owner's goal still lacks.
       recorded clip has been shown on Windows.
   - **The web build as Linux ships it** (2026-10-17): `Package-ObservANT.ps1` cuts the same
     renderers and maps, and on x64 runs `--precompress`, which `Test-ObservANTWindows.ps1` checks
-    (camera-streaming.md, *The Windows ObservANT*). `web.yml` has run it since (2.2.1's release
+    (observant-windows.md). `web.yml` has run it since (2.2.1's release
     round, 2026-10-18); open: `.gz` files for arm64, whose producer cannot run on the amd64
     packaging host.
   - **arm64 ships too** (2026-10-16): cross-built in `:winarm64`, its MSI installed and tested on
@@ -131,10 +131,10 @@ what the owner's goal still lacks.
   X100 cores (hub CON374). Blocked on the owner: access to a Pi 4.
 - [b] **A board's speed is watched only by hand** (S, ★★). `scripts/linux/observant/bench/model.sh` and
   `viewer.sh` measure a board when someone runs them, against the baseline of 2026-10-14
-  (camera-streaming.md, *Measuring performance*); the one `--perf-host` baseline is a desktop's
+  (camera-performance.md); the one `--perf-host` baseline is a desktop's
   (`perf/baseline-amd-ryzen-9-5950x-16-core-processor.json`). The boards report `stats.model_ms`,
   `capture_fps` and `cpu_percent` in `/healthz`, and nothing keeps them over time. First step: the 21:00
-  summary (camera-streaming.md, *At 21:00 a summary*) carries the day's median `model_ms` beside the
+  summary (observant-alerts.md, *More that works*) carries the day's median `model_ms` beside the
   visits. That shows a slow release after the boards took it; it is no gate. No budget is set, as none
   was measured. Blocked on the owner: the summary runs in the owner's Home Assistant. The size is this
   step's; the audit's wider finding is L and lives in the other repos. Audit 2026-11-12.
@@ -449,7 +449,7 @@ Owned elsewhere:
 - [b] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
   for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
   `libmigraphx-ep.so` beside the CPU core, and OxidANT a8fa8d5 registers it as `MIGraphX`
-  (`docs/source/camera-streaming.md`, Linux GPU build selection). **Off the card, done 2026-11-20:** the
+  (`docs/source/camera-native.md`, *Linux GPU build selection*). **Off the card, done 2026-11-20:** the
   `linux-gpu-candidates.yml` run 44719507853 with `gpu-tuple: amd-x64` passed all four steps below; on the hosted
   runner without a card the tar, the DEB and the AppImage each refused `migraphx` by name with `ProviderUnavailable:
   MIGraphX failed to register: <the package's module>` and ran `auto` on the CPU, with no crash and no HIP wait. The
@@ -508,7 +508,7 @@ CON294.
   with a clip encode, and one reached the phone. Since 2026-10-14 two fixes are in place:
   a detection starts a visit only where something moved in the last 10 s, and the Camera
   page's "Not a cat" makes ObservANT ignore a boxed spot for good
-  (`docs/source/camera-streaming.md`, *Detection, visits and /healthz* and the Camera page).
+  (`docs/source/observant.md`, *Detection, visits and /healthz* and the Camera page).
   - 2026-10-14 by 09:30: one rack visit (09:09, score 0.36, 172 s, as morning light or a
     hand on the laundry moved near it), against 33 by noon on 2026-10-12. Motion alone
     narrows it; the spot needs "Not a cat" once, which the owner presses on the Camera page

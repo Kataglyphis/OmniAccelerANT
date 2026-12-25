@@ -25,10 +25,10 @@ only stable values are gated, and a run the report failed never joins the histor
   frames of the app's start, three rounds through every tab, resizes across both layout
   breakpoints, and a playground answer streamed by a fake `TextClient` at about 60 pieces a
   second beside three earlier Markdown answers (`playground_streaming`); the driver keeps them in `out/perf/frontend.json`, and
-  ANTfrastructure's `frontend-perf-report.py` makes the table (frames, build and raster time on
+  ANTfrastructure's `bench-history.py` makes the table (frames, build and raster time on
   average, at the 90th percentile and at worst, missed build budgets). The native lane runs it
   under Xvfb on x64 (`run_frontend_performance`); the hub's `frontend-perf-report` action keeps
-  the default branch's last 20 results in `.perf-baseline/`. Gated: the average and the 90th-percentile
+  the default branch's last 20 results as artifacts. Gated: the average and the 90th-percentile
   build time; the worst frame is one frame and only warns.
 
 **When a frame is slow, find what it builds.** The report says *that* a scenario got slower; a
@@ -197,6 +197,10 @@ the first 500 pictures of its validation set. The last row is the same model on 
 | deim-32bit | A100 | 46.8 | 86.2 |
 | deim-16bit | A100 | 46.7 | 85.5 |
 | deim-32bit | PC | 46.8 | 86.2 |
+
+Every accuracy on this page comes from pictures that Pillow scaled with its bilinear filter. The detector in our
+packages takes the [nearest pixel](camera-streaming.md#the-detection-model) instead. So the numbers compare the cores,
+and the packages' own accuracy can differ. That difference is not measured.
 
 ### Repeat the benchmark
 

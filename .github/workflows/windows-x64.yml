@@ -153,29 +153,15 @@ jobs:
         with:
           dotnet-version: '11.0.x'
 
-      # WiX 7.0.0, as the image pins it (the hub's Install-ScoopTools.ps1); the owner accepted wix7's EULA on 2026-10-01.
       - name: WiX for the installers
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $wix = Join-Path $env:RUNNER_TEMP 'wix'
-          dotnet tool install --tool-path $wix wix --version 7.0.0
-          & (Join-Path $wix 'wix.exe') eula accept wix7
-          & (Join-Path $wix 'wix.exe') extension add --global WixToolset.UI.wixext/7.0.0
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "WIX=$wix"
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: ./scripts/windows/Install-PinnedWix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
 
       # The native-license gate runs `python`, which on this host is only the Store alias.
-      - name: Read the pinned Python
-        id: python
-        working-directory: ${{ steps.prep.outputs.workspace }}
-        run: |
-          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
-          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
-
       - name: Python for the license gates
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: Kataglyphis/ANTfrastructure/.github/actions/setup-pinned-python@develop
         with:
-          python-version: ${{ steps.python.outputs.version }}
+          versions-env: ${{ steps.prep.outputs.workspace }}/third_party/ANTfrastructure/linux/scripts/01-core/versions.env
 
       - name: Package the app (MSI, MSIX)
         working-directory: ${{ steps.prep.outputs.workspace }}
@@ -275,18 +261,10 @@ jobs:
           & third_party\ANTfrastructure\windows\scripts\host\Install-PinnedFlutter.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'flutter')
 
       # The text test's models come from two standard-library scripts; `python` is otherwise only the Store alias.
-      - name: Read the pinned Python (text models)
-        id: python-text
-        working-directory: ${{ steps.prep.outputs.workspace }}
-        run: |
-          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
-          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
-
       - name: Python for the text models
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: Kataglyphis/ANTfrastructure/.github/actions/setup-pinned-python@develop
         with:
-          python-version: ${{ steps.python-text.outputs.version }}
+          versions-env: ${{ steps.prep.outputs.workspace }}/third_party/ANTfrastructure/linux/scripts/01-core/versions.env
 
       # flutter test -d windows would build with MSVC; drive the clang-cl app the container built instead.
       - name: Integration test (x64)
@@ -322,17 +300,10 @@ jobs:
           submodules: true
 
       # A bare runner's `python` may be the Store alias, so the suite runs on the hub's pinned interpreter.
-      - name: Read the pinned Python
-        id: python
-        run: |
-          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
-          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
-
       - name: Python for the provider selection suite
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: Kataglyphis/ANTfrastructure/.github/actions/setup-pinned-python@develop
         with:
-          python-version: ${{ steps.python.outputs.version }}
+          versions-env: third_party/ANTfrastructure/linux/scripts/01-core/versions.env
 
       # The runner's gcc and Ninja compile the provider header and CMake definitions; nothing else runs this suite.
       - name: Windows provider selection (test-ort-device.py)

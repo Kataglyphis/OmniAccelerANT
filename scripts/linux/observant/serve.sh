@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# HTTPS (or --http) + COOP/COEP front proxying /webrtc-ws. See docs/source/camera-streaming.md § Cat detection stream (Rust, native)
+# HTTPS (or --http) + COOP/COEP front proxying /webrtc-ws. See docs/source/camera-webrtc.md § Cat detection stream (Rust, native)
 set -euo pipefail
 
 # shellcheck source=scripts/linux/observant/lib/script-paths.sh

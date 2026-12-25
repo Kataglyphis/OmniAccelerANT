@@ -5,6 +5,55 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — more from the hub
+
+- `quality-report.toml`'s `[lint-gates]` table holds the lint gates' flags. The hooks, `linux-x64.yml` and
+  `run-lint-gates.sh` read them there, so they no longer have to match by hand.
+- Seven steps that read the hub's Python version themselves are the hub's `setup-pinned-python` now, and the Pester job
+  on Linux is the hub's. The labels of three README badges come from the hub's script.
+
+### 2026-12-25 — one frame store for the picture on Windows and Linux
+
+- Windows shows a camera frame without copying it a second time, as Linux does. A 720p frame costs about 0.35 ms instead
+  of 1.0 ms (median of eleven runs on a Ryzen 9 9950X).
+- Without the memory for a frame, Windows answers `KNT_COPY_FAILED`, and `create` answers `create_failed`. Before, a C++
+  exception left the C function that Rust calls.
+- `shared/frame_store.h` holds the store, the push targets and the body of `knt_push_frame` for both plugins. Its own
+  tests run in both plugins' test programs.
+
+### 2026-12-25 — the prototype that checked GPU evidence is gone
+
+- `verify-gpu-profile-evidence.py` checked what the self-hosted GPU jobs uploaded. Those jobs are gone, and only its own
+  test still started it. The packages are proven by the [owner's receipts](docs/source/gpu-packages.md).
+- Its test and the evidence steps of `gpu-profile-metadata.py` went with it.
+
+### 2026-12-25 — the website's lists leave the app
+
+- Four CSV lists of books, films, games and quotations, an old README of BeschleunigerBallett and eleven texts for the
+  website's pages are gone. Nothing in the app read them, but every package carried them.
+
+### 2026-12-25 — the K3's accuracy numbers name their resize
+
+- `camera-performance.md` says that the benchmark scales with a bilinear filter, while the shipped detector takes the
+  nearest pixel. The numbers compare the K3's cores; the packages' own accuracy is not measured.
+
+### 2026-12-25 — the Windows lanes install the WiX that the image has
+
+- The x64, arm64 and GPU lanes take WiX and its UI extension from the hub's `versions.env`, now 7.0.1. They typed 7.0.0.
+- `Install-PinnedWix.ps1` holds the step for all three. It stops when the pin is not a WiX 7, whose EULA alone was accepted.
+
+### 2026-12-25 — a Windows package never lacks a GStreamer plugin
+
+- The x64 build stops when GStreamer, its plugin folder or one of the app's ten plugins is missing, as the arm64 build
+  did. Before, it skipped a missing plugin without a word, and the app would have found no camera.
+- Both builds copy them with `WindowsCapturePlugins.Common.psm1`, which holds the one list.
+
+### 2026-12-25 — Renovate's report runs on Linux again
+
+- `scripts/linux/renovate-local.sh` is the hub's own wrapper now. The old one did not name the repository, so the report
+  stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script. It takes
+  no root as argument any more.
+
 ### 2026-12-25 — a camera page without a video says why, and rests
 
 - When a firewall or a guest Wi-Fi blocks the video, the Stream page said "Negotiating the video stream" for ever. After

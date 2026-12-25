@@ -44,7 +44,7 @@ Usage, from the repository root inside the image:
   --out DIR        where the packages and the bundle tarball land (default: out/)
   --version X.Y.Z  package version (default: pubspec.yaml's, without +build)
 
-Details: docs/source/camera-streaming.md § ObservANT package.
+Details: docs/source/observant-packaging.md.
 EOF
 }
 

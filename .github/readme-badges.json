@@ -2,10 +2,7 @@
  "workflows": {
   "codeql.yml": {"branch": "develop"},
   "nightly.yml": {"label": "Nightly", "group": "Build"},
-  "on-request.yml": {"label": "All lanes, weekly", "group": "Build"},
-  "powershell-quality.yml": {"label": "PowerShell"},
-  "python-static.yml": {"label": "Python static"},
-  "renovate-entrypoint.yml": {"label": "Renovate"}
+  "on-request.yml": {"label": "All lanes, weekly", "group": "Build"}
  },
  "extra": [
   {"path": "dependency-graph/auto-submission", "label": "Dependency graph"}

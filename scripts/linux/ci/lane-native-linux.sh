@@ -74,7 +74,7 @@ omni_export_cpu_floor "$MATRIX_ARCH"
 flutter clean
 flutter build linux --"$BUILD_MODE"
 
-# Release-only closure and gates before packaging. See docs/source/camera-streaming.md § Relocatable Linux bundles
+# Release-only closure and gates before packaging. See docs/source/camera-native.md § Relocatable Linux bundles
 if [[ "$BUILD_MODE" == "release" ]]; then
   bash scripts/linux/bundle-runtime-closure.sh --arch "$MATRIX_ARCH" --build-mode "$BUILD_MODE"
 

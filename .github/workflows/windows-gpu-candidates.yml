@@ -96,9 +96,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          image="$(bash third_party/ANTfrastructure/linux/scripts/ci-image-ref.sh --windows)"
-          repository="${image%:*}"
-          [[ -n "$repository" && "$repository" != "$image" ]] || { echo 'Invalid registry image reference' >&2; exit 1; }
+          repository="$(bash third_party/ANTfrastructure/linux/scripts/ci-image-ref.sh --repository)"
           printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
   candidate:
     needs: preflight
@@ -137,18 +135,10 @@ jobs:
             -SkipMsixPackaging
             -OrtProvider
             ${{ matrix.provider }}
-      - name: Read pinned Python
-        id: python
-        shell: pwsh
-        working-directory: ${{ steps.prep.outputs.workspace }}
-        run: |
-          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
-          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
       - name: Python for native license coverage
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        uses: Kataglyphis/ANTfrastructure/.github/actions/setup-pinned-python@develop
         with:
-          python-version: ${{ steps.python.outputs.version }}
+          versions-env: ${{ steps.prep.outputs.workspace }}/third_party/ANTfrastructure/linux/scripts/01-core/versions.env
       - name: Re-prove the delivered runner on the host
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}
@@ -179,13 +169,8 @@ jobs:
           dotnet-version: '11.0.x'
       - name: WiX for the installer candidates
         shell: pwsh
-        run: |
-          $PSNativeCommandUseErrorActionPreference = $true
-          $wix = Join-Path $env:RUNNER_TEMP 'wix'
-          dotnet tool install --tool-path $wix wix --version 7.0.0
-          & (Join-Path $wix 'wix.exe') eula accept wix7
-          & (Join-Path $wix 'wix.exe') extension add --global WixToolset.UI.wixext/7.0.0
-          Add-Content -LiteralPath $env:GITHUB_ENV -Value "WIX=$wix"
+        working-directory: ${{ steps.prep.outputs.workspace }}
+        run: ./scripts/windows/Install-PinnedWix.ps1 -Destination (Join-Path $env:RUNNER_TEMP 'wix')
       - name: Package unverified GPU MSI and MSIX candidates
         shell: pwsh
         working-directory: ${{ steps.prep.outputs.workspace }}
@@ -253,16 +238,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
-      - name: Read pinned Python
-        id: python
-        shell: pwsh
-        run: |
-          $line = Select-String -LiteralPath third_party/ANTfrastructure/linux/scripts/01-core/versions.env -Pattern '^PYTHON_VERSION=(\d+\.\d+)\.' | Select-Object -First 1
-          if (-not $line) { throw 'versions.env names no PYTHON_VERSION' }
-          Add-Content -LiteralPath $env:GITHUB_OUTPUT -Value "version=$($line.Matches[0].Groups[1].Value)"
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      - uses: Kataglyphis/ANTfrastructure/.github/actions/setup-pinned-python@develop
         with:
-          python-version: ${{ steps.python.outputs.version }}
+          versions-env: third_party/ANTfrastructure/linux/scripts/01-core/versions.env
       - name: Download this attempt's producer receipt
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

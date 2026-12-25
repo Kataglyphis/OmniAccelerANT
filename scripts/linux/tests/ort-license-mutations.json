@@ -776,14 +776,6 @@
   "why": "The webcam and decode providers are graded across the formats and filed beside the receipt (TP-W1.5)."
  },
  {
-  "id": "consumer.omni-gpu-evidence-names-its-candidate",
-  "target": "scripts/linux/gpu-profile-metadata.py",
-  "find": "        if left != right:\n",
-  "replace": "        if False:\n",
-  "test": "python3 -I scripts/linux/tests/test-gpu-profile-metadata.py",
-  "why": "A card run's evidence counts only for the candidate upload it was made from."
- },
- {
   "id": "consumer.omni-emulator-two-cores",
   "target": "scripts/linux/check-apk-on-emulator.sh",
   "find": "AVD_CORES=2 android-avd.sh start",

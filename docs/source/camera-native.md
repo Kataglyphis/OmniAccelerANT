@@ -99,8 +99,8 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 
 **Run it:** launch the app (`Start-Windows.ps1`), open the **Stream** tab, pick a camera
 (or *Test pattern*), optionally set a model path + score threshold, and press **Start**.
-The bundled GStreamer plugins must include the capture source: the build's DLL-bundling step
-stages `gstmediafoundation.dll`/`gstwinks.dll` + GStreamer core DLLs into the runner.
+The app carries the ten GStreamer plugins that `WindowsCapturePlugins.Common.psm1` lists, among them the
+capture sources `gstmediafoundation.dll` and `gstwinks.dll`. Both Windows builds stop when one is missing.
 `mfvideosrc` comes from the image's own GStreamer, which ANTfrastructure's
 `third_party/ANTfrastructure/windows/scripts/build/Build-GstreamerFromSource.ps1` builds with
 `-Dgst-plugins-bad:mediafoundation=enabled`.
@@ -313,11 +313,10 @@ and the environment names none, so a user override always wins. For ONNX Runtime
 must still be a chain build: OxidANT's loader (`ort_runtime.rs`) refuses any file without the
 chain's source path.
 
-**Only the bundled GStreamer plugins load** (owner, 2026-10-17), by the hub's four settings
+Only the bundled GStreamer plugins load (owner, 2026-10-17), by the hub's four settings
 ([§ *GStreamer loads from the package alone*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#gstreamer-loads-from-the-package-alone)):
 `runtime_paths.cc` sets the plugin paths and `GST_REGISTRY_FORK=no` wherever it finds the
-bundled plugins, each unless set (AccelerANTgine's library did the same from its own constructor
-until the plugin stopped linking it, owner D1). The lane's launch
+bundled plugins, each unless set. OxidANT adds `GST_REGISTRY` as it starts GStreamer. The lane's launch
 smokes fail on GStreamer's `External plugin loader failed` warning.
 This plugin's bundle has no scanner and no webrtcsink, and `check-bundle-gst-elements.sh` refuses
 `libgstrswebrtc.so` there: an in-process scan of a fresh registry can leave webrtcsink without codecs.

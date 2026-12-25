@@ -17,7 +17,8 @@ list(
   "kataglyphis_native_inference_plugin.cpp"
   "kataglyphis_native_inference_plugin.h"
   "kataglyphis_texture.cpp"
-  "kataglyphis_texture.h")
+  "kataglyphis_texture.h"
+  "../shared/frame_store.h")
 
 # Resolve, then walk up: a ".." inside REALPATH collapses lexically into .plugin_symlinks (AGENTS.md section 3).
 get_filename_component(_KCI_PLUGIN_PLATFORM_DIR "${CMAKE_CURRENT_SOURCE_DIR}" REALPATH)
@@ -91,7 +92,8 @@ if(${include_${PROJECT_NAME}_tests})
   FetchContent_MakeAvailable(googletest)
 
   # The sources compiled in, as the C API is too narrow; EXCLUDE_FROM_ALL, so a broken test never breaks the app build.
-  add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cpp ${PLUGIN_SOURCES})
+  add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cpp
+                                                 ../shared/frame_store_test.cc ${PLUGIN_SOURCES})
   apply_standard_settings(${TEST_RUNNER})
   target_include_directories(${TEST_RUNNER} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
   target_include_directories(${TEST_RUNNER} PRIVATE "${KCI_TEXTURE_ABI_DIR}")

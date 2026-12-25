@@ -56,8 +56,9 @@ t_assert_rc 1 elements "${work}/webrtc" STUB_ELEMENTS="${all}"
 t_case "the refused plugin is named"
 t_assert_grep "${work}/out" 'FAIL libgstrswebrtc.so'
 t_case "the Windows plugin list carries no webrtcsink either: that bundle has no scanner"
-t_assert_rc 0 grep -q 'gstvideotestsrc.dll' "${KATAGLYPHIS_REPO_ROOT}/scripts/windows/Build-Windows.ps1"
-t_assert_rc 1 grep -q 'gstrswebrtc' "${KATAGLYPHIS_REPO_ROOT}/scripts/windows/Build-Windows.ps1"
+windows_plugins="${KATAGLYPHIS_REPO_ROOT}/scripts/windows/modules/WindowsCapturePlugins.Common.psm1"
+t_assert_rc 0 grep -q "'gstvideotestsrc'" "${windows_plugins}"
+t_assert_rc 1 grep -q 'gstrswebrtc' "${windows_plugins}"
 t_case "the producer bundle refuses to ship without its scanner"
 t_assert_rc 0 grep -q "gst-plugin-scanner not found in the image.*exit 1" \
   "${KATAGLYPHIS_REPO_ROOT}/scripts/linux/observant/package-producer-bundle.sh"

@@ -62,6 +62,7 @@ Import-BuildModule @(
     'WindowsOrtRunner.Common'   # project-local: stamp the G6 proof of the runner's chain ONNX Runtime
     'WindowsGpuBuild.Common'    # project-local: fail before the build when GPU requirements are absent
     'WindowsFlutterAot.Common'  # project-local: the installed AOT snapshot matches the current kernel
+    'WindowsCapturePlugins.Common' # project-local: the camera's GStreamer plugins, all or none
 )
 # G6 and the hub's chain-ORT staging beside the exe; an older hub pin lacks them.
 try { Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtGpu.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common') } catch {
@@ -575,37 +576,14 @@ try {
             Write-BuildLog -Context $context -Message "Rust DLL copied from bundle to $currentDllDestPath"
         }
 
-        Invoke-BuildStep -Context $context -StepName "Bundle Media Runtime DLLs$stepSuffix" -Script {
-            # Plugins go to gstreamer-1.0\, the Rust side's GST_PLUGIN_PATH; ONNX Runtime is the next step's.
+        Invoke-BuildStep -Context $context -StepName "Bundle Media Runtime DLLs$stepSuffix" -Critical -Script {
             $gstBin = if ($env:GSTREAMER_BIN) { $env:GSTREAMER_BIN } else { "C:\runtime\bin" }
-            $gstPlugins = Join-Path (Split-Path $gstBin -Parent) "lib\gstreamer-1.0"
-            if (Test-Path $gstBin) {
-                # No ORT-family DLL (only the next step may stage one), nor gstopencv: nothing imports it, and its OpenCV is not shipped.
-                Copy-Item -Path (Join-Path $gstBin "*.dll") -Exclude @('onnxruntime*.dll', 'DirectML.dll', 'gstopencv-*.dll') -Destination $currentBuildDirFull -Force
-                Write-BuildLog -Context $context -Message "GStreamer core DLLs bundled from $gstBin"
-            } else {
-                Write-BuildLog -Context $context -Message "WARNING: GStreamer bin not found ($gstBin); skipping core DLL bundling."
-            }
-            if (Test-Path $gstPlugins) {
-                $pluginDest = Join-Path $currentBuildDirFull "gstreamer-1.0"
-                New-Item -ItemType Directory -Force -Path $pluginDest | Out-Null
-                # The capture pipeline's plugins plus the device providers for enumeration.
-                $wanted = @(
-                    "gstcoreelements.dll", "gstapp.dll", "gsttypefindfunctions.dll",
-                    "gstvideoconvertscale.dll", "gstvideofilter.dll", "gstvideorate.dll",
-                    "gstvideotestsrc.dll", "gstautodetect.dll", "gstwinks.dll",
-                    "gstmediafoundation.dll"
-                )
-                foreach ($dll in $wanted) {
-                    $src = Join-Path $gstPlugins $dll
-                    if (Test-Path $src) {
-                        Copy-Item -Path $src -Destination $pluginDest -Force
-                    }
-                }
-                Write-BuildLog -Context $context -Message "GStreamer plugins bundled to $pluginDest"
-            } else {
-                Write-BuildLog -Context $context -Message "WARNING: GStreamer plugin dir not found ($gstPlugins)."
-            }
+            if (-not (Test-Path -LiteralPath $gstBin -PathType Container)) { throw "No GStreamer DLLs at $gstBin (GSTREAMER_BIN='$env:GSTREAMER_BIN')." }
+            # No ORT-family DLL (only the next step may stage one), nor gstopencv: nothing imports it, and its OpenCV is not shipped.
+            Copy-Item -Path (Join-Path $gstBin "*.dll") -Exclude @('onnxruntime*.dll', 'DirectML.dll', 'gstopencv-*.dll') -Destination $currentBuildDirFull -Force
+            # gstreamer-1.0\ is the Rust side's GST_PLUGIN_PATH.
+            Copy-CapturePlugin -Source (Join-Path (Split-Path $gstBin -Parent) "lib\gstreamer-1.0") -Destination (Join-Path $currentBuildDirFull "gstreamer-1.0")
+            Write-BuildLog -Context $context -Message "GStreamer core DLLs and capture plugins bundled from $gstBin"
         }
 
         # Last: the Rust core dlopens onnxruntime.dll from the exe's folder; G6 then proves it with omni_accelerant.exe as host.

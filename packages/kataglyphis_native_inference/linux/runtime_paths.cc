@@ -1,4 +1,4 @@
-// ELF constructor: runs at load, before any reader. See docs/source/camera-streaming.md § Relocatable Linux bundles
+// ELF constructor: runs at load, before any reader. See docs/source/camera-native.md § Relocatable Linux bundles
 
 #include <dirent.h>
 #include <dlfcn.h>
