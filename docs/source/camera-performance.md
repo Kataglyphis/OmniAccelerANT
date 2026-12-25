@@ -195,6 +195,10 @@ the first 500 pictures of its validation set. The last row is the same model on 
 | deim-16bit | A100 | 46.7 | 85.5 |
 | deim-32bit | PC | 46.8 | 86.2 |
 
+Every accuracy on this page comes from pictures that Pillow scaled with its bilinear filter. The detector in our
+packages takes the [nearest pixel](camera-streaming.md#the-detection-model) instead. So the numbers compare the cores,
+and the packages' own accuracy can differ. That difference is not measured.
+
 ### Repeat the benchmark
 
 The two conversions run on a PC, with the model that ObservANT downloads. The rest runs on the board:

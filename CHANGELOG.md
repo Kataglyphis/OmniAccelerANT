@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the K3's accuracy numbers name their resize
+
+- `camera-performance.md` says that the benchmark scales with a bilinear filter, while the shipped detector takes the
+  nearest pixel. The numbers compare the K3's cores; the packages' own accuracy is not measured.
+
 ### 2026-12-25 — the Windows lanes install the WiX that the image has
 
 - The x64, arm64 and GPU lanes take WiX and its UI extension from the hub's `versions.env`, now 7.0.1. They typed 7.0.0.
