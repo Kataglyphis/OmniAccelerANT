@@ -98,8 +98,8 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 
 **Run it:** launch the app (`Start-Windows.ps1`), open the **Stream** tab, pick a camera
 (or *Test pattern*), optionally set a model path + score threshold, and press **Start**.
-The bundled GStreamer plugins must include the capture source: the build's DLL-bundling step
-stages `gstmediafoundation.dll`/`gstwinks.dll` + GStreamer core DLLs into the runner.
+The app carries the ten GStreamer plugins that `WindowsCapturePlugins.Common.psm1` lists, among them the
+capture sources `gstmediafoundation.dll` and `gstwinks.dll`. Both Windows builds stop when one is missing.
 `mfvideosrc` comes from the image's own GStreamer, which ANTfrastructure's
 `third_party/ANTfrastructure/windows/scripts/build/Build-GstreamerFromSource.ps1` builds with
 `-Dgst-plugins-bad:mediafoundation=enabled`.

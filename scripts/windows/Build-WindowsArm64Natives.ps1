@@ -11,22 +11,19 @@
 [CmdletBinding()]
 param(
     [string]$WorkspaceDir = 'C:\ws',
-    [string]$OutDir = 'dist\windows-arm64-natives',
-    # The x64 runner's capture subset; unlike there, a missing plugin fails the build.
-    [string[]]$GStreamerPlugins = @('gstcoreelements', 'gstapp', 'gsttypefindfunctions', 'gstvideoconvertscale',
-        'gstvideofilter', 'gstvideorate', 'gstvideotestsrc', 'gstautodetect', 'gstwinks', 'gstmediafoundation')
+    [string]$OutDir = 'dist\windows-arm64-natives'
 )
 
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
-Import-BuildModule @('WindowsCrossBundle.Common', 'WindowsMsvcRuntimeNotice.Common')
+Import-BuildModule @('WindowsCrossBundle.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsCapturePlugins.Common')
 # G6 and its stamp, as the x64 runner gets them; the app job re-proves the stamp on the device.
 Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtRunner.Common')
 
 $out = Join-Path $WorkspaceDir $OutDir
 $runtime = Join-Path $out 'runtime'
 if (Test-Path -LiteralPath $out) { Remove-Item -LiteralPath $out -Recurse -Force }
-$null = New-Item -ItemType Directory -Force -Path (Join-Path $runtime 'gstreamer-1.0')
+$null = New-Item -ItemType Directory -Force -Path $runtime
 & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $WorkspaceDir -RunnerDir $runtime
 
 # Target tree off the bind mount (docs/source/linux-lanes.md); the cross opt-in lets pkg-config read arm64 .pc files.
@@ -47,9 +44,7 @@ Copy-Item -LiteralPath $ortDll -Destination $runtime
 $env:WINDOWS_TARGET_ARCH = 'arm64'
 $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $runtime
 $pluginDir = if ($env:GSTREAMER_PLUGIN_DIR) { $env:GSTREAMER_PLUGIN_DIR } else { 'C:\runtime\lib\gstreamer-1.0' }
-$missing = @($GStreamerPlugins | Where-Object { -not (Test-Path -LiteralPath (Join-Path $pluginDir "$_.dll") -PathType Leaf) })
-if ($missing.Count) { throw "GStreamer plugins missing from $pluginDir`: $($missing -join ', ')." }
-foreach ($name in $GStreamerPlugins) { Copy-Item -LiteralPath (Join-Path $pluginDir "$name.dll") -Destination (Join-Path $runtime 'gstreamer-1.0') }
+Copy-CapturePlugin -Source $pluginDir -Destination (Join-Path $runtime 'gstreamer-1.0')
 
 $seeds = @(Get-ChildItem -LiteralPath $runtime -Filter '*.dll' -File -Recurse | ForEach-Object FullName)
 $added = @(Copy-PeImportClosure -Path $seeds -SearchDirectory @(Get-ProductDllSearchPath -Arch arm64) -Destination $runtime -Arch arm64)

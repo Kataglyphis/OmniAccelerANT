@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — a Windows package never lacks a GStreamer plugin
+
+- The x64 build stops when GStreamer, its plugin folder or one of the app's ten plugins is missing, as the arm64 build
+  did. Before, it skipped a missing plugin without a word, and the app would have found no camera.
+- Both builds copy them with `WindowsCapturePlugins.Common.psm1`, which holds the one list.
+
 ### 2026-12-25 — Renovate's report runs on Linux again
 
 - `scripts/linux/renovate-local.sh` is the hub's own wrapper now. The old one did not name the repository, so the report
