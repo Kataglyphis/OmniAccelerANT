@@ -197,6 +197,20 @@ Describe 'WindowsOrtRunner.Common' {
         @(Copy-RunnerDnnlRuntime -RunnerDir $plain.Runner -SearchDirectory (New-CaseRedist 'no-dnnl' -NoOpenMp)).Count | Should -Be 0
     }
 
+    It 'stages GenAI''s CUDA half for an NVIDIA build only, and stamps it (mutation)' {
+        $ast = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\Build-Windows.ps1')
+        $ast.Extent.Text.Contains('$genAiProvider = if ($OrtProvider -eq ''cuda'') { ''cuda'' } else { ''cpu'' }') | Should -Be $true
+        $staged = @(Get-TestAstCommands -Ast $ast -Name 'Copy-ChainGenAiBeside')
+        $staged.Count | Should -Be 1
+        $staged[0].Extent.Text | Should -Match ([regex]::Escape('-Provider $genAiProvider'))
+        $c = New-Case 'genai-cuda'
+        Invoke-WithOnnxRoot $c.Root {
+            $null = Copy-ChainOrtBeside -OnnxRoot $c.Root -Destination $c.Runner
+            New-OrtTestPe -Path (Join-Path $c.Runner 'onnxruntime-genai-cuda.dll') -Text 'genai cuda'
+            Get-ThrowMessage { Invoke-RunnerOrtProof -RunnerDir $c.Runner } | Should -Not -MatchExactly 'STRAY .*genai-cuda'
+        }
+    }
+
     It 'stages the DNNL runtime from the VS redist after ORT and before the G6 proof (mutation)' {
         $ast = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\Build-Windows.ps1')
         $calls = @(Get-TestAstCommands -Ast $ast -Name 'Copy-RunnerDnnlRuntime')

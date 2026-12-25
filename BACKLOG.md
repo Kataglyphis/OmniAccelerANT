@@ -117,10 +117,10 @@ what the owner's goal still lacks.
   keep less of a tool's answer in the text. Done when `agent.sh` shows the same right answers in less time. When
   llama.cpp takes #32194 and #35658, drop `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64
   image is published with llama.cpp (hub CON372), take the programs from there.
-- [ ] **A viewer costs half a K3 core** (M, ★★). ObservANT encodes the video in software, once per viewer. The K3's video
-  unit does the same for 0.01 of a core instead of 0.74 (720p, 30 pictures per second, 2026-12-25). GStreamer's own
-  encoder element does not appear for it, and hub CON375 has the reason and the fix. Then the service's user needs the
-  group `video`. Done when `viewer.sh` shows the lower cost.
+- [b] **A viewer costs half a K3 core** (S, ★★). ObservANT encodes the video in software, once per viewer. The hub's
+  GStreamer patches of 2026-12-25 let `webrtcsink` use the K3's video unit: with one viewer 39 % of a core instead of
+  97 % (720p, 30 pictures per second). Left: a riscv64 package from the next image, and the group `video` for the
+  service's user. Done when `viewer.sh` shows the lower cost. Blocked on the next riscv64 image (hub CON375).
 - [b] **The K3's watts come from an uncalibrated plug** (S, ★). It shows 295 V, so only comparisons hold. Blocked on the
   owner: a second meter to calibrate it. Then the CSV files, the page and the slides need the factor.
 - [b] **Fair numbers for every board** (S, ★★). `BENCH_THREADS` in `scripts/linux/observant/bench/model.sh` times a board
@@ -187,8 +187,7 @@ Owned elsewhere:
 
 - TP-W1.7's image half (espup and ESP-IDF in the image): hub CON309. Once `:latest` carries `/opt/esp32`, `firmware.yml`
   gets its push trigger back after one green hand run.
-- TP-W2.1's GPU half (CUDA GenAI for NVIDIA, D3D12Core for DirectML): hub CON332; GenAI's relative run path: hub
-  CON307.
+- TP-W2.1: GenAI's relative run path is hub CON307.
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
 - TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
   hub `docs/language-ai.md` LAI-M4. `qwen3_0_6b-v1` (cpu) and `qwen3_0_6b_dml-v1` are released; the web runs the cpu
@@ -225,17 +224,17 @@ Owned elsewhere:
   `knt_push_frame`, `ort on` the tuple's provider required) and `--text-check` on the tiny model with the GenAI
   provider, then the CPU when that one is refused; `gpu_hand_results.py` grades them into `results.json`, which
   `gpu-receipt.yml` requires and uploads beside the unchanged receipt (gpu-packages.md § *GPU receipts*).
-  No package can decode on its GPU yet: Linux and Windows NVIDIA lack GenAI's CUDA library, Windows AMD
-  `D3D12Core.dll` (both hub CON332), and Linux AMD has no GenAI route (OxidANT, *GenAI on MIGraphX*), so every
-  receipt is expected to record a CPU decode and why. Left: the owner's four hand runs; done when a receipt
-  carries both results with the decode on the GPU, or the owner accepts the CPU decode until CON332. Blocked: the owner's four GPU hand runs (hardware); it depends on TP-W3.1.
+  Since 2026-12-25 the NVIDIA and DirectML packages must decode on the GPU, both seen on an RTX 2080. Linux AMD may
+  fall back (OxidANT, *GenAI on MIGraphX*). Left: the hand runs of the release; done when a receipt carries both
+  results with the decode on the GPU. Blocked: the owner's two hand runs on the AMD card.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
-  a1a95cda preloads the chain ORT for it. Left: CUDA GenAI for NVIDIA and D3D12Core for DirectML (hub CON332). Linux is proven:
+  a1a95cda preloads the chain ORT for it. Since 2026-12-25 the NVIDIA packages carry its CUDA library; DirectML needs
+  no further file. Linux is proven:
   run 46477723196 decoded `defg` with the bundle and with the `.deb`, AppImage and tarball on a bare Ubuntu 26.04
   (TP-W1.4, done), and 46487520327 decoded it with the installed MSI and MSIX on x64 and arm64. The llguidance crates' original texts are generated from its pinned Cargo.lock
-  (`scripts/licenses/vendor/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4). Blocked: CUDA GenAI and D3D12Core need the image (hub CON332) and the GPU receipts.
+  (`scripts/licenses/vendor/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4). Blocked: the GPU receipts of the release (TP-W1.5).
 - [b] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
   target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
   a byte changed in the file fails the check. Since 2026-12-01 the native page downloads the lock's models (OxidANT

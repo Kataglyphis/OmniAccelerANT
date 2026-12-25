@@ -79,7 +79,7 @@ class Candidate:
 
 
 def write_results(path: Path, tuple_name: str, **changes) -> Path:
-    """Results a CPU decode after a refused GPU one would carry; changes override fields."""
+    """Results a GPU decode would carry and a refused one on Linux AMD; changes override fields."""
     webcam = {"linux-nvidia-x64": "cuda", "linux-amd-x64": "migraphx", "windows-nvidia-x64": "cuda", "windows-amd-x64": "directml"}
     text = {"linux-nvidia-x64": "cuda", "linux-amd-x64": "migraphx", "windows-nvidia-x64": "cuda", "windows-amd-x64": "dml"}
     data = {
@@ -87,8 +87,8 @@ def write_results(path: Path, tuple_name: str, **changes) -> Path:
         "tuple": tuple_name,
         "webcam_execution_provider": webcam.get(tuple_name, "cuda"),
         "text_requested_provider": text.get(tuple_name, "cuda"),
-        "text_execution_provider": "cpu",
-        "text_gpu_refusal": "providerUnavailable: no GenAI CUDA library",
+        "text_execution_provider": "cpu" if "linux-amd" in tuple_name else text.get(tuple_name, "cuda"),
+        "text_gpu_refusal": "providerUnavailable: no route" if "linux-amd" in tuple_name else "",
     }
     data.update(changes)
     path.write_text(json.dumps(data), encoding="utf-8")
@@ -199,19 +199,14 @@ class PromotionDryRunTests(unittest.TestCase):
     def test_hand_results_name_the_gpu_webcam_and_the_decode_provider(self):
         candidate = self.candidate("linux", "linux", "nvidia", LINUX)
         gpu = candidate.receipt(self.root / "gpu.json", "gpu-model-inference")
-        for label, changes in {
-            "a GPU decode": {"text_execution_provider": "cuda", "text_gpu_refusal": ""},
-            "a CPU decode with its reason": {},
-        }.items():
-            with self.subTest(label):
-                results = write_results(self.root / "ok.json", "linux-nvidia-x64", **changes)
-                result = self.hand(gpu, "linux-nvidia-x64", results=results)
-                self.assertEqual((result.returncode, result.stdout), (0, "1\n"), result.stderr)
+        result = self.hand(gpu, "linux-nvidia-x64", results=write_results(self.root / "ok.json", "linux-nvidia-x64"))
+        self.assertEqual((result.returncode, result.stdout), (0, "1\n"), result.stderr)
         for label, changes in {
             "a webcam session on the CPU": {"webcam_execution_provider": "cpu"},
             "another tuple's results": {"tuple": "linux-amd-x64"},
-            "a CPU decode without its reason": {"text_gpu_refusal": " "},
-            "a GPU decode with a refusal": {"text_execution_provider": "cuda"},
+            "a CPU decode of an NVIDIA package": {"text_execution_provider": "cpu", "text_gpu_refusal": "no library"},
+            "a CPU decode without its reason": {"text_execution_provider": "cpu", "text_gpu_refusal": " "},
+            "a GPU decode with a refusal": {"text_gpu_refusal": "no library"},
             "a decode on another provider": {"text_execution_provider": "dml"},
             "another requested provider": {"text_requested_provider": "dml"},
             "another schema": {"schema_version": 2},
@@ -321,6 +316,9 @@ class HandResultsCollectTests(unittest.TestCase):
         for label, (root, tuple_name) in {
             "a webcam session on the CPU": (self.evidence("cpu-webcam", linux, "cpu", "defg"), "linux-nvidia-x64"),
             "no decode at all": (self.evidence("no-decode", linux, "cuda", None, cpu_answer="xxxx"), "linux-nvidia-x64"),
+            "an NVIDIA package that decodes on the CPU": (self.evidence("cpu-text", linux, "cuda", None), "linux-nvidia-x64"),
+            "a DirectML package that decodes on the CPU": (
+                self.evidence("cpu-dml", ("msi", "msix"), "directml", None, provider="dml"), "windows-amd-x64"),
             "no CPU decode after a refusal": (self.evidence("no-cpu", linux, "cuda", None, cpu_answer=None), "linux-nvidia-x64"),
             "formats on different providers": (mixed, "linux-nvidia-x64"),
             "a format without its webcam result": (missing, "linux-nvidia-x64"),

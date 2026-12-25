@@ -33,8 +33,8 @@ Native builds go through OxidANT's `text_generate`, which streams each piece as 
 web build's endpoint source has no such bridge, so it asks the endpoint for a stream and shows each piece as its bytes
 arrive; a server that answers whole instead is shown at once, with a decode rate of 0 and the request's
 whole time as the time to the first token. The native local
-option is offered only where `text_local_available` loads the chain GenAI, which only the build image
-installs: no app package stages GenAI yet.
+option is offered only where `text_local_available` loads the chain GenAI, which every desktop package carries.
+The NVIDIA packages also carry its CUDA half. DirectML needs no further file.
 
 The local source offers OxidANT's `textProviders()`: `cpu`, `cuda` or `dml` for each device that
 loads. `inferenceDevices()` probes them once per process, when the settings show. A provider that cannot load is not

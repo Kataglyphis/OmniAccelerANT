@@ -620,7 +620,8 @@ try {
             }
             $null = Copy-ChainOrtBeside @stage
             # The text generator dlopens GenAI beside the exe; it must follow ORT, whose staging clears it.
-            $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $currentBuildDirFull
+            $genAiProvider = if ($OrtProvider -eq 'cuda') { 'cuda' } else { 'cpu' }
+            $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $currentBuildDirFull -Provider $genAiProvider
             # The flutter build runs without a VS developer shell, so the hub finds the CRT and OpenMP redist itself.
             $dnnlRuntime = @(Copy-RunnerDnnlRuntime -RunnerDir $currentBuildDirFull -SearchDirectory (Get-MsvcRedistSearchPath -PackageArch x64))
             $proof = Invoke-RunnerOrtProof @proofArgs

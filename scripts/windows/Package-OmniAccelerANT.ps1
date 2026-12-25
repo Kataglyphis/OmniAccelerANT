@@ -38,7 +38,7 @@ function Get-GpuPackageFile {
     param([Parameter(Mandatory)][string]$RunnerDir, [Parameter(Mandatory)][string]$Provider)
     $files = @('omni_accelerant.exe', 'oxidant.dll', 'kataglyphis_native_inference_plugin.dll', 'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'ort-chain-stamp.json')
     $files += @(& (Join-Path $PSScriptRoot 'Get-DetectorModelFile.ps1') | ForEach-Object { "resources/models/$_" })
-    if ($Provider -eq 'cuda') { $files += 'onnxruntime_providers_cuda.dll' }
+    if ($Provider -eq 'cuda') { $files += 'onnxruntime_providers_cuda.dll', 'onnxruntime-genai-cuda.dll' }
     # The amd64 chain's DNNL provider, its oneDNN runtime and the OpenMP runtime that imports.
     foreach ($optional in 'DirectML.dll', 'onnxruntime-genai.dll', 'onnxruntime_providers_dnnl.dll', 'dnnl.dll', 'vcomp140.dll') {
         if (Test-Path -LiteralPath (Join-Path $RunnerDir $optional) -PathType Leaf) { $files += $optional }

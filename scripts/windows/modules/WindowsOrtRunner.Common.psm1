@@ -5,7 +5,7 @@
 Set-StrictMode -Version Latest
 
 # The hub's Copy-ChainOrtBeside always adds the amd64 chain's DNNL provider and the oneDNN runtime it imports.
-$script:RunnerOrtFiles = @('onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll', 'onnxruntime-genai.dll', 'onnxruntime_providers_dnnl.dll', 'dnnl.dll')
+$script:RunnerOrtFiles = @('onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'DirectML.dll', 'onnxruntime-genai.dll', 'onnxruntime-genai-cuda.dll', 'onnxruntime_providers_dnnl.dll', 'dnnl.dll')
 $script:RunnerDnnlFiles = @('onnxruntime_providers_dnnl.dll', 'dnnl.dll')
 $script:RunnerOrtStampName = 'ort-chain-stamp.json'
 $script:RunnerOrtStampSchema = 'omni-accelerant/ort-runner/4'

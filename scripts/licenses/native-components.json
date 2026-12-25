@@ -164,13 +164,15 @@
    "source": "https://github.com/microsoft/onnxruntime-genai",
    "files": {
     "linux": [
-     "libonnxruntime-genai.so"
+     "libonnxruntime-genai.so",
+     "libonnxruntime-genai-cuda.so"
     ],
     "android": [
      "libonnxruntime-genai.so"
     ],
     "windows": [
-     "onnxruntime-genai.dll"
+     "onnxruntime-genai.dll",
+     "onnxruntime-genai-cuda.dll"
     ]
    },
    "texts": [

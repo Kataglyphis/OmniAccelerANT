@@ -114,9 +114,11 @@ def profile(
     msi = packages / next(name for name in names if name.endswith(".msi"))
     msix = packages / next(name for name in names if name.endswith(".msix"))
     model = evidence / "text-model"
+    # DirectML refuses a model whose past and present cache do not share one buffer.
+    options = ["--shared-buffer"] if device == "directml" else []
     subprocess.run(
         [sys.executable, "-I", str(repo / "third_party/ANTfrastructure/linux/scripts/lib/tiny-genai-model.py"),
-         "--out", str(model)],
+         "--out", str(model), *options],
         check=True, stdout=subprocess.DEVNULL, timeout=120,
     )
     size_script = repo / "third_party/ANTfrastructure/windows/scripts/diagnostics/Get-MsiPayloadSize.ps1"

@@ -58,7 +58,8 @@ function Resolve-ProducerFiles([string]$Receipt, $Artifact, $Run) {
         python -I (Join-Path $shared 'resolve_gpu_producer_receipt.py') $Receipt --platform windows --vendor $Vendor --arch x64 `
             --artifact-id $Artifact.Id --artifact-digest $Artifact.Digest --package-layout installers
     } finally {
-        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) }
+        # An unset variable is $null here, which SetEnvironmentVariable would turn into an empty one for the next python.
+        foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $(if ($null -eq $saved[$name]) { [NullString]::Value } else { $saved[$name] })) }
     }
     $lines = @(Get-Content -LiteralPath $output)
     $start = [array]::IndexOf($lines, 'files<<GPU_PACKAGE_FILES')
