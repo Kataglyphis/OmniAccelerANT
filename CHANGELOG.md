@@ -5,6 +5,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the GPU receipts use the hub's flow
+
+- `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
+  repositories: the matrix, the clean-host jobs, the command for a hand run, the receipt and the promotion.
+- One command checks a package on your GPU, on Linux and on Windows: `gpu_hand_run.py RUN VARIANT`
+  ([GPU receipts](docs/source/gpu-packages.md#gpu-receipts)). Our two commands and their five helpers are gone.
+- The hub's checks also replace our own of the GPU image and of the ONNX Runtime that a package loads.
+- The option for two calls in one run is `invocation-scope` now, not `caller-scope`. `verify-gpu` is gone: each
+  candidate has its receipts.
+- The hub runs the commands of our clean-host job with stand-ins, in place of our own test. The first job also asks
+  whether the pinned hub has what we call. Both lists are in `.github/gpu-packages.json`.
+
 ### 2026-12-25 — one lasting signature for the Windows installers
 
 - The MSI and the MSIX of both programs carry the project's own certificate instead of a new one per build. Whoever

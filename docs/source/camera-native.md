@@ -156,23 +156,23 @@ CUDA and cuDNN; AMD needs ROCm and MIGraphX. The versions are in the hub's
 Without them, the package's own device fails. The error names the first library the loader cannot open.
 The CPU device still runs.
 
-**The candidate workflow.** The on-request `Linux GPU candidates (unverified)` workflow
-covers NVIDIA x64 and AMD x64; Linux arm64 NVIDIA has no candidate (owner, 2026-11-30). Before it pulls an image, `preflight-gpu-candidate.py`
-requires the recorded OxidANT pin to register the plugin and the hub pin to carry the plugin
-helpers and the census option. In the image, `check-gpu-image-runtime.sh` proves the core
-against one chain wheel (exact bytes for the NVIDIA prefix; the rocm image strips its CPU core,
-so that one is proved as the wheel's library stripped) and, for AMD, requires the plugin module
-and its texts. The lane builds tar, DEB and AppImage; `verify-gpu-candidate.sh` then proves each
-finished package: no host GPU library, the wheel-matched core and notices, the locked model
-and, for AMD, the image's module and texts and no in-tree provider. All three formats go through
-the hub's `verify-gpu-packages.sh`. Artifacts are named `unverified-omni-…`; nothing is published.
+The on-request workflow `Linux GPU candidates (unverified)` covers NVIDIA x64 and AMD x64. Linux
+arm64 NVIDIA has no candidate, because no device is there to prove it. Before the workflow pulls an image, `preflight-gpu-candidate.py` wants an OxidANT pin that registers the plugin. In the
+image, the hub's `check-gpu-image-runtime.sh` compares the core with one chain wheel. The NVIDIA core
+has the wheel's exact bytes. The rocm image strips its CPU core, so there the check strips the wheel's
+library first. For AMD it also wants the plugin module and its texts.
 
-The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
-the CPU device, through the package's own ONNX Runtime. It then names no device, so the one built into the
-package applies. That must fail and name a missing library the package does not ship. The refusal must also come
-from `ProviderUnavailable: <provider> failed to register: <the package's own module>`. Then `auto` must run.
-Windows asks the same of its CUDA packages. Every GPU package there must also refuse `dnnl` and name its own
-provider (`Test-OnnxSelfCheck.ps1`).
+The lane builds tar, DEB and AppImage. `verify-gpu-candidate.sh` then proves each finished package
+with the hub's `verify-gpu-packages.sh`: no host GPU library, the wheel's core and notices, and the
+locked model. An AMD package also has the image's module and texts, and no in-tree provider.
+Artifacts are named `unverified-omni-…`; nothing is published.
+
+The clean-host job starts `--onnx-check` of each package through the hub's `check-packaged-ort.sh`
+([hub: which ONNX Runtime loads](../../third_party/ANTfrastructure/docs/linux-gpu-package-checks.md#check-which-onnx-runtime-loads)).
+The CPU run must load the package's own ONNX Runtime. A run that names the GPU must fail at the package's own
+module, and name a library that the package does not ship. So must a run that names no device, because the package has
+its GPU built in. Then `auto` must run. Windows asks the same of its CUDA packages. Every GPU package there must also
+refuse `dnnl` and name its own provider (`Test-OnnxSelfCheck.ps1`).
 A hosted runner has no card, CUDA or ROCm. So this proves the refusal and the CPU path, not the GPU. Every package check
 unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's module to the
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the

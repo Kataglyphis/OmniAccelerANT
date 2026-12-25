@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure trusted same-run package payloads and reserve profiling scratch space."""
+"""Measure the payloads of the finished packages and keep scratch space for their profiles."""
 
 import argparse
 import json
@@ -10,9 +10,6 @@ import shutil
 import struct
 import subprocess
 import tarfile
-import urllib.error
-import urllib.request
-import zipfile
 from pathlib import Path
 
 MAX_BYTES = 4 * 1024**3
@@ -144,82 +141,6 @@ def floor() -> int:
     return int(value)
 
 
-def reserve(root: Path, size: int) -> None:
-    free = shutil.disk_usage(root).free
-    required = floor() + CUSHION + size
-    if free < required:
-        raise ValueError(f"insufficient scratch space: need {required}, have {free}")
-
-
-class NoRedirect(urllib.request.HTTPRedirectHandler):
-    """Keep the artifact API token on the requested GitHub host."""
-
-    def redirect_request(self, req, fp, code, msg, headers, newurl):
-        return None
-
-
-def checked_artifact_size(data, artifact_id: str, run: str, sha: str) -> int:
-    if not isinstance(data, dict) or not isinstance(data.get("workflow_run"), dict):
-        raise TypeError("candidate artifact metadata has an invalid shape")
-    workflow = data.get("workflow_run") or {}
-    size = data.get("size_in_bytes")
-    if (
-        data.get("id") != int(artifact_id)
-        or data.get("expired") is not False
-        or workflow.get("id") != int(run)
-        or workflow.get("head_sha") != sha
-        or type(size) is not int
-        or not 0 < size <= 3 * MAX_BYTES
-    ):
-        raise ValueError("candidate artifact metadata does not match this run")
-    return size
-
-
-def artifact_size(artifact_id: str) -> int:
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
-    run = os.environ.get("GITHUB_RUN_ID", "")
-    sha = os.environ.get("GITHUB_SHA", "")
-    token = os.environ.get("GH_TOKEN", "")
-    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
-        raise ValueError("invalid repository identity")
-    if (
-        not artifact_id.isdecimal()
-        or not run.isdecimal()
-        or not re.fullmatch(r"[0-9a-f]{40}", sha)
-        or not token
-    ):
-        raise ValueError("missing or invalid artifact identity")
-    request = urllib.request.Request(
-        f"https://api.github.com/repos/{repo}/actions/artifacts/{artifact_id}",
-        headers={
-            "Authorization": f"Bearer {token}",
-            "Accept": "application/vnd.github+json",
-        },
-    )
-    try:
-        opener = urllib.request.build_opener(NoRedirect())
-        with opener.open(request, timeout=30) as response:
-            raw = response.read(1_048_577)
-    except (OSError, urllib.error.URLError) as error:
-        raise ValueError("cannot query candidate artifact metadata") from error
-    if len(raw) > 1_048_576:
-        raise ValueError("candidate artifact metadata is too large")
-    return checked_artifact_size(json.loads(raw), artifact_id, run, sha)
-
-
-def outer_size(path: Path) -> int:
-    with zipfile.ZipFile(path) as archive:
-        members = archive.infolist()
-        if len(members) != 3 or any(
-            member.is_dir() or not 0 < member.file_size <= MAX_BYTES
-            for member in members
-        ):
-            raise ValueError(
-                "candidate archive must contain three bounded package files"
-            )
-        return sum(member.file_size for member in members)
-
-
 def check(plan: dict, stage: str, root: Path) -> None:
     image = plan["image"]
     remaining = {
@@ -252,12 +173,6 @@ def main() -> int:
         choices=("initial", "tar", "deb", "appimage", "runtime", "launch"),
         required=True,
     )
-    download = sub.add_parser("download")
-    download.add_argument("--artifact-id", required=True)
-    download.add_argument("--root", type=Path, required=True)
-    stage = sub.add_parser("stage")
-    stage.add_argument("--archive", type=Path, required=True)
-    stage.add_argument("--root", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.operation == "create":
@@ -277,7 +192,7 @@ def main() -> int:
             with args.plan.open("x", encoding="utf-8") as output:
                 json.dump(plan, output)
                 output.write("\n")
-        elif args.operation == "check":
+        else:
             plan = json.loads(args.plan.read_text(encoding="utf-8"))
             if set(plan) != {"tar", "deb", "image", "image_file"} or any(
                 type(value) is not int or not 0 <= value <= MAX_BYTES
@@ -285,18 +200,7 @@ def main() -> int:
             ):
                 raise ValueError("invalid package space plan")
             check(plan, args.stage, args.root)
-        elif args.operation == "download":
-            reserve(args.root, artifact_size(args.artifact_id))
-        else:
-            reserve(args.root, outer_size(args.archive))
-    except (
-        OSError,
-        TypeError,
-        ValueError,
-        struct.error,
-        tarfile.TarError,
-        zipfile.BadZipFile,
-    ) as error:
+    except (OSError, TypeError, ValueError, struct.error, tarfile.TarError) as error:
         parser.exit(1, f"GPU profile preflight: {error}\n")
     return 0
 

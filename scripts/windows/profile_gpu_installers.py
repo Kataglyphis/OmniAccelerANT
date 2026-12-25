@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Profile trusted same-run Windows MSI and MSIX payloads without installing them."""
+"""Profile the payloads of a candidate's Windows MSI and MSIX without installing them."""
 
 import argparse
 import importlib
-import json
 import os
 import re
 import shutil
@@ -80,7 +79,7 @@ def run_app_checks(
 ) -> None:
     """The receipt's webcam and text results for one payload; a GPU decode that fails falls back to the CPU."""
     shared = repo_module(repo, "third_party/ANTfrastructure/shared/python", "check_detector_parity")
-    provider = repo_module(repo, "scripts/linux", "gpu_hand_results").TEXT[f"windows-{vendor}-x64"]
+    provider = repo_module(repo, "scripts/linux", "gpu_hand_results").providers(f"windows-{vendor}-x64")[1]
     stage = payload_root(root)
     app = str(stage / "omni_accelerant.exe")
     extra = {"KATAGLYPHIS_ONNX_BACKEND": "ort"}
@@ -95,20 +94,16 @@ def run_app_checks(
 
 
 def write_results(evidence: Path, vendor: str, repo: Path) -> None:
-    """evidence/results.json, which the hand receipt files beside the receipt."""
+    """evidence/results.json, which the hand command files with the receipt."""
     repo_module(repo, "scripts/linux", "gpu_hand_results").write(evidence, f"windows-{vendor}-x64")
 
 
 def profile(
     packages: Path, vendor: str, device: str, index: str, repo: Path, evidence: Path
 ) -> None:
-    if (
-        device not in {"cuda", "directml"}
-        or not re.fullmatch(r"0|[1-9][0-9]*", index)
-        or int(index) > 2147483647
-    ):
-        raise ValueError("invalid GPU device or DirectML adapter index")
-    if (vendor, device) not in {("nvidia", "cuda"), ("amd", "directml")}:
+    if not re.fullmatch(r"0|[1-9][0-9]*", index) or int(index) > 2147483647:
+        raise ValueError("invalid DirectML adapter index")
+    if repo_module(repo, "scripts/linux", "gpu_hand_results").providers(f"windows-{vendor}-x64")[0] != device:
         raise ValueError("GPU provider does not match the selected vendor")
     names = installer_names([path.name for path in packages.iterdir()], vendor)
     msi = packages / next(name for name in names if name.endswith(".msi"))
@@ -134,29 +129,13 @@ def profile(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", choices=("plan", "profile"))
     parser.add_argument("path", type=Path)
     parser.add_argument("--vendor", choices=("nvidia", "amd"), required=True)
-    parser.add_argument("--device", choices=("cuda", "directml"))
+    parser.add_argument("--device", required=True)
     parser.add_argument("--directml-index", default="0")
     parser.add_argument("--evidence", type=Path, required=True)
     args = parser.parse_args()
-    if args.mode == "plan":
-        names, size = payload.inspect_zip(args.path, args.evidence)
-        print(
-            json.dumps(
-                {"files": installer_names(names, args.vendor), "expanded_bytes": size}
-            )
-        )
-    else:
-        profile(
-            args.path,
-            args.vendor,
-            args.device or "",
-            args.directml_index,
-            Path(__file__).resolve().parents[2],
-            args.evidence,
-        )
+    profile(args.path, args.vendor, args.device, args.directml_index, Path(__file__).resolve().parents[2], args.evidence)
 
 
 if __name__ == "__main__":

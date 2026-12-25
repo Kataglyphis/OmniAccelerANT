@@ -1,17 +1,10 @@
 #!/usr/bin/env python3
-"""Exercise trusted package measurement and scratch-space checks."""
+"""Exercise the measurement of a package and the check of its scratch space."""
 
 import importlib.util
 import io
-import json
-import os
-import shutil
-import subprocess
-import sys
 import tarfile
-import tempfile
 import unittest
-import zipfile
 from pathlib import Path
 from unittest import mock
 
@@ -45,67 +38,6 @@ class ProfilePackagePreflightTests(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "at least 15.5"),
         ):
             MODULE.floor()
-
-    def test_artifact_metadata_binds_size_to_run_and_revision(self):
-        metadata = {
-            "id": 42,
-            "expired": False,
-            "size_in_bytes": 12345,
-            "workflow_run": {"id": 77, "head_sha": "a" * 40},
-        }
-        env = {
-            "GITHUB_REPOSITORY": "Kataglyphis/OmniAccelerANT",
-            "GITHUB_RUN_ID": "77",
-            "GITHUB_SHA": "a" * 40,
-            "GH_TOKEN": "fixture-token",
-        }
-        response = mock.MagicMock()
-        response.__enter__.return_value.read.return_value = json.dumps(
-            metadata
-        ).encode()
-        opener = mock.Mock()
-        opener.open.return_value = response
-        with (
-            mock.patch.dict(MODULE.os.environ, env),
-            mock.patch.object(
-                MODULE.urllib.request, "build_opener", return_value=opener
-            ) as build,
-        ):
-            self.assertEqual(MODULE.artifact_size("42"), 12345)
-            self.assertIsInstance(build.call_args.args[0], MODULE.NoRedirect)
-            self.assertEqual(
-                opener.open.call_args.args[0].full_url,
-                "https://api.github.com/repos/Kataglyphis/OmniAccelerANT/actions/artifacts/42",
-            )
-            metadata["workflow_run"]["head_sha"] = "b" * 40
-            response.__enter__.return_value.read.return_value = json.dumps(
-                metadata
-            ).encode()
-            with self.assertRaisesRegex(ValueError, "does not match"):
-                MODULE.artifact_size("42")
-
-    def test_artifact_api_redirect_is_rejected(self):
-        handler = MODULE.NoRedirect()
-        self.assertIsNone(
-            handler.redirect_request(None, None, 302, "", {}, "https://example.invalid")
-        )
-
-    def test_outer_zip_expanded_size_and_count(self):
-        with tempfile.TemporaryDirectory() as directory:
-            path = Path(directory) / "packages.zip"
-            with zipfile.ZipFile(path, "w") as output:
-                for name in ("a", "b", "c"):
-                    output.writestr(name, b"12345")
-            self.assertEqual(MODULE.outer_size(path), 15)
-            with (
-                mock.patch.object(MODULE, "MAX_BYTES", 4),
-                self.assertRaises(ValueError),
-            ):
-                MODULE.outer_size(path)
-            with zipfile.ZipFile(path, "a") as output:
-                output.writestr("d", b"x")
-            with self.assertRaises(ValueError):
-                MODULE.outer_size(path)
 
     def test_tar_measure_and_reject_path_and_link_escape(self):
         self.assertEqual(MODULE.tar_size(archive("bundle/data", b"hello")), 5)
@@ -206,47 +138,6 @@ class ProfilePackagePreflightTests(unittest.TestCase):
             self.assertRaisesRegex(ValueError, "expanded-size cap"),
         ):
             MODULE.image_size(Path("x"))
-
-
-HAND_TOOLS = ("gh", "git", "python3", "sha256sum", "dpkg-deb", "unsquashfs")
-
-
-# The self-hosted job's pre-checkout guard left with be5023f8; the hand command now refuses a host before any download.
-@unittest.skipUnless(sys.platform.startswith("linux"), "the hand command runs on Linux")
-class HandCommandToolGuardTests(unittest.TestCase):
-    def run_without(self, missing: str) -> tuple[subprocess.CompletedProcess[str], Path]:
-        temp = Path(tempfile.mkdtemp())
-        self.addCleanup(shutil.rmtree, temp, True)
-        bin_dir = temp / "bin"
-        bin_dir.mkdir()
-        calls = temp / "gh-calls"
-        for directory in ("/usr/local/bin", "/usr/bin", "/bin"):
-            for entry in Path(directory).iterdir() if Path(directory).is_dir() else ():
-                target = bin_dir / entry.name
-                if entry.name not in HAND_TOOLS and not target.exists() and os.access(entry, os.X_OK):
-                    target.symlink_to(entry)
-        for tool in HAND_TOOLS:
-            if tool != missing:
-                stub = bin_dir / tool
-                stub.write_text(f'#!/bin/sh\necho "{tool} $*" >> "{calls}"\nexit 0\n', encoding="utf-8")
-                stub.chmod(0o755)
-        script = SCRIPT.parent / "gpu-hand-receipt.sh"
-        result = subprocess.run(
-            [str(bin_dir / "bash"), str(script), "123", "nvidia", "--no-submit"],
-            env={"PATH": str(bin_dir), "HOME": str(temp)},
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return result, calls
-
-    def test_each_missing_tool_stops_before_any_download(self):
-        for tool in HAND_TOOLS:
-            with self.subTest(tool=tool):
-                result, calls = self.run_without(tool)
-                self.assertEqual(result.returncode, 1, result.stderr)
-                self.assertIn(f"Required tool missing: {tool}", result.stderr)
-                self.assertFalse(calls.exists() and "gh " in calls.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -4,10 +4,10 @@
     Rehearse a run's GPU receipt on this machine: needs only this file, files nothing.
 .DESCRIPTION
     Checks the tools, clones the repository at the run's commit into a new directory, picks the vendor's card with
-    the most memory and runs that checkout's Invoke-GpuHandReceipt.ps1 with -NoSubmit. A log lands in the directory.
+    the most memory and starts ANTfrastructure's gpu_hand_run.py there with --no-submit. A log lands in the directory.
     On a host without a checkout, copy this file there and run it, for example over SSH.
 .PARAMETER RunId
-    The release.yml run, or a windows-gpu-candidates.yml run with verify-gpu.
+    The release.yml or windows-gpu-candidates.yml run.
 .PARAMETER DirectMLIndex
     AMD only: the DXGI adapter index; default is the AMD card with the most memory.
 .PARAMETER Work
@@ -83,16 +83,17 @@ if ($free -lt 20GB) { throw ("20 GB must be free on {0}, {1:N1} GB are" -f [IO.P
 $checkout = Join-Path $root 'checkout'
 Initialize-RunCheckout $checkout
 $found = Select-DxgiAdapter $checkout
-$index = if ($DirectMLIndex) { $DirectMLIndex } else { $found }
-Write-Host "Using card $index"
+# CUDA counts the cards its own way, so the DXGI index chooses an AMD card only.
+$device = @(if ($Vendor -eq 'amd') { '--device-index', ($DirectMLIndex ? $DirectMLIndex : $found) })
+Write-Host "Using $(if ($device) { "card $($device[1])" } else { 'the first CUDA card' })"
 if ($CheckOnly) {
     Write-Host "Ready: tools, checkout and card are fine. $root"
     exit 0
 }
 $log = Join-Path $root 'rehearsal.log'
-$receipt = @('-RunId', $RunId, '-Vendor', $Vendor, '-DirectMLIndex', $index, '-Repository', $Repository, '-Work', (Join-Path $root 'receipt'), '-NoSubmit')
+$command = @($RunId, "windows-$Vendor-x64", '--repository', $Repository, '--root', $checkout, '--work', (Join-Path $root 'receipt')) + $device + @('--no-submit')
 $PSNativeCommandUseErrorActionPreference = $false
-pwsh -NoProfile -File (Join-Path $checkout 'scripts/windows/Invoke-GpuHandReceipt.ps1') @receipt 2>&1 | Tee-Object -FilePath $log
+python (Join-Path $checkout 'third_party/ANTfrastructure/shared/python/gpu_hand_run.py') @command 2>&1 | Tee-Object -FilePath $log
 $code = $LASTEXITCODE
 Write-Host "$(if ($code) { "FAILED with exit code $code" } else { 'PASSED' }). Log: $log"
 exit $code

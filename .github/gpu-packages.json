@@ -1,0 +1,39 @@
+{
+ "_comment": "Our GPU packages, and the check that proves each on a card: third_party/ANTfrastructure/docs/gpu-hand-receipts.md",
+ "schema_version": 1,
+ "results": "scripts/linux/gpu_hand_results.py",
+ "variants": {
+  "linux-nvidia-x64": {
+   "candidate": "unverified-omni-linux-nvidia-x64",
+   "release": "omni-accelerant-gpu-nvidia-linux-x64",
+   "profile": "bash scripts/linux/profile-gpu-packages.sh \"$GPU_PACKAGE_DIR\" \"$GPU_VENDOR\" \"$GPU_ARCH\" \"$GPU_PROVIDER\""
+  },
+  "linux-amd-x64": {
+   "candidate": "unverified-omni-linux-amd-x64",
+   "release": "omni-accelerant-gpu-amd-linux-x64",
+   "profile": "bash scripts/linux/profile-gpu-packages.sh \"$GPU_PACKAGE_DIR\" \"$GPU_VENDOR\" \"$GPU_ARCH\" \"$GPU_PROVIDER\""
+  },
+  "windows-nvidia-x64": {
+   "candidate": "unverified-omni-windows-nvidia-x64",
+   "release": "omni-accelerant-gpu-nvidia-windows-x64",
+   "layout": "installers",
+   "profile": "scripts/windows/Test-GpuPackageProfile.ps1"
+  },
+  "windows-amd-x64": {
+   "candidate": "unverified-omni-windows-amd-x64",
+   "release": "omni-accelerant-gpu-amd-windows-x64",
+   "layout": "installers",
+   "profile": "scripts/windows/Test-GpuPackageProfile.ps1"
+  }
+ },
+ "clean-host": ["check-packaged-ort.sh --gpu {provider} --gpu-by-default", "KATAGLYPHIS_ONNX_BACKEND=ort KATAGLYPHIS_ORT_DEVICE=cpu"],
+ "hub": {
+  "cmake/ChainOnnxRuntime.cmake": ["kataglyphis_amdgpu_ep_module"],
+  "linux/scripts/06-packaging/bundle-loader.sh": ["--external-library-path", "--gcc-unwinder"],
+  "linux/scripts/06-packaging/elf-closure.sh": ["--direct-only", "--reject-source-root"],
+  "linux/scripts/06-packaging/ort-runtime-bundle.sh": ["ORT_AMDGPU_EP_MODULE=", "ort_assert_no_bundled_host_runtime()", "ort_assert_plugin_module()", "ort_host_runtime_needed()", "ort_python_provider_file()", "stage_plugin_ep_notices()"],
+  "linux/scripts/06-packaging/stage-ort-wheel-licenses.py": ["--require-unstripped"],
+  "linux/scripts/lib/gpu-profile-env.sh": ["gpu_package_env()", "gpu_package_only()", "gpu_package_open()"],
+  "shared/python/verify_ort_profile.py": ["--min-runs"]
+ }
+}

@@ -3,10 +3,6 @@
 
 GPU_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 export GPU_SCRIPT_DIR
-# The hub's ORT_AMDGPU_EP_MODULE, repeated because the clean-host job checks out no hub; test-check-packaged-onnx-runtime.sh compares the two.
-GPU_AMD_PLUGIN_MODULE=libmigraphx-ep.so
-GPU_NVIDIA_PLUGIN_MODULE=libonnxruntime_providers_cuda.so
-export GPU_AMD_PLUGIN_MODULE GPU_NVIDIA_PLUGIN_MODULE
 
 # gpu_die <status> <message>: stops the whole script, so call it in the main shell and not inside a substitution.
 gpu_die() {
@@ -27,27 +23,17 @@ gpu_require_argc() {
   fi
 }
 
-# gpu_target_facts <vendor> <arch>: prints machine, DEB architecture and provider; an unsupported pair fails.
-gpu_target_facts() {
-  case "$1:$2" in
-    nvidia:x64) echo 'x86_64 amd64 cuda' ;;
-    nvidia:arm64) echo 'aarch64 arm64 cuda' ;;
-    amd:x64) echo 'x86_64 amd64 migraphx' ;;
-    *) echo 'Unsupported GPU candidate' >&2; return 2 ;;
-  esac
-}
-
 # gpu_deb_field_is <deb> <field> <expected>
 gpu_deb_field_is() {
   if [[ "$(dpkg-deb --field "$1" "$2")" == "$3" ]]; then return 0; fi
   return 1
 }
 
-# gpu_candidate_packages <dir> <vendor> <arch>: sets the candidate's variant, provider and three package files; the caller has sourced the hub's gpu-profile-env.sh.
+# gpu_candidate_packages <dir> <vendor> <arch>: sets the candidate's variant, provider and three package files; the caller has sourced the hub's gpu-profile-env.sh and gpu-variants.sh.
 gpu_candidate_packages() {
-  local facts machine deb
-  facts="$(gpu_target_facts "$2" "$3")" || exit 2
-  read -r machine deb GPU_PROVIDER <<< "$facts"
+  local machine=x86_64 deb=amd64
+  GPU_PROVIDER="$(gpu_variant_fact "linux-$2-$3" provider)" || exit 2
+  [[ "$3" != arm64 ]] || machine=aarch64 deb=arm64
   GPU_VARIANT="omni-accelerant-$2"
   GPU_TARBALL="$(gpu_package_only "$2 $3 tarball" "$1/$GPU_VARIANT-linux-$3.tar.gz")" || exit 1
   GPU_DEB="$(gpu_package_only "$2 $3 DEB" "$1/${GPU_VARIANT}_"*"_$deb.deb")" || exit 1

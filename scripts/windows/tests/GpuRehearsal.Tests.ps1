@@ -24,6 +24,7 @@ Describe 'Invoke-GpuRehearsal.ps1' {
     }
 
     It 'files no receipt' {
-        $script:ast.Extent.Text | Should -Match "'-NoSubmit'\)"
+        $script:ast.Extent.Text | Should -Match "gpu_hand_run\.py'\) @command"
+        $script:ast.Extent.Text | Should -Match "'--no-submit'\)"
     }
 }

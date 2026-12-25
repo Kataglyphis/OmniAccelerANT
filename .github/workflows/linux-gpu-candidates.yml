@@ -8,25 +8,18 @@ on:
         type: choice
         options: [all, nvidia-x64, amd-x64]
         default: all
-      caller-scope:
-        description: Lowercase artifact scope; use distinct scopes for calls in one run
+      invocation-scope:
+        description: Unique lowercase scope for overlapping calls in the same run
         type: string
         default: default
-      verify-gpu:
-        description: Upload the identity and receipts a hand GPU run and release.yml's promotion need
-        type: boolean
-        default: false
   workflow_call:
     inputs:
       gpu-tuple:
         type: string
         default: all
-      caller-scope:
+      invocation-scope:
         type: string
         default: default
-      verify-gpu:
-        type: boolean
-        default: false
     secrets:
       GHCR_PAT:
         required: false
@@ -42,18 +35,25 @@ jobs:
     outputs:
       repository: ${{ steps.pins.outputs.repository }}
       matrix: ${{ steps.matrix.outputs.matrix }}
-      selection: ${{ steps.matrix.outputs.selection }}
-      scope: ${{ steps.matrix.outputs.scope }}
+      suffix: ${{ steps.scope.outputs.suffix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: recursive
+      - name: Validate the invocation scope
+        id: scope
+        env:
+          GPU_INVOCATION_SCOPE: ${{ inputs.invocation-scope }}
+        run: python3 -I third_party/ANTfrastructure/shared/python/gpu_invocation_scope.py
+      - name: Select the GPU variants of .github/gpu-packages.json
+        id: matrix
+        env:
+          GPU_TUPLE: ${{ inputs.gpu-tuple }}
+        run: python3 -I third_party/ANTfrastructure/shared/python/gpu_packages.py matrix "$GPU_TUPLE" --platform linux
       - name: Test candidate contracts
         run: |
           python3 scripts/linux/tests/test-gpu-candidate-preflight.py
-          python3 scripts/linux/tests/test-clean-host-workflow.py
-      - name: Test packaged CPU runtime verification
-        run: bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh
+          python3 third_party/ANTfrastructure/linux/scripts/verify_clean_host_commands.py
       - name: Test bridge regeneration safeguards
         run: |
           bash scripts/linux/tests/test-frb-codegen-preflight.sh
@@ -63,29 +63,13 @@ jobs:
         run: |
           repository="$(python3 scripts/linux/preflight-gpu-candidate.py)"
           printf 'repository=%s\n' "$repository" >> "$GITHUB_OUTPUT"
-      - name: Test the GPU image and package verifiers
-        run: |
-          bash scripts/linux/tests/test-check-gpu-image-runtime.sh
-          bash scripts/linux/tests/test-verify-gpu-candidate.sh
-      - name: Test packaged GPU detector profiling
-        if: ${{ inputs.verify-gpu }}
+      - name: Test the package checks before a long build
         run: |
           python3 scripts/linux/preflight-gpu-candidate.py --profile-contract
-          python3 scripts/linux/tests/test-gpu-profile-metadata.py
+          bash scripts/linux/tests/test-verify-gpu-candidate.sh
+          python3 scripts/linux/tests/test-gpu-hand-results.py
           python3 scripts/linux/tests/test-profile-package-preflight.py
-          bash scripts/linux/tests/test-clean-host-gpu-receipt.sh
           bash scripts/linux/tests/test-profile-gpu-packages.sh
-      - name: Select supported GPU candidates
-        id: matrix
-        env:
-          GPU_TUPLE: ${{ inputs.gpu-tuple }}
-          CALLER_SCOPE: ${{ inputs.caller-scope }}
-        run: |
-          set -euo pipefail
-          matrix="$(python3 scripts/linux/preflight-gpu-candidate.py --matrix "$GPU_TUPLE")"
-          scope="$(python3 scripts/linux/preflight-gpu-candidate.py --scope "$CALLER_SCOPE")"
-          printf 'matrix=%s\n' "$matrix" >> "$GITHUB_OUTPUT"
-          printf 'selection=%s\nscope=%s\n' "$GPU_TUPLE" "$scope" >> "$GITHUB_OUTPUT"
 
   candidate:
     needs: preflight
@@ -93,7 +77,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 180
     concurrency:
-      group: omni-linux-gpu-${{ github.ref }}-${{ github.workflow }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-${{ matrix.vendor }}-${{ matrix.arch }}
+      group: omni-linux-gpu-${{ github.workflow }}-${{ github.ref }}-${{ matrix.variant }}${{ needs.preflight.outputs.suffix }}
       cancel-in-progress: true
     strategy:
       fail-fast: false
@@ -115,161 +99,50 @@ jobs:
         with:
           image: ${{ format('{0}:{1}', needs.preflight.outputs.repository, matrix.image-tag) }}
           extra-args: >-
-            --platform "${{ matrix.platform }}" -e CI=true
+            --platform "${{ matrix.container-platform }}" -e CI=true
             -e KATAGLYPHIS_ORT_PROVIDER=${{ matrix.provider }}
-            -e ORT_LIB_LOCATION=${{ matrix.ort-lib }}
+            -e ORT_LIB_LOCATION=/usr/local/lib/onnxruntime-${{ matrix.provider == 'cuda' && 'gpu' || 'cpu' }}/lib
           script: >-
-            bash -lc 'bash scripts/linux/check-gpu-image-runtime.sh "${{ matrix.provider }}"
+            bash -lc 'bash third_party/ANTfrastructure/linux/scripts/06-packaging/check-gpu-image-runtime.sh "${{ matrix.provider }}" "$ORT_LIB_LOCATION"
             && bash scripts/linux/ci/ci-container-run-native-linux.sh
             --arch "${{ matrix.arch }}" --build-mode release --flutter-dir /opt/flutter
             --app-name omni-accelerant --package-formats tar,deb,appimage
             --install-packaging-deps false --strict-checks true --run-codeql false --run-docs false
             && bash scripts/linux/verify-gpu-candidate.sh "${{ matrix.vendor }}" "${{ matrix.arch }}"'
-      - name: Select exact candidate packages
-        if: ${{ inputs.verify-gpu }}
-        id: files
-        env:
-          GPU_VENDOR: ${{ matrix.vendor }}
-          GPU_ARCH: ${{ matrix.arch }}
-        run: |
-          set -euo pipefail
-          upload="$RUNNER_TEMP/omni-gpu-upload"
-          mkdir -- "$upload"
-          cp -- "out/omni-accelerant-$GPU_VENDOR-linux-$GPU_ARCH.tar.gz" "out/omni-accelerant-${GPU_VENDOR}_"*.deb \
-            "out/omni-accelerant-$GPU_VENDOR-"*.AppImage "$upload/"
-          python3 -I scripts/linux/gpu-profile-metadata.py select "$upload"
-      - name: Upload unverified GPU candidates
-        if: ${{ !inputs.verify-gpu }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload the unverified candidate
+        uses: Kataglyphis/ANTfrastructure/.github/actions/upload-gpu-candidate@develop
         with:
-          name: unverified-omni-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          overwrite: false
-          path: |
+          name: ${{ matrix.candidate }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
+          packages: |
             out/omni-accelerant-${{ matrix.vendor }}-linux-${{ matrix.arch }}.tar.gz
             out/omni-accelerant-${{ matrix.vendor }}_*.deb
             out/omni-accelerant-${{ matrix.vendor }}-*.AppImage
-          if-no-files-found: error
-      - name: Upload exact profile candidates
-        if: ${{ inputs.verify-gpu }}
-        id: upload
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unverified-omni-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          overwrite: false
-          path: ${{ steps.files.outputs.paths }}
-          if-no-files-found: error
-      - name: Record this candidate's immutable upload identity
-        if: ${{ inputs.verify-gpu }}
-        env:
-          GPU_VENDOR: ${{ matrix.vendor }}
-          GPU_ARCH: ${{ matrix.arch }}
-          GPU_ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-          GPU_ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
-          GPU_ARTIFACT_FILES: ${{ steps.files.outputs.files }}
-        run: python3 -I scripts/linux/gpu-profile-metadata.py create "$RUNNER_TEMP/omni-gpu-metadata.json"
-      # The receipt hashes the directory the upload read, so release.yml's resolver binds the same bytes.
-      - name: Record the producer receipt
-        if: ${{ inputs.verify-gpu }}
-        env:
-          GPU_VENDOR: ${{ matrix.vendor }}
-          GPU_ARCH: ${{ matrix.arch }}
-          GPU_ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
-          GPU_ARTIFACT_DIGEST: ${{ steps.upload.outputs.artifact-digest }}
-          GPU_ARTIFACT_FILES: ${{ steps.files.outputs.files }}
-        run: |
-          set -euo pipefail
-          file_args=()
-          while IFS= read -r name; do [[ -z "$name" ]] || file_args+=(--file "$name"); done <<< "$GPU_ARTIFACT_FILES"
-          mkdir -- "$RUNNER_TEMP/omni-producer"
-          python3 -I third_party/ANTfrastructure/shared/python/gpu_artifact_receipt.py create \
-            --directory "$RUNNER_TEMP/omni-gpu-upload" --receipt "$RUNNER_TEMP/omni-producer/producer-receipt.json" \
-            --repository "$GITHUB_REPOSITORY" --revision "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT" \
-            --artifact-id "$GPU_ARTIFACT_ID" --artifact-digest "$GPU_ARTIFACT_DIGEST" \
-            --platform linux --vendor "$GPU_VENDOR" --arch "$GPU_ARCH" --check producer-verified "${file_args[@]}"
-      - name: Upload the producer receipt
-        if: ${{ inputs.verify-gpu }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unverified-omni-producer-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/omni-producer/producer-receipt.json
-          overwrite: false
-          if-no-files-found: error
-      - name: Upload candidate identity
-        if: ${{ inputs.verify-gpu }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unverified-omni-metadata-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/omni-gpu-metadata.json
-          overwrite: false
-          if-no-files-found: error
+          gpu-platform: linux
+          gpu-vendor: ${{ matrix.vendor }}
+          gpu-arch: ${{ matrix.arch }}
 
+  # Its receipt and the one from the owner's machine let a release take the packages.
   clean-host:
     name: Clean-host CPU inference (${{ matrix.vendor }}, ${{ matrix.arch }})
     needs: [preflight, candidate]
+    # One variant's failed build does not stop the others.
     if: ${{ !cancelled() && needs.preflight.result == 'success' && (needs.candidate.result == 'success' || needs.candidate.result == 'failure') }}
+    permissions:
+      contents: read
+      actions: read
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}
-    runs-on: ${{ matrix.runner }}
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: ${{ inputs.verify-gpu && 'recursive' || 'false' }}
-      - name: Download this candidate identity
-        if: ${{ inputs.verify-gpu }}
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: unverified-omni-metadata-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/omni-clean-metadata
-          digest-mismatch: error
-      - name: Validate clean-host candidate identity
-        if: ${{ inputs.verify-gpu }}
-        id: clean_metadata
-        env:
-          GPU_VENDOR: ${{ matrix.vendor }}
-          GPU_ARCH: ${{ matrix.arch }}
-        run: python3 -I scripts/linux/gpu-profile-metadata.py resolve "$RUNNER_TEMP/omni-clean-metadata/omni-gpu-metadata.json"
-      # GPU provider libraries deliberately depend on the host SDK; scan the CPU launch instead.
-      - name: Run model inference and start each candidate with CPU selected
-        if: ${{ !inputs.verify-gpu }}
-        uses: Kataglyphis/ANTfrastructure/.github/actions/clean-host-package-check@develop
-        with:
-          artifact: unverified-omni-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          scan-elves: 'false'
-          apt-packages: xvfb libgl1-mesa-dri libegl-mesa0
-          deb: '*.deb'
-          deb-command: bash "$GITHUB_WORKSPACE/scripts/linux/check-packaged-onnx-runtime.sh" bundle "/opt/omni-accelerant-${{ matrix.vendor }}" && { rc=0; env -u KATAGLYPHIS_ONNX_MODEL -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u LD_LIBRARY_PATH KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 omni-accelerant-${{ matrix.vendor }} || rc=$?; test "$rc" -eq 124; }
-          tarball: '*.tar.gz'
-          tarball-command: bash "$GITHUB_WORKSPACE/scripts/linux/check-packaged-onnx-runtime.sh" bundle . && { rc=0; env -u KATAGLYPHIS_ONNX_MODEL -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u LD_LIBRARY_PATH KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 ./omni_accelerant || rc=$?; test "$rc" -eq 124; }
-          appimage: '*.AppImage'
-          appimage-command: bash "$GITHUB_WORKSPACE/scripts/linux/check-packaged-onnx-runtime.sh" appimage "$APPIMAGE" "omni-accelerant-${{ matrix.vendor }}" && { rc=0; env -u KATAGLYPHIS_ONNX_MODEL -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u LD_LIBRARY_PATH KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 "$APPIMAGE" || rc=$?; test "$rc" -eq 124; }
-      - name: Check immutable packages and write clean-host receipt
-        if: ${{ inputs.verify-gpu }}
-        uses: ./third_party/ANTfrastructure/.github/actions/clean-host-package-check
-        with:
-          artifact: unverified-omni-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          artifact-id: ${{ steps.clean_metadata.outputs.artifact_id }}
-          artifact-digest: ${{ steps.clean_metadata.outputs.artifact_digest }}
-          artifact-files: ${{ steps.clean_metadata.outputs.files }}
-          gpu-vendor: ${{ matrix.vendor }}
-          gpu-arch: ${{ matrix.arch }}
-          gpu-receipt: ${{ runner.temp }}/omni-clean-receipt.json
-          max-uncompressed-bytes: '42949672960'
-          max-compression-ratio: '1000'
-          scan-elves: 'false'
-          apt-packages: xvfb libgl1-mesa-dri libegl-mesa0
-          deb: '*.deb'
-          deb-command: bash "$GITHUB_WORKSPACE/scripts/linux/check-packaged-onnx-runtime.sh" bundle "/opt/omni-accelerant-${{ matrix.vendor }}" && { rc=0; env -u KATAGLYPHIS_ONNX_MODEL -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u LD_LIBRARY_PATH KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 omni-accelerant-${{ matrix.vendor }} || rc=$?; test "$rc" -eq 124; }
-          tarball: '*.tar.gz'
-          tarball-command: bash "$GITHUB_WORKSPACE/scripts/linux/check-packaged-onnx-runtime.sh" bundle . && { rc=0; env -u KATAGLYPHIS_ONNX_MODEL -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u LD_LIBRARY_PATH KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 ./omni_accelerant || rc=$?; test "$rc" -eq 124; }
-          appimage: '*.AppImage'
-          appimage-command: bash "$GITHUB_WORKSPACE/scripts/linux/check-packaged-onnx-runtime.sh" appimage "$APPIMAGE" "omni-accelerant-${{ matrix.vendor }}" && { rc=0; env -u KATAGLYPHIS_ONNX_MODEL -u ORT_DYLIB_PATH -u ORT_LIB_LOCATION -u ONNX_ROOT -u LD_LIBRARY_PATH KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 "$APPIMAGE" || rc=$?; test "$rc" -eq 124; }
-      - name: Upload clean-host receipt
-        if: ${{ inputs.verify-gpu }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: unverified-omni-clean-host-${{ matrix.vendor }}-linux-${{ matrix.arch }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-attempt-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/omni-clean-receipt.json
-          overwrite: false
-          if-no-files-found: error
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/clean-host.yml@develop
+    with:
+      artifact: ${{ matrix.candidate }}-attempt-${{ github.run_attempt }}${{ needs.preflight.outputs.suffix }}
+      runner: ${{ matrix.runner }}
+      gpu-vendor: ${{ matrix.vendor }}
+      gpu-arch: ${{ matrix.arch }}
+      # GPU provider libraries deliberately depend on the host SDK; the CPU launch is the proof instead.
+      scan-elves: false
+      apt-packages: xvfb libgl1-mesa-dri libegl-mesa0
+      # 124 is timeout's: the app was still up after 20 s.
+      deb-command: bash "$ANTFRASTRUCTURE_DIR/linux/scripts/06-packaging/check-packaged-ort.sh" --gpu ${{ matrix.provider }} --gpu-by-default --lib /opt/omni-accelerant-${{ matrix.vendor }}/lib -- env KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 90 /opt/omni-accelerant-${{ matrix.vendor }}/omni_accelerant --onnx-check && { rc=0; KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 omni-accelerant-${{ matrix.vendor }} || rc=$?; test "$rc" -eq 124; }
+      tarball-command: bash "$ANTFRASTRUCTURE_DIR/linux/scripts/06-packaging/check-packaged-ort.sh" --gpu ${{ matrix.provider }} --gpu-by-default --lib lib -- env KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 90 ./omni_accelerant --onnx-check && { rc=0; KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 ./omni_accelerant || rc=$?; test "$rc" -eq 124; }
+      appimage-command: bash "$ANTFRASTRUCTURE_DIR/linux/scripts/06-packaging/check-packaged-ort.sh" --gpu ${{ matrix.provider }} --gpu-by-default --appimage "$APPIMAGE" --lib usr/lib/omni-accelerant-${{ matrix.vendor }}/lib -- env KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 90 "$APPIMAGE" --onnx-check && { rc=0; KATAGLYPHIS_ORT_DEVICE=cpu KATAGLYPHIS_ONNX_BACKEND=ort xvfb-run -a timeout 20 "$APPIMAGE" || rc=$?; test "$rc" -eq 124; }

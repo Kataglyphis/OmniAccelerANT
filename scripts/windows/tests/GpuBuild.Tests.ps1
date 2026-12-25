@@ -170,21 +170,9 @@ Describe 'Windows GPU preflight' {
         Get-GpuBuildError directml | Should -Match 'does not support strict'
     }
 
-    It 'keeps the Windows GPU candidates x64, separately labelled and preflighted' {
+    It 'checks the pins and the image before the long build, and the installers before their upload' {
         $workflow = Read-RepoText '.github\workflows\windows-gpu-candidates.yml'
-        $workflow.Contains('options: [all, nvidia, amd]') | Should -Be $true
-        @([regex]::Matches($workflow, '(?m)^\s+default: all\r?$')).Count | Should -Be 2
-        $workflow | Should -Not -Match '(?m)^concurrency:'
-        $workflow.Contains('group: omni-windows-gpu-${{ github.ref }}-${{ github.workflow }}-${{ needs.preflight.outputs.selection }}-${{ needs.preflight.outputs.scope }}-${{ matrix.vendor }}') | Should -Be $true
-        $workflow.Contains('matrix: ${{ fromJSON(needs.preflight.outputs.matrix) }}') | Should -Be $true
-        $workflow.Contains('--windows-matrix $env:GPU_VENDOR') | Should -Be $true
-        $workflow.Contains('--scope $env:CALLER_SCOPE') | Should -Be $true
-        $workflow.Contains('winarm64') | Should -Be $false
-        $workflow.Contains('unverified-omni-windows-x64-${{ matrix.vendor }}-runner') | Should -Be $true
-        $workflow | Should -Match 'name: unverified-omni-windows-x64-\$\{\{ matrix\.vendor \}\}-runner-\$\{\{ needs\.preflight\.outputs\.selection \}\}-\$\{\{ needs\.preflight\.outputs\.scope \}\}-attempt-\$\{\{ github\.run_attempt \}\}\s+overwrite: false'
-        $workflow | Should -Match 'name: unverified-omni-windows-x64-\$\{\{ matrix\.vendor \}\}-installers-\$\{\{ needs\.preflight\.outputs\.selection \}\}-\$\{\{ needs\.preflight\.outputs\.scope \}\}-attempt-\$\{\{ github\.run_attempt \}\}\s+overwrite: false'
-        Test-TextOrder -Text $workflow -Marker 'Test-WindowsGpuPins.ps1', 'prepare-windows-container-host@', 'Test-WindowsGpuImage.ps1', 'Build-Windows.ps1', 'actions/upload-artifact@' | Should -Be $true
-        Test-TextOrder -Text $workflow -Marker 'Build-Windows.ps1', 'Package-OmniAccelerANT.ps1', 'Test-OmniAccelerANTInstallers.ps1', 'name: unverified-omni-windows-x64-${{ matrix.vendor }}-installers' | Should -Be $true
+        Test-TextOrder -Text $workflow -Marker 'Test-WindowsGpuPins.ps1', 'prepare-windows-container-host@', 'Test-WindowsGpuImage.ps1', 'Build-Windows.ps1', 'Package-OmniAccelerANT.ps1', 'Test-OmniAccelerANTInstallers.ps1', 'upload-gpu-candidate@' | Should -Be $true
     }
 }
 

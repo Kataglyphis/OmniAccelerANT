@@ -9,11 +9,9 @@ fail() { printf 'FAIL: %s\n' "$1" >&2; exit 1; }
 stub() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "${bin}/$1"; chmod +x "${bin}/$1"; }
 sha=0123456789abcdef0123456789abcdef01234567
 stub gh "case \"\$1\" in auth) echo token ;; api) echo ${sha} ;; esac"
-# The clone brings a receipt script that notes its arguments and ends as RECEIPT_RC says.
-stub git 'if [ "$1" = clone ]; then
-  mkdir -p "${@: -1}/scripts/linux"
-  printf "%s\n" "printf \"%s \" \"\$@\" > \"${WORK_SEEN}\"; cat >> \"${WORK_SEEN}\"; exit \"\${RECEIPT_RC:-0}\"" > "${@: -1}/scripts/linux/gpu-hand-receipt.sh"
-fi'
+stub git 'exit 0'
+# Stands in for the hub's hand command: it notes its arguments and its stdin, and ends as RECEIPT_RC says.
+stub python3 'printf "%s " "$@" > "${WORK_SEEN}"; cat >> "${WORK_SEEN}"; exit "${RECEIPT_RC:-0}"'
 stub id 'echo "${FAKE_GROUPS:-user render video}"'
 stub df 'printf "Avail\n%sG\n" "${FAKE_FREE:-50}"'
 for tool in dpkg-deb unsquashfs xvfb-run; do stub "${tool}" 'exit 0'; done
@@ -22,7 +20,8 @@ export PATH="${bin}:${PATH}" WORK_SEEN="${work}/seen"
 vendor=amd; [ ! -e /dev/dxg ] || vendor=nvidia
 
 bash "${script}" 42 "${vendor}" --work "${work}/ok" > "${work}/out" || fail "a good host fails: $(cat "${work}/out")"
-[ "$(cat "${WORK_SEEN}")" = "42 ${vendor} --no-submit --work ${work}/ok/receipt " ] || fail "wrong receipt call: $(cat "${WORK_SEEN}")"
+checkout="${work}/ok/checkout"
+[ "$(cat "${WORK_SEEN}")" = "${checkout}/third_party/ANTfrastructure/shared/python/gpu_hand_run.py 42 linux-${vendor}-x64 --repository Kataglyphis/OmniAccelerANT --root ${checkout} --no-submit --work ${work}/ok/receipt " ] || fail "wrong receipt call: $(cat "${WORK_SEEN}")"
 grep -q '^PASSED' "${work}/out" || fail "no verdict"
 rc=0; RECEIPT_RC=7 bash "${script}" 42 "${vendor}" --work "${work}/bad" > "${work}/out" || rc=$?
 [ "${rc}" -eq 7 ] || fail "a failed receipt ends with ${rc}, not 7"

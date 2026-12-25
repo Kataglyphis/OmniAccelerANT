@@ -6,9 +6,9 @@ usage() {
   cat <<'USAGE'
 usage: gpu-rehearsal.sh RUN_ID nvidia|amd [--work DIR] [--check-only]
 
-Checks the tools, clones the repository at the run's commit into a new directory and runs that checkout's
-gpu-hand-receipt.sh with --no-submit. RUN_ID is a release.yml run, or a linux-gpu-candidates.yml run with
-verify-gpu. A log lands in the directory (default ~/.cache/omni-gpu-rehearsals/RUN-VENDOR-TIME).
+Checks the tools, clones the repository at the run's commit into a new directory and starts
+ANTfrastructure's gpu_hand_run.py there with --no-submit. RUN_ID is a release.yml or linux-gpu-candidates.yml run.
+A log lands in the directory (default ~/.cache/omni-gpu-rehearsals/RUN-VENDOR-TIME).
 
 On a host without a checkout, pipe the file there:
   ssh USER@HOST 'bash -s -- RUN_ID amd' < scripts/linux/gpu-rehearsal.sh
@@ -69,7 +69,8 @@ if ((check_only)); then
 fi
 rc=0
 # stdin is this script when it came through ssh, so the child must not read it.
-bash "$root/checkout/scripts/linux/gpu-hand-receipt.sh" "$run_id" "$vendor" --no-submit --work "$root/receipt" \
+python3 "$root/checkout/third_party/ANTfrastructure/shared/python/gpu_hand_run.py" "$run_id" "linux-$vendor-x64" \
+  --repository "$repository" --root "$root/checkout" --no-submit --work "$root/receipt" \
   </dev/null 2>&1 | tee "$root/rehearsal.log" || rc=$?
 if ((rc)); then echo "FAILED with exit code $rc. Log: $root/rehearsal.log"; else echo "PASSED. Log: $root/rehearsal.log"; fi
 exit "$rc"

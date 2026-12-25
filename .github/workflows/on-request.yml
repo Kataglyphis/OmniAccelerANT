@@ -92,7 +92,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-      actions: write
+      actions: read
     uses: ./.github/workflows/linux-gpu-candidates.yml
     secrets: inherit
 
@@ -102,7 +102,7 @@ jobs:
     permissions:
       contents: read
       packages: read
-      actions: write
+      actions: read
     uses: ./.github/workflows/windows-gpu-candidates.yml
     secrets: inherit
 

@@ -249,26 +249,20 @@ Owned elsewhere:
   The web lane loads the lock's SmolLM2 in Chrome too (`OMNI_WEB_TEXT_LLM=1`, `Paris` in the image on 2026-12-07), so
   the web and Linux x64 cells are done. Left: both Windows lanes' runs of that test; since 3cb4265 (TP-W1.3) its
   tests share one `initRustLibOnce`, and a failing one fails the step. Blocked: both Windows lanes' runs of its test (CI runners).
-- [b] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). Since 2026-12-01 the code is
-  in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
-  file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,
-  stages a package only through the hub's `resolve-gpu-producer` and `stage_gpu_artifact.py`; `test-gpu-receipt-promotion.py`
-  dry-runs it with fake receipts (gpu-packages.md § *GPU receipts*). Since 2026-12-01 only a receipt run the
-  owner both dispatched and triggered counts (`pick-gpu-hand-receipt.py`), the owner is the environment's required
-  reviewer, and the self-hosted `gpu-profile` jobs are gone. Left: the owner's hand runs. For a
-  release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,
-  RTX 2080 Windows `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia`, RX 9070 XT Linux
-  `bash scripts/linux/gpu-hand-receipt.sh RUN amd`, RX 9070 XT Windows `pwsh -File
-  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`.
-  Rehearsed on 2026-12-25 with the candidates of `bcadbaad`: NVIDIA on both systems and AMD on Windows pass. AMD on Linux is
-  open: the machine must boot Linux. Done
-  when a release dry run promotes a receipted package and refuses one without a receipt. Blocked: the owner's GPU hand receipts (hardware).
+- [b] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). The code is in, and since
+  2026-12-25 the hub has it for all repositories (third_party/ANTfrastructure/docs/gpu-hand-receipts.md):
+  `gpu_hand_run.py` checks a run's candidate on the GPU and files its receipt through `gpu-receipt.yml`, and
+  `gpu-promote.yml`, held in the `gpu-receipts` environment, takes a package only with its receipts. The owner is the
+  environment's required reviewer. Left: the owner's hand runs, one for each of the four variants, with the commands of
+  gpu-packages.md § *GPU receipts*; then approve `gpu-promote`. Rehearsed on 2026-12-25 with the candidates of `bcadbaad`
+  and the commands of that time: NVIDIA on both systems and AMD on Windows pass. AMD on Linux is open: the machine must
+  boot Linux. Done when a release promotes the receipted packages and one without a receipt is refused. Blocked: the owner's GPU hand receipts (hardware).
 - [b] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
   GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
   camera-native.md § *Linux GPU build selection* links the hub's table of driver, CUDA, cuDNN, ROCm and MIGraphX
   versions (hub 14f40215), and the clean-host job asks every Linux GPU package (NVIDIA too) for its own device on a
-  runner without the runtime: the refusal must name a missing library the package does not ship
-  (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
+  runner without the runtime: the refusal must name a missing library the package does not ship (the hub's
+  `check-packaged-ort.sh`). Left: the
   first `[ci gpu-lin]` run green on the real packages, and the same for the Windows GPU installers. Blocked: the first [ci gpu-lin] run on the real packages and the Windows GPU installers (GPU runners).
 - [b] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
   runner default to `auto` (the CPU package, no device named; the core runs DirectML when it loads, else the CPU),
@@ -447,7 +441,7 @@ Owned elsewhere:
 - [b] **The NVIDIA packages have no receipt yet** (S, ★★★). TP-W3.2. On 2026-12-25 the Linux package's ONNX Runtime and
   CUDA plugin ran the detector on the owner's RTX 2080, in the `:latest` container under WSL with OxidANT's plugin
   registration: every operator on CUDA, and `compare_detector_parity.py` passed against the CPU. Left: the receipts
-  for the tar, DEB, AppImage, MSI and MSIX of the release run itself, with the two commands of
+  for the tar, DEB, AppImage, MSI and MSIX of the release run itself, with the command of
   `docs/source/gpu-packages.md`. `release.yml`'s `gpu-promote` holds every release until this and the AMD checks are
   done. DirectML on that card passed on 2026-12-24, without a receipt. Blocked: the release run (owner).
 
@@ -475,8 +469,7 @@ Owned elsewhere:
   Under WSL on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so the card run takes native Linux:
   the owner runs it under Ubuntu on that machine. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
   there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
-  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
-  stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
+  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands.
   Blocked: an AMD card with the plugin module (hardware).
 
 ## Open — oxidation roadmap
@@ -576,6 +569,5 @@ Owner decision 2026-11-20: only real code duplicates are merged; a pair that sha
 or fixture stubs stays, and a deliberate one gets a `code-dupes.allow` row with its reason. The rows below are of that kind.
 
 - [ ] `scripts/linux/tests/test-detect-check.sh:23` 92 shared shingles with scripts/linux/tests/test-text-check.sh:22 (duplicated_blocks)
-- [ ] `scripts/linux/tests/test-check-packaged-onnx-runtime.sh:1` 48 shared shingles with scripts/linux/tests/test-check-packaged-onnx-runtime.sh:58 (duplicated_blocks)
 - [ ] `scripts/windows/tests/OrtRunner.Tests.ps1:146` 43 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:226 (duplicated_blocks)
 - [ ] `scripts/windows/tests/Installer.PEReuse.Tests.ps1:44` 31 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:291 (duplicated_blocks)

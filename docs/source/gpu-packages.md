@@ -33,31 +33,36 @@ that a GPU ran anything.
 **Reruns and repeated calls**
 
 - Upload names include the run attempt. If only a later job is rerun, its upload is missing: rerun the build too.
-- Give two calls with the same selection in one run different `caller-scope` values (1 to 32 lowercase letters, digits
-  and hyphens, a letter first). Equal ones cancel each other.
+- Two calls in one run that build the same package need different `invocation-scope` values (1 to 32 lowercase letters,
+  digits and hyphens, a letter first). Equal ones cancel each other.
 
 ## GPU receipts
 
-A receipt is a run by hand on the owner's machine; there are no self-hosted runners. `release.yml` builds the
-candidates with `verify-gpu`, which adds a producer receipt and a clean-host CPU receipt. It then holds `gpu-promote`
-in the `gpu-receipts` environment, where the owner is the required reviewer.
+A receipt is a run by hand on the owner's machine; there are no self-hosted runners. The hub has the whole way from the
+build to the release
+([hub: prove a GPU package](../../third_party/ANTfrastructure/docs/gpu-hand-receipts.md)). Our part is
+`.github/gpu-packages.json`: it names the packages and the check of each. `release.yml` holds `gpu-promote` in the
+`gpu-receipts` environment, where the owner is the required reviewer.
 
 1. Check out the release run's commit on each machine, with `gh auth login` done:
    `git checkout --detach <sha>; git submodule update --init --checkout third_party/ANTfrastructure third_party/OxidANT`.
-2. Run the four commands, with `RUN` as the release run's id:
+2. Check each package with
+   `python3 third_party/ANTfrastructure/shared/python/gpu_hand_run.py RUN VARIANT`. `RUN` is the release run's id. On
+   Windows the program is `python`.
 
-   | Machine | System | Command |
+   | Machine | System | `VARIANT` |
    | --- | --- | --- |
-   | RTX 2080 | Linux, native or WSL | `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia` |
-   | RTX 2080 | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia` |
-   | RX 9070 XT | Linux, native | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
-   | RX 9070 XT | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N` |
+   | RTX 2080 | Linux, native or WSL | `linux-nvidia-x64` |
+   | RTX 2080 | Windows, admin pwsh | `windows-nvidia-x64` |
+   | RX 9070 XT | Linux, native | `linux-amd-x64` |
+   | RX 9070 XT | Windows, admin pwsh | `windows-amd-x64 --device-index N` |
 
    `N` is the card's DXGI adapter index, from the hub's `verify-dxgi-adapter.py`.
 3. Approve `gpu-promote` once all four receipts are filed.
 
 **Rehearse first.** One file does steps 1 and 2 on any host and files nothing: it checks the tools, clones the run's
-commit into a new folder, picks the card and writes a log. It needs no checkout, so it also runs on a new host over SSH.
+commit into a new folder, picks the card, starts the command with `--no-submit` and writes a log. It needs no checkout,
+so it also runs on a new host over SSH.
 
 - Linux: `ssh USER@HOST 'bash -s -- RUN amd' < scripts/linux/gpu-rehearsal.sh`
 - Windows, admin pwsh: copy `scripts/windows/Invoke-GpuRehearsal.ps1` there, then
@@ -65,11 +70,10 @@ commit into a new folder, picks the card and writes a log. It needs no checkout,
 
 `--check-only` (`-CheckOnly`) stops before the test.
 
-**What a command does.** It downloads the candidate and checks its digest and the clean-host receipt. It runs the
-packaged detector on CPU and GPU in every format and requires equal results and a provider profile. A test frame goes
-through the plugin's texture, and the small GenAI model decodes a text. Then it files the receipt through
-`gpu-receipt.yml`; `--no-submit` (`-NoSubmit`) keeps it local. The text must run on the
-GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded: MIGraphX has never decoded on a card here.
+**What our check does.** It runs the packaged detector on CPU and GPU in every format, and wants equal results and a
+provider profile. A test frame goes through the plugin's texture, and the small GenAI model decodes a text.
+`gpu_hand_results.py` says which of these results a receipt accepts. The text must run on the GPU too. Only Linux AMD
+may fall back to the CPU, with the reason recorded: MIGraphX has never decoded on a card here.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
 and the `render` and `video` groups. AMD needs native Linux: its card hangs under WSL. NVIDIA may run under WSL
@@ -83,16 +87,10 @@ versions of the hub's
 [§ *A GPU package's host runtime*](../../third_party/ANTfrastructure/docs/linux-accelerator-images.md#a-gpu-packages-host-runtime),
 with their `bin` folders on `PATH`. Without them the check stops at its first CUDA run, after the CPU run has passed.
 
-**What `gpu-promote` accepts**
-
-- Only receipts whose `actor` and `triggering_actor` are the repository's owner count. It takes the newest one per
-  package and names every other run in the log.
-- `stage_gpu_artifact.py` refuses bytes that a receipt does not name
-  ([hub: checked bytes](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#stage-checked-bytes-for-a-release)).
-- A missing receipt fails the release. A rerun changes the attempt that every receipt names, so start a new release run
-  and repeat the four commands.
-
-`scripts/linux/tests/test-gpu-receipt-promotion.py` plays all of this through with fake packages.
+**What `gpu-promote` accepts** is on the hub's page
+([hub: promote](../../third_party/ANTfrastructure/docs/gpu-hand-receipts.md#promote-the-packages)). A missing receipt
+fails the release. A rerun changes the attempt that every receipt names, so start a new release run and repeat the four
+checks.
 
 **Limits.** The MSI is unpacked with `msiexec /a`, which is not an installed package. A check that times out can leave
 Windows Installer processes behind. The disk checks are no sandbox for hostile archives. The origin of the GPU images'

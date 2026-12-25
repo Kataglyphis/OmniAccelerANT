@@ -648,94 +648,6 @@
   "why": "The closure must run twice on one bundle, and the second run must not keep an old plugin text."
  },
  {
-  "id": "consumer.omni-amd-image-module-required",
-  "target": "scripts/linux/check-gpu-image-runtime.sh",
-  "find": "  [[ -f \"$(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE\" ]] || gpu_die 1 \"This image has no MIGraphX plugin module at $(ort_amdgpu_ep_dir)/$ORT_AMDGPU_EP_MODULE\"",
-  "replace": "  :",
-  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
-  "why": "An AMD candidate build must stop on an image without the plugin module, and say so."
- },
- {
-  "id": "consumer.omni-amd-image-texts-required",
-  "target": "scripts/linux/check-gpu-image-runtime.sh",
-  "find": "  stage_plugin_ep_notices \"$(ort_amdgpu_ep_root)\" \"$work/plugin\"",
-  "replace": "  :",
-  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
-  "why": "An AMD candidate build must stop on an image without the plugin's texts and provenance."
- },
- {
-  "id": "consumer.omni-amd-image-core-not-exact",
-  "target": "scripts/linux/check-gpu-image-runtime.sh",
-  "find": "  exact=()",
-  "replace": "  :",
-  "test": "bash scripts/linux/tests/test-check-gpu-image-runtime.sh",
-  "why": "The rocm image's CPU core is the wheel's library stripped; exact bytes are asked of the GPU prefix only."
- },
- {
-  "id": "consumer.omni-amd-packaged-named-refusal",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "omni_verify_plugin_refusal \"$kind\" \"$runtime_root\" \"${variant:-}\" \"$work/logs/named.log\" \"$gpu\"",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "Without a card the named device must fail at the registration of the package's own plugin module."
- },
- {
-  "id": "consumer.omni-amd-packaged-auto-runs",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "\"${clean[@]}\" KATAGLYPHIS_ORT_DEVICE=auto KATAGLYPHIS_ONNX_BACKEND=ort \\\n  LD_DEBUG=libs LD_DEBUG_OUTPUT=\"$work/logs/auto\" xvfb-run -a timeout 90 \"$launcher\" --onnx-check\nomni_verify_ort_loader_trace \"$kind\" \"$runtime_root\" \"${variant:-}\" \"$work/logs/auto\"",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "After the refusal, auto must be asked and must run."
- },
- {
-  "id": "consumer.omni-amd-packaged-unsets-plugin-root",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "  -u ORT_LIB_LOCATION -u ONNX_ROOT -u ORT_AMDGPU_EP_ROOT -u KATAGLYPHIS_ORT_DEVICE -u KATAGLYPHIS_ONNX_BACKEND)",
-  "replace": "  -u ORT_LIB_LOCATION -u ONNX_ROOT -u KATAGLYPHIS_ORT_DEVICE -u KATAGLYPHIS_ONNX_BACKEND)",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "A set plugin root would hand the image's module to the package under test."
- },
- {
-  "id": "consumer.omni-amd-packaged-appimage-by-name",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": " omni-accelerant-amd) gpu=migraphx ;;",
-  "replace": "",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "An AMD AppImage must be asked for its named device too."
- },
- {
-  "id": "consumer.omni-amd-packaged-bundle-by-module",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "    [[ ! -e \"$runtime_root/$GPU_AMD_PLUGIN_MODULE\" ]] || gpu=migraphx",
-  "replace": "    :",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "A bundle that carries the plugin module must be asked for its named device."
- },
- {
-  "id": "consumer.omni-amd-refusal-inside-bundle",
-  "target": "scripts/linux/lib/verify-onnx-loader-trace.sh",
-  "find": "    [[ \"$reported\" == \"$runtime_root/$module\" ]] || { echo \"$name was refused through a plugin module outside the bundle\" >&2; return 1; }",
-  "replace": "    :",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "A refusal through a host's plugin module says nothing about the package's."
- },
- {
-  "id": "consumer.omni-amd-refusal-inside-appimage",
-  "target": "scripts/linux/lib/verify-onnx-loader-trace.sh",
-  "find": "    [[ \"$reported\" =~ $expected ]] || { echo \"$name was refused through a plugin module outside the AppImage\" >&2; return 1; }",
-  "replace": "    :",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "A refusal through a module outside the AppImage's extraction says nothing about the package's."
- },
- {
-  "id": "consumer.omni-amd-plugin-module-name",
-  "target": "scripts/linux/lib/gpu-script-common.sh",
-  "find": "GPU_AMD_PLUGIN_MODULE=libmigraphx-ep.so",
-  "replace": "GPU_AMD_PLUGIN_MODULE=libmigraphx_ep.so",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "The module name repeated for the clean-host job must stay the hub's."
- },
- {
   "id": "consumer.omni-amd-profile-unsets-plugin-root",
   "target": "scripts/linux/profile-gpu-candidate.sh",
   "find": "  start=(gpu_package_env ",
@@ -784,46 +696,6 @@
   "why": "No image is pulled for an OxidANT pin that cannot register the plugin module."
  },
  {
-  "id": "consumer.omni-amd-preflight-hub-module-api",
-  "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "        \"ORT_AMDGPU_EP_MODULE=\",\n",
-  "replace": "",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "No image is pulled for a hub pin without the plugin module's name and proof."
- },
- {
-  "id": "consumer.omni-amd-preflight-census-option",
-  "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "    require_text(packaging / \"check-ort-provenance.sh\", \"--library-path\")\n",
-  "replace": "",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "No image is pulled for a hub pin whose census cannot take the launcher's library path."
- },
- {
-  "id": "consumer.omni-amd-preflight-profile-name",
-  "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "        '\"migraphx\": \"MIGraphX\"',\n",
-  "replace": "",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "The card profile needs a hub checker that knows the plugin by the name it is registered under."
- },
- {
-  "id": "consumer.omni-amd-matrix-cpu-prefix",
-  "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "        \"ort-lib\": \"/usr/local/lib/onnxruntime-cpu/lib\",",
-  "replace": "        \"ort-lib\": \"/usr/local/lib/onnxruntime-gpu/lib\",",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "The rocm image has no GPU ONNX Runtime: an AMD build takes the CPU prefix."
- },
- {
-  "id": "consumer.omni-amd-workflow-row-prefix",
-  "target": ".github/workflows/linux-gpu-candidates.yml",
-  "find": "            -e ORT_LIB_LOCATION=${{ matrix.ort-lib }}",
-  "replace": "            -e ORT_LIB_LOCATION=/usr/local/lib/onnxruntime-gpu/lib",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "The candidate build takes its ONNX Runtime prefix from its matrix row, never the GPU prefix for every vendor."
- },
- {
   "id": "consumer.omni-suite-lane-runs-every-suite",
   "target": "scripts/linux/ci/lane-native-linux.sh",
   "find": "run_gate \"script suites\" bash scripts/linux/pre-push-checks.sh --lane",
@@ -856,60 +728,12 @@
   "why": "A finished AMD bundle whose launcher does not preload the unwinder aborts on the first GPU session."
  },
  {
-  "id": "consumer.omni-amd-preflight-gcc-unwinder",
-  "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "    require_text(packaging / \"bundle-loader.sh\", \"--external-library-path\", \"--gcc-unwinder\")\n",
-  "replace": "    require_text(packaging / \"bundle-loader.sh\", \"--external-library-path\")\n",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "An AMD launcher built by a hub without --gcc-unwinder aborts on its first GPU session."
- },
- {
   "id": "consumer.omni-nvidia-core-bare-soname",
   "target": "scripts/linux/verify-gpu-candidate.sh",
   "find": " --core libonnxruntime.so",
   "replace": "",
   "test": "bash scripts/linux/tests/test-verify-gpu-candidate.sh",
   "why": "An NVIDIA bundle stages only the bare soname ort dlopens; requiring .so.1 refused every real candidate."
- },
- {
-  "id": "consumer.omni-preflight-package-proof",
-  "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "    require_text(packaging / \"verify-gpu-packages.sh\", \"--plugin-notices\")\n",
-  "replace": "",
-  "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
-  "why": "No image is pulled for a hub without the proof every finished package goes through."
- },
- {
-  "id": "consumer.omni-nvidia-packaged-bundle-by-provider",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "    [[ ! -e \"$runtime_root/libonnxruntime_providers_cuda.so\" ]] || gpu=cuda",
-  "replace": "    :",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "A bundle that carries the CUDA provider must be asked for its named device (TP-W3.3)."
- },
- {
-  "id": "consumer.omni-gpu-packaged-takes-its-own-device",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "if \"${clean[@]}\" KATAGLYPHIS_ONNX_BACKEND=ort \\",
-  "replace": "if \"${clean[@]}\" KATAGLYPHIS_ORT_DEVICE=\"$gpu\" KATAGLYPHIS_ONNX_BACKEND=ort \\",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "Naming the device would pass a package whose core lost it on the way through the build."
- },
- {
-  "id": "consumer.omni-gpu-refusal-names-missing-library",
-  "target": "scripts/linux/check-packaged-onnx-runtime.sh",
-  "find": "omni_verify_missing_host_library \"$runtime_root\" \"$work/logs/named.log\"",
-  "replace": ":",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "A GPU package started without its host runtime must name the missing library (TP-W3.3)."
- },
- {
-  "id": "consumer.omni-gpu-missing-library-not-shipped",
-  "target": "scripts/linux/lib/verify-onnx-loader-trace.sh",
-  "find": "  [[ -z \"$(find \"$runtime_root\" -name \"$missing\" -print -quit)\" ]] || {",
-  "replace": "  true || {",
-  "test": "bash scripts/linux/tests/test-check-packaged-onnx-runtime.sh",
-  "why": "The named library must be the host's: one the package ships proves nothing about the host runtime."
  },
  {
   "id": "consumer.omni-gpu-profile-webcam-check",
@@ -922,7 +746,7 @@
  {
   "id": "consumer.omni-gpu-profile-collects-results",
   "target": "scripts/linux/profile-gpu-packages.sh",
-  "find": "python3 -I \"$GPU_SCRIPT_DIR/gpu_hand_results.py\" collect \"$evidence\" --tuple \"linux-$2-$3\"",
+  "find": "python3 -I \"$GPU_SCRIPT_DIR/gpu_hand_results.py\" collect \"$evidence\" --variant \"linux-$2-$3\"",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
   "why": "The webcam and decode providers are graded across the formats and filed beside the receipt (TP-W1.5)."
@@ -1014,5 +838,69 @@
   "replace": "  2>&1",
   "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
   "why": "Over SSH the receipt script would swallow the rest of the script."
+ },
+ {
+  "id": "consumer.omni-gpu-profile-own-runtime",
+  "target": "scripts/linux/profile-gpu-candidate.sh",
+  "find": "  python3 -I \"$shared/verify_ort_loader_trace.py\" --trace-prefix \"$evidence/$mode-loader\" \"${origin[@]}\"\n",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
+  "why": "a profile of the host's ONNX Runtime says nothing about the package"
+ },
+ {
+  "id": "consumer.omni-gpu-profile-evidence-place",
+  "target": "scripts/linux/profile-gpu-packages.sh",
+  "find": "evidence=${GPU_EVIDENCE_DIR:-\"$work/evidence\"}",
+  "replace": "evidence=\"$work/evidence\"",
+  "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
+  "why": "the hand command files what lies in its folder, and refuses a run that leaves nothing there"
+ },
+ {
+  "id": "consumer.omni-gpu-profile-evidence-folder",
+  "target": "scripts/linux/profile-gpu-packages.sh",
+  "find": "mkdir -p -- \"$evidence\"",
+  "replace": "mkdir -- \"$evidence\"",
+  "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
+  "why": "the hand command makes the folder before it starts the check"
+ },
+ {
+  "id": "consumer.omni-gpu-clean-host-runtime",
+  "target": ".github/workflows/linux-gpu-candidates.yml",
+  "find": "./omni_accelerant --onnx-check && {",
+  "replace": "./omni_accelerant --onnx-check; {",
+  "test": "python3 third_party/ANTfrastructure/linux/scripts/verify_clean_host_commands.py",
+  "why": "a start that works hides that the package loaded another ONNX Runtime"
+ },
+ {
+  "id": "consumer.omni-gpu-packaged-takes-its-own-device",
+  "target": ".github/workflows/linux-gpu-candidates.yml",
+  "find": "--gpu ${{ matrix.provider }} --gpu-by-default --lib lib --",
+  "replace": "--gpu ${{ matrix.provider }} --lib lib --",
+  "test": "python3 third_party/ANTfrastructure/linux/scripts/verify_clean_host_commands.py",
+  "why": "without it a package passes whose core lost its own GPU on the way through the build"
+ },
+ {
+  "id": "consumer.omni-gpu-results-hub",
+  "target": "scripts/linux/gpu_hand_results.py",
+  "find": "os.environ.get(\"ANTFRASTRUCTURE_DIR\") or ",
+  "replace": "",
+  "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
+  "why": "the job that files a receipt has no submodule, so it would refuse every one"
+ },
+ {
+  "id": "consumer.omni-gpu-results-webcam",
+  "target": "scripts/linux/gpu_hand_results.py",
+  "find": "!= (\"ort\", webcam):",
+  "replace": "!= (\"ort\", webcam) and False:",
+  "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
+  "why": "a webcam session on the CPU would pass as proof of the GPU"
+ },
+ {
+  "id": "consumer.omni-gpu-results-text",
+  "target": "scripts/linux/gpu_hand_results.py",
+  "find": "    elif requested != \"migraphx\":",
+  "replace": "    elif False:",
+  "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
+  "why": "an NVIDIA or DirectML package whose text runs on the CPU would pass as proof of the GPU"
  }
 ]
