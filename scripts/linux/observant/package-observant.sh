@@ -17,6 +17,8 @@ source "${script_dir}/../lib/cpu-floor.sh"
 source "${script_dir}/lib/locked-model.sh"
 # shellcheck source=scripts/linux/lib/web-app-build.sh
 source "${script_dir}/../lib/web-app-build.sh"
+# shellcheck source=scripts/linux/observant/lib/spacemit-plugin.sh
+source "${script_dir}/lib/spacemit-plugin.sh"
 antfrastructure_source linux/scripts/06-packaging/ort-wheel-licenses.sh
 
 package=omni-observant
@@ -144,6 +146,7 @@ for lib in "${ort_dir}"/libonnxruntime.so*; do
   ort_copied=$((ort_copied + 1))
 done
 [ "${ort_copied}" -gt 0 ] || { printf 'no chain libonnxruntime.so* in %s\n' "${ort_dir}" >&2; exit 1; }
+omni_stage_spacemit_plugin "${bundle}"
 
 # The image's glibc is newer than Debian 13's or Raspberry Pi OS's, so the C runtime travels too.
 cp -L "/lib/${triplet}/${loader}" "${bundle}/lib/"
