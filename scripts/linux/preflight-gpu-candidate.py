@@ -62,7 +62,7 @@ def validate(root: Path) -> str:
     oxidant = root / "third_party/OxidANT"
     require_text(oxidant / "crates/inference/src/ort_plugin_eps.rs", 'root_variable: "ORT_AMDGPU_EP_ROOT"')
     # The images' CUDA provider is a plugin too; a pin that appends it the old way builds a package no card can use.
-    require_text(oxidant / "crates/inference/src/ort_plugin.rs", "pub const CUDA: PluginLibrary")
+    require_text(oxidant / "crates/inference/src/ort_plugin.rs", "PLUGINS: &[&PluginLibrary] = &[&CUDA,")
     versions = root / "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
     try:
         values = re.findall(

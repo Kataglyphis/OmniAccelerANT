@@ -30,7 +30,7 @@ class CandidatePreflightTests(unittest.TestCase):
         )
         self.write(
             "third_party/OxidANT/crates/inference/src/ort_plugin.rs",
-            "pub const CUDA: PluginLibrary = PluginLibrary {",
+            "const PLUGINS: &[&PluginLibrary] = &[&CUDA, &MIGRAPHX];",
         )
         self.write(
             "third_party/ANTfrastructure/linux/scripts/01-core/versions.env",
@@ -79,7 +79,7 @@ class CandidatePreflightTests(unittest.TestCase):
         for relative, contents, message in (
             ("Cargo.toml", '[package]\nname="old"\n', "strict CUDA and MIGraphX"),
             ("src/ort_plugin_eps.rs", "no plugin row", "ORT_AMDGPU_EP_ROOT"),
-            ("src/ort_plugin.rs", "pub use crate::ort_plugin_eps::MIGRAPHX;", "CUDA: PluginLibrary"),
+            ("src/ort_plugin.rs", "const PLUGINS: &[&PluginLibrary] = &[&MIGRAPHX];", "lacks PLUGINS.*&CUDA,"),
         ):
             with self.subTest(relative=relative):
                 path = self.root / inference / relative
