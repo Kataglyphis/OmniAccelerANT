@@ -26,6 +26,9 @@ source "$SCRIPT_DIR/../observant/lib/locked-model.sh"
 python3 -I "$(antfrastructure_path linux/scripts/lib/mirror-app-models.py)" --out "$work/app" \
   --model "$lock" "$(locked_model_name "$lock")" >/dev/null
 cp web/offline_worker.js "$work/app/"
+# This test serves the app at /app/ like the hosted one; the web lane builds it for /.
+sed -i 's|<base href="[^"]*">|<base href="/app/">|' "$work/app/index.html"
+grep -q '<base href="/app/">' "$work/app/index.html" || { echo "ERROR: $app/index.html names no base address" >&2; exit 1; }
 cp -R "$work/app" "$work/next"
 sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8"><meta name="next-build" content="1">|' "$work/next/index.html"
 for build in app next; do python3 -I scripts/linux/web-offline-files.py --app "$work/$build"; done
