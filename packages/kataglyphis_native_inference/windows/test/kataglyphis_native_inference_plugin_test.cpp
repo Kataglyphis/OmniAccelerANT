@@ -4,11 +4,15 @@
 #include <gtest/gtest.h>
 #include <windows.h>
 
+#include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <cstring>
+#include <functional>
 #include <memory>
 #include <random>
 #include <string>
+#include <thread>
 #include <variant>
 #include <vector>
 
@@ -31,37 +35,26 @@ namespace test {
             return std::get<flutter::PixelBufferTexture>(variant).CopyPixelBuffer(0, 0);
         }
 
-        // What CopyPixelBuffer hands Flutter for one frame, for the shared ABI cases.
-        struct AbiFrame
-        {
-            uint32_t width = 0;
-            uint32_t height = 0;
-            std::vector<uint8_t> bytes;
-        };
-
         // The Windows side of the shared cases: a KataglyphisTexture read the way Flutter's raster thread reads it.
         class AbiTexture
         {
           public:
             AbiTexture(uint32_t width, uint32_t height, uint8_t r, uint8_t g, uint8_t b)
-              : texture_(width, height, r, g, b)
+              : texture_(FrameStore::Create(width, height, r, g, b))
             {}
 
-            void register_as(int64_t id) { RegisterPushTarget(id, &texture_); }
-            static void unregister(int64_t id) { UnregisterPushTarget(id); }
+            void register_as(int64_t id) { texture_.RegisterPushTarget(id); }
+            void unregister() { texture_.UnregisterPushTarget(); }
+            bool has_pushed() const { return texture_.HasPushedFrame(); }
 
-            AbiFrame frame()
+            FrameStore::Frame frame()
             {
-                AbiFrame frame;
                 const FlutterDesktopPixelBuffer *pixels = CopyFrame(texture_);
                 if (pixels == nullptr) {
                     ADD_FAILURE() << "the texture handed Flutter no frame";
-                    return frame;
+                    return {};
                 }
-                frame.width = static_cast<uint32_t>(pixels->width);
-                frame.height = static_cast<uint32_t>(pixels->height);
-                frame.bytes.assign(pixels->buffer, pixels->buffer + (pixels->width * pixels->height * 4U));
-                return frame;
+                return { pixels->buffer, static_cast<uint32_t>(pixels->width), static_cast<uint32_t>(pixels->height) };
             }
 
           private:
@@ -72,50 +65,42 @@ namespace test {
 
 #include "../../shared/texture_abi_cases.inc"
 
-    TEST(KataglyphisTexture, BufferBytesDoesNotWrapAtTwoToTheThirtyTwoPixels)
-    {
-        // In uint32_t, 65536 x 65536 wrapped to 0, and a same-size PushFrame then copied 16 GiB into it.
-        EXPECT_EQ(KataglyphisTexture::BufferBytes(65536, 65536), size_t{ 1 } << 34);
-        EXPECT_EQ(KataglyphisTexture::BufferBytes(3, 2), size_t{ 24 });
-        // In size_t, 2^31 x 2^31 x 4 wraps to 0; one row fewer is the largest that fits.
-        EXPECT_EQ(KataglyphisTexture::BufferBytes(1U << 31, (1U << 31) - 1U), SIZE_MAX - (size_t{ 1 } << 33) + 1U);
-        EXPECT_EQ(KataglyphisTexture::BufferBytes(1U << 31, 1U << 31), size_t{ 0 });
-        EXPECT_EQ(KataglyphisTexture::BufferBytes(UINT32_MAX, UINT32_MAX), size_t{ 0 });
-    }
+    namespace {
 
-    TEST(KataglyphisTexture, SetColorRepaintsEveryPixelOpaque)
+        // Keeps what a texture tells Flutter.
+        class FakeRegistrar : public flutter::TextureRegistrar
+        {
+          public:
+            int64_t RegisterTexture(flutter::TextureVariant * /*texture*/) override { return 1; }
+            bool MarkTextureFrameAvailable(int64_t texture_id) override
+            {
+                marked.push_back(texture_id);
+                return true;
+            }
+            void UnregisterTexture(int64_t /*texture_id*/, std::function<void()> /*callback*/) override {}
+            bool UnregisterTexture(int64_t /*texture_id*/) override { return true; }
+
+            std::vector<int64_t> marked;
+        };
+
+    }// namespace
+
+    TEST(KataglyphisTexture, FlutterHearsOfEveryAcceptedFrameAndOfAColour)
     {
-        KataglyphisTexture texture(1, 2, 0, 0, 0);
+        FakeRegistrar registrar;
+        KataglyphisTexture texture(FrameStore::Create(1, 2, 0, 0, 0));
+        texture.SetTextureRegistrar(&registrar);
+        texture.set_texture_id(7301);
+        texture.RegisterPushTarget(7301);
+        const uint8_t pushed[] = { 50, 60, 70, 80, 90, 100, 110, 120 };
+        EXPECT_EQ(knt_push_frame(7301, pushed, 1, 2), KNT_OK);
+        EXPECT_EQ(knt_push_frame(7301, nullptr, 1, 2), KNT_BAD_ARGUMENTS);
+        EXPECT_EQ(registrar.marked, (std::vector<int64_t>{ 7301 }));
         texture.SetColor(7, 8, 9);
+        EXPECT_EQ(registrar.marked, (std::vector<int64_t>{ 7301, 7301 }));
         const FlutterDesktopPixelBuffer *frame = CopyFrame(texture);
         const uint8_t expected[] = { 7, 8, 9, 255, 7, 8, 9, 255 };
         EXPECT_EQ(std::memcmp(frame->buffer, expected, sizeof expected), 0);
-    }
-
-    TEST(KataglyphisTexture, AFrameOfAnotherSizeResizesTheTextureAndBadArgumentsChangeNothing)
-    {
-        KataglyphisTexture texture(4, 4, 0, 0, 0);
-        const uint8_t pushed[] = { 50, 60, 70, 80, 90, 100, 110, 120 };
-        EXPECT_TRUE(texture.PushFrame(pushed, 1, 2));
-        EXPECT_FALSE(texture.PushFrame(nullptr, 1, 2));
-        EXPECT_FALSE(texture.PushFrame(pushed, 0, 2));
-        const FlutterDesktopPixelBuffer *frame = CopyFrame(texture);
-        EXPECT_EQ(frame->width, 1u);
-        EXPECT_EQ(frame->height, 2u);
-        EXPECT_EQ(std::memcmp(frame->buffer, pushed, sizeof pushed), 0);
-    }
-
-    TEST(KataglyphisTexture, HasPushedFrameTurnsTrueOnTheFirstAcceptedFrame)
-    {
-        KataglyphisTexture texture(2, 2, 0, 0, 255);
-        const std::vector<uint8_t> green(16, 255);
-        EXPECT_FALSE(texture.HasPushedFrame());
-        EXPECT_FALSE(texture.PushFrame(nullptr, 2, 2));
-        EXPECT_FALSE(texture.HasPushedFrame());
-        EXPECT_TRUE(texture.PushFrame(green.data(), 2, 2));
-        EXPECT_TRUE(texture.HasPushedFrame());
-        texture.SetColor(1, 2, 3);
-        EXPECT_TRUE(texture.HasPushedFrame());
     }
 
     namespace {
@@ -167,6 +152,17 @@ namespace test {
         flutter::EncodableList size{ EncodableValue(-1), EncodableValue(5) };
         plugin.HandleMethodCall(MethodCall("create", std::make_unique<EncodableValue>(size)), Recorder(reply));
         EXPECT_EQ(reply.error, "bad_args");
+        EXPECT_FALSE(reply.success);
+    }
+
+    TEST(KataglyphisNativeInferencePlugin, ASizeWithoutTheMemoryIsCreateFailed)
+    {
+        // The allocation used to throw out of the method call.
+        KataglyphisNativeInferencePlugin plugin;
+        Reply reply;
+        flutter::EncodableList size{ EncodableValue(INT32_MAX), EncodableValue(INT32_MAX) };
+        plugin.HandleMethodCall(MethodCall("create", std::make_unique<EncodableValue>(size)), Recorder(reply));
+        EXPECT_EQ(reply.error, "create_failed");
         EXPECT_FALSE(reply.success);
     }
 

@@ -105,7 +105,8 @@ if(${include_${PROJECT_NAME}_tests})
     FetchContent_MakeAvailable(googletest)
 
     # The sources compiled in, as the export is too narrow; EXCLUDE_FROM_ALL, so a broken test never breaks the app build.
-    add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cc ${PLUGIN_SOURCES})
+    add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cc
+                                                   ../shared/frame_store_test.cc ${PLUGIN_SOURCES})
     target_sources(
       ${TEST_RUNNER}
       PUBLIC FILE_SET

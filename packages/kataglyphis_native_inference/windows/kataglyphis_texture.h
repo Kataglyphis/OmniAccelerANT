@@ -7,13 +7,11 @@
 #include <flutter/texture_registrar.h>
 #include <flutter_texture_registrar.h>
 
-#include <atomic>
 #include <cstdint>
 #include <memory>
-#include <mutex>
 #include <string>
 
-#include "kataglyphis_texture_abi.h"
+#include "../shared/frame_store.h"
 
 namespace kataglyphis_native_inference {
 
@@ -21,16 +19,14 @@ namespace kataglyphis_native_inference {
 class KataglyphisTexture
 {
   public:
-    KataglyphisTexture(uint32_t width, uint32_t height, uint8_t r, uint8_t g, uint8_t b);
+    /// Shows [frames], which must not be null; FrameStore::Create answers null for a size it cannot hold.
+    explicit KataglyphisTexture(std::unique_ptr<FrameStore> frames);
     ~KataglyphisTexture();
 
     void SetColor(uint8_t r, uint8_t g, uint8_t b);
 
-    /// Copies one packed RGBA frame in and marks it available; callable from any thread.
-    bool PushFrame(const uint8_t *rgba, uint32_t width, uint32_t height);
-
-    /// Whether PushFrame has accepted a frame; the integration test's proof that a frame crossed the C ABI.
-    bool HasPushedFrame() const { return has_pushed_.load(); }
+    /// Whether knt_push_frame has filled it; the integration test's proof that a frame crossed the C ABI.
+    bool HasPushedFrame() const { return frames_->HasPushedFrame(); }
 
     int64_t texture_id() const { return texture_id_; }
     void set_texture_id(int64_t id) { texture_id_ = id; }
@@ -38,42 +34,21 @@ class KataglyphisTexture
     void SetTextureRegistrar(flutter::TextureRegistrar *registrar);
     flutter::TextureVariant GetTextureVariant();
 
-    /// Bytes of one packed RGBA frame in size_t, or 0 for a zero side or a count size_t cannot hold (2^31 x 2^31).
-    static constexpr size_t BufferBytes(uint32_t width, uint32_t height)
-    {
-        if (width == 0 || height > SIZE_MAX / kBytesPerPixel / width) { return 0; }
-        return static_cast<size_t>(width) * height * kBytesPerPixel;
-    }
+    /// Lets knt_push_frame reach this texture; register after RegisterTexture, unregister before destruction.
+    void RegisterPushTarget(int64_t texture_id);
+    void UnregisterPushTarget();
 
   private:
-    static constexpr size_t kBytesPerPixel = 4;
-
-    // Caller holds frame_mutex_, or owns the texture alone.
-    void FillBuffer(uint8_t r, uint8_t g, uint8_t b);
-
-    int64_t texture_id_;
-    uint32_t width_;
-    uint32_t height_;
-    std::unique_ptr<uint8_t[]> buffer_;
-
-    // Raster-thread copy handed to Flutter; must outlive the callback return.
-    uint32_t present_width_ = 0;
-    uint32_t present_height_ = 0;
-    std::unique_ptr<uint8_t[]> present_buffer_;
-    FlutterDesktopPixelBuffer pixel_buffer_ = {};
-
-    // Guards buffer_/width_/height_ between PushFrame and the raster-thread callback.
-    std::mutex frame_mutex_;
-    std::atomic<bool> has_pushed_{ false };
-
-    flutter::TextureRegistrar *texture_registrar_;
-
     const FlutterDesktopPixelBuffer *CopyPixelBufferCallback(size_t width, size_t height);
-};
+    void MarkFrameAvailable();
 
-/// Id-to-texture registry behind the C ABI; register after RegisterTexture, unregister before destruction.
-void RegisterPushTarget(int64_t texture_id, KataglyphisTexture *texture);
-void UnregisterPushTarget(int64_t texture_id);
+    int64_t texture_id_ = -1;
+    flutter::TextureRegistrar *texture_registrar_ = nullptr;
+    // Handed to Flutter by address, so it must outlive the callback's return.
+    FlutterDesktopPixelBuffer pixel_buffer_ = {};
+    // Last, so it is destroyed first and leaves the push registry while MarkFrameAvailable still works.
+    std::unique_ptr<FrameStore> frames_;
+};
 
 }// namespace kataglyphis_native_inference
 

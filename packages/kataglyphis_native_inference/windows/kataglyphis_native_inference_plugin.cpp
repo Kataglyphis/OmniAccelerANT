@@ -10,6 +10,7 @@
 
 #include <memory>
 #include <sstream>
+#include <utility>
 
 #include "kataglyphis_texture.h"
 
@@ -37,7 +38,7 @@ KataglyphisNativeInferencePlugin::~KataglyphisNativeInferencePlugin()
 {
     if (texture_) {
         if (texture_->texture_id() >= 0) {
-            UnregisterPushTarget(texture_->texture_id());
+            texture_->UnregisterPushTarget();
             if (texture_registrar_) { texture_registrar_->UnregisterTexture(texture_->texture_id()); }
         }
         delete texture_;
@@ -125,7 +126,12 @@ void KataglyphisNativeInferencePlugin::HandleMethodCall(const flutter::MethodCal
         const auto width = static_cast<uint32_t>(*width_val);
         const auto height = static_cast<uint32_t>(*height_val);
 
-        texture_ = new KataglyphisTexture(width, height, 5, 83, 177);
+        auto frames = FrameStore::Create(width, height, 5, 83, 177);
+        if (!frames) {
+            result->Error("create_failed", "Failed to allocate texture");
+            return;
+        }
+        texture_ = new KataglyphisTexture(std::move(frames));
         texture_->SetTextureRegistrar(texture_registrar_);
 
         OutputDebugStringA("[kataglyphis] About to register texture\n");
@@ -140,7 +146,7 @@ void KataglyphisNativeInferencePlugin::HandleMethodCall(const flutter::MethodCal
             return;
         }
         texture_->set_texture_id(texture_id);
-        RegisterPushTarget(texture_id, texture_);
+        texture_->RegisterPushTarget(texture_id);
         OutputDebugStringA("[kataglyphis] Texture registered successfully\n");
 
         result->Success(flutter::EncodableValue(texture_id));

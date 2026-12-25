@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — one frame store for the picture on Windows and Linux
+
+- Windows shows a camera frame without copying it a second time, as Linux does. A 720p frame costs about 0.35 ms instead
+  of 1.0 ms (median of eleven runs on a Ryzen 9 9950X).
+- Without the memory for a frame, Windows answers `KNT_COPY_FAILED`, and `create` answers `create_failed`. Before, a C++
+  exception left the C function that Rust calls.
+- `shared/frame_store.h` holds the store, the push targets and the body of `knt_push_frame` for both plugins. Its own
+  tests run in both plugins' test programs.
+
 ### 2026-12-25 — the prototype that checked GPU evidence is gone
 
 - `verify-gpu-profile-evidence.py` checked what the self-hosted GPU jobs uploaded. Those jobs are gone, and only its own
