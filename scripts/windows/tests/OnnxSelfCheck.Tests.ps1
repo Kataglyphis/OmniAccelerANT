@@ -29,6 +29,14 @@ class Probe {
         bool detect = args.Length == 2 && args[0] == "--detect-check";
         bool text = args.Length == 2 && args[0] == "--text-check";
         if (!detect && !text && (args.Length != 1 || args[0] != "--onnx-check")) return 2;
+        string mode = Environment.GetEnvironmentVariable("OMNI_FIXTURE_MODE");
+        if (Environment.GetEnvironmentVariable("KATAGLYPHIS_ORT_DEVICE") == "cuda") {
+            string plugin = Path.Combine(Environment.CurrentDirectory, "onnxruntime_providers_cuda.dll");
+            if (mode == "cudaran") return 0;
+            Console.Error.WriteLine("ProviderUnavailable: CUDAExecutionProvider failed to register: " +
+                (mode == "intree" ? "" : plugin + ": ") + "Error loading \"" + plugin + "\" which depends on \"cublasLt64_13.dll\" which is missing.");
+            return 1;
+        }
         if (Environment.GetEnvironmentVariable("KATAGLYPHIS_ORT_DEVICE") != "cpu" ||
             Environment.GetEnvironmentVariable("KATAGLYPHIS_ONNX_BACKEND") != "ort") return 3;
         string baseDirectory = Canonical(AppDomain.CurrentDomain.BaseDirectory);
@@ -41,7 +49,6 @@ class Probe {
         if (current != baseDirectory) return Mismatch(5, baseDirectory, current);
         string windows = Environment.GetEnvironmentVariable("SystemRoot");
         if (Environment.GetEnvironmentVariable("PATH") != Path.Combine(windows, "System32") + ";" + windows) return 6;
-        string mode = Environment.GetEnvironmentVariable("OMNI_FIXTURE_MODE");
         if (text) {
             // A missing directory must fail; a mode can make the app fail to decode or pass without a model.
             if (mode == "nodecode") return 1;
@@ -109,6 +116,14 @@ class Probe {
         $env:OMNI_FIXTURE_MODE = 'fail'
         $message = try { & $script:check -AppDir $script:dir; '' } catch { $_.Exception.Message }
         $message | Should -Match 'exit code 17'
+    }
+    It 'requires a package with the CUDA plugin to refuse cuda by naming that plugin' {
+        Set-Content -LiteralPath (Join-Path $script:dir 'onnxruntime_providers_cuda.dll') -Value 'fixture'
+        { & $script:check -AppDir $script:dir } | Should -Not -Throw
+        $env:OMNI_FIXTURE_MODE = 'intree'
+        { & $script:check -AppDir $script:dir } | Should -Throw '*not refused at the registration*'
+        $env:OMNI_FIXTURE_MODE = 'cudaran'
+        { & $script:check -AppDir $script:dir } | Should -Throw '*PATH has no CUDA*'
     }
     It 'requires the model in the package before starting' {
         Remove-Item -LiteralPath (Join-Path $script:dir 'resources\models\deim_dfine_n_coco.onnx')

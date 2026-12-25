@@ -56,10 +56,9 @@ if "${clean[@]}" KATAGLYPHIS_ORT_DEVICE="$gpu" KATAGLYPHIS_ONNX_BACKEND=ort \
 fi
 cat "$work/logs/named.log"
 omni_verify_missing_host_library "$runtime_root" "$work/logs/named.log"
-[[ "$gpu" == migraphx ]] || exit 0
-# AMD's module must be the one refused, and auto must go on to the CPU.
-omni_verify_plugin_refusal "$kind" "$runtime_root" "${variant:-}" "$work/logs/named.log"
+# The package's own plugin module must be the one refused, and auto must go on to the CPU.
+omni_verify_plugin_refusal "$kind" "$runtime_root" "${variant:-}" "$work/logs/named.log" "$gpu"
 "${clean[@]}" KATAGLYPHIS_ORT_DEVICE=auto KATAGLYPHIS_ONNX_BACKEND=ort \
   LD_DEBUG=libs LD_DEBUG_OUTPUT="$work/logs/auto" xvfb-run -a timeout 90 "$launcher" --onnx-check
 omni_verify_ort_loader_trace "$kind" "$runtime_root" "${variant:-}" "$work/logs/auto"
-echo 'Packaged MIGraphX was refused by name through the packaged plugin module, and auto ran on the CPU'
+echo "Packaged $gpu was refused by name through the packaged plugin module, and auto ran on the CPU"

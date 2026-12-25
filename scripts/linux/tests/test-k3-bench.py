@@ -441,7 +441,7 @@ class Tables(unittest.TestCase):
         docs = HERE.parents[2] / "docs/source"
         pages = "".join((docs / page).read_text(encoding="utf-8") for page in ("camera-performance.md", "k3-benchmarks.md"))
         files = sorted((docs / "data").glob("k3-*.csv"))
-        self.assertEqual(len(files), 10)
+        self.assertEqual(len(files), 11)
         for file in files:
             self.assertTrue(bench_table.print_table(str(file)) in pages, f"no page shows the table of {file.name}: print it with bench_table.py")
 

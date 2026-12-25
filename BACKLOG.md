@@ -112,11 +112,6 @@ what the owner's goal still lacks.
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **Ask the 26 questions again with the new agent** (S, ★★). OxidANT #181 stops two causes of wrong and slow answers.
-  A short list of visits names what it leaves out, and the instructions are read only once. `docs/source/k3-benchmarks.md`
-  still shows the agent before it. Move the OxidANT pin and build ObservANT for riscv64. Then run `agent.sh` with the
-  three models on the A100 cores. Done when no answer takes a missing day for "no visits" and Qwen3 4B needs under 25 s
-  per question. The tool cases and the accuracy on 500 pictures were measured only once too.
 - [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
   after 1100 tokens and 3.5 after 2600. OxidANT can keep less of a tool's answer in the text. For Qwen3.5 2B, move
   `k3-llama.sh` to a llama.cpp with ggml-org/llama.cpp#32194: its author measured 1.3 to 2.9 times the writing speed for
@@ -202,7 +197,6 @@ Owned elsewhere:
 - TP-W2.4, local text on Android: OxidANT TP-W2.4 (#78); GenAI for Android in the image: hub LAI-H6 (#588). The APK
   copies the image's `libonnxruntime{,-genai}.so` beside the Rust core. `agentTabOffered` opens the Agent tab once
   `textLocalAvailable()` is true. Left: an emulator run on the first image that carries it.
-- TP-W3.6, CUDA as the plugin EP: OxidANT's *CUDA still loads the old way* row and the packaging row below.
 - TP-W3.7, a `tensorrt` device: OxidANT TP-W3.7.
 - TP-W5.4's core half, libcamerasrc capture moved into `crates/media`: OxidANT TP-W5.4.
 - TP-W6.1, tool calls in the family text contract: hub CON308. This repo's half is done (2026-12-08):
@@ -320,10 +314,8 @@ Owned elsewhere:
 
 - [b] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP. Blocked: a Snapdragon X with DirectML and QNN (hardware).
-- [ ] **TP-W11.5: DNNL shipped or dropped from the docs; XNNPACK in the Windows chain ORT** (S, ★). DNNL cannot load
-  (hub CON191; OxidANT's DNNL row). Done when camera-streaming.md names only what loads.
-      2026-12-08, the docs half: `camera-native.md` names only what loads (XNNPACK); DNNL is not offered until CON191
-      ships `libdnnl.so.3`, in source and proved by the next image build. Open: XNNPACK in the Windows chain ORT (hub CON319).
+- [b] **TP-W11.5: XNNPACK in the Windows chain ORT** (S, ★). Hub CON319 builds it in source. The docs half is done:
+  `camera-native.md` names what loads and how slow it is. Blocked on the next `:winamd64`.
 - [b] **TP-W11.6: detector variants per accelerator** (M, ★). fp16 and QDQ int8, each with a contract (ModelANT).
   Optional by decision. Blocked: the fp16 and QDQ detector exports from ModelANT; optional by decision.
 
@@ -450,13 +442,12 @@ Owned elsewhere:
   built after that should run there instead. Done when a real NVIDIA package from a `linux-gpu-candidates.yml` run
   runs on the RTX 2080 or names it. Blocked: a real NVIDIA package on the RTX 2080 (hardware).
 
-- [b] **The NVIDIA packages have not run on a GPU they support** (S, ★★★). The Linux and Windows packages are built and
-  passed on the CPU, and hosted runners have no GPU. TP-W3.2. The owner's RTX 2080 qualifies: sm_75 has been in the
-  hub's `CUDA_ARCHITECTURES` since 2026-11-07 (`linux/scripts/01-core/versions.env`); whether the published
-  `:latest-nvidia` the candidates pull carries it is unchecked. Done on that card when `compare_detector_parity.py`
-  passes against the CPU and the profile shows the provider, recorded as a TP-W3.1 receipt for the tar, DEB, AppImage,
-  MSI and MSIX; the hub's `docs/gpu-artifact-receipts.md` has the commands. DirectML on an NVIDIA card is unproven too.
-  `release.yml`'s `gpu-promote` holds every release until this and the Linux AMD check are done. Blocked: the owner's RTX 2080 (hardware).
+- [b] **The NVIDIA packages have no receipt yet** (S, ★★★). TP-W3.2. On 2026-12-25 the Linux package's ONNX Runtime and
+  CUDA plugin ran the detector on the owner's RTX 2080, in the `:latest` container under WSL with OxidANT's plugin
+  registration: every operator on CUDA, and `compare_detector_parity.py` passed against the CPU. Left: the receipts
+  for the tar, DEB, AppImage, MSI and MSIX of the release run itself, with the two commands of
+  `docs/source/gpu-packages.md`. `release.yml`'s `gpu-promote` holds every release until this and the AMD checks are
+  done. DirectML on that card passed on 2026-12-24, without a receipt. Blocked: the release run (owner).
 
 - [b] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
   for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
@@ -485,15 +476,6 @@ Owned elsewhere:
   plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
   stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
   Blocked: an AMD card with the plugin module (hardware).
-
-- [b] **CUDA still loads through the in-tree provider** (S, ★★). TP-W3.6. Owner, 2026-11-12: only AMD moves now. The hub's
-  contract says the classic CUDA append is gone on the new NVIDIA image (hub CON256 f), and the published
-  `:latest-nvidia` is still the old one. Blocked on that image and on an OxidANT pin that registers the CUDA plugin.
-  Then, here: the `cuda` row of `omni_linux_ort_modules` (`rust_builder/linux/ort-device.cmake`),
-  `select_gpu_runtime` and `require_gpu_module_set` (`scripts/linux/lib/bundle-runtime.sh`), the module list of
-  `check-gpu-image-runtime.sh`, the ONNX Runtime row of `scripts/licenses/native-components.json`, and their
-  fixtures. Done when an NVIDIA candidate builds on the new
-  image and its package checks pass.
 
 ## Open — oxidation roadmap
 
@@ -548,15 +530,24 @@ The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hail
 - [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
   MSIs and their checksums; each later release sends the next one. Blocked on the release.
 
+## Next, after 2.3.0
+
+The owner picked these four on 2026-12-24.
+
+- [b] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
+  switch that turns the check off. Done when a test with a newer and an equal version shows and hides the line, and the
+  switch sends no request. Blocked on the 2.3.0 release.
+- [b] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
+  signed, and replaces ObservANT's own updater there. Done when a clean Ubuntu and a Pi upgrade both packages from it.
+  Blocked on the 2.3.0 release.
+- [b] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
+  there. Done when both are listed and install. Blocked on the 2.3.0 release.
+- [b] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
+  and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
+  in a test. Blocked on the 2.3.0 release.
+
 ## Ideas, for the owner to pick
 
-- **An apt repository** (M, ★★★): `apt upgrade` then brings the app and ObservANT to every Debian, Ubuntu and Raspberry Pi,
-  signed, and replaces ObservANT's own updater there.
-- **The app says when a new version is out** (S, ★★★): a line on the About page and a link to the release page, with a
-  switch to turn it off.
-- **Flathub** (M, ★★): both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is there.
-- **The fastest device by measurement** (S, ★★): a button beside the device list times each one on this computer's own
-  picture and picks the fastest.
 - **An NPU as a device** (L, ★★): the list already has a place for one. Snapdragon X through QNN is TP-W11.1; Intel and
   AMD Ryzen AI need a provider in the hub's ONNX Runtime first.
 - **Two cameras in one ObservANT** (L, ★★): the feeding trough and the living room on one computer, sharing one model.

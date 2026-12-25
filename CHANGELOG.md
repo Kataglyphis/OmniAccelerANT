@@ -5,10 +5,23 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — CUDA starts again
+
+- **The NVIDIA packages could not use any NVIDIA card.** ONNX Runtime's CUDA provider is a plugin in the images since
+  November, and OxidANT still loaded it the old way. `auto` hid it by falling back to the CPU. Fixed in OxidANT.
+- The package checks of both systems now demand that `cuda` is refused at the package's own plugin. Before, a machine
+  without CUDA gave the same message for a good and a broken package.
+
 ### 2026-12-24 — the app wears the kataglyphis-theme
 
 - The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
   screen's button and the cookie notice. `test/square_corners_test.dart` keeps the Dart side that way.
+
+### 2026-12-25 — the improved agent on the K3
+
+- ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes
+  21 s instead of 33 s on the same cores, and 16 s with their scratch memory.
+  The table and the data are in `docs/source/k3-benchmarks.md`.
 
 ## 2.3.0+6 — 2026-12-24
 
