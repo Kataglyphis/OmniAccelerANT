@@ -25,6 +25,7 @@ Each table on both pages comes from a CSV file:
 | [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day |
 | [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
+| [k3-llm-agent-new.csv](data/k3-llm-agent-new.csv) | The same questions to the improved agent |
 | [k3-llm-tools.csv](data/k3-llm-tools.csv) | A tool-use case of OrchestrANT |
 | [k3-llm-speed.csv](data/k3-llm-speed.csv) | Reading or writing with a model: tokens per second and energy |
 
@@ -74,6 +75,29 @@ in German:
   the last days, in steps of 24 hours. The models take a day that is missing there for a day without visits.
 - No model invented a colour, a temperature or a name. No setting changed without a yes.
 - A right answer can still be a guess. Qwen3.5 2B named the right one of two days without a look at the log.
+
+These rows are the first version of the agent. The next section has the improved one.
+
+### The improved agent
+
+Since 24 December 2026 the agent gives the model no summary of the last days. The model looks every answer up, and an
+empty day names the latest visit before it. Nothing in the instructions changes within a day:
+
+| Model | Cores | Right answers | Time per question | Energy per question |
+| --- | --- | --- | --- | --- |
+| Qwen3 4B | A100+TCM | 26 of 26 | 16 s | 392 J |
+| Qwen3.5 2B | A100+TCM | 21 of 26 | 9 s | 210 J |
+| LFM2.5 8B-A1B | A100+TCM | 13 of 26 | 12 s | 318 J |
+| Qwen3 4B | A100 | 26 of 26 | 21 s | 539 J |
+| Qwen3.5 2B | A100 | 21 of 26 | 9 s | 205 J |
+| LFM2.5 8B-A1B | A100 | 13 of 26 | 15 s | 396 J |
+
+- **Use Qwen3 4B.** It answers every question right, and needs a third less time than before on the same cores.
+- 26 of 26 is a little lucky. In both questions that compare two days, the day named first is the right one.
+- LFM2.5 8B-A1B got worse. It often calls tools until its turns are over, and once it still took a day it had not looked
+  up for a day without visits.
+- A question may take longer than the median: up to 43 s with Qwen3 4B and the scratch memory, 60 s without it.
+- The invented log ends on the day of the test, so its right answers differ from the first table's.
 
 ### Tool calls
 
@@ -162,8 +186,8 @@ Qwen3 4B on the A100 cores with the scratch memory:
 | The same question, one minute later | 31 | 2.4 s |
 | "Rename this camera to Garden." right after it | 11 | 0.9 s |
 
-This run used an agent that sends the current minute with the question and not in front of the tools. OxidANT does not
-have this change yet. Its agent reads about 1000 tokens again whenever the minute changes, and that takes 14 s.
+This run used an agent that sends the current minute with the question and not in front of the tools. The first version
+read about 1000 tokens again whenever the minute changed, and that took 14 s. The improved agent does not.
 
 The slides hold a recording of three prompts to the same agent, right after a first run of them. It wrote 8.6 tokens/s:
 

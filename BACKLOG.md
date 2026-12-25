@@ -112,11 +112,6 @@ what the owner's goal still lacks.
   and ships `libspine_tcm.so`, and ObservANT gets a setting for it. Before it is the default, run the A100 cores for a
   day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **Ask the 26 questions again with the new agent** (S, ★★). OxidANT #181 stops two causes of wrong and slow answers.
-  A short list of visits names what it leaves out, and the instructions are read only once. `docs/source/k3-benchmarks.md`
-  still shows the agent before it. Move the OxidANT pin and build ObservANT for riscv64. Then run `agent.sh` with the
-  three models on the A100 cores. Done when no answer takes a missing day for "no visits" and Qwen3 4B needs under 25 s
-  per question. The tool cases and the accuracy on 500 pictures were measured only once too.
 - [ ] **The agent slows down with a longer text** (M, ★★). On the A100 cores Qwen3 4B writes 9.7 tokens/s at the start, 5.7
   after 1100 tokens and 3.5 after 2600. OxidANT can keep less of a tool's answer in the text. For Qwen3.5 2B, move
   `k3-llama.sh` to a llama.cpp with ggml-org/llama.cpp#32194: its author measured 1.3 to 2.9 times the writing speed for

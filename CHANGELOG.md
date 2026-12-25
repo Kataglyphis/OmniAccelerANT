@@ -17,6 +17,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The app's own parts are square like the family's slides: the video frame, the detection boxes, the charts, the start
   screen's button and the cookie notice. `test/square_corners_test.dart` keeps the Dart side that way.
 
+### 2026-12-25 — the improved agent on the K3
+
+- ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes
+  21 s instead of 33 s on the same cores, and 16 s with their scratch memory.
+  The table and the data are in `docs/source/k3-benchmarks.md`.
+
 ## 2.3.0+6 — 2026-12-24
 
 Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
