@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the shared code moves up
+
+- OxidANT with `jiff` 1.1, `minijinja` 3.1, `windows` 0.101 and `wasm-bindgen` 0.2.131, ANThology and ANTfrastructure at
+  their newest state. The licence list follows.
+- The scratch memory of a K3 comes from the board: its package names no licence, so no package of ours may hold it.
+
 ### 2026-12-25 — the browser app works offline
 
 - After one visit the hosted app starts without a connection, and detection in photos works once it has run online. The

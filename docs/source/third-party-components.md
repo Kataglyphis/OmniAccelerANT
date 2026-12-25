@@ -64,7 +64,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | Noto Color Emoji and Noto Sans Symbols 2 | OFL-1.1 | https://github.com/notofonts | Web fallback fonts; the OFL text ships as assets/licenses/noto-fallback-fonts-OFL.txt and is on the app's licenses page. |
 | DEIM-D-FINE-N COCO detection model | Apache-2.0 | https://github.com/Kataglyphis/ModelANT | Data, not code: the model's own LICENSE and NOTICE ship beside its .onnx file in every package that bundles it. |
 
-## Rust crates (488)
+## Rust crates (495)
 
 | Crate | Version | License | Used by |
 | --- | --- | --- | --- |
@@ -257,20 +257,18 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | indexmap | 2.10.0 | Apache-2.0 OR MIT | llguidance |
 | indexmap | 2.15.0 | Apache-2.0 OR MIT | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, oxidant |
 | instant | 0.1.13 | MIT | kataglyphis_text_web |
-| inventory | 0.3.27 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| inventory | 0.3.29 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | is_terminal_polyfill | 1.70.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | itertools | 0.14.0 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | itertools | 0.15.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | itoa | 1.0.15 | MIT OR Apache-2.0 | llguidance |
 | itoa | 1.0.19 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, oxidant |
-| jiff-core | 0.1.8 | Unlicense OR MIT | kataglyphis_observant, oxidant |
 | jiff-core | 1.1.1 | Unlicense OR MIT | kataglyphis_observant, oxidant |
-| jiff-static | 0.2.46 | Unlicense OR MIT | kataglyphis_observant, oxidant |
-| jiff-tzdb-platform | 0.1.3 | Unlicense OR MIT | kataglyphis_observant, oxidant |
-| jiff-tzdb | 0.1.10 | Unlicense OR MIT | kataglyphis_observant, oxidant |
-| jiff | 0.2.46 | Unlicense OR MIT | kataglyphis_observant, oxidant |
+| jiff-static | 1.1.1 | Unlicense OR MIT | kataglyphis_observant, oxidant |
+| jiff-tzdb-platform | 1.0.0 | Unlicense OR MIT | kataglyphis_observant, oxidant |
+| jiff-tzdb | 1.0.0 | Unlicense OR MIT | kataglyphis_observant, oxidant |
 | jiff | 1.1.1 | Unlicense OR MIT | kataglyphis_observant, oxidant |
-| js-sys | 0.3.107 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| js-sys | 0.3.108 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | kataglyphis_core | 3.0.0 | MIT | kataglyphis_observant, oxidant |
 | kataglyphis_esp32 | 3.0.0 | MIT | oxidant |
 | kataglyphis_esp32_proto | 3.0.0 | MIT | kataglyphis_esp32_proto_web, oxidant |
@@ -311,11 +309,10 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | memchr | 2.7.5 | Unlicense OR MIT | llguidance |
 | memchr | 2.8.4 | Unlicense OR MIT | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
 | memmap2 | 0.9.12 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
-| memo-map | 0.3.4 | Apache-2.0 | kataglyphis_text_web |
 | metrics | 0.24.6 | MIT | kataglyphis_observant, oxidant |
 | micromap | 0.3.0 | MIT | kataglyphis_text_web |
-| minijinja-contrib | 2.24.0 | Apache-2.0 | kataglyphis_text_web |
-| minijinja | 2.24.0 | Apache-2.0 | kataglyphis_text_web |
+| minijinja-contrib | 3.1.0 | Apache-2.0 | kataglyphis_text_web |
+| minijinja | 3.1.0 | Apache-2.0 | kataglyphis_text_web |
 | minimal-lexical | 0.2.1 | MIT/Apache-2.0 | kataglyphis_text_web, oxidant |
 | miniz_oxide | 0.8.9 | MIT OR Zlib OR Apache-2.0 | kataglyphis_observant, oxidant |
 | miniz_oxide | 0.9.1 | MIT OR Zlib OR Apache-2.0 | kataglyphis_observant, oxidant |
@@ -358,7 +355,7 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | parking_lot_core | 0.9.12 | MIT OR Apache-2.0 | kataglyphis_text_web, oxidant |
 | paste | 1.0.15 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | pastey | 0.1.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
-| pastey | 0.2.3 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
+| pastey | 0.2.4 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | percent-encoding | 2.3.1 | MIT OR Apache-2.0 | llguidance |
 | percent-encoding | 2.3.2 | MIT OR Apache-2.0 | kataglyphis_observant, kataglyphis_text_web, oxidant |
 | pin-project-lite | 0.2.19 | Apache-2.0 OR MIT | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
@@ -507,32 +504,42 @@ Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 | utf8parse | 0.2.2 | Apache-2.0 OR MIT | kataglyphis_observant, oxidant |
 | v_frame | 0.3.9 | BSD-2-Clause | kataglyphis_observant, oxidant |
 | walkdir | 2.5.1 | Unlicense/MIT | kataglyphis_observant, oxidant |
-| wasm-bindgen-futures | 0.4.80 | MIT OR Apache-2.0 | oxidant |
-| wasm-bindgen-macro-support | 0.2.130 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
-| wasm-bindgen-macro | 0.2.130 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
-| wasm-bindgen-shared | 0.2.130 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
-| wasm-bindgen | 0.2.130 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
-| web-sys | 0.3.107 | MIT OR Apache-2.0 | oxidant |
+| wasm-bindgen-futures | 0.4.81 | MIT OR Apache-2.0 | oxidant |
+| wasm-bindgen-macro-support | 0.2.131 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| wasm-bindgen-macro | 0.2.131 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| wasm-bindgen-shared | 0.2.131 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| wasm-bindgen | 0.2.131 | MIT OR Apache-2.0 | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, kataglyphis_vision_core_web, oxidant |
+| web-sys | 0.3.108 | MIT OR Apache-2.0 | oxidant |
 | web-time | 1.1.0 | MIT OR Apache-2.0 | kataglyphis_text_web |
 | webpki-roots | 1.0.12 | CDLA-Permissive-2.0 | kataglyphis_observant, oxidant |
 | weezl | 0.1.12 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | winapi-util | 0.1.11 | Unlicense OR MIT | kataglyphis_observant, oxidant |
 | winapi | 0.3.9 | MIT/Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-collections | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-collections | 0.3.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-core | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-core | 0.62.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-future | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-future | 0.3.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-implement | 0.60.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-interface | 0.59.3 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-link | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-link | 0.2.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-numerics | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-numerics | 0.3.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-reference | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-result | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-result | 0.4.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-strings | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-strings | 0.5.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-sys | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-sys | 0.52.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-sys | 0.61.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-targets | 0.52.6 | MIT OR Apache-2.0 | kataglyphis_observant, llguidance, oxidant |
+| windows-threading | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows-threading | 0.2.1 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows-time | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
+| windows | 0.101.0 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows | 0.62.2 | MIT OR Apache-2.0 | kataglyphis_observant, oxidant |
 | windows_aarch64_msvc | 0.52.6 | MIT OR Apache-2.0 | kataglyphis_observant, llguidance, oxidant |
 | windows_x86_64_msvc | 0.52.6 | MIT OR Apache-2.0 | llguidance, oxidant |
