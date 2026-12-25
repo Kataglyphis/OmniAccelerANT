@@ -257,7 +257,9 @@ Owned elsewhere:
   release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,
   RTX 2080 Windows `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia`, RX 9070 XT Linux
   `bash scripts/linux/gpu-hand-receipt.sh RUN amd`, RX 9070 XT Windows `pwsh -File
-  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`. Done
+  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`.
+  Rehearsed on 2026-12-25 with the candidates of `bcadbaad`: NVIDIA on both systems and AMD on Windows pass. AMD on Linux is
+  open: the machine must boot Linux. Done
   when a release dry run promotes a receipted package and refuses one without a receipt. Blocked: the owner's GPU hand receipts (hardware).
 - [b] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
   GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
