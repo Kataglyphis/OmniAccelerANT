@@ -45,6 +45,8 @@ function(apply_cargokit target manifest_dir lib_name any_symbol_name)
         "CARGOKIT_ROOT_PROJECT_DIR=${CMAKE_SOURCE_DIR}"
         "CARGOKIT_OHOS_SDK_HOME=${CARGOKIT_OHOS_SDK_HOME}"
     )
+    # Local patch: CARGOKIT_EXTRA_ENV holds the caller's own NAME=value pairs for the build, such as the package's device.
+    list(APPEND CARGOKIT_ENV ${CARGOKIT_EXTRA_ENV})
 
     if (WIN32)
         set(SCRIPT_EXTENSION ".cmd")

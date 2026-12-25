@@ -51,7 +51,7 @@ bridge; only detection metadata does.
 > start: with a GPU stack it takes seconds. A device that does not load is not offered; its
 > reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
 > the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
-> variable when set, else DirectML, then the CPU, on Windows and the CPU elsewhere.
+> variable when set, else the package's own device, else DirectML, then the CPU, on Windows and the CPU elsewhere.
 > `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. `dnnl` (oneDNN) runs in the
 > image, but no Linux package carries it. Both are slower than the plain CPU: on a Ryzen 9 5950X one picture takes
 > 30 ms on the CPU, 76 ms on XNNPACK and 788 ms on oneDNN (2026-12-25). An ObservANT camera's line shows its
@@ -84,7 +84,7 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
   (`ORT_DYLIB_PATH` → next-to-exe → `C:\runtime\lib\onnxruntime-source\bin`),
   refusing any file that is not the image's chain build (AGENTS.md § 4, the ONNX Runtime
   bullet); the stream's device as above (`Build-Windows.ps1 -OrtProvider` defaults to `auto`, the
-  CPU package with nothing stamped; `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` in the runner), and
+  CPU package that names no device; `cpu` builds the core for the CPU alone), and
   tract when ORT cannot load the model. No crate features: the `rust_builder` CMake → Cargokit passes no
   `--features`, and the target decides what is compiled in.
 - **Display:** the native plugin (`packages/kataglyphis_native_inference`) exports a
@@ -124,12 +124,11 @@ The AMD launcher preloads the bundle's `libgcc_s.so.1` (`bundle-loader.sh --gcc-
 engine exports its own `_Unwind_*`, which ends the exception ROCm throws and catches while MIGraphX
 loads in `std::terminate`
 ([hub failure mode](../../third_party/ANTfrastructure/docs/linux-cross-failures.md#a-flutter-app-on-rocm-aborts-with-filesystem_error)).
-`rust_builder/linux/ort-device.cmake` asks the pinned hub for the module's name and place. The
-plugin build resolves the same runtime and sets the provider as the app's default
-device. A conflicting `ONNXRUNTIME_ROOT` fails configuration; an explicit
-`KATAGLYPHIS_ORT_DEVICE` still overrides the default. A named GPU device defaults the inference
-backend to ORT, so an ORT failure does not silently select tract. A GPU package accepts `cpu`,
-`auto` or its own device (`cuda` or `migraphx`); any other value stops the app with an error.
+`rust_builder/linux/ort-device.cmake` asks the pinned hub for the module's name and place.
+`rust_builder` hands the provider to Cargo as `KATAGLYPHIS_PACKAGE_ORT_DEVICE`, on Windows too. OxidANT then
+takes that device by default, and an explicit `KATAGLYPHIS_ORT_DEVICE` still overrides it. A named GPU device never
+falls back to tract. A GPU package accepts `cpu`, `auto` or its own device (`cuda`, `migraphx` or `directml`). With any
+other value the app shows OxidANT's error in place of its pages.
 The device name on the Stream page stays `migraphx`.
 
 **What an AMD package carries.** The chain CPU core (both sonames), the image's plugin module,
@@ -169,10 +168,11 @@ and, for AMD, the image's module and texts and no in-tree provider. All three fo
 the hub's `verify-gpu-packages.sh`. Artifacts are named `unverified-omni-…`; nothing is published.
 
 The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
-the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by
-name. That must fail and name a missing library the package does not ship. The refusal must also come
+the CPU device, through the package's own ONNX Runtime. It then names no device, so the one built into the
+package applies. That must fail and name a missing library the package does not ship. The refusal must also come
 from `ProviderUnavailable: <provider> failed to register: <the package's own module>`. Then `auto` must run.
-Windows asks the same of its CUDA packages (`Test-OnnxSelfCheck.ps1`).
+Windows asks the same of its CUDA packages. Every GPU package there must also refuse `dnnl` and name its own
+provider (`Test-OnnxSelfCheck.ps1`).
 A hosted runner has no card, CUDA or ROCm. So this proves the refusal and the CPU path, not the GPU. Every package check
 unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's module to the
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the
@@ -307,16 +307,14 @@ The closure gate runs inside the image, where every library is present anyway; t
 is the `clean-host` job after each Linux lane, the hub's `clean-host-package-check` on a bare
 `ubuntu-26.04` (`-arm`) runner ([§ *The proof*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#the-proof)).
 
-At runtime the plugin's ELF constructor (`runtime_paths.cc`) points `GST_PLUGIN_PATH`,
-`ORT_DYLIB_PATH` and `KATAGLYPHIS_ONNX_MODEL` at those siblings, each only when the file exists
-and the environment names none, so a user override always wins. For ONNX Runtime that override
+At runtime OxidANT finds the plugins, ONNX Runtime and the model beside the program. A user's
+`GST_PLUGIN_PATH`, `ORT_DYLIB_PATH` or `KATAGLYPHIS_ONNX_MODEL` always wins. For ONNX Runtime that override
 must still be a chain build: OxidANT's loader (`ort_runtime.rs`) refuses any file without the
 chain's source path.
 
 Only the bundled GStreamer plugins load (owner, 2026-10-17), by the hub's four settings
 ([§ *GStreamer loads from the package alone*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#gstreamer-loads-from-the-package-alone)):
-`runtime_paths.cc` sets the plugin paths and `GST_REGISTRY_FORK=no` wherever it finds the
-bundled plugins, each unless set. OxidANT adds `GST_REGISTRY` as it starts GStreamer. The lane's launch
+OxidANT sets each of them as it starts GStreamer, unless it is set already. The lane's launch
 smokes fail on GStreamer's `External plugin loader failed` warning.
 This plugin's bundle has no scanner and no webrtcsink, and `check-bundle-gst-elements.sh` refuses
 `libgstrswebrtc.so` there: an in-process scan of a fresh registry can leave webrtcsink without codecs.
@@ -353,7 +351,7 @@ string in the real `liboxidant.so`. The census runs whenever a bundled file is O
 names the ORT ABI (`OrtGetApiBase` and G6's other markers), not only when a `libonnxruntime*`
 file is present: an ORT user with nothing beside it, or an ORT under another name, is exactly
 what G6's verdicts exist to refuse. Which copy a process loads at run time it does not decide;
-`runtime_paths.cc` (above) points `ORT_DYLIB_PATH` at the bundled one.
+OxidANT takes the bundled one first.
 
 A missing GStreamer lib or a foreign ONNX Runtime fails the lane here instead of on the first
 target machine. Both gates run in `lane-native-linux.sh` after `flutter build linux`;

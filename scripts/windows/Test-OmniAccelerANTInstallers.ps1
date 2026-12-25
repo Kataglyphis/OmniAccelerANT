@@ -80,7 +80,7 @@ Assert-Test -Name "the installed app starts from Program Files without PATH help
 }
 if ($CheckOnnx) {
     Assert-Test -Name 'the installed MSI runs the bundled model on ONNX Runtime CPU' {
-        & $selfCheck -AppDir $prefix -DetectImage $DetectImage -TextModel $TextModel
+        & $selfCheck -AppDir $prefix -OrtProvider $OrtProvider -DetectImage $DetectImage -TextModel $TextModel
         $true
     }
 }
@@ -113,7 +113,7 @@ Assert-Test -Name 'Windows installs it, and removes it again' {
         }
         if ($CheckOnnx) {
             Assert-Test -Name 'the installed MSIX runs the bundled model on ONNX Runtime CPU' {
-                & $selfCheck -AppDir $installed -DetectImage $DetectImage -TextModel $TextModel
+                & $selfCheck -AppDir $installed -OrtProvider $OrtProvider -DetectImage $DetectImage -TextModel $TextModel
                 $true
             }
         }

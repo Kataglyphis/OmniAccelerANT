@@ -18,6 +18,10 @@ import 'webcam.dart';
 void useAppModel({required String path}) =>
     RustLib.instance.api.crateApiOnnxUseAppModel(path: path);
 
+/// Fails when this package refuses the `KATAGLYPHIS_ORT_DEVICE` it was started with, and says what it takes. The app
+/// asks at its start, before any detection; it loads no library.
+void checkOrtDevice() => RustLib.instance.api.crateApiOnnxCheckOrtDevice();
+
 /// The detector's class names, at their class ids.
 List<String> detectorLabels() =>
     RustLib.instance.api.crateApiOnnxDetectorLabels();

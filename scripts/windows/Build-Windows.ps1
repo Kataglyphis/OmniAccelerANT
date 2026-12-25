@@ -33,7 +33,7 @@ param(
 
 Set-StrictMode -Version Latest
 $OrtProvider = $OrtProvider.ToLowerInvariant()
-# The runner's default device; auto and cpu ship the same CPU package.
+# The device the core is built for; auto and cpu ship the same CPU package.
 $OrtDevice = $OrtProvider
 if ($OrtProvider -eq 'auto') { $OrtProvider = 'cpu' }
 

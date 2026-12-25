@@ -25,6 +25,7 @@ file(WRITE "${CMAKE_BINARY_DIR}/bundled.txt" "${oxidant_bundled_libraries}")
 EOF
 cat > "$work/project/cargokit/cmake/cargokit.cmake" <<'EOF'
 function(apply_cargokit)
+  file(WRITE "${CMAKE_BINARY_DIR}/build-env.txt" "${CARGOKIT_EXTRA_ENV}")
 endfunction()
 EOF
 printf '/opt/onnxruntime/onnxruntime/core/\n' > "$work/ort/libonnxruntime.so"
@@ -51,10 +52,14 @@ configure() {
   ONNX_GENAI_ROOT="$genai_root" ORT_LIB_LOCATION="$work/ort" ORT_AMDGPU_EP_ROOT="${AMD_ROOT:-$work/amdgpu}" KATAGLYPHIS_ORT_PROVIDER="$1" \
     cmake -S "$work/project" -B "$work/build-$1" "${toolchain[@]}" > "$work/$1.log" 2>&1
 }
+# core_device <provider> <value>: the device the core is built for; the CPU package names none and takes every device.
+core_device() { printf 'KATAGLYPHIS_PACKAGE_ORT_DEVICE=%s' "$2" | diff - "$work/build-$1/build-env.txt"; }
 configure cpu
+core_device cpu ''
 test ! -e "$work/build-cpu/linux/libonnxruntime_providers_shared.so"
 fixture_refuses 'CPU bundle unexpectedly contains a GPU provider' grep -q 'libonnxruntime_providers_\|genai-cuda' "$work/build-cpu/bundled.txt"
 configure cuda
+core_device cuda cuda
 for name in libonnxruntime_providers_shared.so libonnxruntime_providers_cuda.so; do
   cmp "$work/ort/$name" "$work/build-cuda/linux/$name"
   grep -Fq "$work/build-cuda/linux/$name" "$work/build-cuda/bundled.txt"
@@ -64,6 +69,7 @@ grep -Fq "$work/build-cuda/linux/libonnxruntime-genai-cuda.so" "$work/build-cuda
 fixture_refuses 'CUDA bundle unexpectedly contains the AMD plugin module' grep -q 'libmigraphx-ep' "$work/build-cuda/bundled.txt"
 # An AMD build carries the image's plugin module and no in-tree provider, although the fixture runtime has two.
 configure migraphx
+core_device migraphx migraphx
 cmp "$work/amdgpu/lib/libmigraphx-ep.so" "$work/build-migraphx/linux/libmigraphx-ep.so"
 grep -Fq "$work/build-migraphx/linux/libmigraphx-ep.so" "$work/build-migraphx/bundled.txt"
 fixture_refuses 'AMD bundle unexpectedly contains an in-tree provider' grep -q 'libonnxruntime_providers_' "$work/build-migraphx/bundled.txt"
@@ -86,24 +92,6 @@ KATAGLYPHIS_ORT_PROVIDER=cpu cmake "${device_args[@]}" > "$work/arm-cpu.log" 2>&
 KATAGLYPHIS_ORT_PROVIDER=cuda cmake "${device_args[@]}" > "$work/arm-cuda.log" 2>&1
 fixture_refuses_logged "$work/arm-amd.log" 'Linux AMD GPU builds are supported on x64 only' \
   'Linux ARM64 MIGraphX unexpectedly succeeded' env KATAGLYPHIS_ORT_PROVIDER=migraphx cmake "${device_args[@]}"
-mkdir -p "$work/gpu/lib" "$work/gpu/include" "$work/wrong"
-touch "$work/gpu/lib/libonnxruntime.so" "$work/gpu/include/onnxruntime_cxx_api.h"
-cat > "$work/check-root.cmake" <<'EOF'
-include("${DEVICE_MODULE}")
-omni_linux_ort_root("${PROVIDER}")
-file(WRITE "${RESULT}" "${ONNXRUNTIME_ROOT}")
-EOF
-root_args=(-D "DEVICE_MODULE=$work/project/linux/ort-device.cmake" -D PROVIDER=cuda -D "RESULT=$work/root.txt" -P "$work/check-root.cmake")
-env -u ORT_LIB_LOCATION cmake -D "DEVICE_MODULE=$work/project/linux/ort-device.cmake" -D PROVIDER=cpu \
-  -D "ONNXRUNTIME_ROOT=$work/wrong" -D "RESULT=$work/cpu-root.txt" -P "$work/check-root.cmake" > "$work/cpu-root.log" 2>&1
-test "$(cat "$work/cpu-root.txt")" = "$work/wrong"
-ORT_LIB_LOCATION="$work/gpu/lib" cmake "${root_args[@]}" > "$work/root.log" 2>&1
-test "$(cat "$work/root.txt")" = "$work/gpu"
-fixture_refuses_logged "$work/root-conflict.log" 'ONNXRUNTIME_ROOT conflicts' \
-  'A conflicting ONNX Runtime root unexpectedly succeeded' \
-  env ORT_LIB_LOCATION="$work/gpu/lib" cmake -D "ONNXRUNTIME_ROOT=$work/wrong" "${root_args[@]}"
-fixture_refuses_logged "$work/root-missing.log" 'ORT_LIB_LOCATION must name' \
-  'An incomplete GPU runtime unexpectedly succeeded' env ORT_LIB_LOCATION="$work/wrong" cmake "${root_args[@]}"
 printf '[package]\nname = "kataglyphis_inference"\n' > "$work/third_party/OxidANT/crates/inference/Cargo.toml"
 rm -rf "$work/build-migraphx"
 fixture_refuses 'MIGraphX without an OxidANT capability marker unexpectedly succeeded' configure migraphx
@@ -139,10 +127,5 @@ if [[ -n "${ORT_TEST_REAL_PROVIDER:-}" ]]; then
     cmp "$module" "$work/build-real/linux/${module##*/}"
     grep -Fq "$work/build-real/linux/${module##*/}" "$work/build-real/bundled.txt"
   done
-  ORT_LIB_LOCATION="$real_dir" cmake "${root_args[@]}" > "$work/real-root.log" 2>&1 || {
-    cat "$work/real-root.log" >&2
-    exit 1
-  }
-  test "$(cat "$work/root.txt")" = "$(dirname "$(readlink -f "$real_dir")")"
 fi
 echo 'ONNX Runtime provider staging checks passed'

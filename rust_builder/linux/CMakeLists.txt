@@ -13,6 +13,15 @@ file(
   "${PLUGIN_LINUX_REAL}"
   "${MANIFEST_ABS}")
 
+# A GPU package's core starts on this device and takes no other but the CPU; the CPU package's takes any.
+include("${CMAKE_CURRENT_SOURCE_DIR}/ort-device.cmake")
+omni_linux_ort_device(_ort_provider "${MANIFEST_ABS}")
+set(_package_device "${_ort_provider}")
+if(_package_device STREQUAL "cpu")
+  set(_package_device "")
+endif()
+set(CARGOKIT_EXTRA_ENV "KATAGLYPHIS_PACKAGE_ORT_DEVICE=${_package_device}")
+
 include("../cargokit/cmake/cargokit.cmake")
 apply_cargokit(
   ${PROJECT_NAME}
@@ -90,8 +99,6 @@ list(APPEND oxidant_extra_bundled_libraries "${_genai_staged}")
 message(STATUS "Bundling ONNX Runtime GenAI: ${GENAI_CHAIN_LIB}")
 
 # GPU modules are loaded by ORT at runtime and are not visible to the ELF dependency walk.
-include("${CMAKE_CURRENT_SOURCE_DIR}/ort-device.cmake")
-omni_linux_ort_device(_ort_provider "${MANIFEST_ABS}")
 get_filename_component(_ort_hub_dir "${CMAKE_SOURCE_DIR}/../third_party/ANTfrastructure" ABSOLUTE)
 omni_linux_ort_modules(
   _ort_modules
