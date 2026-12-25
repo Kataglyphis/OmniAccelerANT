@@ -13,6 +13,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   published image does not have them yet.
 - ANTfrastructure and OxidANT at their newest state.
 
+### 2026-12-25 — the preview of `develop` is published again
+
+- Its link check did not know the page's three new files and stopped the last three runs. A test now compares its list
+  with the page, before the merge.
+
 ### 2026-12-25 — a camera page without a video says why, and rests
 
 - When a firewall or a guest Wi-Fi blocks the video, the Stream page said "Negotiating the video stream" for ever. After
