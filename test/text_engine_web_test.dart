@@ -82,6 +82,13 @@ const _options = TextOptions(
 const _messages = <TextMessage>[
   TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'abc'),
 ];
+final _budget = AgentRunOptions(
+  maxSteps: 2,
+  maxTokens: 64,
+  maxMillis: BigInt.from(1000),
+  toolTimeoutMillis: BigInt.from(500),
+  generation: _options,
+);
 
 void main() {
   test('plan and load answer with the model and the build; the load reports its progress first', () async {
@@ -152,13 +159,6 @@ void main() {
   test('an agent run streams the loop\'s events and sends each decision to that run', () async {
     final engine = WebTextEngine(createWorker: _worker(_fake));
     addTearDown(engine.dispose);
-    final options = AgentRunOptions(
-      maxSteps: 2,
-      maxTokens: 64,
-      maxMillis: BigInt.from(1000),
-      toolTimeoutMillis: BigInt.from(500),
-      generation: _options,
-    );
     const act = TextTool(
       name: 'set_observant_settings',
       description: 'a',
@@ -166,7 +166,7 @@ void main() {
       acts: true,
     );
     final events = <AgentEventItem>[];
-    await engine.runAgent(_messages, const <TextTool>[act], options).forEach((
+    await engine.runAgent(_messages, const <TextTool>[act], _budget).forEach((
       e,
     ) {
       events.add(e);
@@ -189,7 +189,7 @@ void main() {
     final refused = await engine.runAgent(
       const <TextMessage>[],
       const <TextTool>[act],
-      options,
+      _budget,
     ).toList();
     expect(refused.last.kind, AgentEventKind.failed);
     expect(refused.last.failureKind, 'invalid_options');
@@ -197,7 +197,7 @@ void main() {
         .runAgent(
           _messages,
           const <TextTool>[act],
-          options,
+          _budget,
           endpoint: (url: 'http://e:1', model: 'm', apiKey: null),
         )
         .toList();
@@ -206,6 +206,26 @@ void main() {
       '{"url":"http://e:1","model":"m"}',
       reason: 'the endpoint goes to the worker, without a key that is not set',
     );
+  });
+
+  test('a worker that cannot be made refuses each step, and the next one tries again', () async {
+    var asked = 0;
+    final working = _worker(_fake);
+    final engine = WebTextEngine(
+      createWorker: () =>
+          asked++ < 3 ? throw StateError('no workers here') : working(),
+    );
+    addTearDown(engine.dispose);
+    final plan = await engine.plan(BrowserTextBackend.cpu);
+    expect(plan.errorCode, 'worker-failed');
+    expect(plan.errorMessage, contains('no workers here'));
+    final answer = await engine.generate(_messages, _options).toList();
+    expect(answer.single.failure!.kind, TextFailureKind.modelLoadFailed);
+    final run = await engine
+        .runAgent(_messages, const <TextTool>[], _budget)
+        .toList();
+    expect(run.single.failureKind, 'worker-failed');
+    expect((await engine.plan(BrowserTextBackend.cpu)).ok, isTrue);
   });
 
   test('a worker that fails to start fails the running generate instead of hanging', () async {

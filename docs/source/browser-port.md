@@ -49,8 +49,10 @@ proxy worker does not work with the WebGPU provider.
 
 - `lib/src/inference/inference_backend.dart` holds the interface, `plan()`, `load()` and `dispose()`, and the
   parsed provenance. `inference_backend_stub.dart` answers natively with the refusal `not-web`;
-  `inference_backend_web.dart` starts `web/inference/inference_worker.mjs` as a module worker. The Images page
-  imports them behind `if (dart.library.js_interop)`.
+  `inference_backend_web.dart` sends the steps of the browser. The Images page imports them behind
+  `if (dart.library.js_interop)`.
+- `inference_worker_web.dart` starts `web/inference/inference_worker.mjs` as a module worker and gives each answer
+  to its step. The detector and the text engine both talk through it.
 - Dart and the worker exchange JSON strings, so dart2js and dart2wasm pass the same plain values. A step is
   `{"id", "op": "plan" | "load"}`; the answer is `{"id", "ok", "provenance", "error": {"code", "message"}}`.
   The hub's loader check speaks the same protocol (`--worker`).
@@ -60,7 +62,8 @@ proxy worker does not work with the WebGPU provider.
   worker, and a failed load may be retried.
 - A worker whose script or import fails answers `worker-failed`, a step without an answer in five minutes
   `timeout`. The next step after `worker-failed` starts a new worker.
-- Each answer goes to the console as `omni-inference <JSON>`, for the hand protocol.
+- Each answer goes to the console as `omni-inference <JSON>`, for the hand protocol. The text model's plan and load go
+  there as `omni-text <JSON>`.
 - `detect` carries the image file beside the JSON, as `{request, image}` with the bytes as an `ArrayBuffer`
   (copied, not transferred: under dart2js the page's `Uint8List` shares that buffer and still shows the image).
   The worker decodes the file with `createImageBitmap` (no premultiplied alpha, no colour conversion) and an
