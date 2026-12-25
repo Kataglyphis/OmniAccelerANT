@@ -16,7 +16,7 @@ class _Webcam extends Fake implements RustLibApi {
   int stops = 0;
 
   @override
-  double crateApiWebcamDefaultScoreThreshold() => 0.4;
+  double crateApiWebcamDefaultScoreThreshold() => 0.25;
 
   @override
   Stream<DetectionEvent> crateApiWebcamStartWebcamInference({
@@ -79,7 +79,7 @@ void main() {
         (true, '', 7),
       );
       expect(config.classes, isEmpty);
-      expect(config.scoreThreshold, 0.4);
+      expect(config.scoreThreshold, 0.25);
     },
   );
 

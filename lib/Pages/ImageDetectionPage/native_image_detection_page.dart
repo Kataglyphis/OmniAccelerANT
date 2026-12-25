@@ -15,6 +15,7 @@ import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
+import 'package:omni_accelerant/src/inference/start_score.dart';
 
 /// Still-image detection in the native apps: a picture chosen in the system's file dialog, through the Rust core's `detectRgbaOn`.
 class NativeImageDetectionPage extends StatefulWidget {
@@ -74,7 +75,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
           image: image,
           found: found,
           line: found.detections.isEmpty
-              ? l10n.imageDetectionNothing(imageDetectionThreshold)
+              ? l10n.imageDetectionNothing(startScore())
               : l10n.imageDetectionNativeSummary(
                   found.detections.length,
                   detectionTime(found.totalMs, l10n),

@@ -1,4 +1,4 @@
-// The browser's text model in the AI Playground against a fake engine: plan on sight, load on click, stream, stop and refusals.
+// The web build's worker in the AI Playground against a fake engine: plan on sight, load on click, an endpoint without a load, stream, stop and refusals.
 @TestOn('vm')
 library;
 
@@ -58,10 +58,14 @@ class _FakeEngine implements TextEngine {
   Map<String, Object?>? agentOptions;
   StreamController<AgentEventItem>? agent;
   final List<TextOptions> asked = <TextOptions>[];
+
+  /// The endpoint each generate named, null for the loaded model.
+  final List<TextEndpoint?> endpoints = <TextEndpoint?>[];
   StreamController<TextEvent>? running;
   Completer<TextEngineReply>? loading;
-  AgentEndpoint? agentEndpoint;
+  TextEndpoint? agentEndpoint;
   int cancels = 0;
+  int agentCancels = 0;
   bool disposed = false;
 
   @override
@@ -88,8 +92,13 @@ class _FakeEngine implements TextEngine {
   }
 
   @override
-  Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) {
+  Stream<TextEvent> generate(
+    List<TextMessage> messages,
+    TextOptions options, {
+    TextEndpoint? endpoint,
+  }) {
     asked.add(options);
+    endpoints.add(endpoint);
     running = StreamController<TextEvent>();
     return running!.stream;
   }
@@ -98,11 +107,14 @@ class _FakeEngine implements TextEngine {
   void cancel() => cancels++;
 
   @override
+  void cancelAgent() => agentCancels++;
+
+  @override
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
     AgentRunOptions options, {
-    AgentEndpoint? endpoint,
+    TextEndpoint? endpoint,
   }) {
     agentTools = tools;
     agentOptions = agentOptionsJson(options);
@@ -118,7 +130,10 @@ class _FakeEngine implements TextEngine {
     String? reason,
     bool ok = false,
     String content = '',
-  }) => decided.add('$decision $callId ${reason ?? '-'} $ok $content'.trim());
+  }) {
+    if (agent?.isClosed ?? true) return;
+    decided.add('$decision $callId ${reason ?? '-'} $ok $content'.trim());
+  }
 
   @override
   void dispose() => disposed = true;
@@ -151,24 +166,12 @@ class _SlowPlans extends _FakeEngine {
       (answers..add(Completer<TextEngineReply>())).last.future;
 }
 
-/// The web client's routing without the web: the browser model for the local source.
-class _BrowserClient implements TextClient {
-  _BrowserClient(this.browser);
-
-  @override
-  final BrowserTextModel browser;
+/// The web build's client without the web, where a local model is always on offer.
+class _BrowserClient extends DefaultTextClient {
+  _BrowserClient(BrowserTextModel browser) : super(browser: browser);
 
   @override
   bool get localAvailable => true;
-
-  @override
-  Stream<TextEvent> generate(
-    PlaygroundSettings settings,
-    List<TextMessage> messages,
-  ) => browser.generate(messages, settings.options());
-
-  @override
-  void cancel() => browser.cancel();
 }
 
 Widget _localized(Widget child) => MaterialApp(
@@ -196,6 +199,23 @@ Future<(AiPlaygroundController, _FakeEngine)> _open(
   await tester.pumpWidget(_localized(AiPlaygroundView(controller: controller)));
   await tester.pumpAndSettle();
   return (controller, engine);
+}
+
+/// A model whose engines the test sees, in the order they were made.
+(BrowserTextModel, List<_FakeEngine>) _countedModel() {
+  final engines = <_FakeEngine>[];
+  final model = BrowserTextModel(
+    createEngine: () {
+      final engine = _FakeEngine();
+      engines.add(engine);
+      return engine;
+    },
+  );
+  addTearDown(() {
+    model.dispose();
+    expect(engines.where((engine) => !engine.disposed), isEmpty);
+  });
+  return (model, engines);
 }
 
 void main() {
@@ -267,6 +287,17 @@ void main() {
         arguments: '{"city":"Paris"}',
       ),
     ]);
+    for (final (code, kind) in <(String, TextFailureKind)>[
+      ('invalid_options', TextFailureKind.invalidOptions),
+      ('endpoint_unreachable', TextFailureKind.endpointUnreachable),
+      ('endpoint_status', TextFailureKind.endpointStatus),
+      ('endpoint_timed_out', TextFailureKind.endpointTimedOut),
+      ('stream_line_too_long', TextFailureKind.streamLineTooLong),
+      ('no_answer', TextFailureKind.noAnswer),
+      ('context_length_exceeded', TextFailureKind.contextLengthExceeded),
+    ]) {
+      expect(textFailureKindOf(code), kind);
+    }
     expect(textFailureKindOf('Template'), TextFailureKind.chatTemplateFailed);
     expect(textFailureKindOf('Tools'), TextFailureKind.invalidOptions);
     expect(
@@ -425,9 +456,7 @@ void main() {
   });
 
   test("the browser bridge runs the worker's loop with the read tools and the acts, and forwards each decision", () async {
-    final engine = _FakeEngine();
-    final model = BrowserTextModel(createEngine: () => engine);
-    addTearDown(model.dispose);
+    final (model, engines) = _countedModel();
     const read = TextTool(
       name: 'webcam_status',
       description: 'r',
@@ -459,11 +488,8 @@ void main() {
           options: options,
         )
         .toList();
-    expect(
-      (before.single.kind, engine.agent),
-      (AgentEventKind.failed, null),
-      reason: 'nothing runs before the load',
-    );
+    expect(before.single.kind, AgentEventKind.failed);
+    expect(engines, isEmpty, reason: 'nothing runs before the load');
     unawaited(
       bridge
           .run(
@@ -479,14 +505,18 @@ void main() {
           )
           .drain<void>(),
     );
-    expect(engine.agentEndpoint, (
+    final server = engines.single;
+    expect(server.agentEndpoint, (
       url: 'http://e:1',
       model: 'm',
       apiKey: 'k',
     ), reason: 'with no model loaded, an endpoint source runs the loop there');
-    expect(engine.agentTools, const <TextTool>[read, act]);
-    engine.agentEndpoint = null;
+    expect(server.agentTools, const <TextTool>[read, act]);
+    bridge.cancel();
+    expect((server.agentCancels, server.cancels), (1, 0));
+    unawaited(server.agent!.close());
     final loading = model.load();
+    final engine = engines.last;
     engine.loading!.complete(TextEngineReply.fromReply(_reply()));
     await loading;
     final events = bridge.run(
@@ -507,7 +537,12 @@ void main() {
       'result c1 - true {"set":true}',
       'deny c2 no false',
     ]);
-    expect(engine.cancels, 1);
+    expect(server.decided, isEmpty, reason: 'its run is over');
+    expect(
+      (engine.agentCancels, engine.cancels),
+      (1, 0),
+      reason: "the agent's Stop is not the chat's",
+    );
     engine.agent!.add(
       agentEventItemOf(<String, Object?>{
         'kind': 'done',
@@ -518,6 +553,80 @@ void main() {
     final after = await events.toList();
     expect(after.single.finish, 'cancelled');
   });
+
+  test('an endpoint answers through the worker with no model loaded, and a stop ends it there', () async {
+    final engine = _FakeEngine();
+    final controller = AiPlaygroundController(
+      client: _BrowserClient(BrowserTextModel(createEngine: () => engine)),
+    );
+    addTearDown(controller.dispose);
+    controller
+      ..updateSettings(
+        const PlaygroundSettings(
+          baseUrl: 'http://lan:11434',
+          model: 'qwen3:4b',
+          apiKey: 'k',
+          seed: 7,
+        ),
+      )
+      ..send('hi');
+    expect(engine.endpoints.single, (
+      url: 'http://lan:11434',
+      model: 'qwen3:4b',
+      apiKey: 'k',
+    ));
+    expect(engine.asked.single.seed, 7);
+    expect(engine.loads, isEmpty);
+    controller.stop();
+    expect(engine.cancels, 1);
+    engine.stream(<Map<String, Object?>>[
+      <String, Object?>{'done': false, 'text': 'Hel'},
+      <String, Object?>{'ok': true, 'done': true, 'stop_reason': 'cancelled'},
+    ]);
+    await pumpEventQueue();
+    controller
+      ..updateSettings(
+        controller.settings.copyWith(kind: PlaygroundSourceKind.local),
+      )
+      ..send('again');
+    await pumpEventQueue();
+    expect(
+      engine.endpoints,
+      hasLength(1),
+      reason: 'the local model is not loaded',
+    );
+    expect(controller.failure!.kind, TextFailureKind.modelLoadFailed);
+  });
+
+  test(
+    "another device for the browser's model leaves a server's answer running",
+    () async {
+      final (model, engines) = _countedModel();
+      final controller = AiPlaygroundController(client: _BrowserClient(model));
+      addTearDown(controller.dispose);
+      controller
+        ..updateSettings(
+          const PlaygroundSettings(baseUrl: 'http://lan:11434', model: 'm'),
+        )
+        ..send('hi');
+      final server = engines.single;
+      await model.ensurePlanned();
+      model.setBackend(BrowserTextBackend.cpu);
+      await pumpEventQueue();
+      expect(
+        <bool>[for (final engine in engines) engine.disposed],
+        <bool>[false, true, false],
+      );
+      expect(controller.busy, isTrue);
+      controller.stop();
+      expect((server.cancels, server.agentCancels), (1, 0));
+      server.stream(<Map<String, Object?>>[
+        <String, Object?>{'ok': true, 'done': true, 'stop_reason': 'cancelled'},
+      ]);
+      await pumpEventQueue();
+      expect((controller.busy, controller.failure), (false, null));
+    },
+  );
 
   test('a picked model is planned and loaded by its name; a load in flight keeps it', () async {
     final engine = _FakeEngine();
@@ -572,14 +681,7 @@ void main() {
   });
 
   test('the model plans once, loads only when asked, and a new backend gets a worker of its own', () async {
-    final engines = <_FakeEngine>[];
-    final model = BrowserTextModel(
-      createEngine: () {
-        final engine = _FakeEngine();
-        engines.add(engine);
-        return engine;
-      },
-    );
+    final (model, engines) = _countedModel();
     await model.ensurePlanned();
     await model.ensurePlanned();
     expect(engines.single.plans.length, 1);
@@ -829,6 +931,32 @@ void main() {
     },
   );
 
+  testWidgets('a part of the page that did not arrive is named, not a model', (
+    tester,
+  ) async {
+    final (controller, engine) = await _open(tester);
+    controller
+      ..updateSettings(
+        const PlaygroundSettings(baseUrl: 'http://lan:11434', model: 'm'),
+      )
+      ..send('hi');
+    engine.stream(<Map<String, Object?>>[
+      <String, Object?>{
+        'ok': false,
+        'done': true,
+        'error': <String, Object?>{'code': 'part-missing', 'message': 'x.mjs'},
+      },
+    ]);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'A part of this page did not load; ask again, or reload the page.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('x.mjs'), findsOneWidget);
+  });
+
   testWidgets('any other failed load is named with its code', (tester) async {
     final (_, engine) = await _open(tester);
     await tester.tap(find.text('Load model (141 MB)'));
@@ -847,14 +975,17 @@ void main() {
     expect(find.text('Load model (141 MB)'), findsOneWidget);
   });
 
-  test('the agent endpoint goes to the hub as JSON, with a key only when it has one', () {
-    expect(
-      agentEndpointJson((url: 'http://lan:8080', model: 'm', apiKey: null)),
-      <String, Object?>{'url': 'http://lan:8080', 'model': 'm'},
-    );
-    expect(
-      agentEndpointJson((url: 'u', model: 'm', apiKey: 'k')),
-      <String, Object?>{'url': 'u', 'model': 'm', 'apiKey': 'k'},
-    );
-  });
+  test(
+    'an endpoint goes to the hub as JSON, with a key only when it has one',
+    () {
+      expect(
+        textEndpointJson((url: 'http://lan:8080', model: 'm', apiKey: null)),
+        <String, Object?>{'url': 'http://lan:8080', 'model': 'm'},
+      );
+      expect(
+        textEndpointJson((url: 'u', model: 'm', apiKey: 'k')),
+        <String, Object?>{'url': 'u', 'model': 'm', 'apiKey': 'k'},
+      );
+    },
+  );
 }

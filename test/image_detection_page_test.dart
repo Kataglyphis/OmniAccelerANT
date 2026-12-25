@@ -9,8 +9,10 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.da
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
 import 'support/detect_reply.dart';
+import 'support/fake_detector_labels.dart';
 import 'support/image_page_app.dart';
 
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';
@@ -37,7 +39,7 @@ class _FakeBackend implements InferenceBackend {
   Future<InferenceProbe> load() => _next('load');
 
   @override
-  Future<InferenceProbe> detect(Uint8List image, {double threshold = 0.4}) {
+  Future<InferenceProbe> detect(Uint8List image, {required double threshold}) {
     images.add((image, threshold));
     return _next('detect');
   }
@@ -48,7 +50,7 @@ class _FakeBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   }) => _next('detectFrame');
 
   bool disposed = false;
@@ -160,6 +162,8 @@ Future<void> _openDetails(WidgetTester tester) async {
 }
 
 void main() {
+  setUpAll(() => RustLib.initMock(api: FakeDetectorLabelsApi()));
+
   testWidgets(
     'the page plans first, then detects a picked image and draws its boxes',
     (tester) async {
@@ -187,7 +191,7 @@ void main() {
       expect(files.picks.single.mimeTypes, contains('image/jpeg'));
       expect(backend.calls, ['plan', 'detect']);
       expect(backend.images.single.$1, _png);
-      expect(backend.images.single.$2, 0.4);
+      expect(backend.images.single.$2, fakeStartScore);
       expect(find.text('Detecting…'), findsOneWidget);
       expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
@@ -206,6 +210,27 @@ void main() {
       );
     },
   );
+
+  testWidgets('an empty result names the score that nothing reached', (
+    tester,
+  ) async {
+    final backend = _FakeBackend();
+    await _pump(tester, backend);
+    backend.answers.single.complete(
+      InferenceProbe.fromReply({'ok': true, 'provenance': loaderProvenance()}),
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('detection-pick')));
+    await tester.pump();
+    backend.answers.last.complete(
+      InferenceProbe.fromReply({...detectReply(), 'detections': <Object?>[]}),
+    );
+    await tester.pump();
+    expect(
+      find.text('Nothing found at $fakeStartScore or more.'),
+      findsOneWidget,
+    );
+  });
 
   testWidgets('a refused detection keeps the chosen build and says why', (
     tester,

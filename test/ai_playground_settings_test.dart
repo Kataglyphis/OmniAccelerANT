@@ -1,4 +1,4 @@
-// The playground's saved settings and request body: what survives a restart, and that the API key never does.
+// The playground's saved settings: what survives a restart, and that the API key never does.
 @TestOn('vm')
 library;
 
@@ -14,7 +14,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/endpoint_request.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/src/storage/text_store_io.dart';
@@ -186,40 +185,6 @@ void main() {
     await saved.save(_custom);
     _expectSameButKey((await saved.load())!, _custom);
     expect(_everyByte(dir), isNot(contains(_planted)));
-  });
-
-  test('the request body carries seed, schema and stop only when set', () {
-    const messages = <TextMessage>[
-      TextMessage(toolCalls: <TextToolCall>[], role: 'user', content: 'hi'),
-    ];
-    final plain = chatCompletionBody(const PlaygroundSettings(), messages);
-    expect(plain.keys, <String>[
-      'model',
-      'messages',
-      'stream',
-      'stream_options',
-      'max_tokens',
-      'temperature',
-    ]);
-    final body = chatCompletionBody(_custom, messages);
-    expect(body['seed'], 42);
-    expect(body['stop'], <String>['\n\n', 'END']);
-    expect(body['response_format'], <String, Object?>{
-      'type': 'json_schema',
-      'json_schema': <String, Object?>{
-        'name': 'response',
-        'schema': <String, Object?>{'type': 'object'},
-        'strict': true,
-      },
-    });
-    expect(jsonEncode(body), isNot(contains(_planted)));
-    expect(
-      () => chatCompletionBody(
-        const PlaygroundSettings(jsonSchema: '[]'),
-        messages,
-      ),
-      throwsFormatException,
-    );
   });
 
   testWidgets('the seed, schema and stop fields set the next request', (

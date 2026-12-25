@@ -432,6 +432,14 @@
   "why": "The web check opens a release build, where the error page stands in for the profiling page and passes."
  },
  {
+  "id": "consumer.omni-web-start-score",
+  "target": "scripts/linux/lib/web-app-build.sh",
+  "find": " --dart-define=\"OMNI_START_SCORE=${start_score}\"",
+  "replace": "",
+  "test": "bash scripts/linux/tests/test-web-app-build.sh",
+  "why": "A browser may run without the Rust core, so the web build must write OxidANT's start score into the app."
+ },
+ {
   "id": "consumer.omni-package-model-from-lock",
   "target": "scripts/linux/observant/lib/locked-model.sh",
   "find": "name=\"$(awk '!/^[[:space:]]*#/ && $2 ~ /\\.onnx$/ { print $2; exit }' \"${1:?lock required}\")\"",
@@ -704,12 +712,12 @@
   "why": "The lane must ask for every suite: without the flag the suites that need the image are skipped."
  },
  {
-  "id": "playground.error-body-ignored",
-  "target": "lib/Pages/AiPlaygroundPage/endpoint_chat.dart",
-  "find": "    final reason = _utf8.convert(bytes.take(_errorBodyLimit).toList()).trim();",
-  "replace": "    const reason = '';",
-  "test": "PUB_CACHE=/tmp/recipe-pub-cache bash -c 'source scripts/linux/lib/antfrastructure.sh && antfrastructure_source linux/scripts/05-frameworks/flutter/lane-prologue.sh && flutter_lane_prepare_env && flutter test test/endpoint_chat_test.dart'",
-  "why": "A failed request shows the server's own reason beside its HTTP status, not the status alone."
+  "id": "playground.endpoint-failure-unnamed",
+  "target": "lib/src/inference/text_engine.dart",
+  "find": "    _kindsByName[code] ?? _workerKindOf(code);",
+  "replace": "    _workerKindOf(code);",
+  "test": "PUB_CACHE=/tmp/recipe-pub-cache bash -c 'source scripts/linux/lib/antfrastructure.sh && antfrastructure_source linux/scripts/05-frameworks/flutter/lane-prologue.sh && flutter_lane_prepare_env && flutter test test/browser_text_test.dart'",
+  "why": "An endpoint's failure keeps the kind OxidANT's loop names, so the page says what to do instead of 'generation failed'."
  },
  {
   "id": "consumer.omni-amd-gcc-unwinder",

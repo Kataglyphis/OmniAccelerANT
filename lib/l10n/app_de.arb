@@ -236,6 +236,7 @@
   "aiClear": "Neues Gespräch",
   "aiError": "Das Modell ist fehlgeschlagen: {detail}",
   "aiErrorModelLoad": "Das Modell ließ sich nicht laden; bitte den Modellordner prüfen.",
+  "aiErrorPagePart": "Ein Teil dieser Seite ließ sich nicht laden; bitte erneut fragen oder die Seite neu laden.",
   "aiErrorLibrary": "Diese Version kann kein Modell selbst ausführen; bitte einen Server nutzen.",
   "aiErrorProvider": "Das gewählte Gerät gibt es hier nicht; bitte CPU wählen.",
   "aiErrorEndpoint": "Der Server hat nicht richtig geantwortet; bitte Adresse und Betrieb prüfen.",

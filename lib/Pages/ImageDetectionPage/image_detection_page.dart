@@ -17,7 +17,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
-import 'package:omni_accelerant/src/inference/native_image_detection.dart';
+import 'package:omni_accelerant/src/inference/start_score.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 
 export 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
@@ -56,8 +56,6 @@ class ImageDetectionPage extends StatefulWidget {
 }
 
 class _ImageDetectionPageState extends State<ImageDetectionPage> {
-  static const double threshold = imageDetectionThreshold;
-
   late InferenceBackend _backend;
   late final bool _ownsBackend;
   BrowserTextBackend _detector = browserDetectorBackend.value;
@@ -135,7 +133,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   Future<void> _detect(Uint8List bytes) async {
     if (_busy || !mounted) return;
     setState(() => _pending = bytes);
-    await _run(() => _backend.detect(bytes, threshold: threshold));
+    await _run(() => _backend.detect(bytes, threshold: startScore()));
     if (!mounted) return;
     final ImageDetection? found = _probe?.detection;
     setState(() {
@@ -150,7 +148,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   String _line(ImageDetection found) {
     final l10n = AppLocalizations.of(context)!;
     return found.detections.isEmpty
-        ? l10n.imageDetectionNothing(threshold)
+        ? l10n.imageDetectionNothing(startScore())
         : l10n.imageDetectionSummary(
             found.detections.length,
             detectionTime(found.totalMs, l10n),

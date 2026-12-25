@@ -22,7 +22,6 @@ class CameraDetectionView extends StatefulWidget {
     required this.backend,
     this.camera,
     this.settings,
-    this.threshold = 0.4,
     this.video,
     this.recorder,
   });
@@ -32,9 +31,8 @@ class CameraDetectionView extends StatefulWidget {
   /// Injected by widget tests; production makes the browser's.
   final LocalCamera? camera;
 
-  /// The threshold and classes this camera keeps; without one it keeps every class above [threshold].
+  /// The threshold and classes this camera keeps; without one it keeps every class from the start score up.
   final DetectionSettings? settings;
-  final double threshold;
 
   /// Injected by widget tests, which have no platform view; production shows the camera's `<video>`.
   final Widget? video;
@@ -49,7 +47,7 @@ class CameraDetectionView extends StatefulWidget {
 class _CameraDetectionViewState extends State<CameraDetectionView> {
   late final LocalCamera _camera = widget.camera ?? createLocalCamera();
   late final DetectionSettings _settings =
-      widget.settings ?? DetectionSettings(scoreThreshold: widget.threshold);
+      widget.settings ?? DetectionSettings();
   final FrameRate _rate = FrameRate();
   late final ProfilingRecorder _recorder =
       widget.recorder ?? ProfilingRecorder.instance;

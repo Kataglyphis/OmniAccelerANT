@@ -116,9 +116,6 @@ class _FakeCore extends FakeDetectorLabelsApi {
   final List<String> devices = <String>[];
 
   @override
-  double crateApiWebcamDefaultScoreThreshold() => 0.4;
-
-  @override
   void crateApiOnnxUseAppModel({required String path}) {}
 
   @override
@@ -696,7 +693,10 @@ void main() {
       (WidgetTester tester) async {
         final WebcamControl control = WebcamControl.instance;
         addTearDown(
-          () => control.remember(scoreThreshold: 0.4, classes: const <int>[0]),
+          () => control.remember(
+            scoreThreshold: fakeStartScore,
+            classes: const <int>[0],
+          ),
         );
         await grant(tester);
         await pumpStreamPageApp(

@@ -1512,6 +1512,12 @@ abstract class AppLocalizations {
   /// **'The model could not be loaded; check the model folder.'**
   String get aiErrorModelLoad;
 
+  /// Shown in the browser when a file of the page itself does not arrive as a question is asked.
+  ///
+  /// In en, this message translates to:
+  /// **'A part of this page did not load; ask again, or reload the page.'**
+  String get aiErrorPagePart;
+
   /// Shown when ONNX Runtime GenAI is missing (kind library_unavailable).
   ///
   /// In en, this message translates to:

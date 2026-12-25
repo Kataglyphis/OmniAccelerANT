@@ -5,6 +5,25 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — every detection starts at 0.25
+
+- The browser's camera and the Images page showed a box from a score of 0.4 on, all other cameras from 0.25. Now they
+  start at 0.25 too and show more boxes. A threshold that the browser has saved stays as it is.
+- The number stands in OxidANT alone. Natively the Rust core names it, and the web build writes it into the app.
+
+### 2026-12-25 — the browser's Chat asks a server through the worker
+
+- In the browser the Chat now reaches a server as the Agent does: in the inference worker, with the hub's client and
+  OxidANT's loop. The app's own Dart client is gone. Words, Stop, figures and limits stay as they were.
+- A failure shows what to do, with the server's own words under it, as in the desktop app. The model's thinking is one
+  tap away under the answer, and a stopped answer keeps its token count.
+- Top-P and Top-K reach the server. The form offered them, but the browser never sent them.
+- An empty model name, an address without `http://` or `https://` and zero new tokens are refused before anything is
+  sent.
+- Two rare answers are now failures: one that ends without a finish reason, and a whole one of more than 1 MiB.
+- The first answer from a server fetches about 1.5 MB once, the loop's wasm. If a file of it does not arrive, the page
+  says so, and the next question tries again.
+
 ### 2026-12-25 — OxidANT alone decides what a package runs on
 
 - A GPU package's device is one build value now, `KATAGLYPHIS_PACKAGE_ORT_DEVICE`. `rust_builder` hands it to Cargo on

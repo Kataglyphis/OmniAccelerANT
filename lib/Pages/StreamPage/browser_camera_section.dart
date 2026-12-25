@@ -12,9 +12,7 @@ import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
 
 /// The browser's threshold and classes, kept while the visitor moves between pages, as the native webcam keeps its.
-final DetectionSettings browserDetectionSettings = DetectionSettings(
-  scoreThreshold: 0.4,
-);
+final DetectionSettings browserDetectionSettings = DetectionSettings();
 
 /// The visitor's own camera on the Stream page of the web build: detection in the browser's worker, with the same
 /// frame, overlay, stats and controls as the native webcam.

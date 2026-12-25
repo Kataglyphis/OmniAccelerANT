@@ -12,6 +12,9 @@ import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/rust/frb_generated.dart';
+
+import 'support/fake_detector_labels.dart';
 
 Widget _host(Widget child, {Brightness brightness = Brightness.dark}) =>
     MaterialApp(
@@ -39,7 +42,7 @@ class _Backend implements InferenceBackend {
   @override
   Future<InferenceProbe> detect(
     Uint8List image, {
-    double threshold = 0.4,
+    required double threshold,
   }) async => const InferenceProbe();
 
   @override
@@ -48,7 +51,7 @@ class _Backend implements InferenceBackend {
   @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   }) async => const InferenceProbe();
 
   @override
@@ -56,6 +59,8 @@ class _Backend implements InferenceBackend {
 }
 
 void main() {
+  setUpAll(() => RustLib.initMock(api: FakeDetectorLabelsApi()));
+
   testWidgets(
     'the section titles the camera and keeps the browser settings across pages',
     (tester) async {
@@ -66,6 +71,7 @@ void main() {
         find.byType(CameraDetectionView),
       );
       expect(view.settings, same(browserDetectionSettings));
+      expect(browserDetectionSettings.scoreThreshold, fakeStartScore);
       expect(find.byKey(const Key('camera-start')), findsOneWidget);
       expect(
         find.byType(DetectionControls),

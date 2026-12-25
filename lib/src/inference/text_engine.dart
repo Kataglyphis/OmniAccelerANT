@@ -113,10 +113,14 @@ abstract interface class TextEngine {
     String? model,
   });
 
-  /// Streams `piece` events, then one `done` or `failed`.
-  Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options);
+  /// Streams `piece` events, then one `done` or `failed`: the loaded model's answer, or [endpoint]'s when given.
+  Stream<TextEvent> generate(
+    List<TextMessage> messages,
+    TextOptions options, {
+    TextEndpoint? endpoint,
+  });
 
-  /// Ends the running answer or agent run after its current token.
+  /// Ends the running answer after its current token; an agent run beside it goes on.
   void cancel();
 
   /// OxidANT's agent loop on the loaded model, or on [endpoint] when given: its events, ending with `done` or `failed`.
@@ -124,8 +128,11 @@ abstract interface class TextEngine {
     List<TextMessage> messages,
     List<TextTool> tools,
     AgentRunOptions options, {
-    AgentEndpoint? endpoint,
+    TextEndpoint? endpoint,
   });
+
+  /// Ends the running agent run after its current token; a chat answer beside it goes on.
+  void cancelAgent();
 
   /// Answers the running agent: `approve`, `deny` (with [reason]) or `result` (with [ok] and [content]).
   void decideAgent(
@@ -150,11 +157,21 @@ Map<String, Object?> textToolJson(TextTool tool) => <String, Object?>{
   },
 };
 
-/// An OpenAI-compatible endpoint the worker's agent loop asks instead of a loaded model; [url] is without `/v1`.
-typedef AgentEndpoint = ({String url, String model, String? apiKey});
+/// An OpenAI-compatible endpoint the worker asks instead of a loaded model; [url] is without `/v1`.
+typedef TextEndpoint = ({String url, String model, String? apiKey});
+
+/// The endpoint [source] names; null for a model on this device.
+TextEndpoint? textEndpointOf(TextSource source) => switch (source.baseUrl) {
+  final String url => (
+    url: url,
+    model: source.model ?? '',
+    apiKey: source.apiKey,
+  ),
+  null => null,
+};
 
 /// [endpoint] as the hub's `endpointGen` takes it.
-Map<String, Object?> agentEndpointJson(AgentEndpoint endpoint) => {
+Map<String, Object?> textEndpointJson(TextEndpoint endpoint) => {
   'url': endpoint.url,
   'model': endpoint.model,
   'apiKey': ?endpoint.apiKey,
@@ -213,6 +230,12 @@ AgentEventItem agentEventItemOf(Map<String, Object?> json) {
   );
 }
 
+/// A file of the app that did not arrive, or a worker that did not start: only the page itself can bring it.
+class MissingPagePart extends TextFailure {
+  const MissingPagePart(String message)
+    : super(kind: TextFailureKind.modelLoadFailed, message: message);
+}
+
 /// A refused run as the agent's own `failed` event.
 AgentEventItem agentFailedItem(String failureKind, String message) =>
     AgentEventItem(
@@ -234,11 +257,21 @@ Map<String, Object?> textOptionsJson(TextOptions options) => <String, Object?>{
   if (options.stop.isNotEmpty) 'stop': options.stop,
 };
 
+/// OxidANT's names for the kinds, as its loop and the hub's generators give them: `endpoint_status` and so on.
+final Map<String, TextFailureKind> _kindsByName = <String, TextFailureKind>{
+  for (final kind in TextFailureKind.values)
+    kind.name.replaceAllMapped(
+      RegExp('[A-Z]'),
+      (capital) => '_${capital[0]!.toLowerCase()}',
+    ): kind,
+};
+
 /// The worker's refusal codes as the playground's failure kinds; an unknown one is a failed generation.
-TextFailureKind textFailureKindOf(String code) => switch (code) {
-  'json_schema_unsupported' => TextFailureKind.jsonSchemaUnsupported,
-  'invalid_options' || 'stop_unsupported' => TextFailureKind.invalidOptions,
-  'context_length_exceeded' => TextFailureKind.contextLengthExceeded,
+TextFailureKind textFailureKindOf(String code) =>
+    _kindsByName[code] ?? _workerKindOf(code);
+
+TextFailureKind _workerKindOf(String code) => switch (code) {
+  'stop_unsupported' => TextFailureKind.invalidOptions,
   'Tokenizer' => TextFailureKind.tokenizerFailed,
   'Template' || 'Messages' => TextFailureKind.chatTemplateFailed,
   'Tools' => TextFailureKind.invalidOptions,
@@ -247,7 +280,6 @@ TextFailureKind textFailureKindOf(String code) => switch (code) {
   'model-missing' ||
   'model-hash-mismatch' ||
   'storage-quota' ||
-  'worker-failed' ||
   'timeout' => TextFailureKind.modelLoadFailed,
   _ => TextFailureKind.generationFailed,
 };
@@ -284,13 +316,17 @@ TextEvent? textEventOf(Map<String, Object?> reply) {
   }
   if (reply['ok'] != true) {
     final error = _map(reply, 'error');
+    final message = '${error['message'] ?? ''}';
     return TextEvent(
       toolCalls: const <TextToolCall>[],
       kind: TextEventKind.failed,
-      failure: TextFailure(
-        kind: textFailureKindOf('${error['code'] ?? ''}'),
-        message: '${error['message'] ?? ''}',
-      ),
+      failure: switch ('${error['code'] ?? ''}') {
+        'part-missing' || 'worker-failed' => MissingPagePart(message),
+        final code => TextFailure(
+          kind: textFailureKindOf(code),
+          message: message,
+        ),
+      },
     );
   }
   return TextEvent(

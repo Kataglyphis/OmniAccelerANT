@@ -15,7 +15,7 @@ page is the why behind it.
 | Property tests | OxidANT `crates/observant` (`mod properties`) | A rule holds for every input, not a few examples: no request path, however encoded, leaves the web root; a served byte range stays inside the file; a public host name is refused; a config that validates keeps its numbers in range | With the Rust unit tests, 256 random inputs per rule and run |
 | Integration tests | `integration_test/` | The app starts in a real window; a test-pattern frame travels Rust → `knt_push_frame` → the native texture; the native Images page finds two cats in `two_cats.jpg` (`image_detection_test.dart`); the chain GenAI decodes the tiny model to `defg` and SmolLM2-135M names Paris (`text_generate_test.dart`); the agent runs a scripted read, an approved and a denied act in order (`agent_test.dart`, [ai-playground.md](ai-playground.md) § *Tests*) | Linux under Xvfb, each file; Windows all but the performance test in one app (`desktop_test.dart`), through `flutter drive` |
 | End-to-end | `scripts/linux/observant/test-observant-package.sh`, `scripts/windows/observant/Test-ObservANTWindows.ps1` | The installed .deb, AppImage, flatpak and MSI start, answer every endpoint, detect, notify, and a real headless Chrome plays at least 200 frames of the stream | `web.yml`'s `observant` jobs; the Windows arm64 MSI on `windows-11-arm` |
-| Browser inference | `test-web-inference-fallbacks.sh`, `check-web-camera.sh`, `test-web-image-detection.sh`, `test-web-text-generation.sh`, `test-web-serial-link.sh`, `test-endpoint-tool-calls.sh` (`scripts/linux/`, `tests/`) | The worker's fallback reasons, the fake camera, refused cameras, two cats from the built app's worker on the CPU build and SwiftShader's WebGPU, and the playground's model loading, streaming, cancelling, refusing a schema and refusing a changed byte ([browser-port.md § *Tests*](browser-port.md#tests)); the Device page's Web Serial link over a stand-in port, in node ([§ *The ESP32 over Web Serial*](browser-port.md#the-esp32-over-web-serial)) | The web lane, in Chrome and node |
+| Browser inference | `test-web-inference-fallbacks.sh`, `check-web-camera.sh`, `test-web-image-detection.sh`, `test-web-text-generation.sh`, `test-web-endpoint-stream.js`, `test-web-serial-link.sh`, `test-endpoint-tool-calls.sh` (`scripts/linux/`, `tests/`) | The worker's fallback reasons, the fake camera, refused cameras, two cats from the built app's worker on the CPU build and SwiftShader's WebGPU, and the playground's model loading, streaming, cancelling, refusing a changed byte and streaming from an endpoint of another origin ([browser-port.md § *Tests*](browser-port.md#tests)); the Device page's Web Serial link over a stand-in port, in node ([§ *The ESP32 over Web Serial*](browser-port.md#the-esp32-over-web-serial)) | The web lane, in Chrome and node |
 | GPU candidates | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | The packages carry the chain ORT, its texts and the locked model and run the detector with the CPU; an AMD package refuses `migraphx` without ROCm. Nothing about a GPU: the GPU profile is the owner's hand run ([gpu-packages.md § *GPU receipts*](gpu-packages.md#gpu-receipts)) | On request, and from a `release.yml` dry run, Linux and Windows x64 |
 | Clean host | the `clean-host` job of `linux-x64.yml` and `linux-arm64.yml` (ANTfrastructure's `clean-host-package-check`) | The `.deb` installs with apt on a bare Ubuntu 26.04, every ELF it installs resolves, and the app stays up 20 s under Xvfb from the `.deb`, the AppImage and the unpacked tarball; then each decodes the lane's tiny GenAI model with `--text-check` and finds the two cats with `--detect-check`. Inside the image every library exists, so only a bare host shows a missing one: its first run caught the `.deb` lacking `libegl1` | Linux x64 and arm64, on the bare runner after the lane |
 | Performance | `integration_test/performance_test.dart`; OxidANT's Criterion benches | The app's frame build times at start, page switches and resizes; what a frame costs before the model, and a whole detection | Linux x64 (Flutter); OxidANT's Linux lanes |
@@ -44,9 +44,8 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
 - the cat status line, its visits, its arrival picture and video, and the earlier videos
   (`detection_status_test.dart`), the visit statistics per day and hour (`visit_stats_test.dart`),
   and the Stream page's questions on a fake camera (`visit_questions_test.dart`);
-- the AI Playground's web client: what it reads from an endpoint's reply (`endpoint_reply_test.dart`)
-  and the client on a fake transport (`endpoint_chat_test.dart`), and in Chrome its `fetch` half
-  (`web_endpoint_test.dart`);
+- the AI Playground on the web: a loaded model's and an endpoint's way through the inference worker, on a fake
+  engine (`browser_text_test.dart`), and in Chrome the binding to the worker (`text_engine_web_test.dart`);
 - in Chrome, the requests the Camera page sends ObservANT (`observant_api_web_test.dart`), and the
   Stream page's video view against the gstwebrtc-api build the page ships (`webrtc_view_test.dart`,
   `webrtc_view_first_view_test.dart`; § *The WebRTC view in Chrome*);
@@ -264,9 +263,8 @@ So a green run is read for what it is:
   `observant_api_web.dart`, through which the Camera page reads and saves ObservANT's settings, has
   a Chrome-only test (`observant_api_web_test.dart`, `@TestOn('browser')`): it
   swaps the page's `fetch` for a fake and checks each request's URL, method, header, JSON body and
-  timeout, and that an error status or a failed request reads as nothing. `web_endpoint.dart`, the
-  AI Playground's `fetch`, has one (`web_endpoint_test.dart`); what it reads from a
-  reply is plain Dart, which the VM tests run and the figure counts.
+  timeout, and that an error status or a failed request reads as nothing. The binding to the inference worker has
+  two (`inference_backend_web_test.dart`, `text_engine_web_test.dart`), each on a small worker of its own.
 - **ANThology's own tests run in its repository only** (on the VM and in Chrome), and a third of its `lib/` files have none.
 
 ## Latency on a quiet host

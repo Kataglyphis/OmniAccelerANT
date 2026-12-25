@@ -872,6 +872,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The model could not be loaded; check the model folder.';
 
   @override
+  String get aiErrorPagePart =>
+      'A part of this page did not load; ask again, or reload the page.';
+
+  @override
   String get aiErrorLibrary =>
       'This build cannot run a model itself; use an endpoint.';
 

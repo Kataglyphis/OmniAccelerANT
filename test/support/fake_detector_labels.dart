@@ -12,8 +12,14 @@ final List<String> fakeDetectorLabels = List<String>.generate(
   },
 );
 
-/// The Rust core's class-name API without Rust.
+/// A start score nobody would type, so a test sees that it came from the core.
+const double fakeStartScore = 0.3;
+
+/// The Rust core's class names and start score without Rust.
 class FakeDetectorLabelsApi extends Fake implements RustLibApi {
   @override
   List<String> crateApiOnnxDetectorLabels() => fakeDetectorLabels;
+
+  @override
+  double crateApiWebcamDefaultScoreThreshold() => fakeStartScore;
 }

@@ -128,7 +128,7 @@ class AiPlaygroundView extends StatelessWidget {
   /// The last round's failure: a typed one in words with the core's own small under them, anything else as its message.
   Widget _failure(AppLocalizations l10n) => switch (controller.failure) {
     final TextFailure failure => StatusNotice.error(
-      describeTextFailure(failure.kind, l10n),
+      describeFailedTurn(failure, l10n),
       icon: Icons.error_outline,
       detail: failure.message,
     ),

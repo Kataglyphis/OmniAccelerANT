@@ -61,9 +61,21 @@ omni_web_toolchain() {
     return 1
 }
 
+# omni_start_score: OxidANT's default detection score, for the app in a browser that runs without the Rust core.
+omni_start_score() {
+  local config=third_party/OxidANT/crates/core/src/config.rs score
+  score="$(sed -n 's/^pub const DEFAULT_SCORE_THRESHOLD: f32 = \([0-9.]*\);$/\1/p' "${config}")"
+  [[ -n "${score}" ]] || {
+    echo "Error: no DEFAULT_SCORE_THRESHOLD in ${config}" >&2
+    return 1
+  }
+  printf '%s\n' "${score}"
+}
+
 # omni_web_app_build [flutter build web args...]: the wasm core into web/pkg, the app into build/web, then its fallback fonts.
 omni_web_app_build() {
-  local artefact
+  local artefact start_score
+  start_score="$(omni_start_score)" || return 1
   omni_web_toolchain || return 1
   flutter config --enable-web || return 1
   omni_vision_core_web web/vision || return 1
@@ -76,7 +88,7 @@ omni_web_app_build() {
     --rust-root third_party/OxidANT \
     --wasm-pack-rustup-toolchain "$OMNI_WEB_NIGHTLY" || return 1
   # Local CanvasKit, or an offline LAN host renders blank. See docs/source/web-build.md § The web lane's CanvasKit source
-  flutter_build_web --wasm --no-web-resources-cdn "$@" || return 1
+  flutter_build_web --wasm --no-web-resources-cdn --dart-define="OMNI_START_SCORE=${start_score}" "$@" || return 1
   python3 "$(antfrastructure_path linux/scripts/05-frameworks/flutter/fetch-fallback-fonts.py)" \
     --dest build/web/fallback-fonts || return 1
 
