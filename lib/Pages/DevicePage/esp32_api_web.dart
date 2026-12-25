@@ -6,11 +6,11 @@ import 'dart:convert';
 import 'dart:js_interop';
 import 'dart:js_interop_unsafe';
 
+import 'package:anthology/retried_load.dart';
 import 'package:web/web.dart' as web;
 
 import 'package:omni_accelerant/Pages/DevicePage/esp32_controller.dart';
 import 'package:omni_accelerant/Pages/DevicePage/esp32_web_messages.dart';
-import 'package:omni_accelerant/src/retried_load.dart';
 import 'package:omni_accelerant/src/rust/api/esp32.dart';
 
 extension type _Esp32Module._(JSObject _) implements JSObject {

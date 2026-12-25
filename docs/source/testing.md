@@ -63,16 +63,15 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
 - the GStreamer pipeline strings, which otherwise fail only on a machine with a camera
   (`gstreamer_pipeline_builder_test.dart`);
 - the settings files: a malformed key named in the error, the web's signalling URL resolved
-  against the page, and each file `blog_settings.json` names found in the app or, for a
-  `packages/<name>/` path, in that package's root from `.dart_tool/package_config.json`
-  (`webrtc_settings_test.dart`, `settings_asset_paths_test.dart`);
+  against the page (`webrtc_settings_test.dart`), and every file that the posts and the profile name found in the app's
+  bundle (`bootstrap_settings_test.dart`, with ANThology's `expectSharedSettings`);
 - the web booting without the Rust core, and native refusing to (`rust_core_test.dart`);
 - what no build step checks: the bridge's versions, the version written twice, and the browser
   database's name (`pinned_artefacts_test.dart`); and that every social link has an icon
   (`bootstrap_settings_test.dart`).
 
-The SQLite line, the boot overlay, the locale helpers, the footer list and the routing helpers are
-ANThology's, and so are their tests. The sqlite3 wasm against the lock, the icons
+The SQLite line, the boot overlay, the locale helpers, the footer list and the routing helpers are ANThology's, and so
+are their tests. So are the retried load and the fallback fonts' licence. The sqlite3 wasm against the lock, the icons
 and the title are the hub's `check-web-artefacts.py`, which the native lane runs after fetching that
 wasm; the web lane fetches it too and fails a build without it.
 

@@ -1,6 +1,7 @@
 // Frame timings of the app's main paths, through Flutter's own tooling: run by flutter drive --profile and test_driver/perf_driver.dart.
 import 'package:anthology/material_compatibility.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
+import 'package:anthology_test_support/performance_contract.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -79,53 +80,21 @@ void main() {
     await initRustLibOnce();
   });
 
-  testWidgets(
-    'start, page switches and resizes stay within their frame budgets',
-    (WidgetTester tester) async {
-      tester.view.devicePixelRatio = 1.0;
-      tester.view.physicalSize = const Size(1100, 800);
-      addTearDown(tester.view.reset);
-
-      await binding.watchPerformance(() async {
-        await tester.pumpWidget(const App());
-        await tester.pumpAndSettle();
-      }, reportKey: 'start');
-
-      // Each tab in turn, three rounds: a page switch must not rebuild the app.
-      Future<void> visit(IconData icon) async {
-        await tester.tap(find.byIcon(icon).first);
-        await tester.pumpAndSettle();
-      }
-
-      await binding.watchPerformance(() async {
-        // Only the tabs this target's rail shows (TP-W8.7): the desktop has no camera settings page.
-        final Set<IconData> shown = <IconData>{
-          for (final AppPage page in pagesFor(currentAppTarget)) page.icon,
-        };
-        final List<IconData> tabs = <IconData>[
-          for (final IconData icon in <IconData>[
-            Icons.tune_outlined,
-            Icons.house_outlined,
-            Icons.person_outlined,
-            Icons.camera_enhance_outlined,
-          ])
-            if (shown.contains(icon)) icon,
-        ];
-        for (var round = 0; round < 3; round++) {
-          for (final IconData tab in tabs) {
-            await visit(tab);
-          }
-        }
-      }, reportKey: 'page_switches');
-
-      // Across both layout breakpoints and back, as a phone turns or a window is dragged.
-      await binding.watchPerformance(() async {
-        for (final width in <double>[800, 1200, 1600, 1250, 950, 600, 1100]) {
-          tester.view.physicalSize = Size(width, 800);
-          await tester.pumpAndSettle();
-        }
-      }, reportKey: 'resizes');
-    },
+  // Only the tabs this target's rail shows (TP-W8.7): the desktop has no camera settings page.
+  final Set<IconData> shown = <IconData>{
+    for (final AppPage page in pagesFor(currentAppTarget)) page.icon,
+  };
+  registerPerformanceTests(
+    app: () => const App(),
+    tabs: <IconData>[
+      for (final IconData icon in <IconData>[
+        Icons.tune_outlined,
+        Icons.house_outlined,
+        Icons.person_outlined,
+        Icons.camera_enhance_outlined,
+      ])
+        if (shown.contains(icon)) icon,
+    ],
   );
 
   // One AnimatedBuilder wraps the playground, so each piece rebuilds every visible answer's Markdown.

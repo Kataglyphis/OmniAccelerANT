@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — what the website has too comes from ANThology
+
+- The three blog posts and their archive, the start-up settings, the fallback fonts' licence, the retried load and the
+  link opener are ANThology's now, with their tests. `blog_settings.json` only names the posts to show.
+- So are the frame-time run with its driver, the test for square corners and the check that every file named in the settings
+  exists (`anthology_test_support`). `settings_asset_paths_test.dart` is gone with it.
+- The archive's text reads "Use it for your own projects." It had "you own".
+
 ### 2026-12-25 — one frame store for the picture on Windows and Linux
 
 - Windows shows a camera frame without copying it a second time, as Linux does. A 720p frame costs about 0.35 ms instead

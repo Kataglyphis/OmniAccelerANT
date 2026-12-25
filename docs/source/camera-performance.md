@@ -24,7 +24,8 @@ only stable values are gated, and a run the report failed never joins the histor
   --target=integration_test/performance_test.dart`. Flutter's `watchPerformance` times the
   frames of the app's start, three rounds through every tab, resizes across both layout
   breakpoints, and a playground answer streamed by a fake `TextClient` at about 60 pieces a
-  second beside three earlier Markdown answers (`playground_streaming`); the driver keeps them in `out/perf/frontend.json`, and
+  second beside three earlier Markdown answers (`playground_streaming`). The first three and the driver are ANThology's, so
+  that the website measures the same. The driver keeps them in `out/perf/frontend.json`, and
   ANTfrastructure's `bench-history.py` makes the table (frames, build and raster time on
   average, at the 90th percentile and at worst, missed build budgets). The native lane runs it
   under Xvfb on x64 (`run_frontend_performance`); the hub's `frontend-perf-report` action keeps
