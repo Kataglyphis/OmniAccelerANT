@@ -470,12 +470,12 @@ Owned elsewhere:
   shape under glibc 2.41, the process held both copies, and a module without a run path bound its
   `libonnxruntime.so.1` import to the first while the second had opened it. Read from the build files and that test,
   not seen in the app. AMD's source takes the API from the registration call, so it may not matter.
-  Under WSL on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so the card run takes native Linux:
-  the owner runs it under Ubuntu on that machine. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
+  The card run works under WSL since the hub rebuilds AMD's `librocdxg`: on 2026-12-25 the packaged detector ran on the
+  RX 9070 XT there with every operator on MIGraphX. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
   there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
   plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
   stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
-  Blocked: an AMD card with the plugin module (hardware).
+  Left: the webcam and text checks, then the DEB and the AppImage, on a candidate with the longer webcam limit.
 
 ## Open — oxidation roadmap
 

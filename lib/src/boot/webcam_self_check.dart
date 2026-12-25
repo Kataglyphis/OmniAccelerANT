@@ -10,9 +10,9 @@ const int webcamCheckWidth = 320;
 const int webcamCheckHeight = 240;
 
 /// A test-pattern session into a plugin texture: the first detection event's backend and provider,
-/// once a frame reached the texture through `knt_push_frame`; throws otherwise.
+/// once a frame reached the texture through `knt_push_frame`; throws otherwise. MIGraphX compiles the model for minutes first.
 Future<({String backend, String executionProvider})> runWebcamCheck({
-  Duration timeout = const Duration(seconds: 60),
+  Duration timeout = const Duration(minutes: 10),
   Duration poll = const Duration(milliseconds: 250),
 }) async {
   final int? texture = await NativeInferenceChannel.create(

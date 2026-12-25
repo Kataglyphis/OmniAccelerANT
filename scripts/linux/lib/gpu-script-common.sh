@@ -37,6 +37,21 @@ gpu_target_facts() {
   esac
 }
 
+# gpu_first_card: reads rocminfo and prints index, PCI device id and PCI address of the first GPU that is no processor graphics.
+gpu_first_card() {
+  awk '
+    function report() {
+      if (gpu && !apu && !found) { found = 1; printf "%d %04x 0000:%02x:%02x.%d\n", n - 1, chip, bdf / 256, (bdf % 256) / 8, bdf % 8 }
+      gpu = apu = 0
+    }
+    /^Agent [0-9]+/ { report() }
+    /^  Device Type: +GPU/ { gpu = 1; n++ }
+    /^  Chip ID: / { chip = $3 + 0 }
+    /^  BDFID: / { bdf = $2 + 0 }
+    /^  Memory Properties: .*APU/ { apu = 1 }
+    END { report(); exit !found }'
+}
+
 # gpu_deb_field_is <deb> <field> <expected>
 gpu_deb_field_is() {
   if [[ "$(dpkg-deb --field "$1" "$2")" == "$3" ]]; then return 0; fi

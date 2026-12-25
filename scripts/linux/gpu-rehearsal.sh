@@ -14,7 +14,7 @@ On a host without a checkout, pipe the file there:
   ssh USER@HOST 'bash -s -- RUN_ID amd' < scripts/linux/gpu-rehearsal.sh
 
 --check-only stops once the tools, the groups and the checkout are fine.
-GH_REPO overrides the repository; GPU_CUDA_LIBS is passed on for NVIDIA under WSL.
+GH_REPO overrides the repository; GPU_CUDA_LIBS (NVIDIA) and GPU_ROCDXG_LIB (AMD) are passed on under WSL.
 USAGE
 }
 die() {
@@ -35,7 +35,6 @@ while (($#)); do
   esac
 done
 [[ "$run_id" =~ ^[1-9][0-9]{0,19}$ && "$vendor" =~ ^(nvidia|amd)$ ]] || { usage >&2; exit 2; }
-[[ "$vendor" != amd || ! -e /dev/dxg ]] || die 'amd needs native Linux: the card hangs under WSL'
 
 missing=()
 for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do command -v "$tool" >/dev/null || missing+=("$tool"); done
@@ -43,7 +42,7 @@ for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do command -v "$tool" 
 [[ -e /dev/dxg ]] || command -v xvfb-run >/dev/null || missing+=(xvfb-run)
 ((${#missing[@]} == 0)) || die "install first: ${missing[*]}"
 gh auth token >/dev/null 2>&1 || die 'log in first: gh auth login'
-if [[ "$vendor" == amd ]]; then
+if [[ "$vendor" == amd && ! -e /dev/dxg ]]; then
   for group in render video; do
     [[ " $(id -nG) " == *" $group "* ]] || die "your user is not in the group $group"
   done

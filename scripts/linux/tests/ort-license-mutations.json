@@ -862,5 +862,13 @@
   "replace": "  2>&1",
   "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
   "why": "Over SSH the receipt script would swallow the rest of the script."
+ },
+ {
+  "id": "consumer.omni-receipt-skips-processor-graphics",
+  "target": "scripts/linux/lib/gpu-script-common.sh",
+  "find": "if (gpu && !apu && !found)",
+  "replace": "if (gpu && !found)",
+  "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
+  "why": "A receipt for the graphics card would come from the processor's graphics."
  }
 ]

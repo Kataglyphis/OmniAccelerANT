@@ -50,7 +50,7 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
    | --- | --- | --- |
    | RTX 2080 | Linux, native or WSL | `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia` |
    | RTX 2080 | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia` |
-   | RX 9070 XT | Linux, native | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
+   | RX 9070 XT | Linux, native or WSL | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
    | RX 9070 XT | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N` |
 
    `N` is the card's DXGI adapter index, from the hub's `verify-dxgi-adapter.py`.
@@ -72,11 +72,17 @@ through the plugin's texture, and the small GenAI model decodes a text. Then it 
 GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded: MIGraphX has never decoded on a card here.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
-and the `render` and `video` groups. AMD needs native Linux: its card hangs under WSL. NVIDIA may run under WSL
-(owner, 2026-12-25): the command then starts the packages in the `:latest` container, and `GPU_CUDA_LIBS` names a folder
-with the libraries of CUDA and cuDNN out of `:latest-nvidia`
-([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)). It also needs at least
+and, for AMD, the `render` and `video` groups. It also needs at least
 15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes about six minutes per format.
+
+**Under WSL** the command starts the packages in a container, so no groups or `xvfb-run` are needed.
+
+- NVIDIA runs in `:latest`. `GPU_CUDA_LIBS` names a folder with the libraries of CUDA and cuDNN out of `:latest-nvidia`
+  ([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)).
+- AMD runs in `:latest-rocm`, on the first card that is no processor graphics. An image older than the hub's rebuilt
+  `librocdxg` hangs there; `GPU_ROCDXG_LIB` then names a newer copy of that file.
+- WSL hides an AMD card's PCI entry, where ONNX Runtime looks for devices. The command mounts one with the ids ROCm
+  reads from the card, so the receipt proves the package on the card, not that the app finds it under WSL.
 
 **What a Windows host needs:** the driver, `gh`, `python` and an elevated `pwsh`. NVIDIA also needs CUDA and cuDNN in the
 versions of the hub's
