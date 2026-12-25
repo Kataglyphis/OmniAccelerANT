@@ -11,6 +11,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   took 43 to 59 ms instead of 236 ms. It is off until someone chooses it.
 - The riscv64 package carries SpacemiT's plugin and its licence texts when the image it is built in has them. The
   published image does not have them yet.
+- ANTfrastructure and OxidANT at their newest state.
 
 ### 2026-12-25 — a camera page without a video says why, and rests
 
