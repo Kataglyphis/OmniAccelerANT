@@ -5,6 +5,13 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — more from the hub
+
+- `quality-report.toml`'s `[lint-gates]` table holds the lint gates' flags. The hooks, `linux-x64.yml` and
+  `run-lint-gates.sh` read them there, so they no longer have to match by hand.
+- Seven steps that read the hub's Python version themselves are the hub's `setup-pinned-python` now, and the Pester job
+  on Linux is the hub's. The labels of three README badges come from the hub's script.
+
 ### 2026-12-25 — one frame store for the picture on Windows and Linux
 
 - Windows shows a camera frame without copying it a second time, as Linux does. A 720p frame costs about 0.35 ms instead

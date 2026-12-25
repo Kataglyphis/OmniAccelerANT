@@ -173,7 +173,7 @@ Describe 'Installer shared Windows checks' {
 
     It 'gives the x64 host packager a real Python before its native-license gate (mutation)' {
         $yaml = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\..\..\.github\workflows\windows-x64.yml'))
-        Test-TextOrder -Text $yaml -Marker 'uses: actions/setup-python@', 'Package-OmniAccelerANT.ps1 -AppDir $env:BUILD_DIR_RELEASE' | Should -Be $true
+        Test-TextOrder -Text $yaml -Marker '/setup-pinned-python@', 'Package-OmniAccelerANT.ps1 -AppDir $env:BUILD_DIR_RELEASE' | Should -Be $true
     }
 
     It 'checks GPU runtime and app bytes in both installers using their real package mappings' { Assert-GpuPackageByteCheck }
