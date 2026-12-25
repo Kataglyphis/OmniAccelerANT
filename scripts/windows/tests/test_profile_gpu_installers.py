@@ -3,6 +3,7 @@
 # suite-lane-only: 16.5 GiB free in the temp directory, more than a tmpfs /tmp holds
 
 import importlib.util
+import json
 import os
 import subprocess
 import tempfile
@@ -66,7 +67,8 @@ class ProfileInstallers(unittest.TestCase):
         def fake_checks(root, vendor, device, index, model, output, repo):
             self.assertTrue((root / "omni_accelerant.exe").is_file())
             self.assertEqual((vendor, device, index, repo), ("amd", "directml", "2", ROOT))
-            self.assertTrue((model / "genai_config.json").is_file())
+            config = json.loads((model / "genai_config.json").read_text(encoding="utf-8"))
+            self.assertIs(config["search"]["past_present_share_buffer"], True, "DirectML refuses any other model")
             seen.append("checks " + output.name)
 
         def fake_results(directory, vendor, repo):

@@ -98,6 +98,11 @@ omni_linux_ort_modules(
   "${_ort_provider}"
   "${ORT_CHAIN_LIB_DIR}"
   "${_ort_hub_dir}")
+# GenAI dlopens its CUDA half from beside itself.
+if(_ort_provider STREQUAL "cuda")
+  get_filename_component(_genai_dir "${GENAI_CHAIN_LIB}" DIRECTORY)
+  list(APPEND _ort_modules "${_genai_dir}/libonnxruntime-genai-cuda.so")
+endif()
 foreach(_ort_source IN LISTS _ort_modules)
   if(NOT EXISTS "${_ort_source}" OR IS_DIRECTORY "${_ort_source}")
     message(FATAL_ERROR "${_ort_provider} ONNX Runtime provider is missing ${_ort_source}")

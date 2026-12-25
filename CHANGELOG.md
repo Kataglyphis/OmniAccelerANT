@@ -16,6 +16,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - **The NVIDIA packages could not use any NVIDIA card.** ONNX Runtime's CUDA provider is a plugin in the images since
   November, and OxidANT still loaded it the old way. `auto` hid it by falling back to the CPU. Fixed in OxidANT.
+- **The AI page's local models run on NVIDIA cards.** The NVIDIA packages now carry GenAI's CUDA library, and OxidANT
+  registers the CUDA plugin before it loads a model. Checked on an RTX 2080.
+- The DirectML packages could already do it. The check's test model was the reason why it always fell back to the CPU.
+- A GPU receipt now requires the text on the GPU, except for Linux AMD. `Invoke-GpuHandReceipt.ps1` no longer stops
+  before it files the receipt: it left an empty `GITHUB_OUTPUT` behind.
 - The package checks of both systems now demand that `cuda` is refused at the package's own plugin. Before, a machine
   without CUDA gave the same message for a good and a broken package.
 

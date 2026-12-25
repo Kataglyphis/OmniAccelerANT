@@ -59,8 +59,8 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
 **What a command does.** It downloads the candidate and checks its digest and the clean-host receipt. It runs the
 packaged detector on CPU and GPU in every format and requires equal results and a provider profile. A test frame goes
 through the plugin's texture, and the small GenAI model decodes a text. Then it files the receipt through
-`gpu-receipt.yml`; `--no-submit` (`-NoSubmit`) keeps it local. No package carries GenAI's GPU libraries yet, so the
-text is expected on the CPU, with the reason recorded.
+`gpu-receipt.yml`; `--no-submit` (`-NoSubmit`) keeps it local. The text must run on the
+GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded: MIGraphX has never decoded on a card here.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
 and the `render` and `video` groups. AMD needs native Linux: its card hangs under WSL. NVIDIA may run under WSL

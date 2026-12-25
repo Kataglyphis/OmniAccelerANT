@@ -44,7 +44,7 @@ BeforeAll {
     function Assert-GpuPackageByteCheck {
         $ast = Get-TestScriptAst -ScriptPath (Join-Path $PSScriptRoot '..\Package-OmniAccelerANT.ps1')
         $text = $ast.Extent.Text
-        foreach ($name in 'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'onnxruntime_providers_cuda.dll', 'ort-chain-stamp.json', 'omni_accelerant.exe', 'oxidant.dll') {
+        foreach ($name in 'onnxruntime.dll', 'onnxruntime_providers_shared.dll', 'onnxruntime_providers_cuda.dll', 'onnxruntime-genai-cuda.dll', 'ort-chain-stamp.json', 'omni_accelerant.exe', 'oxidant.dll') {
             $text.Contains("'$name'") | Should -Be $true
         }
         # A GPU package proves the DNNL files and vcomp140.dll byte for byte too, and its provider set includes DNNL.
