@@ -31,8 +31,8 @@ The visits are invented, and the picture is a photo whose background I replaced 
 ::: {.stats columns=4 height=2}
 - [**8.6\ tokens/s**]{.accent} Writing speed in the video
 - **1 to 4\ s** From my prompt to the first word
-- **25\ W** The whole board, in the agent's test
-- **23\ of\ 26** Right answers in the agent's test
+- **26\ W** The whole board, in the same test
+- **26\ of\ 26** Right answers of my newest agent
 :::
 
 ::: {.table widths="3,7" height=3}
@@ -46,11 +46,11 @@ The visits are invented, and the picture is a photo whose background I replaced 
 :::
 
 ::: source
-Source: llama.cpp's log of this recording; OmniAccelerANT, k3-llm-agent-scratch-memory.csv, measured in December 2026
+Source: llama.cpp's log of this recording; OmniAccelerANT, k3-llm-agent-lookup.csv, measured in December 2026
 :::
 
 ::: notes
-These numbers belong to the video. The speed and the times are from llama.cpp's own log of exactly this recording. The power and the right answers are from the test with 26 questions, on the same day and with the same model and the fast memory, but with the agent before its latest change. In llama.cpp's own speed test the model writes 9.5 and reads 90 tokens per second. In the chat it is a little slower, because the text is longer. The first word came after 1 to 4 seconds because the model already knew its instructions. After a fresh start it takes 15.
+These numbers belong to the video. The speed and the times are from llama.cpp's own log of exactly this recording. The power and the right answers are from the test with 26 questions, with the same model and the fast memory, and with my newest agent. The agent in the video is one version older. In llama.cpp's own speed test the model writes 9.5 and reads 90 tokens per second. In the chat it is a little slower, because the text is longer. The first word came after 1 to 4 seconds because the model already knew its instructions. After a fresh start it takes 15.
 :::
 
 ## RISC-V can already do a lot
@@ -101,9 +101,9 @@ This is why I do this project. I want to show how much you can already do with R
 
 ::: {.band tone=deep width=5.2}
 ::: hero
-# 23\ of\ 26
+# 26\ of\ 26
 
-**A language model as an agent** It answers questions, uses tools and asks before it changes something. The best of three models gets 23 of 26 answers right.
+**A language model as an agent** It answers questions, uses tools and asks before it changes something. The best of three models gets all 26 answers right.
 :::
 :::
 :::
@@ -155,9 +155,9 @@ This is the real device. The chip sits under the black cooler with the fan. In t
 | **Vision:** accuracy on 500 photos | 46.8 % | 46.7 % | Same |
 | **LLM:** Qwen3 4B writes | 5.8 tokens/s | 9.5 tokens/s | 1.6 × |
 | **LLM:** Qwen3 4B reads | 47 tokens/s | 90 tokens/s | 1.9 × |
-| **Agent:** time for one answer | 44 s | 23 s | 2.0 × |
-| **Agent:** power of the whole board | 25 W | 25 W | Same |
-| **Agent:** right answers | 20 of 26 | 23 of 26 | Similar |
+| **First agent:** time for one answer | 44 s | 23 s | 2.0 × |
+| **First agent:** power of the whole board | 25 W | 25 W | Same |
+| **First agent:** right answers | 20 of 26 | 23 of 26 | Similar |
 :::
 
 ::: source
@@ -165,7 +165,7 @@ Source: OmniAccelerANT, the CSV files k3-vision-… and k3-llm-… in docs/sourc
 :::
 
 ::: notes
-This is the slide to pause the video on. Each row compares the best setting of each kind of cores. The A100 cores use their own fast memory everywhere, and for the vision also 16-bit numbers and SpacemiT's new plugin. With the older software one detection took 100 milliseconds. The power is for the whole board at the wall. The language model's X100 values are from one day earlier. Without the fast memory, the agent needed 30 seconds on the same day and 33 the day before. I don't call 23 right answers better than 20: a few more or fewer are chance.
+This is the slide to pause the video on. Each row compares the best setting of each kind of cores. The A100 cores use their own fast memory everywhere, and for the vision also 16-bit numbers and SpacemiT's new plugin. With the older software one detection took 100 milliseconds. The power is for the whole board at the wall. The language model's X100 values are from one day earlier. Without the fast memory, the agent needed 30 seconds on the same day and 33 the day before. I don't call 23 right answers better than 20: a few more or fewer are chance. I tested only my first agent on both kinds of cores. The newest one gets 26 of 26 on the A100 cores and needs 16 seconds.
 :::
 
 ## Three language models on the AI cores
@@ -173,10 +173,10 @@ This is the slide to pause the video on. Each row compares the best setting of e
 ::: {.table widths="4,3,3,3"}
 | On the A100 cores | **Qwen3 4B** | **Qwen3.5 2B** | **LFM2.5 8B-A1B** |
 | --- | --- | --- | --- |
-| **Questions to my camera** | **22 of 26** | 16 of 26 | 15 of 26 |
+| **Questions to my camera** | **26 of 26** | 21 of 26 | 13 of 26 |
 | **Tool-use cases** | **40 of 42** | 39 of 42 | 37 of 42 |
-| **Time for one answer** | 33 s | **11 s** | 15 s |
-| **Power of the board** | 24 W | **22 W** | 26 W |
+| **Time for one answer** | 21 s | **9 s** | 15 s |
+| **Power of the board** | 24 W | **23 W** | 27 W |
 | **Reads** | 76 tokens/s | **90 tokens/s** | 82 tokens/s |
 | **Writes** | 9.7 tokens/s | 15.0 tokens/s | **19.5 tokens/s** |
 | **Reads with the fast memory** | 92 tokens/s | 98 tokens/s | **119 tokens/s** |

@@ -5,6 +5,7 @@ import argparse
 import datetime as dt
 import importlib
 import json
+import os
 import random
 import re
 import statistics
@@ -54,9 +55,9 @@ class Question:
     approve: bool = True
 
 
-def invent(today: dt.date) -> list[Visit]:
-    """Return the same visits, newest first, for the same day."""
-    draw = random.Random(today.toordinal())
+def invent(today: dt.date, log: int = 0) -> list[Visit]:
+    """Return the same visits, newest first, for the same day and the same number of a log."""
+    draw = random.Random(today.toordinal() + 1000 * log)
     visits = []
     for back in range(1, DAYS + 1):
         midnight = dt.datetime.combine(today - dt.timedelta(days=back), dt.time(), ZONE)
@@ -255,9 +256,10 @@ def main() -> int:
     parser.add_argument("--plug", default="", help="the address of a Tasmota plug that feeds the board, for its watts")
     parser.add_argument("--rest", type=float, default=0, help="seconds of rest after each question")
     parser.add_argument("--csv", help="also add the rows to this file")
+    parser.add_argument("--log", type=int, default=int(os.environ.get("BENCH_LOG", "0")), help="which invented log: another number gives other visits (default: BENCH_LOG or 0)")
     args = parser.parse_args()
     today = dt.datetime.now(ZONE).date()
-    visits = invent(today)
+    visits = invent(today, args.log)
     if args.write_log:
         write_log(visits, args.write_log)
         print(f"{len(visits)} invented visits on {DAYS} days")

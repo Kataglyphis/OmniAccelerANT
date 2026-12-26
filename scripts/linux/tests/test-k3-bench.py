@@ -270,6 +270,7 @@ class Agent(unittest.TestCase):
     def test_the_same_day_gives_the_same_log_as_observant_keeps_it(self) -> None:
         visits = agent_bench.invent(TODAY)
         self.assertEqual(visits, agent_bench.invent(TODAY))
+        self.assertNotEqual(visits, agent_bench.invent(TODAY, 1))
         with tempfile.TemporaryDirectory() as folder:
             agent_bench.write_log(visits, Path(folder))
             log = json.loads((Path(folder) / "visits.json").read_text())
@@ -385,6 +386,38 @@ class TestCopy(unittest.TestCase):
         done = self.ask(port, broken=True)
         self.assertEqual(done.returncode, 1)
         self.assertIn("no camera here", done.stderr)
+
+
+FAKE_LLAMA = """#!{python}
+import http.server, sys
+class Page(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+    def log_message(self, *args):
+        pass
+if "LFM" in sys.argv[2]:
+    raise SystemExit("this model is broken")
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[sys.argv.index("--port") + 1])), Page).serve_forever()
+"""
+
+
+class EveryModel(unittest.TestCase):
+    def test_asks_each_model_another_log_and_goes_on_after_a_broken_one(self) -> None:
+        with tempfile.TemporaryDirectory() as folder, socket.create_server(("127.0.0.1", 0)) as one, socket.create_server(("127.0.0.1", 0)) as two:
+            work, ports = Path(folder), (one.getsockname()[1], two.getsockname()[1])
+            for name, text in (("observant", FAKE_OBSERVANT.format(python=sys.executable, broken=False)), ("llama-server", FAKE_LLAMA.format(python=sys.executable))):
+                (work / name).write_text(text)
+                (work / name).chmod(0o755)
+            one.close()
+            two.close()
+            env = os.environ | {"OBSERVANT": str(work / "observant"), "LLAMA_SERVER": str(work / "llama-server"), "LLAMA_PORT": str(ports[0]), "BENCH_PORT": str(ports[1]), "BENCH_LOG": "3", "REST": "0"}
+            done = subprocess.run(["bash", str(BENCH / "k3-agent.sh"), folder, str(work / "all.csv"), "X100"], env=env, capture_output=True, text=True, timeout=60, check=False)
+            with (work / "all.csv").open(newline="") as file:
+                rows = list(csv.DictReader(file))
+        self.assertEqual({(row["model"], row["cores"]) for row in rows}, {("Qwen3 4B", "X100"), ("Qwen3.5 2B", "X100")})
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("this model is broken", done.stderr)
 
 
 class LanguageModelServer(unittest.TestCase):
@@ -521,7 +554,7 @@ class Tables(unittest.TestCase):
         docs = HERE.parents[2] / "docs/source"
         pages = "".join((docs / page).read_text(encoding="utf-8") for page in ("camera-performance.md", "k3-benchmarks.md"))
         files = sorted((docs / "data").glob("k3-*.csv"))
-        self.assertEqual(len(files), 14)
+        self.assertEqual(len(files), 15)
         for file in files:
             self.assertTrue(bench_table.print_table(str(file)) in pages, f"no page shows the table of {file.name}: print it with bench_table.py")
 

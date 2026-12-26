@@ -10,6 +10,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The NVIDIA and AMD packages count as released in the README. Their receipts come from an RTX 2080 and an RX 9070 XT.
 - The matrix says `yes` for structured output on all four GPU packages, and for the device choice on the two Windows ones.
 
+### 2026-12-24 — the K3's agent answers all 26 questions
+
+- **ObservANT's agent looks everything up.** OxidANT #190 gives the model no summary of the last days any more. On the K3
+  Qwen3 4B answers 26 of 26 questions, 19 before. `docs/source/data/k3-llm-agent-lookup.csv` has every answer, and
+  [the page](docs/source/k3-benchmarks.md#the-agent-that-looks-everything-up), the slides and the video script show it.
+- `k3-observant.sh` builds this checkout's ObservANT for a riscv64 board on a PC and puts it beside the installed one.
+- `k3-agent.sh` asks all three models with one command. `BENCH_LOG` invents another visit log, to compare two agents on
+  more than one.
+
 ### 2026-12-25 — the GPU receipts use the hub's flow
 
 - `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
