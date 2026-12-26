@@ -10,6 +10,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `winget.yml` writes the manifests of both programs after a release and opens their pull requests at winget-pkgs. It stays off
   until `WINGET_SUBMIT` and the token are set: `docs/source/windows-builds.md` § *winget*.
 
+### 2026-12-26 — An apt repository on the release page
+
+- Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
+  OS: `docs/source/install.md` § *With apt*. The key is the GitHub secret `APT_SIGNING_KEY`.
+
 ### 2026-12-26 — The app says when a new version is out
 
 - The About page names the app's version. When GitHub has a newer release, it offers the download page. A switch turns the
