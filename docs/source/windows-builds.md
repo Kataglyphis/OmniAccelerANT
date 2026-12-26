@@ -123,6 +123,17 @@ Each program needs a pull request of its own to [winget-pkgs](https://github.com
 `manifests/k/Kataglyphis/`. `-MsiDirectory` reads MSIs from a folder, to try it before a release. The GPU packages stay out,
 because each needs its vendor's card.
 
+**A release sends both requests itself.** `release.yml` calls [`winget.yml`](../../.github/workflows/winget.yml) after it has
+published. Microsoft's moderators then approve each request, which can take days. The requests are sent only when both of
+these are set in this repository:
+
+- the variable `WINGET_SUBMIT` is `true`;
+- the environment `winget`, limited to `main`, has the secret `WINGET_TOKEN`: a classic token with the scope `public_repo`
+  and an expiry date. The scope covers every public repository of the owner, so keep the token in this environment only.
+
+After a failure, start `winget.yml` by hand on `main`. It never sends the same version twice. On any other branch it only
+writes and validates the manifests of the newest release.
+
 ## The CI lanes
 
 **x64** ([`windows-x64.yml`](../../.github/workflows/windows-x64.yml)):

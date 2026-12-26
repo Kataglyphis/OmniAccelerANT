@@ -157,13 +157,13 @@ Run every check locally first, in the family image
   ([project-operations.md](docs/source/project-operations.md#codeql-only-on-request)).
 - Tests per lane: [ci-lanes.md](docs/source/ci-lanes.md#what-each-lane-tests).
 - Programs: `omni_accelerant` (the app), `omni-esp32s3` and `omni-esp32s3-probe` (firmware).
-- Workflows, each described in [ci-lanes.md](docs/source/ci-lanes.md#workflows): `linux-x64.yml`,
+- Workflows, described in [ci-lanes.md](docs/source/ci-lanes.md#workflows): `linux-x64.yml`,
   `linux-arm64.yml`, `reusable-linux.yml`, `windows-x64.yml`, `windows-arm64.yml`, `android.yml`, `web.yml`,
   `on-request.yml`, `release.yml`, `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml`,
   `gpu-receipt.yml`, `docs.yml`, `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`,
   `code-quality-report.yml`, `ort-license-mutations.yml`, `python-refactor.yml`, `renovate-entrypoint.yml`,
   `licences-follow-renovate.yml`, `submodule-pins.yml`, `retry-disk-refusal.yml`, `firmware.yml`,
-  `android-kotlin.yml`. Plus `nightly.yml`, `codeql.yml`.
+  `android-kotlin.yml`. Plus `winget.yml`, `nightly.yml`, `codeql.yml`.
 
 ## 6. Docs owned by this repo
 

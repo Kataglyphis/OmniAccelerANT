@@ -30,6 +30,24 @@ Nothing else needs installing; the `.deb` pulls only GTK 3 and the GL libraries 
 
 ## Linux
 
+### With apt
+
+For Debian, Ubuntu and Raspberry Pi OS with apt 2.4 or later (`apt --version`). 2.3.0 has no apt lists yet; the release
+after it is the first.
+
+```bash
+sudo curl -fsSL -o /etc/apt/sources.list.d/omni-accelerant.sources \
+  https://github.com/Kataglyphis/OmniAccelerANT/releases/latest/download/omni-accelerant.sources
+sudo apt update
+sudo apt install omni-accelerant      # or omni-accelerant-nvidia, omni-accelerant-amd, omni-observant
+```
+
+From then on `sudo apt upgrade` brings each new release. The release page itself is the repository: the file above holds
+its public key, and `scripts/linux/apt/make-apt-lists.sh` signs the lists. If apt answers *404* right after a release,
+run `sudo apt update` again. To leave, delete the file.
+
+### As a file
+
 ```bash
 # .deb
 sudo apt install ./omni-accelerant_<version>_amd64.deb
