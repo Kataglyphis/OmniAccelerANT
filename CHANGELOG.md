@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### Changed (2026-12-26, no second build after a merge)
+
+- A push to `develop` skips its Linux x64 build when the merged pull request was green with exactly the same files. The
+  nightly run and a release always build.
+
 ### 2026-12-25 — the GPU receipts use the hub's flow
 
 - `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
