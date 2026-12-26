@@ -72,7 +72,8 @@ A run that built only some packages needs its `gpu-tuple` too: `--selection amd-
 packaged detector on CPU and GPU in every format and requires equal results and a provider profile. A test frame goes
 through the plugin's texture, and the small GenAI model decodes a text. Then it files the receipt through
 `gpu-receipt.yml`; `--no-submit` (`-NoSubmit`) keeps it local. The text must run on the
-GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded: MIGraphX has never decoded on a card here.
+GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded; on
+2026-12-26 it decoded on an RX 9070 XT.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
 and, for AMD, the `render` and `video` groups. It also needs at least

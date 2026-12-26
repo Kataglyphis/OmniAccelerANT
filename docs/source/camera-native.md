@@ -178,10 +178,9 @@ unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's modul
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the
 detector bridge; an explicit `KATAGLYPHIS_ONNX_MODEL` still overrides the packaged model.
 
-**Not proven.** The earlier in-tree MIGraphX packages passed detector parity on an RX 9070 XT
-on 2026-11-07. Packages of this plugin layout are built (run 46185227638) but have run only off
-the card; only a release bundle ran on it with the plugin (BACKLOG, *The Linux AMD packages have
-not run with the plugin module*).
+**Proven on the card.** On 2026-12-26 the tar, the DEB and the AppImage of candidate run 51858767547 passed on an
+RX 9070 XT under WSL: every detector operator, the webcam path and a text decode ran on MIGraphX. Native Linux with
+this plugin has not run on a card.
 The card check is `profile-gpu-packages.sh <dir> amd x64 migraphx`: CPU and GPU detector parity,
 and the hub's `verify_ort_profile.py --device migraphx`, which wants the plugin's operators in
 the profile under the provider name `MIGraphX`.

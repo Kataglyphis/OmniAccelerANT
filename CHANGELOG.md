@@ -5,10 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.3.0+6 — 2026-12-26
+
 ### 2026-12-25 — the AMD Linux packages can be tested under WSL
 
 - `gpu-hand-receipt.sh` and `gpu-rehearsal.sh` take AMD under WSL too, in the `:latest-rocm` container. On an RX 9070 XT
-  the packaged detector ran with every operator on MIGraphX.
+  the tar, the DEB and the AppImage passed: detector, webcam path and text all ran on MIGraphX.
 - The webcam check waits ten minutes instead of one: MIGraphX compiles the model first.
 - ROCm 10.2 ended a healthy test under WSL now and then: it takes a long kernel after 30 idle seconds for a hang. The test
   turns that watch off, and its own limit of 45 minutes per step stays.
@@ -98,8 +100,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes
   21 s instead of 33 s on the same cores, and 16 s with their scratch memory.
   The table and the data are in `docs/source/k3-benchmarks.md`.
-
-## 2.3.0+6 — 2026-12-24
 
 Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
 
