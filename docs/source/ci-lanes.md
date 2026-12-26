@@ -44,6 +44,7 @@ debugger.
 | `android.yml`, `web.yml` | The Android and web lanes; `web.yml` also runs the ObservANT package jobs |
 | `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for; every lane on Saturdays |
 | `release.yml` | Every push to `main`; its `gpu-promote` job releases a GPU package only with the newest hand receipt |
+| `winget.yml` | From `release.yml`: the winget manifests, and their pull requests once the owner switches them on; a pull request that touches it only validates |
 | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | Build unverified GPU candidates (NVIDIA and AMD x64; none for Linux arm64 NVIDIA), on request and from `release.yml` |
 | `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |
 | `nightly.yml` | Tier 2: the heavy lanes when `develop` moved, then `Nightly verdict` |

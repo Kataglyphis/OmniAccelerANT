@@ -37,3 +37,70 @@ Describe 'winget manifests' {
         foreach ($name in 'twice.msi', 'none.msi') { { Get-ReleaseChecksum -Path $sums -Name $name } | Should -Throw "SHA256SUMS lists $name * times" }
     }
 }
+
+Describe 'the winget pull request' {
+    BeforeAll {
+        . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
+        Import-BuildModule @('WindowsWinget.Common')
+        $script:sending = @{ ManifestRoot = "$TestDrive"; Name = 'ObservANT'; Version = '1.2.3' }
+        $script:folder = Join-Path $TestDrive 'manifests/k/Kataglyphis/ObservANT/1.2.3'
+        $null = New-Item -ItemType Directory -Force -Path $script:folder
+        foreach ($i in 1..4) { Set-Content -LiteralPath (Join-Path $script:folder "$i.yaml") -Value "text $i" -NoNewline }
+        function Set-GithubAnswer([string]$Missing = 'none', [object[]]$Sent = @()) {
+            $script:fakeMissing, $script:fakeSent = $Missing, $Sent
+            Mock -ModuleName WindowsWinget.Common Invoke-GithubApi {
+                if ($Path -like $script:fakeMissing) { return }
+                if ($Path -like '*pulls`?*') { return $script:fakeSent }
+                [pscustomobject]@{ html_url = 'https://example.invalid/new'; object = [pscustomobject]@{ sha = "tip of $Path" } }
+            }
+        }
+    }
+
+    It 'commits the four files on a new branch of the fork and opens one request upstream' {
+        Set-GithubAnswer -Missing '*heads/Kataglyphis.ObservANT-1.2.3'
+        Send-WingetManifest @script:sending | Should -Be 'https://example.invalid/new'
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 1 -Exactly -ParameterFilter {
+            $Path -eq 'repos/Kataglyphis/winget-pkgs/git/refs' -and $Body.sha -like '*heads/master' }
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 1 -Exactly -ParameterFilter {
+            $Path -eq 'graphql' -and $Body.variables.input.fileChanges.additions.Count -eq 4 -and
+            $Body.variables.input.fileChanges.additions[0].path -ceq 'manifests/k/Kataglyphis/ObservANT/1.2.3/1.yaml' -and
+            [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($Body.variables.input.fileChanges.additions[0].contents)) -ceq 'text 1' }
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 1 -Exactly -ParameterFilter {
+            $Path -eq 'repos/microsoft/winget-pkgs/pulls' -and $Body.head -ceq 'Kataglyphis:Kataglyphis.ObservANT-1.2.3' -and $Body.title -ceq 'Update: Kataglyphis.ObservANT to 1.2.3' }
+    }
+
+    It 'calls a program winget does not have yet a new package' {
+        Set-GithubAnswer -Missing '*contents/manifests/k/Kataglyphis/ObservANT'
+        $null = Send-WingetManifest @script:sending
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 1 -Exactly -ParameterFilter { $Body.title -ceq 'New package: Kataglyphis.ObservANT version 1.2.3' }
+    }
+
+    It 'goes on with the branch that a failed run left' {
+        Set-GithubAnswer
+        $null = Send-WingetManifest @script:sending
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 0 -Exactly -ParameterFilter { $Path -like '*git/refs' }
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 1 -Exactly -ParameterFilter { $Body.variables.input.expectedHeadOid -like '*ObservANT-1.2.3' }
+    }
+
+    It 'sends nothing twice' {
+        Set-GithubAnswer -Sent ([pscustomobject]@{ html_url = 'https://example.invalid/old' })
+        Send-WingetManifest @script:sending | Should -Be 'https://example.invalid/old'
+        Should -Invoke -ModuleName WindowsWinget.Common Invoke-GithubApi -Times 0 -Exactly -ParameterFilter { $Method -eq 'POST' }
+    }
+
+    It 'refuses an incomplete folder' {
+        $half = Join-Path $TestDrive 'half'
+        $null = New-Item -ItemType Directory -Force -Path (Join-Path $half 'manifests/k/Kataglyphis/ObservANT/1.2.3')
+        { Get-WingetSubmission -ManifestRoot $half -Name ObservANT -Version 1.2.3 } | Should -Throw '*holds 0 files instead of 4'
+    }
+
+    It 'takes a missing answer only where it may be missing' {
+        InModuleScope WindowsWinget.Common {
+            function gh { Write-Error 'gh: Not Found (HTTP 404)' -ErrorAction Continue; $global:LASTEXITCODE = 1 }
+            Invoke-GithubApi -Path 'a' -AllowMissing | Should -BeNullOrEmpty
+            { Invoke-GithubApi -Path 'a' } | Should -Throw 'GitHub refuses GET a:*404*'
+            function gh { Write-Error 'gh: Forbidden (HTTP 403)' -ErrorAction Continue; $global:LASTEXITCODE = 1 }
+            { Invoke-GithubApi -Path 'a' -AllowMissing } | Should -Throw '*403*'
+        }
+    }
+}

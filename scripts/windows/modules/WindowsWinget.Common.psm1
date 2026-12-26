@@ -68,4 +68,82 @@ function ConvertTo-WingetManifest {
     }
 }
 
-Export-ModuleMember -Function Get-WingetProgram, Get-ReleaseChecksum, ConvertTo-WingetManifest
+$script:Upstream = 'repos/microsoft/winget-pkgs'
+$script:Fork = 'repos/Kataglyphis/winget-pkgs'
+
+function Invoke-GithubApi {
+    <#
+    .SYNOPSIS
+        One call of GitHub's API with the login in GH_TOKEN; -AllowMissing turns a 404 into nothing.
+    #>
+    param([Parameter(Mandatory)][string]$Path, [string]$Method = 'GET', $Body, [switch]$AllowMissing)
+    $call = @('api', '--method', $Method, $Path)
+    if ($Body) { $answer = ConvertTo-Json $Body -Depth 8 | & gh @call --input - 2>&1 } else { $answer = & gh @call 2>&1 }
+    $failed = $LASTEXITCODE -ne 0
+    $text = @($answer | Where-Object { $_ -isnot [Management.Automation.ErrorRecord] }) -join "`n"
+    if (-not $failed) { return ConvertFrom-Json $text }
+    $reason = @($answer | Where-Object { $_ -is [Management.Automation.ErrorRecord] }) -join ' '
+    if ($AllowMissing -and $reason -match 'HTTP 404') { return }
+    throw "GitHub refuses $Method ${Path}: $reason $text"
+}
+
+function Get-WingetSubmission {
+    <#
+    .SYNOPSIS
+        What one program's pull request to winget-pkgs holds: branch, title, text and files.
+    .PARAMETER ManifestRoot
+        The folder New-WingetManifest.ps1 wrote, with manifests/ in it.
+    #>
+    param([Parameter(Mandatory)][string]$ManifestRoot, [Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Version, [switch]$NewPackage)
+    $id = "Kataglyphis.$Name"
+    $folder = "manifests/k/Kataglyphis/$Name/$Version"
+    $files = @(Get-ChildItem -LiteralPath (Join-Path $ManifestRoot $folder) -File | Sort-Object Name | ForEach-Object {
+            @{ path = "$folder/$($_.Name)"; contents = [Convert]::ToBase64String([IO.File]::ReadAllBytes($_.FullName)) }
+        })
+    if ($files.Count -ne 4) { throw "$folder holds $($files.Count) files instead of 4" }
+    $release = "https://github.com/Kataglyphis/OmniAccelerANT/releases/tag/v$Version"
+    return [pscustomobject]@{
+        Branch = "$id-$Version"; Files = $files
+        Title = $NewPackage ? "New package: $id version $Version" : "Update: $id to $Version"
+        Text = "$id $Version, from the project's own [release]($release). The release job sent this request. It compared both MSIs with the release's ``SHA256SUMS`` and ran ``winget validate`` on the manifests. The MSIs are signed with the project's self-signed certificate."
+    }
+}
+
+function Get-WingetForkBranch {
+    <#
+    .SYNOPSIS
+        The commit at the tip of a branch of the fork; a new branch starts at the fork's master.
+    #>
+    param([Parameter(Mandatory)][string]$Branch)
+    $found = Invoke-GithubApi -Path "$script:Fork/git/ref/heads/$Branch" -AllowMissing
+    if ($found) { return $found.object.sha }
+    # An old master is fine, and syncing it would need a token that may change workflows.
+    $base = (Invoke-GithubApi -Path "$script:Fork/git/ref/heads/master").object.sha
+    $null = Invoke-GithubApi -Method POST -Path "$script:Fork/git/refs" -Body @{ ref = "refs/heads/$Branch"; sha = $base }
+    return $base
+}
+
+function Send-WingetManifest {
+    <#
+    .SYNOPSIS
+        Opens one program's pull request to winget-pkgs and returns its address; a request sent before is only named.
+    #>
+    param([Parameter(Mandatory)][string]$ManifestRoot, [Parameter(Mandatory)][string]$Name, [Parameter(Mandatory)][string]$Version)
+    $known = Invoke-GithubApi -Path "$script:Upstream/contents/manifests/k/Kataglyphis/$Name" -AllowMissing
+    $request = Get-WingetSubmission -ManifestRoot $ManifestRoot -Name $Name -Version $Version -NewPackage:(-not $known)
+    $sent = @(Invoke-GithubApi -Path "$script:Upstream/pulls?state=all&head=Kataglyphis:$($request.Branch)")
+    if ($sent.Count) { return $sent[0].html_url }
+    $tip = Get-WingetForkBranch -Branch $request.Branch
+    $null = Invoke-GithubApi -Method POST -Path 'graphql' -Body @{
+        query = 'mutation($input: CreateCommitOnBranchInput!) { createCommitOnBranch(input: $input) { commit { oid } } }'
+        variables = @{ input = @{
+                branch = @{ repositoryNameWithOwner = 'Kataglyphis/winget-pkgs'; branchName = $request.Branch }
+                expectedHeadOid = $tip; message = @{ headline = $request.Title }; fileChanges = @{ additions = $request.Files }
+            } }
+    }
+    return (Invoke-GithubApi -Method POST -Path "$script:Upstream/pulls" -Body @{
+            title = $request.Title; body = $request.Text; head = "Kataglyphis:$($request.Branch)"; base = 'master'
+        }).html_url
+}
+
+Export-ModuleMember -Function Get-WingetProgram, Get-ReleaseChecksum, ConvertTo-WingetManifest, Get-WingetSubmission, Send-WingetManifest
