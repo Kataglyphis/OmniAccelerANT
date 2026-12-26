@@ -10,7 +10,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-26 — The fastest device, by measurement
 
 - `auto` times each device once and keeps the fastest, so a slow graphics card no longer beats a fast CPU. The AMD packages
-  for Linux keep the compiled model: on an RX 9070 XT the first start takes 473 s and the next one 2.6 s (OxidANT d6819274).
+  for Linux keep the compiled model: on an RX 9070 XT the first start takes 473 s and the next one 2.6 s (OxidANT 21238879).
 
 ### 2026-12-26 — A long first start says so
 
