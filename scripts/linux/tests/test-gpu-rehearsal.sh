@@ -16,8 +16,7 @@ stub id 'echo "${FAKE_GROUPS:-user render video}"'
 stub df 'printf "Avail\n%sG\n" "${FAKE_FREE:-50}"'
 for tool in dpkg-deb unsquashfs xvfb-run; do stub "${tool}" 'exit 0'; done
 export PATH="${bin}:${PATH}" WORK_SEEN="${work}/seen"
-# A WSL host has /dev/dxg, where the script rightly refuses AMD.
-vendor=amd; [ ! -e /dev/dxg ] || vendor=nvidia
+vendor=amd
 
 bash "${script}" 42 "${vendor}" --work "${work}/ok" > "${work}/out" || fail "a good host fails: $(cat "${work}/out")"
 checkout="${work}/ok/checkout"
@@ -26,16 +25,19 @@ grep -q '^PASSED' "${work}/out" || fail "no verdict"
 rc=0; RECEIPT_RC=7 bash "${script}" 42 "${vendor}" --work "${work}/bad" > "${work}/out" || rc=$?
 [ "${rc}" -eq 7 ] || fail "a failed receipt ends with ${rc}, not 7"
 grep -q '^FAILED with exit code 7' "${work}/out" || fail "a failed receipt is not named"
+bash "${script}" 42 nvidia --copy-cuda --work "${work}/cuda" > /dev/null || fail "--copy-cuda fails"
+grep -q -- " linux-nvidia-x64 .* --copy-cuda $" "${WORK_SEEN}" || fail "--copy-cuda is not passed on"
 # Piped in as over SSH, the receipt script must not swallow the rest of the script.
 bash -s -- 42 "${vendor}" --work "${work}/piped" < "${script}" > "${work}/out" || fail "the piped script fails"
 grep -q '^PASSED' "${work}/out" || fail "the piped script stops before its verdict"
 rm "${WORK_SEEN}"
 if FAKE_FREE=19 bash "${script}" 42 "${vendor}" --work "${work}/full" 2> "${work}/err"; then fail "a full disk passes"; fi
 grep -q '20 GB must be free' "${work}/err" || fail "a full disk is not named"
-if [ "${vendor}" = amd ]; then
+# Under WSL the card comes through /dev/dxg, which needs no group.
+if [ ! -e /dev/dxg ]; then
   if FAKE_GROUPS='user video' bash "${script}" 42 amd --work "${work}/group" 2> "${work}/err"; then fail "a user outside render passes"; fi
   grep -q 'group render' "${work}/err" || fail "the missing group is not named"
 fi
 bash "${script}" 42 "${vendor}" --work "${work}/check" --check-only > /dev/null
-[ ! -e "${WORK_SEEN}" ] || fail "--check-only, or a refused host, ran the receipt"
+[ ! -e "${WORK_SEEN}" ] || fail "--check-only ran the receipt"
 printf 'OK: %s\n' "$(basename "$0")"

@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-usage: gpu-rehearsal.sh RUN_ID nvidia|amd [--work DIR] [--check-only]
+usage: gpu-rehearsal.sh RUN_ID nvidia|amd [--copy-cuda] [--work DIR] [--check-only]
 
 Checks the tools, clones the repository at the run's commit into a new directory and starts
 ANTfrastructure's gpu_hand_run.py there with --no-submit. RUN_ID is a release.yml or linux-gpu-candidates.yml run.
@@ -13,8 +13,9 @@ A log lands in the directory (default ~/.cache/omni-gpu-rehearsals/RUN-VENDOR-TI
 On a host without a checkout, pipe the file there:
   ssh USER@HOST 'bash -s -- RUN_ID amd' < scripts/linux/gpu-rehearsal.sh
 
+--copy-cuda is for a first NVIDIA run under WSL: it copies CUDA's and cuDNN's libraries out of an image, once.
 --check-only stops once the tools, the groups and the checkout are fine.
-GH_REPO overrides the repository; GPU_CUDA_LIBS is passed on for NVIDIA under WSL.
+GH_REPO overrides the repository; GPU_CUDA_LIBS (NVIDIA) and GPU_ROCDXG_LIB (AMD) are passed on under WSL.
 USAGE
 }
 die() {
@@ -22,11 +23,12 @@ die() {
   exit 1
 }
 
-run_id='' vendor='' work='' check_only=0
+run_id='' vendor='' work='' check_only=0 options=()
 while (($#)); do
   case $1 in
     -h | --help) usage; exit 0 ;;
     --work) [[ -n "${2:-}" ]] || { usage >&2; exit 2; }; work=$2; shift 2 ;;
+    --copy-cuda) options+=(--copy-cuda); shift ;;
     --check-only) check_only=1; shift ;;
     -*) usage >&2; exit 2 ;;
     *)
@@ -35,7 +37,6 @@ while (($#)); do
   esac
 done
 [[ "$run_id" =~ ^[1-9][0-9]{0,19}$ && "$vendor" =~ ^(nvidia|amd)$ ]] || { usage >&2; exit 2; }
-[[ "$vendor" != amd || ! -e /dev/dxg ]] || die 'amd needs native Linux: the card hangs under WSL'
 
 missing=()
 for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do command -v "$tool" >/dev/null || missing+=("$tool"); done
@@ -43,7 +44,7 @@ for tool in gh git python3 sha256sum dpkg-deb unsquashfs; do command -v "$tool" 
 [[ -e /dev/dxg ]] || command -v xvfb-run >/dev/null || missing+=(xvfb-run)
 ((${#missing[@]} == 0)) || die "install first: ${missing[*]}"
 gh auth token >/dev/null 2>&1 || die 'log in first: gh auth login'
-if [[ "$vendor" == amd ]]; then
+if [[ "$vendor" == amd && ! -e /dev/dxg ]]; then
   for group in render video; do
     [[ " $(id -nG) " == *" $group "* ]] || die "your user is not in the group $group"
   done
@@ -70,7 +71,7 @@ fi
 rc=0
 # stdin is this script when it came through ssh, so the child must not read it.
 python3 "$root/checkout/third_party/ANTfrastructure/shared/python/gpu_hand_run.py" "$run_id" "linux-$vendor-x64" \
-  --repository "$repository" --root "$root/checkout" --no-submit --work "$root/receipt" \
+  --repository "$repository" --root "$root/checkout" --no-submit --work "$root/receipt" "${options[@]}" \
   </dev/null 2>&1 | tee "$root/rehearsal.log" || rc=$?
 if ((rc)); then echo "FAILED with exit code $rc. Log: $root/rehearsal.log"; else echo "PASSED. Log: $root/rehearsal.log"; fi
 exit "$rc"

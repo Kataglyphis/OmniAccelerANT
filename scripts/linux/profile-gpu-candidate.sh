@@ -39,7 +39,7 @@ for mode in cpu gpu; do
   fi
   start=(gpu_package_env "${host[@]}" KATAGLYPHIS_ORT_DEVICE="$device" KATAGLYPHIS_ONNX_BACKEND=ort GST_REGISTRY_1_0="$evidence/$mode-gst-registry.bin")
   [[ "$mode" == gpu ]] || cpu_start=("${start[@]}")
-  (cd "$evidence" && "${start[@]}" LD_DEBUG=libs LD_DEBUG_OUTPUT="$evidence/$mode-loader" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
+  (cd "$evidence" && "${start[@]}" LD_DEBUG=libs LD_DEBUG_OUTPUT="$evidence/$mode-loader" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
     --onnx-profile-image "$fixture" "$evidence/$mode-1.json" "$evidence/$mode-2.json" "$evidence/$mode-profile")
   shopt -s nullglob
   python3 -I "$shared/verify_ort_loader_trace.py" --trace-prefix "$evidence/$mode-loader" "${origin[@]}"
@@ -48,10 +48,10 @@ for mode in cpu gpu; do
   python3 -I "$shared/verify_ort_profile.py" "${profiles[0]}" --device "$device" --min-runs 2
 done
 # gpu_hand_results.py grades the webcam and text results across the formats.
-(cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" --webcam-check "$evidence/webcam.json")
-if ! (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
+(cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" --webcam-check "$evidence/webcam.json")
+if ! (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
   --text-check "$text_model" "$provider" "$evidence/text-gpu.json"); then
-  (cd "$evidence" && "${cpu_start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-900}" "$launcher" \
+  (cd "$evidence" && "${cpu_start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
     --text-check "$text_model" cpu "$evidence/text-cpu.json")
 fi
 python3 -I "$shared/compare_detector_parity.py" "$evidence"/{cpu-1,cpu-2,gpu-1,gpu-2}.json

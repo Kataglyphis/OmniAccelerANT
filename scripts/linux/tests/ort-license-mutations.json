@@ -738,7 +738,7 @@
  {
   "id": "consumer.omni-gpu-profile-webcam-check",
   "target": "scripts/linux/profile-gpu-candidate.sh",
-  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-900}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
+  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-2700}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
   "why": "A GPU receipt must carry the plugin's test-pattern session on the GPU (TP-W1.5)."
@@ -902,5 +902,13 @@
   "replace": "    elif False:",
   "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
   "why": "an NVIDIA or DirectML package whose text runs on the CPU would pass as proof of the GPU"
+ },
+ {
+  "id": "consumer.omni-rehearsal-copy-cuda",
+  "target": "scripts/linux/gpu-rehearsal.sh",
+  "find": "--work \"$root/receipt\" \"${options[@]}\" \\",
+  "replace": "--work \"$root/receipt\" \\",
+  "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
+  "why": "A first NVIDIA run under WSL would stop for libraries that its owner asked for."
  }
 ]

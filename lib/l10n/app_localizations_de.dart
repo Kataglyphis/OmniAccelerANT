@@ -1824,4 +1824,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilingNodes => 'Die längsten einzelnen Aufrufe';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String appNewVersion(String version) {
+    return 'Version $version ist da';
+  }
+
+  @override
+  String get appCheckForVersions => 'Nach neuen Versionen sehen';
+
+  @override
+  String get appCheckForVersionsHint =>
+      'Fragt GitHub, wenn Sie diese Seite öffnen. GitHub sieht dabei Ihre IP-Adresse, wie bei jedem Seitenaufruf.';
 }

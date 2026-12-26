@@ -5,6 +5,26 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — The app says when a new version is out
+
+- The About page names the app's version. When GitHub has a newer release, it offers the download page. A switch turns the
+  question off, and the choice is kept. The browser build never asks.
+
+### 2026-12-26 — ObservANT answers about many visits faster
+
+- The agent reads one line per day instead of one object per visit. On a K3 the question about the last 30 days takes Qwen3
+  4B 15 s instead of 33 s, with all 26 answers still right (OxidANT 6f2a2772).
+
+### 2026-12-26 — winget manifests from a release
+
+- `scripts/windows/New-WingetManifest.ps1` writes and validates them for both programs. How to send them:
+  `docs/source/windows-builds.md` § *winget*.
+
+### 2026-12-26 — the K3's AI cores last a day under full load
+
+- 24 hours with language models on all eight A100 cores: no stall, at most 50 °C, and the live camera stayed healthy.
+  The table is in `docs/source/k3-benchmarks.md`.
+
 ### 2026-12-25 — the GPU receipts use the hub's flow
 
 - `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
@@ -16,29 +36,9 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   candidate has its receipts.
 - The hub runs the commands of our clean-host job with stand-ins, in place of our own test. The first job also asks
   whether the pinned hub has what we call. Both lists are in `.github/gpu-packages.json`.
-
-### 2026-12-25 — the shared code at its newest state, evening
-
-- OxidANT, ANTfrastructure and ANThology move up. The browser's tokenizer is now `tokenizers` 1, and the licence list
-  follows.
-- In the browser, a chat with an own server ends after five minutes of silence, not after five minutes in all, and an
-  empty answer names the server's own reason.
-- In the browser, a server that is unreachable, refuses, falls silent or sends an over-long line now gets its own message
-  instead of "generation failed".
-
-### 2026-12-25 — one lasting signature for the Windows installers
-
-- The MSI and the MSIX of both programs carry the project's own certificate instead of a new one per build. Whoever
-  imported it once can install every later MSIX, and a changed installer shows.
-- Windows still warns about an unknown publisher, because the certificate is self-signed.
-- On `main` a build without the certificate fails, and so does one with another certificate.
-
-### 2026-12-25 — one file rehearses the test on a graphics card
-
-- `gpu-rehearsal.sh` and `Invoke-GpuRehearsal.ps1` try a run's GPU packages on any host, over SSH too, and file nothing.
-  They check the tools and the disk, fetch the run's own scripts and pick the right card.
-- The AMD Windows packages passed on an RX 9070 XT: the detector from MSI and MSIX, the
-  webcam path and text ran on the card.
+- AMD under WSL works as in 2.3.0, now through the hub's command. The two rehearsal scripts start it too. Their
+  `--selection` is gone, because the variant names the package. `--copy-cuda` fetches the libraries for a first NVIDIA run
+  under WSL.
 
 ### 2026-12-25 — a failed Renovate run leaves no token behind
 
@@ -100,19 +100,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `android/build.gradle.kts` applies ANTfrastructure's `image-sdk.gradle`, which puts every module on the compile SDK,
   build tools, NDK and CMake the image ships. The five values were typed here and had to follow the image by hand.
-
-### 2026-12-25 — ObservANT can use the AI cores of a K3
-
-- On a SpacemiT K3 the settings page offers the device `spacemit`. It runs the model on the AI cores, where a hand build
-  took 43 to 59 ms instead of 236 ms. It is off until someone chooses it.
-- The riscv64 package carries SpacemiT's plugin and its licence texts when the image it is built in has them. The
-  published image does not have them yet.
-- ANTfrastructure and OxidANT at their newest state.
-
-### 2026-12-25 — the preview of `develop` is published again
-
-- Its link check did not know the page's three new files and stopped the last three runs. A test now compares its list
-  with the page, before the merge.
 
 ### 2026-12-25 — every detection starts at 0.25
 
@@ -204,6 +191,92 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script. It takes
   no root as argument any more.
 
+## 2.3.0+6 — 2026-12-26
+
+Every single change since 2.2.1 is in the [work log](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/changelog-archive-2.3.0.md).
+
+### New in the app
+
+- **Choose what the detection runs on.** On a computer with several devices, the Stream and Images pages list the CPU and
+  every graphics card by name, and say why one cannot be used. The choice is kept.
+- **Object detection in photos.** The Images page is on Linux, Windows and Android, and in the browser.
+- **A language model on your computer.** The AI page downloads one, checks it and runs it without a server. In agent mode
+  it can use the app's camera, and asks before every act.
+- **Speech to text on Linux.** Record a clip and it is transcribed on this computer.
+- **The app in the browser**, at `/app/` of the docs site: detection on your camera or a photo, and a small language model,
+  all on your own device.
+- **ESP32 boards from the browser.** The Device page reaches one over USB in Chrome and Edge.
+- **Ctrl+K opens a command palette.**
+
+### New in ObservANT
+
+- **Questions about the visits.** A language model answers from the visit list, on the Stream page or over `/ask`.
+- **Choose what the detection runs on** from its Camera page, without a restart.
+- **No work without a camera.** The model rests until one is back, which saves two busy processor cores.
+- **Safer updates.** A board goes back to the version before when the new one does not come up healthy.
+
+### Packages
+
+- **NVIDIA and AMD packages** for Linux and Windows, x64, each tested by hand on a real card before the release.
+- **Linux:** the packages have a description, a licence and a version history in the software centre. The AppImages can
+  update themselves with AppImageUpdate, and the flatpaks fetch the runtime they need.
+- **Windows:** an installer replaces an older version, and a second build of the same one. ObservANT has its own icon, and
+  its firewall rules hold on private and domain networks only.
+- **Android:** the app is called OmniAccelerANT and asks only for the camera and the network. It detects on the camera's
+  picture, with the class list and the threshold of the desktop.
+
+### Before you update
+
+- **Android:** uninstall the old app once. This release is the first with a lasting signing key; from now on updates
+  install over each other.
+- **ObservANT on Windows, in a network marked as public:** other devices no longer reach the page. Mark your home network
+  as private in the Windows settings.
+- **The portable Windows ZIP of the app** now holds one folder instead of loose files.
+
+### 2026-12-25 — the AMD Linux packages can be tested under WSL
+
+- `gpu-hand-receipt.sh` and `gpu-rehearsal.sh` take AMD under WSL too, in the `:latest-rocm` container. On an RX 9070 XT
+  the tar, the DEB and the AppImage passed: detector, webcam path and text all ran on MIGraphX.
+- The webcam check waits ten minutes instead of one: MIGraphX compiles the model first.
+- ROCm 10.2 ended a healthy test under WSL now and then: it takes a long kernel after 30 idle seconds for a hang. The test
+  turns that watch off, and its own limit of 45 minutes per step stays.
+
+### 2026-12-25 — the shared code at its newest state, evening
+
+- OxidANT, ANTfrastructure and ANThology move up. The browser's tokenizer is now `tokenizers` 1, and the licence list
+  follows.
+- In the browser, a chat with an own server ends after five minutes of silence, not after five minutes in all, and an
+  empty answer names the server's own reason.
+- In the browser, a server that is unreachable, refuses, falls silent or sends an over-long line now gets its own message
+  instead of "generation failed".
+
+### 2026-12-25 — one lasting signature for the Windows installers
+
+- The MSI and the MSIX of both programs carry the project's own certificate instead of a new one per build. Whoever
+  imported it once can install every later MSIX, and a changed installer shows.
+- Windows still warns about an unknown publisher, because the certificate is self-signed.
+- On `main` a build without the certificate fails, and so does one with another certificate.
+
+### 2026-12-25 — one file rehearses the test on a graphics card
+
+- `gpu-rehearsal.sh` and `Invoke-GpuRehearsal.ps1` try a run's GPU packages on any host, over SSH too, and file nothing.
+  They check the tools and the disk, fetch the run's own scripts and pick the right card.
+- The AMD Windows packages passed on an RX 9070 XT: the detector from MSI and MSIX, the
+  webcam path and text ran on the card.
+
+### 2026-12-25 — ObservANT can use the AI cores of a K3
+
+- On a SpacemiT K3 the settings page offers the device `spacemit`. It runs the model on the AI cores, where a hand build
+  took 43 to 59 ms instead of 236 ms. It is off until someone chooses it.
+- The riscv64 package carries SpacemiT's plugin and its licence texts when the image it is built in has them. The
+  published image does not have them yet.
+- ANTfrastructure and OxidANT at their newest state.
+
+### 2026-12-25 — the preview of `develop` is published again
+
+- Its link check did not know the page's three new files and stopped the last three runs. A test now compares its list
+  with the page, before the merge.
+
 ### 2026-12-25 — a camera page without a video says why, and rests
 
 - When a firewall or a guest Wi-Fi blocks the video, the Stream page said "Negotiating the video stream" for ever. After
@@ -253,48 +326,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes
   21 s instead of 33 s on the same cores, and 16 s with their scratch memory.
   The table and the data are in `docs/source/k3-benchmarks.md`.
-
-## 2.3.0+6 — 2026-12-24
-
-Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
-
-### New in the app
-
-- **Choose what the detection runs on.** On a computer with several devices, the Stream and Images pages list the CPU and
-  every graphics card by name, and say why one cannot be used. The choice is kept.
-- **Object detection in photos.** The Images page is on Linux, Windows and Android, and in the browser.
-- **A language model on your computer.** The AI page downloads one, checks it and runs it without a server. In agent mode
-  it can use the app's camera, and asks before every act.
-- **Speech to text on Linux.** Record a clip and it is transcribed on this computer.
-- **The app in the browser**, at `/app/` of the docs site: detection on your camera or a photo, and a small language model,
-  all on your own device.
-- **ESP32 boards from the browser.** The Device page reaches one over USB in Chrome and Edge.
-- **Ctrl+K opens a command palette.**
-
-### New in ObservANT
-
-- **Questions about the visits.** A language model answers from the visit list, on the Stream page or over `/ask`.
-- **Choose what the detection runs on** from its Camera page, without a restart.
-- **No work without a camera.** The model rests until one is back, which saves two busy processor cores.
-- **Safer updates.** A board goes back to the version before when the new one does not come up healthy.
-
-### Packages
-
-- **NVIDIA and AMD packages** for Linux and Windows, x64, each tested by hand on a real card before the release.
-- **Linux:** the packages have a description, a licence and a version history in the software centre. The AppImages can
-  update themselves with AppImageUpdate, and the flatpaks fetch the runtime they need.
-- **Windows:** an installer replaces an older version, and a second build of the same one. ObservANT has its own icon, and
-  its firewall rules hold on private and domain networks only.
-- **Android:** the app is called OmniAccelerANT and asks only for the camera and the network. It detects on the camera's
-  picture, with the class list and the threshold of the desktop.
-
-### Before you update
-
-- **Android:** uninstall the old app once. This release is the first with a lasting signing key; from now on updates
-  install over each other.
-- **ObservANT on Windows, in a network marked as public:** other devices no longer reach the page. Mark your home network
-  as private in the Windows settings.
-- **The portable Windows ZIP of the app** now holds one folder instead of loose files.
 
 ## 2.2.1+5 — 2026-10-18
 

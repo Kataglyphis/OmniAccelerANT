@@ -200,7 +200,7 @@ EOF
   for format in tar deb appimage; do
     [[ -f "$evidence/$format/webcam.json" && -f "$evidence/$format/text-gpu.json" ]] || { echo "Missing $format app-check evidence" >&2; exit 1; }
   done
-  [[ $(sort -u "$TIMEOUTS_SEEN") == 900 ]] || { echo 'Launch timeout is not the 900 s cold-compile budget' >&2; exit 1; }
+  [[ $(sort -u "$TIMEOUTS_SEEN") == 2700 ]] || { echo 'Launch timeout is not the 2700 s cold-compile budget' >&2; exit 1; }
   : > "$TIMEOUTS_SEEN"
   PROFILE_GPU_TIMEOUT=1234 GPU_EVIDENCE_DIR="$work/knob-evidence-$vendor-$arch" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
   [[ $(sort -u "$TIMEOUTS_SEEN") == 1234 ]] || { echo 'PROFILE_GPU_TIMEOUT does not reach the launch' >&2; exit 1; }

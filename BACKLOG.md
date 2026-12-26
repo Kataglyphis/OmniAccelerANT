@@ -111,14 +111,12 @@ what the owner's goal still lacks.
   ONNX Runtime 1.31.1 gives the same time and the same boxes. The hub's riscv64 image builds it (CON370), the
   package takes it from there, and `device = "spacemit"` in `observant.toml` or the settings page chooses it. Left: the published
   image, a package built from it, and a run on the K3. `libspine_tcm.so` comes from the board, by `sudo apt install spacemit-tcm`: its
-  package names no licence, so nobody may ship it. Before it is the default, run the A100 cores for a
-  day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
+  package names no licence, so nobody may ship it. The day of full
+  load that it needs before it becomes the default passed on 2026-12-26 (`docs/source/k3-benchmarks.md`). Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **The agent reads more text than it needs** (S, ★). With the newer llama.cpp a question takes 13 s with Qwen3 4B on
-  the K3, and most of it is writing (`docs/source/k3-benchmarks.md` § *Speed after a longer text*). OxidANT can still
-  keep less of a tool's answer in the text. Done when `agent.sh` shows the same right answers in less time. When
-  llama.cpp takes #32194 and #35658, drop `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64
-  image is published with llama.cpp (hub CON372), take the programs from there.
+- [ ] **ObservANT's llama.cpp comes from upstream and the image** (S, ★). When llama.cpp takes #32194 and #35658, drop
+  `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64 image is published with llama.cpp (hub
+  CON372), take the programs from there.
 - [b] **A viewer costs half a K3 core** (S, ★★). ObservANT encodes the video in software, once per viewer. The hub's
   GStreamer patches of 2026-12-25 let `webrtcsink` use the K3's video unit: with one viewer 39 % of a core instead of
   97 % (720p, 30 pictures per second). Left: a riscv64 package from the next image, and the group `video` for the
@@ -229,8 +227,8 @@ Owned elsewhere:
   provider, then the CPU when that one is refused; `gpu_hand_results.py` grades them into `results.json`, which
   `gpu-receipt.yml` requires and uploads beside the unchanged receipt (gpu-packages.md § *GPU receipts*).
   Since 2026-12-25 the NVIDIA and DirectML packages must decode on the GPU, both seen on an RTX 2080. Linux AMD may
-  fall back (OxidANT, *GenAI on MIGraphX*). Left: the hand runs of the release; done when a receipt carries both
-  results with the decode on the GPU. Blocked: the owner's two hand runs on the AMD card.
+  fall back (OxidANT, *GenAI on MIGraphX*), and decoded on an RX 9070 XT on 2026-12-26. Left: the hand runs of the
+  release; done when a receipt carries both results with the decode on the GPU. Blocked: the release run.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
@@ -255,8 +253,8 @@ Owned elsewhere:
   `gpu-promote.yml`, held in the `gpu-receipts` environment, takes a package only with its receipts. The owner is the
   environment's required reviewer. Left: the owner's hand runs, one for each of the four variants, with the commands of
   gpu-packages.md § *GPU receipts*; then approve `gpu-promote`. Rehearsed on 2026-12-25 with the candidates of `bcadbaad`
-  and the commands of that time: NVIDIA on both systems and AMD on Windows pass. AMD on Linux is open: the machine must
-  boot Linux. Done when a release promotes the receipted packages and one without a receipt is refused. Blocked: the owner's GPU hand receipts (hardware).
+  and the commands of that time: NVIDIA on both systems and AMD on Windows pass, and AMD on
+  Linux on 2026-12-26 under WSL. Done when a release promotes the receipted packages and one without a receipt is refused. Blocked: the owner's GPU hand receipts (hardware).
 - [b] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
   GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
   camera-native.md § *Linux GPU build selection* links the hub's table of driver, CUDA, cuDNN, ROCm and MIGraphX
@@ -445,32 +443,13 @@ Owned elsewhere:
   `docs/source/gpu-packages.md`. `release.yml`'s `gpu-promote` holds every release until this and the AMD checks are
   done. DirectML on that card passed on 2026-12-24, without a receipt. Blocked: the release run (owner).
 
-- [b] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
-  for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
-  `libmigraphx-ep.so` beside the CPU core, and OxidANT a8fa8d5 registers it as `MIGraphX`
-  (`docs/source/camera-native.md`, *Linux GPU build selection*). **Off the card, done 2026-11-20:** the
-  `linux-gpu-candidates.yml` run 44719507853 with `gpu-tuple: amd-x64` passed all four steps below; on the hosted
-  runner without a card the tar, the DEB and the AppImage each refused `migraphx` by name with `ProviderUnavailable:
-  MIGraphX failed to register: <the package's module>` and ran `auto` on the CPU, with no crash and no HIP wait. The
-  steps, for the record:
-  1. `check-gpu-image-runtime.sh migraphx`: the image's CPU core against one wheel as its stripped twin, the module and
-     its texts.
-  2. The native build in the rocm image, then `check-bundle-closure.sh`: the hub's census with
-     `--library-path lib/glibc:lib` on the real module (OxidANT run 43314831939 stopped there without the option).
-  3. `verify-gpu-candidate.sh amd x64`: module and texts against the image's in tar, DEB and AppImage.
-  4. The clean-host job: `migraphx` by name must fail with `ProviderUnavailable: MIGraphX failed to register: <the
-     package's module>` and `auto` must run. On a host with ROCm and no card nobody has seen what registration does
-     (an error, a crash or the 30 s HIP wait).
-  One thing to watch on the card: the bundle holds the chain ONNX Runtime as two real files, `libonnxruntime.so.1`
-  (the native plugin needs it) and `libonnxruntime.so` (OxidANT opens it by path). With stand-in libraries of that
-  shape under glibc 2.41, the process held both copies, and a module without a run path bound its
-  `libonnxruntime.so.1` import to the first while the second had opened it. Read from the build files and that test,
-  not seen in the app. AMD's source takes the API from the registration call, so it may not matter.
-  Under WSL on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so the card run takes native Linux:
-  the owner runs it under Ubuntu on that machine. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
-  there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
-  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands.
-  Blocked: an AMD card with the plugin module (hardware).
+- [b] **The Linux AMD packages carry a receipt of the release run** (S, ★★★). Hub CON231 step 2 for this app; TP-W3.4,
+  with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. The packages carry AMD's plugin module
+  `libmigraphx-ep.so` beside the CPU core, and OxidANT registers it as `MIGraphX`. On 2026-12-26 the tar, the DEB and the
+  AppImage of `linux-gpu-candidates.yml` run 51858767547 passed the whole hand test on an RX 9070 XT under WSL, unfiled:
+  detector parity with every operator on MIGraphX, the webcam path and a text decode. Left: the same on the release run,
+  filed. Not seen: native Linux with this plugin on a card, and registration on a host with ROCm and no card.
+  Blocked: the release run.
 
 ## Open — oxidation roadmap
 
@@ -517,30 +496,33 @@ CON294.
 
 ## Release and installers
 
-The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hailo does not hold it.
+2.3.0 is out since 2026-12-26, with real receipts from an RTX 2080 and an RX 9070 XT on Windows and Linux.
 
 - [b] **The Windows installers are signed** (M, ★★★). The project's own certificate signs the MSI and the MSIX since
   2026-12-25, but Windows still warns about an unknown publisher, and the MSIX needs that certificate imported first. A
   certificate Windows knows would end both, for example from SignPath Foundation, free for open-source projects. Blocked on
   the owner's application, which they postponed without a date.
-- [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
-  MSIs and their checksums; each later release sends the next one. Blocked on the release.
+- [b] **winget installs both programs** (S, ★★★). Requests [517874](https://github.com/microsoft/winget-pkgs/pull/517874) and
+  [517875](https://github.com/microsoft/winget-pkgs/pull/517875) are open since 2026-12-26. Each later release sends the next
+  two (`docs/source/windows-builds.md` § *winget*). Blocked on the owner's answer to Microsoft's contributor agreement.
 
 ## Next, after 2.3.0
 
-The owner picked these four on 2026-12-24.
+The owner picked these on 2026-12-24.
 
-- [b] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
-  switch that turns the check off. Done when a test with a newer and an equal version shows and hides the line, and the
-  switch sends no request. Blocked on the 2.3.0 release.
-- [b] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
+- [ ] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
   signed, and replaces ObservANT's own updater there. Done when a clean Ubuntu and a Pi upgrade both packages from it.
-  Blocked on the 2.3.0 release.
-- [b] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
-  there. Done when both are listed and install. Blocked on the 2.3.0 release.
-- [b] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
+- [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
+  there. Done when both are listed and install.
+- [ ] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
   and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
-  in a test. Blocked on the 2.3.0 release.
+  in a test.
+
+Found while testing 2.3.0:
+
+- [ ] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
+  an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
+  compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
 
 ## Ideas, for the owner to pick
 

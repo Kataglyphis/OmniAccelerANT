@@ -1818,4 +1818,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilingNodes => 'The longest single calls';
+
+  @override
+  String appVersion(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String appNewVersion(String version) {
+    return 'Version $version is out';
+  }
+
+  @override
+  String get appCheckForVersions => 'Look for new versions';
+
+  @override
+  String get appCheckForVersionsHint =>
+      'Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit.';
 }

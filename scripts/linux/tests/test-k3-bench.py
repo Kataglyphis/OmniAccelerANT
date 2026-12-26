@@ -500,6 +500,14 @@ class Tables(unittest.TestCase):
                 self.assertTrue(bench_table.print_table(str(self.file)).endswith(last))
         self.assertTrue(k3_llm.line(speed).endswith("9.68 per second (+-0.1)  40 C"))
 
+    def test_a_load_test_becomes_one_row_per_run(self) -> None:
+        samples = [("a", "", "", 40), ("a", "", "", 50), ("b", "80", "10", 41), ("b", "80", "10", 42), ("a", "90", "20", 43)]
+        rows = [{"hours": str(hour), "model": model, "reads": reads, "writes": writes, "celsius": str(heat)} for hour, (model, reads, writes, heat) in enumerate(samples)]
+        runs = [{"hours": "2", "model": "a", "reads": "80", "writes": "10", "hottest_celsius": "50"}, {"hours": "4", "model": "b", "reads": "90", "writes": "20", "hottest_celsius": "42"}]
+        self.assertEqual(bench_table.load_runs(rows), runs)
+        self.assertEqual(bench_table.load_runs(runs), runs)
+        self.assertTrue(bench_table.load_test(rows).endswith("| b | 1 | 90 and 90 tokens/s | 20.0 and 20.0 tokens/s | 20.0 tokens/s |"))
+
     def test_a_report_keeps_no_machine_name(self) -> None:
         report = self.file.with_suffix(".json")
         case = {"case": "simple_read", "category": "call", "passed": False, "wall_s": 2.04, "detail": "no call"}
@@ -513,7 +521,7 @@ class Tables(unittest.TestCase):
         docs = HERE.parents[2] / "docs/source"
         pages = "".join((docs / page).read_text(encoding="utf-8") for page in ("camera-performance.md", "k3-benchmarks.md"))
         files = sorted((docs / "data").glob("k3-*.csv"))
-        self.assertEqual(len(files), 13)
+        self.assertEqual(len(files), 14)
         for file in files:
             self.assertTrue(bench_table.print_table(str(file)) in pages, f"no page shows the table of {file.name}: print it with bench_table.py")
 
