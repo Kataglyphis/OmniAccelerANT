@@ -762,7 +762,7 @@
  {
   "id": "consumer.omni-gpu-profile-webcam-check",
   "target": "scripts/linux/profile-gpu-candidate.sh",
-  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-900}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
+  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-2700}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
   "why": "A GPU receipt must carry the plugin's test-pattern session on the GPU (TP-W1.5)."

@@ -76,7 +76,8 @@ GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded: MIGr
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
 and, for AMD, the `render` and `video` groups. It also needs at least
-15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes about six minutes per format.
+15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes six to
+nine minutes on an idle machine and longer on a busy one; a step may take 45 minutes.
 
 **Under WSL** the command starts the packages in a container, so no groups or `xvfb-run` are needed.
 
