@@ -49,6 +49,5 @@ foreach ($program in Get-WingetProgram) {
     $null = New-Item -ItemType Directory -Force -Path $folder
     $texts = ConvertTo-WingetManifest -Program $program -Version $Version -Installers $installers
     foreach ($file in $texts.Keys) { [IO.File]::WriteAllText((Join-Path $folder $file), $texts[$file]) }
-    & winget validate --manifest $folder --disable-interactivity
-    if ($LASTEXITCODE) { throw "winget refuses the manifests in $folder" }
+    Assert-WingetManifest -Folder $folder
 }

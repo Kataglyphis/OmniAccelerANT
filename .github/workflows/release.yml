@@ -389,3 +389,12 @@ jobs:
         --expect omni-observant-{version}-windows-arm64-testcert.cer
         --expect omni-observant-{version}-windows-x64.zip
         --expect omni-observant-{version}-windows-arm64.zip
+
+  # After the release, because winget downloads the published MSIs; a failure here takes nothing back.
+  winget:
+    needs: release
+    if: ${{ !inputs.dry-run }}
+    permissions:
+      contents: read
+    uses: ./.github/workflows/winget.yml
+    secrets: inherit

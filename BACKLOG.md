@@ -508,8 +508,9 @@ CON294.
   certificate Windows knows would end both, for example from SignPath Foundation, free for open-source projects. Blocked on
   the owner's application, which they postponed without a date.
 - [b] **winget installs both programs** (S, ★★★). Requests [517874](https://github.com/microsoft/winget-pkgs/pull/517874) and
-  [517875](https://github.com/microsoft/winget-pkgs/pull/517875) are open since 2026-12-26. Each later release sends the next
-  two (`docs/source/windows-builds.md` § *winget*). Blocked on the owner's answer to Microsoft's contributor agreement.
+  [517875](https://github.com/microsoft/winget-pkgs/pull/517875) are open since 2026-12-26 and wait for a moderator at Microsoft.
+  Once they are in, the owner adds the token and the switch, and each release sends the next two itself
+  (`docs/source/windows-builds.md` § *winget*).
 
 ## Next, after 2.3.0
 
