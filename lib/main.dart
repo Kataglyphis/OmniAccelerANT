@@ -3,21 +3,18 @@
 
 import 'dart:async';
 
-import 'package:anthology/kataglyphis_profile.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:anthology/Licenses/bundled_licenses.dart';
 import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/Theme/kataglyphis_theme.dart';
 import 'package:anthology/Widgets/CommandPalette/command_palette.dart';
 import 'package:anthology/Widgets/CommandPalette/shared_commands.dart';
-import 'package:anthology/app_settings.dart';
 import 'package:anthology/app_shell.dart';
-import 'package:anthology/blog_page_config.dart';
 import 'package:anthology/constants.dart';
 import 'package:anthology/settings_loader.dart';
-import 'package:anthology/user_settings.dart';
 
 import 'package:omni_accelerant/CommandPalette/app_commands.dart';
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
@@ -25,7 +22,6 @@ import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/Routing/omni_router.dart';
 import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
-import 'package:omni_accelerant/fallback_font_licenses.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/saved_settings.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
@@ -37,6 +33,7 @@ import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
+import 'package:omni_accelerant/src/rust/api/onnx.dart' show checkOrtDevice;
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
@@ -44,36 +41,18 @@ import 'package:omni_accelerant/third_party_licenses.dart';
 import 'package:omni_accelerant/app_target.dart';
 
 /// Everything read off disk before the first frame; [WebRTCSettings] makes it Omni's own type.
-typedef OmniBootstrapData = (
-  AppSettings,
-  UserSettings,
-  List<BlogPageConfig>,
-  WebRTCSettings,
+typedef OmniBootstrapData = SharedSettings<WebRTCSettings>;
+
+/// Loads the shared settings and the app's own.
+Future<OmniBootstrapData> loadAppSettings() => SettingsLoader().loadShared(
+  'assets/settings/webrtc_settings.json',
+  (json) => WebRTCSettings.fromJsonFile(json as Map<String, dynamic>),
 );
 
-const String appSettingsFilePath = "assets/settings/app_settings.json";
-const String blogSettingsFilePath = "assets/settings/blog_settings.json";
-const String webrtcSettingsFilePath = "assets/settings/webrtc_settings.json";
-
-/// Loads all settings files in parallel; a bad or missing file is logged and rethrown.
-/// The owner's details come from the Kataglyphis repository ([profilePath]), not from this one.
-Future<OmniBootstrapData> loadAppSettings([SettingsLoader? loader]) async {
-  final SettingsLoader settings = loader ?? SettingsLoader();
-  final List<Object> results = await Future.wait<Object>([
-    settings.load(appSettingsFilePath, parseAppSettings),
-    settings.load(profilePath, parseKataglyphisProfile),
-    settings.load(blogSettingsFilePath, parseBlogPageConfigs),
-    settings.load(
-      webrtcSettingsFilePath,
-      (json) => WebRTCSettings.fromJsonFile(json as Map<String, dynamic>),
-    ),
-  ]);
-  return (
-    results[0] as AppSettings,
-    results[1] as UserSettings,
-    results[2] as List<BlogPageConfig>,
-    results[3] as WebRTCSettings,
-  );
+/// The settings, once the core has taken the device it was started with; the shell shows a refusal in the app's place.
+Future<OmniBootstrapData> loadBootData() async {
+  if (rustCoreAvailable) checkOrtDevice();
+  return loadAppSettings();
 }
 
 Future<void> main([List<String> args = const <String>[]]) async {
@@ -186,7 +165,7 @@ class App extends StatelessWidget {
     final SavedSettings? kept = saved?.settings;
     final int? seed = kept?.colorSeed;
     return KataglyphisAppShell<OmniBootstrapData>(
-      loadBootstrapData: loadAppSettings,
+      loadBootstrapData: loadBootData,
       themeBuilder: kataglyphisTheme,
       overlayBuilder: (context, child, router) => CommandPalette(
         commands: (context) => appCommands(context, router),

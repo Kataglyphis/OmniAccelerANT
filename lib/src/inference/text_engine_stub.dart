@@ -28,23 +28,29 @@ class _NativeTextEngine implements TextEngine {
   }) async => _refusal;
 
   @override
-  Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) =>
-      Stream<TextEvent>.value(
-        textEventOf({
-          'ok': false,
-          'error': {'code': notWebCode, 'message': _refusal.errorMessage},
-        })!,
-      );
+  Stream<TextEvent> generate(
+    List<TextMessage> messages,
+    TextOptions options, {
+    TextEndpoint? endpoint,
+  }) => Stream<TextEvent>.value(
+    textEventOf({
+      'ok': false,
+      'error': {'code': notWebCode, 'message': _refusal.errorMessage},
+    })!,
+  );
 
   @override
   void cancel() {}
+
+  @override
+  void cancelAgent() {}
 
   @override
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
     AgentRunOptions options, {
-    AgentEndpoint? endpoint,
+    TextEndpoint? endpoint,
   }) => Stream<AgentEventItem>.value(
     agentFailedItem('library_unavailable', '${_refusal.errorMessage}'),
   );

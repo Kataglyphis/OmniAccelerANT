@@ -1,4 +1,4 @@
-# Renovate moves a lock file or the OxidANT pin, and the licence list the packages ship goes stale with it. This adds the new list to the same branch.
+# Renovate moves a lock file or a submodule pin, and the licence list the packages ship goes stale with it. This adds the new list to the same branch.
 name: Licence list follows Renovate
 
 on:

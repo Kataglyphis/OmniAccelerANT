@@ -159,7 +159,7 @@ void main() {
       }),
     );
     final DetectionSettings webcam = DetectionSettings(scoreThreshold: 0.25);
-    final DetectionSettings browser = DetectionSettings(scoreThreshold: 0.4);
+    final DetectionSettings browser = DetectionSettings(scoreThreshold: 0.25);
     final SavedSettingsController saved = await restoreSettings(
       store,
       webcam: webcam,

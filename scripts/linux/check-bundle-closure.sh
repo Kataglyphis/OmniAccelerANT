@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Grades a built bundle's runtime closure headlessly. See docs/source/camera-streaming.md § Relocatable Linux bundles
+# Grades a built bundle's runtime closure headlessly. See docs/source/camera-native.md § Relocatable Linux bundles
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

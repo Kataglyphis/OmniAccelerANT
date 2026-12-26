@@ -51,7 +51,7 @@ bridge; only detection metadata does.
 > start: with a GPU stack it takes seconds. A device that does not load is not offered; its
 > reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
 > the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
-> variable when set, else the fastest device: OxidANT times each one once and keeps the answer
+> variable when set, else the fastest device. OxidANT times each one once. It keeps the answer
 > until the cards, the model or the version changes.
 > `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. `dnnl` (oneDNN) runs in the
 > image, but no Linux package carries it. Both are slower than the plain CPU: on a Ryzen 9 5950X one picture takes
@@ -85,7 +85,7 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
   (`ORT_DYLIB_PATH` → next-to-exe → `C:\runtime\lib\onnxruntime-source\bin`),
   refusing any file that is not the image's chain build (AGENTS.md § 4, the ONNX Runtime
   bullet); the stream's device as above (`Build-Windows.ps1 -OrtProvider` defaults to `auto`, the
-  CPU package with nothing stamped; `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` in the runner), and
+  CPU package that names no device; `cpu` builds the core for the CPU alone), and
   tract when ORT cannot load the model. No crate features: the `rust_builder` CMake → Cargokit passes no
   `--features`, and the target decides what is compiled in.
 - **Display:** the native plugin (`packages/kataglyphis_native_inference`) exports a
@@ -100,8 +100,8 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
 
 **Run it:** launch the app (`Start-Windows.ps1`), open the **Stream** tab, pick a camera
 (or *Test pattern*), optionally set a model path + score threshold, and press **Start**.
-The bundled GStreamer plugins must include the capture source: the build's DLL-bundling step
-stages `gstmediafoundation.dll`/`gstwinks.dll` + GStreamer core DLLs into the runner.
+The app carries the ten GStreamer plugins that `WindowsCapturePlugins.Common.psm1` lists, among them the
+capture sources `gstmediafoundation.dll` and `gstwinks.dll`. Both Windows builds stop when one is missing.
 `mfvideosrc` comes from the image's own GStreamer, which ANTfrastructure's
 `third_party/ANTfrastructure/windows/scripts/build/Build-GstreamerFromSource.ps1` builds with
 `-Dgst-plugins-bad:mediafoundation=enabled`.
@@ -125,12 +125,11 @@ The AMD launcher preloads the bundle's `libgcc_s.so.1` (`bundle-loader.sh --gcc-
 engine exports its own `_Unwind_*`, which ends the exception ROCm throws and catches while MIGraphX
 loads in `std::terminate`
 ([hub failure mode](../../third_party/ANTfrastructure/docs/linux-cross-failures.md#a-flutter-app-on-rocm-aborts-with-filesystem_error)).
-`rust_builder/linux/ort-device.cmake` asks the pinned hub for the module's name and place. The
-plugin build resolves the same runtime and sets the provider as the app's default
-device. A conflicting `ONNXRUNTIME_ROOT` fails configuration; an explicit
-`KATAGLYPHIS_ORT_DEVICE` still overrides the default. A named GPU device defaults the inference
-backend to ORT, so an ORT failure does not silently select tract. A GPU package accepts `cpu`,
-`auto` or its own device (`cuda` or `migraphx`); any other value stops the app with an error.
+`rust_builder/linux/ort-device.cmake` asks the pinned hub where the module is.
+`rust_builder` hands the provider to Cargo as `KATAGLYPHIS_PACKAGE_ORT_DEVICE`, on Windows too. OxidANT then
+takes that device by default, and an explicit `KATAGLYPHIS_ORT_DEVICE` still overrides it. A named GPU device never
+falls back to tract. A GPU package accepts `cpu`, `auto` or its own device (`cuda`, `migraphx` or `directml`). With any
+other value the app shows OxidANT's error in place of its pages.
 The device name on the Stream page stays `migraphx`.
 
 **What an AMD package carries.** The chain CPU core (both sonames), the image's plugin module,
@@ -158,30 +157,31 @@ CUDA and cuDNN; AMD needs ROCm and MIGraphX. The versions are in the hub's
 Without them, the package's own device fails. The error names the first library the loader cannot open.
 The CPU device still runs.
 
-**The candidate workflow.** The on-request `Linux GPU candidates (unverified)` workflow
-covers NVIDIA x64 and AMD x64; Linux arm64 NVIDIA has no candidate (owner, 2026-11-30). Before it pulls an image, `preflight-gpu-candidate.py`
-requires the recorded OxidANT pin to register the plugin and the hub pin to carry the plugin
-helpers and the census option. In the image, `check-gpu-image-runtime.sh` proves the core
-against one chain wheel (exact bytes for the NVIDIA prefix; the rocm image strips its CPU core,
-so that one is proved as the wheel's library stripped) and, for AMD, requires the plugin module
-and its texts. The lane builds tar, DEB and AppImage; `verify-gpu-candidate.sh` then proves each
-finished package: no host GPU library, the wheel-matched core and notices, the locked model
-and, for AMD, the image's module and texts and no in-tree provider. All three formats go through
-the hub's `verify-gpu-packages.sh`. Artifacts are named `unverified-omni-…`; nothing is published.
+The on-request workflow `Linux GPU candidates (unverified)` covers NVIDIA x64 and AMD x64. Linux
+arm64 NVIDIA has no candidate, because no device is there to prove it. Before the workflow pulls an image, `preflight-gpu-candidate.py` wants an OxidANT pin that registers the plugin. In the
+image, the hub's `check-gpu-image-runtime.sh` compares the core with one chain wheel. The NVIDIA core
+has the wheel's exact bytes. The rocm image strips its CPU core, so there the check strips the wheel's
+library first. For AMD it also wants the plugin module and its texts.
 
-The clean-host job runs `check-packaged-onnx-runtime.sh` on each package: `--onnx-check` with
-the CPU device, through the package's own ONNX Runtime. It then asks for the package's own device by
-name. That must fail and name a missing library the package does not ship. The refusal must also come
-from `ProviderUnavailable: <provider> failed to register: <the package's own module>`. Then `auto` must run.
-Windows asks the same of its CUDA packages (`Test-OnnxSelfCheck.ps1`).
+The lane builds tar, DEB and AppImage. `verify-gpu-candidate.sh` then proves each finished package
+with the hub's `verify-gpu-packages.sh`: no host GPU library, the wheel's core and notices, and the
+locked model. An AMD package also has the image's module and texts, and no in-tree provider.
+Artifacts are named `unverified-omni-…`; nothing is published.
+
+The clean-host job starts `--onnx-check` of each package through the hub's `check-packaged-ort.sh`
+([hub: which ONNX Runtime loads](../../third_party/ANTfrastructure/docs/linux-gpu-package-checks.md#check-which-onnx-runtime-loads)).
+The CPU run must load the package's own ONNX Runtime. A run that names the GPU must fail at the package's own
+module, and name a library that the package does not ship. So must a run that names no device, because the package has
+its GPU built in. Then `auto` must run. Windows asks the same of its CUDA packages. Every GPU package there must also
+refuse `dnnl` and name its own provider (`Test-OnnxSelfCheck.ps1`).
 A hosted runner has no card, CUDA or ROCm. So this proves the refusal and the CPU path, not the GPU. Every package check
 unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's module to the
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the
 detector bridge; an explicit `KATAGLYPHIS_ONNX_MODEL` still overrides the packaged model.
 
-**Proven on the card.** On 2026-12-26 the tar, the DEB and the AppImage of candidate run 51858767547 passed on an
-RX 9070 XT under WSL: every detector operator, the webcam path and a text decode ran on MIGraphX. Native Linux with
-this plugin has not run on a card.
+**Proven on the card.** On 2026-12-26 the tar, the DEB and the AppImage of one candidate run passed on an RX 9070 XT
+under WSL. Every detector operator, the webcam path and a text decode ran on MIGraphX. Native Linux with this plugin
+has not run on a card.
 The card check is `profile-gpu-packages.sh <dir> amd x64 migraphx`: CPU and GPU detector parity,
 and the hub's `verify_ort_profile.py --device migraphx`, which wants the plugin's operators in
 the profile under the provider name `MIGraphX`.
@@ -261,7 +261,8 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
   `libonnxruntime*` resolves only from `ORT_LIB_LOCATION`, else
   `/usr/local/lib/onnxruntime-cpu/lib`, and only once that directory's `libonnxruntime.so`
   proves to be the chain build: ORT embeds its source path through `__FILE__`, the chain's is
-  `/opt/onnxruntime/onnxruntime/core/`, and the variable alone proves nothing. Never from the
+  `/opt/onnxruntime/onnxruntime/core/`, and the variable alone proves nothing
+  ([hub proof](../../third_party/ANTfrastructure/docs/chain-onnxruntime-in-cmake.md)). Never from the
   ld.so cache, where `/opt/opencv5/lib` carries a second copy that sorts first.
   The Rust core dlopens `libonnxruntime.so`, so it is already there when the packer starts
   (`rust_builder/linux/CMakeLists.txt` stages that soname from the chain directory on every
@@ -271,7 +272,7 @@ with its Flutter-bundle options; the ObservANT packagers call it with `--ldd`:
   ORT;
 - **ONNX Runtime GenAI**, the chain's `libonnxruntime-genai.so` with llguidance linked in, staged
   by the same CMake from `ONNX_GENAI_ROOT` (else `/usr/local/lib/onnxruntime-genai`) after the
-  `/opt/onnxruntime-genai/build/` source path proves it the chain build (2026-11-30). OxidANT loads the
+  same proof for GenAI's checkout, `/opt/onnxruntime-genai/`. OxidANT loads the
   chain ORT by path first, so GenAI's own run path to the image's ORT is never used. The
   CUDA build also takes `libonnxruntime-genai-cuda.so`, which GenAI loads from beside itself. The
   `:latest-nvidia` GenAI has no `$ORIGIN` and keeps its bytes, so `check-bundle-closure.sh` gives
@@ -307,17 +308,14 @@ The closure gate runs inside the image, where every library is present anyway; t
 is the `clean-host` job after each Linux lane, the hub's `clean-host-package-check` on a bare
 `ubuntu-26.04` (`-arm`) runner ([§ *The proof*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#the-proof)).
 
-At runtime the plugin's ELF constructor (`runtime_paths.cc`) points `GST_PLUGIN_PATH`,
-`ORT_DYLIB_PATH` and `KATAGLYPHIS_ONNX_MODEL` at those siblings, each only when the file exists
-and the environment names none, so a user override always wins. For ONNX Runtime that override
+At runtime OxidANT finds the plugins, ONNX Runtime and the model beside the program. A user's
+`GST_PLUGIN_PATH`, `ORT_DYLIB_PATH` or `KATAGLYPHIS_ONNX_MODEL` always wins. For ONNX Runtime that override
 must still be a chain build: OxidANT's loader (`ort_runtime.rs`) refuses any file without the
 chain's source path.
 
-**Only the bundled GStreamer plugins load** (owner, 2026-10-17), by the hub's four settings
+Only the bundled GStreamer plugins load (owner, 2026-10-17), by the hub's four settings
 ([§ *GStreamer loads from the package alone*](../../third_party/ANTfrastructure/docs/linux-build-basics.md#gstreamer-loads-from-the-package-alone)):
-`runtime_paths.cc` sets the plugin paths and `GST_REGISTRY_FORK=no` wherever it finds the
-bundled plugins, each unless set (AccelerANTgine's library did the same from its own constructor
-until the plugin stopped linking it, owner D1). The lane's launch
+OxidANT sets each of them as it starts GStreamer, unless it is set already. The lane's launch
 smokes fail on GStreamer's `External plugin loader failed` warning.
 This plugin's bundle has no scanner and no webrtcsink, and `check-bundle-gst-elements.sh` refuses
 `libgstrswebrtc.so` there: an in-process scan of a fresh registry can leave webrtcsink without codecs.
@@ -349,12 +347,12 @@ never an ORT build, but only to a census that takes a whole NUL-terminated `__FI
 path as the ORT fingerprint. A hub whose census still counts the bare directory reads the text
 rustc packs before it as a relative build root and fails the correct bundle with `UNPROVEN
 /lib/liboxidant.so` (run 35928030957, both arches). This repo's hub pin has read whole paths
-only since 502b9089 (2026-09-24); `test-check-bundle-closure.sh` carries the bytes around that
+only since 502b9089; `test-check-bundle-closure.sh` carries the bytes around that
 string in the real `liboxidant.so`. The census runs whenever a bundled file is ORT-named or
 names the ORT ABI (`OrtGetApiBase` and G6's other markers), not only when a `libonnxruntime*`
 file is present: an ORT user with nothing beside it, or an ORT under another name, is exactly
 what G6's verdicts exist to refuse. Which copy a process loads at run time it does not decide;
-`runtime_paths.cc` (above) points `ORT_DYLIB_PATH` at the bundled one.
+OxidANT takes the bundled one first.
 
 A missing GStreamer lib or a foreign ONNX Runtime fails the lane here instead of on the first
 target machine. Both gates run in `lane-native-linux.sh` after `flutter build linux`;

@@ -5,6 +5,9 @@ set -euo pipefail
 # shellcheck source=scripts/linux/observant/lib/script-paths.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/script-paths.sh"
 
+# shellcheck source=scripts/linux/observant/lib/gst-plugins.sh
+source "${script_dir}/lib/gst-plugins.sh"
+
 # The image ref comes only from the hub; two assignments, since set -e misses a substitution failing mid-expansion.
 # shellcheck source=scripts/linux/lib/antfrastructure.sh
 source "${script_dir}/../lib/antfrastructure.sh"
@@ -70,6 +73,10 @@ if [ "${do_build}" = true ] || ! observant_producer_present \
     "${cargo_volume}" /workspace/third_party/OxidANT bash "${platform_args[@]}"
 fi
 
+# Never the host's plugins: they are built against another GStreamer.
+gst_launch_env="$(bash "${hub_scripts}/06-packaging/gstreamer-bundle.sh" env --root here --plugins gstreamer-1.0 \
+  --registry observant/gst-registry.bin --scanner libexec/gst-plugin-scanner-wrapper)"
+
 printf 'assembling %s\n' "${bundle_dir}"
 rm -rf "${bundle_dir}"
 mkdir -p "${bundle_dir}"
@@ -77,7 +84,8 @@ nerdctl run ${platform_args[@]+"${platform_args[@]}"} --rm -i --user 0:0 \
   -v "${target_volume}":/cargo-target \
   -v "${bundle_dir}":/out \
   -v "${hub_scripts}":/hub-scripts:ro \
-  --entrypoint bash "${image}" -s <<'BUNDLE_BUILDER'
+  --entrypoint bash "${image}" -s -- "${OBSERVANT_GST_PLUGINS[@]}" <<'BUNDLE_BUILDER'
+# The arguments are the GStreamer plugins the producer loads by name.
 set -euo pipefail
 
 mkdir -p /out/bin /out/lib /out/gstreamer-1.0 /out/libexec
@@ -88,30 +96,20 @@ for tool in gst-inspect-1.0 gst-launch-1.0; do
   fi
 done
 
-# GStreamer plugin subset for: libcamerasrc -> videoconvert/videoscale ->
-# vp8enc -> webrtcsink (which pulls in the webrtc/sdp/dtls/sctp/nice bits).
 gst_lib_dir=/opt/gstreamer/lib/multiarch
 gst_plugin_dir="${gst_lib_dir}/gstreamer-1.0"
 # libcamerasrc is optional: on Raspberry Pi OS the producer reads rpicam-vid, and this build misses its libcamera fork's ABI.
 gst_copy_args=(--plugin-dir "${gst_plugin_dir}" --plugin-dir /opt/libcamera/lib/gstreamer-1.0 --optional libcamera)
-for plugin in coreelements app videoconvertscale videorate videofilter videotestsrc debugutilsbad vpx rswebrtc webrtc nice dtls sctp rtpmanager rtp; do
-  gst_copy_args+=(--plugin "${plugin}")
-done
+for plugin in "$@"; do gst_copy_args+=(--plugin "${plugin}"); done
 bash /hub-scripts/06-packaging/gstreamer-bundle.sh copy --dest /out/gstreamer-1.0 "${gst_copy_args[@]}"
 
 # Codec discovery only finds encoders/payloaders when the registry is built by
 # the plugin scanner, and the scanner must run under the bundled glibc too -
-# hence the wrapper.
-scanner="$(find /opt/gstreamer -name gst-plugin-scanner -type f 2>/dev/null | head -1 || true)"
-[ -n "${scanner}" ] || { printf 'gst-plugin-scanner not found in the image\n' >&2; exit 1; }
-install -m 755 "${scanner}" /out/libexec/gst-plugin-scanner
-cat > /out/libexec/gst-plugin-scanner-wrapper <<'WRAPPER'
-#!/bin/sh
-here="$(cd -- "$(dirname -- "$0")/.." && pwd)"
-exec "$here/lib/ld-linux-aarch64.so.1" --library-path "$here/lib" \
-  "$here/libexec/gst-plugin-scanner" "$@"
-WRAPPER
-chmod 755 /out/libexec/gst-plugin-scanner-wrapper
+# hence the loader.
+bash /hub-scripts/06-packaging/gstreamer-bundle.sh scanner --dest /out/libexec --loader lib/ld-linux-aarch64.so.1
+
+# Before the closure, which cannot know the modules that libsrtp2's NSS opens at run time.
+bash /hub-scripts/06-packaging/gstreamer-bundle.sh nss --plugins /out/gstreamer-1.0 --dest /out/lib
 
 # Core GStreamer libraries (and GES and friends, a few MB - not worth pruning).
 for lib in "${gst_lib_dir}"/libgst*.so* "${gst_lib_dir}"/libges*.so*; do
@@ -171,18 +169,9 @@ cat > "${bundle_dir}/run.sh" <<'RUN_SH'
 set -euo pipefail
 
 here="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-
-export GST_PLUGIN_PATH="${here}/gstreamer-1.0"
-# Never load the host's plugins into this GStreamer: version skew (1.29 here
-# vs whatever the distro ships) makes the registry reject them anyway.
-export GST_PLUGIN_SYSTEM_PATH=""
-export GST_PLUGIN_SYSTEM_PATH_1_0=""
-# The scanner builds the plugin registry (in-process registration makes
-# webrtcsink's codec discovery come up empty) and itself runs under the
-# bundled glibc through the wrapper.
-export GST_PLUGIN_SCANNER="${here}/libexec/gst-plugin-scanner-wrapper"
-export GST_REGISTRY="${GST_REGISTRY:-${HOME}/.cache/observant/gst-registry.bin}"
-mkdir -p "$(dirname "${GST_REGISTRY}")"
+RUN_SH
+printf '%s\n' "${gst_launch_env}" >> "${bundle_dir}/run.sh"
+cat >> "${bundle_dir}/run.sh" <<'RUN_SH'
 export ORT_DYLIB_PATH="${ORT_DYLIB_PATH:-${here}/lib/libonnxruntime.so.1}"
 
 # The image's glibc is bundled; invoke its loader explicitly so the host's

@@ -170,13 +170,14 @@ class AiPlaygroundController extends ChangeNotifier {
   }
 
   void _onError(Object failure) {
-    // A panic or the web client's failure has no kind: the page shows its text as it is.
+    // A panic has no kind: the page shows its text as it is.
     error = failure is AnyhowException ? failure.message : '$failure';
     _failed();
   }
 
   void _failed() {
-    if (_messages.isNotEmpty && _messages.last.text.isEmpty) {
+    // A model that only thought may leave the white space around its thinking.
+    if (_messages.isNotEmpty && _messages.last.text.trim().isEmpty) {
       _messages.removeLast();
     }
     _finish();

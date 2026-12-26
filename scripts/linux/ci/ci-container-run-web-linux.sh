@@ -86,8 +86,8 @@ bash scripts/linux/tests/test-web-capture-engines.sh build/web
 echo "=== The web endpoint reader replays the hub's tool-call contract (CON308) ==="
 bash scripts/linux/tests/test-endpoint-tool-calls.sh
 
-echo "=== The playground's stream in Chrome, cross-origin over a fake server: words as they arrive, and a stop ends it ==="
-node scripts/linux/tests/test-web-endpoint-stream.js
+echo "=== The Chat's endpoint in Chrome, through the worker and cross-origin over a fake server: words as they arrive, and a stop ends it ==="
+node scripts/linux/tests/test-web-endpoint-stream.js build/web
 
 echo "=== Still-image detection in Chrome: two cats, and WebGPU against the CPU build ==="
 bash scripts/linux/tests/test-web-image-detection.sh build/web

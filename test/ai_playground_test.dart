@@ -24,8 +24,6 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/web_endpoint_stub.dart'
-    as web_endpoint_stub;
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';
@@ -325,6 +323,27 @@ void main() {
     expect(playground.busy, isFalse);
   });
 
+  test('white space around a thought is no answer, and a stop with nothing running does nothing', () async {
+    final client = _FakeClient();
+    final playground = AiPlaygroundController(client: client)..stop();
+    expect(client.cancels, 0);
+    playground.send('a');
+    client.answer(
+      <String>['\n\n'],
+      const TextEvent(
+        toolCalls: <TextToolCall>[],
+        kind: TextEventKind.failed,
+        failure: TextFailure(
+          kind: TextFailureKind.noAnswer,
+          message: 'the model gave no answer (finish_reason stop)',
+        ),
+      ),
+    );
+    await pumpEventQueue();
+    expect(playground.failure!.kind, TextFailureKind.noAnswer);
+    expect(playground.messages.map((m) => m.role), <ChatRole>[ChatRole.user]);
+  });
+
   test('a panic the bridge streams keeps its message', () async {
     final client = _FakeClient();
     final playground = AiPlaygroundController(client: client);
@@ -481,20 +500,6 @@ void main() {
     expect(settings.copyWith(seed: 11, clearSeed: true).options().seed, isNull);
   });
 
-  test(
-    'the fetch client is the web build\'s; native builds refuse it',
-    () async {
-      await expectLater(
-        web_endpoint_stub.complete(
-          const PlaygroundSettings(),
-          const <TextMessage>[],
-        ),
-        emitsError(isA<UnsupportedError>()),
-      );
-      web_endpoint_stub.cancel();
-    },
-  );
-
   testWidgets('the endpoint fields set the next request', (tester) async {
     final playground = AiPlaygroundController(client: _FakeClient());
     await _openSettings(tester, playground);
@@ -584,31 +589,42 @@ void main() {
     },
   );
 
-  testWidgets('the page words a reply without words by its kind', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1280, 2400);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    final client = _FakeClient();
-    final playground = AiPlaygroundController(client: client);
-    await tester.pumpWidget(_page(playground));
-    playground.send('hi');
-    client.running!
-      ..add(
-        const TextEvent(
-          toolCalls: <TextToolCall>[],
-          kind: TextEventKind.failed,
-          failure: TextFailure(
-            kind: TextFailureKind.noAnswer,
-            message: 'the model gave no answer (finish_reason stop)',
+  for (final (kind, message, sentence) in <(TextFailureKind, String, String)>[
+    (
+      TextFailureKind.noAnswer,
+      'the model gave no answer (finish_reason stop)',
+      'The model gave no answer;',
+    ),
+    (
+      TextFailureKind.endpointStatus,
+      'the endpoint answered HTTP 503: the model is loading',
+      'The server did not answer properly;',
+    ),
+  ]) {
+    testWidgets(
+      'the page words ${kind.name}, with its reason under the sentence',
+      (tester) async {
+        tester.view.physicalSize = const Size(1280, 2400);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final client = _FakeClient();
+        final playground = AiPlaygroundController(client: client);
+        await tester.pumpWidget(_page(playground));
+        playground.send('hi');
+        client.answer(
+          const <String>[],
+          TextEvent(
+            toolCalls: const <TextToolCall>[],
+            kind: TextEventKind.failed,
+            failure: TextFailure(kind: kind, message: message),
           ),
-        ),
-      )
-      ..close();
-    await tester.pumpAndSettle();
-    expect(find.textContaining('The model gave no answer;'), findsOneWidget);
-  });
+        );
+        await tester.pumpAndSettle();
+        expect(find.textContaining(sentence), findsOneWidget);
+        expect(find.textContaining(message), findsOneWidget);
+      },
+    );
+  }
 
   testWidgets(
     'the reasoning of a thinking model is one tap away, under its answer',

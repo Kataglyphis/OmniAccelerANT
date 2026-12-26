@@ -8,12 +8,15 @@ source "$(dirname "${BASH_SOURCE[0]}")/harness-bootstrap.sh"
 repo="${KATAGLYPHIS_REPO_ROOT}"
 t_workdir
 coverage="${repo}/scripts/licenses/check-native-coverage.py"
+hub=third_party/ANTfrastructure
 
 # fresh_tree: the generator's inputs and outputs, copied so a mutation cannot touch the checkout.
 fresh_tree() {
   rm -rf "$work/tree"
   mkdir -p "$work/tree/docs/source" "$work/tree/assets" "$work/tree/scripts" \
-    "$work/tree/third_party/OxidANT/packaging"
+    "$work/tree/third_party/OxidANT/packaging" "$work/tree/$hub/shared" "$work/tree/$hub/linux/scripts/06-packaging"
+  cp -a "${repo}/$hub/shared/licenses" "$work/tree/$hub/shared/"
+  cp "${repo}/$hub/linux/scripts/06-packaging/third_party_notices_"{catalogue,core,tree}.py "$work/tree/$hub/linux/scripts/06-packaging/"
   cp -a "${repo}/scripts/licenses" "$work/tree/scripts/"
   cp -a "${repo}/assets/licenses" "$work/tree/assets/"
   cp "${repo}/docs/source/third-party-components.md" "$work/tree/docs/source/"
@@ -44,8 +47,11 @@ fresh_tree
 sed -i 's/^rayon = \["dep:rayon"\]/rayon = []/' "$work/tree/scripts/licenses/vendor/llguidance/parser/Cargo.toml"
 t_assert_fails check_tree
 fresh_tree
-printf 'altered\n' >> "$work/tree/scripts/licenses/texts/native/gstreamer/COPYING"
-t_assert_fails check_tree
+printf 'altered\n' >> "$work/tree/$hub/shared/licenses/texts/standard/LGPL-2.1.txt"
+t_assert_contains "$(check_tree 2>&1)" 'standard/LGPL-2.1.txt'
+fresh_tree
+printf 'altered\n' >> "$work/tree/LICENSE"
+t_assert_contains "$(check_tree 2>&1)" 'LICENSE does not match its pinned sha256'
 fresh_tree
 rm "$work/tree/assets/licenses/third-party-license-texts-1.json"
 t_assert_fails check_tree
@@ -55,6 +61,23 @@ t_assert_fails check_tree
 fresh_tree
 sed -i 's/  dependency: "direct main"/  dependency: "direct dev"/' "$work/tree/pubspec.lock"
 t_assert_fails check_tree
+
+t_case 'GNU and Mozilla code names the source of the shipped version'
+fresh_tree
+python3 - "$work/tree/$hub/shared/licenses/native-components.json" <<'PY'
+import json, pathlib, sys
+path = pathlib.Path(sys.argv[1])
+data = json.loads(path.read_text(encoding="utf-8"))
+next(row for row in data["components"] if row["id"] == "gstreamer")["sources"].pop("android")
+path.write_text(json.dumps(data), encoding="utf-8")
+PY
+t_assert_contains "$(check_tree 2>&1)" 'gstreamer: the license catalogue names no source of the version on android'
+fresh_tree
+sed -i 's|https://static.crates.io/crates/serialport/serialport-4.10.1.crate|https://github.com/serialport/serialport-rs|' "$work/tree/assets/licenses/third-party-licenses.json"
+t_assert_contains "$(check_tree 2>&1)" 'serialport@4.10.1 (MPL-2.0): no source of this version: https://github.com/serialport/serialport-rs'
+
+t_case 'the native table and the texts repeat nothing that the licence catalogue has'
+t_assert_ok python3 "${repo}/$hub/linux/scripts/verify_native_licenses.py" "${repo}/scripts/licenses/native-components.json" --texts "${repo}/scripts/licenses/texts"
 
 t_case 'every shipped native file needs a table entry'
 mkdir -p "$work/linux/lib/gstreamer-1.0"
@@ -77,6 +100,17 @@ rm "$work/linux/lib/libmystery.so.1"
 t_assert_fails python3 "$coverage" --platform linux "$work/linux"
 mkdir -p "$work/empty"
 t_assert_fails python3 "$coverage" --platform linux "$work/empty"
+
+t_case "every library of the hub's glibc list has an entry, as the bundled loader brings them all"
+mkdir -p "$work/glibc"
+while IFS= read -r name; do
+  case "$name" in
+    'ld-linux*.so*') for name in ld-linux-x86-64.so.2 ld-linux-aarch64.so.1; do t_fake_elf "$work/glibc/$name" 62; done ;;
+    *) t_fake_elf "$work/glibc/$name" 62 ;;
+  esac
+done < <(grep '^[^#]' "${repo}/third_party/ANTfrastructure/linux/scripts/06-packaging/glibc-sonames.txt")
+t_assert_ok test -s "$work/glibc/libc.so.6"
+t_assert_ok python3 "$coverage" --platform linux "$work/glibc"
 
 t_case 'Windows names match case-insensitively and an unknown DLL fails'
 mkdir -p "$work/windows/gstreamer-1.0"
@@ -113,16 +147,12 @@ t_assert_contains "$(cat "${repo}/scripts/linux/lib/packaging-common.sh")" 'chec
 t_assert_contains "$(cat "${repo}/scripts/linux/lib/container-steps.sh")" 'check_native_license_coverage "$apk" android || return 1'
 omni_ps="$(cat "${repo}/scripts/windows/Package-OmniAccelerANT.ps1")"
 t_assert_contains "$omni_ps" 'Assert-NativeLicenseCoverage -Path $AppDir -RepoRoot $repoRoot'
-t_assert_contains "$omni_ps" "-Notice 'data/flutter_assets/NOTICES.Z'"
+t_assert_contains "$omni_ps" "Assert-AppFolderLicense -Path \$AppDir -RepoRoot \$repoRoot -Notice 'data/flutter_assets/NOTICES.Z'"
 observant_ps="$(cat "${repo}/scripts/windows/observant/Package-ObservANT.ps1")"
-t_assert_contains "$observant_ps" "-Notice 'web/assets/NOTICES'"
+t_assert_contains "$observant_ps" "Assert-AppFolderLicense -Path \$final -RepoRoot \$repoRoot -Notice 'web/assets/NOTICES'"
 for packager_ps in "$omni_ps" "$observant_ps"; do
   t_assert_contains "$packager_ps" 'Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi'
   t_assert_contains "$packager_ps" 'Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix'
 done
-installers_ps="$(cat "${repo}/scripts/windows/modules/WindowsAppInstallers.Common.psm1")"
-t_assert_contains "$installers_ps" 'Assert-AppFolderLicense -Path $AppDir -RepoRoot $RepoRoot -Notice $Notice'
-t_assert_contains "$installers_ps" 'Text = Get-LicenseTextTable -Root $AppDir'
-t_assert_contains "$installers_ps" 'Assert-PackageLicenses -Path $Path -Text $Plan.Text'
 
 t_summary

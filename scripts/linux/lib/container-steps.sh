@@ -113,7 +113,7 @@ launch_for() {
     rm -f "$log"
     return 1
   fi
-  # runtime_paths.cc turns GStreamer's scanner fork off in a bundle, which ships no scanner; the warning means it did not.
+  # OxidANT turns GStreamer's scanner fork off in a bundle, which ships no scanner; the warning means it did not.
   if grep -q "External plugin loader failed" "$log"; then
     echo "[Error] GStreamer tried its external plugin scanner from the bundle" >&2
     rm -f "$log"

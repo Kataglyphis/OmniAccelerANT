@@ -30,14 +30,21 @@ class Probe {
         bool text = args.Length == 2 && args[0] == "--text-check";
         if (!detect && !text && (args.Length != 1 || args[0] != "--onnx-check")) return 2;
         string mode = Environment.GetEnvironmentVariable("OMNI_FIXTURE_MODE");
-        if (Environment.GetEnvironmentVariable("KATAGLYPHIS_ORT_DEVICE") == "cuda") {
+        string device = Environment.GetEnvironmentVariable("KATAGLYPHIS_ORT_DEVICE");
+        if (device == "dnnl") {
+            if (mode == "lostdevice") return 0;
+            Console.Error.WriteLine("KATAGLYPHIS_ORT_DEVICE='dnnl' is not in this package; it takes " +
+                (mode == "otherdevice" ? "cuda" : "directml") + ", cpu and auto");
+            return 1;
+        }
+        if (device == null) {
             string plugin = Path.Combine(Environment.CurrentDirectory, "onnxruntime_providers_cuda.dll");
             if (mode == "cudaran") return 0;
             Console.Error.WriteLine("ProviderUnavailable: CUDAExecutionProvider failed to register: " +
                 (mode == "intree" ? "" : plugin + ": ") + "Error loading \"" + plugin + "\" which depends on \"cublasLt64_13.dll\" which is missing.");
             return 1;
         }
-        if (Environment.GetEnvironmentVariable("KATAGLYPHIS_ORT_DEVICE") != "cpu" ||
+        if (device != "cpu" ||
             Environment.GetEnvironmentVariable("KATAGLYPHIS_ONNX_BACKEND") != "ort") return 3;
         string baseDirectory = Canonical(AppDomain.CurrentDomain.BaseDirectory);
         string ort = Environment.GetEnvironmentVariable("ORT_DYLIB_PATH");
@@ -117,13 +124,21 @@ class Probe {
         $message = try { & $script:check -AppDir $script:dir; '' } catch { $_.Exception.Message }
         $message | Should -Match 'exit code 17'
     }
-    It 'requires a package with the CUDA plugin to refuse cuda by naming that plugin' {
+    It 'requires a GPU package to know the provider it was built for' {
+        { & $script:check -AppDir $script:dir -OrtProvider directml } | Should -Not -Throw
+        foreach ($mode in 'lostdevice', 'otherdevice') {
+            $env:OMNI_FIXTURE_MODE = $mode
+            { & $script:check -AppDir $script:dir -OrtProvider directml } | Should -Throw '*does not know that it is the directml package*'
+            { & $script:check -AppDir $script:dir } | Should -Not -Throw -Because 'the CPU package is not asked'
+        }
+    }
+    It 'requires a package with the CUDA plugin to take cuda by default and to name that plugin' {
         Set-Content -LiteralPath (Join-Path $script:dir 'onnxruntime_providers_cuda.dll') -Value 'fixture'
         { & $script:check -AppDir $script:dir } | Should -Not -Throw
         $env:OMNI_FIXTURE_MODE = 'intree'
         { & $script:check -AppDir $script:dir } | Should -Throw '*not refused at the registration*'
         $env:OMNI_FIXTURE_MODE = 'cudaran'
-        { & $script:check -AppDir $script:dir } | Should -Throw '*PATH has no CUDA*'
+        { & $script:check -AppDir $script:dir } | Should -Throw '*does not take its own device by default*'
     }
     It 'requires the model in the package before starting' {
         Remove-Item -LiteralPath (Join-Path $script:dir 'resources\models\deim_dfine_n_coco.onnx')
@@ -192,6 +207,7 @@ class Probe {
         $run = [scriptblock]::Create($conditional[0].Extent.Text)
         Set-Variable -Name selfCheck -Value $script:check
         Set-Variable -Name installed -Value $script:dir
+        Set-Variable -Name OrtProvider -Value 'cpu'
         Set-Variable -Name CheckOnnx -Value $true
         $script:assertionCount = 0
         $script:assertionPassed = 0
@@ -223,7 +239,7 @@ class Probe {
     It 'checks the runner and installed packages before publishing candidates' {
         $root = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
         $workflow = Get-Content (Join-Path $root '.github\workflows\windows-gpu-candidates.yml') -Raw
-        $workflow | Should -Match 'Test-OnnxSelfCheck\.ps1'
+        $workflow | Should -Match "Test-OnnxSelfCheck\.ps1[^\r\n]+-OrtProvider '\$\{\{ matrix\.provider \}\}'"
         $workflow | Should -Match 'Test-OmniAccelerANTInstallers\.ps1[^\r\n]+-CheckOnnx'
         (Get-Content (Join-Path $root 'scripts\windows\Test-OmniAccelerANTInstallers.ps1') -Raw) | Should -Match 'Test-OnnxSelfCheck\.ps1'
     }

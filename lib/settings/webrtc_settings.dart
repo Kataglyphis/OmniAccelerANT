@@ -1,6 +1,7 @@
 /// WebRTC and texture settings, parsed from `assets/settings/webrtc_settings.json`.
 library;
 
+import 'package:anthology/json_helpers.dart';
 import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 
 /// Resolution of the native video texture on desktop and mobile.
@@ -58,7 +59,7 @@ class WebRTCSettings {
   /// Parses [json]; throws [FormatException] on a missing or mistyped field.
   WebRTCSettings.fromJsonFile(Map<String, dynamic> json)
     : signalingServerUrl = _resolveSignalingServerUrl(
-        _requireString(json, 'signalingServerUrl'),
+        requireStringField(json, 'signalingServerUrl'),
       ),
       reconnectionTimeoutMs = _requireInt(json, 'reconnectionTimeoutMs'),
       stunServers = _parseStringList(json, 'stunServers'),
@@ -86,20 +87,6 @@ class WebRTCSettings {
 }
 
 // JSON Parsing Helpers
-
-/// Safely extracts a required string field from JSON.
-String _requireString(Map<String, dynamic> json, String key) {
-  final value = json[key];
-  if (value == null) {
-    throw FormatException('Missing required field: $key');
-  }
-  if (value is! String) {
-    throw FormatException(
-      'Field "$key" must be a String, got ${value.runtimeType}',
-    );
-  }
-  return value;
-}
 
 /// Safely extracts a required int field from JSON.
 int _requireInt(Map<String, dynamic> json, String key) {

@@ -158,8 +158,8 @@ The packages above run inference on the CPU, and those for Windows also on the g
   needs only the driver.
 - No GPU package is a flatpak. Linux arm64 has none for NVIDIA (owner, 2026-11-30).
 - **The default device is the variant's.** `KATAGLYPHIS_ORT_DEVICE` takes `cpu`, `auto` or the
-  variant's own provider (`cuda`, `migraphx`, `directml`). CUDA and DirectML also take a card's number, as in `cuda:1`. Any
-  other value stops the app with a message that names the setting. A device you choose in the app comes first. On a card the CUDA build
+  variant's own provider (`cuda`, `migraphx`, `directml`). CUDA and DirectML also take a card's number, as in `cuda:1`. With any
+  other value the app shows a message that names the setting. A device you choose in the app comes first. On a card the CUDA build
   has no kernels for (older than the RTX 20xx), `cuda` fails naming the card: set `auto` or `cpu`.
 - **On Windows each variant is its own product.** It has its own folder, MSI upgrade code and MSIX
   identity. CPU, NVIDIA and AMD install side by side.

@@ -7,7 +7,7 @@
     GStreamer plugins import (VC++ runtime included), the plugin subset in lib\gstreamer-1.0, the plugin scanner,
     the chain ONNX Runtime (proved by the hub's G6 census), the model and the web build. The exe finds all of it
     beside itself (OxidANT's install.rs). The MSI installs it per machine and starts it at every logon through
-    the Startup folder; docs/source/camera-streaming.md § The Windows ObservANT has the rest.
+    the Startup folder; docs/source/observant-windows.md has the rest.
 .PARAMETER WebRoot
     The Flutter web build (the web lane's build\web). Required.
 .PARAMETER Model
@@ -43,8 +43,8 @@ param(
 . (Join-Path $PSScriptRoot '..\Initialize-EntryScript.ps1')
 
 $repoRoot = Get-EntryRepoRoot
-Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common',
-    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsAppInstallers.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common')
+Import-BuildModule @('WindowsBuild.Common', 'WindowsTargetArch.Common', 'WindowsCrossBundle.Common', 'WindowsMediaRuntime.Common',
+    'WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsMsix.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppFolder.Common', 'WindowsOrtLicense.Common', 'WindowsThirdPartyLicense.Common', 'WindowsReleaseSigning.Common')
 
 $package = 'omni-observant'
 if (-not $ModelsLock) { $ModelsLock = Join-Path $repoRoot 'third_party\OxidANT\resources\models\models.lock' }
@@ -97,13 +97,8 @@ $plugins = 'coreelements', 'app', 'videoconvertscale', 'videorate', 'videofilter
 'webrtc', 'nice', 'dtls', 'srtp', 'sctp', 'rtpmanager', 'rtp', 'openh264'
 # isomp4 muxes the arrival clip; without it the service records none and says so.
 $optional = 'vpx', 'd3d11', 'isomp4'
-foreach ($name in $plugins + $optional) {
-    $dll = Join-Path $runtime "lib\gstreamer-1.0\gst$name.dll"
-    if (Test-Path -LiteralPath $dll) { Copy-Item -LiteralPath $dll -Destination $plugDir }
-    elseif ($name -in $plugins) { throw "GStreamer plugin $name is not in the image ($dll)" }
-    else { Write-Warning "optional plugin $name is not in the image" }
-}
-Copy-Item -LiteralPath (Join-Path $runtime 'libexec\gstreamer-1.0\gst-plugin-scanner.exe') -Destination $scanDir
+$null = Copy-GStreamerPlugin -Name $plugins -OptionalName $optional -Destination $plugDir -Arch $arch
+Copy-Item -LiteralPath (Get-GStreamerPluginScanner -Arch $arch) -Destination $scanDir
 
 # Before the closure: the producer loads ORT at run time, so only ORT's own imports name what it needs (msvcp140_1.dll).
 Copy-ChainOrtBeside -OnnxRoot $env:ONNX_ROOT -Destination $stage | Out-Null
@@ -114,24 +109,9 @@ $searchDirs = if ($arch -eq 'arm64') { @(Get-ProductDllSearchPath -Arch $arch) }
 $closure = Copy-PeImportClosure -Path $roots -SearchDirectory $searchDirs -Destination $stage -Arch $arch
 Write-Host "DLL closure: $($closure.Count) file(s) from $runtime\bin"
 
-# A clean Windows has no VC++ runtime, and the closure leaves System32's names to the OS.
-$vcNames = [System.Collections.Generic.HashSet[string]]::new([StringComparer]::OrdinalIgnoreCase)
-foreach ($bin in @(Get-ChildItem $stage -Recurse -Include '*.dll', '*.exe' -File)) {
-    foreach ($name in @(Get-PeImportNames -Path $bin.FullName -IncludeDelayLoad)) {
-        if ($name -match '^(vcruntime|msvcp|concrt)\d+(_\d+)?\.dll$') { $null = $vcNames.Add($name) }
-    }
-}
-foreach ($name in $vcNames) {
-    if ($arch -eq 'arm64') {
-        # The closure took it from the arm64 redist; System32's would be x64.
-        if (-not (Test-Path -LiteralPath (Join-Path $stage $name))) { throw "arm64 VC++ runtime $name is not in the redist the closure searched" }
-        continue
-    }
-    $src = Join-Path $env:SystemRoot "System32\$name"
-    if (-not (Test-Path -LiteralPath $src)) { throw "VC++ runtime $name is imported but not in System32" }
-    Copy-Item -LiteralPath $src -Destination $stage
-}
-Write-Host "VC++ runtime: $(@($vcNames) -join ', ')"
+# A clean Windows has no VC++ runtime; on arm64 the closure above may already have taken it from the redist.
+$vcRuntime = @(Copy-MsvcRuntime -Root $stage -Arch $arch)
+Write-Host "VC++ runtime added: $($vcRuntime.Count) file(s)"
 
 $modelDir = Join-Path $stage 'models'
 if ($Model) {
@@ -184,8 +164,9 @@ $payload = New-OrtProvenPayload -ExePath (Join-Path $stage (Split-Path $Producer
     -IncludeDirectory @('lib', 'libexec', 'models', 'web', 'share')
 $null = Copy-OrtWheelLicenses -OrtDll (Join-Path $final 'onnxruntime.dll') -WheelDir (Get-OrtChainWheelStore) -Destination $final
 $null = Copy-MsvcRuntimeNotice -Root $final
-$plan = New-AppInstallerPlan -AppDir $final -Arch $packageArch -OutBase (Join-Path $OutDir "$package-$Version-windows-$packageArch") `
-    -WorkDir 'C:\observant-out' -RepoRoot $repoRoot -Notice 'web/assets/NOTICES'
+Assert-AppFolderLicense -Path $final -RepoRoot $repoRoot -Notice 'web/assets/NOTICES'
+$plan = New-AppInstallerPlan -AppDir $final -Manufacturer 'Kataglyphis' -Arch $packageArch -LicenseFile (Join-Path $repoRoot 'LICENSE') `
+    -OutBase (Join-Path $OutDir "$package-$Version-windows-$packageArch") -WorkDir 'C:\observant-out'
 $fileCount = @(Get-ChildItem $final -Recurse -File).Count
 $sizeMb = [math]::Round((Get-ChildItem $final -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
 Write-Host "bundle: $fileCount files, $sizeMb MB, ORT proved: $($payload.LoadsOrt)"
@@ -200,13 +181,24 @@ Write-Host "wrote $zip"
 Import-BuildModule @('WindowsMsix.Signing')
 $context = New-BuildContext -Workspace $repoRoot -LogDir (Join-Path $OutDir 'logs')
 if (-not $SkipMsi) {
-    New-AppMsi -Context $context -Plan $plan -ExeName (Split-Path $payload.Exe -Leaf) -WxsFile (Join-Path $PSScriptRoot 'observant.wxs') `
-        -ProductName 'ObservANT' -Version $Version -Extensions @('WixToolset.UI.wixext', 'WixToolset.Firewall.wixext') `
-        -WixVariables @{ IconFile = Join-Path $repoRoot 'windows\runner\resources\app_icon.ico' }
+    # Windows finds the installed ObservANT by this UpgradeCode, and carries the features its user chose over by their ids.
+    New-AppMsi -Context $context -Plan $plan -ExeName (Split-Path $payload.Exe -Leaf) -ProductName 'ObservANT' -Version $Version `
+        -Extensions @('WixToolset.UI.wixext', 'WixToolset.Firewall.wixext') -WixVariables @{
+            UpgradeCode         = 'ECBCC716-5845-47EF-BE09-1E43D404DEFC'; FeatureId = 'ObservANT'; ShortcutId = 'StartMenuObservANT'
+            HelpLink            = 'https://github.com/Kataglyphis/OmniAccelerANT'
+            Description         = 'ObservANT: camera, detection boxes (cats by default) and a WebRTC stream for any browser on the network'
+            ShortcutDescription = 'Starts ObservANT; its page is http://localhost:8080/'; ShortcutShow = 'minimized'
+            MenuTitle           = 'Start menu shortcuts'; MenuText = 'ObservANT, and ObservANT page for the browser.'
+            IconFile            = Join-Path $repoRoot 'windows\runner\resources\app_icon.ico'
+            Extras              = Join-Path $PSScriptRoot 'observant-extras.wxi'
+        }
+    Add-ReleaseMsiSignature -Context $context -Plan $plan
     Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 }
 if (-not $Msix) { return }
 
-New-AppMsix -Context $context -Plan $plan -ManifestTemplate (Join-Path $PSScriptRoot 'AppxManifest.xml') -LogoPath (Join-Path $WebRoot 'icons\Icon-512.png') `
-    -Version "$Version.0" -Publisher $MsixPublisher -Pfx $MsixPfx
+New-ReleaseMsix -Context $context -Plan $plan -Pfx $MsixPfx -Msix @{
+    ManifestTemplate = Join-Path $PSScriptRoot 'AppxManifest.xml'; LogoPath = Join-Path $WebRoot 'icons\Icon-512.png'
+    Version          = "$Version.0"; Publisher = $MsixPublisher
+}
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix

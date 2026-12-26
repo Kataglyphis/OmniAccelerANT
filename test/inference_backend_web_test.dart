@@ -231,7 +231,10 @@ onmessage = (event) => {
       0,
       reason: 'transferred, not copied: the page no longer holds the frame',
     );
-    final foreign = await backend.detectFrame(const _OtherFrame());
+    final foreign = await backend.detectFrame(
+      const _OtherFrame(),
+      threshold: 0.3,
+    );
     expect(foreign.errorCode, 'no-frame');
   });
 

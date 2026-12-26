@@ -2,8 +2,8 @@
 
 `scripts/windows/observant/`, built and tested in `:winamd64` (2026-10-06), is the Windows twin
 of the package above. `scripts/windows/observant/Package-ObservANT.ps1` builds one install
-folder and the zip and the MSI around it (`observant.wxs` through the hub's
-`Invoke-MsiPackage`). Like `package-observant.sh` it stamps the build into the exe as
+folder and the zip and the MSI around it. The MSI comes from the hub's WiX source, and
+`observant-extras.wxi` adds what only ObservANT has. Like `package-observant.sh`, the script stamps the build into the exe as
 `OBSERVANT_VERSION` (the version and the short commit), which `/healthz` and the Camera page
 show. Run it inside `:winamd64` with the web lane's build:
 
@@ -31,8 +31,9 @@ without the VC++ redist.
 
 **One folder.** `C:\Program Files\ObservANT` holds:
 - `kataglyphis_observant.exe`;
-- the DLLs it and its plugins import (the hub's `Copy-PeImportClosure`), plus the VC++
-  runtime, which a clean Windows lacks;
+- the DLLs it and its plugins import (the hub's `Copy-PeImportClosure`), plus the
+  [VC++ runtime](../../third_party/ANTfrastructure/docs/windows-package-runtime.md#the-vc-runtime), which a clean Windows
+  lacks;
 - the GStreamer plugin subset in `lib\gstreamer-1.0`, with Media Foundation and kernel
   streaming for the camera, and `openh264` as the stream's codec. **openh264 is a required
   plugin on Windows**, because the image builds no `vpx`;

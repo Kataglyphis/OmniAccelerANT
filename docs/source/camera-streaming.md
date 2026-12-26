@@ -46,7 +46,8 @@ and OxidANT's git trees. It is DEIM's COCO checkpoint: 80 classes, 4 M parameter
   from DEIM's pinned commit and checkpoint, exports it with its post-processing into the
   `[1, 300, 6]` layout the Rust parser already read (x1, y1, x2, y2, score, class) and
   releases it with its license and notice. Its preprocessing is a plain resize, the Rust
-  default; the ONNX names it in its metadata (`kataglyphis.preprocess`).
+  default; the ONNX names it in its metadata (`kataglyphis.preprocess`). Every product takes the nearest
+  pixel for it, as [ModelANT's contract](https://github.com/Kataglyphis/ModelANT/blob/develop/contracts/README.md) asks.
 - **How a build gets it.** `third_party/OxidANT/resources/models/models.lock` names each
   file with its URL and SHA-256. `third_party/OxidANT/scripts/linux/fetch-models.sh` puts
   them into `resources/models` (or `--dest DIR`) through a cache in

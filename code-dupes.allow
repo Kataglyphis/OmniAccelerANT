@@ -1,2 +1,1 @@
 # a | b | budget | reason -- pairs the duplicate-block scan keeps on purpose (hub docs/scripts/verify_code_dupes.py).
-scripts/licenses/texts/native/libjpeg-turbo/LICENSE.md | scripts/licenses/texts/native/pcre2/LICENCE.md | 103 | both ship the BSD licence verbatim; a licence text is never edited

@@ -1,22 +1,19 @@
 import 'package:flutter/foundation.dart';
 
+import 'package:omni_accelerant/src/inference/start_score.dart';
+
 /// What a camera keeps of its detector's answer: the score threshold and the class ids. One model for the
 /// native webcam and the browser's camera, so the same controls drive both.
 class DetectionSettings extends ChangeNotifier {
-  DetectionSettings({
-    double? scoreThreshold,
-    List<int> classes = const <int>[],
-    double Function()? defaultThreshold,
-  }) : _threshold = scoreThreshold,
-       _defaultThreshold = defaultThreshold ?? (() => 0.25),
-       _classes = List<int>.unmodifiable(classes);
+  DetectionSettings({double? scoreThreshold, List<int> classes = const <int>[]})
+    : _threshold = scoreThreshold,
+      _classes = List<int>.unmodifiable(classes);
 
   double? _threshold;
-  final double Function() _defaultThreshold;
   List<int> _classes;
 
-  // Read lazily: the native default comes from the Rust core, asked only once a value is needed.
-  double get scoreThreshold => _threshold ??= _defaultThreshold();
+  // Read lazily: natively the start score comes from the Rust core, asked only once a value is needed.
+  double get scoreThreshold => _threshold ??= startScore();
 
   /// Class ids to keep; empty keeps every class, as the core's `classes` does.
   List<int> get classes => _classes;

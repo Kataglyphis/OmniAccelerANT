@@ -8,6 +8,8 @@ repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 hub="${ANTFRASTRUCTURE_DIR:-$repo/third_party/ANTfrastructure}/linux/scripts"
 # shellcheck source=/dev/null
 source "$hub/lib/gpu-profile-env.sh"
+# shellcheck source=/dev/null
+source "$hub/lib/gpu-variants.sh"
 gpu_candidate_packages out "$1" "$2"
 # ort dlopens the bare soname, the only one an NVIDIA bundle stages (rust_builder/linux/CMakeLists.txt).
 exec bash "$hub/06-packaging/verify-gpu-packages.sh" \

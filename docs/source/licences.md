@@ -27,7 +27,8 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 ## The third-party inventory
 
 `scripts/licenses/generate-third-party-licenses.py` writes it from the native table
-(`scripts/licenses/native-components.json`), the Rust crates of every shipped target and `pubspec.lock`.
+(`scripts/licenses/native-components.json`), the hub's licence catalogue, the Rust crates of every shipped target and
+`pubspec.lock`.
 
 - **After a lockfile, submodule or native-table change** run it with `--write`. It needs `cargo` and the crate
   sources. `--check` is the offline gate of the Linux and Android lanes.
@@ -39,17 +40,25 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 - **Crates without a licence file** take the text that OxidANT pins by URL and SHA-256 in
   `third_party/OxidANT/packaging/cargo-license-policy.json`. Add a new one there.
   `scripts/licenses/cargo-policy.json` holds only the crates that OxidANT does not review, and wins over it.
-- **Native texts** lie in `scripts/licenses/texts/native/`, pinned in the native table.
-- **A new library** needs an entry and its text before it ships: `scripts/licenses/check-native-coverage.py` fails
-  packaging on a `.so`, ELF, `.dll`, `.exe` or `.lib` without a component.
+- **Native libraries** take their name, licence, holders and texts from the hub's
+  [licence catalogue](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/native-license-catalogue.md).
+  Their row in the native table gives only the `id` and the file names. `linked` names a platform whose plugin holds the
+  library, so it has no file of its own there.
+- **A new library** needs a row before it ships, and first an entry in the catalogue if that lacks it.
+  `scripts/licenses/check-native-coverage.py` fails packaging on a `.so`, ELF, `.dll`, `.exe` or `.lib` without a row.
 
 **llguidance's crates** come from `scripts/licenses/vendor/llguidance/`, a copy of the manifests and lock that GenAI
 builds with, including the hub's security bumps. After a GenAI pin or one of those bumps moves, copy the files again
 and apply both bumps. The `lib.rs` files there are stubs.
 
-**Not covered:** code linked statically or header-only is listed by hand. Source offers for LGPL components are
-not produced. DirectML and the Visual C++ runtime are proprietary, listed with their terms' URL. ObservANT's native
-files have no coverage gate yet.
+**Source of GNU and Mozilla code:** the inventory, the app's licences page and the
+[component list](third-party-components.md) name the source of exactly the shipped version: for a library the
+catalogue's address, for a crate its archive on crates.io. `--write` and `--check` fail without it. It is an address,
+so the packages carry no source archive. In the browser app a row of `web-components.json` for such code needs
+`source_version`, the release that its `source` names.
+
+**Not covered:** code linked statically or header-only is listed by hand. The Visual C++ runtime is listed with its terms' URL only. ObservANT's native files have no coverage gate
+yet.
 
 ## The web build's inventory
 
@@ -65,7 +74,7 @@ the app go above that line.
 | Rust in wasm | `oxidant_bg.wasm` and `kataglyphis_vision_core_web_bg.wasm` | The crates whose `wasm_roots` name the module |
 | ORT Web | `manifest.json` in `ort/`, from the hub's `stage-ort-web.py` | Each build's licence and notices |
 | Models | `manifest.json` in `models/`, from the hub's [`mirror-app-models.py`](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#mirroring-an-apps-models) | At least one licence per model |
-| Everything else | `scripts/licenses/web-components.json` | Pinned texts in `scripts/licenses/texts/web/` |
+| Everything else | `scripts/licenses/web-components.json` | The hub's catalogue, or a pinned text in `scripts/licenses/texts/web/` |
 
 It fails on a shipped file without an entry, an entry without a file, bytes that differ from a manifest, a package
 without a text and a changed pinned text. It then writes nothing. `.ht*` files are never served, so they are not listed.

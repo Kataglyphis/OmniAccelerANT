@@ -383,7 +383,7 @@ abstract interface class InferenceBackend {
   Future<InferenceProbe> load();
 
   /// Detects in [image], an image file's bytes; boxes under [threshold] are left out.
-  Future<InferenceProbe> detect(Uint8List image, {double threshold = 0.4});
+  Future<InferenceProbe> detect(Uint8List image, {required double threshold});
 
   /// The detector's class names by id, as OxidANT's vision core names them, for the camera's class filter.
   Future<InferenceProbe> classNames();
@@ -391,7 +391,7 @@ abstract interface class InferenceBackend {
   /// Detects in [frame] from `LocalCamera.grab`; the backend takes it over and frees it.
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   });
 
   /// Ends the worker.

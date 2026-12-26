@@ -101,7 +101,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 | The app's MSI and MSIX: installed, started from Program Files and the app entry, `--onnx-check`, `--detect-check` and `--text-check` on the tiny model, removed (`Test-OmniAccelerANTInstallers.ps1`) | | host, after `Package-OmniAccelerANT.ps1` | device, the same | | |
 | `.deb`, AppImage and tarball on a bare `ubuntu-26.04` runner, 20 s under Xvfb, then `--text-check` on the tiny model and `--detect-check` with two cats (the hub's `clean-host-package-check`) | yes | | | | |
 | Browser inference: the worker's fallbacks (`test-web-inference-fallbacks.sh`), the fake camera (`check-web-camera.sh`), two cats (`test-web-image-detection.sh`), the playground's model (`test-web-text-generation.sh`) | | | | | yes, in Chrome, CPU and SwiftShader |
-| GPU candidates, CPU only: image runtime and package proofs (`verify-gpu-candidate.sh`), clean-host `--onnx-check` and AMD's `migraphx` refusal; Windows runner re-proof, `--onnx-check`, MSI and MSIX with the CPU | x64, `linux-gpu-candidates.yml` | `windows-gpu-candidates.yml` | | | |
+| GPU candidates, CPU only: image runtime and package proofs (`verify-gpu-candidate.sh`), clean-host `--onnx-check` and the refusal of the package's own GPU; Windows runner re-proof, `--onnx-check`, MSI and MSIX with the CPU | x64, `linux-gpu-candidates.yml` | `windows-gpu-candidates.yml` | | | |
 
 ## Security audit
 

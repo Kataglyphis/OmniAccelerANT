@@ -12,6 +12,14 @@ file(
   "${CMAKE_CURRENT_SOURCE_DIR}"
   "${MANIFEST_ABS}")
 
+# auto leaves the device to the core; any other is the package's own, and the core takes no other but the CPU.
+include("${CMAKE_SOURCE_DIR}/runner/ort_device.cmake")
+omni_windows_ort_device(_package_device "${MANIFEST_ABS}")
+if(_package_device STREQUAL "auto")
+  set(_package_device "")
+endif()
+set(CARGOKIT_EXTRA_ENV "KATAGLYPHIS_PACKAGE_ORT_DEVICE=${_package_device}")
+
 include("../cargokit/cmake/cargokit.cmake")
 
 apply_cargokit(

@@ -1,35 +1,22 @@
 #!/usr/bin/env python3
-"""Collect and check a GPU hand run's webcam and text results, filed beside its receipt (TP-W1.5)."""
+"""Collect and check a GPU hand run's webcam and text results, filed beside its receipt. See third_party/ANTfrastructure/docs/gpu-hand-receipts.md#what-a-repository-names"""
 
 import argparse
 import importlib
 import json
+import os
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "third_party/ANTfrastructure/shared/python"))
+HUB = Path(os.environ.get("ANTFRASTRUCTURE_DIR") or Path(__file__).resolve().parents[2] / "third_party/ANTfrastructure")
+sys.path.insert(0, str(HUB / "shared/python"))
 receipt = importlib.import_module("gpu_artifact_receipt")
+gpu_variants = importlib.import_module("gpu_variants")
 
-# The provider the plugin's test-pattern session must report, per tuple.
-WEBCAM = {
-    "linux-nvidia-x64": "cuda",
-    "linux-nvidia-arm64": "cuda",
-    "linux-amd-x64": "migraphx",
-    "windows-nvidia-x64": "cuda",
-    "windows-amd-x64": "directml",
-}
-# The GenAI provider the decode asks for first; only MIGraphX, unproven on a card, may still be refused.
-TEXT = {
-    "linux-nvidia-x64": "cuda",
-    "linux-nvidia-arm64": "cuda",
-    "linux-amd-x64": "migraphx",
-    "windows-nvidia-x64": "cuda",
-    "windows-amd-x64": "dml",
-}
 ANSWERS = ("defg", "7")  # the tiny model's own answer, and the only one its schema allows
 KEYS = {
     "schema_version",
-    "tuple",
+    "variant",
     "webcam_execution_provider",
     "text_requested_provider",
     "text_execution_provider",
@@ -39,10 +26,15 @@ MAX_BYTES = 16384
 MAX_REFUSAL = 1000
 
 
-def formats(tuple_name: str) -> tuple[str, ...]:
-    if tuple_name not in WEBCAM:
-        raise ValueError("unsupported GPU tuple")
-    return ("msi", "msix") if tuple_name.startswith("windows-") else ("tar", "deb", "appimage")
+def providers(variant: str) -> tuple[str, str]:
+    """What the webcam session must report, and what the decode asks GenAI for first."""
+    provider = gpu_variants.variant(variant).provider
+    # GenAI has its own word for DirectML. Only MIGraphX, unproven on a card, may still be refused.
+    return provider, {"directml": "dml"}.get(provider, provider)
+
+
+def formats(variant: str) -> tuple[str, ...]:
+    return ("msi", "msix") if gpu_variants.variant(variant).platform == "windows" else ("tar", "deb", "appimage")
 
 
 def read_json(path: Path) -> dict:
@@ -72,12 +64,11 @@ def text_outcome(directory: Path, requested: str) -> tuple[str, str]:
     return "cpu", str(why)[:MAX_REFUSAL]
 
 
-def collect(evidence: Path, tuple_name: str) -> dict:
-    """One result per tuple; every format must report the expected webcam provider and the same decode provider."""
-    names = formats(tuple_name)
-    webcam, requested = WEBCAM[tuple_name], TEXT[tuple_name]
+def collect(evidence: Path, variant: str) -> dict:
+    """One result per variant; every format must report the expected webcam provider and the same decode provider."""
+    webcam, requested = providers(variant)
     outcomes = []
-    for name in names:
+    for name in formats(variant):
         ran = read_json(evidence / name / "webcam.json")
         if (ran.get("backend"), ran.get("execution_provider")) != ("ort", webcam):
             raise ValueError(f"{name}: the webcam session ran {ran.get('backend')} on {ran.get('execution_provider')}, not ort on {webcam}")
@@ -87,7 +78,7 @@ def collect(evidence: Path, tuple_name: str) -> dict:
     provider, refusal = outcomes[0]
     return {
         "schema_version": 1,
-        "tuple": tuple_name,
+        "variant": variant,
         "webcam_execution_provider": webcam,
         "text_requested_provider": requested,
         "text_execution_provider": provider,
@@ -95,19 +86,19 @@ def collect(evidence: Path, tuple_name: str) -> dict:
     }
 
 
-def validate(path: Path, tuple_name: str) -> dict:
-    """Refuse results filed under another tuple, a webcam session off its GPU, or a CPU decode without its reason or where the GPU one works."""
-    return validate_data(read_json(path), tuple_name)
+def validate(path: Path, variant: str) -> dict:
+    """Refuse results filed under another variant, a webcam session off its GPU, or a CPU decode without its reason or where the GPU one works."""
+    return validate_data(read_json(path), variant)
 
 
-def validate_data(data: dict, tuple_name: str) -> dict:
-    formats(tuple_name)
+def validate_data(data: dict, variant: str) -> dict:
+    webcam, requested = providers(variant)
     if set(data) != KEYS or type(data["schema_version"]) is not int or data["schema_version"] != 1:
         raise ValueError("invalid results schema")
     expected = {
-        "tuple": tuple_name,
-        "webcam_execution_provider": WEBCAM[tuple_name],
-        "text_requested_provider": TEXT[tuple_name],
+        "variant": variant,
+        "webcam_execution_provider": webcam,
+        "text_requested_provider": requested,
     }
     wrong = sorted(key for key, value in expected.items() if data[key] != value)
     if wrong:
@@ -115,19 +106,19 @@ def validate_data(data: dict, tuple_name: str) -> dict:
     refusal = data["text_gpu_refusal"]
     if not isinstance(refusal, str) or len(refusal) > MAX_REFUSAL:
         raise ValueError("invalid text refusal")
-    if data["text_execution_provider"] == TEXT[tuple_name]:
+    if data["text_execution_provider"] == requested:
         if refusal:
             raise ValueError("a GPU decode carries a refusal")
     elif data["text_execution_provider"] != "cpu" or not refusal.strip():
         raise ValueError("a CPU decode must name why the GPU one failed")
-    elif TEXT[tuple_name] != "migraphx":
-        raise ValueError(f"the package can run its text on {TEXT[tuple_name]}, yet it ran on the CPU: {refusal}")
+    elif requested != "migraphx":
+        raise ValueError(f"the package can run its text on {requested}, yet it ran on the CPU: {refusal}")
     return data
 
 
-def write(evidence: Path, tuple_name: str) -> dict:
-    """Collect into evidence/results.json, which the hand receipt files beside the receipt; never overwrites."""
-    data = validate_data(collect(evidence, tuple_name), tuple_name)
+def write(evidence: Path, variant: str) -> dict:
+    """Collect into evidence/results.json, which the hand command files with the receipt; never overwrites."""
+    data = validate_data(collect(evidence, variant), variant)
     with (evidence / "results.json").open("x", encoding="utf-8", newline="\n") as stream:
         json.dump(data, stream, indent=2, sort_keys=True)
         stream.write("\n")
@@ -138,13 +129,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("operation", choices=("collect", "check"))
     parser.add_argument("path", type=Path, help="collect: the evidence directory; check: the results file")
-    parser.add_argument("--tuple", required=True, dest="tuple_name")
+    parser.add_argument("--variant", required=True, help="PLATFORM-VENDOR-ARCH, such as linux-nvidia-x64")
     args = parser.parse_args()
     try:
         if args.operation == "collect":
-            data = write(args.path, args.tuple_name)
+            data = write(args.path, args.variant)
         else:
-            data = validate(args.path, args.tuple_name)
+            data = validate(args.path, args.variant)
     except (OSError, KeyError, TypeError, ValueError) as exc:
         print(f"GPU hand results: {exc}", file=sys.stderr)
         return 1

@@ -11,6 +11,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("omni_web_licenses", HERE / "web-license-inventory.py")
@@ -344,11 +345,31 @@ class WebLicenseInventoryTest(unittest.TestCase):
 
     def test_a_pinned_text_that_changed_fails(self) -> None:
         table = json.loads(inventory.TABLE.read_text())
-        next(r for r in table["components"] if r["id"] == "sqlite3-wasm")["texts"][0]["sha256"] = "0" * 64
+        next(r for r in table["components"] if r["id"] == "omni-accelerant")["texts"][0]["sha256"] = "0" * 64
         changed = self.fixture.root / "table.json"
         changed.write_text(json.dumps(table))
         _, errors = inventory.write(self.fixture.app, self.fixture.project, changed)
         self.assertTrue(any("does not match its pinned sha256" in error for error in errors), errors)
+
+    def test_mozilla_code_names_the_source_of_its_version(self) -> None:
+        original = json.loads(inventory.TABLE.read_text(encoding="utf-8"))
+        rule = next(row for row in original["components"] if row["id"] == "gstwebrtc-api")
+        for change in ({"source": rule["source"].replace("0.14.4", "main")}, {"source_version": "0.14.3"}, {"source_version": ""}):
+            table = self.fixture.project / "source-table.json"
+            rows = [row | change if row["id"] == "gstwebrtc-api" else row for row in original["components"]]
+            table.write_text(json.dumps(original | {"components": rows}), encoding="utf-8")
+            with self.subTest(change), mock.patch.object(inventory, "TABLE", table):
+                self.assert_fails(inventory.write, "gstwebrtc-api (MPL-2.0 AND BSD-3-Clause AND MIT): the source is not that of")
+
+    def test_a_text_that_the_catalogue_lacks_fails(self) -> None:
+        table = json.loads(inventory.TABLE.read_text())
+        next(r for r in table["components"] if r["id"] == "sqlite3-wasm")["texts"][0]["catalogue"] = "sqlite/gone.txt"
+        changed = self.fixture.root / "table.json"
+        changed.write_text(json.dumps(table))
+        args = ["--write", "--app", str(self.fixture.app), "--project", str(self.fixture.project), "--table", str(changed)]
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual(1, inventory.main(args))
+        self.assertIn("sqlite/gone.txt", err.getvalue())
 
     def test_the_command_line_passes_and_fails(self) -> None:
         args = ["--app", str(self.fixture.app), "--project", str(self.fixture.project)]

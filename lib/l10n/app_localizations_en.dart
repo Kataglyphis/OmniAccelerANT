@@ -18,41 +18,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aboutme => 'About me';
 
   @override
-  String get quotations => 'Quotations';
-
-  @override
-  String get books => 'Books';
-
-  @override
-  String get games => 'Games';
-
-  @override
-  String get gamesDescription => 'Funny Games and what there is to know about';
-
-  @override
-  String get booksDescription => 'Books worth reading';
-
-  @override
-  String get films => 'Films';
-
-  @override
-  String get filmsDescription => 'Films worth watching';
-
-  @override
-  String get data => 'Data';
-
-  @override
   String get stream => 'Stream';
-
-  @override
-  String get quotationsDescription =>
-      'Collection of various quotations I am inspired by or just can laugh about';
-
-  @override
-  String get aiPlayground => 'AI Playground';
-
-  @override
-  String get renderingPlayground => 'Rendering Playground';
 
   @override
   String get imageDetectionNativeHint =>
@@ -236,6 +202,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inferenceErrorWorker => 'the inference worker did not start';
+
+  @override
+  String get inferenceErrorPagePart => 'a part of this page did not load';
 
   @override
   String get inferenceErrorTimeout =>
@@ -904,6 +873,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiErrorModelLoad =>
       'The model could not be loaded; check the model folder.';
+
+  @override
+  String get aiErrorPagePart =>
+      'A part of this page did not load; ask again, or reload the page.';
 
   @override
   String get aiErrorLibrary =>

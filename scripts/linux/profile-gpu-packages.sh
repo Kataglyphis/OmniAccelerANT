@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Check each finished Linux candidate format on the CPU and requested GPU.
+# Check each finished Linux candidate format on the CPU and requested GPU. third_party/ANTfrastructure/docs/gpu-hand-receipts.md starts it.
 set -euo pipefail
 # shellcheck source=scripts/linux/lib/gpu-script-common.sh
 source "$(dirname "${BASH_SOURCE[0]}")/lib/gpu-script-common.sh"
@@ -9,6 +9,8 @@ repo=$(cd "$GPU_SCRIPT_DIR/../.." && pwd)
 hub="$repo/third_party/ANTfrastructure/linux/scripts/lib"
 # shellcheck source=/dev/null
 source "$hub/gpu-profile-env.sh"
+# shellcheck source=/dev/null
+source "$hub/gpu-variants.sh"
 packages=$(realpath -e "$1")
 gpu_candidate_packages "$packages" "$2" "$3"
 [[ "$4" == "$GPU_PROVIDER" ]] || gpu_die 2 'Unsupported GPU candidate'
@@ -16,8 +18,8 @@ fixture="$repo/third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg"
 work=$(mktemp -d "${RUNNER_TEMP:-${TMPDIR:-/tmp}}/omni-gpu-packages.XXXXXXXX")
 work=$(realpath -e "$work")
 trap 'rm -rf -- "$work"' EXIT
-evidence=${PROFILE_EVIDENCE_DIR:-"$work/evidence"}
-mkdir -- "$evidence"
+evidence=${GPU_EVIDENCE_DIR:-"$work/evidence"}
+mkdir -p -- "$evidence"
 evidence=$(realpath -e "$evidence")
 preflight="$GPU_SCRIPT_DIR/preflight-profile-packages.py"
 python3 -I "$hub/tiny-genai-model.py" --out "$work/text-model" >/dev/null
@@ -38,5 +40,5 @@ profile_format() {
 profile_format tar "$GPU_TARBALL" "$GPU_VARIANT-bundle"
 profile_format deb "$GPU_DEB" "opt/$GPU_VARIANT"
 profile_format appimage "$GPU_IMAGE" "usr/lib/$GPU_VARIANT"
-python3 -I "$GPU_SCRIPT_DIR/gpu_hand_results.py" collect "$evidence" --tuple "linux-$2-$3"
+python3 -I "$GPU_SCRIPT_DIR/gpu_hand_results.py" collect "$evidence" --variant "linux-$2-$3"
 echo 'CPU/GPU detector parity, provider profiles and the webcam and text checks passed for all candidate formats'

@@ -14,6 +14,9 @@ import 'package:omni_accelerant/src/camera/local_camera_api.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
+import 'package:omni_accelerant/src/rust/frb_generated.dart';
+
+import 'support/fake_detector_labels.dart';
 
 class _Frame extends CameraFrame {
   const _Frame() : super(640, 480);
@@ -85,7 +88,7 @@ class _FrameBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   }) {
     final answer = Completer<InferenceProbe>();
     frames.add(answer);
@@ -104,7 +107,7 @@ class _FrameBackend implements InferenceBackend {
   @override
   Future<InferenceProbe> detect(
     Uint8List image, {
-    double threshold = 0.4,
+    required double threshold,
   }) async => const InferenceProbe.refused('unused', '');
 
   @override
@@ -167,12 +170,15 @@ List<String> _drawn(WidgetTester tester) => tester
     .toList();
 
 Widget _host(Widget child) => MaterialApp(
+  locale: const Locale('en'),
   localizationsDelegates: AppLocalizations.localizationsDelegates,
   supportedLocales: AppLocalizations.supportedLocales,
   home: Scaffold(body: SingleChildScrollView(child: child)),
 );
 
 void main() {
+  setUpAll(() => RustLib.initMock(api: FakeDetectorLabelsApi()));
+
   testWidgets(
     'a recording splits a frame into the grab, the worker\'s steps and the way back',
     (tester) async {
@@ -274,6 +280,7 @@ void main() {
       await tester.pump();
       expect(camera.opened, [null]);
       expect(backend.frames, hasLength(1));
+      expect(backend.thresholds.single, fakeStartScore);
       await tester.pump();
       expect(
         backend.frames,
@@ -315,7 +322,7 @@ void main() {
     'the class filter and the threshold apply to the next frame (TP-W5.2)',
     (tester) async {
       final backend = _FrameBackend();
-      final settings = DetectionSettings(scoreThreshold: 0.4);
+      final settings = DetectionSettings(scoreThreshold: 0.25);
       await tester.pumpWidget(
         _host(
           CameraDetectionView(

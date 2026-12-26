@@ -42,9 +42,10 @@ Each of these holds the Android build together. Change one only with a green And
 ### Android SDK components pinned to the image
 
 The image's SDK is read-only, so Gradle cannot install a missing component and stops with
-`The SDK directory is not writable`. The `extra` block in `android/build.gradle.kts` pins compile SDK, build tools, NDK and
-CMake to what the image carries, for our modules and the plugins'. It must stand above the `evaluationDependsOn(":app")`
-block.
+`The SDK directory is not writable`. `android/build.gradle.kts` therefore applies the hub's
+[`image-sdk.gradle`](../../third_party/ANTfrastructure/docs/addon-images.md#an-app-builds-on-the-images-sdk-parts).
+It puts our modules and the plugins' on the compile SDK, build tools, NDK and CMake the image ships, and gives
+`kataglyphisAbi` and `kataglyphisCmake` their values. The line must stand above the `evaluationDependsOn(":app")` block.
 
 ### The Android GStreamer SDK comes from the image
 
@@ -96,6 +97,10 @@ flutter run --web-header=Cross-Origin-Opener-Policy=same-origin \
   --web-header=Cross-Origin-Embedder-Policy=require-corp
 ```
 
+This build has no detection, no Chat, no agent and no ESP32 link. They need OxidANT's modules in `web/vision/`,
+`web/text/` and `web/esp32/`. `omni_web_app_build` (`scripts/linux/lib/web-app-build.sh`) builds those too. The web lane
+runs it.
+
 Why the dated nightly and the headers: [The web build](web-build.md).
 
 ## When the image is at fault
@@ -134,6 +139,7 @@ takes it from there. Its `README` names the commit. Re-sync from upstream, then 
 - Release and profile builds unwind a Rust panic (`CARGO_PROFILE_<NAME>_PANIC=unwind`), so Dart gets an exception
   instead of a dead process.
 - `CARGOKIT_PREBUILT_DIR` takes a finished library and skips Cargo. The Windows arm64 lane uses it.
+- `CARGOKIT_EXTRA_ENV` hands more variables to Cargo. `rust_builder` names a GPU package's device with it.
 - `rust_builder/cargokit/gradle/plugin.gradle` reads the build directory through `project.layout`.
 - It keeps only the major of a compile SDK such as `android-37.0`.
 - `rust_builder/cargokit/build_pod.sh` is POSIX `sh`. The podspecs run it with `sh`.

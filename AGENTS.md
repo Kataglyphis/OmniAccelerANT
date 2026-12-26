@@ -34,7 +34,7 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
 | An error message from a lane: symptom, cause, fix | [failure-modes.md](third_party/ANTfrastructure/docs/failure-modes.md) |
 | Linux containers, WSL containers, an empty bind mount | [linux-build-basics.md](third_party/ANTfrastructure/docs/linux-build-basics.md), [linux-containers-on-windows.md](third_party/ANTfrastructure/docs/linux-containers-on-windows.md#an-empty-mount-is-not-a-missing-drive) |
 | Lanes, `[ci <lane>]` tokens, releases, docs sites | [branch-and-release-strategy.md](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), [docs-sites.md](third_party/ANTfrastructure/docs/docs-sites.md) |
-| Background jobs | [hub § no ghosts](third_party/ANTfrastructure/AGENTS.md#background-jobs-and-test-processes-no-ghosts) |
+| Background jobs | [hub § B11](third_party/ANTfrastructure/docs/linux-host-setup.md#b11-background-jobs-and-test-processes) |
 | Dependency upgrades | [dependency-updates.md](third_party/ANTfrastructure/docs/dependency-updates.md) |
 
 ## 3. Critical invariant: submodule pins
@@ -78,7 +78,7 @@ App and Rust core:
 Packages and licences ([licences.md](docs/source/licences.md#what-each-package-must-carry)):
 
 - Regenerate `assets/licenses/` with `scripts/licenses/generate-third-party-licenses.py --write` after a
-  lockfile, gitlink or native-table change; a new shipped native file needs its original text.
+  lockfile, gitlink or native-table change; a new shipped native file needs a row there.
 - Check each finished package for the complete project licence and the ORT wheel's texts, matched by hash.
 - Ship only the image's chain ORT; never copy one in by hand. A G6 census that calls `liboxidant.so` or
   `oxidant.dll` `UNPROVEN` or `STALE` means an old hub pin: move the pin, never OxidANT
@@ -113,7 +113,7 @@ Image, toolchains and Windows ([platforms.md](docs/source/platforms.md#build-pit
 
 - Fix an image gap in the image. Never bring back a workaround, `--gcc-toolchain` or a
   `GSTREAMER_ROOT_ANDROID` probe.
-- Pin Android SDK components to the image in `android/build.gradle.kts`; the APK is arm64-v8a only.
+- Take Android SDK versions from the hub's `image-sdk.gradle`; the APK is arm64-v8a only.
 - Build `liboxidant` with OxidANT's rustup toolchain, never a floating `stable`; keep Cargokit's local
   patches when you bump it.
 - Keep the Rust manifest path counted from the resolved plugin dir on Linux and the unresolved one on Windows.
@@ -143,7 +143,6 @@ Run every check locally first, in the family image
 | Native Linux lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1` (`-Arch arm64` needs QEMU) | CI image |
 | Any command with both sccache levels, on Linux ([standard](third_party/ANTfrastructure/docs/sccache-standard.md); a host run is refused) | `bash scripts/linux/run-in-container.sh <command>` | CI image |
 | Android or web lane | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -Lane android` (or `-Lane web`) | CI image |
-| Check a lane against its workflow | `pwsh scripts/windows/Invoke-LinuxLane.ps1 -CheckParity` | host |
 | Dart gate alone | `pwsh scripts/windows/Invoke-DartChecks.ps1` | CI image |
 | Windows build | `scripts/windows/Build-Windows.ps1`, in `:winamd64` ([windows-builds.md](docs/source/windows-builds.md#build-in-the-container)) | Windows image |
 | Run a Windows build | `.\scripts\windows\Start-Windows.ps1 -Configuration x64-ClangCL-Windows-Release` | Windows host |

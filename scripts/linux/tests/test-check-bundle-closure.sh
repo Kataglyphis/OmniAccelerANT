@@ -38,6 +38,10 @@ _gate_rc() { KATAGLYPHIS_ORT_PROVIDER='' t_rc bash "${GATE}" --arch x64 --bundle
 _ref="${_work}/ref"
 _elf "${_ref}/lib/libonnxruntime.so.1" "" "" "${CHAIN_SRC}" OrtGetApiBase
 
+t_case "glibc's libraries are the host's or the loader's, by the hub's list"
+_glibc_is_system() { local name; for name in "${GLIBC_SONAMES[@]}" libc.so.6 libmvec.so.1; do is_system_soname "${name}" || { echo "${name}"; return 1; }; done; }
+t_assert_ok _glibc_is_system
+
 t_case "the chain ORT beside its importer passes; G6 ran and said so"
 _green="$(_bundle green)"
 cp "${_ref}/lib/libonnxruntime.so.1" "${_green}/lib/"
@@ -87,11 +91,17 @@ chmod +x "${_work}/stub/grep"
 t_assert_eq 1 "$(PATH="${_work}/stub:${PATH}" _gate_rc "${_plain}")" "read error = census, which finds nothing"
 
 t_case "a hub without G6 is a failure that names the hub doc, never a skip"
-mkdir -p "${_work}/old-hub/linux/scripts/lib"
+mkdir -p "${_work}/old-hub/linux/scripts/lib" "${_work}/old-hub/linux/scripts/06-packaging"
+cp "${ANTFRASTRUCTURE_DIR}/linux/scripts/06-packaging/"glibc-sonames.* "${_work}/old-hub/linux/scripts/06-packaging/"
 printf 'require_container_run() { :; }\n' > "${_work}/old-hub/linux/scripts/lib/container-guard.sh"
 t_assert_eq 1 "$(ANTFRASTRUCTURE_DIR="${_work}/old-hub" _gate_rc "${_green}")" "old hub"
 t_assert_contains "$(ANTFRASTRUCTURE_DIR="${_work}/old-hub" _gate "${_green}")" \
   "third_party/ANTfrastructure/docs/onnxruntime-single-source.md" "the pointer resolves from this repo"
+
+t_case "without the hub's list of glibc's libraries the gate stops, or it would ask for a bundled glibc"
+t_assert_eq 0 "$(ANTFRASTRUCTURE_DIR="${_work}/old-hub" _gate_rc "${_plain}")" "the same hub with the list"
+rm "${_work}/old-hub/linux/scripts/06-packaging/glibc-sonames.txt"
+t_assert_eq 1 "$(ANTFRASTRUCTURE_DIR="${_work}/old-hub" _gate_rc "${_plain}")" "no list"
 
 t_case "an AMD bundle: the plugin module has no run path, so G6 resolves its ORT import on the launcher's library path"
 _amd="$(_bundle amd)"

@@ -5,9 +5,15 @@ driver is `scripts/windows/Invoke-LinuxLane.ps1`; AGENTS.md § 5 holds its comma
 
 ## How a lane runs
 
-- **Same arguments as CI.** `Invoke-LinuxLane.ps1 -CheckParity` compares what it would send with the lane's workflow.
-  Change the driver and the workflow together, and keep the callers' `with:` blocks as flat `key: value` lines, which
-  is what the check reads.
+- **Same arguments as CI.** The driver runs what the lane's workflow file says. It reads `extra-args:` and `script:` of the
+  first container step and starts them through the hub's
+  [container runner](../../third_party/ANTfrastructure/docs/linux-containers-on-windows.md#the-powershell-runner). A
+  parameter such as `-BuildMode` replaces one value.
+- **It is no YAML parser.** Keep `extra-args:` on one line beside a folded `script: >-`, one matrix row, and a caller's
+  `with:` right after its `uses:`, as flat `key: value` lines without expressions. The container step takes no input beside
+  these two and the Android lane's `addon:`. The driver stops at anything else, and at a parameter that it does not know.
+- **No blank and no deeper line in the script.** YAML keeps the line break there, so in CI the command would end.
+- **Variables come from the job's `env:`,** then from the workflow's. Those of another step or job do not count.
 - **One lane at a time.** The driver refuses to start beside another Linux lane or a Windows build, and
   `Build-Windows-Container.ps1` refuses beside a Linux lane. `-Force` overrides both.
 - **Engine:** Rancher Desktop's `nerdctl` on Windows (`NERDCTL_EXE` overrides), `docker` in CI. A Linux host with a
@@ -96,14 +102,7 @@ pwsh -File scripts/windows/Invoke-DartChecks.ps1            # -SkipFormat, -Skip
 pwsh -File scripts/windows/Invoke-DartChecks.ps1 -Engine wslc   # in WSL 3's own engine, faster when warm
 ```
 
-On a Linux host with a rootless engine:
-
-```bash
-nerdctl run --rm --user 0:0 -e TAR_OPTIONS=--no-same-owner -v "$PWD:/workspace" -w /workspace \
-  --mount type=volume,source=oa-fastloop-pub,target=/pubcache -e PUB_CACHE=/pubcache \
-  ghcr.io/kataglyphis/kataglyphis_beschleuniger:latest \
-  bash -lc 'export PATH=/opt/flutter/bin:$PATH; git config --global --add safe.directory "*"; flutter test'
-```
+The first command also works on a Linux host. Under a rootless engine the runner starts it as root by itself.
 
 The tests take about half a minute once the cache is warm, `flutter analyze` two to six minutes. The first `wslc` run
 pulls the image into its own store, about 30 GB. It runs `linux/amd64` only.

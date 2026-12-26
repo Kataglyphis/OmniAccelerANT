@@ -49,8 +49,10 @@ proxy worker does not work with the WebGPU provider.
 
 - `lib/src/inference/inference_backend.dart` holds the interface, `plan()`, `load()` and `dispose()`, and the
   parsed provenance. `inference_backend_stub.dart` answers natively with the refusal `not-web`;
-  `inference_backend_web.dart` starts `web/inference/inference_worker.mjs` as a module worker. The Images page
-  imports them behind `if (dart.library.js_interop)`.
+  `inference_backend_web.dart` sends the steps of the browser. The Images page imports them behind
+  `if (dart.library.js_interop)`.
+- `inference_worker_web.dart` starts `web/inference/inference_worker.mjs` as a module worker and gives each answer
+  to its step. The detector and the text engine both talk through it.
 - Dart and the worker exchange JSON strings, so dart2js and dart2wasm pass the same plain values. A step is
   `{"id", "op": "plan" | "load"}`; the answer is `{"id", "ok", "provenance", "error": {"code", "message"}}`.
   The hub's loader check speaks the same protocol (`--worker`).
@@ -60,7 +62,8 @@ proxy worker does not work with the WebGPU provider.
   worker, and a failed load may be retried.
 - A worker whose script or import fails answers `worker-failed`, a step without an answer in five minutes
   `timeout`. The next step after `worker-failed` starts a new worker.
-- Each answer goes to the console as `omni-inference <JSON>`, for the hand protocol.
+- Each answer goes to the console as `omni-inference <JSON>`, for the hand protocol. The text model's plan and load go
+  there as `omni-text <JSON>`.
 - `detect` carries the image file beside the JSON, as `{request, image}` with the bytes as an `ArrayBuffer`
   (copied, not transferred: under dart2js the page's `Uint8List` shares that buffer and still shows the image).
   The worker decodes the file with `createImageBitmap` (no premultiplied alpha, no colour conversion) and an
@@ -80,6 +83,10 @@ proxy worker does not work with the WebGPU provider.
   class filter offers the worker's `classNames` and filters the answer; its threshold goes with each frame.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
+- Every camera and the Images page start at OxidANT's `DEFAULT_SCORE_THRESHOLD` (`start_score.dart`). Natively the Rust
+  core names it. A browser may run without the core, so `omni_web_app_build` writes the number into the app as
+  `OMNI_START_SCORE`. The worker has no number of its own. A build without that number, open without the core, leaves no
+  box out.
 - `omni_web_app_build` builds `web/vision/` with `third_party/OxidANT/scripts/linux/vision-core-web.sh`, which also checks
   ModelANT's contract on the wasm module in node against the native results. It builds `web/text/` the same way with
   `third_party/OxidANT/scripts/linux/text-web.sh`, which checks the tokenizer's prompt ids against native and GenAI.
@@ -90,10 +97,13 @@ proxy worker does not work with the WebGPU provider.
   `{id, done: false, progress: {bytes, total}}` on the way. `generate` `{id, op, messages, tools, options}` streams
   `{id, token, text, done: false}` per token and ends with `{id, ok, done: true, provenance, ms, stop_reason}` and the
   token counts. `cancel` `{target}` ends that generate after its current token, with `stop_reason: cancelled`.
+- A `generate` with an `endpoint` `{url, model, apiKey}` asks that server and needs no loaded model. Its pieces carry
+  no `token`. Its end says `answered_by: endpoint`
+  ([ai-playground.md](ai-playground.md#an-endpoint-in-the-browser)).
 - The text model picks its build itself: WebGPU only when a real adapter answers, the CPU build otherwise, and a
   software adapter such as SwiftShader counts as none. *Advanced* may ask for WebGPU or the CPU. The playground's
   text engine (`lib/src/inference/text_engine*.dart`) starts a worker of its own, so a new choice gets a new
-  worker and the Images page keeps its build.
+  worker and the Images page keeps its build. A server's answers come through a third one.
 
 ### Where each piece lives
 
@@ -187,8 +197,8 @@ message small under it. *Try an example* detects in a photo of two cats, so nobo
 
 In the native apps the same route is `NativeImageDetectionPage`: a picture chosen in the system's file dialog
 (ANThology's `FileActions.pickFile`, GTK on Linux, `IFileOpenDialog` on Windows, the document picker on Android), decoded
-by the engine and detected by the Rust core's `detectRgbaOn` with every class, boxes at 0.4 or more. Android detects with
-the APK's own model and offers no device choice.
+by the engine and detected by the Rust core's `detectRgbaOn` with every class, from the start score up. Android detects
+with the APK's own model and offers no device choice.
 
 ### Flutter web
 
@@ -383,6 +393,12 @@ half-uploaded build and a full one. Safari needs a check by hand.
 - The endpoint's tool calls: `scripts/linux/tests/test-endpoint-tool-calls.sh` replays the hub's
   `third_party/ANTfrastructure/shared/contracts/openai-tool-calls.json` through `endpoint-generate.mjs` in node. It covers the request body, whole
   answers and streams. A reader that drops, merges or reorders a call fails it.
+- The Chat's endpoint: `scripts/linux/tests/test-web-endpoint-stream.js <app dir>` runs the built app's worker in
+  Chrome against a fake server on another origin. The loop's wasm may come only with the first answer. Thirty words
+  must arrive as the body streams. A stop after five ends the answer and closes the request. One before the wasm came
+  sends none, for Chat and Agent alike. Thinking stays apart, and a server may answer whole. A 503 keeps its name and
+  the server's words. A tool call alone and a missing wasm have their own. The server must get the messages and the
+  token limit as the page sent them.
 - **Detector parity**: DEIM on `two_cats.jpg` in each ORT build, against the native ORT CPU run, with the
   tolerances of the hub's `compare_detector_parity.py`, run CPU, GPU, then GPU again. The old rule holds too:
   at least two cats at 0.4 or more.

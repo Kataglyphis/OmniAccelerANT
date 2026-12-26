@@ -25,7 +25,10 @@ BeforeAll {
     function Assert-PackagerLicenseWiring([string] $Relative, [string] $Notice, [string] $OrtSource, [string] $OrtText) {
         $ast = Get-SiblingScriptAst $Relative
         $plan = @(Get-TestAstCommands -Ast $ast -Name 'New-AppInstallerPlan')
-        Get-CommandTextCount $plan -Contains "-Notice '$Notice'", '-RepoRoot $repoRoot' | Should -Be 1
+        Get-CommandTextCount $plan -Contains "-LicenseFile (Join-Path `$repoRoot 'LICENSE')" | Should -Be 1
+        $folder = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppFolderLicense')
+        Get-CommandTextCount $folder -Contains "-Notice '$Notice'", '-RepoRoot $repoRoot' | Should -Be 1
+        Test-CommandAfter $plan[0] $folder[0] | Should -Be $true
         # The plan lists the folder's texts, so ONNX Runtime's are there and proved before it.
         $source = @(Get-TestAstCommands -Ast $ast -Name $OrtSource)
         Get-CommandTextCount $source -Contains $OrtText | Should -Be 1
@@ -33,7 +36,7 @@ BeforeAll {
         Get-ScriptCommandCount $ast 'Copy-OrtWheelLicenses' | Should -Be ([int]($OrtSource -eq 'Copy-OrtWheelLicenses'))
         $checks = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppInstallerLicense')
         foreach ($installer in 'Msi', 'Msix') {
-            $built = @(Get-TestAstCommands -Ast $ast -Name "New-App$installer")
+            $built = @(Get-TestAstCommands -Ast $ast -Name @{ Msi = 'New-AppMsi'; Msix = 'New-ReleaseMsix' }[$installer])
             $check = @($checks | Where-Object { $_.Extent.Text -ceq "Assert-AppInstallerLicense -Plan `$plan -Path `$plan.$installer" })
             "$($built.Count) $($check.Count)" | Should -Be '1 1'
             Test-CommandAfter $check[0] $built[0] | Should -Be $true
@@ -149,7 +152,7 @@ Describe 'Installer shared Windows checks' {
     }
 
     It 'signs with the pinned certificate only, and with none when the build has no secret' {
-        Import-BuildModule @('WindowsMsix.Signing', 'WindowsAppInstallers.Common')
+        Import-BuildModule @('WindowsMsix.Signing', 'WindowsReleaseSigning.Common')
         foreach ($name in 'lasting', 'other') { $null = New-TestSigningCertificate -Subject 'CN=Pub' -PfxPath "$TestDrive/$name.pfx" -CerPath "$TestDrive/$name.cer" -Password (ConvertTo-SecureString 'fixture' -AsPlainText -Force) }
         $before = $env:WINDOWS_SIGNING_PFX_BASE64, $env:MSIX_PFX_PASSWORD, $env:GITHUB_REF
         try {
@@ -185,14 +188,36 @@ Describe 'Installer shared Windows checks' {
         Get-ScriptCommandCount $module 'Get-MsixArchiveInfo' | Should -Be 1
     }
 
-    It 'uses the shared directory reset for MSIX signing and staging' {
-        Import-BuildModule 'WindowsAppInstallers.Common'
-        $source = & (Get-Module WindowsAppInstallers.Common) { (Get-Command Initialize-BuildDirectory -ErrorAction Stop).Source }
-        $source | Should -Be 'WindowsScripts.Shared'
-        $modulePath = if ($env:OMNI_APP_INSTALLERS_SOURCE) { $env:OMNI_APP_INSTALLERS_SOURCE } else { Join-Path $PSScriptRoot '..\modules\WindowsAppInstallers.Common.psm1' }
-        $ast = Get-TestScriptAst -ScriptPath $modulePath
-        $calls = @(Get-TestAstCommands -Ast $ast -Name 'Initialize-BuildDirectory' | Where-Object { $_.Extent.Text -match 'stage' })
-        Assert-TestAstCommand -Command $calls -Text 'Initialize-BuildDirectory -Path @($signing, $stage) -Empty'
+    It 'hands the lasting certificate to the hub''s MSIX step, and a caller''s own first' {
+        Import-BuildModule @('WindowsScripts.Shared', 'WindowsMsix.Signing', 'WindowsAppFolder.Common', 'WindowsReleaseSigning.Common')
+        $script:handed = @()
+        Mock -ModuleName WindowsReleaseSigning.Common New-AppMsix { $script:handed += ($Pfx -split '[\\/]')[-1] }
+        Mock -ModuleName WindowsReleaseSigning.Common Save-ReleaseSigningPfx { $script:secret }
+        $plan = [pscustomobject]@{ WorkDir = "$TestDrive/work"; Msix = "$TestDrive/lasting-app.msix" }
+        $msix = @{ ManifestTemplate = 'm'; LogoPath = 'l'; Version = '1.2.3.0'; Publisher = 'CN=Pub' }
+        $cer = "$TestDrive/lasting-app-testcert.cer"
+        $script:secret = $false
+        New-ReleaseMsix -Context @{} -Plan $plan -Msix $msix
+        $script:secret = $true
+        New-ReleaseMsix -Context @{} -Plan $plan -Msix $msix -Pfx 'own.pfx'
+        Test-Path -LiteralPath $cer | Should -Be $false
+        New-ReleaseMsix -Context @{} -Plan $plan -Msix $msix
+        $script:handed | Should -Be @('', 'own.pfx', 'release.pfx')
+        Get-FileHash -LiteralPath $cer | ForEach-Object Hash | Should -Be (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot '../installer/release-certificate.cer')).Hash
+        Test-Path -LiteralPath "$TestDrive/work/release-signing" | Should -Be $false
+    }
+
+    It 'signs each packager''s MSI before anything checks it' {
+        foreach ($relative in 'Package-OmniAccelerANT.ps1', 'observant/Package-ObservANT.ps1') {
+            $ast = Get-SiblingScriptAst $relative
+            Get-ScriptCommandCount $ast 'New-AppMsix' | Should -Be 0
+            Get-ScriptCommandCount $ast 'New-ReleaseMsix' | Should -Be 1
+            $sign = @(Get-TestAstCommands -Ast $ast -Name 'Add-ReleaseMsiSignature')
+            $sign.Count | Should -Be 1
+            Test-CommandAfter $sign[0] @(Get-TestAstCommands -Ast $ast -Name 'New-AppMsi')[0] | Should -Be $true
+            $check = @(Get-TestAstCommands -Ast $ast -Name 'Assert-AppInstallerLicense' | Where-Object { $_.Extent.Text -match 'Msi$' })
+            Test-CommandAfter $check[0] $sign[0] | Should -Be $true
+        }
     }
 
     It 'checks every package of both packagers through one plan and the shared licence check (mutation)' {
@@ -210,7 +235,7 @@ Describe 'Installer shared Windows checks' {
 
     It 'gives the x64 host packager a real Python before its native-license gate (mutation)' {
         $yaml = [IO.File]::ReadAllText((Join-Path $PSScriptRoot '..\..\..\.github\workflows\windows-x64.yml'))
-        Test-TextOrder -Text $yaml -Marker 'uses: actions/setup-python@', 'Package-OmniAccelerANT.ps1 -AppDir $env:BUILD_DIR_RELEASE' | Should -Be $true
+        Test-TextOrder -Text $yaml -Marker '/setup-pinned-python@', 'Package-OmniAccelerANT.ps1 -AppDir $env:BUILD_DIR_RELEASE' | Should -Be $true
     }
 
     It 'checks GPU runtime and app bytes in both installers using their real package mappings' { Assert-GpuPackageByteCheck }

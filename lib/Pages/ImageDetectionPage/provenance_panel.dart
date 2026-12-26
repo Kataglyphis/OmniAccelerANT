@@ -28,6 +28,7 @@ String inferenceErrorText(AppLocalizations l10n, InferenceProbe probe) =>
       'no-bundle' ||
       'bad-manifest' => l10n.inferenceErrorNotStaged,
       'worker-failed' => l10n.inferenceErrorWorker,
+      'part-missing' => l10n.inferenceErrorPagePart,
       'model-missing' => l10n.inferenceErrorModelMissing,
       'model-hash-mismatch' => l10n.inferenceErrorModelHash,
       'timeout' => l10n.inferenceErrorTimeout,

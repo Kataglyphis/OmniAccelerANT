@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Shared by bundle-runtime-closure.sh and the bundle gates; sourced, never run.
+# shellcheck source=scripts/linux/lib/antfrastructure.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/antfrastructure.sh"
+antfrastructure_source linux/scripts/06-packaging/glibc-sonames.sh || return 1
+glibc_sonames GLIBC_SONAMES || return 1
 
 # What the .deb's Depends provide, only what every GTK desktop has; not libstdc++, whose GCC 16.2 build no distro ships.
 SYSTEM_SONAME_ALLOWLIST=(
-  'libc.so.6' 'libm.so.6'
-  'libpthread.so.0' 'libdl.so.2' 'librt.so.1'
-  'ld-linux*.so*'
-  # The rest of glibc: the bundled loader finds it through --library-path, never through a RUNPATH.
-  'libmvec.so.1' 'libresolv.so.2' 'libutil.so.1' 'libanl.so.1' 'libnss_*.so.2'
+  # The bundled loader finds glibc through --library-path, never through a RUNPATH.
+  "${GLIBC_SONAMES[@]}"
   'libglib-2.0.so.0' 'libgobject-2.0.so.0' 'libgio-2.0.so.0'
   'libgmodule-2.0.so.0' 'libgthread-2.0.so.0' 'libz.so.1'
   'libgtk-3.so.0' 'libgdk-3.so.0' 'libatk-1.0.so.0'
@@ -106,16 +107,22 @@ is_gpu_ort_file() {
   return 1
 }
 
+# gst_bundle <step> <arg>...: the hub's script that puts the image's GStreamer into a bundle.
+gst_bundle() {
+  local bundler
+  bundler="$(antfrastructure_path linux/scripts/06-packaging/gstreamer-bundle.sh)" || return 1
+  bash "$bundler" "$@"
+}
+
 # gst_copy_bundle_plugins <dest> <copy-arg>... -- <plugin>...: the hub copies them and fails on a missing required one.
 gst_copy_bundle_plugins() {
-  local dest="$1" copier
+  local dest="$1"
   local -a args=()
   shift
   while [[ "$1" != -- ]]; do args+=("$1"); shift; done
   shift
   while (($#)); do args+=(--plugin "$1"); shift; done
-  copier="$(antfrastructure_path linux/scripts/06-packaging/gstreamer-bundle.sh)" || return 1
-  bash "$copier" copy --dest "$dest" "${args[@]}"
+  gst_bundle copy --dest "$dest" "${args[@]}"
 }
 
 # bundle_lib_files <lib-dir>: its shared objects without glibc, which the loader takes from --library-path byte for byte.

@@ -27,7 +27,7 @@ class _Worker implements InferenceBackend {
   @override
   Future<InferenceProbe> detectFrame(
     CameraFrame frame, {
-    double threshold = 0.4,
+    required double threshold,
   }) async {
     thresholds.add(threshold);
     return InferenceProbe(
@@ -68,7 +68,7 @@ class _Worker implements InferenceBackend {
   @override
   Future<InferenceProbe> detect(
     Uint8List image, {
-    double threshold = 0.4,
+    required double threshold,
   }) async => const InferenceProbe();
 
   @override
@@ -97,7 +97,9 @@ void main() {
     'the browser camera on the Stream page filters by class and threshold',
     (WidgetTester tester) async {
       final _Worker worker = _Worker();
-      final DetectionSettings settings = DetectionSettings(scoreThreshold: 0.4);
+      final DetectionSettings settings = DetectionSettings(
+        scoreThreshold: 0.25,
+      );
       await tester.pumpWidget(
         MaterialApp(
           builder: anthologyMaterialBuilder,

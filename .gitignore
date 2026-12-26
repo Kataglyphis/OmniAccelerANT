@@ -128,9 +128,6 @@ docs/build/*
 # A build artefact - edit the overlay, never this.
 .opencode/agents/
 
-# The frontend performance baseline CI restores from its cache.
-/.perf-baseline/
-
 # Fetched and checked: bash third_party/ANTfrastructure/linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh .
 web/sqlite3.wasm
 # Built by omni_web_app_build from OxidANT's vision_core_web.

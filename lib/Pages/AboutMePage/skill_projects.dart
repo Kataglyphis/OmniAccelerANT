@@ -1,5 +1,4 @@
 import 'package:anthology/Url/browser_helper.dart';
-import 'package:anthology/Url/external_link_config.dart';
 import 'package:anthology/Widgets/skill_chip.dart';
 
 /// The Kataglyphis repositories that show a skill in use, by the skill's name without the remark in brackets.
@@ -35,11 +34,8 @@ List<SkillProject> skillProjects(String skill) => <SkillProject>[
       in kSkillRepositories[skill.split(' (').first] ?? const <String>[])
     SkillProject(
       name: repository,
-      onOpen: () => BrowserHelper.launchInBrowser(
-        ExternalLinkConfig(
-          host: 'github.com',
-          path: '/Kataglyphis/$repository',
-        ),
+      onOpen: () => BrowserHelper.open(
+        Uri.https('github.com', '/Kataglyphis/$repository'),
       ),
     ),
 ];

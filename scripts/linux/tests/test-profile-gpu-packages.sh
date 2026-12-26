@@ -9,15 +9,16 @@ hub=${ANTFRASTRUCTURE_DIR:-"$root/third_party/ANTfrastructure"}
 oxidant=${OXIDANT_DIR:-"$root/third_party/OxidANT"}
 fixture_workdir
 repo="$work/repo"
-mkdir -p "$repo/scripts/linux/lib" "$repo/third_party/ANTfrastructure/shared/python" \
+mkdir -p "$repo/scripts/linux/lib" "$repo/third_party/ANTfrastructure/shared/"{python,contracts} \
   "$repo/third_party/ANTfrastructure/linux/scripts/lib" "$repo/third_party/OxidANT/resources/models" \
   "$repo/third_party/OxidANT/crates/inference/tests/fixtures" "$work/bin" "$work/packages" "$work/runner"
 cp "$root/scripts/linux/profile-gpu-candidate.sh" "$root/scripts/linux/profile-gpu-packages.sh" "$repo/scripts/linux/"
 cp "$root/scripts/linux/preflight-profile-packages.py" "$root/scripts/linux/gpu_hand_results.py" "$repo/scripts/linux/"
-cp "$root/scripts/linux/lib/verify-onnx-loader-trace.sh" "$root/scripts/linux/lib/gpu-script-common.sh" "$repo/scripts/linux/lib/"
-cp "$hub/shared/python/verify_ort_profile.py" "$hub/shared/python/compare_detector_parity.py" \
-  "$hub/shared/python/gpu_artifact_receipt.py" "$hub/shared/python/verify_locked_files.py" "$repo/third_party/ANTfrastructure/shared/python/"
-cp "$hub/linux/scripts/lib/fetch-data-lock.py" "$hub/linux/scripts/lib/gpu-profile-env.sh" "$hub/linux/scripts/lib/tiny-genai-model.py" \
+cp "$root/scripts/linux/lib/gpu-script-common.sh" "$repo/scripts/linux/lib/"
+cp "$hub/shared/python/"{verify_ort_profile,verify_ort_loader_trace,compare_detector_parity,gpu_artifact_receipt,gpu_variants,verify_locked_files}.py \
+  "$repo/third_party/ANTfrastructure/shared/python/"
+cp "$hub/shared/contracts/gpu-variants.json" "$repo/third_party/ANTfrastructure/shared/contracts/"
+cp "$hub/linux/scripts/lib/"{fetch-data-lock.py,gpu-profile-env.sh,gpu-variants.sh,tiny-genai-model.py} \
   "$hub/linux/scripts/lib/log-bootstrap.sh" "$repo/third_party/ANTfrastructure/linux/scripts/lib/"
 cp "$oxidant/crates/inference/tests/fixtures/two_cats.jpg" "$repo/third_party/OxidANT/crates/inference/tests/fixtures/"
 fixture_xvfb_stub "$work/bin"
@@ -163,8 +164,10 @@ EOF
   case "$device" in cuda) EXPECTED_PROVIDER=CUDAExecutionProvider ;; migraphx) EXPECTED_PROVIDER=MIGraphX ;; esac
   export EXPECTED_PROVIDER EXPECTED_DEVICE="$device"
   : > "$SEEN"
+  # The hand command hands over an empty folder; the other runs here name one that is not there yet.
   evidence="$work/evidence-$vendor-$arch"
-  PROFILE_EVIDENCE_DIR="$evidence" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
+  mkdir "$evidence"
+  GPU_EVIDENCE_DIR="$evidence" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
   scratch=("$work/runner"/omni-gpu-packages.*)
   [[ ${#scratch[@]} -eq 0 ]] || { echo 'Successful profile retained scratch' >&2; exit 1; }
   for format in tar deb appimage; do
@@ -174,7 +177,7 @@ EOF
       }
     done
   done
-  fixture_refuses_quiet 'Preflight failure was accepted' env GPU_FAKE_PREFLIGHT_FAIL=create PROFILE_EVIDENCE_DIR="$work/failed-evidence-$vendor-$arch" \
+  fixture_refuses_quiet 'Preflight failure was accepted' env GPU_FAKE_PREFLIGHT_FAIL=create GPU_EVIDENCE_DIR="$work/failed-evidence-$vendor-$arch" \
     bash "$check" "$work/packages" "$vendor" "$arch" "$device"
   scratch=("$work/runner"/omni-gpu-packages.*)
   [[ ${#scratch[@]} -eq 0 && -f "$evidence/tar/cpu-1.json" ]] || {
@@ -199,7 +202,7 @@ EOF
   done
   [[ $(sort -u "$TIMEOUTS_SEEN") == 2700 ]] || { echo 'Launch timeout is not the 2700 s cold-compile budget' >&2; exit 1; }
   : > "$TIMEOUTS_SEEN"
-  PROFILE_GPU_TIMEOUT=1234 PROFILE_EVIDENCE_DIR="$work/knob-evidence-$vendor-$arch" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
+  PROFILE_GPU_TIMEOUT=1234 GPU_EVIDENCE_DIR="$work/knob-evidence-$vendor-$arch" bash "$check" "$work/packages" "$vendor" "$arch" "$device" >/dev/null
   [[ $(sort -u "$TIMEOUTS_SEEN") == 1234 ]] || { echo 'PROFILE_GPU_TIMEOUT does not reach the launch' >&2; exit 1; }
   : > "$TIMEOUTS_SEEN"
   rm "$work/tar-root/$variant-bundle/lib/libonnxruntime.so"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Makes the Flutter bundle relocatable. See docs/source/camera-streaming.md § Relocatable Linux bundles
+# Makes the Flutter bundle relocatable. See docs/source/camera-native.md § Relocatable Linux bundles
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -162,7 +162,7 @@ for file in "$BUNDLE_DIR"/*; do
   is_system_soname "$(basename "$file")" && continue
   loader_args=(--beside)
   if [[ -n "$GPU_RUNTIME_KIND" ]]; then loader_args+=(--external-library-path); fi
-  # Flutter's own _Unwind_* cannot catch ROCm's internal exceptions: docs/source/camera-streaming.md
+  # Flutter's own _Unwind_* cannot catch ROCm's internal exceptions: docs/source/camera-native.md § Linux GPU build selection
   if [[ "$GPU_RUNTIME_KIND" == migraphx ]]; then loader_args+=(--gcc-unwinder); fi
   bash "$(antfrastructure_path linux/scripts/06-packaging/bundle-loader.sh)" "${loader_args[@]}" "$BUNDLE_DIR" "$bundle_lib" "$(basename "$file")"
 done

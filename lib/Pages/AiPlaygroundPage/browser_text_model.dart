@@ -11,13 +11,15 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 /// Where the browser's text model stands; it is fetched only after the visitor asks for it.
 enum BrowserModelState { unplanned, planning, planned, loading, loaded, failed }
 
-/// The browser's local text model for the playground: planned on sight, loaded on click, one ORT build per worker.
+/// The browser's local text model for the playground: planned on sight, loaded on click, one ORT build per worker. A
+/// server's answers come through a worker of their own, so another device or model leaves them running.
 class BrowserTextModel extends ChangeNotifier {
   BrowserTextModel({TextEngine Function()? createEngine})
     : _createEngine = createEngine ?? engine.createTextEngine;
 
   final TextEngine Function() _createEngine;
   TextEngine? _engine;
+  TextEngine? _serverEngine;
   BrowserTextBackend backend = BrowserTextBackend.auto;
 
   /// The manifest name of the model to plan and load; [browserTextModels] lists the site's.
@@ -31,6 +33,7 @@ class BrowserTextModel extends ChangeNotifier {
   bool _disposed = false;
 
   TextEngine get _worker => _engine ??= _createEngine();
+  TextEngine get _server => _serverEngine ??= _createEngine();
 
   bool get loaded => state == BrowserModelState.loaded;
 
@@ -100,29 +103,51 @@ class BrowserTextModel extends ChangeNotifier {
     unawaited(_plan());
   }
 
-  Stream<TextEvent> generate(List<TextMessage> messages, TextOptions options) =>
-      loaded
-      ? _worker.generate(messages, options)
-      : Stream<TextEvent>.value(
-          textEventOf({
-            'ok': false,
-            'error': {'code': 'not-loaded', 'message': 'load the model first'},
-          })!,
-        );
+  /// One chat answer, from [endpoint] when given and from the loaded model otherwise.
+  Stream<TextEvent> generate(
+    List<TextMessage> messages,
+    TextOptions options, {
+    TextEndpoint? endpoint,
+  }) {
+    if (endpoint != null) {
+      return _server.generate(messages, options, endpoint: endpoint);
+    }
+    if (loaded) return _worker.generate(messages, options);
+    return Stream<TextEvent>.value(
+      textEventOf({
+        'ok': false,
+        'error': {'code': 'not-loaded', 'message': 'load the model first'},
+      })!,
+    );
+  }
 
-  void cancel() => _engine?.cancel();
+  /// Ends the running chat answer, whoever gives it.
+  void cancel() {
+    _engine?.cancel();
+    _serverEngine?.cancel();
+  }
+
+  /// Ends the running agent run, whoever answers it.
+  void cancelAgent() {
+    _engine?.cancelAgent();
+    _serverEngine?.cancelAgent();
+  }
 
   /// OxidANT's agent loop in the worker, on [endpoint] when given and on the loaded model otherwise.
   Stream<AgentEventItem> runAgent(
     List<TextMessage> messages,
     List<TextTool> tools,
     AgentRunOptions options, {
-    AgentEndpoint? endpoint,
-  }) => endpoint != null || loaded
-      ? _worker.runAgent(messages, tools, options, endpoint: endpoint)
-      : Stream<AgentEventItem>.value(
-          agentFailedItem('model_load_failed', 'load the model first'),
-        );
+    TextEndpoint? endpoint,
+  }) {
+    if (endpoint != null) {
+      return _server.runAgent(messages, tools, options, endpoint: endpoint);
+    }
+    if (loaded) return _worker.runAgent(messages, tools, options);
+    return Stream<AgentEventItem>.value(
+      agentFailedItem('model_load_failed', 'load the model first'),
+    );
+  }
 
   void decideAgent(
     String decision,
@@ -130,13 +155,18 @@ class BrowserTextModel extends ChangeNotifier {
     String? reason,
     bool ok = false,
     String content = '',
-  }) => _engine?.decideAgent(
-    decision,
-    callId,
-    reason: reason,
-    ok: ok,
-    content: content,
-  );
+  }) {
+    // The one without a run ignores it.
+    for (final TextEngine? engine in <TextEngine?>[_engine, _serverEngine]) {
+      engine?.decideAgent(
+        decision,
+        callId,
+        reason: reason,
+        ok: ok,
+        content: content,
+      );
+    }
+  }
 
   void _settle(TextEngineReply reply, BrowserModelState success) {
     state = reply.ok ? success : BrowserModelState.failed;
@@ -153,6 +183,7 @@ class BrowserTextModel extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _engine?.dispose();
+    _serverEngine?.dispose();
     super.dispose();
   }
 }

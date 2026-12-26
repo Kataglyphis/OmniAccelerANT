@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/oxidant-ort-devices.cmake")
 
-# The same provider must configure both the plugin and its Rust runtime.
+# The provider this build is for; AMD's only where OxidANT says that it can.
 function(omni_linux_ort_device output oxidant_dir)
   set(_provider "$ENV{KATAGLYPHIS_ORT_PROVIDER}")
   if(_provider STREQUAL "")
@@ -30,71 +30,17 @@ function(omni_linux_ort_device output oxidant_dir)
       PARENT_SCOPE)
 endfunction()
 
-# The plugin and Rust must resolve the same chain runtime.
-function(omni_linux_ort_root provider)
-  if(provider STREQUAL "cpu")
-    return()
-  endif()
-  if(NOT DEFINED ENV{ORT_LIB_LOCATION} OR "$ENV{ORT_LIB_LOCATION}" STREQUAL "")
-    message(
-      FATAL_ERROR
-        "GPU builds require ORT_LIB_LOCATION to name their ONNX Runtime's lib directory: the GPU build for cuda, the CPU build for migraphx"
-    )
-  endif()
-  get_filename_component(_lib "$ENV{ORT_LIB_LOCATION}" REALPATH)
-  get_filename_component(_root "${_lib}" DIRECTORY)
-  if(NOT IS_DIRECTORY "${_lib}"
-     OR NOT EXISTS "${_lib}/libonnxruntime.so"
-     OR NOT EXISTS "${_root}/include/onnxruntime_cxx_api.h")
-    message(FATAL_ERROR "ORT_LIB_LOCATION must name a chain ONNX Runtime lib directory with matching headers")
-  endif()
-  if(DEFINED ONNXRUNTIME_ROOT
-     AND NOT
-         ONNXRUNTIME_ROOT
-         STREQUAL
-         "")
-    get_filename_component(_configured "${ONNXRUNTIME_ROOT}" REALPATH)
-    if(NOT
-       _configured
-       STREQUAL
-       _root)
-      message(FATAL_ERROR "ONNXRUNTIME_ROOT conflicts with the selected GPU ORT_LIB_LOCATION")
-    endif()
-  endif()
-  set(ONNXRUNTIME_ROOT
-      "${_root}"
-      CACHE PATH "ONNX Runtime prefix selected by OmniAccelerANT" FORCE)
-  set(ONNXRUNTIME_ROOT
-      "${_root}"
-      PARENT_SCOPE)
-endfunction()
-
-# The GPU modules a package of this provider carries beside ONNX Runtime; the hub names AMD's plugin module and its place in the image.
+# The GPU modules a package of this provider carries beside ONNX Runtime; AMD's needs the hub's ChainOnnxRuntime.cmake.
 function(
   omni_linux_ort_modules
   output
   provider
-  ort_lib_dir
-  hub_dir)
+  ort_lib_dir)
   set(_modules "")
   if(provider STREQUAL "cuda")
     set(_modules "${ort_lib_dir}/libonnxruntime_providers_shared.so" "${ort_lib_dir}/libonnxruntime_providers_cuda.so")
   elseif(provider STREQUAL "migraphx")
-    execute_process(
-      COMMAND bash -c [=[set -e; source "$1"; printf '%s/%s' "$(ort_amdgpu_ep_dir)" "${ORT_AMDGPU_EP_MODULE:?}"]=] _
-              "${hub_dir}/linux/scripts/06-packaging/ort-runtime-bundle.sh"
-      RESULT_VARIABLE _status
-      OUTPUT_VARIABLE _modules)
-    if(NOT
-       _status
-       STREQUAL
-       "0"
-       OR _modules STREQUAL "")
-      message(
-        FATAL_ERROR
-          "MIGraphX builds need the plugin module's name and place from ANTfrastructure's ort-runtime-bundle.sh under ${hub_dir}"
-      )
-    endif()
+    kataglyphis_amdgpu_ep_module(_modules)
   endif()
   set(${output}
       "${_modules}"

@@ -15,6 +15,8 @@ source "${script_dir}/../lib/bundle-runtime.sh"
 source "${script_dir}/../lib/cpu-floor.sh"
 # shellcheck source=scripts/linux/observant/lib/locked-model.sh
 source "${script_dir}/lib/locked-model.sh"
+# shellcheck source=scripts/linux/observant/lib/gst-plugins.sh
+source "${script_dir}/lib/gst-plugins.sh"
 # shellcheck source=scripts/linux/lib/web-app-build.sh
 source "${script_dir}/../lib/web-app-build.sh"
 # shellcheck source=scripts/linux/observant/lib/spacemit-plugin.sh
@@ -46,7 +48,7 @@ Usage, from the repository root inside the image:
   --out DIR        where the packages and the bundle tarball land (default: out/)
   --version X.Y.Z  package version (default: pubspec.yaml's, without +build)
 
-Details: docs/source/camera-streaming.md § ObservANT package.
+Details: docs/source/observant-packaging.md.
 EOF
 }
 
@@ -117,25 +119,14 @@ else
   mv "${bundle}/models/${model_name%.onnx}.LICENSE" "${bundle}/models/${model_name%.onnx}.NOTICE" "${bundle}/share/doc/${package}/"
 fi
 
-# The service's pipelines and webrtcsink's own; without debugutilsbad's errorignore its codec discovery finds none.
 gst_plugin_dir=/opt/gstreamer/lib/multiarch/gstreamer-1.0
-plugins=(coreelements app videoconvertscale videorate videofilter videotestsrc rawparse videoparsersbad debugutilsbad
-  jpeg png multifile video4linux2 rswebrtc rsrtp webrtc nice dtls srtp sctp rtpmanager rtp vpx isomp4)
 # H.264 is a second codec offer (VP8 alone streams to every browser); libcamerasrc sits beside the image's libcamera.
 gst_copy_args=(--plugin-dir "${gst_plugin_dir}" --plugin-dir "${LIBCAMERA_PREFIX:-/opt/libcamera}/lib/gstreamer-1.0"
   --optional openh264 --optional libcamera)
-gst_copy_bundle_plugins "${bundle}/lib/gstreamer-1.0" "${gst_copy_args[@]}" -- "${plugins[@]}"
+gst_copy_bundle_plugins "${bundle}/lib/gstreamer-1.0" "${gst_copy_args[@]}" -- "${OBSERVANT_GST_PLUGINS[@]}"
 
 # webrtcsink's codec discovery needs a registry built by the scanner, under the bundled loader too.
-scanner="$(find /opt/gstreamer -name gst-plugin-scanner -type f 2>/dev/null | head -1 || true)"
-[ -n "${scanner}" ] || { printf 'gst-plugin-scanner not found in the image\n' >&2; exit 1; }
-install -m 755 "${scanner}" "${bundle}/libexec/gst-plugin-scanner"
-cat > "${bundle}/libexec/gst-plugin-scanner-wrapper" <<WRAPPER
-#!/bin/sh
-here="\$(cd -- "\$(dirname -- "\$0")/.." && pwd)"
-exec "\$here/lib/${loader}" --library-path "\$here/lib" "\$here/libexec/gst-plugin-scanner" "\$@"
-WRAPPER
-chmod 755 "${bundle}/libexec/gst-plugin-scanner-wrapper"
+gst_bundle scanner --dest "${bundle}/libexec" --loader "lib/${loader}"
 
 # The chain ONNX Runtime only (owner rule 2026-09-23); G6 below proves the bytes.
 ort_dir="${ORT_LIB_LOCATION:-/usr/local/lib/onnxruntime-cpu/lib}"
@@ -151,15 +142,8 @@ omni_stage_spacemit_plugin "${bundle}"
 # The image's glibc is newer than Debian 13's or Raspberry Pi OS's, so the C runtime travels too.
 cp -L "/lib/${triplet}/${loader}" "${bundle}/lib/"
 
-# libsrtp2's NSS loads its softokn and freebl modules from beside libnss3, so they travel with it.
-nss_lib="$(ldd "${bundle}/lib/gstreamer-1.0/libgstsrtp.so" 2>/dev/null | awk '/libnss3/ {print $3}')"
-if [ -n "${nss_lib}" ]; then
-  for module in libsoftokn3.so libfreeblpriv3.so libfreebl3.so; do
-    if [ -e "$(dirname "${nss_lib}")/${module}" ]; then
-      cp -L "$(dirname "${nss_lib}")/${module}" "${bundle}/lib/"
-    fi
-  done
-fi
+# Before the closure, which cannot know the modules that libsrtp2's NSS opens at run time.
+gst_bundle nss --plugins "${bundle}/lib/gstreamer-1.0" --dest "${bundle}/lib"
 
 # Transitive closure, by ldd. libcamera stays the host's: its IPA and tuning must match the host kernel.
 bash "$(antfrastructure_path linux/scripts/06-packaging/elf-closure.sh)" --bundle "${bundle}" --lib-dir "${bundle}/lib" \
@@ -188,6 +172,9 @@ patchelf --set-rpath '$ORIGIN/../lib' "${bundle}/bin/kataglyphis_observant"
 bash "$(antfrastructure_path linux/scripts/06-packaging/check-ort-provenance.sh)" "${bundle}"
 stage_ort_wheel_licenses "${bundle}"
 
+# Never the host's plugins: they are built against another GStreamer. The unit's own GST_REGISTRY wins.
+gst_launch_env="$(gst_bundle env --root here --plugins lib/gstreamer-1.0 --registry "${package}/gst-registry.bin" \
+  --scanner libexec/gst-plugin-scanner-wrapper)"
 cat > "${bundle}/observant" <<LAUNCHER
 #!/bin/sh
 # Runs ObservANT with its own GStreamer, ONNX Runtime and C library, whatever the host ships.
@@ -196,13 +183,7 @@ here="\$(cd -- "\$(dirname -- "\$(readlink -f -- "\$0")")" && pwd)"
 case "\${1:-}" in
   --install|--uninstall) exec "\$here/libexec/observant-install" "\$@" ;;
 esac
-export GST_PLUGIN_PATH="\$here/lib/gstreamer-1.0"
-# Never the host's plugins: they are built against another GStreamer.
-export GST_PLUGIN_SYSTEM_PATH=""
-export GST_PLUGIN_SYSTEM_PATH_1_0=""
-export GST_PLUGIN_SCANNER="\$here/libexec/gst-plugin-scanner-wrapper"
-export GST_REGISTRY="\${GST_REGISTRY:-\${XDG_CACHE_HOME:-\$HOME/.cache}/${package}/gst-registry.bin}"
-mkdir -p "\$(dirname "\$GST_REGISTRY")"
+${gst_launch_env}
 export ORT_DYLIB_PATH="\${ORT_DYLIB_PATH:-\$here/lib/libonnxruntime.so.1}"
 export KATAGLYPHIS_WEB_ROOT="\${KATAGLYPHIS_WEB_ROOT:-\$here/web}"
 export KATAGLYPHIS_ONNX_MODEL="\${KATAGLYPHIS_ONNX_MODEL:-\$here/models/${model_name}}"

@@ -5,6 +5,172 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the GPU receipts use the hub's flow
+
+- `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
+  repositories: the matrix, the clean-host jobs, the command for a hand run, the receipt and the promotion.
+- One command checks a package on your GPU, on Linux and on Windows: `gpu_hand_run.py RUN VARIANT`
+  ([GPU receipts](docs/source/gpu-packages.md#gpu-receipts)). Our two commands and their five helpers are gone.
+- The hub's checks also replace our own of the GPU image and of the ONNX Runtime that a package loads.
+- The option for two calls in one run is `invocation-scope` now, not `caller-scope`. `verify-gpu` is gone: each
+  candidate has its receipts.
+- The hub runs the commands of our clean-host job with stand-ins, in place of our own test. The first job also asks
+  whether the pinned hub has what we call. Both lists are in `.github/gpu-packages.json`.
+- AMD under WSL works as in 2.3.0, now through the hub's command. The two rehearsal scripts start it too. Their
+  `--selection` is gone, because the variant names the package. `--copy-cuda` fetches the libraries for a first NVIDIA run
+  under WSL.
+
+### 2026-12-25 — a failed Renovate run leaves no token behind
+
+- `Invoke-Renovate.ps1` removes the file with GitHub's token also when the container cannot start.
+
+### 2026-12-25 — the packages name the source of their GNU and Mozilla code
+
+- For a library or crate under a GNU or Mozilla license, such as GStreamer, glibc and serialport, the inventory gives the
+  source of exactly the shipped version. Before, it gave the project's address. Its check fails without that address.
+- The app's licences page shows the source of every native library and crate.
+- The browser app names the source of its gstwebrtc-api at gst-plugins-rs 0.14.4, whose files the shipped source map holds.
+  Before, it named the main branch, which has changed since.
+
+### 2026-12-25 — native licences come from the hub's one catalogue
+
+- The name, licence, holders and texts of 48 native libraries come from ANTfrastructure's licence catalogue, which reads
+  the files of the shipped version. The native table gives only ids and file names, and 50 copied texts are gone.
+- The app's licences page names a library's copyright holders, and which part of it has which licence.
+- GStreamer, GLib, LAME, libnice, libpsl, libmicrodns, libv4l, PCRE2, glibc, WebRTC audio processing and AMD's provider
+  plugin now list the licences of their parts. ORC is BSD-2-Clause only, and libiconv LGPL-2.0-or-later.
+- The packages ship DirectML's two Microsoft texts. The web list takes four of its texts from the catalogue.
+
+### 2026-12-25 — the hub packs GStreamer and starts the local lanes
+
+- **The Raspberry Pi bundle carries the same GStreamer plugins as the ObservANT packages.** It lacked `srtp` and `rsrtp`,
+  which a stream needs, `rawparse`, which the Pi's camera needs, and the modules that NSS loads by itself.
+- Both Linux bundles of ObservANT take the plugins, the scanner, NSS and the launcher's variables from ANTfrastructure's
+  `gstreamer-bundle.sh`. A missing NSS module now stops the packaging. A host's `GST_PLUGIN_PATH_1_0`,
+  `GST_PLUGIN_SCANNER_1_0` and `GST_REGISTRY_1_0` no longer win over the bundle's own GStreamer.
+- ObservANT for Windows takes the VC++ runtime from Visual Studio's redist, no longer from the container's System32.
+- `Invoke-LinuxLane.ps1` runs what the lane's workflow file says, through ANTfrastructure's container runner, and stops at
+  whatever it cannot read there. The second list of arguments is gone, and `-CheckParity` with it.
+- The web lane runs without `--privileged`, as in CI. A parameter that the driver does not know or a lane has no flag for
+  is refused; an unknown one was ignored, and the whole lane started. `-Docs` is one of these for the web and Android lanes.
+- The licence table knows `libnsl.so.1`, which ANTfrastructure's launcher now brings with the bundled glibc. A test compares
+  the table with ANTfrastructure's list of glibc's libraries.
+- `Get-DetectorModelFile.ps1` reads the model lock through ANTfrastructure's `WindowsDataLock.Common`.
+
+### 2026-12-25 — both MSIs come from the family's one WiX source
+
+- The app and ObservANT are packed from ANTfrastructure's MSI source with its `WindowsAppFolder.Common`. What only
+  ObservANT has is in `scripts/windows/observant/observant-extras.wxi`. A new MSI replaces an installed copy as before.
+- `License.rtf` beside the program is made from `LICENSE`. Its words about the detection model moved to the model's entry
+  on the licences page.
+- `Test-MsiUpgrade.ps1` finds the released MSI with ANTfrastructure's `Get-ReleasedMsi`.
+
+### 2026-12-25 — the detector's benchmark takes its length from the hub
+
+- `quality-report.toml` reads the number of runs from `QUALITY_PERF_DETECTOR_RUNS`, which the hub's report sets from
+  `perf-host.json`. It is 30 as before, now for every repository.
+
+### 2026-12-25 — one proof for the chain's ONNX Runtime
+
+- The Linux build asks the hub's `ChainOnnxRuntime.cmake` whether ONNX Runtime and GenAI are the family's own build,
+  and where AMD's plugin module is. It carried its own copy of all three.
+- The proof is now a whole source path in the library, not only the folder. The image's libraries hold one.
+
+### 2026-12-25 — the APK takes its Android SDK from the hub
+
+- `android/build.gradle.kts` applies ANTfrastructure's `image-sdk.gradle`, which puts every module on the compile SDK,
+  build tools, NDK and CMake the image ships. The five values were typed here and had to follow the image by hand.
+
+### 2026-12-25 — every detection starts at 0.25
+
+- The browser's camera and the Images page showed a box from a score of 0.4 on, all other cameras from 0.25. Now they
+  start at 0.25 too and show more boxes. A threshold that the browser has saved stays as it is.
+- The number stands in OxidANT alone. Natively the Rust core names it, and the web build writes it into the app.
+
+### 2026-12-25 — the browser's Chat asks a server through the worker
+
+- In the browser the Chat now reaches a server as the Agent does: in the inference worker, with the hub's client and
+  OxidANT's loop. The app's own Dart client is gone. Words, Stop, figures and limits stay as they were.
+- A failure shows what to do, with the server's own words under it, as in the desktop app. The model's thinking is one
+  tap away under the answer, and a stopped answer keeps its token count.
+- Top-P and Top-K reach the server. The form offered them, but the browser never sent them.
+- An empty model name, an address without `http://` or `https://` and zero new tokens are refused before anything is
+  sent.
+- Two rare answers are now failures: one that ends without a finish reason, and a whole one of more than 1 MiB.
+- The first answer from a server fetches about 1.5 MB once, the loop's wasm. If a file of it does not arrive, the page
+  says so, and the next question tries again.
+
+### 2026-12-25 — OxidANT alone decides what a package runs on
+
+- A GPU package's device is one build value now, `KATAGLYPHIS_PACKAGE_ORT_DEVICE`. `rust_builder` hands it to Cargo on
+  Linux and Windows, and OxidANT holds the rule. The app had it in C++ twice, in `runtime_paths.cc` and `ort_device.h`.
+- A device from another package no longer ends the app. Its window names the setting and what the package takes, on both
+  systems. Linux wrote a line to the terminal, and Windows showed a box without the reason.
+- OxidANT also finds the bundle's model, ONNX Runtime and GStreamer plugins itself. A browser that the app opens no longer
+  inherits the first two paths. It gets GStreamer's only after a camera was used.
+- The checks of a finished GPU package start it without naming a device. One that lost its provider on the way through
+  the build fails now; before, it would have run on the CPU unnoticed.
+- The check of `ONNXRUNTIME_ROOT` is gone: nothing in the app compiles against ONNX Runtime since AccelerANTgine left.
+
+### 2026-12-25 — what the website has too comes from ANThology
+
+- The three blog posts and their archive, the start-up settings, the fallback fonts' licence, the retried load and the
+  link opener are ANThology's now, with their tests. `blog_settings.json` only names the posts to show.
+- So are the frame-time run with its driver, the test for square corners and the check that every file named in the settings
+  exists (`anthology_test_support`). `settings_asset_paths_test.dart` is gone with it.
+- The archive's text reads "Use it for your own projects." It had "you own".
+
+### 2026-12-25 — more from the hub
+
+- `quality-report.toml`'s `[lint-gates]` table holds the lint gates' flags. The hooks, `linux-x64.yml` and
+  `run-lint-gates.sh` read them there, so they no longer have to match by hand.
+- Seven steps that read the hub's Python version themselves are the hub's `setup-pinned-python` now, and the Pester job
+  on Linux is the hub's. The labels of three README badges come from the hub's script.
+- `.github/actionlint.yaml` and `.github/FUNDING.yml` are gone. The hub's lint names the same two labels, and the
+  account's `.github` repository gives every repository the sponsor button.
+
+### 2026-12-25 — one frame store for the picture on Windows and Linux
+
+- Windows shows a camera frame without copying it a second time, as Linux does. A 720p frame costs about 0.35 ms instead
+  of 1.0 ms (median of eleven runs on a Ryzen 9 9950X).
+- Without the memory for a frame, Windows answers `KNT_COPY_FAILED`, and `create` answers `create_failed`. Before, a C++
+  exception left the C function that Rust calls.
+- `shared/frame_store.h` holds the store, the push targets and the body of `knt_push_frame` for both plugins. Its own
+  tests run in both plugins' test programs.
+
+### 2026-12-25 — the prototype that checked GPU evidence is gone
+
+- `verify-gpu-profile-evidence.py` checked what the self-hosted GPU jobs uploaded. Those jobs are gone, and only its own
+  test still started it. The packages are proven by the [owner's receipts](docs/source/gpu-packages.md).
+- Its test and the evidence steps of `gpu-profile-metadata.py` went with it.
+
+### 2026-12-25 — the website's lists leave the app
+
+- Four CSV lists of books, films, games and quotations, an old README of BeschleunigerBallett and eleven texts for the
+  website's pages are gone. Nothing in the app read them, but every package carried them.
+
+### 2026-12-25 — the K3's accuracy numbers name their resize
+
+- `camera-performance.md` says that the benchmark scales with a bilinear filter, while the shipped detector takes the
+  nearest pixel. The numbers compare the K3's cores; the packages' own accuracy is not measured.
+
+### 2026-12-25 — the Windows lanes install the WiX that the image has
+
+- The x64, arm64 and GPU lanes take WiX and its UI extension from the hub's `versions.env`, now 7.0.1. They typed 7.0.0.
+- The hub's `Install-Wix.ps1` holds the step for all three. It stops when the pin is not a WiX 7, whose EULA alone was accepted.
+
+### 2026-12-25 — a Windows package never lacks a GStreamer plugin
+
+- The x64 build stops when GStreamer, its plugin folder or one of the app's ten plugins is missing, as the arm64 build
+  did. Before, it skipped a missing plugin without a word, and the app would have found no camera.
+- Both builds copy them with `WindowsCapturePlugins.Common.psm1`, which holds the one list.
+
+### 2026-12-25 — Renovate's report runs on Linux again
+
+- `scripts/linux/renovate-local.sh` is the hub's own wrapper now. The old one did not name the repository, so the report
+  stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script. It takes
+  no root as argument any more.
+
 ## 2.4.0+7 — 2026-12-26
 
 ### 2026-12-26 — The fastest device, by measurement

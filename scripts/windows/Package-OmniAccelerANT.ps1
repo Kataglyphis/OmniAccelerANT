@@ -7,8 +7,9 @@
     chain ONNX Runtime, the GStreamer subset and data\ beside it. The MSI installs it per machine under Program Files
     with a Start menu shortcut; the MSIX carries msix_config's identity_name and msix_version. A GPU variant gets its own
     MSI UpgradeCode, product name and MSIX identity (Get-WindowsInstallerIdentity), so it installs beside the CPU one.
-    WINDOWS_SIGNING_PFX_BASE64 (password in MSIX_PFX_PASSWORD) signs both; without it the MSI stays unsigned and a throwaway certificate signs the MSIX. Needs WiX 7 (in
-    $env:WIX or on PATH) and the Windows SDK's makeappx and signtool; Test-OmniAccelerANTInstallers.ps1 checks both.
+    WINDOWS_SIGNING_PFX_BASE64 (password in MSIX_PFX_PASSWORD) signs both; without it the MSI stays unsigned and a
+    throwaway certificate signs the MSIX. Needs WiX 7 (in $env:WIX or on PATH), CMake and the Windows SDK's makeappx and
+    signtool; Test-OmniAccelerANTInstallers.ps1 checks both.
 .PARAMETER AppDir
     The runner folder: x64's runner\<preset>, arm64's build\windows\arm64\runner\Release.
 .PARAMETER Arch
@@ -28,10 +29,10 @@ param(
 )
 . (Join-Path $PSScriptRoot 'Initialize-EntryScript.ps1')
 $repoRoot = Get-EntryRepoRoot
-Import-BuildModule @('WindowsBuild.Common', 'WindowsMsix.Common', 'WindowsMsix.Signing', 'WindowsAppInstallers.Common',
-    'WindowsCrossBundle.Common', 'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsOrtProvenance.Common',
+Import-BuildModule @('WindowsBuild.Common', 'WindowsMsix.Common', 'WindowsMsix.Signing', 'WindowsCrossBundle.Common',
+    'WindowsMsiLicense.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsAppFolder.Common', 'WindowsOrtProvenance.Common',
     'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtRunner.Common', 'WindowsGpuBuild.Common', 'WindowsThirdPartyLicense.Common',
-    'WindowsPeHardening.Common')
+    'WindowsPeHardening.Common', 'WindowsReleaseSigning.Common')
 
 # The GPU runtime and app bytes both installers must carry unchanged from the proven runner.
 function Get-GpuPackageFile {
@@ -87,27 +88,33 @@ if ($OrtProvider -ne 'cpu') {
     $base = "$base-$vendor"
 }
 Assert-NativeLicenseCoverage -Path $AppDir -RepoRoot $repoRoot
-$plan = New-AppInstallerPlan -AppDir $AppDir -Arch $Arch -OutBase $base -WorkDir $work -RepoRoot $repoRoot `
-    -Notice 'data/flutter_assets/NOTICES.Z'
+Assert-AppFolderLicense -Path $AppDir -RepoRoot $repoRoot -Notice 'data/flutter_assets/NOTICES.Z'
+$plan = New-AppInstallerPlan -AppDir $AppDir -Manufacturer 'Kataglyphis' -Arch $Arch -OutBase $base -WorkDir $work `
+    -LicenseFile (Join-Path $repoRoot 'LICENSE')
 
-New-AppMsi -Context $context -Plan $plan -ExeName 'omni_accelerant.exe' -WxsFile (Join-Path $installer 'omni-accelerant.wxs') `
-    -ProductName $identity.ProductName -Version $version -WixVariables @{ UpgradeCode = $identity.UpgradeCode }
+# The ids are those of the first release: an upgrade carries the features its user chose over by them.
+New-AppMsi -Context $context -Plan $plan -ExeName 'omni_accelerant.exe' -ProductName $identity.ProductName -Version $version -WixVariables @{
+    UpgradeCode = $identity.UpgradeCode; FeatureId = 'OmniAccelerANT'; ShortcutId = 'StartMenuOmniAccelerANT'
+    HelpLink    = 'https://github.com/Kataglyphis/OmniAccelerANT'
+    Description = 'OmniAccelerANT: camera inference on this machine, and the stream of an ObservANT camera on the network'
+}
+Add-ReleaseMsiSignature -Context $context -Plan $plan
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi
 if ($gpuFiles.Count -gt 0) {
     Assert-PackagePayload -Path "$base.msi" -File $gpuFiles -MsiRoot APPLICATIONFOLDER -MsiRootName $identity.ProductName
     & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $repoRoot -RunnerDir $AppDir -VerifyOnly
     Assert-WindowsInstallerCandidate -RunnerDir $AppDir -Provider $OrtProvider -Arch $Arch
 }
-New-AppMsix -Context $context -Plan $plan -ManifestTemplate (Join-Path $installer 'AppxManifest.xml') `
-    -LogoPath (Join-Path $repoRoot 'web\icons\Icon-512.png') -Version $msixVersion -Publisher $MsixPublisher -Pfx $MsixPfx `
-    -TokenMap @{ '__IDENTITY_NAME__' = $identity.MsixName; '__DISPLAY_NAME__' = $identity.ProductName }
+New-ReleaseMsix -Context $context -Plan $plan -Pfx $MsixPfx -Msix @{
+    ManifestTemplate = Join-Path $installer 'AppxManifest.xml'; LogoPath = Join-Path $repoRoot 'web\icons\Icon-512.png'
+    Version          = $msixVersion; Publisher = $MsixPublisher
+    TokenMap         = @{ '__IDENTITY_NAME__' = $identity.MsixName; '__DISPLAY_NAME__' = $identity.ProductName }
+}
 Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix
 if ($gpuFiles.Count -gt 0) {
     Assert-PackagePayload -Path "$base.msix" -File $gpuFiles
     & (Join-Path $PSScriptRoot 'Stage-DetectorModel.ps1') -WorkspaceDir $repoRoot -RunnerDir $AppDir -VerifyOnly
     Assert-WindowsInstallerCandidate -RunnerDir $AppDir -Provider $OrtProvider -Arch $Arch
-    # wix build leaves its debug database beside the MSI; a candidate holds only MSI, MSIX and test certificate.
-    Get-ChildItem -LiteralPath $outRoot -Filter '*.wixpdb' -File | Remove-Item -Force
     Move-Item -LiteralPath $outRoot -Destination $gpuDestination
     Write-Host "Unverified GPU installer candidate: $gpuDestination"
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# dlopens the plugin the way Rust does, since a renamed export fails nowhere else. See docs/source/camera-streaming.md § Checking the knt ABI
+# dlopens the plugin the way Rust does, since a renamed export fails nowhere else. See docs/source/camera-native.md § Checking the knt ABI
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

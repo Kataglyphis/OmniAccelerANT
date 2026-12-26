@@ -20,7 +20,6 @@ list(
   APPEND
   PLUGIN_SOURCES
   "kataglyphis_native_inference_plugin.cc"
-  "runtime_paths.cc"
   "my_texture.cc")
 
 list(APPEND PLUGIN_MODULES "my_texture.ixx")
@@ -31,9 +30,6 @@ get_filename_component(_KCI_PLUGIN_ROOT "${_KCI_PLUGIN_PLATFORM_DIR}" DIRECTORY)
 get_filename_component(_KCI_PACKAGES "${_KCI_PLUGIN_ROOT}" DIRECTORY)
 get_filename_component(_KCI_REPO_ROOT "${_KCI_PACKAGES}" DIRECTORY)
 set(KCI_TEXTURE_ABI_DIR "${_KCI_REPO_ROOT}/third_party/OxidANT/include")
-include("${_KCI_REPO_ROOT}/rust_builder/linux/ort-device.cmake")
-omni_linux_ort_device(_KCI_ORT_DEVICE "${_KCI_REPO_ROOT}/third_party/OxidANT")
-omni_linux_ort_root("${_KCI_ORT_DEVICE}")
 # Named PLUGIN_NAME, which must not change.
 add_library(${PLUGIN_NAME} SHARED ${PLUGIN_SOURCES})
 
@@ -55,12 +51,6 @@ apply_standard_settings(${PLUGIN_NAME})
 # Hidden by default against cross-plugin symbol clashes; export with FLUTTER_PLUGIN_EXPORT.
 set_target_properties(${PLUGIN_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden)
 target_compile_definitions(${PLUGIN_NAME} PRIVATE FLUTTER_PLUGIN_IMPL)
-if(NOT
-   _KCI_ORT_DEVICE
-   STREQUAL
-   "cpu")
-  target_compile_definitions(${PLUGIN_NAME} PRIVATE KATAGLYPHIS_DEFAULT_ORT_DEVICE="${_KCI_ORT_DEVICE}")
-endif()
 
 target_include_directories(${PLUGIN_NAME} INTERFACE "${CMAKE_CURRENT_SOURCE_DIR}/include")
 target_include_directories(${PLUGIN_NAME} PRIVATE "${KCI_TEXTURE_ABI_DIR}")
@@ -105,7 +95,8 @@ if(${include_${PROJECT_NAME}_tests})
     FetchContent_MakeAvailable(googletest)
 
     # The sources compiled in, as the export is too narrow; EXCLUDE_FROM_ALL, so a broken test never breaks the app build.
-    add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cc ${PLUGIN_SOURCES})
+    add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cc
+                                                   ../shared/frame_store_test.cc ${PLUGIN_SOURCES})
     target_sources(
       ${TEST_RUNNER}
       PUBLIC FILE_SET

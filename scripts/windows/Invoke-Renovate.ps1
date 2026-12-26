@@ -94,7 +94,6 @@ $envFile = ''
 $token = Get-ToolFirstLine -Tool 'gh' -ToolArgs @('auth', 'token')
 if ($token) {
 	$envFile = Join-Path ([System.IO.Path]::GetTempPath()) "kataglyphis-renovate-$([guid]::NewGuid().ToString('N')).env"
-	Set-Content -LiteralPath $envFile -Value "GITHUB_COM_TOKEN=$token" -NoNewline
 }
 
 $runnerArgs = @{
@@ -115,9 +114,13 @@ Write-Host "entry  : $entry $quotedArgs"
 Write-Host "token  : $(if ($envFile) { 'GITHUB_COM_TOKEN from gh' } else { 'none (GitHub lookups may be rate-limited)' })"
 Write-Host ''
 
-Invoke-InLinuxContainerBuild @runnerArgs
-$exitCode = $LASTEXITCODE
-
-if ($envFile) { Remove-Item -LiteralPath $envFile -Force -ErrorAction SilentlyContinue }
+# The runner throws when the image or the cache volume is not usable: the token's file goes in every case.
+try {
+	if ($envFile) { Set-Content -LiteralPath $envFile -Value "GITHUB_COM_TOKEN=$token" -NoNewline }
+	Invoke-InLinuxContainerBuild @runnerArgs
+	$exitCode = $LASTEXITCODE
+} finally {
+	if ($envFile) { Remove-Item -LiteralPath $envFile -Force -ErrorAction SilentlyContinue }
+}
 
 exit $exitCode

@@ -1,59 +1,40 @@
-# Files one hand-run GPU receipt (gpu-hand-receipt.sh, Invoke-GpuHandReceipt.ps1) where release.yml's gpu-promote finds it.
-name: GPU receipt · file a hand run
+# Files the receipt of a GPU check on the owner's machine, which gpu_hand_run.py sends (https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/gpu-hand-receipts.md#file-the-receipt).
+name: GPU receipt from the owner's machine
 
 on:
   workflow_dispatch:
     inputs:
       run-id:
-        description: The release.yml run whose candidate the receipt checked
+        description: The run that built the checked packages
         type: string
         required: true
-      tuple:
-        description: The GPU package the receipt is for
-        type: choice
-        options: [linux-nvidia-x64, linux-amd-x64, windows-nvidia-x64, windows-amd-x64]
+      variant:
+        description: The checked variant, such as linux-nvidia-x64
+        type: string
+        required: true
       receipt:
-        description: The receipt JSON the hand command wrote
+        description: The receipt that gpu_hand_run.py wrote
         type: string
         required: true
       results:
-        description: The webcam and text results JSON the hand command wrote beside the receipt
+        description: The results of the check, where the repository keeps some
         type: string
-        required: true
+        default: ''
 
 permissions: {}
 
+# Two receipts never wait for each other.
+concurrency:
+  group: gpu-receipt-${{ github.run_id }}
+  cancel-in-progress: false
+
 jobs:
   file:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
     permissions:
       contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Check out the hub's receipt reader
-        run: git submodule update --init --depth 1 third_party/ANTfrastructure
-      - name: Check the receipt names this run and package
-        id: receipt
-        env:
-          RUN_ID: ${{ inputs.run-id }}
-          TUPLE: ${{ inputs.tuple }}
-          RECEIPT: ${{ inputs.receipt }}
-          RESULTS: ${{ inputs.results }}
-        run: |
-          set -euo pipefail
-          mkdir -- "$RUNNER_TEMP/receipt"
-          printf '%s\n' "$RECEIPT" > "$RUNNER_TEMP/receipt/receipt.json"
-          printf '%s\n' "$RESULTS" > "$RUNNER_TEMP/receipt/results.json"
-          python3 -I scripts/linux/check-gpu-hand-receipt.py "$RUNNER_TEMP/receipt/receipt.json" \
-            --tuple "$TUPLE" --run-id "$RUN_ID" --repository "$GITHUB_REPOSITORY" \
-            --results "$RUNNER_TEMP/receipt/results.json"
-      - name: Keep the receipt for release.yml
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: gpu-hand-receipt-${{ inputs.run-id }}-${{ steps.receipt.outputs.run_attempt }}-${{ inputs.tuple }}
-          path: |
-            ${{ runner.temp }}/receipt/receipt.json
-            ${{ runner.temp }}/receipt/results.json
-          if-no-files-found: error
-          retention-days: 90
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/gpu-receipt.yml@develop
+    with:
+      run-id: ${{ inputs.run-id }}
+      variant: ${{ inputs.variant }}
+      receipt: ${{ inputs.receipt }}
+      results: ${{ inputs.results }}

@@ -21,16 +21,12 @@ permissions:
   contents: read
 
 jobs:
-  # Arch-independent, so graded once and on the bare runner; ratchets: true must match the wrapper's --ratchets.
+  # Arch-independent, so graded once and on the bare runner; quality-report.toml's [lint-gates] table holds the flags.
   lint:
     uses: Kataglyphis/ANTfrastructure/.github/workflows/lint-gates.yml@develop
     with:
       # Restated: the secret scan reads the whole tree, submodules included.
       submodules: recursive
-      ratchets: true
-      agents-drift: true
-      # Measured clean of tag-pinned actions, so the sha-pin convention is enforced here.
-      workflow-conventions: sha-pin
 
   # PowerShell twin of the drift gate; on the bare runner's pwsh, so it pulls no image; no -Ignore while the manifest exists.
   shared-config:
@@ -54,29 +50,12 @@ jobs:
   # On the bare runner: the suites need pwsh, Pester and Python, not the family image; the Windows-only cases skip off Windows.
   pester-linux:
     name: Pester suites on Linux (scripts/windows/tests)
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          # The suites import the hub's modules.
-          submodules: true
-          fetch-depth: 1
-
-      - name: Read the pinned Python
-        id: python
-        run: sed -n 's/^PYTHON_VERSION=\([0-9]*\.[0-9]*\)\..*/version=\1/p' third_party/ANTfrastructure/linux/scripts/01-core/versions.env | tee -a "$GITHUB_OUTPUT" | grep .
-
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/cmake-product-pester.yml@develop
+    with:
+      runs-on: ubuntu-26.04
+      timeout-minutes: 10
       # Some suites run `python`, which the runner knows only as python3.
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: ${{ steps.python.outputs.version }}
-
-      - name: Run scripts/windows/tests under the hub's Pester
-        uses: Kataglyphis/ANTfrastructure/.github/actions/run-pester-suite@develop
-        with:
-          path: scripts/windows/tests
+      pinned-python: true
 
   # No image: the committed bridge pair and the generator wrapper's suites need only Python and Git.
   frb-bindings:
@@ -104,7 +83,7 @@ jobs:
       - name: The web build's licence list covers every asset the app ships
         run: python3 scripts/licenses/tests/test_web_license_inventory.py
 
-  # Tier 1's one config, as x64 release runs every app test; no needs: on lint, so a finding cannot skip tests; flat `with:` for -CheckParity.
+  # Tier 1's one config, as x64 release runs every app test; no needs: on lint, so a finding cannot skip tests; flat `with:` for Invoke-LinuxLane.ps1.
   build:
     permissions:
       contents: read

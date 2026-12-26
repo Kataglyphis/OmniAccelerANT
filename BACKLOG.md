@@ -27,7 +27,7 @@ what the owner's goal still lacks.
   Done when `/healthz` names it there and a browser plays it.
 - [b] **A real cat's arrival on the owner's phone, picture first and video after.** Since
   2026-10-12 the test Pi's ObservANT posts to the owner's Home Assistant, whose automation
-  (`docs/source/camera-streaming.md`, *A phone notification with the picture*) sends
+  (`docs/source/observant-alerts.md`, *Home Assistant*) sends
   arrivals at 0.45 or more to the phone with `/arrival.jpg`, and updates that notification
   with a tap to `/arrival.mp4?t=` once the clip's event comes. Test arrivals posted to that
   webhook reached the phone; the service's own arrival and clip POSTs are proven against
@@ -71,7 +71,7 @@ what the owner's goal still lacks.
       recorded clip has been shown on Windows.
   - **The web build as Linux ships it** (2026-10-17): `Package-ObservANT.ps1` cuts the same
     renderers and maps, and on x64 runs `--precompress`, which `Test-ObservANTWindows.ps1` checks
-    (camera-streaming.md, *The Windows ObservANT*). `web.yml` has run it since (2.2.1's release
+    (observant-windows.md). `web.yml` has run it since (2.2.1's release
     round, 2026-10-18); open: `.gz` files for arm64, whose producer cannot run on the amd64
     packaging host.
   - **arm64 ships too** (2026-10-16): cross-built in `:winarm64`, its MSI installed and tested on
@@ -130,10 +130,10 @@ what the owner's goal still lacks.
   X100 cores (hub CON374). Blocked on the owner: access to a Pi 4.
 - [b] **A board's speed is watched only by hand** (S, ★★). `scripts/linux/observant/bench/model.sh` and
   `viewer.sh` measure a board when someone runs them, against the baseline of 2026-10-14
-  (camera-streaming.md, *Measuring performance*); the one `--perf-host` baseline is a desktop's
+  (camera-performance.md); the one `--perf-host` baseline is a desktop's
   (`perf/baseline-amd-ryzen-9-5950x-16-core-processor.json`). The boards report `stats.model_ms`,
   `capture_fps` and `cpu_percent` in `/healthz`, and nothing keeps them over time. First step: the 21:00
-  summary (camera-streaming.md, *At 21:00 a summary*) carries the day's median `model_ms` beside the
+  summary (observant-alerts.md, *More that works*) carries the day's median `model_ms` beside the
   visits. That shows a slow release after the boards took it; it is no gate. No budget is set, as none
   was measured. Blocked on the owner: the summary runs in the owner's Home Assistant. The size is this
   step's; the audit's wider finding is L and lives in the other repos. Audit 2026-11-12.
@@ -145,9 +145,11 @@ what the owner's goal still lacks.
   Windows build of OxidANT's `kataglyphis_speech`.
 
 - [b] **The web playground's stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
-  for a stream with the usage last (owner decision, replacing LAI-F2's whole answer); the reader is tested on a fake
-  transport and a fake fetch, but nobody read a cross-origin body as it arrived. Next: one run in a real browser
-  against a real endpoint with CORS (owner). Done when a real server's answer appears word by word and Stop ends it. 2026-12-08, the owner's decision: the fake server now. `test-web-endpoint-stream.js` runs the reader in Chrome, cross-origin, against a fake OpenAI server with CORS: thirty words arrive over 3.5 s, the first at 124 ms, and a stop after five words ends the answer as cancelled and closes the request. Waiting for the owner: the real server.
+  for a stream with the usage last (owner decision, replacing LAI-F2's whole answer). `test-web-endpoint-stream.js` runs
+  the built app's worker in Chrome, cross-origin, against a fake OpenAI server with CORS (owner, 2026-12-08: the fake
+  server now): thirty words arrive over 3.5 s, and a stop after five ends the answer as cancelled and closes the
+  request. Waiting for the owner: one run in a real browser against a real endpoint with CORS. Done when its answer
+  appears word by word and Stop ends it.
 
 ## Open — target parity (owner plan 2026-11-30)
 
@@ -413,7 +415,7 @@ CON294.
   with a clip encode, and one reached the phone. Since 2026-10-14 two fixes are in place:
   a detection starts a visit only where something moved in the last 10 s, and the Camera
   page's "Not a cat" makes ObservANT ignore a boxed spot for good
-  (`docs/source/camera-streaming.md`, *Detection, visits and /healthz* and the Camera page).
+  (`docs/source/observant.md`, *Detection, visits and /healthz* and the Camera page).
   - 2026-10-14 by 09:30: one rack visit (09:09, score 0.36, 172 s, as morning light or a
     hand on the laundry moved near it), against 33 by noon on 2026-10-12. Motion alone
     narrows it; the spot needs "Not a cat" once, which the owner presses on the Camera page
@@ -477,8 +479,6 @@ The top 5 of `logs/code-quality/queue.md` (`bash scripts/linux/quality-report.sh
 Owner decision 2026-11-20: only real code duplicates are merged; a pair that shares a parameter block, a test's setup
 or fixture stubs stays, and a deliberate one gets a `code-dupes.allow` row with its reason. The rows below are of that kind.
 
-- [ ] `code-dupes.allow:2` budget 103 (allow_budget_total): libjpeg-turbo's and pcre2's verbatim BSD licence texts
 - [ ] `scripts/linux/tests/test-detect-check.sh:23` 92 shared shingles with scripts/linux/tests/test-text-check.sh:22 (duplicated_blocks)
-- [ ] `scripts/linux/tests/test-check-packaged-onnx-runtime.sh:1` 48 shared shingles with scripts/linux/tests/test-check-packaged-onnx-runtime.sh:58 (duplicated_blocks)
 - [ ] `scripts/windows/tests/OrtRunner.Tests.ps1:146` 43 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:226 (duplicated_blocks)
 - [ ] `scripts/windows/tests/Installer.PEReuse.Tests.ps1:44` 31 shared shingles with scripts/windows/tests/OrtRunner.Tests.ps1:291 (duplicated_blocks)

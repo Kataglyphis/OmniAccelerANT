@@ -10,18 +10,16 @@ repo=$(cd "$GPU_SCRIPT_DIR/../.." && pwd)
 hub="$repo/third_party/ANTfrastructure"
 shared="$hub/shared/python"
 # shellcheck source=/dev/null
-source "$GPU_SCRIPT_DIR/lib/verify-onnx-loader-trace.sh"
-# shellcheck source=/dev/null
 source "$hub/linux/scripts/lib/gpu-profile-env.sh"
 [[ -x "$bundle/omni_accelerant" && -f "$bundle/lib/libonnxruntime.so" && -x "$launcher" ]] || gpu_die 1 'Candidate or its ONNX Runtime missing'
 text_model=${PROFILE_TEXT_MODEL:-}
 [[ -n "$text_model" && -f "$text_model/genai_config.json" ]] || gpu_die 1 'PROFILE_TEXT_MODEL names no tiny GenAI model'
 ort=$(realpath -e "$bundle/lib/libonnxruntime.so")
 gpu_assert_inside "$ort" "$bundle/lib" 'Packaged ONNX Runtime escapes the bundle'
-image_runtime_root=
+origin=(--runtime-root "$bundle/lib" --resolve-root "$bundle/lib")
 if [[ $# -eq 5 ]]; then
   [[ ${APPIMAGE_EXTRACT_AND_RUN:-} == 1 && -n ${TMPDIR:-} ]] || gpu_die 1 'AppImage profile needs an isolated extraction directory'
-  image_runtime_root=$(realpath -e "$TMPDIR")
+  origin=(--runtime-root "$(realpath -e "$TMPDIR")" --appimage-subdir "usr/lib/${bundle##*/}/lib")
 fi
 printf '%s  %s\n' '6d375ac20fadfd400b3033084f8b0581dcc145f7c14e3b24b97975e379c52999' "$fixture" | sha256sum -c -
 python3 -I "$shared/verify_locked_files.py" --root "$bundle" --directory "$bundle/data/resources/models" \
@@ -44,16 +42,12 @@ for mode in cpu gpu; do
   (cd "$evidence" && "${start[@]}" LD_DEBUG=libs LD_DEBUG_OUTPUT="$evidence/$mode-loader" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
     --onnx-profile-image "$fixture" "$evidence/$mode-1.json" "$evidence/$mode-2.json" "$evidence/$mode-profile")
   shopt -s nullglob
-  if [[ -n "$image_runtime_root" ]]; then
-    omni_verify_ort_loader_trace appimage "$image_runtime_root" "${bundle##*/}" "$evidence/$mode-loader"
-  else
-    omni_verify_ort_loader_trace bundle "$bundle/lib" '' "$evidence/$mode-loader"
-  fi
+  python3 -I "$shared/verify_ort_loader_trace.py" --trace-prefix "$evidence/$mode-loader" "${origin[@]}"
   profiles=("$evidence/$mode-profile"*.json)
   [[ ${#profiles[@]} -eq 1 ]] || gpu_die 1 "Expected one $mode ORT profile"
   python3 -I "$shared/verify_ort_profile.py" "${profiles[0]}" --device "$device" --min-runs 2
 done
-# The receipt's webcam and text results (TP-W1.5); gpu_hand_results.py grades them across the formats.
+# gpu_hand_results.py grades the webcam and text results across the formats.
 (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" --webcam-check "$evidence/webcam.json")
 if ! (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
   --text-check "$text_model" "$provider" "$evidence/text-gpu.json"); then

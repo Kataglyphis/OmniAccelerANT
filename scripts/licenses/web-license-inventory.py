@@ -18,6 +18,10 @@ from typing import Any
 from urllib.parse import unquote, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "third_party/ANTfrastructure/linux/scripts/06-packaging"))
+from third_party_notices_catalogue import Catalogue, names_version
+from third_party_notices_core import SOURCE_LICENSE, NoticeError
+
 TABLE = Path(__file__).resolve().parent / "web-components.json"
 STORE = "assets/web-licenses"
 INDEX = f"{STORE}/index.json"
@@ -273,6 +277,8 @@ class Inventory:
             if not texts:
                 self.error(f"{rule['id']}: {NOTICES} has no {keep} notice")
             return texts
+        if "catalogue" in spec:
+            return [self.add_text(spec["catalogue"], text_of(Catalogue().read(spec["catalogue"])))]
         data = (ROOT / spec["path"]).read_bytes()
         if hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest() != spec["sha256"]:
             self.error(f"{spec['path']} does not match its pinned sha256")
@@ -296,6 +302,10 @@ class Inventory:
                 continue
             texts = [ref for spec in rule["texts"] for ref in self.rule_texts(rule, spec, roots)]
             self.check_embeds(rule, files)
+            version = rule.get("source_version")
+            exact = version and names_version(rule["source"], [{"version": version}])
+            if SOURCE_LICENSE.search(rule["license"]) and not exact:
+                self.error(f"{rule['id']} ({rule['license']}): the source is not that of source_version {version}: {rule['source']}")
             component = {key: rule[key] for key in ("group", "id", "name", "license", "source")}
             component.update(files=files, texts=texts)
             if any(spec.get("notices") == "engine" for spec in rule["texts"]):
@@ -514,7 +524,7 @@ def main(argv: list[str]) -> int:
     args = parser.parse_args(argv)
     try:
         inventory, errors = (write if args.write else check)(args.app, args.project, args.table)
-    except (InventoryError, OSError, KeyError, TypeError, ValueError) as error:
+    except (InventoryError, NoticeError, OSError, KeyError, TypeError, ValueError) as error:
         print(f"WEB-LICENSES FAIL: {error}", file=sys.stderr)
         return 1
     for message in errors:

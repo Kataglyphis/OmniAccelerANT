@@ -162,6 +162,37 @@ class WorkspaceLicenseTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "policy version 2, ours has 1"):
                 generator.merged_policy(self.source, "policy.json")
 
+    def test_a_mozilla_crate_names_the_source_of_its_version(self):
+        registry = "registry+https://github.com/rust-lang/crates.io-index"
+        crates = {}
+        for name, declared in (("weak", "MPL-2.0"), ("free", "MIT")):
+            package = {
+                "name": name,
+                "version": "1.2.3",
+                "license": declared,
+                "source": registry,
+                "source_address": f"https://static.crates.io/crates/{name}/{name}-1.2.3.crate",
+                "repository": f"https://example.invalid/{name}",
+                "files": [],
+            }
+            generator.merge_staged_package(
+                package, self.root, "app", "test-target", crates, {}
+            )
+        archive = "https://static.crates.io/crates/weak/weak-1.2.3.crate"
+        weak, free = crates["weak@1.2.3"], crates["free@1.2.3"]
+        self.assertEqual(weak["source"], archive)
+        self.assertEqual(free["source"], "https://example.invalid/free")
+        commit = f"git+https://example.invalid/weak?rev=1#{'a' * 40}"
+        for source, errors in (
+            (archive, 0),
+            (commit, 0),
+            ("https://example.invalid/weak", 1),
+            (archive.replace("1.2.3", "1.2.2"), 1),
+        ):
+            with self.subTest(source=source):
+                found = generator.check_crate_source(weak | {"source": source})
+                self.assertEqual(len(found), errors)
+
     def test_cache_map_accepts_only_known_unique_absolute_directories(self):
         first, second = self.root / "first cache", self.root / "second cache"
         first.mkdir()

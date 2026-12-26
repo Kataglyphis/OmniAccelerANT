@@ -451,7 +451,7 @@ C7 = { test = ["test/android_frame_detection_test.dart::the live state carries t
 C8 = { test = ["test/native_image_detection_page_test.dart::model is named before the first detection", "test/native_image_detection_page_test.dart::an APK without a detector says so", "test/app_layout_test.dart::the rail and Images route of its target"] }
 C9 = { na = "the board talks over a serial port, which phones lack", approved = "owner 2026-12-06" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
-A1 = { test = "test/endpoint_chat_test.dart", gap = "TP-W2.4" }
+A1 = { test = "test/ai_playground_test.dart::the bridge client hands the settings to the Rust core", gap = "TP-W2.4" }
 A2 = { gap = "TP-W2.4" }
 A3 = { gap = "TP-W2.4" }
 A4 = { gap = "TP-W2.4" }

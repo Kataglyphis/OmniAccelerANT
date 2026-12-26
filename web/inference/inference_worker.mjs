@@ -1,4 +1,4 @@
-// inference_worker.mjs: the app's local inference off the UI thread; it plans and loads the hub's ORT Web build, detects in still images, chats with a GenAI model, runs the agent loop and answers in JSON. See docs/source/browser-port.md#architecture
+// inference_worker.mjs: the app's local inference off the UI thread; it plans and loads the hub's ORT Web build, detects in still images, chats with a GenAI model or an endpoint, runs the agent loop and answers in JSON. See docs/source/browser-port.md#architecture
 import { createSession, loadOrtWeb, planOrtWeb } from '../javascript/ort-web-loader.mjs';
 
 // ort/, models/ and vision/ sit beside inference/ in the built app, so the app's own directory is the base.
@@ -151,7 +151,7 @@ async function detectPixels(message, readPixels) {
   const data = await output.getData();
   ms.run = performance.now() - at;
   at = performance.now();
-  const rows = vision.decode(Uint32Array.from(output.dims), data, message.threshold ?? 0.4, mapping, false, CLASSES);
+  const rows = vision.decode(Uint32Array.from(output.dims), data, message.threshold, mapping, false, CLASSES);
   mapping.free();
   const detections = [];
   for (let i = 0; i < rows.length; i += 6) {
@@ -166,7 +166,7 @@ async function detectPixels(message, readPixels) {
 // The text AI: one GenAI model directory from the manifest, OxidANT's WebChat (template, llguidance) over the hub's loop.
 let text = null;
 let textModel = null;
-// A running generate's or agent run's abort, by request id.
+// The answers and agent runs under way, by request id: how to abort one, and whether the loaded model answers it.
 const running = new Map();
 const agents = new Map();
 const GENAI_PATH = /^models\/[0-9a-f]{64}\/[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/;
@@ -211,12 +211,17 @@ async function textBuild(backend) {
   return real ? { build: plan.provenance.build, plan } : { build: 'cpu', plan: await planOrtWeb({ base, build: 'cpu' }) };
 }
 
+// A file of this app that did not arrive. Firefox remembers a failed import, so the page ends the worker on this code.
+function missingPart(error) {
+  throw refuse('part-missing', `a part of this page did not load: ${(error && error.message) || error}`);
+}
+
 // text_web's wasm and OxidANT's loop driver, once per worker.
 let agentModules = null;
 function loopModules() {
   if (!agentModules) {
     agentModules = Promise.all([import('../text/kataglyphis_text_web.js'), import('../text/text-web-agent.mjs')])
-      .then(async ([wasm, agent]) => { await wasm.default(); return { wasm, agent }; });
+      .then(async ([wasm, agent]) => { await wasm.default(); return { wasm, agent }; }).catch(missingPart);
     agentModules.catch(() => { agentModules = null; });
   }
   return agentModules;
@@ -232,7 +237,7 @@ async function textChat(tokenizerBytes, configText, templateText, genaiConfigTex
 async function makeText(message, progress) {
   const entry = await textEntry(message.model ?? null);
   const { build } = await textBuild(message.backend || 'auto');
-  const [loaded, gen] = await Promise.all([load(build), import('../javascript/ort-web-generate.mjs')]);
+  const [loaded, gen] = await Promise.all([load(build), import('../javascript/ort-web-generate.mjs').catch(missingPart)]);
   const total = entry.files.reduce((sum, f) => sum + f.size, 0);
   await checkStorage(entry.files);
   let done = 0;
@@ -259,7 +264,7 @@ async function makeText(message, progress) {
 async function loadText(message, progress) {
   const want = message.model ?? null;
   if (text && want !== textModel) {
-    if (running.size) throw refuse('busy', 'an answer is running on the loaded text model');
+    if ([...running.values()].some((run) => run.local)) throw refuse('busy', 'an answer is running on the loaded text model');
     const old = text;
     text = null;
     await old.then(async (t) => { await t.session.release(); t.chat.free(); }, () => {});
@@ -296,6 +301,60 @@ function readTool(call) {
   return reason === undefined ? undefined : JSON.stringify({ available: false, reason: `not available on this target: ${reason}` });
 }
 
+// What a run needs: the loaded model, or for `remote` ({url, model, apiKey}) the loop's files and the hub's client.
+async function runParts(remote) {
+  if (remote) {
+    const [loop, client] = await Promise.all([loopModules(), import('../javascript/endpoint-generate.mjs').catch(missingPart)]);
+    return { ...loop, model: { gen: client.endpointGen(remote) } };
+  }
+  const { loaded, gen, session, spec, chat, wasm, agent } = await text;
+  return { wasm, agent, model: { gen, ort: loaded.ort, session: yielding(session), spec, chat }, provenance: loaded.provenance };
+}
+
+// One run of OxidANT's loop on the loaded model or on `message.endpoint`. `reply` is its last reply, `by` who answered.
+async function loopRun(message, request) {
+  const remote = message.endpoint || null;
+  if (!text && !remote) throw refuse('not-loaded', 'load the text model first');
+  const abort = new AbortController();
+  running.set(message.id, { abort, local: !remote });
+  const by = remote ? { answered_by: 'endpoint', model: remote.model ?? null } : { answered_by: 'local' };
+  try {
+    // A Stop ends the answer at once, also while its files load or never come; then nothing goes to the server. While
+    // this script itself is on its way, the page does that (inference_worker_web.dart, giveUp).
+    const stopped = new Promise((resolve) => { abort.signal.addEventListener('abort', () => resolve(null)); });
+    const parts = await Promise.race([runParts(remote), stopped]);
+    if (!parts) {
+      request.onEvent({ kind: 'done', finish: 'cancelled' });
+      return { reply: { finish_reason: 'cancelled' }, by };
+    }
+    const run = parts.agent.agentRun({ ...parts.model, wasm: parts.wasm, messages: message.messages || [], ...request });
+    agents.set(message.id, run);
+    abort.signal.addEventListener('abort', () => run.cancel());
+    const reply = await run.done;
+    return { reply, by: parts.provenance ? { ...by, provenance: parts.provenance } : by };
+  } finally {
+    agents.delete(message.id);
+    running.delete(message.id);
+  }
+}
+
+// A chat answer from an endpoint: one turn of the agent's loop without tools, so its limits, its thinking and its refusals are the same.
+async function endpointAnswer(message) {
+  const generation = message.options || {};
+  let failure = null;
+  const { reply, by } = await loopRun(message, {
+    // The answer has its own token limit, and the client's for a silence; the budgets of an agent run would cut a long one.
+    options: { generation, max_steps: 1, max_tokens: Math.max(1, generation.max_new_tokens), max_millis: 2 ** 31 - 1 },
+    onEvent: (event) => {
+      if (event.kind === 'piece') self.postMessage(JSON.stringify({ id: message.id, done: false, text: event.text }));
+      if (event.kind === 'failed') failure = refuse(event.failure_kind, event.message);
+    } });
+  if (failure) throw failure;
+  // The page has the words already, piece by piece.
+  const { finish_reason: stop_reason, ...figures } = { ...reply, text: undefined };
+  return { done: true, ...by, stop_reason, ...figures };
+}
+
 const OPS = {
   async plan(message) {
     return { provenance: (await planOrtWeb({ base, build: await detectorBuild(message) })).provenance };
@@ -324,11 +383,13 @@ const OPS = {
     const { loaded, entry } = await loadText(message, progress);
     return { provenance: loaded.provenance, text: textSummary(entry), device: deviceInfo() };
   },
+  // One chat answer: from `endpoint` when the step names one, else from the loaded model.
   async generate(message) {
+    if (message.endpoint) return endpointAnswer(message);
     if (!text) throw refuse('not-loaded', 'load the text model first');
     const { loaded, session, spec, chat, agent, gen } = await text;
     const abort = new AbortController();
-    running.set(message.id, abort);
+    running.set(message.id, { abort, local: true });
     try {
       // OpenAI-style tools go to the model's own chat template; a schema or a forced call runs under llguidance.
       const tools = Array.isArray(message.tools) && message.tools.length ? message.tools : null;
@@ -349,27 +410,10 @@ const OPS = {
     }
   },
   // One agent run: the family's loop in this worker, its events streamed; an act waits for agentDecide from the page.
-  // With `endpoint` ({url, model, apiKey}) the hub's endpoint generate answers instead of the loaded model.
   async agent(message) {
-    const remote = message.endpoint || null;
-    if (!text && !remote) throw refuse('not-loaded', 'load the text model first');
-    const local = remote ? null : await text;
-    const { wasm, agent } = local || await loopModules();
-    const model = local
-      ? { gen: local.gen, ort: local.loaded.ort, session: yielding(local.session), spec: local.spec, chat: local.chat }
-      : { gen: (await import('../javascript/endpoint-generate.mjs')).endpointGen(remote) };
-    const run = agent.agentRun({ ...model, wasm, messages: message.messages || [],
-      tools: message.tools || [], options: message.options || {}, readTool,
+    const { by } = await loopRun(message, { tools: message.tools || [], options: message.options || {}, readTool,
       onEvent: (event) => self.postMessage(JSON.stringify({ id: message.id, done: false, event })) });
-    agents.set(message.id, run);
-    running.set(message.id, { abort: () => run.cancel() });
-    try {
-      await run.done;
-      return local ? { done: true, answered_by: 'local', provenance: local.loaded.provenance } : { done: true, answered_by: 'endpoint', model: remote.model ?? null };
-    } finally {
-      agents.delete(message.id);
-      running.delete(message.id);
-    }
+    return { done: true, ...by };
   },
   // The page's answer to a running agent: approve or deny a call, or an approved act's result.
   async agentDecide(message) {
@@ -383,9 +427,9 @@ const OPS = {
   },
   // Ends a running generate after its current token (stop_reason cancelled), or an agent run (finish cancelled).
   async cancel(message) {
-    const abort = running.get(message.target);
-    if (abort) abort.abort();
-    return { cancelled: !!abort };
+    const run = running.get(message.target);
+    if (run) run.abort.abort();
+    return { cancelled: !!run };
   },
   // A camera frame, transferred as an ImageBitmap the page grabbed from the playing video.
   async detectFrame(message, carried) {

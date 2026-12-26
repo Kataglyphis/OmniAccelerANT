@@ -2,93 +2,25 @@
 """Check the recorded submodules support GPU candidates before pulling an image."""
 
 import argparse
-import json
 import re
 import sys
 import tomllib
 from pathlib import Path
 
-GPU_ROWS = {
-    "nvidia-x64": {
-        "vendor": "nvidia",
-        "arch": "x64",
-        "platform": "linux/amd64",
-        "runner": "ubuntu-26.04",
-        "image-tag": "latest-nvidia",
-        "provider": "cuda",
-        "ort-lib": "/usr/local/lib/onnxruntime-gpu/lib",
-    },
-    "amd-x64": {
-        "vendor": "amd",
-        "arch": "x64",
-        "platform": "linux/amd64",
-        "runner": "ubuntu-26.04",
-        "image-tag": "latest-rocm",
-        "provider": "migraphx",
-        # The rocm image builds no GPU ONNX Runtime: AMD's plugin module loads into the CPU build.
-        "ort-lib": "/usr/local/lib/onnxruntime-cpu/lib",
-    },
-}
-WINDOWS_GPU_ROWS = {
-    "nvidia": {
-        "vendor": "nvidia",
-        "tag": "winamd64-nvidia",
-        "provider": "cuda",
-    },
-    "amd": {
-        "vendor": "amd",
-        "tag": "winamd64-rocm",
-        "provider": "directml",
-    },
-}
-
-
-def gpu_matrix(selection: str) -> dict:
-    """Select only requested, supported registry-image and runner tuples."""
-    if selection == "all":
-        rows = list(GPU_ROWS.values())
-    elif selection in GPU_ROWS:
-        rows = [GPU_ROWS[selection]]
-    else:
-        raise ValueError(
-            "unsupported GPU tuple; expected all, nvidia-x64 or amd-x64"
-        )
-    return {"include": rows}
-
-
-def windows_gpu_matrix(selection: str) -> dict:
-    """Select the supported Windows x64 GPU image and provider combinations."""
-    if selection == "all":
-        rows = list(WINDOWS_GPU_ROWS.values())
-    elif selection in WINDOWS_GPU_ROWS:
-        rows = [WINDOWS_GPU_ROWS[selection]]
-    else:
-        raise ValueError("unsupported Windows GPU vendor; expected all, nvidia or amd")
-    return {"include": rows}
-
-
-def validate_scope(scope: str) -> str:
-    """Use the shared invocation-scope syntax with the current older hub pin."""
-    if not re.fullmatch(r"[a-z][a-z0-9-]{0,31}", scope):
-        raise ValueError(
-            "scope must start with a lowercase letter and contain at most 32 lowercase letters, digits or hyphens"
-        )
-    return scope
-
 
 def require_text(path: Path, *markers: str) -> None:
-    """Require the shared helper's capabilities in the checked-out pin."""
+    """Require what a pinned file must offer."""
     try:
         contents = path.read_text(encoding="utf-8")
     except OSError as error:
-        raise ValueError(f"missing pinned GPU helper {path}") from error
+        raise ValueError(f"missing pinned GPU source {path}") from error
     for marker in markers:
         if marker not in contents:
-            raise ValueError(f"pinned GPU helper {path} lacks {marker}")
+            raise ValueError(f"pinned GPU source {path} lacks {marker}")
 
 
 def validate_profile_contract(root: Path) -> None:
-    """Require the paired bridge and shared checks before using a GPU runner."""
+    """Require the paired bridge that the profile of a package starts."""
     oxidant = root / "third_party/OxidANT"
     require_text(oxidant / "src/api/onnx.rs", "pub fn profile_detector_image(")
     require_text(oxidant / "src/detector_profile.rs", "pub fn run(", "infer_rgba(")
@@ -105,18 +37,10 @@ def validate_profile_contract(root: Path) -> None:
         raise ValueError(
             "Rust and Dart bridge bindings are not the same generated pair"
         )
-    hub = root / "third_party/ANTfrastructure"
-    require_text(hub / "shared/python/gpu_artifact_metadata.py", "class Contract")
-    require_text(
-        hub / "shared/python/verify_ort_profile.py",
-        "--min-runs",
-        '"migraphx": "MIGraphX"',
-    )
-    require_text(hub / "shared/python/compare_detector_parity.py", 'nargs="+"')
 
 
 def validate(root: Path) -> str:
-    """Return the pinned image repository after checking both dependency contracts."""
+    """Return the pinned image repository once OxidANT has what a GPU package needs."""
     manifest = root / "third_party/OxidANT/crates/inference/Cargo.toml"
     try:
         with manifest.open("rb") as stream:
@@ -138,32 +62,8 @@ def validate(root: Path) -> str:
     oxidant = root / "third_party/OxidANT"
     require_text(oxidant / "crates/inference/src/ort_plugin_eps.rs", 'root_variable: "ORT_AMDGPU_EP_ROOT"')
     # The images' CUDA provider is a plugin too; a pin that appends it the old way builds a package no card can use.
-    require_text(oxidant / "crates/inference/src/ort_plugin.rs", "pub const CUDA: PluginLibrary")
-    hub = root / "third_party/ANTfrastructure/linux/scripts"
-    packaging = hub / "06-packaging"
-    require_text(
-        packaging / "ort-runtime-bundle.sh",
-        "ort_host_runtime_needed()",
-        "ort_assert_no_bundled_host_runtime()",
-        "ORT_AMDGPU_EP_MODULE=",
-        "ort_amdgpu_ep_dir()",
-        "ort_python_provider_file()",
-        "ort_assert_plugin_module()",
-        "stage_plugin_ep_notices()",
-    )
-    require_text(packaging / "check-ort-provenance.sh", "--library-path")
-    require_text(packaging / "verify-gpu-packages.sh", "--plugin-notices")
-    require_text(hub.parents[1] / "shared/python/verify_locked_files.py", "--before-staging")
-    require_text(
-        hub / "lib/gpu-profile-env.sh",
-        "gpu_package_env()",
-        "gpu_package_only()",
-        "gpu_package_open()",
-    )
-    require_text(packaging / "elf-closure.sh", "--direct-only", "--reject-source-root")
-    require_text(packaging / "bundle-loader.sh", "--external-library-path", "--gcc-unwinder")
-    require_text(packaging / "stage-ort-wheel-licenses.py", "--require-unstripped")
-    versions = hub / "01-core/versions.env"
+    require_text(oxidant / "crates/inference/src/ort_plugin.rs", "PLUGINS: &[&PluginLibrary] = &[&CUDA,")
+    versions = root / "third_party/ANTfrastructure/linux/scripts/01-core/versions.env"
     try:
         values = re.findall(
             r"(?m)^IMAGE_REGISTRY_PREFIX=(\S+)$", versions.read_text(encoding="utf-8")
@@ -183,37 +83,9 @@ def main() -> int:
     """Print the image repository only after all pinned capabilities pass."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd())
-    selections = parser.add_mutually_exclusive_group()
-    selections.add_argument(
-        "--matrix", help="select supported GPU tuples instead of checking pins"
-    )
-    selections.add_argument(
-        "--windows-matrix",
-        help="select supported Windows vendors instead of checking pins",
-    )
-    selections.add_argument(
-        "--scope", help="validate an artifact and concurrency scope"
-    )
-    selections.add_argument(
-        "--profile-contract",
-        action="store_true",
-        help="check paired profiling dependencies",
-    )
+    parser.add_argument("--profile-contract", action="store_true", help="check the paired bridge bindings instead")
     args = parser.parse_args()
     try:
-        if args.matrix is not None:
-            print(json.dumps(gpu_matrix(args.matrix), separators=(",", ":")))
-            return 0
-        if args.windows_matrix is not None:
-            print(
-                json.dumps(
-                    windows_gpu_matrix(args.windows_matrix), separators=(",", ":")
-                )
-            )
-            return 0
-        if args.scope is not None:
-            print(validate_scope(args.scope))
-            return 0
         if args.profile_contract:
             validate_profile_contract(args.root)
             return 0

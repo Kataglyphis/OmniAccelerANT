@@ -18,7 +18,7 @@
    },
    "license": "MIT",
    "name": "OmniAccelerANT",
-   "note": "On Android the native plugin statically links the GStreamer Android SDK: GStreamer, GLib, ORC, libffi, PCRE2, libiconv, libpng, libjpeg-turbo, zlib and Graphene, listed below.",
+   "note": "On Android the native plugin statically links the GStreamer Android SDK. Each library of it has its own entry.",
    "source": "https://github.com/Kataglyphis/OmniAccelerANT",
    "texts": [
     {
@@ -43,7 +43,7 @@
    },
    "license": "MIT",
    "name": "OxidANT",
-   "note": "The Rust core; its crates are listed under the cargo ecosystem.",
+   "note": "The Rust core. Each of its crates has its own entry.",
    "source": "https://github.com/Kataglyphis/OxidANT",
    "texts": [
     {
@@ -101,6 +101,10 @@
    "texts": []
   },
   {
+   "copyright": [
+    "Microsoft Corporation",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "android": [
@@ -119,19 +123,82 @@
      "onnxruntime_providers_dnnl.dll"
     ]
    },
-   "license": "MIT",
+   "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND BSL-1.0 AND LicenseRef-Giesen-float16 AND Apache-2.0 WITH LLVM-exception",
    "name": "ONNX Runtime",
-   "note": "Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime.",
-   "source": "https://github.com/microsoft/onnxruntime",
+   "note": "Parts: MIT (ONNX Runtime); MIT (nlohmann/json, date, SafeInt, GSL, WIL and mimalloc, linked in); Apache-2.0 (Abseil, FlatBuffers, ONNX, KleidiAI and code from TensorFlow, linked in); BSD-3-Clause (Protocol Buffers, RE2, XNNPACK, Dawn and CUTLASS, linked in); BSD-2-Clause (cpuinfo, linked in); MPL-2.0 (Eigen, with the thread pool that comes from it); BSL-1.0 (Boost.MP11); BSD-2-Clause (pthreadpool, linked in); MIT (FXdiv, FP16 and utf8_range, linked in); Apache-2.0 AND MIT (cuDNN's C++ frontend, in the CUDA provider on Linux and Windows); Apache-2.0 (code of TensorRT-LLM, in the CUDA provider on Linux and Windows); LicenseRef-Giesen-float16 (the conversion of 16-bit floating point numbers); Apache-2.0 WITH LLVM-exception (the size of an inlined vector, from LLVM). Eigen's source is https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, and that of its changed thread pool https://github.com/microsoft/onnxruntime/tree/v1.31.1. Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime.",
+   "source": "android, linux: https://github.com/microsoft/onnxruntime/tree/v1.31.1, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime; windows: https://github.com/microsoft/onnxruntime/tree/v1.31.1, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/onnxruntime",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime/main/LICENSE (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/LICENSE (v1.31.1)",
      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+     "name": "ThirdPartyNotices.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/ThirdPartyNotices.txt (v1.31.1)",
+     "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    {
+     "name": "pthreadpool/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/google/pthreadpool/dcc9f28589066af0dbd4555579281230abbf74dd/LICENSE (dcc9f28589066af0dbd4555579281230abbf74dd)",
+     "sha256": "57814a606b4d0fb087d9a534919084b6c11b58a4174cb5a4aef200187780dc3a"
+    },
+    {
+     "name": "FXdiv/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/Maratyszcza/FXdiv/63058eff77e11aa15bf531df5dd34395ec3017c8/LICENSE (63058eff77e11aa15bf531df5dd34395ec3017c8)",
+     "sha256": "7cac00006125b1486a27e4801ed66357236e984c540bd323945ab7b66b078ec3"
+    },
+    {
+     "name": "FP16/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/Maratyszcza/FP16/0a92994d729ff76a58f692d3028ca1b64b145d91/LICENSE (0a92994d729ff76a58f692d3028ca1b64b145d91)",
+     "sha256": "17e4f539024be2749ee729d1e2f01d24cef12ece8c9bf18e91a4349be29c80bf"
+    },
+    {
+     "name": "utf8_range/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v33.6/third_party/utf8_range/LICENSE (v33.6)",
+     "sha256": "02de69b64fc36d9e938f418e52723e42f0b2b226d58a9cb3c8dcbdf7059f5074"
+    },
+    {
+     "name": "onnx/NOTICE",
+     "provenance": "https://raw.githubusercontent.com/onnx/onnx/v1.22.0/NOTICE (v1.22.0)",
+     "sha256": "4d680fb1f48f07f134c9f7a8d715303b8f5160b5757bc9eec4cac783703ea592"
+    },
+    {
+     "name": "onnxruntime_float16.h.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/include/onnxruntime/core/session/onnxruntime_float16.h (v1.31.1)",
+     "sha256": "a2febfea77fa8ad1242d904b629551a94a39d6c00658d3963dae67ceca69a16d"
+    },
+    {
+     "name": "inlined_containers_fwd.h.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/include/onnxruntime/core/common/inlined_containers_fwd.h (v1.31.1)",
+     "sha256": "e53cfe5d2ddb234f2ee3edc0625be2dcd1adf7ac25d50c21218204fb657821cd"
+    },
+    {
+     "name": "cudnn-frontend/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/NVIDIA/cudnn-frontend/v1.27.0/LICENSE.txt (v1.27.0)",
+     "sha256": "a58e7a5653d57f4907c73b6ed3bde05119cd9fb96a985bc944b4239a22d8f7ea"
+    },
+    {
+     "name": "cudnn-frontend/LICENSE-MIT.txt",
+     "provenance": "https://raw.githubusercontent.com/NVIDIA/cudnn-frontend/v1.27.0/LICENSE-MIT.txt (v1.27.0)",
+     "sha256": "6a1e5992580aadeeea1023b2594d415a87457a4af12162c4eb7e5e1168fd92af"
+    },
+    {
+     "name": "gmma.cuh.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime/v1.31.1/onnxruntime/contrib_ops/cuda/bert/xqa/gmma.cuh (v1.31.1)",
+     "sha256": "311c83d821816a3688779188f603086ae75e51ecd59e033513bac5f50595c8ff"
     }
    ]
   },
   {
+   "copyright": [
+    "2016-2021 Intel Corporation",
+    "2018 YANDEX LLC",
+    "2019-2021 FUJITSU LIMITED",
+    "2020 Arm Limited and affiliates",
+    "2020 Codeplay Software Limited",
+    "2021 Alanna Tempest"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -140,22 +207,27 @@
    },
    "license": "Apache-2.0 AND BSD-3-Clause AND BSL-1.0",
    "name": "oneDNN (oneAPI Deep Neural Network Library)",
-   "note": "Only in Windows x64 packages: the chain ONNX Runtime's DNNL execution provider loads it. Xbyak and ittnotify (BSD-3-Clause) and a Boost header (BSL-1.0) are compiled in; THIRD-PARTY-PROGRAMS lists them. The image's own copies of both texts ship under licenses/onednn.",
+   "note": "Parts: Apache-2.0 (the library); BSD-3-Clause (Xbyak and ittnotify, compiled in); BSL-1.0 (a Boost header). Only in Windows x64 packages: the chain ONNX Runtime's DNNL execution provider loads it. THIRD-PARTY-PROGRAMS lists the parts. The image's own copies of both texts ship under licenses/onednn.",
    "source": "https://github.com/uxlfoundation/oneDNN",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/uxlfoundation/oneDNN/51f9bd790743e313bdecc767d8e6c5cc729e07ab/LICENSE, the v3.0.1 commit ANTfrastructure pins as ORT_DNNL_WINDOWS_COMMIT (fetched 2026-12-15)",
+     "provenance": "https://raw.githubusercontent.com/uxlfoundation/oneDNN/51f9bd790743e313bdecc767d8e6c5cc729e07ab/LICENSE (v3.0.1)",
      "sha256": "dd12452e1ae11e3282271aa5895d8175296b83e936a027209f9399d26a407d0f"
     },
     {
      "name": "THIRD-PARTY-PROGRAMS",
-     "provenance": "THIRD-PARTY-PROGRAMS at the same commit (fetched 2026-12-15)",
+     "provenance": "https://raw.githubusercontent.com/uxlfoundation/oneDNN/51f9bd790743e313bdecc767d8e6c5cc729e07ab/THIRD-PARTY-PROGRAMS (v3.0.1)",
      "sha256": "9117585dfc6b5cd0fafc063312f28a86ec82eb97bf68316dcefcaaa7fc11428e"
     }
    ]
   },
   {
+   "copyright": [
+    "Microsoft Corporation",
+    "2014 Institute of Formal and Applied Linguistics, Charles University in Prague",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "android": [
@@ -170,43 +242,155 @@
      "onnxruntime-genai-cuda.dll"
     ]
    },
-   "license": "MIT",
+   "license": "MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0)",
    "name": "ONNX Runtime GenAI, with llguidance linked in",
-   "note": "GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/vendor/llguidance/Cargo.lock.",
-   "source": "https://github.com/microsoft/onnxruntime-genai",
+   "note": "Parts: MIT (GenAI, onnxruntime-extensions and llguidance); MIT (the libraries that Microsoft's lists name); MPL-2.0 (the Unicode tables of UniLib); BSL-1.0 (dlib, linked in); IJG (libjpeg, linked in on Linux and Android); libpng-2.0 (libpng, linked in on Linux and Android); Zlib (zlib, linked in on Linux and Android); MIT (minja); HPND (the resampling of pictures, from Pillow); Unlicense OR MIT-0 (dr_libs). This software is based in part on the work of the Independent JPEG Group. UniLib's source is https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer. GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/vendor/llguidance/Cargo.lock.",
+   "source": "android, windows: https://github.com/microsoft/onnxruntime-genai/tree/d01b2441a72d4e3223415b9b08474c6e65fbc028; linux: https://github.com/microsoft/onnxruntime-genai/tree/d01b2441a72d4e3223415b9b08474c6e65fbc028, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime-genai",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "LICENSE at d01b2441a72d4e3223415b9b08474c6e65fbc028, the v0.19.0 release commit ANTfrastructure pins as ONNXRUNTIME_GENAI_WINDOWS_SOURCE_COMMIT; read from the forks Liquid4All and amd-mingw, byte-identical, while microsoft/onnxruntime-genai answered 404 (2026-11-30)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-genai/d01b2441a72d4e3223415b9b08474c6e65fbc028/LICENSE (v0.19.0)",
      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
     },
     {
      "name": "ThirdPartyNotices.txt",
-     "provenance": "ThirdPartyNotices.txt at the same commit and forks (2026-11-30)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-genai/d01b2441a72d4e3223415b9b08474c6e65fbc028/ThirdPartyNotices.txt (v0.19.0)",
      "sha256": "1a9f2942f14951194c1d643ad2df25ed9ed72f97d41d23cc4726cfba7c01eaec"
+    },
+    {
+     "name": "onnxruntime-extensions/ThirdPartyNotices.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/ThirdPartyNotices.txt (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "sha256": "8acbb75de906a9ea985bcde1abe94753833b904b56a0aaf2bc8aba84a6d5ce74"
+    },
+    {
+     "name": "MPL-2.0.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer/unicode.cc (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    },
+    {
+     "name": "dlib/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/davisking/dlib/v19.24.7/dlib/LICENSE.txt (v19.24.7)",
+     "sha256": "8d8291caf1cee26d23acf3eb67c9f9a2d58f1c681b16a4fbe8cbfb9e3c0b5a9b"
+    },
+    {
+     "name": "libjpeg/README.txt",
+     "provenance": "https://raw.githubusercontent.com/davisking/dlib/v19.24.7/dlib/external/libjpeg/README (v19.24.7)",
+     "sha256": "95f41109fa15197646c1608885bf1574c5ce3475da40a32b2b11f2868c09de6c"
+    },
+    {
+     "name": "png.h.txt",
+     "provenance": "https://raw.githubusercontent.com/davisking/dlib/v19.24.7/dlib/external/libpng/png.h (v19.24.7)",
+     "sha256": "8a28ddcec41a662d252e84ca5dc5ded598e440f17f8d9a2367d572e28b91c271"
+    },
+    {
+     "name": "zlib.h.txt",
+     "provenance": "https://raw.githubusercontent.com/davisking/dlib/v19.24.7/dlib/external/zlib/zlib.h (v19.24.7)",
+     "sha256": "2b8367b882c194d38ef6d56174cfa3d5852fbdbee25878729534a3512422e022"
+    },
+    {
+     "name": "minja.hpp.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/shared/api/minja.hpp (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "sha256": "1b7083aa2f431c94379dc63cf03c961b0886a901ef9132c8ddd4c1fadbd8af85"
+    },
+    {
+     "name": "minja/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/google/minja/021c2293c187789ef13d56c6cfd89c9b134fd80f/LICENSE (021c2293c187789ef13d56c6cfd89c9b134fd80f)",
+     "sha256": "08e131aa548c31dd33ddd367416337102b286e65a4790428e5dca50237cbc954"
+    },
+    {
+     "name": "image_resample.c.txt",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/shared/api/image_resample.c (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "sha256": "f0ca6c6c9a25af3e094f76e4e2f9ffa8853f0865b7ea5808075f1cc836ace51b"
     }
    ]
   },
   {
+   "copyright": [
+    "2026 Advanced Micro Devices, Inc.",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
      "libmigraphx-ep.so"
     ]
    },
-   "license": "MIT",
-   "name": "ONNX Runtime MIGraphX execution provider plugin (AMD)",
-   "note": "Only in Linux AMD packages, unchanged from the ANTfrastructure rocm image. Those packages also carry that image's plugin tree under licenses/onnxruntime-ep-amdgpu: the plugin's LICENSE and LICENSES, the texts of the libraries its build takes in (fmt, GSL, nlohmann/json, zlib, protobuf, ONNX, FlatBuffers, range-v3, Abseil) and provenance.txt.",
+   "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND BSL-1.0",
+   "name": "ONNX Runtime plugin execution provider for AMD GPUs (MIGraphX)",
+   "note": "Parts: MIT (the plugin); MIT (fmt, GSL and utf8_range, linked in); Apache-2.0 (Abseil, FlatBuffers and ONNX, linked in); BSD-3-Clause (Protocol Buffers, linked in); BSL-1.0 (range-v3, linked in). Only in Linux AMD packages, unchanged from the ANTfrastructure rocm image. Those packages also carry that image's plugin tree under licenses/onnxruntime-ep-amdgpu, with provenance.txt.",
    "source": "https://github.com/onnxruntime/onnxruntime-ep-amdgpu",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://github.com/onnxruntime/onnxruntime-ep-amdgpu/archive/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc.tar.gz, the archive ANTfrastructure pins as ORT_AMDGPU_EP_SOURCE_SHA256 b3a2f00cb10c2447d267ff41f9dfdb30736d24122be46f57035cf7478a876233 (read 2026-11-13)",
+     "provenance": "https://raw.githubusercontent.com/onnxruntime/onnxruntime-ep-amdgpu/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc/LICENSE (58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc)",
      "sha256": "d42ce99fc62b84c66c7cc7a3e41a7254f3bc340a6a275ad8bf5c6b74150f715d"
+    },
+    {
+     "name": "LICENSES/Apache-2.0.txt",
+     "provenance": "https://raw.githubusercontent.com/onnxruntime/onnxruntime-ep-amdgpu/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc/LICENSES/Apache-2.0.txt (58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc)",
+     "sha256": "b31f1f78b8df12b475cbbd5835fb0a558d1ad2dc5cddf417cfbf09fdfc3dcc10"
+    },
+    {
+     "name": "LICENSES/BSD-3-Clause.txt",
+     "provenance": "https://raw.githubusercontent.com/onnxruntime/onnxruntime-ep-amdgpu/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc/LICENSES/BSD-3-Clause.txt (58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc)",
+     "sha256": "5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d"
+    },
+    {
+     "name": "LICENSES/LLVM-exception.txt",
+     "provenance": "https://raw.githubusercontent.com/onnxruntime/onnxruntime-ep-amdgpu/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc/LICENSES/LLVM-exception.txt (58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc)",
+     "sha256": "e34c58338bd89d43e709e226610d8f32b3e3c47f4ad9a99a8dc1d4ac7842488e"
+    },
+    {
+     "name": "LICENSES/MIT.txt",
+     "provenance": "https://raw.githubusercontent.com/onnxruntime/onnxruntime-ep-amdgpu/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc/LICENSES/MIT.txt (58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc)",
+     "sha256": "508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1"
+    },
+    {
+     "name": "LICENSES/MPL-2.0.txt",
+     "provenance": "https://raw.githubusercontent.com/onnxruntime/onnxruntime-ep-amdgpu/58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc/LICENSES/MPL-2.0.txt (58afd43bc4c2ddc7582712e1d75cbfd4c3bb03fc)",
+     "sha256": "66a3107d5ad6a058aab753eaac2047ccb2ed0e39465dd0fe5844da3e300d5172"
+    },
+    {
+     "name": "absl/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/abseil/abseil-cpp/20250512.1/LICENSE (20250512.1)",
+     "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    },
+    {
+     "name": "fmt/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/fmtlib/fmt/12.1.0/LICENSE (12.1.0)",
+     "sha256": "07580f2a3b35709ce703d523f447b242f6dfec7582a8c0df102c7fa2849375f8"
+    },
+    {
+     "name": "gsl/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/microsoft/GSL/v4.2.1/LICENSE (4.2.1)",
+     "sha256": "4c21dc82a1c7186ea754fd59d504c00947953a3401fe8e24eaa44109ef8e2555"
+    },
+    {
+     "name": "protobuf/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v34.1/LICENSE (34.1)",
+     "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+     "name": "protobuf/utf8_range/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v34.1/third_party/utf8_range/LICENSE (34.1)",
+     "sha256": "02de69b64fc36d9e938f418e52723e42f0b2b226d58a9cb3c8dcbdf7059f5074"
+    },
+    {
+     "name": "range-v3/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/ericniebler/range-v3/0.12.0/LICENSE.txt (0.12.0)",
+     "sha256": "2b74ee37dd1a90b2b385534b7dbc171938409bda468673a123ff25302c9c5739"
+    },
+    {
+     "name": "Apache-2.0.txt",
+     "provenance": "https://raw.githubusercontent.com/google/flatbuffers/v25.12.19/LICENSE (25.12.19); https://raw.githubusercontent.com/onnx/onnx/v1.21.0/LICENSE (1.21.0)",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     }
    ]
   },
   {
+   "copyright": [
+    "Microsoft Corporation"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -214,13 +398,26 @@
     ]
    },
    "license": "LicenseRef-Microsoft-DirectML",
-   "license_url": "https://www.nuget.org/packages/Microsoft.AI.DirectML",
    "name": "Microsoft DirectML",
-   "note": "Not open source: a Microsoft redistributable shipped for ONNX Runtime's DirectML provider under the NuGet package's license terms.",
+   "note": "Microsoft's redistributable DirectML runtime, not open source.",
    "source": "https://www.nuget.org/packages/Microsoft.AI.DirectML",
-   "texts": []
+   "texts": [
+    {
+     "name": "LICENSE.txt",
+     "provenance": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg LICENSE.txt (1.15.4)",
+     "sha256": "5ebf0876ab82ebe7cbdd34c4bd89f9fd2adf65ec8ba3236066f85b281ae8ea2c"
+    },
+    {
+     "name": "ThirdPartyNotices.txt",
+     "provenance": "https://api.nuget.org/v3-flatcontainer/microsoft.ai.directml/1.15.4/microsoft.ai.directml.1.15.4.nupkg ThirdPartyNotices.txt (1.15.4)",
+     "sha256": "93fa06040ce5557126783ac6f3481a5472043f76dbfe213e1c6d17be3db643da"
+    }
+   ]
   },
   {
+   "copyright": [
+    "Microsoft Corporation"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -232,10 +429,9 @@
      "vcomp140.dll"
     ]
    },
-   "license": "LicenseRef-Microsoft-VC-Redist",
-   "license_url": "https://visualstudio.microsoft.com/license-terms/",
+   "license": "LicenseRef-Microsoft-VC-Redistributable",
    "name": "Microsoft Visual C++ runtime",
-   "note": "Not open source: redistributable files under the Visual Studio license terms.",
+   "note": "Distributable Code of Microsoft Visual Studio, not open source, redistributed under its license terms: https://visualstudio.microsoft.com/license-terms/.",
    "source": "https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files",
    "texts": []
   },
@@ -255,16 +451,30 @@
    },
    "license": "blessing",
    "name": "SQLite",
-   "source": "https://sqlite.org",
+   "source": "https://sqlite.org/",
    "texts": [
     {
-     "name": "LICENSE.md",
-     "provenance": "https://raw.githubusercontent.com/sqlite/sqlite/master/LICENSE.md (fetched 2026-10-27)",
+     "name": "3.46.1/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/sqlite/sqlite/version-3.46.1/LICENSE.md (3.46.1-9ubuntu0.5)",
+     "sha256": "9c6479123f32a1ed50d9a0af203dfe8972e65035b0cdeef436b5f8d0924517fe"
+    },
+    {
+     "name": "3.53.1/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/sqlite/sqlite/version-3.53.1/LICENSE.md (3.53.1)",
+     "sha256": "ee6af51062b30d532991face5164136ae6f84e265ecf8abe89dc69dac45ca1e7"
+    },
+    {
+     "name": "3.55.0/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/sqlite/sqlite/version-3.55.0/LICENSE.md (3.55.0)",
      "sha256": "c9053892d578840a196d588ff68baa9bc0f5240eb215fb9cf91cd6b0b3209305"
     }
    ]
   },
   {
+   "copyright": [
+    "1991-2026 Free Software Foundation, Inc.",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -278,22 +488,36 @@
      "libresolv.so.2",
      "libutil.so.1",
      "libanl.so.1",
+     "libnsl.so.1",
      "libnss_*.so.2"
     ]
    },
-   "license": "LGPL-2.1-or-later",
+   "license": "LGPL-2.1-or-later AND BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND",
    "name": "GNU C Library",
-   "note": "Unmodified copies of the build image's Ubuntu glibc; its corresponding source is Ubuntu's glibc source package.",
-   "source": "https://sourceware.org/glibc",
+   "note": "Parts: LGPL-2.1-or-later (the library); BSD-3-Clause AND ISC AND Inner-Net-2.0 AND MIT AND SunPro AND LicenseRef-DEC-BIND (the parts that LICENSES names, among them Digital's resolver code (LicenseRef-DEC-BIND)). Unmodified copies of the build image's Ubuntu glibc; its corresponding source is Ubuntu's glibc source package.",
+   "source": "https://launchpad.net/ubuntu/+source/glibc/2.43-2ubuntu2.9",
    "texts": [
     {
-     "name": "COPYING.LESSERv2",
-     "provenance": "https://raw.githubusercontent.com/bminor/glibc/master/COPYING.LESSERv2 (fetched 2026-10-27)",
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.43-2ubuntu2.9/glibc_2.43.orig.tar.xz glibc-2.43/COPYING.LESSERv2 (2.43-2ubuntu2.9)",
      "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+     "name": "LICENSES",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glibc/2.43-2ubuntu2.9/glibc_2.43.orig.tar.xz glibc-2.43/LICENSES (2.43-2ubuntu2.9)",
+     "sha256": "b22a69aa3f80a5201818c66cb0df0f25f9fa13cf5861b0093a058dbd12d50dce"
     }
    ]
   },
   {
+   "copyright": [
+    "1989-2026 Free Software Foundation, Inc.",
+    "2021 The fast_float authors",
+    "1994 Hewlett-Packard Company",
+    "1996, 1997 Silicon Graphics Computer Systems, Inc.",
+    "2018 Ulf Adams",
+    "1998-2003 Greg Colvin, Beman Dawes, Peter Dimov and Multi Media Ltd."
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -301,23 +525,62 @@
      "libgcc_s.so.1"
     ]
    },
-   "license": "GPL-3.0-or-later WITH GCC-exception-3.1",
-   "name": "GCC runtime libraries (libstdc++, libgcc_s)",
-   "source": "https://gcc.gnu.org",
+   "license": "GPL-3.0-or-later WITH GCC-exception-3.1 AND MIT AND HPND-sell-variant AND (Apache-2.0 OR BSL-1.0) AND BSL-1.0 AND GPL-2.0-or-later WITH GCC-exception-2.0 AND LGPL-2.1-or-later WITH GCC-exception-2.0",
+   "name": "GCC runtime libraries",
+   "note": "Parts: GPL-3.0-or-later WITH GCC-exception-3.1 (the libraries); MIT (fast_float, in libstdc++); HPND-sell-variant (the containers of libstdc++ from the Standard Template Library); Apache-2.0 OR BSL-1.0 (the printing of floating point numbers in libstdc++, from Ryu); BSL-1.0 (shared_ptr, from Boost); GPL-2.0-or-later WITH GCC-exception-2.0 (the demangler of libstdc++); LGPL-2.1-or-later WITH GCC-exception-2.0 (the software floating point of libgcc).",
+   "source": "https://ftp.gnu.org/gnu/gcc/gcc-16.2.0/gcc-16.2.0.tar.xz",
    "texts": [
     {
-     "name": "COPYING3",
-     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/master/COPYING3 (fetched 2026-10-27)",
+     "name": "GPL-3.0.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/COPYING3 (16.2.0)",
      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
     },
     {
      "name": "COPYING.RUNTIME",
-     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/master/COPYING.RUNTIME (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/COPYING.RUNTIME (16.2.0)",
      "sha256": "9d6b43ce4d8de0c878bf16b54d8e7a10d9bd42b75178153e3af6a815bdc90f74"
+    },
+    {
+     "name": "fast_float.h.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/libstdc++-v3/src/c++17/fast_float/fast_float.h (16.2.0)",
+     "sha256": "8cb34f377be3ab9f48658a1daee306e14016a2e2277cc8c00940f64973abbc3b"
+    },
+    {
+     "name": "tree.cc.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/libstdc++-v3/src/c++98/tree.cc (16.2.0)",
+     "sha256": "6a3f2a2c6fcda4fa1734bcaa59f6c32a2d0154b6759d6d58dfd1cd6e662fe261"
+    },
+    {
+     "name": "d2s.c.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/libstdc++-v3/src/c++17/ryu/d2s.c (16.2.0)",
+     "sha256": "9d9e6a10dd8395e18688b61ef492c862560f1ef590135f33bbed392d1695c552"
+    },
+    {
+     "name": "shared_ptr_base.h.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/libstdc++-v3/include/bits/shared_ptr_base.h (16.2.0)",
+     "sha256": "e34fa8ec8c92f22682e26e774b7164e10e06df5542d2fe5887a013bd6933e654"
+    },
+    {
+     "name": "cp-demangle.c.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/libiberty/cp-demangle.c (16.2.0)",
+     "sha256": "dea561361a35fb5a33d37e8d62430869c2afcebac368db7339c53c13fb1548f0"
+    },
+    {
+     "name": "addtf3.c.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/libgcc/soft-fp/addtf3.c (16.2.0)",
+     "sha256": "a73c7de1ef966973d45263cf9352e60b09b0fc34fd3a737f9209de62f5965f4e"
+    },
+    {
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://raw.githubusercontent.com/gcc-mirror/gcc/releases/gcc-16.2.0/COPYING.LIB (16.2.0)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     }
    ]
   },
   {
+   "copyright": [
+    "2009-2019 by the contributors listed in CREDITS.TXT"
+   ],
    "ecosystem": "native",
    "files": {
     "android": [
@@ -330,37 +593,209 @@
    "texts": [
     {
      "name": "LICENSE.TXT",
-     "provenance": "https://raw.githubusercontent.com/llvm/llvm-project/main/libcxx/LICENSE.TXT (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/llvm/llvm-project/2d287f51eff2a5fbf84458a33f7fb2493cf67965/libcxx/LICENSE.TXT (30.0.16248370)",
      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
     }
    ]
   },
   {
+   "copyright": [
+    "1999,2000 Erik Walthinsen",
+    "2015, Randall Stewart and Michael Tuexen",
+    "1982-1993 The Regents of the University of California",
+    "2004 The FreeBSD Foundation",
+    "2010, Google Inc.",
+    "2010 The WebM project authors",
+    "2015 The Chromium Authors",
+    "2003-2010, Mark Borgerding",
+    "2014, Ericsson AB",
+    "2015, Collabora Ltd.",
+    "2011 Intel Corporation",
+    "QuantStack, Johan Mabille, Sylvain Corlay, Wolf Vollprecht, Martin Renou and Serge Guelton",
+    "2025 L. E. Segovia",
+    "2018 Jeremiah van Oosten",
+    "2008-2016 Matt Gallagher",
+    "2006 The Android Open Source Project",
+    "1996 Takuya OOURA",
+    "and others, whom the source files name"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
      "libgst*.so",
-     "libgst*.so.*",
-     "libges-*.so*"
+     "libgst*.so.*"
     ],
     "windows": [
-     "gst*.dll",
-     "ges-1.0-0.dll"
+     "gst*.dll"
     ]
    },
-   "license": "LGPL-2.1-or-later",
-   "name": "GStreamer (core, base, good, bad, plugins, editing services)",
-   "note": "Built from the GStreamer 1.29.2 monorepo by the ANTfrastructure image; the Android plugin links the GStreamer Android SDK statically.",
-   "source": "https://gitlab.freedesktop.org/gstreamer/gstreamer",
+   "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later AND LGPL-2.1-only AND LGPL-2.0-only AND BSD-2-Clause AND BSD-3-Clause AND MIT AND ISC AND Apache-2.0 AND LicenseRef-Ooura-Bessel",
+   "linked": [
+    "android"
+   ],
+   "name": "GStreamer",
+   "note": "Parts: LGPL-2.0-or-later (most files, by their headers); LGPL-2.1-or-later (the files whose headers name version 2.1 or later); LGPL-2.1-only (the VC-1 parser of videoparsersbad, the gstmse library, and the androidmedia plugin); LGPL-2.0-only (the MPEG-4 audio depayloader of the rtp plugin); BSD-2-Clause (the dtls and openh264 plugins); BSD-2-Clause (the sctp plugin and the gstsctp library); BSD-2-Clause (the socket code of usrsctp in the sctp plugin); BSD-3-Clause (usrsctp in the sctp plugin); BSD-3-Clause (dboolhuff in the rtp plugin); BSD-3-Clause (the VP8 and VP9 code of codecparsers, from the WebM project); BSD-3-Clause (the VP9 and H.264 decoders of gstcodecs, from Chromium); BSD-3-Clause (KissFFT in gstfft); BSD-3-Clause (the processor check of the core library, from xsimd); BSD-3-Clause (strcasestr in the core library, from BSD); MIT (parts of the rtsp and isomp4 plugins and of the rtsp and sdp libraries); MIT (drm_fourcc.h in gstvideo); MIT (the mipmap code of gstd3dshader and gstd3d12, on Windows only); ISC (a macro of the androidmedia plugin, on Android only); Apache-2.0 (two functions of the androidmedia plugin, on Android only); LicenseRef-Ooura-Bessel (Takuya Ooura's Bessel function in gstaudio). The vpx plugin on Windows links libvpx statically. Built from GStreamer's monorepo by the ANTfrastructure image; the Android plugin links the GStreamer Android SDK statically.",
+   "source": "android: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2; linux: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/gstreamer; windows: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/gstreamer",
    "texts": [
     {
-     "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/GStreamer/gstreamer/1.29.2/subprojects/gstreamer/COPYING (fetched 2026-10-27)",
-     "sha256": "ad2eec519ebd4b5df86ea84dff24ae3bfa2edea846a703b58902dd221ae375db"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gstreamer/COPYING (1.29.2)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+     "name": "COPYING.MIT",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-good/gst/rtsp/COPYING.MIT (1.29.2)",
+     "sha256": "0efdd7e1522b73c4a206ab2fb1bb8a609157abccf588837bca6eb7c98d5b35c6"
+    },
+    {
+     "name": "usrsctp-LICENSE.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/ext/sctp/usrsctp/LICENSE.md (1.29.2)",
+     "sha256": "fa53711b25af4b9a9b8dadfea3cb38166ec4b96760c8d62b284055554537d9ef"
+    },
+    {
+     "name": "dboolhuff.LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-good/gst/rtp/dboolhuff.LICENSE (1.29.2)",
+     "sha256": "e293d1dddc9785200b1f58a4f5293543cf8566d9e0b8a3c02fad955035b19f42"
+    },
+    {
+     "name": "LGPL-2.0.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-good/gst/rtp/gstrtpmp4adepay.c (1.29.2)",
+     "sha256": "b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c"
+    },
+    {
+     "name": "gstdtlsdec.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/ext/dtls/gstdtlsdec.c (1.29.2)",
+     "sha256": "b8459d27601c4c5c18b8f064a6fcfcb9e41406a74b883eaa4cd4405dc276910c"
+    },
+    {
+     "name": "gstsctpdec.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/ext/sctp/gstsctpdec.c (1.29.2)",
+     "sha256": "d5eb40ca3e2fbfebc63c647d8f18e41d33b5c8b12060615ac56b281d4bb92276"
+    },
+    {
+     "name": "usrsctp-user_socket.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/ext/sctp/usrsctp/usrsctplib/user_socket.c (1.29.2)",
+     "sha256": "1e07f3997ff2d0a6a1162a3e23fac94615114e52af51d9de619ecdaf9ad9a75a"
+    },
+    {
+     "name": "codecparsers/dboolhuff.LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.LICENSE (1.29.2)",
+     "sha256": "8267348d5af1262c11d1a08de2f5afc77457755f1ac658627dd9acf71011d615"
+    },
+    {
+     "name": "codecparsers/dboolhuff.PATENTS",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/gst-libs/gst/codecparsers/dboolhuff.PATENTS (1.29.2)",
+     "sha256": "25dcdbdbd18cb4d15ac41e5af15891ff2f218358625cbc14a7fd0e236e781e44"
+    },
+    {
+     "name": "codecparsers/vp9utils.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/gst-libs/gst/codecparsers/vp9utils.c (1.29.2)",
+     "sha256": "a4fe1cb55a392e19a225e4cf593d2e468d43ad45d036594b51abeb321d7538ea"
+    },
+    {
+     "name": "gstvp9decoder.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/gst-libs/gst/codecs/gstvp9decoder.c (1.29.2)",
+     "sha256": "17efa7d9bd3c959c6054a52d86cf64b4defc4fb6bc322f748afd17bbf0643978"
+    },
+    {
+     "name": "kissfft/COPYING",
+     "provenance": "https://raw.githubusercontent.com/mborgerding/kissfft/1efe72041e00868c3c71eaf569343ee132a4fbb9/COPYING (1efe72041e00868c3c71eaf569343ee132a4fbb9)",
+     "sha256": "a2840585f8411be8e6826a31ef15ae65c950bd74a2437a73b013398a934ad0c6"
+    },
+    {
+     "name": "kissfft/BSD-3-Clause",
+     "provenance": "https://raw.githubusercontent.com/mborgerding/kissfft/1efe72041e00868c3c71eaf569343ee132a4fbb9/LICENSES/BSD-3-Clause (1efe72041e00868c3c71eaf569343ee132a4fbb9)",
+     "sha256": "4d6bcab46f27d6d0c878e8305d4bdcfe040d52bf6656b9771f04c9fb9902c0ed"
+    },
+    {
+     "name": "gstcpuid.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gstreamer/gst/gstcpuid.c (1.29.2)",
+     "sha256": "43f1eaea38d111e3d035878db44f3350c90fcb88afa3f138063f1e26ba0957b9"
+    },
+    {
+     "name": "xsimd/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/xtensor-stack/xsimd/c8d69510cce459ab5d55b950d3a6d4f997d3c70f/LICENSE (c8d69510cce459ab5d55b950d3a6d4f997d3c70f)",
+     "sha256": "501352acba62cc54e8e3d293754d606f919c9b425b962193c211f9fa29cd9940"
+    },
+    {
+     "name": "gsturi.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gstreamer/gst/gsturi.c (1.29.2)",
+     "sha256": "4f4c26875df1ceb31dbb6fc045c76b2142174cae3550020dc299fc749eb794ea"
+    },
+    {
+     "name": "drm_fourcc.h.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-base/gst-libs/gst/video/ext/drm_fourcc.h (1.29.2)",
+     "sha256": "fba2df38a39f63d9bcb7c696ef09924d3130679e660949a618f9c7081b59e15d"
+    },
+    {
+     "name": "CSMain_mipgen.hlsl.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/gst-libs/gst/d3dshader/plugin-hlsl/CSMain_mipgen.hlsl (1.29.2)",
+     "sha256": "cb88ffcdb33185adcb275d4543e3f5bef312781dcafc3e9d674fc3dabc501401"
+    },
+    {
+     "name": "gst-android-hardware-sensor.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/sys/androidmedia/gst-android-hardware-sensor.c (1.29.2)",
+     "sha256": "0bcb327e3f79e7383ceac2ab5b6e37a2b2abb45f54b1cdda69dbbb6ad061d938"
+    },
+    {
+     "name": "gstjniutils.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/sys/androidmedia/gstjniutils.c (1.29.2)",
+     "sha256": "baa0d8f367121bca9fa0d0c6a915144c9618953bb327569a44ba9daddd397b99"
+    },
+    {
+     "name": "Apache-2.0.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-bad/sys/androidmedia/gstjniutils.c (1.29.2)",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+     "name": "dbesi0.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-plugins-base/gst-libs/gst/audio/dbesi0.c (1.29.2)",
+     "sha256": "22d0ab4135d9cf8caa3cb584e0f92a3b32a21db0013eb5e3e1ec2f82c0d473c4"
     }
    ]
   },
   {
+   "copyright": [
+    "2013 Thibault Saunier",
+    "and others, whom the source files name"
+   ],
+   "ecosystem": "native",
+   "files": {
+    "linux": [
+     "libges-*.so*"
+    ],
+    "windows": [
+     "ges-1.0-0.dll"
+    ]
+   },
+   "license": "LGPL-2.0-or-later AND LGPL-3.0-or-later",
+   "name": "GStreamer Editing Services",
+   "note": "Parts: LGPL-2.0-or-later (most files, by their headers); LGPL-3.0-or-later (ges-auto-transition, ges-smart-adder, ges-smart-video-mixer and ges-effect-asset.h).",
+   "source": "linux: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2; windows: https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/gstreamer",
+   "texts": [
+    {
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-editing-services/COPYING (1.29.2)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+     "name": "LGPL-3.0.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-editing-services/ges/ges-smart-adder.c (1.29.2)",
+     "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+    },
+    {
+     "name": "GPL-3.0.txt",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/raw/1.29.2/subprojects/gst-editing-services/ges/ges-smart-adder.c (1.29.2)",
+     "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    }
+   ]
+  },
+  {
+   "copyright": [
+    "1995-1997 Peter Mattis, Spencer Kimball and Josh MacDonald",
+    "2000-2003 Tim Janik",
+    "2007 Red Hat Inc."
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -380,18 +815,40 @@
      "girepository-2.0-0.dll"
     ]
    },
-   "license": "LGPL-2.1-or-later",
-   "name": "GLib (glib, gobject, gio, gmodule, gthread, girepository)",
-   "source": "https://gitlab.gnome.org/GNOME/glib",
+   "license": "LGPL-2.1-or-later AND MIT AND LicenseRef-GBSearchArray AND MPL-1.1",
+   "linked": [
+    "android"
+   ],
+   "name": "GLib",
+   "note": "Parts: LGPL-2.1-or-later (the library); MIT (the lookup of the user's folders on Linux and Android, from xdg-user-dirs); LicenseRef-GBSearchArray (Tim Janik's GBSearchArray); MPL-1.1 (cmph, in the girepository library only).",
+   "source": "android: https://download.gnome.org/sources/glib/2.82/glib-2.82.4.tar.xz; linux: https://launchpad.net/ubuntu/+source/glib2.0/2.88.0-1ubuntu0.1; windows: https://download.gnome.org/sources/glib/2.86/glib-2.86.3.tar.xz",
    "texts": [
     {
-     "name": "LGPL-2.1-or-later.txt",
-     "provenance": "https://gitlab.gnome.org/GNOME/glib/-/raw/main/LICENSES/LGPL-2.1-or-later.txt (fetched 2026-10-27)",
-     "sha256": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.gnome.org/GNOME/glib/-/raw/2.88.0/LICENSES/LGPL-2.1-or-later.txt (2.88.0-1ubuntu0.1); https://gitlab.gnome.org/GNOME/glib/-/raw/2.86.3/LICENSES/LGPL-2.1-or-later.txt (2.86.3); https://gitlab.gnome.org/GNOME/glib/-/raw/2.82.4/LICENSES/LGPL-2.1-or-later.txt (2.82.4)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+     "name": "gutils.c.txt",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glib2.0/2.88.0-1ubuntu0.1/glib2.0_2.88.0.orig.tar.xz glib-2.88.0/glib/gutils.c (2.88.0-1ubuntu0.1); https://download.gnome.org/sources/glib/2.82/glib-2.82.4.tar.xz glib-2.82.4/glib/gutils.c (2.82.4)",
+     "sha256": "ba85dca046e91cf54b0436a760eea7a98f7c0e99b8444b159ea11ae503d230fa"
+    },
+    {
+     "name": "gbsearcharray.h.txt",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/glib2.0/2.88.0-1ubuntu0.1/glib2.0_2.88.0.orig.tar.xz glib-2.88.0/glib/gbsearcharray.h (2.88.0-1ubuntu0.1); https://download.gnome.org/sources/glib/2.86/glib-2.86.3.tar.xz glib-2.86.3/glib/gbsearcharray.h (2.86.3); https://download.gnome.org/sources/glib/2.82/glib-2.82.4.tar.xz glib-2.82.4/glib/gbsearcharray.h (2.82.4)",
+     "sha256": "1719118eba639ccea1edd1f9c39cd911689166be60e2b989fb8a6979dce4ff6c"
+    },
+    {
+     "name": "MPL-1.1.txt",
+     "provenance": "https://sourceforge.net/p/cmph/git/ci/bfdcc3a3a18dfb9/tree/COPYING?format=raw (bfdcc3a3a18dfb9)",
+     "sha256": "3b3c75ae6c663c4f93987647eb5463d33dc1602a1aded3ac479773f2c3928e3a"
     }
    ]
   },
   {
+   "copyright": [
+    "1996-2025 Anthony Green, Red Hat, Inc and others"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -402,17 +859,28 @@
     ]
    },
    "license": "MIT",
+   "linked": [
+    "android"
+   ],
    "name": "libffi",
    "source": "https://github.com/libffi/libffi",
    "texts": [
     {
-     "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/libffi/libffi/master/LICENSE (fetched 2026-10-27)",
-     "sha256": "17b64dc60f3b6897a60f971e288b973f655c2edcdf08b25f3c3dd5549857881c"
+     "name": "3.5.2/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/libffi/libffi/v3.5.2/LICENSE (3.5.2-4)",
+     "sha256": "d5699fa516968e3a1550e6c902b7441c78856f2603d61bedd0b0662a26655366"
+    },
+    {
+     "name": "3.2.9999/LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi/-/raw/meson-3.2.9999.4/LICENSE (3.2.9999.4); https://gitlab.freedesktop.org/gstreamer/meson-ports/libffi/-/raw/meson-3.2.9999.5/LICENSE (3.2.9999.5)",
+     "sha256": "0f4d7a0bfb83c37465d42dc305f124189196cc0cc2cc8d6f8461103682aebbc5"
     }
    ]
   },
   {
+   "copyright": [
+    "2008 Tor Lillqvist"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -420,17 +888,23 @@
     ]
    },
    "license": "LGPL-2.0-or-later",
+   "linked": [
+    "android"
+   ],
    "name": "proxy-libintl",
-   "source": "https://github.com/frida/proxy-libintl",
+   "source": "https://github.com/frida/proxy-libintl/tree/0.5",
    "texts": [
     {
-     "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/frida/proxy-libintl/master/COPYING (fetched 2026-10-27)",
-     "sha256": "d245807f90032872d1438d741ed21e2490e1175dc8aa3afa5ddb6c8e529b58e5"
+     "name": "LGPL-2.0.txt",
+     "provenance": "https://raw.githubusercontent.com/frida/proxy-libintl/0.5/COPYING (0.5)",
+     "sha256": "b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c"
     }
    ]
   },
   {
+   "copyright": [
+    "2002 - 2009 David A. Schleef"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -442,18 +916,32 @@
      "orc-test-0.4-0.dll"
     ]
    },
-   "license": "BSD-2-Clause AND BSD-3-Clause",
+   "license": "BSD-2-Clause",
+   "linked": [
+    "android"
+   ],
    "name": "ORC",
    "source": "https://gitlab.freedesktop.org/gstreamer/orc",
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/GStreamer/orc/main/COPYING (fetched 2026-10-27)",
+     "provenance": "https://gitlab.freedesktop.org/gstreamer/orc/-/raw/f52b7445bc1523efa76ba9f4b0257288e6f50001/COPYING (0.4.44.1); https://gitlab.freedesktop.org/gstreamer/orc/-/raw/0.4.42/COPYING (0.4.42)",
      "sha256": "4f5dabb1b44bb6fc5cd53820b1f103147ad61b395a57903991325bd1b85d97bf"
     }
    ]
   },
   {
+   "copyright": [
+    "1991-2020, Thomas G. Lane, Guido Vollbeding",
+    "2009-2026 D. R. Commander",
+    "2015 Viktor Szathmáry",
+    "1999-2006, MIYASAKA Masaru",
+    "2009 Pierre Ossman for Cendio AB",
+    "2018, 2022 Matthieu Darbois",
+    "2018, Matthias Räncker",
+    "2020-2021, Arm Limited",
+    "2023, Aliaksiej Kandracienka"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -466,22 +954,73 @@
     ]
    },
    "license": "IJG AND BSD-3-Clause AND Zlib",
+   "linked": [
+    "android"
+   ],
    "name": "libjpeg-turbo",
+   "note": "Parts: IJG (libjpeg); BSD-3-Clause (TurboJPEG and the build system); Zlib (the SIMD code).",
    "source": "https://github.com/libjpeg-turbo/libjpeg-turbo",
    "texts": [
     {
-     "name": "LICENSE.md",
-     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/main/LICENSE.md (fetched 2026-10-27)",
-     "sha256": "ba6bceebcba0fdd35488477c2cca8c4632ce82c74dbfbc87d886ce6fc4433579"
+     "name": "2.1.5/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/2.1.5/LICENSE.md (2.1.5-4ubuntu4)",
+     "sha256": "60c756742db3ad1913304e8b13f0e86e22e51adb50cc0b3333c163f7e45ceec1"
     },
     {
-     "name": "README.ijg",
-     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/main/README.ijg (fetched 2026-10-27)",
+     "name": "2.1.5/README.ijg",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/2.1.5/README.ijg (2.1.5-4ubuntu4)",
+     "sha256": "4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb"
+    },
+    {
+     "name": "3.1.4.1/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/LICENSE.md (3.1.4.1)",
+     "sha256": "e10114e6e40f3d0311c401ca25245ac5ef459a43c20f976fd63f03e816f5741f"
+    },
+    {
+     "name": "3.1.4.1/README.ijg",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/README.ijg (3.1.4.1); https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.0/README.ijg (3.1.0)",
      "sha256": "75815e3bf6484201a3c3d17a1bbf10f2e8e3237f84df10a2357ea896db2a81d6"
+    },
+    {
+     "name": "3.1.0/LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.0/LICENSE.md (3.1.0)",
+     "sha256": "96f5b328adbb78eeaaec6980d73fd558cb1e4d62560ed615646bc3cf5e532430"
+    },
+    {
+     "name": "2.1.5/jsimdext.inc.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/2.1.5/simd/nasm/jsimdext.inc (2.1.5-4ubuntu4)",
+     "sha256": "1a0192b2a236bd536db63a15a58731c2bb43ede85b96841087cf188825a4ef7e"
+    },
+    {
+     "name": "2.1.5/jcphuff-neon.c.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/2.1.5/simd/arm/jcphuff-neon.c (2.1.5-4ubuntu4)",
+     "sha256": "04c4c69d7cb9a14ad9403c35ce5517fb5e30cfc54233aa43262724a0e8952ae7"
+    },
+    {
+     "name": "3.1.4.1/jsimdext.inc.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/simd/nasm/jsimdext.inc (3.1.4.1); https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.0/simd/nasm/jsimdext.inc (3.1.0)",
+     "sha256": "f772498d971dbee1bc3e6a5c31dbe08caea6e58a36008288aa34b003b1a81ba0"
+    },
+    {
+     "name": "3.1.4.1/jcphuff-neon.c.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.4.1/simd/arm/jcphuff-neon.c (3.1.4.1)",
+     "sha256": "d298d95a36aeda50a0e39c40f1e1773c6cbaf66826c0dda45dced1137b9f7f2a"
+    },
+    {
+     "name": "3.1.0/jcphuff-neon.c.txt",
+     "provenance": "https://raw.githubusercontent.com/libjpeg-turbo/libjpeg-turbo/3.1.0/simd/arm/jcphuff-neon.c (3.1.0)",
+     "sha256": "757d2f130de8917fcda16430af2622b29d207d1b9196a884ad5281cd60f9a7bc"
     }
    ]
   },
   {
+   "copyright": [
+    "1995-2026 The PNG Reference Library Authors",
+    "2018-2026 Cosmin Truta",
+    "2000-2002, 2004, 2006-2018 Glenn Randers-Pehrson",
+    "1996-1997 Andreas Dilger",
+    "1995-1996 Guy Eric Schalnat, Group 42, Inc."
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -492,17 +1031,23 @@
     ]
    },
    "license": "libpng-2.0",
+   "linked": [
+    "android"
+   ],
    "name": "libpng",
    "source": "https://github.com/pnggroup/libpng",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/pnggroup/libpng/libpng16/LICENSE (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/pnggroup/libpng/v1.6.57/LICENSE (1.6.57-1ubuntu0.1); https://raw.githubusercontent.com/pnggroup/libpng/v1.6.58/LICENSE (1.6.58); https://raw.githubusercontent.com/pnggroup/libpng/v1.6.56/LICENSE (1.6.56)",
      "sha256": "bdb0a645ea18c60507d0368379b1ac5474b92255fcc2d115e07486a7672ba526"
     }
    ]
   },
   {
+   "copyright": [
+    "1995-2026 Jean-loup Gailly and Mark Adler"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -513,17 +1058,29 @@
     ]
    },
    "license": "Zlib",
+   "linked": [
+    "android"
+   ],
    "name": "zlib",
    "source": "https://github.com/madler/zlib",
    "texts": [
     {
-     "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/madler/zlib/master/LICENSE (fetched 2026-10-27)",
+     "name": "1.3.1/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE (1:1.3.dfsg+really1.3.1-1ubuntu3.2); https://raw.githubusercontent.com/madler/zlib/v1.3.1/LICENSE (1.3.1)",
+     "sha256": "845efc77857d485d91fb3e0b884aaa929368c717ae8186b66fe1ed2495753243"
+    },
+    {
+     "name": "1.3.2/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/madler/zlib/v1.3.2/LICENSE (1.3.2)",
      "sha256": "e32ff4e00d9d94930537635291da39e7e612703334bf6fde8c7f1686fe8a45a2"
     }
    ]
   },
   {
+   "copyright": [
+    "2000-2009 Josh Coalson",
+    "2011-2025 Xiph.Org Foundation"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -536,12 +1093,15 @@
    "texts": [
     {
      "name": "COPYING.Xiph",
-     "provenance": "https://raw.githubusercontent.com/xiph/flac/master/COPYING.Xiph (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/xiph/flac/1.5.0/COPYING.Xiph (1.5.0)",
      "sha256": "7866ee98760fc1f0156b4fe6bf530257e02be487ab3fd94e2b63799dd32d6b2c"
     }
    ]
   },
   {
+   "copyright": [
+    "2002, Xiph.org Foundation"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -554,12 +1114,16 @@
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/xiph/ogg/master/COPYING (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/xiph/ogg/v1.3.6/COPYING (1.3.6)",
      "sha256": "d2ab5758336489da61c12cc5bb757da5339c4ae9001f9bb0562b4370249af814"
     }
    ]
   },
   {
+   "copyright": [
+    "2002-2020 Xiph.org Foundation",
+    "1992, 1993, 1994 Jutta Degener and Carsten Bormann, Technische Universität Berlin"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -568,18 +1132,27 @@
      "vorbisfile-3.dll"
     ]
    },
-   "license": "BSD-3-Clause",
+   "license": "BSD-3-Clause AND TU-Berlin-1.0",
    "name": "libvorbis",
+   "note": "Parts: BSD-3-Clause (the library); TU-Berlin-1.0 (the linear prediction, from the Technische Universität Berlin).",
    "source": "https://github.com/xiph/vorbis",
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/xiph/vorbis/master/COPYING (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/xiph/vorbis/v1.3.7/COPYING (1.3.7)",
      "sha256": "ec1815db59fcd302846df949d7424876cb2e2dc5ed1606c5fb0b36787b1cf43a"
+    },
+    {
+     "name": "lpc.c.txt",
+     "provenance": "https://raw.githubusercontent.com/xiph/vorbis/v1.3.7/lib/lpc.c (1.3.7)",
+     "sha256": "7f9bbf192e1272f377982203e50eb559c7326d857f2fda2e1e87e68c3f0ae816"
     }
    ]
   },
   {
+   "copyright": [
+    "2002-2009 Xiph.org Foundation"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -594,12 +1167,15 @@
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/xiph/theora/master/COPYING (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/xiph/theora/v1.2.0/COPYING (1.2.0)",
      "sha256": "8417fad7da775735564e209484a2e011e0fa201e94f01fdbee6e4977e478e6fc"
     }
    ]
   },
   {
+   "copyright": [
+    "2001-2023 Xiph.Org, Skype Limited, Octasic, Jean-Marc Valin, Timothy B. Terriberry, CSIRO, Gregory Maxwell, Mark Borgerding, Erik de Castro Lopo, Mozilla, Amazon"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -612,12 +1188,15 @@
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/xiph/opus/main/COPYING (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/xiph/opus/v1.6.1/COPYING (1.6.1)",
      "sha256": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551"
     }
    ]
   },
   {
+   "copyright": [
+    "1995 - 2018 Fraunhofer-Gesellschaft zur Förderung der angewandten Forschung e.V."
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -630,30 +1209,65 @@
    "texts": [
     {
      "name": "NOTICE",
-     "provenance": "https://raw.githubusercontent.com/mstorsjo/fdk-aac/master/NOTICE (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/mstorsjo/fdk-aac/v2.0.3/NOTICE (2.0.3)",
      "sha256": "95ec80da40b4af12ad4c4f3158c9cfb80f2479f3246e4260cb600827cc8c7836"
     }
    ]
   },
   {
+   "copyright": [
+    "1988, 1993 Ron Mayer",
+    "1999 Albert L. Faber",
+    "1999-2000 Mark Taylor",
+    "1999-2005 Takehiro Tominaga",
+    "1999-2012 The L.A.M.E. project",
+    "2000 Don Melton",
+    "2000-2005 Alexander Leidinger",
+    "2000-2008 Gabriel Bouvigne",
+    "2000-2017 Robert Hegemann",
+    "2001 David Robinson and Glen Sawyer",
+    "2001 John Dahlstrom",
+    "2001 Jonathan Dee",
+    "2001-2002 Naoki Shibata",
+    "2003 Olcios"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "mp3lame-0.dll"
     ]
    },
-   "license": "LGPL-2.0-or-later",
+   "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
    "name": "LAME",
-   "source": "https://lame.sourceforge.io",
+   "note": "Parts: LGPL-2.0-or-later (the library); LGPL-2.1-or-later (the ReplayGain analysis).",
+   "source": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz",
    "texts": [
     {
-     "name": "copyright",
-     "provenance": "https://metadata.ftp-master.debian.org/changelogs//main/l/lame/unstable_copyright (fetched 2026-10-27)",
-     "sha256": "0f504a600439eedca4eefe51d8ac9549ce20a851ce5739143db0170ccca25ede"
+     "name": "LGPL-2.0.txt",
+     "provenance": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz lame-3.100/COPYING (3.100)",
+     "sha256": "b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c"
+    },
+    {
+     "name": "LICENSE",
+     "provenance": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz lame-3.100/LICENSE (3.100)",
+     "sha256": "7a40cbd8818c57e5285e83c772a459a996d1662c824a879836b97b473c07cae4"
+    },
+    {
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz lame-3.100/libmp3lame/gain_analysis.c (3.100)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+     "name": "fft.c.txt",
+     "provenance": "https://downloads.sourceforge.net/project/lame/lame/3.100/lame-3.100.tar.gz lame-3.100/libmp3lame/fft.c (3.100)",
+     "sha256": "9d1aabd279a94fbee01e877ca6f2a69bf1f235732822de0ababa762e516afb65"
     }
    ]
   },
   {
+   "copyright": [
+    "2013, Cisco Systems"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -666,12 +1280,17 @@
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/cisco/openh264/master/LICENSE (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/cisco/openh264/v2.6.0/LICENSE (2.6.0)",
      "sha256": "dd5c1c9668512530fa5a96e4c29ac4033d70a7eeb0eed7a42fddb6dd794ebdbb"
     }
    ]
   },
   {
+   "copyright": [
+    "2002-2014, Universite catholique de Louvain (UCL), Belgium",
+    "2002-2014, Professor Benoit Macq",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -684,12 +1303,15 @@
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/uclouvain/openjpeg/master/LICENSE (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/uclouvain/openjpeg/v2.5.4/LICENSE (2.5.4)",
      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6"
     }
    ]
   },
   {
+   "copyright": [
+    "2022 Google LLC"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -701,13 +1323,19 @@
    "source": "https://github.com/google/liblc3",
    "texts": [
     {
-     "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/google/liblc3/main/LICENSE (fetched 2026-10-27)",
+     "name": "Apache-2.0.txt",
+     "provenance": "https://raw.githubusercontent.com/google/liblc3/v1.1.3/LICENSE (1.1.3)",
      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     }
    ]
   },
   {
+   "copyright": [
+    "1998-2026 The OpenSSL Project Authors",
+    "1995-1998 Eric A. Young, Tim J. Hudson",
+    "2017-2025 Stephan Mueller",
+    "2007 KISA (Korea Information Security Agency)"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -715,18 +1343,27 @@
      "libssl-*.dll"
     ]
    },
-   "license": "Apache-2.0",
+   "license": "Apache-2.0 AND BSD-3-Clause AND BSD-Source-Code",
    "name": "OpenSSL",
+   "note": "Parts: Apache-2.0 (the libraries); BSD-3-Clause (the jitterentropy library, which Ubuntu links into libcrypto); BSD-Source-Code (the SEED cipher).",
    "source": "https://github.com/openssl/openssl",
    "texts": [
     {
      "name": "LICENSE.txt",
-     "provenance": "https://raw.githubusercontent.com/openssl/openssl/master/LICENSE.txt (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/LICENSE.txt (4.1.1)",
      "sha256": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a"
+    },
+    {
+     "name": "seed.c.txt",
+     "provenance": "https://raw.githubusercontent.com/openssl/openssl/openssl-4.1.1/crypto/seed/seed.c (4.1.1)",
+     "sha256": "e8a4487a1feabcbbf7bb7199122cb4534b9917bf61e970c53bbc11c3ae7d8e0a"
     }
    ]
   },
   {
+   "copyright": [
+    "2001-2017 Cisco Systems, Inc."
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -734,81 +1371,128 @@
     ]
    },
    "license": "BSD-3-Clause",
-   "name": "libsrtp",
+   "name": "libSRTP",
    "source": "https://github.com/cisco/libsrtp",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/cisco/libsrtp/main/LICENSE (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/cisco/libsrtp/v2.8.0/LICENSE (2.8.0)",
      "sha256": "8e19d42a1eec9561f3f347253ddf2e385c55f392f025bb0fd41b88dbf38db5ae"
     }
    ]
   },
   {
+   "copyright": [
+    "2006-2010, 2013 Collabora Ltd.",
+    "2006-2010 Nokia Corporation",
+    "2004-2005 Google Inc.",
+    "1986 Gary S. Brown"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "nice-10.dll"
     ]
    },
-   "license": "MPL-1.1 OR LGPL-2.1-only",
+   "license": "(LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause AND LicenseRef-Brown-crc32",
    "name": "libnice",
-   "source": "https://gitlab.freedesktop.org/libnice/libnice",
+   "note": "Parts: LGPL-2.1-only OR MPL-1.1 (the library); BSD-3-Clause (the pseudo-TCP code, from libjingle); LicenseRef-Brown-crc32 (the CRC-32 code of the STUN messages, from FreeBSD). This package uses the library under the GNU Lesser General Public License, version 2.1.",
+   "source": "https://gitlab.freedesktop.org/libnice/libnice/-/tree/0.1.23",
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/libnice/libnice/master/COPYING (fetched 2026-10-27)",
+     "provenance": "https://gitlab.freedesktop.org/libnice/libnice/-/raw/0.1.23/COPYING (0.1.23)",
      "sha256": "e5504e5ffe894870ea1a652df957a120ead9c3f9a5e9d314ca41ba06f2d72024"
     },
     {
-     "name": "COPYING.LGPL",
-     "provenance": "https://raw.githubusercontent.com/libnice/libnice/master/COPYING.LGPL (fetched 2026-10-27)",
-     "sha256": "a9bdde5616ecdd1e980b44f360600ee8783b1f99b8cc83a2beb163a0a390e861"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.freedesktop.org/libnice/libnice/-/raw/0.1.23/COPYING.LGPL (0.1.23)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     },
     {
-     "name": "COPYING.MPL",
-     "provenance": "https://raw.githubusercontent.com/libnice/libnice/master/COPYING.MPL (fetched 2026-10-27)",
+     "name": "MPL-1.1.txt",
+     "provenance": "https://gitlab.freedesktop.org/libnice/libnice/-/raw/0.1.23/COPYING.MPL (0.1.23)",
      "sha256": "3b3c75ae6c663c4f93987647eb5463d33dc1602a1aded3ac479773f2c3928e3a"
+    },
+    {
+     "name": "pseudotcp.c.txt",
+     "provenance": "https://libnice.freedesktop.org/releases/libnice-0.1.23.tar.gz libnice-0.1.23/agent/pseudotcp.c (0.1.23)",
+     "sha256": "013f1be74ba898861fa2da0632980cd29755a7a7617cee4f0d290c4dce854ef8"
+    },
+    {
+     "name": "stuncrc32.c.txt",
+     "provenance": "https://gitlab.freedesktop.org/libnice/libnice/-/raw/0.1.23/stun/stuncrc32.c (0.1.23)",
+     "sha256": "9643cd07ef71a5c5dc26f8ed0c7ecc0426625d122333aad27d6a3f2a032188c5"
     }
    ]
   },
   {
+   "copyright": [
+    "2000-2003, Ximian, Inc.",
+    "2013, 2014 Red Hat, Inc.",
+    "2021 Igalia S.L."
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "soup-3.0-0.dll"
     ]
    },
-   "license": "LGPL-2.0-or-later",
+   "license": "LGPL-2.0-or-later AND LGPL-2.1-or-later",
    "name": "libsoup",
-   "source": "https://gitlab.gnome.org/GNOME/libsoup",
+   "note": "Parts: LGPL-2.0-or-later (the library); LGPL-2.1-or-later (the WebSocket code, from Cockpit, and the body stream of HTTP/2). Its NTLM code holds Phil Karn's public domain DES implementation.",
+   "source": "https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.5.tar.xz",
    "texts": [
     {
-     "name": "COPYING",
-     "provenance": "https://gitlab.gnome.org/GNOME/libsoup/-/raw/master/COPYING (fetched 2026-10-27)",
+     "name": "LGPL-2.0.txt",
+     "provenance": "https://gitlab.gnome.org/GNOME/libsoup/-/raw/3.6.5/COPYING (3.6.5)",
      "sha256": "b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c"
+    },
+    {
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://download.gnome.org/sources/libsoup/3.6/libsoup-3.6.5.tar.xz libsoup-3.6.5/libsoup/websocket/soup-websocket-connection.c (3.6.5)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     }
    ]
   },
   {
+   "copyright": [
+    "2014-2024 Tim Rühsen",
+    "2015 The Chromium Authors"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "psl-5.dll"
     ]
    },
-   "license": "MIT",
+   "license": "MIT AND BSD-3-Clause AND MPL-2.0",
    "name": "libpsl",
-   "source": "https://github.com/rockdaboot/libpsl",
+   "note": "Parts: MIT (the library); BSD-3-Clause (the search in the compiled list, from Chromium); MPL-2.0 (the Public Suffix List, compiled in).",
+   "source": "https://github.com/rockdaboot/libpsl/tree/0.21.5",
    "texts": [
     {
      "name": "LICENSE",
-     "provenance": "https://raw.githubusercontent.com/rockdaboot/libpsl/master/LICENSE (fetched 2026-10-27)",
-     "sha256": "e7c9f0d8498d28a360a7e8293ea70fd7bd952955b636938322c13d60a03b5a45"
+     "provenance": "https://raw.githubusercontent.com/rockdaboot/libpsl/0.21.5/LICENSE (0.21.5)",
+     "sha256": "322392e6001b2b3b0fca705dc9f11f26e12441188ecde50eb1d22909980b2925"
+    },
+    {
+     "name": "MPL-2.0.txt",
+     "provenance": "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz libpsl-0.21.5/list/public_suffix_list.dat (0.21.5)",
+     "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
+    },
+    {
+     "name": "LICENSE.chromium",
+     "provenance": "https://github.com/rockdaboot/libpsl/releases/download/0.21.5/libpsl-0.21.5.tar.gz libpsl-0.21.5/src/LICENSE.chromium (0.21.5)",
+     "sha256": "1d7f52747a9169751cdf2641a8299c0098e9ecdf9429296ffd55bdb14c9ed5b3"
     }
    ]
   },
   {
+   "copyright": [
+    "2012, 2014, 2015, 2016 Tatsuhiro Tsujikawa",
+    "2012, 2014, 2015, 2016 nghttp2 contributors"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -821,30 +1505,50 @@
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/nghttp2/nghttp2/master/COPYING (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/nghttp2/nghttp2/v1.62.1/COPYING (1.62.1)",
      "sha256": "6b94f3abc1aabd0c72a7c7d92a77f79dda7c8a0cb3df839a97890b4116a2de2a"
     }
    ]
   },
   {
+   "copyright": [
+    "2014-2016 VideoLabs SAS",
+    "2007-2012 Rémi Denis-Courmont"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "microdns.dll"
     ]
    },
-   "license": "LGPL-2.1-or-later",
+   "license": "LGPL-2.1-or-later AND ISC",
    "name": "libmicrodns",
-   "source": "https://github.com/videolabs/libmicrodns",
+   "note": "Parts: LGPL-2.1-or-later (the library); ISC (its compatibility layer).",
+   "source": "https://github.com/videolabs/libmicrodns/tree/0.2.0",
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://raw.githubusercontent.com/videolabs/libmicrodns/master/COPYING (fetched 2026-10-27)",
+     "provenance": "https://raw.githubusercontent.com/videolabs/libmicrodns/0.2.0/COPYING (0.2.0)",
      "sha256": "f764ee3ea10043718c7cc2ce3e2c8a8b3a4e9a3f4b5b4bbb74c603d2a974aabe"
+    },
+    {
+     "name": "compat.c.txt",
+     "provenance": "https://github.com/videolabs/libmicrodns/releases/download/0.2.0/microdns-0.2.0.tar.xz microdns-0.2.0/compat/compat.c (0.2.0)",
+     "sha256": "85185c1accf1e3931e96eba3f4b86d4e3e09ff3121bcea0b2ae4d9b3d96b8b54"
+    },
+    {
+     "name": "poll.c.txt",
+     "provenance": "https://github.com/videolabs/libmicrodns/releases/download/0.2.0/microdns-0.2.0.tar.xz microdns-0.2.0/compat/poll.c (0.2.0)",
+     "sha256": "16b176a4c50e6c4981878d08e0d7d446608cf204277ec598536bf331238eeb90"
     }
    ]
   },
   {
+   "copyright": [
+    "2007, 2008, 2009 OpenedHand Ltd",
+    "2009, 2010 Intel Corp.",
+    "2015 Collabora Ltd."
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -853,16 +1557,19 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "JSON-GLib",
-   "source": "https://gitlab.gnome.org/GNOME/json-glib",
+   "source": "https://download.gnome.org/sources/json-glib/1.10/json-glib-1.10.8.tar.xz",
    "texts": [
     {
-     "name": "LGPL-2.1-or-later.txt",
-     "provenance": "https://gitlab.gnome.org/GNOME/json-glib/-/raw/main/LICENSES/LGPL-2.1-or-later.txt (fetched 2026-10-27)",
-     "sha256": "fa6f36630bb1e0c571d34b2bbdf188d08495c9dbf58f28cac112f303fc1f58fb"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.gnome.org/GNOME/json-glib/-/raw/1.10.8/LICENSES/LGPL-2.1-or-later.txt (1.10.8)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     }
    ]
   },
   {
+   "copyright": [
+    "1999 The Free Software Foundation"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
@@ -871,16 +1578,19 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "GdkPixbuf",
-   "source": "https://gitlab.gnome.org/GNOME/gdk-pixbuf",
+   "source": "https://download.gnome.org/sources/gdk-pixbuf/2.44/gdk-pixbuf-2.44.6.tar.xz",
    "texts": [
     {
-     "name": "COPYING",
-     "provenance": "https://gitlab.gnome.org/GNOME/gdk-pixbuf/-/raw/master/COPYING (fetched 2026-10-27)",
-     "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.gnome.org/GNOME/gdk-pixbuf/-/raw/2.44.6/COPYING (2.44.6)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     }
    ]
   },
   {
+   "copyright": [
+    "2014 Emmanuele Bassi"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -891,73 +1601,147 @@
     ]
    },
    "license": "MIT",
+   "linked": [
+    "android"
+   ],
    "name": "Graphene",
    "source": "https://github.com/ebassi/graphene",
    "texts": [
     {
-     "name": "copyright",
-     "provenance": "https://metadata.ftp-master.debian.org/changelogs//main/g/graphene/unstable_copyright (fetched 2026-10-27)",
-     "sha256": "59477df6c16df1f26679ea572b611be5c87c81e8842409086b38f8a0e7ff6743"
+     "name": "LICENSE.txt",
+     "provenance": "https://raw.githubusercontent.com/ebassi/graphene/1.10.8/LICENSE.txt (1.10.8-5build1); https://raw.githubusercontent.com/ebassi/graphene/1.10.8/LICENSE.txt (1.10.8)",
+     "sha256": "cfd9fd7b2be592d2c0910d32dc1d8910c08dc0670b1d9ce417a82fa9eb788df9"
     }
    ]
   },
   {
+   "copyright": [
+    "2011, Google Inc.",
+    "2011, The WebRTC project authors",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "webrtc-audio-processing-*.dll"
     ]
    },
-   "license": "BSD-3-Clause",
+   "license": "BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND LicenseRef-FFTPACK AND LicenseRef-Ooura-FFT AND LicenseRef-Olesen-FFT AND LicenseRef-spl-sqrt-floor",
    "name": "WebRTC audio processing",
+   "note": "Parts: BSD-3-Clause (the library and rnnoise); BSD-2-Clause (rnnoise's activation functions, from Opus); Apache-2.0 (Abseil, linked in); LicenseRef-FFTPACK (pffft, from NCAR's FFTPACK); LicenseRef-Ooura-FFT (Takuya Ooura's FFT); LicenseRef-Olesen-FFT (Mark Olesen's FFT); LicenseRef-spl-sqrt-floor (spl_sqrt_floor, public domain by its author's mail).",
    "source": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing",
    "texts": [
     {
-     "name": "copyright",
-     "provenance": "https://metadata.ftp-master.debian.org/changelogs//main/w/webrtc-audio-processing/unstable_copyright (fetched 2026-10-27)",
-     "sha256": "dcc6eb618027dc61a72a8a174c78e105c184454a74685f877021662e16e625fa"
+     "name": "COPYING",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/COPYING (2.1)",
+     "sha256": "9b79539028e216e813e152d45f5c1ed5fdd0554426ad50270fb03134e7082dac"
+    },
+    {
+     "name": "webrtc/LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/LICENSE (2.1)",
+     "sha256": "ab00a482b6a3902e40211b43c5d0441962ea99b6cc7c25c0f243fa270b78d482"
+    },
+    {
+     "name": "webrtc/PATENTS",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/PATENTS (2.1)",
+     "sha256": "01462e2068d1a04c2274f3389773014c14ed9bc3446b28303543bd3e3c064145"
+    },
+    {
+     "name": "ooura/LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/common_audio/third_party/ooura/LICENSE (2.1)",
+     "sha256": "25b7731b70c77ecd5f3bb19303fbaa99be18860f81d44f71da670fdcd04829db"
+    },
+    {
+     "name": "spl_sqrt_floor/LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/common_audio/third_party/spl_sqrt_floor/LICENSE (2.1)",
+     "sha256": "41d791701e3e1c1073470403de7e342442d1e6a2af72681023b13a2f45f2125c"
+    },
+    {
+     "name": "fft/LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/modules/third_party/fft/LICENSE (2.1)",
+     "sha256": "6fdbabd2c95c5efc6f1e46175278239afb9343120a3022ed0e0cb04267a6aeb3"
+    },
+    {
+     "name": "pffft/LICENSE",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/third_party/pffft/LICENSE (2.1)",
+     "sha256": "a46200592eb193853527250da098e6bb0c75424e7a2c7db8da526c4f301c3d88"
+    },
+    {
+     "name": "rnnoise/COPYING",
+     "provenance": "https://gitlab.freedesktop.org/pulseaudio/webrtc-audio-processing/-/raw/v2.1/webrtc/third_party/rnnoise/COPYING (2.1)",
+     "sha256": "e2f59ff41d9d03adc3dcf3deff170f8c8cf4a6eb4a9b174762a7656d23200ffa"
+    },
+    {
+     "name": "abseil/LICENSE",
+     "provenance": "https://raw.githubusercontent.com/abseil/abseil-cpp/20250814.1/LICENSE (20250814.1)",
+     "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    },
+    {
+     "name": "rnnoise/rnn_activations.h.txt",
+     "provenance": "https://freedesktop.org/software/pulseaudio/webrtc-audio-processing/webrtc-audio-processing-2.1.tar.xz webrtc-audio-processing-2.1/webrtc/third_party/rnnoise/src/rnn_activations.h (2.1)",
+     "sha256": "a5de4efcb1a97645c7c1d6786a3acb0adbf3f6615dce3655e4ad3c28763c4ad0"
     }
    ]
   },
   {
+   "copyright": [
+    "1997-2007 University of Cambridge",
+    "2007-2024 Philip Hazel",
+    "2009-2024 Zoltan Herczeg",
+    "2010-2024 Zoltan Herczeg"
+   ],
    "ecosystem": "native",
    "files": {
     "windows": [
      "pcre2-*.dll"
     ]
    },
-   "license": "BSD-3-Clause WITH PCRE2-exception",
+   "license": "BSD-3-Clause WITH PCRE2-exception AND BSD-2-Clause",
+   "linked": [
+    "android"
+   ],
    "name": "PCRE2",
-   "note": "Static in the Android plugin through the GStreamer Android SDK.",
+   "note": "Parts: BSD-3-Clause WITH PCRE2-exception (the library); BSD-2-Clause (sljit, compiled into Ubuntu's library only).",
    "source": "https://github.com/PCRE2Project/pcre2",
    "texts": [
     {
-     "name": "LICENCE.md",
-     "provenance": "https://raw.githubusercontent.com/PCRE2Project/pcre2/master/LICENCE.md (fetched 2026-10-27)",
+     "name": "10.47/LICENCE.txt",
+     "provenance": "https://raw.githubusercontent.com/PCRE2Project/pcre2/pcre2-10.47/LICENCE.md (10.47)",
      "sha256": "197d8a73ffee0d6b09adba2f9c677b5f5aede24edf89258a68e48248d010d811"
+    },
+    {
+     "name": "10.42/LICENCE",
+     "provenance": "https://raw.githubusercontent.com/PCRE2Project/pcre2/pcre2-10.42/LICENCE (10.42)",
+     "sha256": "87d884eceb7fc54611470ce9f74280d28612b0c877adfc767e9676892a638987"
     }
    ]
   },
   {
+   "copyright": [
+    "1999-2008, 2011, 2016 Free Software Foundation, Inc."
+   ],
    "ecosystem": "native",
-   "files": {
-    "windows": [
-     "iconv*.dll"
-    ]
-   },
-   "license": "LGPL-2.1-or-later",
+   "files": {},
+   "license": "LGPL-2.0-or-later",
+   "linked": [
+    "android"
+   ],
    "name": "GNU libiconv",
-   "note": "Static in the Android plugin through the GStreamer Android SDK.",
-   "source": "https://www.gnu.org/software/libiconv",
+   "source": "https://ftp.gnu.org/gnu/libiconv/libiconv-1.15.tar.gz",
    "texts": [
     {
-     "name": "COPYING.LIB",
-     "provenance": "https://git.savannah.gnu.org/cgit/libiconv.git/plain/COPYING.LIB (fetched 2026-10-27)",
-     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+     "name": "LGPL-2.0.txt",
+     "provenance": "https://ftp.gnu.org/gnu/libiconv/libiconv-1.15.tar.gz libiconv-1.15/COPYING.LIB (1.15)",
+     "sha256": "b7993225104d90ddd8024fd838faf300bea5e83d91203eab98e29512acebd69c"
     }
    ]
   },
   {
+   "copyright": [
+    "1999 Precision Insight, Inc.",
+    "2000 VA Linux Systems, Inc.",
+    "and others, whom the texts name"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -970,12 +1754,18 @@
    "texts": [
     {
      "name": "copyright",
-     "provenance": "https://metadata.ftp-master.debian.org/changelogs//main/libd/libdrm/unstable_copyright (fetched 2026-10-27)",
+     "provenance": "https://changelogs.ubuntu.com/changelogs/pool/main/libd/libdrm/libdrm_2.4.134-3~ubuntu0.26.04.1/copyright (2.4.134-3~ubuntu0.26.04.1)",
      "sha256": "90df8ca02b0e0f21eebd8e58585345a8a5cd97bd46ad6faa577dc8d07a67aeaa"
     }
    ]
   },
   {
+   "copyright": [
+    "2008-2012 Kristian Høgsberg",
+    "2010-2012 Intel Corporation",
+    "2011 Benjamin Franzke",
+    "2012 Collabora, Ltd."
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -989,12 +1779,19 @@
    "texts": [
     {
      "name": "COPYING",
-     "provenance": "https://gitlab.freedesktop.org/wayland/wayland/-/raw/main/COPYING (fetched 2026-11-27)",
+     "provenance": "https://gitlab.freedesktop.org/wayland/wayland/-/raw/1.24.0/COPYING (1.24.0-2)",
      "sha256": "6eefcb023622a463168a5c20add95fd24a38c7482622a9254a23b99b7c153061"
     }
    ]
   },
   {
+   "copyright": [
+    "2008 Hans de Goede",
+    "2006 Luc Saillard",
+    "1991-1998 Thomas G. Lane",
+    "2009 Hans Petter Selasky",
+    "2004-2009 Theodore Kilgore"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -1002,18 +1799,38 @@
      "libv4lconvert.so*"
     ]
    },
-   "license": "LGPL-2.1-or-later",
+   "license": "LGPL-2.1-or-later AND LGPL-2.0-or-later AND BSD-3-Clause AND IJG AND BSD-2-Clause",
    "name": "libv4l (v4l-utils)",
-   "source": "https://git.linuxtv.org/v4l-utils.git",
+   "note": "Parts: LGPL-2.1-or-later (the library); LGPL-2.0-or-later (the MR97310A decoder); BSD-3-Clause (tinyjpeg); IJG (tinyjpeg's inverse transform, from the Independent JPEG Group); BSD-2-Clause (the system call layer). This software is based in part on the work of the Independent JPEG Group.",
+   "source": "https://launchpad.net/ubuntu/+source/v4l-utils/1.32.0-2ubuntu1",
    "texts": [
     {
-     "name": "COPYING.libv4l",
-     "provenance": "https://raw.githubusercontent.com/gjasny/v4l-utils/master/COPYING.libv4l (fetched 2026-10-27)",
-     "sha256": "6db18e1c5b47fd0b84a9ddf763cebae7bf6b9c56f1a1eeceae76a157ed9cd26e"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://raw.githubusercontent.com/gjasny/v4l-utils/v4l-utils-1.32.0/COPYING.libv4l (1.32.0-2ubuntu1)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
+    },
+    {
+     "name": "tinyjpeg.c.txt",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/v4l-utils/1.32.0-2ubuntu1/v4l-utils_1.32.0.orig.tar.xz v4l-utils-1.32.0/lib/libv4lconvert/tinyjpeg.c (1.32.0-2ubuntu1)",
+     "sha256": "57b254b8069e9deeada40e842056102e1c1f8ea777bbd2a810532fe8fd597e3f"
+    },
+    {
+     "name": "jidctflt.c.txt",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/v4l-utils/1.32.0-2ubuntu1/v4l-utils_1.32.0.orig.tar.xz v4l-utils-1.32.0/lib/libv4lconvert/jidctflt.c (1.32.0-2ubuntu1)",
+     "sha256": "f3eeb88ccfdfea714fee0a3762e0ad99065eb0bcab4c3e4fd2ba5bd0948fd146"
+    },
+    {
+     "name": "libv4lsyscall-priv.h.txt",
+     "provenance": "https://launchpad.net/ubuntu/+archive/primary/+sourcefiles/v4l-utils/1.32.0-2ubuntu1/v4l-utils_1.32.0.orig.tar.xz v4l-utils-1.32.0/lib/libv4lconvert/libv4lsyscall-priv.h (1.32.0-2ubuntu1)",
+     "sha256": "f6ab8ec7bd436a38edbf7c1297135f5ec697bb013b7db3970f5d32f92d27c67c"
     }
    ]
   },
   {
+   "copyright": [
+    "2010-2015 Lennart Poettering",
+    "and others, whom the source files name"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -1022,16 +1839,19 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "libudev (systemd)",
-   "source": "https://github.com/systemd/systemd",
+   "source": "https://launchpad.net/ubuntu/+source/systemd/259.9-0ubuntu0.1",
    "texts": [
     {
-     "name": "LICENSE.LGPL2.1",
-     "provenance": "https://raw.githubusercontent.com/systemd/systemd/main/LICENSE.LGPL2.1 (fetched 2026-10-27)",
-     "sha256": "6d9bb3b7fc818a8facc4cc296060a0883fef8710d6498f86165335846e82ee9d"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://raw.githubusercontent.com/systemd/systemd/v259.9/LICENSE.LGPL2.1 (259.9-0ubuntu0.1)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     }
    ]
   },
   {
+   "copyright": [
+    "2008-2010 David Zeuthen"
+   ],
    "ecosystem": "native",
    "files": {
     "linux": [
@@ -1040,21 +1860,30 @@
    },
    "license": "LGPL-2.1-or-later",
    "name": "libgudev",
-   "source": "https://gitlab.gnome.org/GNOME/libgudev",
+   "source": "https://launchpad.net/ubuntu/+source/libgudev/238-7build1",
    "texts": [
     {
-     "name": "COPYING",
-     "provenance": "https://gitlab.gnome.org/GNOME/libgudev/-/raw/master/COPYING (fetched 2026-10-27)",
-     "sha256": "dc626520dcd53a22f727af3ee42c770e56c97a64fe3adb063799d8ab032fe551"
+     "name": "LGPL-2.1.txt",
+     "provenance": "https://gitlab.gnome.org/GNOME/libgudev/-/raw/238/COPYING (238-7build1)",
+     "sha256": "20e50fe7aae3e56378ebf0417d9de904f55a0e61e4df315333e632a4d3555d95"
     }
    ]
   },
   {
+   "copyright": [
+    "2013 Google LLC",
+    "2022 Google Inc.",
+    "2022 The Noto Project Authors (https://github.com/notofonts/symbols)"
+   ],
    "ecosystem": "native",
-   "files": {},
+   "files": {
+    "web": [
+     "fallback-fonts/**"
+    ]
+   },
    "license": "OFL-1.1",
    "name": "Noto Color Emoji and Noto Sans Symbols 2",
-   "note": "Web fallback fonts; the OFL text ships as assets/licenses/noto-fallback-fonts-OFL.txt and is on the app's licenses page.",
+   "note": "The fallback fonts of a web build. ANThology carries the OFL text with both copyright lines, and shows it on the licenses page.",
    "source": "https://github.com/notofonts",
    "texts": []
   },
@@ -1063,7 +1892,7 @@
    "files": {},
    "license": "Apache-2.0",
    "name": "DEIM-D-FINE-N COCO detection model",
-   "note": "Data, not code: the model's own LICENSE and NOTICE ship beside its .onnx file in every package that bundles it.",
+   "note": "Data, not code: the model's own LICENSE and NOTICE ship in every package that bundles it, beside the .onnx file or in ObservANT's share folder.",
    "source": "https://github.com/Kataglyphis/ModelANT",
    "texts": []
   },
@@ -3455,7 +4284,7 @@
    "ecosystem": "cargo",
    "license": "MPL-2.0",
    "name": "colored",
-   "source": "https://github.com/mackwic/colored",
+   "source": "https://static.crates.io/crates/colored/colored-3.1.1.crate",
    "targets": [
     "wasm32-unknown-unknown"
    ],
@@ -13393,7 +14222,7 @@
    "ecosystem": "cargo",
    "license": "MPL-2.0",
    "name": "serialport",
-   "source": "https://github.com/serialport/serialport-rs",
+   "source": "https://static.crates.io/crates/serialport/serialport-4.10.1.crate",
    "targets": [
     "aarch64-pc-windows-msvc",
     "aarch64-unknown-linux-gnu",
@@ -15453,7 +16282,7 @@
    "ecosystem": "cargo",
    "license": "MIT OR GPL-3.0-only",
    "name": "unescaper",
-   "source": "https://github.com/hack-ink/unescaper",
+   "source": "https://static.crates.io/crates/unescaper/unescaper-0.1.10.crate",
    "targets": [
     "aarch64-unknown-linux-gnu",
     "riscv64gc-unknown-linux-gnu",
@@ -18955,7 +19784,7 @@
  "inputs": {
   "pubspec.lock": "1c6281e176fa41f717f02fdeaddb5aea5a17e2af914abb39fc658d534efb5c97",
   "scripts/licenses/cargo-policy.json": "60a3bc46eca55d01c1cdbb22e81f3710c02a432830dff1b5db6aa791290e4d85",
-  "scripts/licenses/native-components.json": "80798d7dea383404fd0b0e7c7f33ec6fc146514ff8fef0977d8e12fcf46ce0b7",
+  "scripts/licenses/native-components.json": "92d3ce3df5b45d35c88379ce8976c7efc22c5dbb0c779d7141fea7a5f9dabb8d",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
@@ -18970,6 +19799,7 @@
   "third-party-license-texts-3.json",
   "third-party-license-texts-4.json",
   "third-party-license-texts-5.json",
-  "third-party-license-texts-6.json"
+  "third-party-license-texts-6.json",
+  "third-party-license-texts-7.json"
  ]
 }

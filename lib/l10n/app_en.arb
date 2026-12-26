@@ -1,18 +1,7 @@
 {
   "homepage": "Blog",
   "aboutme": "About me",
-  "quotations": "Quotations",
-  "books": "Books",
-  "games": "Games",
-  "gamesDescription": "Funny Games and what there is to know about",
-  "booksDescription": "Books worth reading",
-  "films": "Films",
-  "filmsDescription": "Films worth watching",
-  "data": "Data",
   "stream": "Stream",
-  "quotationsDescription": "Collection of various quotations I am inspired by or just can laugh about",
-  "aiPlayground": "AI Playground",
-  "renderingPlayground": "Rendering Playground",
   "imageDetectionNativeHint": "Choose an image file. It stays on this device: the Rust core detects here.",
   "imageDetectionFileType": "Images",
   "imageDetectionNativeSummary": "{count} found in {time} by the Rust core",
@@ -72,6 +61,7 @@
   "inferenceErrorFetch": "a file could not be downloaded",
   "inferenceErrorNotStaged": "this site publishes no ONNX Runtime build for this browser",
   "inferenceErrorWorker": "the inference worker did not start",
+  "inferenceErrorPagePart": "a part of this page did not load",
   "inferenceErrorTimeout": "the inference worker did not answer in time",
   "inferenceErrorNotWeb": "it runs in the browser version of this app",
   "inferenceReasonUnknown": "Reason: {code}",
@@ -479,6 +469,10 @@
   "aiErrorModelLoad": "The model could not be loaded; check the model folder.",
   "@aiErrorModelLoad": {
     "description": "Shown when the language model directory does not load (kind model_load_failed)."
+  },
+  "aiErrorPagePart": "A part of this page did not load; ask again, or reload the page.",
+  "@aiErrorPagePart": {
+    "description": "Shown in the browser when a file of the page itself does not arrive as a question is asked."
   },
   "aiErrorLibrary": "This build cannot run a model itself; use an endpoint.",
   "@aiErrorLibrary": {

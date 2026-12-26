@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every pipeline element must load from the bundle's own plugins, as the app loads them. See docs/source/camera-streaming.md § Relocatable Linux bundles
+# Every pipeline element must load from the bundle's own plugins, as the app loads them. See docs/source/camera-native.md § Relocatable Linux bundles
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -35,12 +35,12 @@ if [ ! -d "$plugin_dir" ]; then
 fi
 require_cmd "$gst_inspect" || exit 2
 
-# runtime_paths.cc scans in process, where a fresh registry can give webrtcsink an empty codec list.
+# OxidANT scans a bundle in process, where a fresh registry can give webrtcsink an empty codec list.
 if [ -e "${plugin_dir}/libgstrswebrtc.so" ]; then
   printf 'FAIL libgstrswebrtc.so in %s: this bundle has no plugin scanner\n' "$plugin_dir" >&2
   exit 1
 fi
 
-# The hub's check, under runtime_paths.cc's environment; a missing element's plugin goes into GST_BUNDLED_PLUGIN_NAMES.
+# The hub's check, under the environment OxidANT sets; a missing element's plugin goes into GST_BUNDLED_PLUGIN_NAMES.
 GST_INSPECT="$gst_inspect" bash "$(antfrastructure_path linux/scripts/06-packaging/gstreamer-bundle.sh)" check \
   --plugins "$plugin_dir" --lib-dir "${bundle_dir}/lib" "${GST_PIPELINE_ELEMENTS[@]}"

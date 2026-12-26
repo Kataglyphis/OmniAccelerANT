@@ -10,6 +10,7 @@ import kataglyphis.my_texture;
 #include <cstring>
 #include <limits>
 
+#include "../shared/frame_store.h"
 #include "kataglyphis_native_inference_plugin_private.h"
 
 #define KATAGLYPHIS_NATIVE_INFERENCE_PLUGIN(obj) \
@@ -58,7 +59,7 @@ FlMethodResponse *get_platform_version(void);
 // Whether knt_push_frame has filled the texture yet; false before one exists.
 static FlMethodResponse *handle_has_pushed_frame(KataglyphisNativeInferencePlugin *self, FlMethodCall * /*method_call*/)
 {
-    const gboolean pushed = self->texture != nullptr && my_texture_has_pushed_frame(fl_texture_get_id(self->texture));
+    const gboolean pushed = self->texture != nullptr && my_texture_has_pushed_frame(self->texture);
     g_autoptr(FlValue) result = fl_value_new_bool(pushed);
     return FL_METHOD_RESPONSE(fl_method_success_response_new(result));
 }
@@ -84,7 +85,7 @@ static FlMethodResponse *handle_create(KataglyphisNativeInferencePlugin *self, F
     const uint32_t width = clamp_to_u32(fl_value_get_int(width_value));
     const uint32_t height = clamp_to_u32(fl_value_get_int(height_value));
     // 0 for a zero side, and for 2^31 x 2^31, whose byte count wraps size_t.
-    if (my_texture_frame_bytes(width, height) == 0U) {
+    if (kataglyphis_native_inference::FrameBytes(width, height) == 0U) {
         return FL_METHOD_RESPONSE(fl_method_error_response_new(
           "bad_args", "Width and height must be > 0, and their RGBA bytes must fit in size_t", nullptr));
     }
@@ -164,7 +165,7 @@ static void kataglyphis_native_inference_plugin_dispose(GObject *object)
     g_clear_object(&self->channel);
     g_clear_object(&self->texture_channel);
     // Unregister before the unref, so an in-flight Rust frame cannot find a freed texture.
-    if (self->texture) { my_texture_unregister_push_target(fl_texture_get_id(self->texture)); }
+    if (self->texture) { my_texture_unregister_push_target(self->texture); }
     g_clear_object(&self->texture);
     if (self->view) { g_clear_object(&self->view); }
 

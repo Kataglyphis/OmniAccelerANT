@@ -21,10 +21,27 @@ void main() {
           .join('\n');
 
       expect(
-        textOf('GStreamer (core, base, good, bad, plugins, editing services)'),
+        textOf('GStreamer'),
         contains('GNU LESSER GENERAL PUBLIC LICENSE'),
       );
       expect(textOf('Fraunhofer FDK AAC'), contains('Fraunhofer'));
+      expect(
+        textOf('LAME'),
+        allOf(
+          contains('Copyright 1988, 1993 Ron Mayer; 1999 Albert L. Faber'),
+          contains('Parts: LGPL-2.0-or-later (the library); LGPL-2.1-or-later'),
+        ),
+      );
+      expect(
+        textOf('GNU C Library'),
+        contains('Source: https://launchpad.net/ubuntu/+source/glibc/'),
+      );
+      expect(
+        textOf('serialport 4.10.1'),
+        contains(
+          'Source: https://static.crates.io/crates/serialport/serialport-4.10.1.crate',
+        ),
+      );
       expect(
         entries.where(
           (entry) => entry.packages.any((name) => name.startsWith('serde ')),

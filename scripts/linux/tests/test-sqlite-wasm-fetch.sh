@@ -13,8 +13,9 @@ web_build="${SQLITE_WASM_WEB_BUILD:-${repo}/scripts/linux/lib/web-app-build.sh}"
 first_line() { grep -nF -e "$2" "$1" | head -1 | cut -d: -f1; }
 
 t_case "the wasm is ignored and untracked"
-t_assert_ok git -C "${repo}" check-ignore -q web/sqlite3.wasm
-t_assert_eq "" "$(git -C "${repo}" ls-files web/sqlite3.wasm)"
+# The checkout belongs to the host's user, and the harness hides the container's own git settings.
+t_assert_ok git -c safe.directory='*' -C "${repo}" check-ignore -q web/sqlite3.wasm
+t_assert_eq "" "$(git -c safe.directory='*' -C "${repo}" ls-files web/sqlite3.wasm)"
 
 for lane in "${native}" "${web}"; do
   t_case "${lane##*/} fetches before it grades"

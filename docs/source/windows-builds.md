@@ -94,11 +94,13 @@ The runner ships the image's ONNX Runtime and proves it. Never copy one in by ha
 ## The app's Windows installers
 
 Every release carries an MSI and a signed MSIX for x64 and arm64. `Package-OmniAccelerANT.ps1` makes both from the runner folder
-on the CI host; ObservANT shares the code in `WindowsAppInstallers.Common.psm1`.
+on the CI host with the hub's `WindowsAppFolder.Common`, as ObservANT's packager does
+([its page](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/msi-packages.md)). The hub's `Install-Wix.ps1`
+first installs the WiX version that the hub pins for its image.
 
 - **MSI:** installs per machine into `Program Files\OmniAccelerANT` and upgrades in place. The version is `pubspec.yaml`'s.
 - **MSIX:** trust the `-testcert.cer` beside it under `LocalMachine\TrustedPeople` before installing.
-- **Signature:** the project's lasting self-signed certificate signs the MSI and the MSIX. It comes from the secrets
+- **Signature:** the project's lasting self-signed certificate signs the MSI and the MSIX (`WindowsReleaseSigning.Common`). It comes from the secrets
   `WINDOWS_SIGNING_PFX_BASE64` and `WINDOWS_SIGNING_PFX_PASSWORD` and must be `scripts/windows/installer/release-certificate.cer`.
   A build without the secrets, such as a fork's, leaves the MSI unsigned and signs the MSIX with a throwaway certificate;
   on `main` it fails instead. The programs inside the packages carry no signature of their own.

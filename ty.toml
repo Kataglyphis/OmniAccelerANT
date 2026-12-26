@@ -1,0 +1,3 @@
+# The type check finds the hub modules that scripts/licenses imports.
+[environment]
+extra-paths = ["third_party/ANTfrastructure/linux/scripts/06-packaging"]

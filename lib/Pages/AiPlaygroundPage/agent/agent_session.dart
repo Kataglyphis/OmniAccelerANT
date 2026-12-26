@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:anthology/Widgets/Chat/agent_event.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -76,14 +77,7 @@ class BrowserAgentBridge implements AgentBridge {
     messages,
     <TextTool>[..._readTools(), ...tools],
     options,
-    endpoint: switch (source.baseUrl) {
-      final String url => (
-        url: url,
-        model: source.model ?? '',
-        apiKey: source.apiKey,
-      ),
-      null => null,
-    },
+    endpoint: textEndpointOf(source),
   );
 
   @override
@@ -94,7 +88,7 @@ class BrowserAgentBridge implements AgentBridge {
       model.decideAgent('deny', callId, reason: reason);
 
   @override
-  void cancel() => model.cancel();
+  void cancel() => model.cancelAgent();
 
   @override
   void toolResult(String callId, {required bool ok, required String content}) =>

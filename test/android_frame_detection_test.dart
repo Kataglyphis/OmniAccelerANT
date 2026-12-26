@@ -28,7 +28,7 @@ DetectionBox _box(double score, {int classId = 0}) => DetectionBox(
   classId: PlatformInt64Util.from(classId),
 );
 
-DetectionSettings _settings() => DetectionSettings(scoreThreshold: 0.4);
+DetectionSettings _settings() => DetectionSettings(scoreThreshold: 0.25);
 
 ImageDetectionRun _run(List<DetectionBox> boxes) => ImageDetectionRun(
   boxes: boxes,
@@ -157,11 +157,11 @@ void main() {
     }
 
     await detection.start();
-    expect(await next(), <(int, double)>[(0, 0.9), (15, 0.8)]);
+    expect(await next(), <(int, double)>[(0, 0.9), (15, 0.8), (15, 0.3)]);
     settings.remember(classes: <int>[15]);
-    expect(await next(), <(int, double)>[(15, 0.8)]);
-    settings.remember(scoreThreshold: 0.25);
     expect(await next(), <(int, double)>[(15, 0.8), (15, 0.3)]);
+    settings.remember(scoreThreshold: 0.4);
+    expect(await next(), <(int, double)>[(15, 0.8)]);
   });
 
   test(
