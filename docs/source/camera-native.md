@@ -178,9 +178,9 @@ unsets `ORT_AMDGPU_EP_ROOT`: a set root would hand the image's or a host's modul
 package under test. `--onnx-check` loads the packaged model and runs a blank frame through the
 detector bridge; an explicit `KATAGLYPHIS_ONNX_MODEL` still overrides the packaged model.
 
-**Proven on the card.** On 2026-12-26 the tar, the DEB and the AppImage of candidate run 51858767547 passed on an
-RX 9070 XT under WSL: every detector operator, the webcam path and a text decode ran on MIGraphX. Native Linux with
-this plugin has not run on a card.
+**Proven on the card.** On 2026-12-26 the tar, the DEB and the AppImage of one candidate run passed on an RX 9070 XT
+under WSL. Every detector operator, the webcam path and a text decode ran on MIGraphX. Native Linux with this plugin
+has not run on a card.
 The card check is `profile-gpu-packages.sh <dir> amd x64 migraphx`: CPU and GPU detector parity,
 and the hub's `verify_ort_profile.py --device migraphx`, which wants the plugin's operators in
 the profile under the provider name `MIGraphX`.
@@ -346,7 +346,7 @@ never an ORT build, but only to a census that takes a whole NUL-terminated `__FI
 path as the ORT fingerprint. A hub whose census still counts the bare directory reads the text
 rustc packs before it as a relative build root and fails the correct bundle with `UNPROVEN
 /lib/liboxidant.so` (run 35928030957, both arches). This repo's hub pin has read whole paths
-only since 502b9089 (2026-09-24); `test-check-bundle-closure.sh` carries the bytes around that
+only since 502b9089; `test-check-bundle-closure.sh` carries the bytes around that
 string in the real `liboxidant.so`. The census runs whenever a bundled file is ORT-named or
 names the ORT ABI (`OrtGetApiBase` and G6's other markers), not only when a `libonnxruntime*`
 file is present: an ORT user with nothing beside it, or an ORT under another name, is exactly

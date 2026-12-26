@@ -14,7 +14,7 @@ mkdir -p "${plugin_dir}" "${image}/scanner" "${image}/nss" "${image}/ort" "${ima
   "${hub}/01-core" "${hub}/06-packaging" "${hub}/lib" "${project}/scripts/linux/observant/lib" "${project}/third_party/OxidANT/scripts/linux/observant/lib"
 
 # stand_in <file> <commands>: a program of the image or the hub, in Bash: the harness's stub is /bin/sh, which is dash on Ubuntu.
-stand_in() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$1" && chmod +x "$1"; }
+stand_in() { printf '#!/usr/bin/env bash\n%s\n' "$2" > "$1" || return 1; chmod +x "$1"; }
 
 for plugin in "${OBSERVANT_GST_PLUGINS[@]}" openh264 libcamera; do echo "${plugin}" > "${plugin_dir}/libgst${plugin}.so"; done
 for module in libnss3 libsoftokn3 libfreeblpriv3 libfreebl3; do echo "${module}" > "${image}/nss/${module}.so"; done
