@@ -305,6 +305,15 @@ void main() {
       TextFailureKind.modelLoadFailed,
     );
     expect(textFailureKindOf('storage-quota'), TextFailureKind.modelLoadFailed);
+    // Every code endpoint-generate.mjs throws has its own words.
+    for (final (code, kind) in <(String, TextFailureKind)>[
+      ('endpoint_unreachable', TextFailureKind.endpointUnreachable),
+      ('endpoint_status', TextFailureKind.endpointStatus),
+      ('endpoint_timed_out', TextFailureKind.endpointTimedOut),
+      ('stream_line_too_long', TextFailureKind.streamLineTooLong),
+    ]) {
+      expect(textFailureKindOf(code), kind);
+    }
     expect(
       textFailureKindOf('something new'),
       TextFailureKind.generationFailed,
