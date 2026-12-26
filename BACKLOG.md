@@ -114,11 +114,9 @@ what the owner's goal still lacks.
   package names no licence, so nobody may ship it. The day of full
   load that it needs before it becomes the default passed on 2026-12-26 (`docs/source/k3-benchmarks.md`). Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **The agent reads more text than it needs** (S, ★). With the newer llama.cpp a question takes 13 s with Qwen3 4B on
-  the K3, and most of it is writing (`docs/source/k3-benchmarks.md` § *Speed after a longer text*). OxidANT can still
-  keep less of a tool's answer in the text. Done when `agent.sh` shows the same right answers in less time. When
-  llama.cpp takes #32194 and #35658, drop `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64
-  image is published with llama.cpp (hub CON372), take the programs from there.
+- [ ] **ObservANT's llama.cpp comes from upstream and the image** (S, ★). When llama.cpp takes #32194 and #35658, drop
+  `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64 image is published with llama.cpp (hub
+  CON372), take the programs from there.
 - [b] **A viewer costs half a K3 core** (S, ★★). ObservANT encodes the video in software, once per viewer. The hub's
   GStreamer patches of 2026-12-25 let `webrtcsink` use the K3's video unit: with one viewer 39 % of a core instead of
   97 % (720p, 30 pictures per second). Left: a riscv64 package from the next image, and the group `video` for the
@@ -530,13 +528,12 @@ The owner picked these four on 2026-12-24.
 
 Found while testing 2.3.0:
 
-- [b] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
+- [ ] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
   an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
   compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
-  Blocked on the 2.3.0 release.
-- [b] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
+- [ ] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
   `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
-  both call OxidANT and their tests still pass. Blocked on the 2.3.0 release.
+  both call OxidANT and their tests still pass.
 
 ## Ideas, for the owner to pick
 

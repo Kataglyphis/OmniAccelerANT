@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — ObservANT answers about many visits faster
+
+- The agent reads one line per day instead of one object per visit. On a K3 the question about the last 30 days takes Qwen3
+  4B 15 s instead of 33 s, with all 26 answers still right (OxidANT 6f2a2772).
+
 ### 2026-12-26 — winget manifests from a release
 
 - `scripts/windows/New-WingetManifest.ps1` writes and validates them for both programs. How to send them:
