@@ -15,6 +15,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
   OS: `docs/source/install.md` § *With apt*. The key is the GitHub secret `APT_SIGNING_KEY`.
 
+### 2026-12-26 — The text check also asks for structured output
+
+- `--text-check` decodes the tiny model once more within a schema that allows one answer. A graphics card package that leaves
+  the schema gets no receipt.
+
+### 2026-12-26 — The support matrix counts the card receipts
+
+- The four graphics card columns show what the receipts of 2.3.0 prove: camera, detector, still image and text decode. The
+  backlog drops the rows which that release closed.
+
 ### 2026-12-26 — The app says when a new version is out
 
 - The About page names the app's version. When GitHub has a newer release, it offers the download page. A switch turns the
