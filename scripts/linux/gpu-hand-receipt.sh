@@ -62,7 +62,8 @@ if [[ -e /dev/dxg ]]; then
       gpu_die 1 'Under WSL, GPU_CUDA_LIBS must name a folder with the libraries of CUDA and cuDNN'
     wsl=(-v "$cuda_libs:/cuda:ro" -e LD_LIBRARY_PATH=/cuda:/usr/lib/wsl/lib)
   else
-    wsl=(-e LD_LIBRARY_PATH=/usr/lib/wsl/lib)
+    # ROCm 10.2 takes the first long kernel after 30 idle seconds, here a model compile, for a hang.
+    wsl=(-e LD_LIBRARY_PATH=/usr/lib/wsl/lib -e ROCR_DISABLE_WAIT_TIMEOUT=1)
     if [[ -n "${GPU_ROCDXG_LIB:-}" ]]; then
       [[ -f "$GPU_ROCDXG_LIB" ]] || gpu_die 1 "GPU_ROCDXG_LIB is no file: $GPU_ROCDXG_LIB"
       # ROCm finds the library through its RPATH, so only a mount over the image's file replaces it.

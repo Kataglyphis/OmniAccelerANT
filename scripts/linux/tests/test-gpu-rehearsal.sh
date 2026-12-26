@@ -48,4 +48,6 @@ cpu=$(agent 1 CPU '0(0x0)' 0 '') graphics=$(agent 2 GPU '5056(0x13c0)' 4096 APU)
 [ "$(printf '%s\n' "${cpu}" "${graphics}" "${gpu}" | card)" = '1 7550 0000:03:00.0' ] || fail "the card behind processor graphics is not found"
 [ "$(printf '%s\n' "${cpu}" "${gpu}" "${graphics}" | card)" = '0 7550 0000:03:00.0' ] || fail "the card before processor graphics is not found"
 if printf '%s\n' "${cpu}" "${graphics}" | card > /dev/null; then fail "processor graphics pass as a card"; fi
+# Without AMD's switch, ROCm 10.2 ends a healthy run after a pause.
+grep -q -- '-e ROCR_DISABLE_WAIT_TIMEOUT=1' "${repo}/scripts/linux/gpu-hand-receipt.sh" || fail "the AMD run under WSL keeps ROCm's false hang"
 printf 'OK: %s\n' "$(basename "$0")"
