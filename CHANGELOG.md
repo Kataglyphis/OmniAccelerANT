@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — winget manifests from a release
+
+- `scripts/windows/New-WingetManifest.ps1` writes and validates them for both programs. How to send them:
+  `docs/source/windows-builds.md` § *winget*.
+
 ## 2.3.0+6 — 2026-12-26
 
 Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
