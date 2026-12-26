@@ -513,11 +513,8 @@ CON294.
 
 ## Next, after 2.3.0
 
-The owner picked these four on 2026-12-24.
+The owner picked these on 2026-12-24.
 
-- [ ] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
-  switch that turns the check off. Done when a test with a newer and an equal version shows and hides the line, and the
-  switch sends no request.
 - [ ] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
   signed, and replaces ObservANT's own updater there. Done when a clean Ubuntu and a Pi upgrade both packages from it.
 - [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is

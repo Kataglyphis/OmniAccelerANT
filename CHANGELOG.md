@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — The app says when a new version is out
+
+- The About page names the app's version. When GitHub has a newer release, it offers the download page. A switch turns the
+  question off, and the choice is kept. The browser build never asks.
+
 ### 2026-12-26 — ObservANT answers about many visits faster
 
 - The agent reads one line per day instead of one object per visit. On a K3 the question about the last 30 days takes Qwen3

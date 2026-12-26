@@ -850,5 +850,11 @@
   "profilingBetweenOperators": "Between the operations",
   "profilingBetweenOperatorsDetail": "What ONNX Runtime does around them",
   "profilingBetweenOperatorsCard": "What ONNX Runtime does around them, here also the wait for the card",
-  "profilingNodes": "The longest single calls"
+  "profilingNodes": "The longest single calls",
+  "appVersion": "Version {version}",
+  "@appVersion": {"placeholders": {"version": {"type": "String"}}},
+  "appNewVersion": "Version {version} is out",
+  "@appNewVersion": {"placeholders": {"version": {"type": "String"}}},
+  "appCheckForVersions": "Look for new versions",
+  "appCheckForVersionsHint": "Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit."
 }
