@@ -20,10 +20,8 @@ Describe 'WindowsThirdPartyLicense.Common' {
         . (Join-Path $PSScriptRoot '..\Resolve-BuildModule.ps1')
         Import-BuildModule @('WindowsMsiLicense.Common', 'WindowsThirdPartyLicense.Common')
         $script:repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-        $script:work = Join-Path ([IO.Path]::GetTempPath()) "third-party-license-$PID"
-        $null = New-Item -ItemType Directory -Force -Path $script:work
+        $script:work = $TestDrive
         $script:assets = @(Get-ThirdPartyLicenseAsset -RepoRoot $script:repoRoot)
-        Remove-Item -LiteralPath $script:work -Recurse -Force -ErrorAction SilentlyContinue
         # The expected verifier failures must not become the runner step's exit code.
         $global:LASTEXITCODE = 0
     }
