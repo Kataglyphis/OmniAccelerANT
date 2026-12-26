@@ -19,7 +19,7 @@ function Get-WingetProgram {
         Name = 'ObservANT'; File = 'omni-observant'; Moniker = 'observant'
         Short = 'A camera service that finds cats, people and things and shows the live picture in the browser'
         ShortDe = 'Ein Kameradienst, der Katzen, Menschen und Dinge findet und das Livebild im Browser zeigt'
-        Long = 'ObservANT watches a webcam or a network camera, draws a box around what it finds and keeps a list of the visits. Its page opens in any browser on the home network. The detection runs on this computer, without a cloud service.'
+        Long = 'ObservANT watches a webcam, draws a box around what it finds and keeps a list of the visits. Its page opens in any browser on the home network. The detection runs on this computer, without a cloud service.'
         Tags = 'ai', 'camera', 'cat', 'object-detection', 'surveillance', 'webrtc'
     }
 }
