@@ -5,6 +5,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.4.0+7 — 2026-12-26
+
+### 2026-12-26 — The fastest device, by measurement
+
+- `auto` times each device once and keeps the fastest, so a slow graphics card no longer beats a fast CPU. The AMD packages
+  for Linux keep the compiled model: on an RX 9070 XT the first start takes 473 s and the next one 2.6 s (OxidANT 21238879).
+
+### 2026-12-26 — A long first start says so
+
+- While the model loads, the camera page says that it is being prepared, not that frames are missing. On an AMD card under
+  Linux the first start compiles the model for minutes.
+
 ### 2026-12-26 — A release sends itself to winget
 
 - `winget.yml` writes the manifests of both programs after a release and opens their pull requests at winget-pkgs. It stays off
@@ -14,6 +26,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
   OS: `docs/source/install.md` § *With apt*. The key is the GitHub secret `APT_SIGNING_KEY`.
+
+### 2026-12-26 — The text check also asks for structured output
+
+- `--text-check` decodes the tiny model once more within a schema that allows one answer. A graphics card package that leaves
+  the schema gets no receipt.
+
+### 2026-12-26 — The support matrix counts the card receipts
+
+- The four graphics card columns show what the receipts of 2.3.0 prove: camera, detector, still image and text decode. The
+  backlog drops the rows which that release closed.
 
 ### 2026-12-26 — The app says when a new version is out
 

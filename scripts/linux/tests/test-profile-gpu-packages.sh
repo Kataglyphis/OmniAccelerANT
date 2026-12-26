@@ -98,7 +98,7 @@ if sys.argv[1] == '--text-check':
     # The real app refuses MIGraphX: OxidANT's text route has none.
     refused = provider == 'migraphx' or (provider != 'cpu' and os.environ.get('REFUSED_TEXT_FORMAT') in (kind, 'all'))
     if provider == 'cpu' and os.environ.get('BAD_CPU_TEXT_FORMAT') == kind: refused = True
-    report = {'provider': provider, 'answer': None if refused else 'defg', 'error': 'refused' if refused else None}
+    report = {'provider': provider, 'answer': None if refused else 'defg', 'schema_answer': None if refused else '7', 'error': 'refused' if refused else None}
     pathlib.Path(sys.argv[4]).write_text(json.dumps(report))
     sys.exit(1 if refused else 0)
 assert len(sys.argv) == 6 and sys.argv[1] == '--onnx-profile-image'

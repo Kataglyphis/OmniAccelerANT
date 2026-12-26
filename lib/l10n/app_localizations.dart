@@ -2986,6 +2986,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit.'**
   String get appCheckForVersionsHint;
+
+  /// No description provided for @cameraPreparingModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the model. The first start on a graphics card can take several minutes.'**
+  String get cameraPreparingModel;
 }
 
 class _AppLocalizationsDelegate

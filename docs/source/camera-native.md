@@ -51,7 +51,8 @@ bridge; only detection metadata does.
 > start: with a GPU stack it takes seconds. A device that does not load is not offered; its
 > reason is the info icon's tooltip. A named device ignores `KATAGLYPHIS_ORT_DEVICE` and fails
 > the start with `ProviderUnavailable` instead of running on the CPU; `auto` takes the
-> variable when set, else the package's own device, else DirectML, then the CPU, on Windows and the CPU elsewhere.
+> variable when set, else the fastest device. OxidANT times each one once. It keeps the answer
+> until the cards, the model or the version changes.
 > `KATAGLYPHIS_ORT_DEVICE=xnnpack` selects OxidANT's CPU accelerator. `dnnl` (oneDNN) runs in the
 > image, but no Linux package carries it. Both are slower than the plain CPU: on a Ryzen 9 5950X one picture takes
 > 30 ms on the CPU, 76 ms on XNNPACK and 788 ms on oneDNN (2026-12-25). An ObservANT camera's line shows its

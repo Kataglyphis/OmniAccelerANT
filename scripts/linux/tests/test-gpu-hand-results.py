@@ -36,7 +36,7 @@ class HandResultsTests(unittest.TestCase):
             capture_output=True, text=True, check=False, env=os.environ | env,
         )
 
-    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda", refused="", no_webcam=""):
+    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda", refused="", no_webcam="", schema_answer="7"):
         """What the app writes for each format: its webcam session, and a CPU decode only after a refused GPU one."""
         root = self.root / name
         for fmt in formats:
@@ -45,10 +45,10 @@ class HandResultsTests(unittest.TestCase):
                 (root / fmt / "webcam.json").write_text(json.dumps({"backend": "ort", "execution_provider": webcam}), encoding="utf-8")
             answer = None if fmt == refused else gpu_answer
             error = None if answer else "providerUnavailable: no route"
-            gpu = {"provider": provider, "answer": answer, "error": error}
+            gpu = {"provider": provider, "answer": answer, "schema_answer": schema_answer if answer else None, "error": error}
             (root / fmt / "text-gpu.json").write_text(json.dumps(gpu), encoding="utf-8")
-            if answer != "defg" and cpu_answer is not None:
-                cpu = {"provider": "cpu", "answer": cpu_answer, "error": None}
+            if (answer, schema_answer) != ("defg", "7") and cpu_answer is not None:
+                cpu = {"provider": "cpu", "answer": cpu_answer, "schema_answer": "7", "error": None}
                 (root / fmt / "text-cpu.json").write_text(json.dumps(cpu), encoding="utf-8")
         return root
 
@@ -75,6 +75,7 @@ class HandResultsTests(unittest.TestCase):
             "a webcam session on the CPU": (self.evidence("cpu-webcam", LINUX, "cpu", "defg"), "linux-nvidia-x64"),
             "no decode at all": (self.evidence("no-decode", LINUX, "cuda", None, cpu_answer="xxxx"), "linux-nvidia-x64"),
             "an NVIDIA package that decodes on the CPU": (self.evidence("cpu-text", LINUX, "cuda", None), "linux-nvidia-x64"),
+            "an NVIDIA package that leaves the schema": (self.evidence("off-schema", LINUX, "cuda", "defg", schema_answer="h"), "linux-nvidia-x64"),
             "a DirectML package that decodes on the CPU": (
                 self.evidence("cpu-dml", ("msi", "msix"), "directml", None, provider="dml"), "windows-amd-x64"),
             "no CPU decode after a refusal": (self.evidence("no-cpu", LINUX, "cuda", None, cpu_answer=None), "linux-nvidia-x64"),

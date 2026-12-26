@@ -13,7 +13,7 @@ sys.path.insert(0, str(HUB / "shared/python"))
 receipt = importlib.import_module("gpu_artifact_receipt")
 gpu_variants = importlib.import_module("gpu_variants")
 
-ANSWER = "defg"
+ANSWERS = ("defg", "7")  # the tiny model's own answer, and the only one its schema allows
 KEYS = {
     "schema_version",
     "variant",
@@ -46,17 +46,21 @@ def read_json(path: Path) -> dict:
     return data
 
 
+def answers(report: dict) -> tuple:
+    return report.get("answer"), report.get("schema_answer")
+
+
 def text_outcome(directory: Path, requested: str) -> tuple[str, str]:
     """The provider the decode ran on and, after a GPU failure, why it failed."""
     gpu = read_json(directory / "text-gpu.json")
     if gpu.get("provider") != requested:
         raise ValueError(f"{directory.name}: the GPU decode did not ask for {requested}")
-    if gpu.get("answer") == ANSWER:
+    if answers(gpu) == ANSWERS:
         return requested, ""
     cpu = read_json(directory / "text-cpu.json")
-    if cpu.get("provider") != "cpu" or cpu.get("answer") != ANSWER:
-        raise ValueError(f"{directory.name}: the CPU decode did not answer {ANSWER}")
-    why = gpu.get("error") or f"answered {gpu.get('answer')!r}"
+    if cpu.get("provider") != "cpu" or answers(cpu) != ANSWERS:
+        raise ValueError(f"{directory.name}: the CPU decode did not answer {ANSWERS}")
+    why = gpu.get("error") or f"answered {answers(gpu)!r}"
     return "cpu", str(why)[:MAX_REFUSAL]
 
 

@@ -19789,7 +19789,7 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "2865719dbd9034fd8229c8dedfcf1e0376a3b2081cdc6daa855e3002e0728844",
+  "third_party/OxidANT/Cargo.lock": "21be89d575cd21089636a8a90e3d5e4e98dec5048b4603934c503b1b4b9f5e43",
   "third_party/OxidANT/packaging/cargo-license-policy.json": "ce0602dca43203ea17be501e63d0a25a1f5085238e309efe099dbfe1be0396bd"
  },
  "schema": 1,
