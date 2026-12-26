@@ -1396,7 +1396,7 @@
    },
    "license": "(LGPL-2.1-only OR MPL-1.1) AND BSD-3-Clause AND LicenseRef-Brown-crc32",
    "name": "libnice",
-   "note": "Parts: LGPL-2.1-only OR MPL-1.1 (the library); BSD-3-Clause (the pseudo-TCP code, from libjingle); LicenseRef-Brown-crc32 (the CRC-32 code of the STUN messages, from FreeBSD).",
+   "note": "Parts: LGPL-2.1-only OR MPL-1.1 (the library); BSD-3-Clause (the pseudo-TCP code, from libjingle); LicenseRef-Brown-crc32 (the CRC-32 code of the STUN messages, from FreeBSD). This package uses the library under the GNU Lesser General Public License, version 2.1.",
    "source": "https://gitlab.freedesktop.org/libnice/libnice/-/tree/0.1.23",
    "texts": [
     {
