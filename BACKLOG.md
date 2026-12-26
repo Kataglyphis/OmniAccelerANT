@@ -515,8 +515,9 @@ CON294.
 
 The owner picked these on 2026-12-24.
 
-- [ ] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
-  signed, and replaces ObservANT's own updater there. Done when a clean Ubuntu and a Pi upgrade both packages from it.
+- [b] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
+  its nightly updater, because apt does not put a bad release back. Left: a clean Ubuntu and a Pi install both packages
+  from it. Blocked on the release after 2.3.0.
 - [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
   there. Done when both are listed and install.
 - [ ] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
