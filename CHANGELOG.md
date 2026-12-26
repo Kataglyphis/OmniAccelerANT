@@ -17,7 +17,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## 2.3.0+6 — 2026-12-26
 
-Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
+Every single change since 2.2.1 is in the [work log](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/changelog-archive-2.3.0.md).
 
 ### New in the app
 
