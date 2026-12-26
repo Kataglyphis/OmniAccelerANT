@@ -65,6 +65,7 @@ commit into a new folder, picks the card and writes a log. It needs no checkout,
 - Windows, admin pwsh: copy `scripts/windows/Invoke-GpuRehearsal.ps1` there, then
   `pwsh -File Invoke-GpuRehearsal.ps1 -RunId RUN -Vendor amd`. It takes the vendor's card with the most memory.
 
+A run that built only some packages needs its `gpu-tuple` too: `--selection amd-x64` (`-Selection amd-x64`).
 `--check-only` (`-CheckOnly`) stops before the test.
 
 **What a command does.** It downloads the candidate and checks its digest and the clean-host receipt. It runs the

@@ -10,6 +10,8 @@
     The release.yml run, or a windows-gpu-candidates.yml run with verify-gpu.
 .PARAMETER DirectMLIndex
     AMD only: the DXGI adapter index; default is the AMD card with the most memory.
+.PARAMETER Selection
+    The packages of a run that built only some: its gpu-tuple, for example amd-x64.
 .PARAMETER Work
     A new directory. Default: %LOCALAPPDATA%\omni-gpu-rehearsals\RUN-VENDOR-TIME.
 .PARAMETER CheckOnly
@@ -20,6 +22,7 @@ param(
     [Parameter(Mandatory)][ValidatePattern('^[1-9][0-9]{0,19}$')][string]$RunId,
     [Parameter(Mandatory)][ValidateSet('nvidia', 'amd')][string]$Vendor,
     [ValidatePattern('^(|0|[1-9][0-9]{0,9})$')][string]$DirectMLIndex = '',
+    [ValidatePattern('^[a-z0-9-]{1,32}$')][string]$Selection = 'all',
     [string]$Work = '',
     [ValidatePattern('^[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$')][string]$Repository = 'Kataglyphis/OmniAccelerANT',
     [switch]$CheckOnly
@@ -90,7 +93,7 @@ if ($CheckOnly) {
     exit 0
 }
 $log = Join-Path $root 'rehearsal.log'
-$receipt = @('-RunId', $RunId, '-Vendor', $Vendor, '-DirectMLIndex', $index, '-Repository', $Repository, '-Work', (Join-Path $root 'receipt'), '-NoSubmit')
+$receipt = @('-RunId', $RunId, '-Vendor', $Vendor, '-Selection', $Selection, '-DirectMLIndex', $index, '-Repository', $Repository, '-Work', (Join-Path $root 'receipt'), '-NoSubmit')
 $PSNativeCommandUseErrorActionPreference = $false
 pwsh -NoProfile -File (Join-Path $checkout 'scripts/windows/Invoke-GpuHandReceipt.ps1') @receipt 2>&1 | Tee-Object -FilePath $log
 $code = $LASTEXITCODE

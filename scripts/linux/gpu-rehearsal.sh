@@ -4,7 +4,7 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-usage: gpu-rehearsal.sh RUN_ID nvidia|amd [--work DIR] [--check-only]
+usage: gpu-rehearsal.sh RUN_ID nvidia|amd [--selection all] [--work DIR] [--check-only]
 
 Checks the tools, clones the repository at the run's commit into a new directory and runs that checkout's
 gpu-hand-receipt.sh with --no-submit. RUN_ID is a release.yml run, or a linux-gpu-candidates.yml run with
@@ -13,6 +13,7 @@ verify-gpu. A log lands in the directory (default ~/.cache/omni-gpu-rehearsals/R
 On a host without a checkout, pipe the file there:
   ssh USER@HOST 'bash -s -- RUN_ID amd' < scripts/linux/gpu-rehearsal.sh
 
+--selection names the packages of a run that built only some (its gpu-tuple, for example amd-x64).
 --check-only stops once the tools, the groups and the checkout are fine.
 GH_REPO overrides the repository; GPU_CUDA_LIBS (NVIDIA) and GPU_ROCDXG_LIB (AMD) are passed on under WSL.
 USAGE
@@ -22,11 +23,12 @@ die() {
   exit 1
 }
 
-run_id='' vendor='' work='' check_only=0
+run_id='' vendor='' selection=all work='' check_only=0
 while (($#)); do
   case $1 in
     -h | --help) usage; exit 0 ;;
     --work) [[ -n "${2:-}" ]] || { usage >&2; exit 2; }; work=$2; shift 2 ;;
+    --selection) [[ "${2:-}" =~ ^[a-z0-9-]{1,32}$ ]] || { usage >&2; exit 2; }; selection=$2; shift 2 ;;
     --check-only) check_only=1; shift ;;
     -*) usage >&2; exit 2 ;;
     *)
@@ -68,7 +70,8 @@ if ((check_only)); then
 fi
 rc=0
 # stdin is this script when it came through ssh, so the child must not read it.
-bash "$root/checkout/scripts/linux/gpu-hand-receipt.sh" "$run_id" "$vendor" --no-submit --work "$root/receipt" \
+bash "$root/checkout/scripts/linux/gpu-hand-receipt.sh" "$run_id" "$vendor" --selection "$selection" \
+  --no-submit --work "$root/receipt" \
   </dev/null 2>&1 | tee "$root/rehearsal.log" || rc=$?
 if ((rc)); then echo "FAILED with exit code $rc. Log: $root/rehearsal.log"; else echo "PASSED. Log: $root/rehearsal.log"; fi
 exit "$rc"

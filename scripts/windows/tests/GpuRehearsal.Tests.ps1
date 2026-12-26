@@ -25,5 +25,6 @@ Describe 'Invoke-GpuRehearsal.ps1' {
 
     It 'files no receipt' {
         $script:ast.Extent.Text | Should -Match "'-NoSubmit'\)"
+        $script:ast.Extent.Text | Should -Match "'-Selection', \`$Selection,"
     }
 }

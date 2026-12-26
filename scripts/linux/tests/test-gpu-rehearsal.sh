@@ -21,11 +21,13 @@ export PATH="${bin}:${PATH}" WORK_SEEN="${work}/seen"
 vendor=amd
 
 bash "${script}" 42 "${vendor}" --work "${work}/ok" > "${work}/out" || fail "a good host fails: $(cat "${work}/out")"
-[ "$(cat "${WORK_SEEN}")" = "42 ${vendor} --no-submit --work ${work}/ok/receipt " ] || fail "wrong receipt call: $(cat "${WORK_SEEN}")"
+[ "$(cat "${WORK_SEEN}")" = "42 ${vendor} --selection all --no-submit --work ${work}/ok/receipt " ] || fail "wrong receipt call: $(cat "${WORK_SEEN}")"
 grep -q '^PASSED' "${work}/out" || fail "no verdict"
 rc=0; RECEIPT_RC=7 bash "${script}" 42 "${vendor}" --work "${work}/bad" > "${work}/out" || rc=$?
 [ "${rc}" -eq 7 ] || fail "a failed receipt ends with ${rc}, not 7"
 grep -q '^FAILED with exit code 7' "${work}/out" || fail "a failed receipt is not named"
+bash "${script}" 42 "${vendor}" --selection amd-x64 --work "${work}/one" > /dev/null || fail "a selection fails"
+grep -q -- "--selection amd-x64 " "${WORK_SEEN}" || fail "the selection is not passed on"
 # Piped in as over SSH, the receipt script must not swallow the rest of the script.
 bash -s -- 42 "${vendor}" --work "${work}/piped" < "${script}" > "${work}/out" || fail "the piped script fails"
 grep -q '^PASSED' "${work}/out" || fail "the piped script stops before its verdict"
