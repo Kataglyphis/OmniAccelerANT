@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — An apt repository on the release page
+
+- Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
+  OS: `docs/source/install.md` § *With apt*. The key is the GitHub secret `APT_SIGNING_KEY`.
+
 ### 2026-12-26 — ObservANT answers about many visits faster
 
 - The agent reads one line per day instead of one object per visit. On a K3 the question about the last 30 days takes Qwen3
