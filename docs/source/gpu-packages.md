@@ -84,7 +84,8 @@ nine minutes on an idle machine and longer on a busy one; a step may take 45 min
 - NVIDIA runs in `:latest`. `GPU_CUDA_LIBS` names a folder with the libraries of CUDA and cuDNN out of `:latest-nvidia`
   ([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)).
 - AMD runs in `:latest-rocm`, on the first card that is no processor graphics. An image older than the hub's rebuilt
-  `librocdxg` hangs there. `GPU_ROCDXG_LIB` then names a copy that the hub's `build-rocdxg.sh`
+  `librocdxg` hangs there. `GPU_ROCDXG_LIB` then names a copy that the hub's
+  [`build-rocdxg.sh`](../../third_party/ANTfrastructure/docs/linux-amd-wsl.md#an-image-without-the-fix)
   builds; over SSH add `export GPU_ROCDXG_LIB=...` to the `echo`.
 - WSL hides an AMD card's PCI entry, where ONNX Runtime looks for devices. The command mounts one with the ids ROCm
   reads from the card, so the receipt proves the package on the card, not that the app finds it under WSL.
