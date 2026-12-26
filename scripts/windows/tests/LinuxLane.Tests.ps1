@@ -11,6 +11,8 @@ Describe 'The local Linux lanes' {
         $script:workflows = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\.github\workflows')).Path
         # nerdctl's writes its arguments down, one call a line; docker's knows the Windows build's container on request, with that program in it.
         $script:engines = @{ NERDCTL_EXE = (Join-Path $TestDrive 'nerdctl.ps1'); DOCKER_EXE = (Join-Path $TestDrive 'docker.ps1') }
+        # Linux has no ProgramFiles, which the hub joins a path to before it takes docker's stand-in.
+        if (-not $env:ProgramFiles) { $script:engines.ProgramFiles = $TestDrive }
         Set-Content -LiteralPath $script:engines.NERDCTL_EXE -Value @(
             'Add-Content -LiteralPath $env:LANE_LOG -Value ($args -join "|")'
             'if ($args[0] -eq "ps") { $env:LANE_RUNNING }'
