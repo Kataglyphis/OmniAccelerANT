@@ -11,7 +11,7 @@
 ::: {.points columns=2 width=9}
 - [**Ship the plugin**]{.accent} It runs with the ONNX Runtime from my image. Now the image has to bring it along.
 - [**Use it in my camera**]{.accent} ObservANT needs a setting for the A100 cores. Today it runs on the X100 cores.
-- **A faster agent** The next version, as in the video, reads its instructions only once. It still needs the full test on the AI cores.
+- **Ask harder questions** My newest agent gets all 26 right, so the test needs new ones.
 - **Release the agent** So far only a test copy on my board can chat. The camera at home cannot do it yet.
 - **Fix 4-bit models** ONNX Runtime 1.31 crashes on them in its vector code, at least in the QEMU emulator.
 - **Build in CI** GitHub has no riscv64 runner, so I still make the K3's package by hand.

@@ -49,7 +49,7 @@ the next version of my agent, which is not released yet.
 ### The numbers behind the video
 
 What did you just see? The model is Qwen3 with 4 billion parameters. It is 2.4 gigabytes small, and it runs in llama.cpp on the eight AI cores of the board. I will explain them later. It wrote 8.6 tokens per second, and the first word came after one to four seconds. In my big test
-with 26 questions it got 23 right, and the whole board drew about 25 watts.
+with 26 questions my newest agent got all 26 right, and the whole board drew about 26 watts.
 
 ### RISC-V can already do a lot
 
@@ -61,7 +61,7 @@ is not about the best speed. That can still grow.
 
 Two jobs. Job one is computer vision: a neural network finds objects in pictures, 80 different kinds, and one picture
 takes 43 milliseconds. Job two is a language model that works as an agent. It answers questions, it uses tools, and it
-asks me before it changes anything. In my test, 23 of 26 answers were right. And all of it runs on this one board, with
+asks me before it changes anything. In my test, all 26 answers were right. And all of it runs on this one board, with
 at most 27 watts.
 
 ### This is my board
@@ -81,8 +81,8 @@ from the agent takes 23 seconds instead of 44.
 
 Three open models, one table. The first six rows are without the fast memory, so the numbers are a little lower than
 before. The last two rows are with it, from another day. It helps LFM2.5 most: it reads 43 percent faster. Qwen3
-with 4 billion parameters is the most reliable one: 22 of 26 questions and 40 of 42 tool cases. Its small brother needs
-only 11 seconds for an answer, but gets more of them wrong. More about that later.
+with 4 billion parameters is the most reliable one: 26 of 26 questions and 40 of 42 tool cases. Its small brother needs
+only 9 seconds for an answer, but gets more of them wrong. More about that later.
 
 ### SpacemiT already gets much more out of them
 
@@ -237,21 +237,22 @@ visits are invented, by the way. My real log would show you when I'm at home.
 
 *A live question needs a newer ObservANT on the board and a running language model. The camera does not have them yet.*
 
-### Qwen3 4B answers 22 of 26 questions right
+### Qwen3 4B answers all 26 questions right
 
 I tested three open models. One dot is one question, and a full dot is a right answer. On the left are 26 questions to
-my camera, on the right 42 tool-use cases from my own test project. Qwen3 with 4 billion parameters is the best: 22 of
-26. This test is without the fast memory, so it is 22 here and not 23. And I like this part: when I asked for the colour
-of the cat, no model made something up. All three said that the log doesn't know that.
+my camera, on the right 42 tool-use cases from my own test project. Qwen3 with 4 billion parameters is the best: 26 of
+26. And with two other invented logs it got 52 of 52. That was not so at first, and the next pictures show why. I also
+like this part: when I asked for the colour of the cat, no model made something up. All three said that the log doesn't
+know that.
 
-### The most reliable model is the slowest
+### My newest agent is better and faster
 
-But quality takes time. In this picture, further left is faster, and higher up is better. The arrows go from the normal
-cores to the AI cores. The best model needs 33 seconds for one question, and on the normal cores even 44. The smallest
-one needs 11. The power is about the same for all of them: 22 to 26 watts for the whole board. The gold point is the
-best model with the fast memory: only 23 seconds. Then I found something in my own data. About 15 of the 33 seconds are
-my fault. The current time stands near the top of my prompt. So for most questions, the model reads the thousand tokens
-after it again. In the next version that is fixed.
+In this picture, further left is faster, and higher up is better. The arrows go from my first agent to my newest one.
+The best model went from 22 right answers to 26, and from 33 seconds to 21. The gold point is the same with the fast
+memory: only 16 seconds. What did I change? My first agent told the model what had happened in the last seven days. That
+sounds helpful. But the model took it for everything there is, and didn't look any further. Now it gets no summary, so it
+has to look things up. One model doesn't like that: LFM2.5 calls one tool after the other until its turns are over. So
+the agent and the model have to fit together.
 
 ### The AI cores write 1.6 times as fast
 
@@ -259,12 +260,12 @@ Now the question I had myself: do the AI cores help here too? Yes, but less than
 about 1.6 times as fast as the normal cores. Nine or fifteen tokens per second is faster than I can read. But there is a
 catch. The longer the text, the slower it gets. After 2600 tokens the best model writes only three and a half.
 
-### Where the models go wrong
+### Where the models went wrong at first
 
 My favourite slide. When did the last visit on the 10th of December begin? The model says 06:12, and that was the first
 one. How many visits yesterday? None, says another model, but there were three. Seven of the 25 wrong answers found no
-visits at all. That is not only the model's fault. My tool lists only the last days and doesn't say so. So that is my
-homework.
+visits at all. That was not only the model's fault. My first tool listed only the last days and didn't say so. Now it
+says what it leaves out, and that is one reason for the 26 of 26.
 
 ### Half of the chip is still waiting
 

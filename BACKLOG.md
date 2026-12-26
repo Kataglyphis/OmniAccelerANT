@@ -114,6 +114,11 @@ what the owner's goal still lacks.
   package names no licence, so nobody may ship it. The day of full
   load that it needs before it becomes the default passed on 2026-12-26 (`docs/source/k3-benchmarks.md`). Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
+- [ ] **Harder questions for the agent** (S, ★★). Qwen3 4B answers all 26 now. In both comparisons of two days the day named
+  first is right, so `agent_bench.py` passes a model that always names the first. Done when the right day stands first
+  once and second once, and the three models ran again on the K3.
+- [ ] **A model that keeps calling tools gets no answer out** (S, ★). LFM2.5 used up its 4 turns in 7 of 26 questions. In
+  the last turn OxidANT's agent loop (`crates/text`) could offer no tools. Done when such a question ends with an answer.
 - [ ] **ObservANT's llama.cpp comes from upstream and the image** (S, ★). When llama.cpp takes #32194 and #35658, drop
   `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64 image is published with llama.cpp (hub
   CON372), take the programs from there.
