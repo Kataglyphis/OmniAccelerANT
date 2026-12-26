@@ -213,9 +213,8 @@ Owned elsewhere:
 - TP-W8.9, receipts for the CPU and JSEP web builds: hub CON306.
 - TP-W11.1's QNN device: OxidANT TP-W11.1. TP-W11.3, MIGraphX on Windows: OxidANT TP-W11.3 and hub CON314.
 
-- [ ] **TP-W1.5: structured output and a downloaded model on the cards** (S, ★★). The receipts of 2.3.0 prove the camera, the
-  detector and a text decode on both cards, on Windows and Linux. Since 2026-12-26 the hand run also wants an answer within a
-  schema; the first receipt with it is the next release's. Left: SmolLM2 from the catalog, decoded on the GPU.
+- [ ] **TP-W1.5: a downloaded model on the cards** (S, ★★). The receipts of 2.4.0 prove an answer within a schema on both cards,
+  on Windows and Linux. Left: SmolLM2 from the catalog, decoded on the GPU.
 - [b] **TP-W2.2: model management on the board's page** (S, ★). The app downloads the lock's models with progress and a checksum
   on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. Blocked on
   the owner: approve "not applicable" there, as for A7 on 2026-12-08.
@@ -426,7 +425,7 @@ CON294.
 
 ## Release and installers
 
-2.3.0 is out since 2026-12-26, with real receipts from an RTX 2080 and an RX 9070 XT on Windows and Linux.
+2.4.0 is out since 2026-12-26, with real receipts from an RTX 2080 and an RX 9070 XT on Windows and Linux.
 
 - [b] **The Windows installers are signed** (M, ★★★). The project's own certificate signs the MSI and the MSIX since
   2026-12-25, but Windows still warns about an unknown publisher, and the MSIX needs that certificate imported first. A
@@ -441,9 +440,9 @@ CON294.
 
 The owner picked these on 2026-12-24.
 
-- [b] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
-  its nightly updater, because apt does not put a bad release back. Left: a clean Ubuntu and a Pi install both packages
-  from it. Blocked on the release of 2.4.0.
+- [ ] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
+  its nightly updater, because apt does not put a bad release back. On 2026-12-26 a clean Ubuntu 26.04 went from 2.3.0 to
+  2.4.0 through it and installed ObservANT. Left: the same on a Pi.
 - [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
   there. Done when both are listed and install.
 

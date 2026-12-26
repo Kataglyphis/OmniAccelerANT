@@ -194,13 +194,13 @@ C2 = { test = "scripts/windows/profile_gpu_installers.py::check_gpu_detector_par
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = ["scripts/linux/gpu_hand_results.py::the webcam session ran", "test/rust_webcam_view_test.dart::names its backend and execution provider"] }
-C6 = { test = ["scripts/windows/profile_gpu_installers.py::--webcam-check", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W4.3" }
+C6 = { test = ["scripts/windows/profile_gpu_installers.py::--webcam-check", "test/rust_webcam_view_test.dart::a probed device reaches the core"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["scripts/windows/check_gpu_detector_parity.py::--onnx-profile-image", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["scripts/windows/profile_gpu_installers.py::--text-check", "test/ai_playground_test.dart"] }
-A2 = { gap = "TP-W1.5" }
+A2 = { test = "scripts/linux/gpu_hand_results.py::schema_answer" }
 A3 = { gap = "TP-W6.9" }
 A4 = { gap = "TP-W6.9" }
 A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every target" }
@@ -222,13 +222,13 @@ C2 = { test = "scripts/windows/profile_gpu_installers.py::check_gpu_detector_par
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = ["scripts/linux/gpu_hand_results.py::the webcam session ran", "test/rust_webcam_view_test.dart::names its backend and execution provider"] }
-C6 = { test = ["scripts/windows/profile_gpu_installers.py::--webcam-check", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W4.3" }
+C6 = { test = ["scripts/windows/profile_gpu_installers.py::--webcam-check", "test/rust_webcam_view_test.dart::a probed device reaches the core"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["scripts/windows/check_gpu_detector_parity.py::--onnx-profile-image", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["scripts/windows/profile_gpu_installers.py::--text-check", "test/ai_playground_test.dart"] }
-A2 = { gap = "TP-W1.5" }
+A2 = { test = "scripts/linux/gpu_hand_results.py::schema_answer" }
 A3 = { gap = "TP-W6.9" }
 A4 = { gap = "TP-W6.9" }
 A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every target" }
@@ -340,7 +340,7 @@ C8 = { test = ["scripts/linux/profile-gpu-candidate.sh::--onnx-profile-image", "
 C9 = { test = "test/esp32_controller_test.dart" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["scripts/linux/profile-gpu-candidate.sh::--text-check", "test/ai_playground_test.dart"] }
-A2 = { gap = "TP-W1.5" }
+A2 = { test = "scripts/linux/gpu_hand_results.py::schema_answer" }
 A3 = { gap = "TP-W6.9" }
 A4 = { gap = "TP-W6.9" }
 A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every target" }
@@ -368,7 +368,7 @@ C8 = { test = ["scripts/linux/profile-gpu-candidate.sh::--onnx-profile-image", "
 C9 = { test = "test/esp32_controller_test.dart" }
 C10 = { na = "events stay ObservANT-only", approved = "owner 2026-11-30, decision 3" }
 A1 = { test = ["scripts/linux/profile-gpu-candidate.sh::--text-check", "test/ai_playground_test.dart"] }
-A2 = { gap = "TP-W1.5" }
+A2 = { test = "scripts/linux/gpu_hand_results.py::schema_answer" }
 A3 = { gap = "TP-W6.9" }
 A4 = { gap = "TP-W6.9" }
 A5 = { test = "test/agent_mode_test.dart::the acts keep their names on every target" }
