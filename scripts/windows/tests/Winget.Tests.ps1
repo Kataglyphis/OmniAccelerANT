@@ -48,6 +48,7 @@ Describe 'winget manifests' {
             param($Code, $Said, $Passes)
             function winget { $Said; $global:LASTEXITCODE = $Code }
             { Assert-WingetManifest -Folder 'f' } | Should -Throw -Not:$Passes
+            if ($Passes) { $global:LASTEXITCODE | Should -Be 0 }
         }
     }
 }

@@ -82,6 +82,8 @@ function Assert-WingetManifest {
     $other = @($said | Where-Object { $_ -match '^Manifest Warning: ' -and $_ -notlike "*$known*" })
     $onlyHeader = $code -eq -1978335192 -and "$said" -like "*$known*" -and -not $other.Count
     if ($code -and -not $onlyHeader) { throw "winget refuses the manifests in $Folder (code $code)" }
+    # GitHub ends a pwsh step with the last program's code, so an accepted warning must not stay behind.
+    $global:LASTEXITCODE = 0
 }
 
 $script:Upstream = 'repos/microsoft/winget-pkgs'
