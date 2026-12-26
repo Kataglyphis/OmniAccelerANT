@@ -5,58 +5,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-## 2.4.0+7 — 2026-12-26
-
-### 2026-12-26 — The fastest device, by measurement
-
-- `auto` times each device once and keeps the fastest, so a slow graphics card no longer beats a fast CPU. The AMD packages
-  for Linux keep the compiled model: on an RX 9070 XT the first start takes 473 s and the next one 2.6 s (OxidANT 21238879).
-
-### 2026-12-26 — A long first start says so
-
-- While the model loads, the camera page says that it is being prepared, not that frames are missing. On an AMD card under
-  Linux the first start compiles the model for minutes.
-
-### 2026-12-26 — A release sends itself to winget
-
-- `winget.yml` writes the manifests of both programs after a release and opens their pull requests at winget-pkgs. It stays off
-  until `WINGET_SUBMIT` and the token are set: `docs/source/windows-builds.md` § *winget*.
-
-### 2026-12-26 — An apt repository on the release page
-
-- Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
-  OS: `docs/source/install.md` § *With apt*. The key is the GitHub secret `APT_SIGNING_KEY`.
-
-### 2026-12-26 — The text check also asks for structured output
-
-- `--text-check` decodes the tiny model once more within a schema that allows one answer. A graphics card package that leaves
-  the schema gets no receipt.
-
-### 2026-12-26 — The support matrix counts the card receipts
-
-- The four graphics card columns show what the receipts of 2.3.0 prove: camera, detector, still image and text decode. The
-  backlog drops the rows which that release closed.
-
-### 2026-12-26 — The app says when a new version is out
-
-- The About page names the app's version. When GitHub has a newer release, it offers the download page. A switch turns the
-  question off, and the choice is kept. The browser build never asks.
-
-### 2026-12-26 — ObservANT answers about many visits faster
-
-- The agent reads one line per day instead of one object per visit. On a K3 the question about the last 30 days takes Qwen3
-  4B 15 s instead of 33 s, with all 26 answers still right (OxidANT 6f2a2772).
-
-### 2026-12-26 — winget manifests from a release
-
-- `scripts/windows/New-WingetManifest.ps1` writes and validates them for both programs. How to send them:
-  `docs/source/windows-builds.md` § *winget*.
-
-### 2026-12-26 — the K3's AI cores last a day under full load
-
-- 24 hours with language models on all eight A100 cores: no stall, at most 50 °C, and the live camera stayed healthy.
-  The table is in `docs/source/k3-benchmarks.md`.
-
 ### 2026-12-25 — the GPU receipts use the hub's flow
 
 - `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
@@ -222,6 +170,58 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - `scripts/linux/renovate-local.sh` is the hub's own wrapper now. The old one did not name the repository, so the report
   stopped with "consumer root required" and `--apply` had no root. `Invoke-Renovate.ps1` calls the same script. It takes
   no root as argument any more.
+
+## 2.4.0+7 — 2026-12-26
+
+### 2026-12-26 — The fastest device, by measurement
+
+- `auto` times each device once and keeps the fastest, so a slow graphics card no longer beats a fast CPU. The AMD packages
+  for Linux keep the compiled model: on an RX 9070 XT the first start takes 473 s and the next one 2.6 s (OxidANT 21238879).
+
+### 2026-12-26 — A long first start says so
+
+- While the model loads, the camera page says that it is being prepared, not that frames are missing. On an AMD card under
+  Linux the first start compiles the model for minutes.
+
+### 2026-12-26 — A release sends itself to winget
+
+- `winget.yml` writes the manifests of both programs after a release and opens their pull requests at winget-pkgs. It stays off
+  until `WINGET_SUBMIT` and the token are set: `docs/source/windows-builds.md` § *winget*.
+
+### 2026-12-26 — An apt repository on the release page
+
+- Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
+  OS: `docs/source/install.md` § *With apt*. The key is the GitHub secret `APT_SIGNING_KEY`.
+
+### 2026-12-26 — The text check also asks for structured output
+
+- `--text-check` decodes the tiny model once more within a schema that allows one answer. A graphics card package that leaves
+  the schema gets no receipt.
+
+### 2026-12-26 — The support matrix counts the card receipts
+
+- The four graphics card columns show what the receipts of 2.3.0 prove: camera, detector, still image and text decode. The
+  backlog drops the rows which that release closed.
+
+### 2026-12-26 — The app says when a new version is out
+
+- The About page names the app's version. When GitHub has a newer release, it offers the download page. A switch turns the
+  question off, and the choice is kept. The browser build never asks.
+
+### 2026-12-26 — ObservANT answers about many visits faster
+
+- The agent reads one line per day instead of one object per visit. On a K3 the question about the last 30 days takes Qwen3
+  4B 15 s instead of 33 s, with all 26 answers still right (OxidANT 6f2a2772).
+
+### 2026-12-26 — winget manifests from a release
+
+- `scripts/windows/New-WingetManifest.ps1` writes and validates them for both programs. How to send them:
+  `docs/source/windows-builds.md` § *winget*.
+
+### 2026-12-26 — the K3's AI cores last a day under full load
+
+- 24 hours with language models on all eight A100 cores: no stall, at most 50 °C, and the live camera stayed healthy.
+  The table is in `docs/source/k3-benchmarks.md`.
 
 ## 2.3.0+6 — 2026-12-26
 
