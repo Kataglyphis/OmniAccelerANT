@@ -137,7 +137,8 @@ Branches, `[ci <lane>]` tokens and the release itself follow the
    `lib/src/updates/update_check.dart` together, and write the CHANGELOG section. The About page of an older app
    then offers the new version.
 2. Commit with `[ci all]`, or try it with `gh workflow run release.yml --ref develop -f dry-run=true`. The run's summary
-   lists the release's files and checksums.
+   lists the release's files and checksums. A dry run does not show what only `main` does. Run the
+   Pester suites as if on `main`: `GITHUB_REF=refs/heads/main pwsh -c "Invoke-Pester scripts/windows/tests"`.
 3. The owner fast-forwards `main` to that commit
    ([how](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md#merging-into-main)). `release.yml` runs
    every lane again, waits for the [GPU receipts](gpu-packages.md#gpu-receipts) and publishes.

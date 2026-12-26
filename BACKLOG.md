@@ -441,18 +441,12 @@ The owner picked these on 2026-12-24.
 
 - [b] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
   its nightly updater, because apt does not put a bad release back. Left: a clean Ubuntu and a Pi install both packages
-  from it. Blocked on the release after 2.3.0.
+  from it. Blocked on the release of 2.4.0.
 - [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
   there. Done when both are listed and install.
-- [ ] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
-  and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
-  in a test.
 
 Found while testing 2.3.0:
 
-- [ ] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
-  an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
-  compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
 - [ ] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
   `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
   both call OxidANT and their tests still pass.

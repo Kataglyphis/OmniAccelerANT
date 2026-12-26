@@ -4,7 +4,7 @@ import 'package:omni_accelerant/src/updates/latest_release_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/updates/latest_release_io.dart';
 
 /// This build's version, the first three numbers of `pubspec.yaml`; `test/pinned_artefacts_test.dart` holds them together.
-const String appVersion = '2.3.0';
+const String appVersion = '2.4.0';
 
 /// Where a person finds the files of the newest release.
 final Uri latestReleasePage = Uri.parse(
