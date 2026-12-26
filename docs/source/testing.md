@@ -175,7 +175,7 @@ Windows and a Linux host are in
   tiny model with the hub's standard-library generator first. The webcam frame test also
   requires the real core's first event to read `ort on cpu`.
 - The `text check` gate runs the packaged app's `--text-check` on the hub's tiny GenAI model, which must decode
-  `defg`, and on a missing model directory, which must exit 1; `test-text-check.sh` holds the wiring (recipes
+  `defg` and answer `7` within a schema, and on a missing model directory, which must exit 1; `test-text-check.sh` holds the wiring (recipes
   `consumer.omni-text-check-*`). The lane uploads the model and `two_cats.jpg` as `omni-accelerant-linux-<arch>-clean-host-fixtures` for
   the clean-host job.
 - The web lane runs both Dart suites in Chrome (`--test-platform chrome` to the

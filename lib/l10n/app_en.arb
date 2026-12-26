@@ -856,5 +856,6 @@
   "appNewVersion": "Version {version} is out",
   "@appNewVersion": {"placeholders": {"version": {"type": "String"}}},
   "appCheckForVersions": "Look for new versions",
-  "appCheckForVersionsHint": "Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit."
+  "appCheckForVersionsHint": "Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit.",
+  "cameraPreparingModel": "Preparing the model. The first start on a graphics card can take several minutes."
 }

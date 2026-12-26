@@ -32,8 +32,7 @@ Nothing else needs installing; the `.deb` pulls only GTK 3 and the GL libraries 
 
 ### With apt
 
-For Debian, Ubuntu and Raspberry Pi OS with apt 2.4 or later (`apt --version`). 2.3.0 has no apt lists yet; the release
-after it is the first.
+For Debian, Ubuntu and Raspberry Pi OS. It needs apt 2.4 or later (`apt --version`). The first release with it is 2.4.0.
 
 ```bash
 sudo curl -fsSL -o /etc/apt/sources.list.d/omni-accelerant.sources \

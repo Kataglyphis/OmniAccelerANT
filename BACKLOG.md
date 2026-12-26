@@ -161,7 +161,7 @@ accelerators. The owner's decisions of 2026-11-30, which override older wording 
 - web-client-server is the board's own page first; the hosted `/app/` controls paired boards after M4.
 - Parity: the same feature IDs on every target, the model may differ per target; events (visits, clips, zones,
   questions) stay ObservANT-only.
-- Releases: none until every GPU package has a hardware receipt; v2.3 waits for M2 (`release.yml`'s `gpu-receipts`).
+- Releases: none until every GPU package has a hardware receipt (`release.yml`'s `gpu-receipts`).
 - Agent consent: read tools run freely; every action asks first (an approve/deny card).
 - The agent loop is Rust in OxidANT, shared by the app, ObservANT `/ask` and the browser (wasm).
 - Baseline LLM: Qwen3-0.6B (Apache-2.0) for cpu, cuda, dml and web.
@@ -211,66 +211,15 @@ Owned elsewhere:
 - TP-W8.9, receipts for the CPU and JSEP web builds: hub CON306.
 - TP-W11.1's QNN device: OxidANT TP-W11.1. TP-W11.3, MIGraphX on Windows: OxidANT TP-W11.3 and hub CON314.
 
-- [b] **TP-W0.3: `/app/` publishes only a SHA the browser suites passed** (S, ★★★). Since 2026-11-30 `docs.yml`
-  publishes only after every other push run of its commit is green (hub `build-docs.yml` `await-green`, 089bbd89),
-  and skips a commit the branch moved past. Since 2026-12-01 it also needs a green `web / Flutter web build` at the
-  commit (hub `await-green-jobs`, fadf44e9f) and otherwise withholds the publish: docs run 46693238507, on a push
-  without `[ci web]`, ended `withheld` and skipped the publish. Left: `main` publishes only
-  once `release.yml`, `gpu-promote`'s `gpu-receipts` environment included, completes green within the 300 min
-  wait (TP-W3.1). Inference in the live check: hub CON311. Blocked: main's publish waits for release.yml's gpu-receipts environment, which needs the GPU hand receipts (TP-W3.1).
-- [b] **TP-W1.5: GPU webcam and text steps in both candidate workflows** (M, ★★★). A session must report `ort on
-  <cuda|migraphx|directml>` and a GenAI decode must run on the GPU. Depends on TP-W3.1. Since 2026-12-02 both hand
-  runs carry both: every format runs `--webcam-check` (a test-pattern frame through the plugin's texture and
-  `knt_push_frame`, `ort on` the tuple's provider required) and `--text-check` on the tiny model with the GenAI
-  provider, then the CPU when that one is refused; `gpu_hand_results.py` grades them into `results.json`, which
-  `gpu-receipt.yml` requires and uploads beside the unchanged receipt (gpu-packages.md § *GPU receipts*).
-  Since 2026-12-25 the NVIDIA and DirectML packages must decode on the GPU, both seen on an RTX 2080. Linux AMD may
-  fall back (OxidANT, *GenAI on MIGraphX*), and decoded on an RX 9070 XT on 2026-12-26. Left: the hand runs of the
-  release; done when a receipt carries both results with the decode on the GPU. Blocked: the release run.
-- [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
-  linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
-  in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
-  a1a95cda preloads the chain ORT for it. Since 2026-12-25 the NVIDIA packages carry its CUDA library; DirectML needs
-  no further file. Linux is proven:
-  run 46477723196 decoded `defg` with the bundle and with the `.deb`, AppImage and tarball on a bare Ubuntu 26.04
-  (TP-W1.4, done), and 46487520327 decoded it with the installed MSI and MSIX on x64 and arm64. The llguidance crates' original texts are generated from its pinned Cargo.lock
-  (`scripts/licenses/vendor/llguidance/`) by the inventory's Cargo path and drift-checked by the lanes (0ef416a4). Blocked: the GPU receipts of the release (TP-W1.5).
-- [b] **TP-W2.2: in-app model download** (M, ★★★). Fetch from OxidANT's `llm.lock` with progress and SHA-256 on every
-  target; no typed model paths (F5). Done when the AI page loads a fetched SmolLM2 on Linux, Windows and the web, and
-  a byte changed in the file fails the check. Since 2026-12-01 the native page downloads the lock's models (OxidANT
-  a16bbcc5, `native_model_panel.dart`), the typed field is gone, and `text_generate_test.dart` refuses a served archive
-  with a changed byte, decodes the whole one, and downloads SmolLM2 through the page's store; the web refuses a
-  mirror with a changed byte (`test-web-text-generation.sh`, local run green). In the image the Linux test passed 7 of 7,
-  SmolLM2 downloaded from its GitHub release and answering `Paris`; the Linux x64 lane passed it (run 46746568251).
-  The web lane loads the lock's SmolLM2 in Chrome too (`OMNI_WEB_TEXT_LLM=1`, `Paris` in the image on 2026-12-07), so
-  the web and Linux x64 cells are done. Left: both Windows lanes' runs of that test; since 3cb4265 (TP-W1.3) its
-  tests share one `initRustLibOnce`, and a failing one fails the step. Blocked: both Windows lanes' runs of its test (CI runners).
-- [b] **TP-W3.1: GPU receipts, and the release promotes only receipted bytes** (M, ★★★). Since 2026-12-01 the code is
-  in: `gpu-hand-receipt.sh` (Linux) and `Invoke-GpuHandReceipt.ps1` (Windows) profile a run's candidate on the GPU and
-  file its receipt through `gpu-receipt.yml`; `release.yml`'s `gpu-promote`, held in the `gpu-receipts` environment,
-  stages a package only through the hub's `resolve-gpu-producer` and `stage_gpu_artifact.py`; `test-gpu-receipt-promotion.py`
-  dry-runs it with fake receipts (gpu-packages.md § *GPU receipts*). Since 2026-12-01 only a receipt run the
-  owner both dispatched and triggered counts (`pick-gpu-hand-receipt.py`), the owner is the environment's required
-  reviewer, and the self-hosted `gpu-profile` jobs are gone. Left: the owner's hand runs. For a
-  release run `RUN`, in a checkout at its commit: RTX 2080 Linux `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia`,
-  RTX 2080 Windows `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia`, RX 9070 XT Linux
-  `bash scripts/linux/gpu-hand-receipt.sh RUN amd`, RX 9070 XT Windows `pwsh -File
-  scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N`; then approve `gpu-promote`.
-  Rehearsed on 2026-12-25 with the candidates of `bcadbaad`: NVIDIA on both systems and AMD on Windows pass. AMD on Linux is
-  open: the machine must boot Linux. Done
-  when a release dry run promotes a receipted package and refuses one without a receipt. Blocked: the owner's GPU hand receipts (hardware).
-- [b] **TP-W3.3: GPU host versions, and a start that names a missing library** (S, ★★★). The packages use the host's
-  GPU runtime by contract (`scripts/linux/lib/bundle-runtime.sh`); never bundle CUDA. Since 2026-12-02
-  camera-native.md § *Linux GPU build selection* links the hub's table of driver, CUDA, cuDNN, ROCm and MIGraphX
-  versions (hub 14f40215), and the clean-host job asks every Linux GPU package (NVIDIA too) for its own device on a
-  runner without the runtime: the refusal must name a missing library the package does not ship
-  (`omni_verify_missing_host_library`; `test-check-packaged-onnx-runtime.sh` and three mutation recipes). Left: the
-  first `[ci gpu-lin]` run green on the real packages, and the same for the Windows GPU installers. Blocked: the first [ci gpu-lin] run on the real packages and the Windows GPU installers (GPU runners).
-- [b] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The code is in: `Build-Windows.ps1 -OrtProvider` and the
-  runner default to `auto` (the CPU package, nothing stamped; the core runs DirectML when it loads, else the CPU),
-  `cpu` stamps `KATAGLYPHIS_ORT_DEVICE=cpu` without a GPU marker (`scripts/windows/tests/test-ort-device.py`), and
-  `webcam_frame_test.dart` accepts `ort on directml` on Windows. Left: the owner's DirectML receipts on NVIDIA, AMD
-  and Snapdragon. Done when the CPU package runs DirectML on those three and the CPU elsewhere. Blocked: the owner's DirectML receipts on NVIDIA, AMD and Snapdragon (hardware).
+- [ ] **TP-W1.5: structured output and a downloaded model on the cards** (S, ★★). The receipts of 2.3.0 prove the camera, the
+  detector and a text decode on both cards, on Windows and Linux. Since 2026-12-26 the hand run also wants an answer within a
+  schema; the first receipt with it is the next release's. Left: SmolLM2 from the catalog, decoded on the GPU.
+- [b] **TP-W2.2: model management on the board's page** (S, ★). The app downloads the lock's models with progress and a checksum
+  on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. Blocked on
+  the owner: approve "not applicable" there, as for A7 on 2026-12-08.
+- [b] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The CPU package takes DirectML when it loads, else the CPU. The
+  DirectML receipt of 2.3.0 comes from an RX 9070 XT. Left: the CPU package's own run on an NVIDIA card, an AMD card and a
+  Snapdragon. Blocked on a Snapdragon X.
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
@@ -283,9 +232,9 @@ Owned elsewhere:
   (`webrtcsrc` into the knt texture, with OxidANT). Done when the Linux app shows a board's stream and status. Blocked: a board that streams ObservANT, and the Linux app on the same network (the owner's hand check).
 - [b] **TP-W5.7: ESP32 on Windows COMx and arm64 hosts; ObservANT forwards to a USB board** (S-M, ★★). Done when a
   board's LED reacts on a Windows host, an arm64 host and to an ObservANT detection. Blocked: an ESP32 on a Windows host, an arm64 host and a USB board (hardware).
-- [b] **TP-W5.9: GPU ObservANT** (M-L, ★★). Windows runs it: on 2026-12-24 the package took 9 to 10.5 ms a picture with
-  DirectML on an RTX 2080, against about 104 ms on the CPU, and found the same two cats. The Camera page and the `device`
-  setting choose the card. Left: a GPU package for Linux, and a receipt. Blocked on TP-W3.1's hand runs.
+- [ ] **TP-W5.9: ObservANT on the graphics card under Linux** (M-L, ★★). Windows runs it: on 2026-12-24 the package took 9 to
+  10.5 ms a picture with DirectML on an RTX 2080, against about 104 ms on the CPU, and found the same two cats. The Camera
+  page and the `device` setting choose the card. Left: a GPU package for Linux, and a receipt.
 - [b] **TP-W6.4: the agent's tool registry over app state** (L, ★★★). Linux and Windows have it (2026-12-01):
   OxidANT's Rust read tools and the app's acts behind Approve (`agent_acts.dart`, `agent_test.dart`); the web has
   the browser loop with `set_observant_settings` behind Approve (2026-12-02, `test/agent_mode_test.dart`, the web
@@ -294,11 +243,9 @@ Owned elsewhere:
   hidden until TP-W2.4. `start_camera` is refused
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval. Blocked: Android's acts, whose Agent tab stays hidden until TP-W2.4 is proven on a device.
-- [b] **TP-W6.9: the agent test on every lane** (M, ★★★). `integration_test/agent_test.dart` runs on the Linux
-  lanes; a reordered call script fails it (2026-12-01, in the image). It is wired into `desktop_test.dart` on both
-  Windows lanes, which runs none of its tests yet (TP-W2.2). The web lane runs the browser loop on the hub's tiny model in Chrome: an approved act, a denied one and a
-  read tool (2026-12-02, `test-web-text-generation.sh`). Left: the Windows lanes, and one Qwen3-0.6B run per
-  accelerator. Blocked: the Windows lanes and one Qwen3-0.6B run per accelerator (CI runners and GPUs).
+- [ ] **TP-W6.9: the agent on the cards** (S, ★★). The Linux, Windows and web lanes run the agent test, and Qwen3-0.6B calls the
+  right tool on the CPU of each. Left: one run of the agent test and of Qwen3-0.6B per card. Done when the hand run checks
+  both.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.
@@ -310,9 +257,6 @@ Owned elsewhere:
 - TP-W8.3, the hosted app as a PWA with a hint page: the browser port's step 13.
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
-- [b] **TP-W8.8: a versioned release carries the web build in ObservANT** (S, ★★). Done when a release's ObservANT
-  packages serve the same web build as `/app/` at that tag. Owner 2026-12-08: the release comes after the image rebuild, so the packages carry the proven web build.
-- TP-W10.2, GPU host versions in the docs: TP-W3.3.
 
 - [b] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
   TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP. Blocked: a Snapdragon X with DirectML and QNN (hardware).
@@ -373,8 +317,8 @@ Owned elsewhere:
   5. Here: the still-image page. Done: web run 46205011898 finds two cats at 0.4 or more on CPU and JSPI with the
      image's bundles, and detector parity passes.
   6. Hub and here: hosting at `/app/` with the model mirror and the live check. Done: docs run 46205011951
-     published ORT Web and both models, and its live check matched 183 files and 11 model files. The publish gate
-     and inference in the live check: TP-W0.3.
+     published ORT Web and both models, and its live check matched 183 files and 11 model files. Inference in
+     the live check: hub CON311.
   7. Here: the webcam: `getUserMedia`, the camera list, frames to the worker, the overlay, fps and ms. Frames from
      Chrome's fake camera through the real worker and ORT pass in web run 46205011898 (3 cats at 0.4 or more).
      Open: the hand protocol on a real GPU (TP-W8.1).
@@ -432,29 +376,8 @@ Owned elsewhere:
   clean-host job asks for attempt 2 (`windows-gpu-candidates.yml` run 46659120018: "Artifact not found for name:
   unverified-omni-producer-amd-windows-x64-all-default-attempt-2"). Pass each producer's own attempt to its clean-host
   job, in both GPU workflows. Done when a failed-only rerun of one clean-host job finds its producer. Blocked: needs a failing GPU candidate run to rerun (CI).
-- [b] **`--onnx-check` from a real NVIDIA package with the pinned CUDA probe** (S, ★★). OxidANT since 02d1d88 runs one
-  kernel first and names the card (third_party/ANTfrastructure/docs/linux-accelerator-images.md, A card without a CUDA
-  kernel); the plugin links no inference library since owner D1. On 2026-11-04 an older NVIDIA package with the then
-  pinned libraries and Flutter assets swapped in named the RTX 2080 and exited 1 where the unmodified one
-  stopped on `cudaErrorNoKernelImageForDevice`; sm_75 has been in `CUDA_ARCHITECTURES` since 2026-11-07, so a package
-  built after that should run there instead. Done when a real NVIDIA package from a `linux-gpu-candidates.yml` run
-  runs on the RTX 2080 or names it. Blocked: a real NVIDIA package on the RTX 2080 (hardware).
 
-- [b] **The NVIDIA packages have no receipt yet** (S, ★★★). TP-W3.2. On 2026-12-25 the Linux package's ONNX Runtime and
-  CUDA plugin ran the detector on the owner's RTX 2080, in the `:latest` container under WSL with OxidANT's plugin
-  registration: every operator on CUDA, and `compare_detector_parity.py` passed against the CPU. Left: the receipts
-  for the tar, DEB, AppImage, MSI and MSIX of the release run itself, with the two commands of
-  `docs/source/gpu-packages.md`. `release.yml`'s `gpu-promote` holds every release until this and the AMD checks are
-  done. DirectML on that card passed on 2026-12-24, without a receipt. Blocked: the release run (owner).
 
-- [b] **The Linux AMD packages carry a receipt of the release run** (S, ★★★). Hub CON231 step 2 for this app; TP-W3.4,
-  with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. The packages carry AMD's plugin module
-  `libmigraphx-ep.so` beside the CPU core, and OxidANT registers it as `MIGraphX`. On 2026-12-26 the tar, the DEB and the
-  AppImage of `linux-gpu-candidates.yml` run 51858767547 passed the whole hand test on an RX 9070 XT under WSL, unfiled:
-  detector parity with every operator on MIGraphX, the webcam path and a text decode. Left: the same on the release run,
-  filed. One stand-in stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks
-  out no hub. Not seen: native Linux with this plugin on a card, and registration on a host with ROCm and no card.
-  Blocked: the release run.
 
 ## Open — oxidation roadmap
 
@@ -518,18 +441,12 @@ The owner picked these on 2026-12-24.
 
 - [b] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
   its nightly updater, because apt does not put a bad release back. Left: a clean Ubuntu and a Pi install both packages
-  from it. Blocked on the release after 2.3.0.
+  from it. Blocked on the release of 2.4.0.
 - [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
   there. Done when both are listed and install.
-- [ ] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
-  and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
-  in a test.
 
 Found while testing 2.3.0:
 
-- [ ] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
-  an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
-  compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
 - [ ] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
   `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
   both call OxidANT and their tests still pass.

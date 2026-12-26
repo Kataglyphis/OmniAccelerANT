@@ -332,8 +332,9 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   Widget _buildStats() => ValueListenableBuilder<_Live>(
     valueListenable: _live,
     builder: (BuildContext context, _Live live, _) => DetectionStats(
+      // Before the first frame the model still loads; MIGraphX's first compile takes minutes.
       state: _stalled
-          ? CameraRunState.stalled
+          ? (_events == 0 ? CameraRunState.preparing : CameraRunState.stalled)
           : _running
           ? CameraRunState.running
           : CameraRunState.stopped,

@@ -1868,4 +1868,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get appCheckForVersionsHint =>
       'Fragt GitHub, wenn Sie diese Seite öffnen. GitHub sieht dabei Ihre IP-Adresse, wie bei jedem Seitenaufruf.';
+
+  @override
+  String get cameraPreparingModel =>
+      'Das Modell wird vorbereitet. Der erste Start auf einer Grafikkarte kann einige Minuten dauern.';
 }

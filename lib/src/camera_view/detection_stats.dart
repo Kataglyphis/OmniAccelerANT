@@ -6,7 +6,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 
 /// Where a camera's session is: the line under its picture says so in its colour.
-enum CameraRunState { running, stalled, stopped }
+enum CameraRunState { preparing, running, stalled, stopped }
 
 /// The one stats and provenance line under every camera: the rate, the time per frame, what is in view and the
 /// engine that ran it, for the native webcam, the browser's camera and ObservANT alike.
@@ -46,6 +46,7 @@ class DetectionStats extends StatelessWidget {
     final count = this.count;
     return switch (state) {
       CameraRunState.stopped => l10n.cameraStopped,
+      CameraRunState.preparing => l10n.cameraPreparingModel,
       CameraRunState.stalled => l10n.noFramesFor(stalledFor.inSeconds),
       CameraRunState.running when fps != null && ms != null =>
         l10n.cameraDetectionRate(
@@ -75,12 +76,11 @@ class DetectionStats extends StatelessWidget {
             key: const Key('camera-rate'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: statusColors(
-                context,
-                state == CameraRunState.running
-                    ? StatusTone.success
-                    : StatusTone.error,
-              ).foreground,
+              color: statusColors(context, switch (state) {
+                CameraRunState.running => StatusTone.success,
+                CameraRunState.preparing => StatusTone.neutral,
+                _ => StatusTone.error,
+              }).foreground,
             ),
           ),
         if (engine != null)

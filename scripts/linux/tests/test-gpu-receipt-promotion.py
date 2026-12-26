@@ -270,16 +270,16 @@ class HandResultsCollectTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
 
-    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda"):
+    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda", schema_answer="7"):
         root = self.root / name
         for fmt in formats:
             (root / fmt).mkdir(parents=True)
             (root / fmt / "webcam.json").write_text(json.dumps({"backend": "ort", "execution_provider": webcam}), encoding="utf-8")
             error = None if gpu_answer else "providerUnavailable: no route"
-            gpu = {"provider": provider, "answer": gpu_answer, "error": error}
+            gpu = {"provider": provider, "answer": gpu_answer, "schema_answer": schema_answer if gpu_answer else None, "error": error}
             (root / fmt / "text-gpu.json").write_text(json.dumps(gpu), encoding="utf-8")
-            if gpu_answer != "defg" and cpu_answer is not None:
-                cpu = {"provider": "cpu", "answer": cpu_answer, "error": None}
+            if (gpu_answer, schema_answer) != ("defg", "7") and cpu_answer is not None:
+                cpu = {"provider": "cpu", "answer": cpu_answer, "schema_answer": "7", "error": None}
                 (root / fmt / "text-cpu.json").write_text(json.dumps(cpu), encoding="utf-8")
         return root
 
@@ -310,13 +310,15 @@ class HandResultsCollectTests(unittest.TestCase):
         linux = ("tar", "deb", "appimage")
         mixed = self.evidence("mixed", linux, "cuda", "defg")
         (mixed / "deb/text-gpu.json").write_text(json.dumps({"provider": "cuda", "answer": None, "error": "x"}), encoding="utf-8")
-        (mixed / "deb/text-cpu.json").write_text(json.dumps({"provider": "cpu", "answer": "defg", "error": None}), encoding="utf-8")
+        (mixed / "deb/text-cpu.json").write_text(json.dumps({"provider": "cpu", "answer": "defg", "schema_answer": "7", "error": None}), encoding="utf-8")
         missing = self.evidence("missing", linux, "cuda", "defg")
         (missing / "appimage/webcam.json").unlink()
         for label, (root, tuple_name) in {
             "a webcam session on the CPU": (self.evidence("cpu-webcam", linux, "cpu", "defg"), "linux-nvidia-x64"),
             "no decode at all": (self.evidence("no-decode", linux, "cuda", None, cpu_answer="xxxx"), "linux-nvidia-x64"),
             "an NVIDIA package that decodes on the CPU": (self.evidence("cpu-text", linux, "cuda", None), "linux-nvidia-x64"),
+            "an NVIDIA package that leaves the schema": (
+                self.evidence("off-schema", linux, "cuda", "defg", schema_answer="h"), "linux-nvidia-x64"),
             "a DirectML package that decodes on the CPU": (
                 self.evidence("cpu-dml", ("msi", "msix"), "directml", None, provider="dml"), "windows-amd-x64"),
             "no CPU decode after a refusal": (self.evidence("no-cpu", linux, "cuda", None, cpu_answer=None), "linux-nvidia-x64"),

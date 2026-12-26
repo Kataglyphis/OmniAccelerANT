@@ -476,6 +476,21 @@ void main() {
     expect(find.textContaining('30.0 fps'), findsOneWidget);
   });
 
+  testWidgets('before the first event the model is being prepared', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester);
+    await tester.tap(find.text('Start'));
+    await tester.pump(RustWebcamView.stallAfter + const Duration(seconds: 1));
+    expect(find.textContaining('Preparing the model.'), findsOneWidget);
+    expect(find.textContaining('no frames'), findsNothing);
+
+    rust.session!.add(_event(boxes: 1, fps: 30, ms: 10));
+    await tester.pump();
+    await tester.pump();
+    expect(find.textContaining('30.0 fps'), findsOneWidget);
+  });
+
   testWidgets('a running session without events says so, until one comes', (
     WidgetTester tester,
   ) async {
