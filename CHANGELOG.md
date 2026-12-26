@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-25 — the AMD Linux packages can be tested under WSL
+
+- `gpu-hand-receipt.sh` and `gpu-rehearsal.sh` take AMD under WSL too, in the `:latest-rocm` container. On an RX 9070 XT
+  the packaged detector ran with every operator on MIGraphX.
+- The webcam check waits ten minutes instead of one: MIGraphX compiles the model first.
+- ROCm 10.2 ended a healthy test under WSL now and then: it takes a long kernel after 30 idle seconds for a hang. The test
+  turns that watch off, and its own limit of 45 minutes per step stays.
+
 ### 2026-12-25 — the shared code at its newest state, evening
 
 - OxidANT, ANTfrastructure and ANThology move up. The browser's tokenizer is now `tokenizers` 1, and the licence list

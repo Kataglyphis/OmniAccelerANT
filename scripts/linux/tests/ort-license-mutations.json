@@ -762,7 +762,7 @@
  {
   "id": "consumer.omni-gpu-profile-webcam-check",
   "target": "scripts/linux/profile-gpu-candidate.sh",
-  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-900}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
+  "find": "(cd \"$evidence\" && \"${start[@]}\" xvfb-run -a timeout \"${PROFILE_GPU_TIMEOUT:-2700}\" \"$launcher\" --webcam-check \"$evidence/webcam.json\")",
   "replace": ":",
   "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
   "why": "A GPU receipt must carry the plugin's test-pattern session on the GPU (TP-W1.5)."
@@ -862,5 +862,13 @@
   "replace": "  2>&1",
   "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
   "why": "Over SSH the receipt script would swallow the rest of the script."
+ },
+ {
+  "id": "consumer.omni-receipt-skips-processor-graphics",
+  "target": "scripts/linux/lib/gpu-script-common.sh",
+  "find": "if (gpu && !apu && !found)",
+  "replace": "if (gpu && !found)",
+  "test": "bash scripts/linux/tests/test-gpu-rehearsal.sh",
+  "why": "A receipt for the graphics card would come from the processor's graphics."
  }
 ]

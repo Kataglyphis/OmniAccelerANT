@@ -470,12 +470,12 @@ Owned elsewhere:
   shape under glibc 2.41, the process held both copies, and a module without a run path bound its
   `libonnxruntime.so.1` import to the first while the second had opened it. Read from the build files and that test,
   not seen in the app. AMD's source takes the API from the registration call, so it may not matter.
-  Under WSL on the RX 9070 XT even a plain HIP copy does not return (hub CON202), so the card run takes native Linux:
-  the owner runs it under Ubuntu on that machine. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
+  The card run works under WSL since the hub rebuilds AMD's `librocdxg`: on 2026-12-25 the packaged detector ran on the
+  RX 9070 XT there with every operator on MIGraphX. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
   there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
   plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
   stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
-  Blocked: an AMD card with the plugin module (hardware).
+  Left: the webcam and text checks, then the DEB and the AppImage, on a candidate with the longer webcam limit.
 
 ## Open — oxidation roadmap
 
@@ -546,6 +546,16 @@ The owner picked these four on 2026-12-24.
 - [b] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
   and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
   in a test. Blocked on the 2.3.0 release.
+
+Found while testing 2.3.0:
+
+- [b] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
+  an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
+  compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
+  Blocked on the 2.3.0 release.
+- [b] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
+  `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
+  both call OxidANT and their tests still pass. Blocked on the 2.3.0 release.
 
 ## Ideas, for the owner to pick
 

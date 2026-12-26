@@ -50,7 +50,7 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
    | --- | --- | --- |
    | RTX 2080 | Linux, native or WSL | `bash scripts/linux/gpu-hand-receipt.sh RUN nvidia` |
    | RTX 2080 | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor nvidia` |
-   | RX 9070 XT | Linux, native | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
+   | RX 9070 XT | Linux, native or WSL | `bash scripts/linux/gpu-hand-receipt.sh RUN amd` |
    | RX 9070 XT | Windows, admin pwsh | `pwsh -File scripts/windows/Invoke-GpuHandReceipt.ps1 -RunId RUN -Vendor amd -DirectMLIndex N` |
 
    `N` is the card's DXGI adapter index, from the hub's `verify-dxgi-adapter.py`.
@@ -60,9 +60,12 @@ in the `gpu-receipts` environment, where the owner is the required reviewer.
 commit into a new folder, picks the card and writes a log. It needs no checkout, so it also runs on a new host over SSH.
 
 - Linux: `ssh USER@HOST 'bash -s -- RUN amd' < scripts/linux/gpu-rehearsal.sh`
+- WSL on a Windows host, with this machine's GitHub login passed through the pipe, never on a command line:
+  `{ echo "export GH_TOKEN=$(gh auth token)"; cat scripts/linux/gpu-rehearsal.sh; } | ssh USER@HOST 'wsl -- bash -ls -- RUN amd'`
 - Windows, admin pwsh: copy `scripts/windows/Invoke-GpuRehearsal.ps1` there, then
   `pwsh -File Invoke-GpuRehearsal.ps1 -RunId RUN -Vendor amd`. It takes the vendor's card with the most memory.
 
+A run that built only some packages needs its `gpu-tuple` too: `--selection amd-x64` (`-Selection amd-x64`).
 `--check-only` (`-CheckOnly`) stops before the test.
 
 **What a command does.** It downloads the candidate and checks its digest and the clean-host receipt. It runs the
@@ -72,11 +75,20 @@ through the plugin's texture, and the small GenAI model decodes a text. Then it 
 GPU too. Only Linux AMD may fall back to the CPU, with the reason recorded: MIGraphX has never decoded on a card here.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
-and the `render` and `video` groups. AMD needs native Linux: its card hangs under WSL. NVIDIA may run under WSL
-(owner, 2026-12-25): the command then starts the packages in the `:latest` container, and `GPU_CUDA_LIBS` names a folder
-with the libraries of CUDA and cuDNN out of `:latest-nvidia`
-([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)). It also needs at least
-15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes about six minutes per format.
+and, for AMD, the `render` and `video` groups. It also needs at least
+15.5 GiB of free disk; `PROFILE_DISK_FLOOR_BYTES` raises that. A cold AMD compile takes six to
+nine minutes on an idle machine and longer on a busy one; a step may take 45 minutes.
+
+**Under WSL** the command starts the packages in a container, so no groups or `xvfb-run` are needed.
+
+- NVIDIA runs in `:latest`. `GPU_CUDA_LIBS` names a folder with the libraries of CUDA and cuDNN out of `:latest-nvidia`
+  ([hub: on Linux](../../third_party/ANTfrastructure/docs/gpu-artifact-receipts.md#on-linux)).
+- AMD runs in `:latest-rocm`, on the first card that is no processor graphics. An image older than the hub's rebuilt
+  `librocdxg` hangs there. `GPU_ROCDXG_LIB` then names a copy that the hub's
+  [`build-rocdxg.sh`](../../third_party/ANTfrastructure/docs/linux-amd-wsl.md#an-image-without-the-fix)
+  builds; over SSH add `export GPU_ROCDXG_LIB=...` to the `echo`.
+- WSL hides an AMD card's PCI entry, where ONNX Runtime looks for devices. The command mounts one with the ids ROCm
+  reads from the card, so the receipt proves the package on the card, not that the app finds it under WSL.
 
 **What a Windows host needs:** the driver, `gh`, `python` and an elevated `pwsh`. NVIDIA also needs CUDA and cuDNN in the
 versions of the hub's
