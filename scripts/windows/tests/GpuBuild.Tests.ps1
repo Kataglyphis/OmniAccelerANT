@@ -256,6 +256,8 @@ Describe 'Windows installer identity per variant' {
         Mock -ModuleName WindowsAppInstallers.Common Invoke-MsiPackage { $script:wix = $WixVariables }
         Mock -ModuleName WindowsAppInstallers.Common Invoke-MsixPackage { $script:tokens = $TokenMap }
         Mock -ModuleName WindowsAppInstallers.Common New-TestSigningCertificate { }
+        # On main the real one throws without the lasting certificate, which this job does not get.
+        Mock -ModuleName WindowsAppInstallers.Common Save-ReleaseSigningPfx { $false }
         Mock -ModuleName WindowsAppInstallers.Common Get-Item { [pscustomobject]@{ Length = 0 } }
         New-AppMsi -Context ([pscustomobject]@{}) -Plan $plan -ExeName 'omni_accelerant.exe' -WxsFile 'x.wxs' -ProductName 'P' -Version '1.2.3' -WixVariables @{ UpgradeCode = 'U' }
         $script:wix.UpgradeCode | Should -Be 'U'
