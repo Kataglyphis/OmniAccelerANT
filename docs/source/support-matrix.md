@@ -24,13 +24,13 @@ A GPU column claims only what ran with its own accelerator. Its proof is the han
 | C3 Overlay | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C4 Class and score controls | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C5 Provenance | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| C6 EP choice | part | part | part | part | yes | part | yes | yes | yes | yes | yes |
+| C6 EP choice | part | yes | yes | part | yes | part | yes | yes | yes | yes | yes |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C8 Still image | yes | yes | yes | yes | yes | yes | yes | yes | yes | n/a | yes |
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | n/a |
 | C10 Events | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | n/a | yes | n/a |
 | A1 Chat | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | part |
-| A2 Structured output | yes | no | no | yes | yes | yes | no | no | yes | n/a | no |
+| A2 Structured output | yes | yes | yes | yes | yes | yes | yes | yes | yes | n/a | no |
 | A3 Tool calling | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | A4 Agent loop | yes | no | no | yes | yes | yes | no | no | yes | yes | no |
 | A5 One tool set | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
@@ -50,10 +50,10 @@ A GPU column claims only what ran with its own accelerator. Its proof is the han
 
 The rows that close the `part` and `no` cells:
 
-- **TP-W1.5**: A2 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; F5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
+- **TP-W1.5**: F5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W2.2**: F5 on ObservANT board page
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64; F4 on Android arm64; F5 on Android arm64; F6 on Android arm64
-- **TP-W4.3**: C6 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD
+- **TP-W4.3**: C6 on Windows x64
 - **TP-W5.4**: C1 on Linux arm64
 - **TP-W5.7**: C9 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux arm64, ObservANT board page
 - **TP-W6.4**: A5 on Android arm64; A8 on Android arm64

@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — the support matrix counts the card receipts of 2.4.0
+
+- The NVIDIA and AMD packages count as released in the README. Their receipts come from an RTX 2080 and an RX 9070 XT.
+- The matrix says `yes` for structured output on all four GPU packages, and for the device choice on the two Windows ones.
+
 ### 2026-12-25 — the GPU receipts use the hub's flow
 
 - `.github/gpu-packages.json` names our four GPU packages and the check of each. The hub has the rest for all
