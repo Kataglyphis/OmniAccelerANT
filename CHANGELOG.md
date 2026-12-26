@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — winget manifests from a release
+
+- `scripts/windows/New-WingetManifest.ps1` writes and validates them for both programs. How to send them:
+  `docs/source/windows-builds.md` § *winget*.
+
 ### 2026-12-26 — the K3's AI cores last a day under full load
 
 - 24 hours with language models on all eight A100 cores: no stall, at most 50 °C, and the live camera stayed healthy.

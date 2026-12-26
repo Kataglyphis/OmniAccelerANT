@@ -108,6 +108,19 @@ on the CI host; ObservANT shares the code in `WindowsAppInstallers.Common.psm1`.
 A local `Build-Windows.ps1` without `-SkipMsixPackaging` also packs an MSIX. `msix_config.build_windows` stays `false`:
 otherwise msix builds the app a second time with another generator.
 
+### winget
+
+After a release, `New-WingetManifest.ps1` writes the manifests of `Kataglyphis.OmniAccelerANT` and `Kataglyphis.ObservANT`. It
+takes both MSIs of each program from the release, checks them against `SHA256SUMS` and lets winget validate the result:
+
+```powershell
+pwsh -File scripts/windows/New-WingetManifest.ps1 -Version 2.3.0 -Destination C:\temp\winget
+```
+
+Each program needs a pull request of its own to [winget-pkgs](https://github.com/microsoft/winget-pkgs), with its folder under
+`manifests/k/Kataglyphis/`. `-MsiDirectory` reads MSIs from a folder, to try it before a release. The GPU packages stay out,
+because each needs its vendor's card.
+
 ## The CI lanes
 
 **x64** ([`windows-x64.yml`](../../.github/workflows/windows-x64.yml)):
