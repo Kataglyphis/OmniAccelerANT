@@ -10,6 +10,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - While the model loads, the camera page says that it is being prepared, not that frames are missing. On an AMD card under
   Linux the first start compiles the model for minutes.
 
+### 2026-12-26 — A release sends itself to winget
+
+- `winget.yml` writes the manifests of both programs after a release and opens their pull requests at winget-pkgs. It stays off
+  until `WINGET_SUBMIT` and the token are set: `docs/source/windows-builds.md` § *winget*.
+
 ### 2026-12-26 — An apt repository on the release page
 
 - Each release carries signed apt lists, so `apt upgrade` brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi
