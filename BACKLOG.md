@@ -111,8 +111,8 @@ what the owner's goal still lacks.
   ONNX Runtime 1.31.1 gives the same time and the same boxes. The hub's riscv64 image builds it (CON370), the
   package takes it from there, and `device = "spacemit"` in `observant.toml` or the settings page chooses it. Left: the published
   image, a package built from it, and a run on the K3. `libspine_tcm.so` comes from the board, by `sudo apt install spacemit-tcm`: its
-  package names no licence, so nobody may ship it. Before it is the default, run the A100 cores for a
-  day on the board, since another owner reports stalls under long load. Done when the service on the K3 reports a
+  package names no licence, so nobody may ship it. The day of full
+  load that it needs before it becomes the default passed on 2026-12-26 (`docs/source/k3-benchmarks.md`). Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
 - [ ] **The agent reads more text than it needs** (S, ★). With the newer llama.cpp a question takes 13 s with Qwen3 4B on
   the K3, and most of it is writing (`docs/source/k3-benchmarks.md` § *Speed after a longer text*). OxidANT can still
