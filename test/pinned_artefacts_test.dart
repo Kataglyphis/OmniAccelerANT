@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/src/db/sqlite3_storage.dart';
+import 'package:omni_accelerant/src/updates/update_check.dart';
 
 /// Repo root, found by walking up from this file until pubspec.yaml appears.
 Directory _repoRoot() {
@@ -249,5 +250,16 @@ void main() {
             'scripts/linux/lib/bundle-runtime.sh',
       );
     }
+  });
+
+  test('the version the app compares with is the one it is built as', () {
+    expect(
+      appVersion,
+      _extract(
+        'pubspec.yaml',
+        RegExp(r'^version:\s*(\d+\.\d+\.\d+)', multiLine: true),
+        'the version',
+      ),
+    );
   });
 }

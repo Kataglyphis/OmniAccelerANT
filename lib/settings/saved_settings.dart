@@ -51,6 +51,7 @@ class SavedSettings {
     this.webcam,
     this.browserCamera,
     this.device,
+    this.checkForVersions,
   });
 
   /// Reads what [toJson] wrote; a missing or mistyped field is left out rather than refusing the rest.
@@ -67,6 +68,10 @@ class SavedSettings {
     browserCamera: SavedDetection.fromJson(json['browserCamera']),
     device: switch (json['device']) {
       final String device when device.isNotEmpty => device,
+      _ => null,
+    },
+    checkForVersions: switch (json['checkForVersions']) {
+      final bool check => check,
       _ => null,
     },
   );
@@ -86,6 +91,9 @@ class SavedSettings {
   /// What the native detector runs on, for the camera and for pictures; an `inferenceDevices` name or `auto`.
   final String? device;
 
+  /// Whether the About page may ask GitHub for a newer version.
+  final bool? checkForVersions;
+
   ThemeMode? get themeMode => switch (lightMode) {
     true => ThemeMode.light,
     false => ThemeMode.dark,
@@ -99,6 +107,7 @@ class SavedSettings {
     SavedDetection? webcam,
     SavedDetection? browserCamera,
     String? device,
+    bool? checkForVersions,
   }) => SavedSettings(
     lightMode: lightMode ?? this.lightMode,
     colorSeed: colorSeed ?? this.colorSeed,
@@ -106,6 +115,7 @@ class SavedSettings {
     webcam: webcam ?? this.webcam,
     browserCamera: browserCamera ?? this.browserCamera,
     device: device ?? this.device,
+    checkForVersions: checkForVersions ?? this.checkForVersions,
   );
 
   Map<String, Object?> toJson() => <String, Object?>{
@@ -115,6 +125,7 @@ class SavedSettings {
     'webcam': ?webcam?.toJson(),
     'browserCamera': ?browserCamera?.toJson(),
     'device': ?device,
+    'checkForVersions': ?checkForVersions,
   };
 }
 
@@ -195,6 +206,15 @@ class SavedSettingsController {
     device
       ..value = settings.device ?? device.value
       ..addListener(() => update((s) => s.copyWith(device: device.value)));
+  }
+
+  /// Gives [enabled] the saved switch, then saves each change of it.
+  void followUpdateCheck(ValueNotifier<bool> enabled) {
+    enabled
+      ..value = settings.checkForVersions ?? enabled.value
+      ..addListener(
+        () => update((s) => s.copyWith(checkForVersions: enabled.value)),
+      );
   }
 
   /// [runtime] with handlers that save the brightness, colour and language before the shell applies them.

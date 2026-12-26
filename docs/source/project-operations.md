@@ -133,7 +133,9 @@ before the hub submodule exists. The lanes' entry points use `ci-options.sh` ins
 Branches, `[ci <lane>]` tokens and the release itself follow the
 [family's rule](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md). This repository's part:
 
-1. Raise `version:` in `pubspec.yaml` and `msix_config.msix_version` together, and write the CHANGELOG section.
+1. Raise `version:` and `msix_config.msix_version` in `pubspec.yaml` and `appVersion` in
+   `lib/src/updates/update_check.dart` together, and write the CHANGELOG section. The About page of an older app
+   then offers the new version.
 2. Commit with `[ci all]`, or try it with `gh workflow run release.yml --ref develop -f dry-run=true`. The run's summary
    lists the release's files and checksums.
 3. The owner fast-forwards `main` to that commit

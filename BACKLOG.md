@@ -513,11 +513,8 @@ CON294.
 
 ## Next, after 2.3.0
 
-The owner picked these four on 2026-12-24.
+The owner picked these on 2026-12-24.
 
-- [ ] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
-  switch that turns the check off. Done when a test with a newer and an equal version shows and hides the line, and the
-  switch sends no request.
 - [b] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
   its nightly updater, because apt does not put a bad release back. Left: a clean Ubuntu and a Pi install both packages
   from it. Blocked on the release after 2.3.0.
