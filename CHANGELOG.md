@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-26 — The text check also asks for structured output
+
+- `--text-check` decodes the tiny model once more within a schema that allows one answer. A graphics card package that leaves
+  the schema gets no receipt.
+
 ### 2026-12-26 — The support matrix counts the card receipts
 
 - The four graphics card columns show what the receipts of 2.3.0 prove: camera, detector, still image and text decode. The

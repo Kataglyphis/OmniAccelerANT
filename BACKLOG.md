@@ -212,8 +212,8 @@ Owned elsewhere:
 - TP-W11.1's QNN device: OxidANT TP-W11.1. TP-W11.3, MIGraphX on Windows: OxidANT TP-W11.3 and hub CON314.
 
 - [ ] **TP-W1.5: structured output and a downloaded model on the cards** (S, ★★). The receipts of 2.3.0 prove the camera, the
-  detector and a text decode on both cards, on Windows and Linux. Left: an answer to a schema, and SmolLM2 from the catalog,
-  each decoded on the GPU. Done when the hand run checks both and a receipt carries them.
+  detector and a text decode on both cards, on Windows and Linux. Since 2026-12-26 the hand run also wants an answer within a
+  schema; the first receipt with it is the next release's. Left: SmolLM2 from the catalog, decoded on the GPU.
 - [b] **TP-W2.2: model management on the board's page** (S, ★). The app downloads the lock's models with progress and a checksum
   on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. Blocked on
   the owner: approve "not applicable" there, as for A7 on 2026-12-08.
