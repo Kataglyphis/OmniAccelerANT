@@ -39,6 +39,7 @@ import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
+import 'package:omni_accelerant/src/updates/update_check.dart';
 import 'package:omni_accelerant/third_party_licenses.dart';
 import 'package:omni_accelerant/app_target.dart';
 
@@ -164,6 +165,7 @@ Future<void> main([List<String> args = const <String>[]]) async {
     browserCamera: browserDetectionSettings,
     device: WebcamControl.instance.chosenDevice,
   );
+  saved.followUpdateCheck(UpdateCheck.instance.enabled);
   registerFallbackFontLicenses();
   registerThirdPartyLicenses();
   runApp(App(saved: saved));

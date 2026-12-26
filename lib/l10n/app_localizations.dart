@@ -3016,6 +3016,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The longest single calls'**
   String get profilingNodes;
+
+  /// No description provided for @appVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version}'**
+  String appVersion(String version);
+
+  /// No description provided for @appNewVersion.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is out'**
+  String appNewVersion(String version);
+
+  /// No description provided for @appCheckForVersions.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for new versions'**
+  String get appCheckForVersions;
+
+  /// No description provided for @appCheckForVersionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit.'**
+  String get appCheckForVersionsHint;
 }
 
 class _AppLocalizationsDelegate

@@ -490,5 +490,9 @@
   "profilingBetweenOperators": "Zwischen den Operationen",
   "profilingBetweenOperatorsDetail": "Was ONNX Runtime drumherum tut",
   "profilingBetweenOperatorsCard": "Was ONNX Runtime drumherum tut, hier auch das Warten auf die Karte",
-  "profilingNodes": "Die längsten einzelnen Aufrufe"
+  "profilingNodes": "Die längsten einzelnen Aufrufe",
+  "appVersion": "Version {version}",
+  "appNewVersion": "Version {version} ist da",
+  "appCheckForVersions": "Nach neuen Versionen sehen",
+  "appCheckForVersionsHint": "Fragt GitHub, wenn Sie diese Seite öffnen. GitHub sieht dabei Ihre IP-Adresse, wie bei jedem Seitenaufruf."
 }
