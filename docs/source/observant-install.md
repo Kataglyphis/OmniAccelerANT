@@ -21,6 +21,9 @@ For Raspberry Pi OS, Debian and Ubuntu on arm64 and amd64. What it does once it 
 
 It starts at every boot and updates itself every night.
 
+Steps 2 and 3 also work [with apt](install.md#with-apt), as `sudo apt install omni-observant`. The nightly update stays
+on beside it: only that one checks the camera afterwards and puts a bad release back.
+
 ## Which package
 
 | Package | For | Starts |

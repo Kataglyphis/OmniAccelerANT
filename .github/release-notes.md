@@ -19,6 +19,8 @@
 | Any other Linux on x64 | [AppImage](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-observant-{version}-x86_64.AppImage) |
 | Windows, most computers | [Installer (MSI)](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-observant-{version}-windows-x64.msi) |
 
+- **Debian, Ubuntu or Raspberry Pi OS?** With [this apt source](https://github.com/Kataglyphis/OmniAccelerANT/blob/v{version}/docs/source/install.md#with-apt)
+  `sudo apt upgrade` brings every later version.
 - **You have an NVIDIA or AMD graphics card?** The files with `nvidia` or `amd` in the name run the detection on it:
   [what they need](https://github.com/Kataglyphis/OmniAccelerANT/blob/v{version}/docs/source/install.md#gpu-variants).
 - **Windows warns about an unknown publisher?** The installers carry the project's own signature, which Windows does not
