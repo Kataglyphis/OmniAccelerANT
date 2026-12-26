@@ -503,40 +503,39 @@ CON294.
 
 ## Release and installers
 
-The owner's decisions of 2026-12-24: 2.3.0 waits for both AMD receipts, and Hailo does not hold it.
+2.3.0 is out since 2026-12-26, with real receipts from an RTX 2080 and an RX 9070 XT on Windows and Linux.
 
 - [b] **The Windows installers are signed** (M, ★★★). The project's own certificate signs the MSI and the MSIX since
   2026-12-25, but Windows still warns about an unknown publisher, and the MSIX needs that certificate imported first. A
   certificate Windows knows would end both, for example from SignPath Foundation, free for open-source projects. Blocked on
   the owner's application, which they postponed without a date.
-- [b] **winget installs both programs** (S, ★★★). After 2.3.0 is out, a pull request to `microsoft/winget-pkgs` names its
-  MSIs and their checksums; each later release sends the next one. Blocked on the release.
+- [b] **winget installs both programs** (S, ★★★). Requests [517874](https://github.com/microsoft/winget-pkgs/pull/517874) and
+  [517875](https://github.com/microsoft/winget-pkgs/pull/517875) are open since 2026-12-26. Each later release sends the next
+  two (`docs/source/windows-builds.md` § *winget*). Blocked on the owner's answer to Microsoft's contributor agreement.
 
 ## Next, after 2.3.0
 
 The owner picked these four on 2026-12-24.
 
-- [b] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
+- [ ] **The app says when a new version is out** (S, ★★★). A line on the About page with a link to the release page, and a
   switch that turns the check off. Done when a test with a newer and an equal version shows and hides the line, and the
-  switch sends no request. Blocked on the 2.3.0 release.
-- [b] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
+  switch sends no request.
+- [ ] **An apt repository** (M, ★★★). `apt upgrade` then brings the app and ObservANT to Debian, Ubuntu and Raspberry Pi OS,
   signed, and replaces ObservANT's own updater there. Done when a clean Ubuntu and a Pi upgrade both packages from it.
-  Blocked on the 2.3.0 release.
-- [b] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
-  there. Done when both are listed and install. Blocked on the 2.3.0 release.
-- [b] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
+- [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
+  there. Done when both are listed and install.
+- [ ] **`auto` picks the fastest device by measurement** (S, ★★). It times each device on this computer's own picture once
   and keeps the answer until the hardware or the version changes. Done when a slow graphics card loses to a fast CPU
-  in a test. Blocked on the 2.3.0 release.
+  in a test.
 
 Found while testing 2.3.0:
 
-- [b] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
+- [ ] **The AMD packages on Linux start fast** (M, ★★★). MIGraphX compiles the detector on the first start: nine minutes on
   an RX 9070 XT on 2026-12-25, and about 45 seconds on the next one. The app shows nothing meanwhile. Done when the
   compiled model is kept between starts, the second start takes under ten seconds, and the first one says what it does.
-  Blocked on the 2.3.0 release.
-- [b] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
+- [ ] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
   `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
-  both call OxidANT and their tests still pass. Blocked on the 2.3.0 release.
+  both call OxidANT and their tests still pass.
 
 ## Ideas, for the owner to pick
 
