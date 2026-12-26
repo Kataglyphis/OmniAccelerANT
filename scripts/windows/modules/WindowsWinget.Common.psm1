@@ -68,6 +68,22 @@ function ConvertTo-WingetManifest {
     }
 }
 
+function Assert-WingetManifest {
+    <#
+    .SYNOPSIS
+        Lets winget validate a manifest folder and throws on an error or on a warning about its content.
+    #>
+    param([Parameter(Mandatory)][string]$Folder)
+    $said = @(& winget validate --manifest $Folder --disable-interactivity)
+    $code = $LASTEXITCODE
+    $said | Write-Host
+    # An older winget, as on GitHub's runners, warns about the header line of a newer schema.
+    $known = 'The schema header URL does not match the expected pattern'
+    $other = @($said | Where-Object { $_ -match '^Manifest Warning: ' -and $_ -notlike "*$known*" })
+    $onlyHeader = $code -eq -1978335192 -and "$said" -like "*$known*" -and -not $other.Count
+    if ($code -and -not $onlyHeader) { throw "winget refuses the manifests in $Folder (code $code)" }
+}
+
 $script:Upstream = 'repos/microsoft/winget-pkgs'
 $script:Fork = 'repos/Kataglyphis/winget-pkgs'
 
@@ -146,4 +162,4 @@ function Send-WingetManifest {
         }).html_url
 }
 
-Export-ModuleMember -Function Get-WingetProgram, Get-ReleaseChecksum, ConvertTo-WingetManifest, Get-WingetSubmission, Send-WingetManifest
+Export-ModuleMember -Function Get-WingetProgram, Get-ReleaseChecksum, ConvertTo-WingetManifest, Assert-WingetManifest, Get-WingetSubmission, Send-WingetManifest

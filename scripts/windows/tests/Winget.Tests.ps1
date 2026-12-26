@@ -36,6 +36,20 @@ Describe 'winget manifests' {
         Get-ReleaseChecksum -Path $sums -Name 'one.msi' | Should -Be ('a' * 64)
         foreach ($name in 'twice.msi', 'none.msi') { { Get-ReleaseChecksum -Path $sums -Name $name } | Should -Throw "SHA256SUMS lists $name * times" }
     }
+
+    It 'accepts <Case>: <Passes>' -ForEach @(
+        @{ Case = 'a clean manifest'; Code = 0; Said = 'ok'; Passes = $true }
+        @{ Case = 'the header warning of an older winget'; Code = -1978335192; Said = 'Manifest Warning: The schema header URL does not match the expected pattern. Value: x'; Passes = $true }
+        @{ Case = 'a misspelt field'; Code = -1978335192; Said = 'Manifest Warning: The schema header URL does not match the expected pattern. Value: x', 'Manifest Warning: Unknown field. [Nonsense]'; Passes = $false }
+        @{ Case = 'a warning without text'; Code = -1978335192; Said = 'x'; Passes = $false }
+        @{ Case = 'an error'; Code = -1978335191; Said = 'Manifest Warning: The schema header URL does not match the expected pattern.'; Passes = $false }
+    ) {
+        InModuleScope WindowsWinget.Common -Parameters @{ Code = $Code; Said = $Said; Passes = $Passes } {
+            param($Code, $Said, $Passes)
+            function winget { $Said; $global:LASTEXITCODE = $Code }
+            { Assert-WingetManifest -Folder 'f' } | Should -Throw -Not:$Passes
+        }
+    }
 }
 
 Describe 'the winget pull request' {
