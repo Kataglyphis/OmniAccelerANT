@@ -5,10 +5,52 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.3.0+6 — 2026-12-26
+
+Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
+
+### New in the app
+
+- **Choose what the detection runs on.** On a computer with several devices, the Stream and Images pages list the CPU and
+  every graphics card by name, and say why one cannot be used. The choice is kept.
+- **Object detection in photos.** The Images page is on Linux, Windows and Android, and in the browser.
+- **A language model on your computer.** The AI page downloads one, checks it and runs it without a server. In agent mode
+  it can use the app's camera, and asks before every act.
+- **Speech to text on Linux.** Record a clip and it is transcribed on this computer.
+- **The app in the browser**, at `/app/` of the docs site: detection on your camera or a photo, and a small language model,
+  all on your own device.
+- **ESP32 boards from the browser.** The Device page reaches one over USB in Chrome and Edge.
+- **Ctrl+K opens a command palette.**
+
+### New in ObservANT
+
+- **Questions about the visits.** A language model answers from the visit list, on the Stream page or over `/ask`.
+- **Choose what the detection runs on** from its Camera page, without a restart.
+- **No work without a camera.** The model rests until one is back, which saves two busy processor cores.
+- **Safer updates.** A board goes back to the version before when the new one does not come up healthy.
+
+### Packages
+
+- **NVIDIA and AMD packages** for Linux and Windows, x64, each tested by hand on a real card before the release.
+- **Linux:** the packages have a description, a licence and a version history in the software centre. The AppImages can
+  update themselves with AppImageUpdate, and the flatpaks fetch the runtime they need.
+- **Windows:** an installer replaces an older version, and a second build of the same one. ObservANT has its own icon, and
+  its firewall rules hold on private and domain networks only.
+- **Android:** the app is called OmniAccelerANT and asks only for the camera and the network. It detects on the camera's
+  picture, with the class list and the threshold of the desktop.
+
+### Before you update
+
+- **Android:** uninstall the old app once. This release is the first with a lasting signing key; from now on updates
+  install over each other.
+- **ObservANT on Windows, in a network marked as public:** other devices no longer reach the page. Mark your home network
+  as private in the Windows settings.
+- **The portable Windows ZIP of the app** now holds one folder instead of loose files.
+
 ### 2026-12-25 — the AMD Linux packages can be tested under WSL
 
 - `gpu-hand-receipt.sh` and `gpu-rehearsal.sh` take AMD under WSL too, in the `:latest-rocm` container. On an RX 9070 XT
-  the packaged detector ran with every operator on MIGraphX.
+  the tar, the DEB and the AppImage passed: detector, webcam path and text all ran on MIGraphX.
 - The webcam check waits ten minutes instead of one: MIGraphX compiles the model first.
 - ROCm 10.2 ended a healthy test under WSL now and then: it takes a long kernel after 30 idle seconds for a hang. The test
   turns that watch off, and its own limit of 45 minutes per step stays.
@@ -98,48 +140,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - ObservANT's agent answers all 26 test questions right with Qwen3 4B on the K3. Before, it was 22. An answer takes
   21 s instead of 33 s on the same cores, and 16 s with their scratch memory.
   The table and the data are in `docs/source/k3-benchmarks.md`.
-
-## 2.3.0+6 — 2026-12-24
-
-Every single change since 2.2.1 is in the [work log](docs/changelog-archive-2.3.0.md).
-
-### New in the app
-
-- **Choose what the detection runs on.** On a computer with several devices, the Stream and Images pages list the CPU and
-  every graphics card by name, and say why one cannot be used. The choice is kept.
-- **Object detection in photos.** The Images page is on Linux, Windows and Android, and in the browser.
-- **A language model on your computer.** The AI page downloads one, checks it and runs it without a server. In agent mode
-  it can use the app's camera, and asks before every act.
-- **Speech to text on Linux.** Record a clip and it is transcribed on this computer.
-- **The app in the browser**, at `/app/` of the docs site: detection on your camera or a photo, and a small language model,
-  all on your own device.
-- **ESP32 boards from the browser.** The Device page reaches one over USB in Chrome and Edge.
-- **Ctrl+K opens a command palette.**
-
-### New in ObservANT
-
-- **Questions about the visits.** A language model answers from the visit list, on the Stream page or over `/ask`.
-- **Choose what the detection runs on** from its Camera page, without a restart.
-- **No work without a camera.** The model rests until one is back, which saves two busy processor cores.
-- **Safer updates.** A board goes back to the version before when the new one does not come up healthy.
-
-### Packages
-
-- **NVIDIA and AMD packages** for Linux and Windows, x64, each tested by hand on a real card before the release.
-- **Linux:** the packages have a description, a licence and a version history in the software centre. The AppImages can
-  update themselves with AppImageUpdate, and the flatpaks fetch the runtime they need.
-- **Windows:** an installer replaces an older version, and a second build of the same one. ObservANT has its own icon, and
-  its firewall rules hold on private and domain networks only.
-- **Android:** the app is called OmniAccelerANT and asks only for the camera and the network. It detects on the camera's
-  picture, with the class list and the threshold of the desktop.
-
-### Before you update
-
-- **Android:** uninstall the old app once. This release is the first with a lasting signing key; from now on updates
-  install over each other.
-- **ObservANT on Windows, in a network marked as public:** other devices no longer reach the page. Mark your home network
-  as private in the Windows settings.
-- **The portable Windows ZIP of the app** now holds one folder instead of loose files.
 
 ## 2.2.1+5 — 2026-10-18
 

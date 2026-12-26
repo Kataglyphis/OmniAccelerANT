@@ -227,8 +227,8 @@ Owned elsewhere:
   provider, then the CPU when that one is refused; `gpu_hand_results.py` grades them into `results.json`, which
   `gpu-receipt.yml` requires and uploads beside the unchanged receipt (gpu-packages.md § *GPU receipts*).
   Since 2026-12-25 the NVIDIA and DirectML packages must decode on the GPU, both seen on an RTX 2080. Linux AMD may
-  fall back (OxidANT, *GenAI on MIGraphX*). Left: the hand runs of the release; done when a receipt carries both
-  results with the decode on the GPU. Blocked: the owner's two hand runs on the AMD card.
+  fall back (OxidANT, *GenAI on MIGraphX*), and decoded on an RX 9070 XT on 2026-12-26. Left: the hand runs of the
+  release; done when a receipt carries both results with the decode on the GPU. Blocked: the release run.
 - [b] **TP-W2.1: the chain GenAI and llguidance in every desktop package** (M, ★★★). Since 2026-11-30 GenAI (llguidance
   linked in) is staged beside the x64 and arm64 runners by the hub's `Copy-ChainGenAiBeside` and stamped, bundled
   in Linux `bundle/lib` by `rust_builder/linux/CMakeLists.txt`, and licensed (`native-components.json`); OxidANT
@@ -449,33 +449,14 @@ Owned elsewhere:
   `docs/source/gpu-packages.md`. `release.yml`'s `gpu-promote` holds every release until this and the AMD checks are
   done. DirectML on that card passed on 2026-12-24, without a receipt. Blocked: the release run (owner).
 
-- [b] **The Linux AMD packages have not run with the plugin module, on a card or off it** (S, ★★★). Hub CON231 step 2
-  for this app; TP-W3.4, with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. `:latest-rocm` has no in-tree MIGraphX provider any more, so the packages carry AMD's plugin module
-  `libmigraphx-ep.so` beside the CPU core, and OxidANT a8fa8d5 registers it as `MIGraphX`
-  (`docs/source/camera-streaming.md`, Linux GPU build selection). **Off the card, done 2026-11-20:** the
-  `linux-gpu-candidates.yml` run 44719507853 with `gpu-tuple: amd-x64` passed all four steps below; on the hosted
-  runner without a card the tar, the DEB and the AppImage each refused `migraphx` by name with `ProviderUnavailable:
-  MIGraphX failed to register: <the package's module>` and ran `auto` on the CPU, with no crash and no HIP wait. The
-  steps, for the record:
-  1. `check-gpu-image-runtime.sh migraphx`: the image's CPU core against one wheel as its stripped twin, the module and
-     its texts.
-  2. The native build in the rocm image, then `check-bundle-closure.sh`: the hub's census with
-     `--library-path lib/glibc:lib` on the real module (OxidANT run 43314831939 stopped there without the option).
-  3. `verify-gpu-candidate.sh amd x64`: module and texts against the image's in tar, DEB and AppImage.
-  4. The clean-host job: `migraphx` by name must fail with `ProviderUnavailable: MIGraphX failed to register: <the
-     package's module>` and `auto` must run. On a host with ROCm and no card nobody has seen what registration does
-     (an error, a crash or the 30 s HIP wait).
-  One thing to watch on the card: the bundle holds the chain ONNX Runtime as two real files, `libonnxruntime.so.1`
-  (the native plugin needs it) and `libonnxruntime.so` (OxidANT opens it by path). With stand-in libraries of that
-  shape under glibc 2.41, the process held both copies, and a module without a run path bound its
-  `libonnxruntime.so.1` import to the first while the second had opened it. Read from the build files and that test,
-  not seen in the app. AMD's source takes the API from the registration call, so it may not matter.
-  The card run works under WSL since the hub rebuilds AMD's `librocdxg`: on 2026-12-25 the packaged detector ran on the
-  RX 9070 XT there with every operator on MIGraphX. Done when `profile-gpu-packages.sh <dir> amd x64 migraphx` passes
-  there: `compare_detector_parity.py` against the CPU, and `verify_ort_profile.py --device migraphx` with the
-  plugin's operators in the profile; the hub's `docs/gpu-artifact-receipts.md` has the commands. One stand-in
-  stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks out no hub.
-  Left: the webcam and text checks, then the DEB and the AppImage, on a candidate with the longer webcam limit.
+- [b] **The Linux AMD packages carry a receipt of the release run** (S, ★★★). Hub CON231 step 2 for this app; TP-W3.4,
+  with the Windows DirectML MSI/MSIX on the same card, each as a TP-W3.1 receipt. The packages carry AMD's plugin module
+  `libmigraphx-ep.so` beside the CPU core, and OxidANT registers it as `MIGraphX`. On 2026-12-26 the tar, the DEB and the
+  AppImage of `linux-gpu-candidates.yml` run 51858767547 passed the whole hand test on an RX 9070 XT under WSL, unfiled:
+  detector parity with every operator on MIGraphX, the webcam path and a text decode. Left: the same on the release run,
+  filed. One stand-in stays: `GPU_AMD_PLUGIN_MODULE`, the hub's module name repeated for the clean-host job, which checks
+  out no hub. Not seen: native Linux with this plugin on a card, and registration on a host with ROCm and no card.
+  Blocked: the release run.
 
 ## Open — oxidation roadmap
 
