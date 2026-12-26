@@ -34,7 +34,7 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
 | An error message from a lane: symptom, cause, fix | [failure-modes.md](third_party/ANTfrastructure/docs/failure-modes.md) |
 | Linux containers, WSL containers, an empty bind mount | [linux-build-basics.md](third_party/ANTfrastructure/docs/linux-build-basics.md), [linux-containers-on-windows.md](third_party/ANTfrastructure/docs/linux-containers-on-windows.md#an-empty-mount-is-not-a-missing-drive) |
 | Lanes, `[ci <lane>]` tokens, releases, docs sites | [branch-and-release-strategy.md](third_party/ANTfrastructure/docs/branch-and-release-strategy.md), [docs-sites.md](third_party/ANTfrastructure/docs/docs-sites.md) |
-| Background jobs | [hub § no ghosts](third_party/ANTfrastructure/AGENTS.md#background-jobs-and-test-processes-no-ghosts) |
+| Background jobs | [hub § B11](third_party/ANTfrastructure/docs/linux-host-setup.md#b11-background-jobs-and-test-processes) |
 | Dependency upgrades | [dependency-updates.md](third_party/ANTfrastructure/docs/dependency-updates.md) |
 
 ## 3. Critical invariant: submodule pins
