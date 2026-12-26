@@ -288,9 +288,8 @@ Five things to know:
 - ResNet-50 shows the effect best. It takes 33 ms without this memory and 11.6 ms with it. SpacemiT's
   [own result](https://github.com/spacemit-com/spacemit-ep-benchmark) is 10.3 ms.
 
-Long load is unproven. Another K3 CoM260 owner
-[reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17) after minutes on all eight A100 cores. These runs
-had breaks and showed none.
+Long load works on this board. It ran [24 hours](k3-benchmarks.md#a-day-of-full-load) without a stall. Another K3 CoM260
+owner [reports stalls](https://github.com/spacemit-com/linux-6.18/issues/17) after minutes.
 
 ## What the K3 draws
 

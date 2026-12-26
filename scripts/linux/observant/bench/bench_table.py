@@ -3,6 +3,7 @@
 
 import argparse
 import csv
+import itertools
 import json
 import statistics
 import sys
@@ -106,9 +107,35 @@ def model_speed_with_text(rows: list[Row]) -> str:
     return markdown(["Model", "llama.cpp", "Cores", "Text before", "Reads", "Writes"], lines)
 
 
+def load_runs(rows: list[Row]) -> list[Row]:
+    """Turn k3_load_test.py's row every 30 seconds into one row per finished run; the speeds change when a run ends."""
+    if "celsius" not in rows[0]:
+        return rows
+    runs, hottest = [], 0
+    for row, following in itertools.pairwise(rows):
+        hottest = max(hottest, int(row["celsius"]))
+        if following["writes"] and (row["reads"], row["writes"]) != (following["reads"], following["writes"]):
+            runs.append({"hours": following["hours"], "model": row["model"], "reads": following["reads"], "writes": following["writes"], "hottest_celsius": str(hottest)})
+            hottest = 0
+    return runs
+
+
+def load_test(rows: list[Row]) -> str:
+    """One line per model: the speeds in the first and the last quarter of its runs."""
+    lines = []
+    for (model,), runs in group(load_runs(rows), "model").items():
+        quarter = max(1, len(runs) // 4)
+        first, last = runs[:quarter], runs[-quarter:]
+        slowest = min(runs, key=lambda run: float(run["writes"]))
+        speeds = [f"{median(first, column, '', digits).strip()} and {median(last, column, 'tokens/s', digits)}" for column, digits in (("reads", 0), ("writes", 1))]
+        lines.append([model, str(len(runs)), *speeds, median([slowest], "writes", "tokens/s", 1)])
+    return markdown(["Model", "Runs", "Reads, first and last quarter", "Writes, first and last quarter", "Slowest run writes"], lines)
+
+
 # A column that only this kind of file has.
 TABLES: dict[str, Callable[[list[Row]], str]] = {
     "average_precision": accuracy, "question": answers, "case": tool_use, "text_before": model_speed_with_text, "tokens_per_second": model_speed, "ms": detector_speed,
+    "writes": load_test,
 }  # fmt: skip
 
 

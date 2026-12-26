@@ -23,6 +23,7 @@ Each table on both pages comes from a CSV file:
 | [k3-vision-accuracy.csv](data/k3-vision-accuracy.csv) | A model on one kind of cores: accuracy on 500 pictures |
 | [k3-llm-scratch-memory.csv](data/k3-llm-scratch-memory.csv) | A speed test with or without the A100 cores' scratch memory |
 | [k3-llm-repeat.csv](data/k3-llm-repeat.csv) | The speed of all three models on one other day |
+| [k3-load-test.csv](data/k3-load-test.csv) | One of 183 runs in 24 hours of full load: speed and highest heat |
 | [k3-llm-longer-text.csv](data/k3-llm-longer-text.csv) | The speed after 0, 1024 or 2048 tokens of text, with two versions of llama.cpp |
 | [k3-llm-agent-scratch-memory.csv](data/k3-llm-agent-scratch-memory.csv) | The same questions with or without the scratch memory |
 | [k3-llm-agent.csv](data/k3-llm-agent.csv) | A question to ObservANT, with the right answer and the model's own |
@@ -295,6 +296,18 @@ or the chip gets hotter than 90 °C. Without a healthy camera it does not start.
 export LD_LIBRARY_PATH=$PWD/plugin/tcm
 nohup ./k3_load_test.py llama/llama-ai/llama-bench models/*.gguf --csv load.csv > load.log 2>&1 &
 ```
+
+**Passed on 2026-12-26.** The board ran 24 hours without a stall. The live camera was healthy in all 2872 checks, and the
+chip stayed between 35 and 50 °C. The last quarter was as fast as the first:
+
+| Model | Runs | Reads, first and last quarter | Writes, first and last quarter | Slowest run writes |
+| --- | --- | --- | --- | --- |
+| Qwen3-4B-Instruct-2507-Q4_0 | 61 | 80 and 80 tokens/s | 10.5 and 10.5 tokens/s | 9.0 tokens/s |
+| Qwen3.5-2B-Q4_0 | 61 | 96 and 96 tokens/s | 16.5 and 16.4 tokens/s | 14.0 tokens/s |
+| LFM2.5-8B-A1B-Q4_0 | 61 | 114 and 114 tokens/s | 21.1 and 21.2 tokens/s | 18.0 tokens/s |
+
+Some runs wrote up to 15 % slower. The test does not record why. `bench_table.py load.csv` prints this table from
+your own test.
 
 ### A thinking model needs an option
 
