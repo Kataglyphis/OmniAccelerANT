@@ -28,6 +28,10 @@ t_case 'the plan and the apply name the checkout before their options'
 t_assert_eq "<${checkout}><--apply><--dry-run>" "$(renovate --apply --dry-run)"
 t_assert_eq "<${checkout}><--apply><--managers><cargo,pub>" "$(renovate --apply --managers cargo,pub)"
 
+t_case 'an absolute path names another repository, before or after the options'
+t_assert_eq "</elsewhere><--apply>" "$(renovate /elsewhere --apply)"
+t_assert_eq "</elsewhere><--apply><--dry-run>" "$(renovate --apply --dry-run /elsewhere)"
+
 t_case "help and the exit code are the driver's own"
 t_assert_eq "<${checkout}><--help>" "$(renovate --help)"
 export DRIVER_EXIT=2

@@ -6,4 +6,9 @@ _SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/linux/lib/antfrastructure.sh
 source "${_SCRIPT_DIR}/lib/antfrastructure.sh"
 
-antfrastructure_renovate_exec linux/scripts/renovate-local.sh "$KATAGLYPHIS_REPO_ROOT" "$@"
+# No option takes a value with a leading slash, so an absolute path names another repository.
+_root="$KATAGLYPHIS_REPO_ROOT" _args=()
+for _arg in "$@"; do
+  if [[ "$_arg" == /* ]]; then _root="$_arg"; else _args+=("$_arg"); fi
+done
+antfrastructure_renovate_exec linux/scripts/renovate-local.sh "$_root" "${_args[@]}"
