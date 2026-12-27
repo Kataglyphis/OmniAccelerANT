@@ -44,15 +44,15 @@ The agent is newer than my last release. So the test ran a second copy of Observ
 These are real pictures of the page in OmniAccelerANT. The answers come from Qwen3 4B on the K3's AI cores. Above, the model first says which tool it needs, and then gives the right number. Below, nothing has changed yet: the camera keeps its name until I press Approve.
 :::
 
-## Qwen3 4B answers 22 of 26 questions right
+## Qwen3 4B answers all 26 questions right
 
 ::: {.row height=5}
 ::: {.dots title="Questions to my camera: right answers" highlight="Qwen3 4B"}
 | Model | Right | All | Share |
 | --- | --- | --- | --- |
-| Qwen3 4B | 22 | 26 | 85 % |
-| Qwen3.5 2B | 16 | 26 | 62 % |
-| LFM2.5 8B-A1B | 15 | 26 | 58 % |
+| Qwen3 4B | 26 | 26 | 100 % |
+| Qwen3.5 2B | 21 | 26 | 81 % |
+| LFM2.5 8B-A1B | 13 | 26 | 50 % |
 :::
 
 ::: {.dots title="Tool-use cases: right answers" highlight="Qwen3 4B"}
@@ -75,37 +75,37 @@ Source: OmniAccelerANT, k3-benchmarks.md: 26 questions and 42 cases per model, m
 :::
 
 ::: notes
-All three models are open and small enough for the board's 16 gigabytes. In numbers: 22, 16 and 15 of 26 questions, and 40, 39 and 37 of 42 tool-use cases. The dots are from the A100 cores. On the X100 cores the models got 20, 17 and 15 of the 26 questions right. One or two more or fewer are chance: the prompt holds the current time, so no two runs are the same. A script checked every answer, and you can read them all in the CSV file. All models answered without thinking first. LFM2.5 is built to think, so this test is harder for it.
+All three models are open and small enough for the board's 16 gigabytes. In numbers: 26, 21 and 13 of 26 questions, and 40, 39 and 37 of 42 tool-use cases. The dots are from the A100 cores, with my newest agent. A little luck is part of the 26: in both questions that compare two days, the day I name first is the right one. So I also tried two other invented logs on my PC, and Qwen3 4B got 52 of 52 right. A script checked every answer, and you can read them all in the CSV file. All models answered without thinking first. LFM2.5 is built to think, so this test is harder for it.
 :::
 
-## The most reliable model is the slowest
+## My newest agent is better and faster
 
 ::: row
-::: {.scatter width=5 x="Seconds for one answer, watts of the whole board" y="Right answers of 26" unit=s ymin=10 ymax=26 goal="Fast and right" corner=top-left}
+::: {.scatter width=5 x="Seconds for one answer, watts of the whole board" y="Right answers of 26" unit=s xmin=5 xmax=35 ymin=10 ymax=26 goal="Fast and right" corner=top-left}
 | Model | State | x | y | Note |
 | --- | --- | --- | --- | --- |
-| Qwen3 4B | X100 cores | 44 | 20 | 25 W |
-| Qwen3 4B | A100 cores | 33 | 22 | 24 W |
-| Qwen3 4B | [with the fast memory]{.key} | 23 | 23 | 25 W |
-| Qwen3.5 2B | X100 cores | 16 | 17 | 24 W |
-| Qwen3.5 2B | A100 cores | 11 | 16 | 22 W |
-| LFM2.5 8B-A1B | X100 cores | 22 | 15 | 25 W |
-| LFM2.5 8B-A1B | A100 cores | 15 | 15 | 26 W |
+| Qwen3 4B | First | 33 | 22 | 24 W |
+| Qwen3 4B | Newest | 21 | 26 | 24 W |
+| Qwen3 4B | [with the fast memory]{.key} | 16 | 26 | 26 W |
+| Qwen3.5 2B | First | 11 | 16 | 22 W |
+| Qwen3.5 2B | Newest | 9 | 21 | 23 W |
+| LFM2.5 8B-A1B | First | 15 | 15 | 26 W |
+| LFM2.5 8B-A1B | Newest | 15 | 13 | 27 W |
 :::
 
 ::: {.points columns=1 width=3}
-- [**The AI cores save time**]{.accent} An answer takes 25 to 32\ % less time than on the X100 cores.
-- **23\ s with the fast memory** Qwen3 4B needed 30\ s without it on the same day.
-- **15\ s are my fault** Most questions made the model read its instructions again. The next version fixes that.
+- [**Look it up**]{.accent} The first agent gave the model a summary of seven days. The newest one gives it only tools.
+- **16\ s with the fast memory** The first agent needed 23\ s with it, and got 23 right.
+- **Agent and model must fit** LFM2.5 often calls tools until its turns are over.
 :::
 :::
 
 ::: source
-Source: OmniAccelerANT, k3-benchmarks.md and k3-llm-agent-scratch-memory.csv: median of 26 questions, power of the whole board at the wall
+Source: OmniAccelerANT, k3-benchmarks.md, k3-llm-agent.csv and k3-llm-agent-lookup.csv: median of 26 questions, power of the whole board at the wall
 :::
 
 ::: notes
-The time is what I wait for in the browser, from the question to the whole answer. The model picks a tool, reads the result and only then answers. LFM2.5 has 8 billion parameters, but it uses only some of them for each word, so it is fast. About the 15 seconds: the current time stands near the top of my prompt, and llama.cpp can keep a text only up to its first change. Question 17 took 30 seconds. Question 18 came within the same minute and took 7. The green points and the empty ones are without the fast memory, so that all three models have the same conditions. The gold point is Qwen3 4B with it: 23 of 26 right, at 25 watts. The power is for the whole board with its fan and the live camera. The plug is not calibrated, so compare the values and don't trust each one to the last digit.
+The time is what I wait for in the browser, from the question to the whole answer. The model picks a tool, reads the result and only then answers. All points are from the A100 cores, and all but the gold one are without the fast memory. My first agent sent a summary of the last seven days with every question. The models took it for the whole log and didn't look any further. It also sent the current time near the top, so the model had to read its instructions again and again. The newest agent sends neither. On the X100 cores I tested only the first agent: 44 seconds for Qwen3 4B, 16 for Qwen3.5 2B and 22 for LFM2.5. The power is for the whole board with its fan and the live camera. The plug is not calibrated, so compare the values and don't trust each one to the last digit.
 :::
 
 ## The AI cores write 1.6 times as fast {tone=soft}
@@ -142,7 +142,7 @@ Source: OmniAccelerANT, k3-benchmarks.md: llama.cpp's own speed test, 512 tokens
 A token is a word or a part of one. A person reads about four words per second, so nine tokens per second feel fluent. These bars are without the fast memory. With it, Qwen3 4B reads 90 and writes 9.5 tokens per second. On the same day without it, it was 75 and 8.5.
 :::
 
-## Where the models go wrong {tone=night}
+## Where the models went wrong at first {tone=night}
 
 ::: corrections
 | I asked | It said | Right |
@@ -158,5 +158,5 @@ Source: OmniAccelerANT, k3-llm-agent.csv, with all questions and answers. The vi
 :::
 
 ::: notes
-The slide shortens the answers. On the AI cores, 25 of the 78 answers were wrong, and 7 of those found no visits at all. The log has them. But the tool for the visits lists only the last days, and the models took a missing day for an empty one. That is my homework: the tool has to say what it leaves out.
+The slide shortens the answers. They are from my first agent. On the AI cores, 25 of the 78 answers were wrong, and 7 of those found no visits at all. The log has them. But the tool for the visits lists only the last days, and the models took a missing day for an empty one. In the newest agent, the tool says what it leaves out, and an empty day names the latest visit before it.
 :::
