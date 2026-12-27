@@ -13,7 +13,7 @@
 # pre-commit framework, so .clang-tidy, gcovr.cfg and .pre-commit-config.yaml were
 # never taken.
 
-cmake-format
+gersemi
 antfrastructure-sh
 renovate-git-mode-sh
 run-in-container-sh

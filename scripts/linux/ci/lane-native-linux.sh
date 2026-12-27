@@ -44,7 +44,7 @@ run_gate "script suites" bash scripts/linux/pre-push-checks.sh --lane
 dart_lcov="build/coverage/lcov.info"
 rm -f "$dart_lcov"
 run_gate "flutter checks" run_flutter_common_checks "$STRICT_CHECKS" --coverage "$dart_lcov"
-run_gate "cmake-format --check" run_cmake_format_check
+run_gate "gersemi --check" run_cmake_format_check
 # The plugin's C++ against its .clang-format, graded only by LLVM_RELEASE's clang-format; its suite plants a deviation.
 run_gate "plugin clang-format --check" bash scripts/linux/check-plugin-cpp-format.sh
 # lib/ was 97.2 % covered on 2026-10-16 (87.4 % on 2026-10-12); raise the floor as it climbs.

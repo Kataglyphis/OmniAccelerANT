@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-27 — newer dependencies, and gersemi formats the CMake files
+
+- The pins move to the current `develop` of ANTfrastructure, OxidANT and ANThology and to the newest owner details. OxidANT
+  brings DEIM-D-FINE-M as a detector on request and the lists of native libraries in its packages.
+- gersemi replaces cmake-format, whose last release is from 2020. Linux and Windows call the hub's check. 16 of the 18 CMake
+  files are formatted anew, and only whitespace changed.
+- The README shows the family's one badge set, with a row for the platforms.
+
 ### 2026-12-27 — the card test runs the agent on a downloaded model
 
 - `omni_accelerant --agent-check MODELS PROVIDER REPORT` downloads Qwen3-0.6B from the catalog, or finds it in the folder

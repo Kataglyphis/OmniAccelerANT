@@ -8,8 +8,6 @@ windows-arm64.yml
 windows-gpu-candidates.yml
 windows-x64.yml
 # Nightly runs these on develop, and its badge shows them.
-code-quality-report.yml
-docs.yml
 ort-license-mutations.yml
 # Started by hand for one task, or by another run's failure: no state of develop.
 android-kotlin.yml

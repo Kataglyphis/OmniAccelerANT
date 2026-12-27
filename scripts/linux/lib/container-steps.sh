@@ -224,16 +224,6 @@ run_cmake_format_check() {
   fi
   antfrastructure_source linux/scripts/lib/code-quality.sh || return 1
 
-  # Bare call: its failures exit via err(), and only run_gate's subshell turns that into a recorded failure.
-  CODE_QUALITY_VENV_DIR="${PWD}/.venv" code_quality_ensure_cmake_format
-
-  if [[ ! -f .cmake-format.yaml ]]; then
-    echo "Error: no .cmake-format.yaml at the repo root; without it cmake-format silently" >&2
-    echo "       falls back to its built-in defaults. Restore the consumer copy with" >&2
-    echo "       ANTfrastructure shared/config/Sync-SharedConfig.ps1 -Write (docs/source/project-operations.md § The CMake format gate)." >&2
-    return 1
-  fi
-
   # shellcheck disable=SC2034  # read by code_quality_find_cmake_files.
   local CODE_QUALITY_CMAKE_EXCLUDE_PATHS=(
     './third_party/*'           # submodules: vendored, formatted by their own repos
@@ -249,16 +239,8 @@ run_cmake_format_check() {
     './.pub-cache/*'            # pub's download cache. 5b62a5c moved PUB_CACHE to
                                 # <repo>/.pub-cache, so dependency CMake lands in-tree.
   )
-  local -a cmake_files
-  mapfile -t cmake_files < <(code_quality_find_cmake_files | sort)
-  if [[ ${#cmake_files[@]} -eq 0 ]]; then
-    echo "Error: the CMake format gate matched no files; the exclude globs are over-broad." >&2
-    return 1
-  fi
-
-  echo "[Info] cmake-format --check on ${#cmake_files[@]} CMake files."
-  # Upstream's runner passes -c only when the config exists; the caller's run_gate records the status.
-  code_quality_run_cmake_format --check "${cmake_files[@]}"
+  # The hub's gate refuses an empty file list and a missing .gersemirc itself.
+  CODE_QUALITY_VENV_DIR="${PWD}/.venv" code_quality_gate_cmake_format
 }
 
 # docs/source/platforms.md § When the image is at fault.

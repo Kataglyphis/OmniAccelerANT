@@ -48,7 +48,7 @@ It fails the native Linux, Windows and Android lanes and takes no arguments. It 
 hand: `run_cmake_format_check` in `scripts/linux/lib/container-steps.sh` and the matching step in `Build-Windows.ps1`
 leave out vendored and generated trees, such as Flutter's own files and Cargokit. Never widen it onto one of those.
 
-`.cmake-format.yaml` is a copy of the hub's. What this repository copies stands in
+The tool is gersemi. `.gersemirc` is a copy of the hub's. What this repository copies stands in
 [`.antfrastructure-shared.manifest`](../../.antfrastructure-shared.manifest). Refresh all copies with:
 
 ```bash
