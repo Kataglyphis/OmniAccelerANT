@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-27 — a language model on a Snapdragon's NPU
+
+- The guide shows how ObservANT and the app ask Qwen3 4B on the NPU, through Qualcomm's GenieX as an endpoint. The Instruct model
+  answered 25 of 26 questions right on a Snapdragon X, the plain one 4.
+
 ## 2.5.0+8 — 2026-12-27
 
 ### 2026-12-27 — the NPU of a Snapdragon

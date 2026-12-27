@@ -87,6 +87,22 @@ leaves a server's answer running.
 - A file of the loop that does not arrive fails the answer with a sentence of its own (`MissingPagePart`). The next
   question gets a new worker, since Firefox remembers a failed import as long as its worker lives.
 
+## A language model on a Snapdragon's NPU
+
+The app and ObservANT run the detector on the NPU themselves, but no language model. Qualcomm's
+[GenieX](https://github.com/qualcomm/GenieX) does that beside them, as an endpoint on the same computer:
+
+1. `geniex pull ai-hub-models/Qwen3-4B-Instruct-2507:w4a16` downloads 3 GB.
+2. `geniex serve` answers on `http://127.0.0.1:18181`.
+3. Name this address as the endpoint, and `ai-hub-models/Qwen3-4B-Instruct-2507` as the model. ObservANT's settings for it are
+   `llm_base_url` and `llm_model`.
+
+- Take the Instruct model. Asked by ObservANT, it got 25 of the 26 questions of `agent_bench.py` right on a Snapdragon X.
+  The plain `Qwen3-4B` got 4 right, and 3 with thinking: it talks about the tools and does not call them.
+- A question took 6 s on average and 19 s at most. The answer runs at about 19 tokens per second.
+- GenieX also kept three of the eight CPU cores busy, in each power mode that we tried, and took 5.6 GB of memory.
+- Only ObservANT was measured. The app asks an endpoint through the same OxidANT code.
+
 ## Failures in words
 
 Each failure kind has its sentence in `lib/Pages/AiPlaygroundPage/text_failure.dart`. The page shows it with
