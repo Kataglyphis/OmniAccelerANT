@@ -287,6 +287,12 @@ class Agent(unittest.TestCase):
                 if question.expect and "that day only" not in question.text:
                     self.assertFalse(agent_bench.is_correct(question, question.text, True, {}, {}), question.text)
 
+    def test_of_two_days_the_right_one_stands_first_once_and_second_once(self) -> None:
+        for day in range(20):
+            today = dt.date(2026, 12, 1) + dt.timedelta(days=day)
+            asked = [each for each in agent_bench.questions(agent_bench.invent(today), today) if each.text.endswith("that day only.")]
+            self.assertEqual([each.text.index(each.right) < each.text.index(" or ") for each in asked], [True, False], today)
+
     def test_judges_words_numbers_and_times(self) -> None:
         for pattern, right, wrong in (
             (agent_bench.count(3), ("3 visits", "Three visits.", "There were 3."), ("13 visits", "on 3 December", "at 3:15", "3. Dezember")),

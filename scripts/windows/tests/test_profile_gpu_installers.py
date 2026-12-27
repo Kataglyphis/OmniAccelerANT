@@ -61,7 +61,7 @@ class ProfileInstallers(unittest.TestCase):
             self.assertTrue((root / "omni_accelerant.exe").is_file())
             self.assertEqual((device, index, repo), ("directml", "2", ROOT))
             self.assertEqual(output.name, root.name)
-            self.assertEqual(len(list(evidence.glob("gpu-installer-payload-*"))), 1)
+            self.assertEqual(len(list(evidence.glob(f"{PROFILE.payload.PREFIX}*"))), 1)
             seen.append(root.name)
 
         def fake_checks(root, vendor, device, index, model, models, output, repo):
@@ -87,7 +87,7 @@ class ProfileInstallers(unittest.TestCase):
         ):
             PROFILE.profile(self.packages, "amd", "directml", "2", ROOT, evidence)
         self.assertEqual(seen, ["msi", "checks msi", "msix", "checks msix", "results"])
-        self.assertEqual(list(evidence.glob("gpu-installer-payload-*")), [])
+        self.assertEqual(list(evidence.glob(f"{PROFILE.payload.PREFIX}*")), [])
         self.assertFalse((evidence / "downloaded-models").exists(), "the evidence keeps no downloaded model")
 
     def test_app_checks_run_the_gpu_and_fall_back_to_a_cpu_decode(self):

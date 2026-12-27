@@ -5,6 +5,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-27 — all four GPU packages pass with the agent
+
+- A rehearsal of the card test, without receipts: Windows and Linux NVIDIA on an RTX 2080, Windows and Linux AMD on an RX 9070 XT.
+  Every package format passes. Qwen3 calls the tool and its act on CUDA and on DirectML; under MIGraphX the agent runs on the CPU.
+- The test of the Windows AMD package now runs in its default folder, through the ANTfrastructure pin. A font lay too deep there
+  for Windows Installer.
+- `agent_bench.py` names the right one of two days first once and second once. Before, the day of the run decided, and a model
+  that always names the first could get both right.
+- The agent answers in its last turn, through the OxidANT pin. LFM2.5 had used up its turns on tool calls in 7 of 26 questions.
+
 ### 2026-12-27 — Qwen3 loads on DirectML
 
 - The Windows app offers release 2 of `qwen3_0_6b-dml`, through the OxidANT pin. Release 1 loaded on no graphics card. The
