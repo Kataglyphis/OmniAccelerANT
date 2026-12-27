@@ -294,8 +294,9 @@ try {
             if (@(Get-ProjectCmakeFiles -WorkspacePath $workspace -ExcludePattern $vendored).Count -eq 0) {
                 throw "The CMake format gate matched no files; the exclusion regexes are over-broad."
             }
-            Invoke-CmakeFormatStep -Context $context -WorkspacePath $workspace -Check -ExcludePattern $vendored `
-                -UvProjectPath (Join-Path $workspace 'third_party/ANTfrastructure/quality/gersemi')
+            $gersemiProject = Join-Path $workspace 'third_party/ANTfrastructure/quality/gersemi'
+            Invoke-CmakeFormatStep -Context $context -WorkspacePath $workspace -UvProjectPath $gersemiProject `
+                -ExcludePattern $vendored -Check
         }
     } else {
         Write-BuildLog -Context $context -Message "Skipping Dart and CMake format verification (SkipFormat set)."
