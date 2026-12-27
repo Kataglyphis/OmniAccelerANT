@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-27 — Qwen3 loads on DirectML
+
+- The Windows app offers release 2 of `qwen3_0_6b-dml`, through the OxidANT pin. Release 1 loaded on no graphics card. The
+  download grows from 310 to 526 MB. An installed release 1 no longer counts, and the app offers the download again.
+
 ### 2026-12-27 — newer dependencies, and gersemi formats the CMake files
 
 - The pins move to the current `develop` of ANTfrastructure, OxidANT and ANThology and to the newest owner details. OxidANT

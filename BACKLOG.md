@@ -197,7 +197,7 @@ Owned elsewhere:
 - TP-W2.1: GenAI's relative run path is hub CON307.
 - TP-W0.3's live check that runs inference on the published `/app/`: hub CON311.
 - TP-W2.3 and TP-W6.6, the Qwen3-0.6B exports for cpu, cuda, dml and web with a tool-call contract case: ModelANT,
-  hub `docs/language-ai.md` LAI-M4. `qwen3_0_6b-v1` (cpu) and `qwen3_0_6b_dml-v1` are released; the web runs the cpu
+  hub `docs/language-ai.md` LAI-M4. `qwen3_0_6b-v1` (cpu) and `qwen3_0_6b_dml-v2` are released; the web runs the cpu
   export. A6 is proven on Linux x64 (`text_generate_test.dart`, Qwen3 from the catalog calls `get_weather` for
   Paris) and on the web lane (`OMNI_WEB_TEXT_LLM=qwen3`), 2026-12-07. Left: CUDA, which no CPU runner can check
   (ModelANT CHANGELOG), and the other targets' lanes.
@@ -220,8 +220,8 @@ Owned elsewhere:
 
 - [ ] **TP-W1.5: a downloaded model on the cards** (S, ★★). The hand run downloads Qwen3 from the catalog and runs it on the GPU
   since 2026-12-27. Left: the receipts of the next release.
-- [ ] **TP-W1.10: Qwen3 on DirectML** (S, ★★★). The catalog's `qwen3_0_6b-dml` release 1 loads on no card. ModelANT's release 2
-  decodes on an RTX 2080 and an RX 9070 XT. Left: that release, its row in OxidANT's `llm.lock`, and the pin.
+- [ ] **TP-W1.10: Qwen3 on DirectML** (S, ★★★). The catalog has release 2 of `qwen3_0_6b-dml` since 2026-12-27; release 1 loaded
+  on no card. Left: the Windows AMD hand run, whose agent must act on DirectML.
 - [ ] **TP-W1.11: a language model on MIGraphX** (M, ★★). MIGraphX compiles Qwen3 anew for each token, about 18 s each, so the
   agent of the Linux AMD package runs on the CPU. Left: an export whose shapes stay fixed, or a route through another engine.
   Done when the hand run's agent passes on MIGraphX.
