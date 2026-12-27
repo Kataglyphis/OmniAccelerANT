@@ -14,12 +14,14 @@ ROOT = Path(__file__).resolve().parents[3]
 SCRIPT = ROOT / "scripts/linux/gpu_hand_results.py"
 LINUX = ("tar", "deb", "appimage")
 VALID = {
-    "schema_version": 1,
+    "schema_version": 2,
     "variant": "linux-nvidia-x64",
     "webcam_execution_provider": "cuda",
     "text_requested_provider": "cuda",
     "text_execution_provider": "cuda",
     "text_gpu_refusal": "",
+    "agent_model": "qwen3_0_6b-cpu",
+    "agent_execution_provider": "cuda",
 }
 
 
@@ -36,7 +38,7 @@ class HandResultsTests(unittest.TestCase):
             capture_output=True, text=True, check=False, env=os.environ | env,
         )
 
-    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda", refused="", no_webcam="", schema_answer="7"):
+    def evidence(self, name, formats, webcam, gpu_answer, cpu_answer="defg", provider="cuda", refused="", no_webcam="", schema_answer="7", agent=None):
         """What the app writes for each format: its webcam session, and a CPU decode only after a refused GPU one."""
         root = self.root / name
         for fmt in formats:
@@ -50,6 +52,15 @@ class HandResultsTests(unittest.TestCase):
             if (answer, schema_answer) != ("defg", "7") and cpu_answer is not None:
                 cpu = {"provider": "cpu", "answer": cpu_answer, "schema_answer": "7", "error": None}
                 (root / fmt / "text-cpu.json").write_text(json.dumps(cpu), encoding="utf-8")
+            acted = {
+                "provider": "cpu" if provider == "migraphx" else provider,
+                "model": "qwen3_0_6b-dml" if provider == "dml" else "qwen3_0_6b-cpu",
+                "tool_call": 'get_weather {"city":"Paris"}',
+                "acts": ["set_detection_threshold"],
+                "threshold": 0.4,
+                "error": None,
+            }
+            (root / fmt / "agent.json").write_text(json.dumps(acted | (agent or {})), encoding="utf-8")
         return root
 
     def test_collected_results_pass_the_receipt_check(self):
@@ -82,6 +93,12 @@ class HandResultsTests(unittest.TestCase):
             "formats on different providers": (self.evidence("mixed", LINUX, "cuda", "defg", refused="deb"), "linux-nvidia-x64"),
             "a format without its webcam result": (self.evidence("missing", LINUX, "cuda", "defg", no_webcam="appimage"), "linux-nvidia-x64"),
             "another variant's provider": (self.evidence("other", LINUX, "cuda", "defg"), "linux-amd-x64"),
+            "an agent on the CPU": (self.evidence("cpu-agent", LINUX, "cuda", "defg", agent={"provider": "cpu"}), "linux-nvidia-x64"),
+            "the DirectML export on CUDA": (self.evidence("dml-agent", LINUX, "cuda", "defg", agent={"model": "qwen3_0_6b-dml"}), "linux-nvidia-x64"),
+            "a wrong tool": (self.evidence("wrong-tool", LINUX, "cuda", "defg", agent={"tool_call": "set_thermostat {}"}), "linux-nvidia-x64"),
+            "an agent that did not act": (self.evidence("no-act", LINUX, "cuda", "defg", agent={"acts": []}), "linux-nvidia-x64"),
+            "an act that changed nothing": (self.evidence("no-change", LINUX, "cuda", "defg", agent={"threshold": 0.25}), "linux-nvidia-x64"),
+            "an agent that failed": (self.evidence("agent-error", LINUX, "cuda", "defg", agent={"error": "aborted"}), "linux-nvidia-x64"),
             "an unknown variant": (self.evidence("unknown", LINUX, "cuda", "defg"), "linux-nvidia-x86"),
         }.items():
             with self.subTest(label):
@@ -99,7 +116,9 @@ class HandResultsTests(unittest.TestCase):
             ("a GPU decode with a refusal", {"text_gpu_refusal": "no library"}, False),
             ("a decode on another provider", {"text_execution_provider": "dml"}, False),
             ("another requested provider", {"text_requested_provider": "dml"}, False),
-            ("another schema", {"schema_version": 2}, False),
+            ("the schema without an agent", {"schema_version": 1}, False),
+            ("an agent on the CPU", {"agent_execution_provider": "cpu"}, False),
+            ("another agent model", {"agent_model": "qwen3_0_6b-dml"}, False),
             ("an extra field", {"note": "x"}, False),
         ):
             with self.subTest(label):
@@ -110,7 +129,7 @@ class HandResultsTests(unittest.TestCase):
 
     def test_only_migraphx_may_decode_on_the_cpu_and_must_say_why(self):
         results = self.root / "results.json"
-        amd = {"variant": "linux-amd-x64", "webcam_execution_provider": "migraphx", "text_requested_provider": "migraphx", "text_execution_provider": "cpu"}
+        amd = {"variant": "linux-amd-x64", "webcam_execution_provider": "migraphx", "text_requested_provider": "migraphx", "text_execution_provider": "cpu", "agent_execution_provider": "cpu"}
         for reason, code in (("providerUnavailable: no route", 0), (" ", 1)):
             with self.subTest(reason):
                 results.write_text(json.dumps(VALID | amd | {"text_gpu_refusal": reason}), encoding="utf-8")

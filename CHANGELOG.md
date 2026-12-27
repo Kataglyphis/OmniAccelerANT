@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-27 — the card test runs the agent on a downloaded model
+
+- `omni_accelerant --agent-check MODELS PROVIDER REPORT` downloads Qwen3-0.6B from the catalog, or finds it in the folder
+  MODELS. The model must call `get_weather` for Paris, and its agent must set the detection threshold through an approved act.
+- The hand run for a GPU package does this in every format, and `gpu_hand_results.py` (schema 2) wants it on the GPU.
+  Linux AMD runs it on the CPU: MIGraphX compiles Qwen3 anew for each token, about 18 s each on an RX 9070 XT.
+- Found on the way: `qwen3_0_6b-dml` release 1, which the Windows app offers, loads on no graphics card. ModelANT has the fix;
+  a Windows AMD receipt needs its release 2 in OxidANT's `llm.lock`.
+
 ### 2026-12-26 — the support matrix counts the card receipts of 2.4.0
 
 - The NVIDIA and AMD packages count as released in the README. Their receipts come from an RTX 2080 and an RX 9070 XT.

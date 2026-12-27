@@ -14,6 +14,8 @@ source "$hub/linux/scripts/lib/gpu-profile-env.sh"
 [[ -x "$bundle/omni_accelerant" && -f "$bundle/lib/libonnxruntime.so" && -x "$launcher" ]] || gpu_die 1 'Candidate or its ONNX Runtime missing'
 text_model=${PROFILE_TEXT_MODEL:-}
 [[ -n "$text_model" && -f "$text_model/genai_config.json" ]] || gpu_die 1 'PROFILE_TEXT_MODEL names no tiny GenAI model'
+text_models=${PROFILE_TEXT_MODELS:-}
+[[ -d "$text_models" ]] || gpu_die 1 'PROFILE_TEXT_MODELS names no folder for the downloaded models'
 ort=$(realpath -e "$bundle/lib/libonnxruntime.so")
 gpu_assert_inside "$ort" "$bundle/lib" 'Packaged ONNX Runtime escapes the bundle'
 origin=(--runtime-root "$bundle/lib" --resolve-root "$bundle/lib")
@@ -47,11 +49,16 @@ for mode in cpu gpu; do
   [[ ${#profiles[@]} -eq 1 ]] || gpu_die 1 "Expected one $mode ORT profile"
   python3 -I "$shared/verify_ort_profile.py" "${profiles[0]}" --device "$device" --min-runs 2
 done
-# gpu_hand_results.py grades the webcam and text results across the formats.
+# gpu_hand_results.py grades the webcam, text and agent results across the formats.
 (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" --webcam-check "$evidence/webcam.json")
 if ! (cd "$evidence" && "${start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
   --text-check "$text_model" "$provider" "$evidence/text-gpu.json"); then
   (cd "$evidence" && "${cpu_start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
     --text-check "$text_model" cpu "$evidence/text-cpu.json")
 fi
+# MIGraphX compiles Qwen3 anew for each token, 18 s on an RX 9070 XT, so there the agent answers on the CPU.
+agent_provider=$provider agent_start=("${start[@]}")
+[[ "$provider" != migraphx ]] || { agent_provider=cpu; agent_start=("${cpu_start[@]}"); }
+(cd "$evidence" && "${agent_start[@]}" xvfb-run -a timeout "${PROFILE_GPU_TIMEOUT:-2700}" "$launcher" \
+  --agent-check "$text_models" "$agent_provider" "$evidence/agent.json")
 python3 -I "$shared/compare_detector_parity.py" "$evidence"/{cpu-1,cpu-2,gpu-1,gpu-2}.json

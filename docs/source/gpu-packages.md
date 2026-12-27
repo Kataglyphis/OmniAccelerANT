@@ -74,8 +74,12 @@ It also takes a run that built only this package. `--check-only` (`-CheckOnly`) 
 
 **What our check does.** It runs the packaged detector on CPU and GPU in every format, and wants equal results and a
 provider profile. A test frame goes through the plugin's texture, and the small GenAI model decodes a text.
+Then the app downloads Qwen3-0.6B from its catalog (`--agent-check`). The model must call `get_weather` for Paris, and its
+agent must set the detection threshold, after an approval. The first format downloads the model, the others reuse it.
 `gpu_hand_results.py` says which of these results a receipt accepts. The text must run on the GPU too. Only Linux AMD
 may fall back to the CPU, with the reason recorded; on 2026-12-26 it decoded on an RX 9070 XT.
+The agent runs on the GPU too, except on Linux AMD: MIGraphX compiles Qwen3 anew for each token, about 18 s each, so there it
+runs on the CPU and the results say so.
 
 **What a Linux host needs:** the vendor's driver and runtime, `gh`, `python3`, `dpkg-deb`, `unsquashfs`, `xvfb-run`
 and, for AMD, the `render` and `video` groups. It also needs at least

@@ -218,8 +218,13 @@ Owned elsewhere:
 - TP-W8.9, receipts for the CPU and JSEP web builds: hub CON306.
 - TP-W11.1's QNN device: OxidANT TP-W11.1. TP-W11.3, MIGraphX on Windows: OxidANT TP-W11.3 and hub CON314.
 
-- [ ] **TP-W1.5: a downloaded model on the cards** (S, ★★). The receipts of 2.4.0 prove an answer within a schema on both cards,
-  on Windows and Linux. Left: SmolLM2 from the catalog, decoded on the GPU.
+- [ ] **TP-W1.5: a downloaded model on the cards** (S, ★★). The hand run downloads Qwen3 from the catalog and runs it on the GPU
+  since 2026-12-27. Left: the receipts of the next release.
+- [ ] **TP-W1.10: Qwen3 on DirectML** (S, ★★★). The catalog's `qwen3_0_6b-dml` release 1 loads on no card. ModelANT's release 2
+  decodes on an RTX 2080 and an RX 9070 XT. Left: that release, its row in OxidANT's `llm.lock`, and the pin.
+- [ ] **TP-W1.11: a language model on MIGraphX** (M, ★★). MIGraphX compiles Qwen3 anew for each token, about 18 s each, so the
+  agent of the Linux AMD package runs on the CPU. Left: an export whose shapes stay fixed, or a route through another engine.
+  Done when the hand run's agent passes on MIGraphX.
 - [b] **TP-W2.2: model management on the board's page** (S, ★). The app downloads the lock's models with progress and a checksum
   on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. Blocked on
   the owner: approve "not applicable" there, as for A7 on 2026-12-08.
@@ -249,9 +254,8 @@ Owned elsewhere:
   hidden until TP-W2.4. `start_camera` is refused
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval. Blocked: Android's acts, whose Agent tab stays hidden until TP-W2.4 is proven on a device.
-- [ ] **TP-W6.9: the agent on the cards** (S, ★★). The Linux, Windows and web lanes run the agent test, and Qwen3-0.6B calls the
-  right tool on the CPU of each. Left: one run of the agent test and of Qwen3-0.6B per card. Done when the hand run checks
-  both.
+- [ ] **TP-W6.9: the agent on the cards** (S, ★★). The hand run checks the agent and Qwen3's tool call since 2026-12-27; both
+  pass on an RTX 2080 under Linux. Left: the receipts of the next release; Linux AMD waits for TP-W1.11.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.
