@@ -4,9 +4,10 @@ get_target_property(_record_dir record_windows_plugin SOURCE_DIR)
 file(READ "${_record_dir}/${_record_file}" _record_text)
 string(
   REPLACE "devices.push_back(flutter::EncodableMap("
-          "devices.emplace_back(flutter::EncodableMap("
-          _record_fixed
-          "${_record_text}")
+  "devices.emplace_back(flutter::EncodableMap("
+  _record_fixed
+  "${_record_text}"
+)
 
 # Unchanged text means a release fixed it: delete this file then.
 if(_record_fixed STREQUAL _record_text)
@@ -14,13 +15,7 @@ if(_record_fixed STREQUAL _record_text)
 else()
   # A copy in the build tree: the plugin's own directory is a link into pub's shared cache.
   set(_record_copy "${CMAKE_BINARY_DIR}/fixed_plugins/record_windows/${_record_file}")
-  file(
-    CONFIGURE
-    OUTPUT
-    "${_record_copy}"
-    CONTENT
-    "@_record_fixed@"
-    @ONLY)
+  file(CONFIGURE OUTPUT "${_record_copy}" CONTENT "@_record_fixed@" @ONLY)
   get_target_property(_record_sources record_windows_plugin SOURCES)
   list(TRANSFORM _record_sources REPLACE "^(.*/)?${_record_file}$" "${_record_copy}")
   set_target_properties(record_windows_plugin PROPERTIES SOURCES "${_record_sources}")

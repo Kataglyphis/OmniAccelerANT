@@ -15,7 +15,7 @@ endif()
 if(NOT GSTREAMER_ROOT_ANDROID)
   message(
     FATAL_ERROR
-      "GSTREAMER_ROOT_ANDROID must be set (either environment variable GSTREAMER_ROOT_ANDROID or -DGSTREAMER_ROOT_ANDROID=/path/to/gstreamer/android/sdk)"
+    "GSTREAMER_ROOT_ANDROID must be set (either environment variable GSTREAMER_ROOT_ANDROID or -DGSTREAMER_ROOT_ANDROID=/path/to/gstreamer/android/sdk)"
   )
 endif()
 
@@ -47,31 +47,33 @@ endif()
 set(GSTREAMER_EXTRA_DEPS gstreamer-video-1.0)
 
 # Help CMake discover the config package shipped with the Android GStreamer SDK.
-set(_GSTREAMER_HINT_DIRS
-    ${GSTREAMER_ROOT_ANDROID}
-    ${GSTREAMER_ROOT_ANDROID}/cmake
-    ${GSTREAMER_ROOT_ANDROID}/lib/cmake
-    ${GSTREAMER_ROOT_ANDROID}/lib/cmake/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/lib/cmake/GStreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/share/cmake
-    ${GSTREAMER_ROOT_ANDROID}/share/cmake/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/share/cmake/GStreamer-1.0
-    # ABI-scoped subdirs used by the official Android GStreamer SDK layout
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/cmake
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/cmake/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/cmake/GStreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake/GStreamer-1.0
-    # Alternate ABI folder names sometimes used by prebuilt SDKs
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/cmake
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/cmake/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/cmake/GStreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/GStreamer-1.0)
+set(
+  _GSTREAMER_HINT_DIRS
+  ${GSTREAMER_ROOT_ANDROID}
+  ${GSTREAMER_ROOT_ANDROID}/cmake
+  ${GSTREAMER_ROOT_ANDROID}/lib/cmake
+  ${GSTREAMER_ROOT_ANDROID}/lib/cmake/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/lib/cmake/GStreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/share/cmake
+  ${GSTREAMER_ROOT_ANDROID}/share/cmake/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/share/cmake/GStreamer-1.0
+  # ABI-scoped subdirs used by the official Android GStreamer SDK layout
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/cmake
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/cmake/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/cmake/GStreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake/GStreamer-1.0
+  # Alternate ABI folder names sometimes used by prebuilt SDKs
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/cmake
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/cmake/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/cmake/GStreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/GStreamer-1.0
+)
 list(PREPEND CMAKE_PREFIX_PATH ${_GSTREAMER_HINT_DIRS})
 list(PREPEND CMAKE_FIND_ROOT_PATH ${GSTREAMER_ROOT_ANDROID})
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)
@@ -80,8 +82,7 @@ set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)
 list(PREPEND CMAKE_MODULE_PATH ${CMAKE_CURRENT_SOURCE_DIR}/cmake)
 
 list(
-  PREPEND
-  CMAKE_MODULE_PATH
+  PREPEND CMAKE_MODULE_PATH
   ${GSTREAMER_ROOT_ANDROID}/share/cmake
   ${GSTREAMER_ROOT_ANDROID}/share/cmake/gstreamer-1.0
   ${GSTREAMER_ROOT_ANDROID}/share/cmake/GStreamer-1.0
@@ -90,14 +91,11 @@ list(
   ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/share/cmake/GStreamer-1.0
   ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake
   ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/gstreamer-1.0
-  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/GStreamer-1.0)
+  ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/share/cmake/GStreamer-1.0
+)
 
 # Prefer the SDK-provided find module, fallback to our local FindGStreamer.cmake
-list(
-  APPEND
-  CMAKE_MODULE_PATH
-  ${GStreamer_ROOT_DIR}/share/cmake
-  ${GStreamer_ROOT_DIR}/share/cmake/gstreamer-1.0)
+list(APPEND CMAKE_MODULE_PATH ${GStreamer_ROOT_DIR}/share/cmake ${GStreamer_ROOT_DIR}/share/cmake/gstreamer-1.0)
 
 find_package(GStreamer REQUIRED MODULE)
 
@@ -106,180 +104,235 @@ find_library(
   PCRE2_LIB
   NAMES pcre2-8
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 # GLib plugin loading needs gmodule; conversions need iconv; gobject marshalling needs ffi.
 find_library(
   GMODULE_LIB
   NAMES gmodule-2.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   ICONV_LIB
   NAMES iconv
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   FFI_LIB
   NAMES ffi
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 # Candidate locations for GStreamer plugin libs (.a/.so modules)
-set(_GST_PLUGIN_DIR_HINTS
-    ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0
-    ${GStreamer_ROOT_DIR}/lib
-    ${GStreamer_ROOT_DIR}/gstreamer-1.0
-    ${GStreamer_ROOT_DIR}/gst-android
-    ${GStreamer_ROOT_DIR}
-    ${GSTREAMER_ROOT_ANDROID}/lib/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/gstreamer-1.0
-    ${GSTREAMER_ROOT_ANDROID}/gst-android)
+set(
+  _GST_PLUGIN_DIR_HINTS
+  ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0
+  ${GStreamer_ROOT_DIR}/lib
+  ${GStreamer_ROOT_DIR}/gstreamer-1.0
+  ${GStreamer_ROOT_DIR}/gst-android
+  ${GStreamer_ROOT_DIR}
+  ${GSTREAMER_ROOT_ANDROID}/lib/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/gstreamer-1.0
+  ${GSTREAMER_ROOT_ANDROID}/gst-android
+)
 
 # Static plugin libs we need (coreelements contains videoconvert/appsink; add videotestsrc and androidmedia).
 find_library(
   GST_COREELEMENTS_LIB
   NAMES gstcoreelements gstcoreelements-1.0 gstcoreelements-1.0
   HINTS ${_GST_PLUGIN_DIR_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
-find_library(
-  GST_APP_LIB
-  NAMES gstapp gstapp-1.0
-  HINTS ${_GST_PLUGIN_DIR_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+find_library(GST_APP_LIB NAMES gstapp gstapp-1.0 HINTS ${_GST_PLUGIN_DIR_HINTS} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
 
 find_library(
   GST_VIDEOTESTSRC_LIB
   NAMES gstvideotestsrc gstvideotestsrc-1.0
   HINTS ${_GST_PLUGIN_DIR_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 # Autodetect plugin (provides autovideosrc).
 find_library(
   GST_AUTODETECT_LIB
   NAMES gstautodetect gstautodetect-1.0
   HINTS ${_GST_PLUGIN_DIR_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 # Android media plugin (libgstandroidmedia.*).
 find_library(
   GST_ANDROIDMEDIA_LIB
   NAMES gstandroidmedia gstandroidmedia-1.0
-  HINTS ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0 ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/gstreamer-1.0
-  PATHS ${GSTREAMER_ROOT_ANDROID}/arm64/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/armv7/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/x86/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/x86_64/lib/gstreamer-1.0
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  HINTS
+    ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/${_GSTREAMER_ALT_ABI}/lib/gstreamer-1.0
+  PATHS
+    ${GSTREAMER_ROOT_ANDROID}/arm64/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/armv7/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/x86/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/x86_64/lib/gstreamer-1.0
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GST_AHC_LIB
-  NAMES gstahc-1.0
-        gstahc
-        gstndk-1.0
-        gstndk
-        gstcamera-1.0
-        gstcamera
+  NAMES gstahc-1.0 gstahc gstndk-1.0 gstndk gstcamera-1.0 gstcamera
   HINTS ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0 ${GStreamer_ROOT_DIR}
-  PATHS ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/arm64/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/armv7/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/x86/lib/gstreamer-1.0
-        ${GSTREAMER_ROOT_ANDROID}/x86_64/lib/gstreamer-1.0
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  PATHS
+    ${GSTREAMER_ROOT_ANDROID}/${CMAKE_ANDROID_ARCH_ABI}/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/arm64/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/armv7/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/x86/lib/gstreamer-1.0
+    ${GSTREAMER_ROOT_ANDROID}/x86_64/lib/gstreamer-1.0
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GST_OPENGL_LIB
   NAMES gstopengl gstopengl-1.0
   HINTS ${_GST_PLUGIN_DIR_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GST_GL_LIB
   NAMES gstgl-1.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   GST_PBUTILS_LIB
   NAMES gstpbutils-1.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 # Video format conversion and filters (optional - may be part of coreelements)
 find_library(
   GST_VIDEOCONVERT_LIB
-  NAMES gstvideoconvert-1.0
-        gstvideoconvert
-        gstvideoconvertscale-1.0
-        gstvideoconvertscale
+  NAMES gstvideoconvert-1.0 gstvideoconvert gstvideoconvertscale-1.0 gstvideoconvertscale
   HINTS ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0 ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GST_VIDEOSCALE_LIB
   NAMES gstvideoscale-1.0 gstvideoscale
   HINTS ${GStreamer_ROOT_DIR}/lib/gstreamer-1.0 ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GST_AUDIO_LIB
   NAMES gstaudio-1.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   GST_PHOTOGRAPHY_LIB
   NAMES gstphotography-1.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   ORC_LIB
   NAMES orc-0.4
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   PNG_LIB
   NAMES png16 png
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   JPEG_LIB
   NAMES jpeg
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   ZLIB_LIB
   NAMES z zlib
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   GRAPHENE_LIB
   NAMES graphene-1.0 graphene
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 find_library(
   GST_CONTROLLER_LIB
   NAMES gstcontroller-1.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 # Core app library (contains gst_app_src/sink types).
 find_library(
   GST_APP_CORE_LIB
   NAMES gstapp-1.0
   HINTS ${GStreamer_ROOT_DIR}/lib ${GStreamer_ROOT_DIR}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH REQUIRED)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+  REQUIRED
+)
 
 add_library(kataglyphis_native_inference SHARED gstreamer_native.cpp)
 
@@ -355,10 +408,7 @@ endif()
 if(GST_VIDEOSCALE_LIB)
   message(STATUS "Videoscale plugin: FOUND")
   # Avoid duplicate symbols if videoscale is provided by videoconvertscale (combined plugin).
-  if(NOT
-     GST_VIDEOSCALE_LIB
-     STREQUAL
-     GST_VIDEOCONVERT_LIB)
+  if(NOT GST_VIDEOSCALE_LIB STREQUAL GST_VIDEOCONVERT_LIB)
     list(APPEND _WHOLE_ARCHIVE_PLUGINS ${GST_VIDEOSCALE_LIB})
   endif()
 endif()
@@ -372,48 +422,52 @@ message(STATUS "======================================")
 
 target_link_libraries(
   kataglyphis_native_inference
-  PRIVATE GStreamer::GStreamer
-          ${PCRE2_LIB}
-          ${GMODULE_LIB}
-          ${ICONV_LIB}
-          ${FFI_LIB}
-          ${GST_APP_CORE_LIB}
-          ${GST_GL_LIB}
-          ${GST_AUDIO_LIB}
-          ${GST_PHOTOGRAPHY_LIB}
-          ${PNG_LIB}
-          ${JPEG_LIB}
-          ${ZLIB_LIB}
-          ${GRAPHENE_LIB}
-          ${GST_CONTROLLER_LIB}
-          -Wl,--start-group
-          -Wl,--whole-archive
-          ${_WHOLE_ARCHIVE_PLUGINS}
-          -Wl,--no-whole-archive
-          ${GSTREAMER_VIDEO_LIBRARY}
-          ${GST_GL_LIB}
-          ${GST_PBUTILS_LIB}
-          ${GSTREAMER_BASE_LIBRARY}
-          ${GSTREAMER_LIBRARY}
-          ${GOBJECT_LIBRARY}
-          ${GLIB_LIBRARY}
-          ${ORC_LIB}
-          -Wl,--end-group
-          android
-          log
-          EGL
-          GLESv2
-          mediandk # Required for androidmedia plugin (Camera2 API)
-          camera2ndk # Required for ahc2src element (Camera2 NDK)
-          ${INTL_LIBRARY}
-          m
-          dl
-          atomic)
+  PRIVATE
+    GStreamer::GStreamer
+    ${PCRE2_LIB}
+    ${GMODULE_LIB}
+    ${ICONV_LIB}
+    ${FFI_LIB}
+    ${GST_APP_CORE_LIB}
+    ${GST_GL_LIB}
+    ${GST_AUDIO_LIB}
+    ${GST_PHOTOGRAPHY_LIB}
+    ${PNG_LIB}
+    ${JPEG_LIB}
+    ${ZLIB_LIB}
+    ${GRAPHENE_LIB}
+    ${GST_CONTROLLER_LIB}
+    -Wl,--start-group
+    -Wl,--whole-archive
+    ${_WHOLE_ARCHIVE_PLUGINS}
+    -Wl,--no-whole-archive
+    ${GSTREAMER_VIDEO_LIBRARY}
+    ${GST_GL_LIB}
+    ${GST_PBUTILS_LIB}
+    ${GSTREAMER_BASE_LIBRARY}
+    ${GSTREAMER_LIBRARY}
+    ${GOBJECT_LIBRARY}
+    ${GLIB_LIBRARY}
+    ${ORC_LIB}
+    -Wl,--end-group
+    android
+    log
+    EGL
+    GLESv2
+    mediandk # Required for androidmedia plugin (Camera2 API)
+    camera2ndk # Required for ahc2src element (Camera2 NDK)
+    ${INTL_LIBRARY}
+    m
+    dl
+    atomic
+)
 
 # Keep plugin register symbols alive
-set(_PLUGIN_SYMBOLS
-    # JNI_OnLoad registers GStreamer.nativeInit(), which gives androidmedia its context and class loader.
-    -Wl,-u,JNI_OnLoad)
+set(
+  _PLUGIN_SYMBOLS
+  # JNI_OnLoad registers GStreamer.nativeInit(), which gives androidmedia its context and class loader.
+  -Wl,-u,JNI_OnLoad
+)
 
 if(GST_COREELEMENTS_LIB)
   list(APPEND _PLUGIN_SYMBOLS -Wl,-u,gst_plugin_coreelements_register)
@@ -431,21 +485,14 @@ if(GST_ANDROIDMEDIA_LIB)
   list(APPEND _PLUGIN_SYMBOLS -Wl,-u,gst_plugin_androidmedia_register)
 endif()
 if(GST_AHC_LIB)
-  list(
-    APPEND
-    _PLUGIN_SYMBOLS
-    -Wl,-u,gst_plugin_ahc_register
-    -Wl,-u,gst_plugin_ndk_register)
+  list(APPEND _PLUGIN_SYMBOLS -Wl,-u,gst_plugin_ahc_register -Wl,-u,gst_plugin_ndk_register)
 endif()
 if(GST_VIDEOCONVERT_LIB)
   list(APPEND _PLUGIN_SYMBOLS -Wl,-u,gst_plugin_videoconvertscale_register)
 endif()
 if(GST_VIDEOSCALE_LIB)
   # Avoid forcing an unresolved symbol if videoscale comes from the combined videoconvertscale plugin.
-  if(NOT
-     GST_VIDEOSCALE_LIB
-     STREQUAL
-     GST_VIDEOCONVERT_LIB)
+  if(NOT GST_VIDEOSCALE_LIB STREQUAL GST_VIDEOCONVERT_LIB)
     list(APPEND _PLUGIN_SYMBOLS -Wl,-u,gst_plugin_videoscale_register)
   endif()
 endif()

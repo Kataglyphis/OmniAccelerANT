@@ -24,6 +24,9 @@ evidence=$(realpath -e "$evidence")
 preflight="$GPU_SCRIPT_DIR/preflight-profile-packages.py"
 python3 -I "$hub/tiny-genai-model.py" --out "$work/text-model" >/dev/null
 export PROFILE_TEXT_MODEL="$work/text-model"
+# The first format downloads the catalog's model, the others find it.
+mkdir -- "$work/downloaded-models"
+export PROFILE_TEXT_MODELS="$work/downloaded-models"
 export PROFILE_DISK_PLAN="$work/space-plan.json" PROFILE_DISK_ROOT="$work"
 python3 -I "$preflight" create --tar "$GPU_TARBALL" --deb "$GPU_DEB" --image "$GPU_IMAGE" \
   --plan "$PROFILE_DISK_PLAN" --root "$PROFILE_DISK_ROOT"
@@ -41,4 +44,4 @@ profile_format tar "$GPU_TARBALL" "$GPU_VARIANT-bundle"
 profile_format deb "$GPU_DEB" "opt/$GPU_VARIANT"
 profile_format appimage "$GPU_IMAGE" "usr/lib/$GPU_VARIANT"
 python3 -I "$GPU_SCRIPT_DIR/gpu_hand_results.py" collect "$evidence" --variant "linux-$2-$3"
-echo 'CPU/GPU detector parity, provider profiles and the webcam and text checks passed for all candidate formats'
+echo 'CPU/GPU detector parity, provider profiles and the webcam, text and agent checks passed for all candidate formats'

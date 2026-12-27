@@ -7,7 +7,7 @@ scripts/linux/observant/package/* text eol=lf
 # Workflows run under `shell: pwsh`; CRLF breaks multi-line run: blocks.
 .github/**/*.yml text eol=lf
 .github/**/*.yaml text eol=lf
-# cmake-format --check (line_ending: unix) fails on every CRLF file.
+# The gersemi check fails on every CRLF file.
 CMakeLists.txt text eol=lf
 *.cmake text eol=lf
 

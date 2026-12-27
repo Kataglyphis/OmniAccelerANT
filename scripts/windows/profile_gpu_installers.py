@@ -75,9 +75,9 @@ def repo_module(repo: Path, directory: str, name: str):
 
 
 def run_app_checks(
-    root: Path, vendor: str, device: str, index: str, model: Path, output: Path, repo: Path
+    root: Path, vendor: str, device: str, index: str, model: Path, models: Path, output: Path, repo: Path
 ) -> None:
-    """The receipt's webcam and text results for one payload; a GPU decode that fails falls back to the CPU."""
+    """The receipt's webcam, text and agent results for one payload; a GPU decode that fails falls back to the CPU."""
     shared = repo_module(repo, "third_party/ANTfrastructure/shared/python", "check_detector_parity")
     provider = repo_module(repo, "scripts/linux", "gpu_hand_results").providers(f"windows-{vendor}-x64")[1]
     stage = payload_root(root)
@@ -91,6 +91,8 @@ def run_app_checks(
     except subprocess.CalledProcessError:
         cpu = shared.child_environment(stage, "cpu", index, extra)
         run_process(text + ["cpu", str(output / "text-cpu.json")], timeout=900, cwd=stage, env=cpu)
+    agent = [app, "--agent-check", str(models), provider, str(output / "agent.json")]
+    run_process(agent, timeout=900, cwd=stage, env=gpu)
 
 
 def write_results(evidence: Path, vendor: str, repo: Path) -> None:
@@ -109,6 +111,9 @@ def profile(
     msi = packages / next(name for name in names if name.endswith(".msi"))
     msix = packages / next(name for name in names if name.endswith(".msix"))
     model = evidence / "text-model"
+    # The first payload downloads the catalog's model, the second finds it.
+    models = evidence / "downloaded-models"
+    models.mkdir()
     # DirectML refuses a model whose past and present cache do not share one buffer.
     options = ["--shared-buffer"] if device == "directml" else []
     subprocess.run(
@@ -123,7 +128,8 @@ def profile(
     ):
         with extracted as root:
             run_verifier(root, device, index, evidence / name, repo)
-            run_app_checks(root, vendor, device, index, model, evidence / name, repo)
+            run_app_checks(root, vendor, device, index, model, models, evidence / name, repo)
+    shutil.rmtree(models)
     write_results(evidence, vendor, repo)
 
 

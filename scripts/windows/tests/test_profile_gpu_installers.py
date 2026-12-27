@@ -64,11 +64,12 @@ class ProfileInstallers(unittest.TestCase):
             self.assertEqual(len(list(evidence.glob("gpu-installer-payload-*"))), 1)
             seen.append(root.name)
 
-        def fake_checks(root, vendor, device, index, model, output, repo):
+        def fake_checks(root, vendor, device, index, model, models, output, repo):
             self.assertTrue((root / "omni_accelerant.exe").is_file())
             self.assertEqual((vendor, device, index, repo), ("amd", "directml", "2", ROOT))
             config = json.loads((model / "genai_config.json").read_text(encoding="utf-8"))
             self.assertIs(config["search"]["past_present_share_buffer"], True, "DirectML refuses any other model")
+            self.assertTrue(models.is_dir())
             seen.append("checks " + output.name)
 
         def fake_results(directory, vendor, repo):
@@ -87,6 +88,7 @@ class ProfileInstallers(unittest.TestCase):
             PROFILE.profile(self.packages, "amd", "directml", "2", ROOT, evidence)
         self.assertEqual(seen, ["msi", "checks msi", "msix", "checks msix", "results"])
         self.assertEqual(list(evidence.glob("gpu-installer-payload-*")), [])
+        self.assertFalse((evidence / "downloaded-models").exists(), "the evidence keeps no downloaded model")
 
     def test_app_checks_run_the_gpu_and_fall_back_to_a_cpu_decode(self):
         stage = self.root / "payload/app"
@@ -100,7 +102,7 @@ class ProfileInstallers(unittest.TestCase):
 
                 def fake_run(command, refused=refused, provider=provider, calls=calls, **kwargs):
                     calls.append((command[1:], kwargs["env"]["KATAGLYPHIS_ORT_DEVICE"], kwargs["cwd"]))
-                    if refused and command[-2] == provider:
+                    if refused and command[1] == "--text-check" and command[-2] == provider:
                         raise subprocess.CalledProcessError(1, command)
 
                 with (
@@ -108,13 +110,14 @@ class ProfileInstallers(unittest.TestCase):
                     mock.patch.object(PROFILE, "run_process", side_effect=fake_run),
                     mock.patch.dict(os.environ, {"SYSTEMROOT": str(self.root)}),
                 ):
-                    PROFILE.run_app_checks(self.root / "payload", vendor, device, "1", Path("/m"), output, ROOT)
+                    PROFILE.run_app_checks(self.root / "payload", vendor, device, "1", Path("/m"), Path("/d"), output, ROOT)
                 expected = [
                     (["--webcam-check", str(output / "webcam.json")], device, stage),
                     (["--text-check", str(Path("/m")), provider, str(output / "text-gpu.json")], device, stage),
                 ]
                 if refused:
                     expected.append((["--text-check", str(Path("/m")), "cpu", str(output / "text-cpu.json")], "cpu", stage))
+                expected.append((["--agent-check", str(Path("/d")), provider, str(output / "agent.json")], device, stage))
                 self.assertEqual(calls, expected)
 
     def test_rejects_wrong_provider_and_index(self):

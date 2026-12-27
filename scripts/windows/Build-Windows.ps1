@@ -282,37 +282,21 @@ try {
             }
         }
 
-        # Same set as run_cmake_format_check; upstream Get-ProjectCmakeFiles would reach generated files.
+        # Same set as run_cmake_format_check: vendored and generated trees stay out.
         Invoke-BuildStep -Context $context -StepName "CMake Format Verification" -Script {
-            Push-Location $workspace
-            try {
-                $cmakeFiles = @(& git -C $workspace ls-files -- 'CMakeLists.txt' '**/CMakeLists.txt' '*.cmake' '**/*.cmake' |
-                    Where-Object {
-                        $_ -notmatch '^(third_party|build)/' -and
-                        $_ -notmatch '(^|/)(ephemeral|\.cxx|\.plugin_symlinks)/' -and
-                        $_ -notmatch '(^|/)flutter/CMakeLists\.txt$' -and
-                        $_ -notmatch '(^|/)generated_plugins\.cmake$' -and
-                        $_ -notmatch '^rust_builder/cargokit/'
-                    } | Sort-Object -Unique)
-                if ($LASTEXITCODE -ne 0) { throw "git ls-files failed while listing CMake files." }
-                if ($cmakeFiles.Count -eq 0) { throw "The CMake format gate matched no files; the exclusion regexes are over-broad." }
-
-                $formatConfig = Join-Path $workspace '.cmake-format.yaml'
-                if (-not (Test-Path -LiteralPath $formatConfig -PathType Leaf)) {
-                    throw ".cmake-format.yaml is missing at the repo root; without it cmake-format silently uses built-in defaults. Restore the consumer copy with ANTfrastructure shared/config/Sync-SharedConfig.ps1 -Write (AGENTS.md paragraph 5)."
-                }
-
-                $cmakeFormatProject = Join-Path $workspace 'third_party/ANTfrastructure/quality/cmake-format'
-                $venvPython = Initialize-UvVenvPython -Context $context -WorkspacePath $workspace -UvProjectPath $cmakeFormatProject
-
-                $cmakeFormatExe = Join-Path (Split-Path $venvPython -Parent) 'cmake-format.exe'
-                if (-not (Test-Path -LiteralPath $cmakeFormatExe -PathType Leaf)) {
-                    throw "cmake-format not found in venv: $cmakeFormatExe (expected from $cmakeFormatProject)."
-                }
-                Invoke-BuildExternal -Context $context -File $cmakeFormatExe -Parameters (@('-c', $formatConfig, '--check') + $cmakeFiles)
-            } finally {
-                Pop-Location
+            $vendored = @(
+                '(^|[\\/])(third_party|build|ephemeral|\.cxx|\.plugin_symlinks)[\\/]'
+                '(^|[\\/])flutter[\\/]CMakeLists\.txt$'
+                '(^|[\\/])generated_plugins\.cmake$'
+                '(^|[\\/])rust_builder[\\/]cargokit[\\/]'
+            )
+            # The hub's step passes when it finds no file.
+            if (@(Get-ProjectCmakeFiles -WorkspacePath $workspace -ExcludePattern $vendored).Count -eq 0) {
+                throw "The CMake format gate matched no files; the exclusion regexes are over-broad."
             }
+            $gersemiProject = Join-Path $workspace 'third_party/ANTfrastructure/quality/gersemi'
+            Invoke-CmakeFormatStep -Context $context -WorkspacePath $workspace -UvProjectPath $gersemiProject `
+                -ExcludePattern $vendored -Check
         }
     } else {
         Write-BuildLog -Context $context -Message "Skipping Dart and CMake format verification (SkipFormat set)."

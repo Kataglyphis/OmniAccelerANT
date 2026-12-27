@@ -45,7 +45,7 @@ run_gate "CI option parser tests" bash scripts/linux/tests/test-ci-options.sh
 run_gate "Flutter package license tests" bash scripts/linux/tests/test-flutter-package-license.sh
 run_gate "third-party license tests" bash scripts/linux/tests/test-third-party-licenses.sh
 run_gate "brand icon tests" bash scripts/linux/tests/test-check-brand-icons.sh
-run_gate "cmake-format --check" run_cmake_format_check
+run_gate "gersemi --check" run_cmake_format_check
 # The APK ABI gate's own suite (synthetic APKs): that it refuses an extra slice or a missing plugin.
 run_gate "apk abi gate tests" bash scripts/linux/tests/test-check-apk-abi.sh
 run_gate "apk identity gate tests" bash scripts/linux/tests/test-check-apk-identity.sh

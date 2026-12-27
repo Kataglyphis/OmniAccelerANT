@@ -26,6 +26,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/saved_settings.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
+import 'package:omni_accelerant/src/boot/agent_self_check.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
 import 'package:omni_accelerant/src/boot/text_self_check.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
@@ -116,6 +117,14 @@ Future<void> main([List<String> args = const <String>[]]) async {
       (args.length == 2 || args.length == 4) &&
       args.first == '--text-check') {
     final (String message, int code) = await textCheckCommand(
+      args,
+      init: () => RustLib.init().timeout(const Duration(seconds: 20)),
+      writeReport: writeSelfCheckReport,
+    );
+    finishSelfCheck(message, code);
+  }
+  if (!kIsWeb && args.length == 4 && args.first == '--agent-check') {
+    final (String message, int code) = await agentCheckCommand(
       args,
       init: () => RustLib.init().timeout(const Duration(seconds: 20)),
       writeReport: writeSelfCheckReport,

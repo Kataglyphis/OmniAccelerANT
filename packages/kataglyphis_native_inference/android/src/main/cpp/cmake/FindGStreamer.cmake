@@ -18,7 +18,9 @@ find_path(
   NAMES gst/gst.h
   HINTS ${GStreamer_ROOT_DIR}/include/gstreamer-1.0 ${GStreamer_ROOT_DIR}/include ${GStreamer_ROOT_DIR}
   PATH_SUFFIXES gstreamer-1.0
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 # Find GLib include directories (required by GStreamer)
 find_path(
@@ -26,17 +28,22 @@ find_path(
   NAMES glib.h
   HINTS ${_GSTREAMER_INCLUDE_HINTS}
   PATH_SUFFIXES glib-2.0
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_path(
   GLIB_CONFIG_INCLUDE_DIR
   NAMES glibconfig.h
-  HINTS ${GStreamer_ROOT_DIR}/lib/glib-2.0/include
-        ${GStreamer_ROOT_DIR}/glib-2.0/include
-        ${GStreamer_ROOT_DIR}/lib
-        ${GStreamer_ROOT_DIR}
+  HINTS
+    ${GStreamer_ROOT_DIR}/lib/glib-2.0/include
+    ${GStreamer_ROOT_DIR}/glib-2.0/include
+    ${GStreamer_ROOT_DIR}/lib
+    ${GStreamer_ROOT_DIR}
   PATH_SUFFIXES glib-2.0/include
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 # Determine library suffix based on static/shared preference
 if(GStreamer_USE_STATIC_LIBS)
@@ -50,55 +57,68 @@ find_library(
   GSTREAMER_LIBRARY
   NAMES gstreamer-1.0 libgstreamer-1.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GSTREAMER_BASE_LIBRARY
   NAMES gstbase-1.0 libgstbase-1.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GSTREAMER_VIDEO_LIBRARY
   NAMES gstvideo-1.0 libgstvideo-1.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GSTREAMER_APP_LIBRARY
   NAMES gstapp-1.0 libgstapp-1.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 # Find GLib libraries (dependencies)
 find_library(
   GLIB_LIBRARY
   NAMES glib-2.0 libglib-2.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GOBJECT_LIBRARY
   NAMES gobject-2.0 libgobject-2.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 find_library(
   GIO_LIBRARY
   NAMES gio-2.0 libgio-2.0
   HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+  NO_DEFAULT_PATH
+  NO_CMAKE_FIND_ROOT_PATH
+)
 
 # Find INTL library (often required on Android)
-find_library(
-  INTL_LIBRARY
-  NAMES intl libintl
-  HINTS ${_GSTREAMER_LIBRARY_HINTS}
-  NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
+find_library(INTL_LIBRARY NAMES intl libintl HINTS ${_GSTREAMER_LIBRARY_HINTS} NO_DEFAULT_PATH NO_CMAKE_FIND_ROOT_PATH)
 
 # Try to get version from pkgconfig
-set(_GSTREAMER_PC_CANDIDATES "${GStreamer_ROOT_DIR}/lib/pkgconfig/gstreamer-1.0.pc"
-                             "${GStreamer_ROOT_DIR}/pkgconfig/gstreamer-1.0.pc")
+set(
+  _GSTREAMER_PC_CANDIDATES
+  "${GStreamer_ROOT_DIR}/lib/pkgconfig/gstreamer-1.0.pc"
+  "${GStreamer_ROOT_DIR}/pkgconfig/gstreamer-1.0.pc"
+)
 foreach(_pc IN LISTS _GSTREAMER_PC_CANDIDATES)
   if(EXISTS "${_pc}")
     set(_GSTREAMER_PC_FILE "${_pc}")
@@ -109,12 +129,7 @@ endforeach()
 if(DEFINED _GSTREAMER_PC_FILE AND EXISTS "${_GSTREAMER_PC_FILE}")
   file(STRINGS "${_GSTREAMER_PC_FILE}" _GSTREAMER_VERSION_LINE REGEX "^Version:")
   if(_GSTREAMER_VERSION_LINE)
-    string(
-      REGEX
-      REPLACE "^Version:[ \t]*"
-              ""
-              GSTREAMER_VERSION
-              "${_GSTREAMER_VERSION_LINE}")
+    string(REGEX REPLACE "^Version:[ \t]*" "" GSTREAMER_VERSION "${_GSTREAMER_VERSION_LINE}")
     string(STRIP "${GSTREAMER_VERSION}" GSTREAMER_VERSION)
   endif()
 endif()
@@ -173,35 +188,42 @@ endif()
 include(FindPackageHandleStandardArgs)
 find_package_handle_standard_args(
   GStreamer
-  REQUIRED_VARS
-    GSTREAMER_LIBRARY
-    GSTREAMER_INCLUDE_DIR
-    GLIB_LIBRARY
-    GOBJECT_LIBRARY
-  VERSION_VAR GSTREAMER_VERSION)
+  REQUIRED_VARS GSTREAMER_LIBRARY GSTREAMER_INCLUDE_DIR GLIB_LIBRARY GOBJECT_LIBRARY
+  VERSION_VAR GSTREAMER_VERSION
+)
 
 # Create imported targets for modern CMake usage
 if(GSTREAMER_FOUND AND NOT TARGET GStreamer::GStreamer)
   add_library(GStreamer::GStreamer UNKNOWN IMPORTED)
-  set_target_properties(GStreamer::GStreamer PROPERTIES IMPORTED_LOCATION "${GSTREAMER_LIBRARY}"
-                                                        INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}")
+  set_target_properties(
+    GStreamer::GStreamer
+    PROPERTIES IMPORTED_LOCATION "${GSTREAMER_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}"
+  )
 
   if(GSTREAMER_BASE_LIBRARY)
     add_library(GStreamer::Base UNKNOWN IMPORTED)
-    set_target_properties(GStreamer::Base PROPERTIES IMPORTED_LOCATION "${GSTREAMER_BASE_LIBRARY}"
-                                                     INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}")
+    set_target_properties(
+      GStreamer::Base
+      PROPERTIES IMPORTED_LOCATION "${GSTREAMER_BASE_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}"
+    )
   endif()
 
   if(GSTREAMER_VIDEO_LIBRARY)
     add_library(GStreamer::Video UNKNOWN IMPORTED)
-    set_target_properties(GStreamer::Video PROPERTIES IMPORTED_LOCATION "${GSTREAMER_VIDEO_LIBRARY}"
-                                                      INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}")
+    set_target_properties(
+      GStreamer::Video
+      PROPERTIES
+        IMPORTED_LOCATION "${GSTREAMER_VIDEO_LIBRARY}"
+        INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}"
+    )
   endif()
 
   if(GSTREAMER_APP_LIBRARY)
     add_library(GStreamer::App UNKNOWN IMPORTED)
-    set_target_properties(GStreamer::App PROPERTIES IMPORTED_LOCATION "${GSTREAMER_APP_LIBRARY}"
-                                                    INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}")
+    set_target_properties(
+      GStreamer::App
+      PROPERTIES IMPORTED_LOCATION "${GSTREAMER_APP_LIBRARY}" INTERFACE_INCLUDE_DIRECTORIES "${GSTREAMER_INCLUDE_DIRS}"
+    )
   endif()
 endif()
 
@@ -216,7 +238,8 @@ mark_as_advanced(
   GLIB_LIBRARY
   GOBJECT_LIBRARY
   GIO_LIBRARY
-  INTL_LIBRARY)
+  INTL_LIBRARY
+)
 
 message(STATUS "FindGStreamer: GSTREAMER_FOUND=${GSTREAMER_FOUND}")
 message(STATUS "FindGStreamer: GSTREAMER_INCLUDE_DIRS=${GSTREAMER_INCLUDE_DIRS}")

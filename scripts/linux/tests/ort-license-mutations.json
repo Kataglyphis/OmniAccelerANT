@@ -782,7 +782,8 @@
   "replace": "",
   "test": "bash scripts/linux/tests/test-observant-spacemit-plugin.sh",
   "why": "The riscv64 package would list the device spacemit and never load it."
- },
+ }
+,
  {
   "id": "consumer.omni-pinned-signer",
   "target": "scripts/windows/modules/WindowsReleaseSigning.Common.psm1",
@@ -902,6 +903,30 @@
   "replace": "    elif False:",
   "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
   "why": "an NVIDIA or DirectML package whose text runs on the CPU would pass as proof of the GPU"
+ },
+ {
+  "id": "consumer.omni-gpu-results-agent",
+  "target": "scripts/linux/gpu_hand_results.py",
+  "find": "        check_agent(evidence / name, requested)\n",
+  "replace": "",
+  "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
+  "why": "a package whose agent failed or ran on the CPU would pass as proof of the GPU"
+ },
+ {
+  "id": "consumer.omni-gpu-results-agent-provider",
+  "target": "scripts/linux/gpu_hand_results.py",
+  "find": "\"cpu\" if requested == \"migraphx\" else requested,",
+  "replace": "\"cpu\",",
+  "test": "python3 scripts/linux/tests/test-gpu-hand-results.py",
+  "why": "only Linux AMD may run the agent on the CPU"
+ },
+ {
+  "id": "consumer.omni-gpu-profile-agent-cpu",
+  "target": "scripts/linux/profile-gpu-candidate.sh",
+  "find": "[[ \"$provider\" != migraphx ]] || { agent_provider=cpu",
+  "replace": "[[ \"$provider\" != none ]] || { agent_provider=cpu",
+  "test": "bash scripts/linux/tests/test-profile-gpu-packages.sh",
+  "why": "MIGraphX compiles the model anew for each token, so the hand run would hit its time limit"
  },
  {
   "id": "consumer.omni-rehearsal-copy-cuda",

@@ -101,6 +101,19 @@ if sys.argv[1] == '--text-check':
     report = {'provider': provider, 'answer': None if refused else 'defg', 'schema_answer': None if refused else '7', 'error': 'refused' if refused else None}
     pathlib.Path(sys.argv[4]).write_text(json.dumps(report))
     sys.exit(1 if refused else 0)
+if sys.argv[1] == '--agent-check':
+    on = 'cpu' if os.environ['EXPECTED_DEVICE'] == 'migraphx' else os.environ['EXPECTED_DEVICE']
+    assert len(sys.argv) == 5 and sys.argv[3] == on and cpu == (on == 'cpu')
+    # One download serves every format.
+    models = pathlib.Path(sys.argv[2])
+    assert models.is_dir() and (models / 'fetched').exists() == (kind != 'tar'), kind
+    (models / 'fetched').touch()
+    seen('agent')
+    if os.environ.get('NO_AGENT_FORMAT') == kind: sys.exit(1)
+    acts = [] if os.environ.get('IDLE_AGENT_FORMAT') == kind else ['set_detection_threshold']
+    pathlib.Path(sys.argv[4]).write_text(json.dumps({'provider': sys.argv[3], 'model': 'qwen3_0_6b-cpu',
+        'tool_call': 'get_weather {"city":"Paris"}', 'acts': acts, 'threshold': 0.4, 'error': None}))
+    sys.exit(0)
 assert len(sys.argv) == 6 and sys.argv[1] == '--onnx-profile-image'
 scratch = list(pathlib.Path(os.environ['RUNNER_TEMP']).glob('omni-gpu-packages.*'))
 assert len(scratch) == 1
@@ -187,6 +200,7 @@ EOF
   for format in tar deb image; do
     printf '%s cpu\n%s gpu\n%s webcam\n%s text-%s\n' "$format" "$format" "$format" "$format" "$device" >> "$work/expected"
     [[ "$device" != migraphx ]] || printf '%s text-cpu\n' "$format" >> "$work/expected"
+    printf '%s agent\n' "$format" >> "$work/expected"
   done
   cmp "$work/expected" "$SEEN"
   decoded=$device
@@ -198,7 +212,7 @@ EOF
   [[ "$device" == migraphx ]] || fixture_refuses_quiet 'A CUDA package with its text on the CPU was accepted' \
     env REFUSED_TEXT_FORMAT=all bash "$check" "$work/packages" "$vendor" "$arch" "$device"
   for format in tar deb appimage; do
-    [[ -f "$evidence/$format/webcam.json" && -f "$evidence/$format/text-gpu.json" ]] || { echo "Missing $format app-check evidence" >&2; exit 1; }
+    [[ -f "$evidence/$format/webcam.json" && -f "$evidence/$format/text-gpu.json" && -f "$evidence/$format/agent.json" ]] || { echo "Missing $format app-check evidence" >&2; exit 1; }
   done
   [[ $(sort -u "$TIMEOUTS_SEEN") == 2700 ]] || { echo 'Launch timeout is not the 2700 s cold-compile budget' >&2; exit 1; }
   : > "$TIMEOUTS_SEEN"
@@ -222,7 +236,7 @@ EOF
     text_fault=REFUSED_TEXT_FORMAT
     [[ "$device" != migraphx ]] || text_fault=BAD_CPU_TEXT_FORMAT
     for fault in CPU_FORMAT CPU_SECOND_FORMAT BAD_OUTPUT_FORMAT BAD_REPEAT_FORMAT HOST_RUNTIME_FORMAT MISSING_LOADER_FORMAT MALFORMED_LOADER_FORMAT MIXED_RUNTIME_FORMAT \
-      NO_WEBCAM_FORMAT CPU_WEBCAM_FORMAT "$text_fault"; do
+      NO_WEBCAM_FORMAT CPU_WEBCAM_FORMAT NO_AGENT_FORMAT IDLE_AGENT_FORMAT "$text_fault"; do
       fixture_refuses_quiet "$format accepted $fault" env "$fault=$format" bash "$check" "$work/packages" "$vendor" "$arch" "$device"
       scratch=("$work/runner"/omni-gpu-packages.*)
       [[ ${#scratch[@]} -eq 0 ]] || { echo 'Failed profile retained scratch' >&2; exit 1; }

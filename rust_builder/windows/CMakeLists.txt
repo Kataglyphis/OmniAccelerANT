@@ -6,11 +6,7 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 
 # Not REALPATH, unlike linux/: Windows normalizes ".." lexically from the junction (AGENTS.md § 4).
 get_filename_component(MANIFEST_ABS "${CMAKE_SOURCE_DIR}/../third_party/OxidANT" ABSOLUTE)
-file(
-  RELATIVE_PATH
-  MANIFEST_REL
-  "${CMAKE_CURRENT_SOURCE_DIR}"
-  "${MANIFEST_ABS}")
+file(RELATIVE_PATH MANIFEST_REL "${CMAKE_CURRENT_SOURCE_DIR}" "${MANIFEST_ABS}")
 
 # auto leaves the device to the core; any other is the package's own, and the core takes no other but the CPU.
 include("${CMAKE_SOURCE_DIR}/runner/ort_device.cmake")
@@ -26,9 +22,8 @@ apply_cargokit(
   ${PROJECT_NAME}
   "${MANIFEST_REL}"
   oxidant
-  "")
+  ""
+)
 
 # Absolute paths of the libraries bundled with the plugin.
-set(oxidant_bundled_libraries
-    "${${PROJECT_NAME}_cargokit_lib}"
-    PARENT_SCOPE)
+set(oxidant_bundled_libraries "${${PROJECT_NAME}_cargokit_lib}" PARENT_SCOPE)
