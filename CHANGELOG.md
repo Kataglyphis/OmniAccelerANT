@@ -5,6 +5,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.5.0+8 — 2026-12-27
+
 ### 2026-12-27 — the NPU of a Snapdragon
 
 - The Windows arm64 packages of the app and of ObservANT run the detector on a Snapdragon's NPU: device `qnn`. On a Snapdragon X
