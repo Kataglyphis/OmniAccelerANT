@@ -17,14 +17,14 @@ A GPU column claims only what ran with its own accelerator. Its proof is the han
 <!-- parity-matrix:begin -->
 <!-- Rendered from docs/parity.toml by the hub's parity_manifest.py --write; edit the manifest. -->
 
-| Feature | Windows x64 (CPU) | Windows x64 NVIDIA (CUDA) | Windows x64 AMD (DirectML) | Windows arm64 (CPU) | Linux x64 (CPU) | Linux arm64 (CPU) | Linux x64 NVIDIA (CUDA) | Linux x64 AMD (MIGraphX) | Web /app/ (WASM, WebGPU) | ObservANT board page (CPU) | Android arm64 (CPU) |
+| Feature | Windows x64 (CPU) | Windows x64 NVIDIA (CUDA) | Windows x64 AMD (DirectML) | Windows arm64 (CPU, NPU) | Linux x64 (CPU) | Linux arm64 (CPU) | Linux x64 NVIDIA (CUDA) | Linux x64 AMD (MIGraphX) | Web /app/ (WASM, WebGPU) | ObservANT board page (CPU) | Android arm64 (CPU) |
 | --- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | C1 Camera source | yes | yes | yes | yes | yes | part | yes | yes | yes | yes | yes |
 | C2 Detector contract | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C3 Overlay | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C4 Class and score controls | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C5 Provenance | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
-| C6 EP choice | part | yes | yes | part | yes | part | yes | yes | yes | yes | yes |
+| C6 EP choice | part | yes | yes | yes | yes | part | yes | yes | yes | yes | yes |
 | C7 Stats | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | C8 Still image | yes | yes | yes | yes | yes | yes | yes | yes | yes | n/a | yes |
 | C9 ESP32 reaction | part | part | part | part | yes | part | yes | yes | no | no | n/a |
@@ -60,7 +60,7 @@ The rows that close the `part` and `no` cells:
 - **TP-W6.6**: A6 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD, ObservANT board page, Android arm64
 - **TP-W6.9**: A3 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD; A4 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W8.5**: C9 on Web /app/
-- **TP-W11.1**: C6 on Windows arm64, Linux arm64
+- **TP-W11.1**: C6 on Linux arm64
 
 Not applicable, with the approval:
 

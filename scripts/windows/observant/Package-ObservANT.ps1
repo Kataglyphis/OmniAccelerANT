@@ -102,6 +102,8 @@ Copy-Item -LiteralPath (Get-GStreamerPluginScanner -Arch $arch) -Destination $sc
 
 # Before the closure: the producer loads ORT at run time, so only ORT's own imports name what it needs (msvcp140_1.dll).
 Copy-ChainOrtBeside -OnnxRoot $env:ONNX_ROOT -Destination $stage | Out-Null
+# The NPU of a Snapdragon; its texts travel in licenses\.
+if ($arch -eq 'arm64') { Copy-ChainQnnBeside -Destination $stage | Out-Null }
 # Imports, transitively, from the image's runtime; plugins and the scanner resolve against the exe's folder too.
 $roots = @(Get-ChildItem $stage -File | Where-Object Extension -In '.exe', '.dll' | ForEach-Object FullName) + @(Get-ChildItem $plugDir, $scanDir -File | ForEach-Object FullName)
 # arm64 also searches Visual Studio's arm64 redist, since this x64 container's System32 holds x64 DLLs only.
@@ -161,7 +163,7 @@ Replace it with a model of your choice through 'model' in %ProgramData%\omni-acc
 # The copy G6 proves is the copy that ships.
 $final = "C:\observant-out\$package"
 $payload = New-OrtProvenPayload -ExePath (Join-Path $stage (Split-Path $Producer -Leaf)) -Destination $final `
-    -IncludeDirectory @('lib', 'libexec', 'models', 'web', 'share')
+    -IncludeDirectory (@('lib', 'libexec', 'models', 'web', 'share') + @(if ($arch -eq 'arm64') { 'licenses' }))
 $null = Copy-OrtWheelLicenses -OrtDll (Join-Path $final 'onnxruntime.dll') -WheelDir (Get-OrtChainWheelStore) -Destination $final
 $null = Copy-MsvcRuntimeNotice -Root $final
 Assert-AppFolderLicense -Path $final -RepoRoot $repoRoot -Notice 'web/assets/NOTICES'

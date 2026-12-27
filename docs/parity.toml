@@ -19,7 +19,7 @@ accelerator = "DirectML"
 [[target]]
 id = "win-arm64-cpu"
 name = "Windows arm64"
-accelerator = "CPU"
+accelerator = "CPU, NPU"
 
 [[target]]
 id = "linux-x64-cpu"
@@ -250,7 +250,7 @@ C2 = { test = "scripts/windows/Test-OmniAccelerANTInstallers.ps1::--detect-check
 C3 = { test = ["test/rust_webcam_view_test.dart", "test/class_labels_test.dart", "test/camera_view_test.dart::the frame lays the overlay over the picture"] }
 C4 = { test = ["test/rust_webcam_view_test.dart::the picked classes reach the core", "test/camera_view_test.dart::the controls pick several classes"] }
 C5 = { test = "test/rust_webcam_view_test.dart::names its backend and execution provider" }
-C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"], gap = "TP-W11.1" }
+C6 = { test = ["test/execution_providers_test.dart", "test/rust_webcam_view_test.dart::a probed device reaches the core"] }
 C7 = { test = "test/rust_webcam_view_test.dart::a running session without events says so" }
 C8 = { test = ["integration_test/desktop_test.dart::image.main", "test/native_image_detection_page_test.dart"] }
 C9 = { test = "test/esp32_controller_test.dart", gap = "TP-W5.7" }

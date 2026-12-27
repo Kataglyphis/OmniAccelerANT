@@ -264,8 +264,9 @@ Owned elsewhere:
 - [b] **TP-W8.6: acting on a remote ObservANT from `/app/`** (L, ★). Pairing or auth, HTTPS on the board, TURN
   (browser port step 9's open part); OxidANT owns it. Blocked: after M4 (owner).
 
-- [b] **TP-W11.1: Snapdragon X: DirectML and QNN** (M, ★). DirectML proven on Adreno, then the QNN device (OxidANT
-  TP-W11.1), its staging and a QDQ model; the same QNN row serves Linux arm64. Done with a receipt per EP. Blocked: a Snapdragon X with DirectML and QNN (hardware).
+- [ ] **TP-W11.1: Snapdragon X: DirectML and QNN** (S, ★). Windows arm64 carries both since 2026-12-27
+  ([camera-native.md](docs/source/camera-native.md#the-npu-of-a-snapdragon)). Left: the Linux arm64 packages carry no plugin,
+  because nobody could test it on a Snapdragon with Linux.
 - [b] **TP-W11.5: XNNPACK in the Windows chain ORT** (S, ★). Hub CON319 builds it in source. The docs half is done:
   `camera-native.md` names what loads and how slow it is. Blocked on the next `:winamd64`.
 - [b] **TP-W11.6: detector variants per accelerator** (M, ★). fp16 and QDQ int8, each with a contract (ModelANT).

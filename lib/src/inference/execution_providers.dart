@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' as onnx;
 import 'package:omni_accelerant/src/rust/api/text.dart' as text;
 
-/// The device a webcam session takes unless the viewer names one: the core picks DirectML, then the CPU, on Windows.
+/// The device a webcam session takes unless the viewer names one: the core times what loads here and picks the fastest.
 const String autoDevice = 'auto';
 
 /// How a device or GenAI provider is written for people; `cuda:1` is `CUDA 1`, and an unknown name shows as the core wrote it.
@@ -19,6 +19,8 @@ String executionProviderLabel(String name) {
     'migraphx' => 'MIGraphX',
     'xnnpack' => 'XNNPACK',
     'dnnl' => 'oneDNN',
+    'qnn' => 'QNN',
+    'spacemit' => 'SpacemiT',
     _ => name,
   };
 }

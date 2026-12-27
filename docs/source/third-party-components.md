@@ -7,7 +7,7 @@ ship in every package as `assets/licenses/third-party-licenses.json` and its tex
 licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Maintenance and limits:
 [licences.md](licences.md#the-third-party-inventory).
 
-## Native code and data (53)
+## Native code and data (55)
 
 | Component | License | Source | Shipped files |
 | --- | --- | --- | --- |
@@ -19,6 +19,8 @@ licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Mainten
 | oneDNN (oneAPI Deep Neural Network Library) | Apache-2.0 AND BSD-3-Clause AND BSL-1.0 | https://github.com/uxlfoundation/oneDNN | windows: `dnnl.dll` |
 | ONNX Runtime GenAI, with llguidance linked in | MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0) | android, windows: https://github.com/microsoft/onnxruntime-genai/tree/68745efd083d0cb03b94e7c3f175a918abf428f6; linux: https://github.com/microsoft/onnxruntime-genai/tree/68745efd083d0cb03b94e7c3f175a918abf428f6, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime-genai | android: `libonnxruntime-genai.so`; linux: `libonnxruntime-genai.so`, `libonnxruntime-genai-cuda.so`; windows: `onnxruntime-genai.dll`, `onnxruntime-genai-cuda.dll` |
 | ONNX Runtime plugin execution provider for AMD GPUs (MIGraphX) | MIT AND Apache-2.0 AND BSD-3-Clause AND BSL-1.0 | https://github.com/onnxruntime/onnxruntime-ep-amdgpu | linux: `libmigraphx-ep.so` |
+| ONNX Runtime plugin execution provider for Qualcomm NPUs (QNN) | MIT | https://github.com/onnxruntime/onnxruntime-qnn | windows: `onnxruntime_providers_qnn.dll` |
+| Qualcomm AI Runtime (QAIRT) | LicenseRef-Qualcomm-AI-Stack | https://softwarecenter.qualcomm.com | windows: `QnnHtp.dll`, `QnnHtpPrepare.dll`, `QnnSystem.dll`, `QnnHtpV73Stub.dll`, `QnnHtpV81Stub.dll` |
 | Microsoft DirectML | LicenseRef-Microsoft-DirectML | https://www.nuget.org/packages/Microsoft.AI.DirectML | windows: `DirectML.dll` |
 | Microsoft Visual C++ runtime | LicenseRef-Microsoft-VC-Redistributable | https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files | windows: `vcruntime140.dll`, `vcruntime140_1.dll`, `msvcp140.dll`, `msvcp140_*.dll`, `concrt140.dll`, `vcomp140.dll` |
 | SQLite | blessing | https://sqlite.org/ | android: `libsqlite3.so`; linux: `libsqlite3.so`; windows: `sqlite3.dll`, `sqlite3-3.dll` |

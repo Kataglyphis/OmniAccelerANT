@@ -154,6 +154,8 @@ void main() {
       deviceLabel('directml:1', kind: 'gpu', adapter: ' Radeon RX 9070 XT '),
       'GPU · Radeon RX 9070 XT (DirectML 1)',
     );
+    expect(deviceLabel('qnn', kind: 'npu'), 'NPU (QNN)');
+    expect(deviceLabel('spacemit', kind: 'npu'), 'NPU (SpacemiT)');
     expect(deviceLabel('future'), 'future');
   });
 

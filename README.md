@@ -36,6 +36,7 @@ and embedded devices. ObservANT is the same stack as an installable camera that 
 | PC, x64 and arm64 (Linux, Windows) | App, ObservANT | CPU | ✅ Released |
 | NVIDIA GPU, x64 | App | CUDA | ✅ Released, run on an RTX 2080 |
 | AMD GPU, x64 | App | MIGraphX (Linux), DirectML (Windows) | ✅ Released, run on an RX 9070 XT |
+| Snapdragon X, arm64 (Windows) | App, ObservANT | NPU (QNN), DirectML | 🟡 Runs, comes with the next release |
 | Browser | App | WebGPU, WASM | ✅ Live |
 | Android, arm64 | App | CPU | 🟡 Released, some features missing |
 | Raspberry Pi 3, 4, 5 | ObservANT | CPU | ✅ Released |

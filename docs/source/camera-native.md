@@ -106,6 +106,19 @@ capture sources `gstmediafoundation.dll` and `gstwinks.dll`. Both Windows builds
 `third_party/ANTfrastructure/windows/scripts/build/Build-GstreamerFromSource.ps1` builds with
 `-Dgst-plugins-bad:mediafoundation=enabled`.
 
+## The NPU of a Snapdragon
+
+The Windows arm64 packages of the app and of ObservANT carry Qualcomm's plugin for ONNX Runtime. The device is called `qnn`. It
+needs a Snapdragon X or X2 and its NPU driver, which Windows Update installs.
+
+- `auto` times the NPU against DirectML and the CPU, and takes the fastest.
+- The first start compiles the detector for the NPU, about 9 s. The result stays in the user's cache folder, so later starts take
+  a quarter of a second.
+- The model is the same float32 file that every other device runs.
+- `Copy-ChainQnnBeside` stages the files from the image. What they are, and the speed of each device:
+  [the hub's page](../../third_party/ANTfrastructure/docs/qnn-windows.md).
+- The files are Qualcomm's, not open source. Their licence ships in the folder `licenses/qairt/`.
+
 ## Linux GPU build selection
 
 The default build uses the CPU ONNX Runtime. A GPU build sets `KATAGLYPHIS_ORT_PROVIDER` and

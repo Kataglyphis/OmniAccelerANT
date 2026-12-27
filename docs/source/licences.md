@@ -11,6 +11,7 @@ The list itself: [Third-party components](third-party-components.md).
 | ONNX Runtime's licence and notices | Every desktop package | The match with the image's wheel, below |
 | Native and Rust texts | `assets/licenses/third-party-licenses.json` and its text files | Byte comparison per package |
 | Dart package texts | Flutter's `NOTICES`, shown on the app's licences page | Flutter |
+| Qualcomm's terms and the QNN plugin's texts | `licenses/qairt/` and `licenses/onnxruntime-qnn/` in every Windows arm64 package | Comparison with the app folder |
 | The Visual C++ runtime's terms | `licenses/msvc-runtime/` in every Windows package | Comparison with the app folder |
 
 AppImages are checked on their own architecture. On Windows the app folder is checked against the repository first.
