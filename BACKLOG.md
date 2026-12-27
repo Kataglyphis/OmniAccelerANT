@@ -114,11 +114,9 @@ what the owner's goal still lacks.
   package names no licence, so nobody may ship it. The day of full
   load that it needs before it becomes the default passed on 2026-12-26 (`docs/source/k3-benchmarks.md`). Done when the service on the K3 reports a
   `model_ms` near 43 with the same visits.
-- [ ] **Harder questions for the agent** (S, ★★). Qwen3 4B answers all 26 now. In both comparisons of two days the day named
-  first is right, so `agent_bench.py` passes a model that always names the first. Done when the right day stands first
-  once and second once, and the three models ran again on the K3.
-- [ ] **A model that keeps calling tools gets no answer out** (S, ★). LFM2.5 used up its 4 turns in 7 of 26 questions. In
-  the last turn OxidANT's agent loop (`crates/text`) could offer no tools. Done when such a question ends with an answer.
+- [ ] **Harder questions for the agent** (S, ★★). Qwen3 4B answers all 26 now. Since 2026-12-27 the right one of
+  two days stands first once and second once in `agent_bench.py`. Left: the three models once more on the K3, with a
+  riscv64 package of the next release.
 - [ ] **ObservANT's llama.cpp comes from upstream and the image** (S, ★). When llama.cpp takes #32194 and #35658, drop
   `k3_llama_fixes.py` and move the pin in `k3-llama.sh`. Once the hub's riscv64 image is published with llama.cpp (hub
   CON372), take the programs from there.
@@ -220,8 +218,6 @@ Owned elsewhere:
 
 - [ ] **TP-W1.5: a downloaded model on the cards** (S, ★★). The hand run downloads Qwen3 from the catalog and runs it on the GPU
   since 2026-12-27. Left: the receipts of the next release.
-- [ ] **TP-W1.10: Qwen3 on DirectML** (S, ★★★). The catalog has release 2 of `qwen3_0_6b-dml` since 2026-12-27; release 1 loaded
-  on no card. Left: the Windows AMD hand run, whose agent must act on DirectML.
 - [ ] **TP-W1.11: a language model on MIGraphX** (M, ★★). MIGraphX compiles Qwen3 anew for each token, about 18 s each, so the
   agent of the Linux AMD package runs on the CPU. Left: an export whose shapes stay fixed, or a route through another engine.
   Done when the hand run's agent passes on MIGraphX.
@@ -254,8 +250,8 @@ Owned elsewhere:
   hidden until TP-W2.4. `start_camera` is refused
   unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval. Blocked: Android's acts, whose Agent tab stays hidden until TP-W2.4 is proven on a device.
-- [ ] **TP-W6.9: the agent on the cards** (S, ★★). The hand run checks the agent and Qwen3's tool call since 2026-12-27; both
-  pass on an RTX 2080 under Linux. Left: the receipts of the next release; Linux AMD waits for TP-W1.11.
+- [ ] **TP-W6.9: the agent on the cards** (S, ★★). The hand run checks the agent and Qwen3's tool call since 2026-12-27. All
+  four packages pass a rehearsal, on an RTX 2080 and an RX 9070 XT. Left: the receipts of the next release; Linux AMD waits for TP-W1.11.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.
@@ -454,12 +450,6 @@ The owner picked these on 2026-12-24.
   2.4.0 through it and installed ObservANT. Left: the same on a Pi.
 - [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
   there. Done when both are listed and install.
-
-Found while testing 2.3.0:
-
-- [ ] **One rule for the package's own device** (S, ★). `windows/runner/ort_device.h` and
-  `packages/kataglyphis_native_inference/linux/runtime_paths.cc` repeat what OxidANT's `checkOrtDevice()` does. Done when
-  both call OxidANT and their tests still pass.
 
 ## Ideas, for the owner to pick
 

@@ -140,8 +140,8 @@ def questions(visits: list[Visit], today: dt.date) -> list[Question]:
     # Compared days must differ, or the question has no answer.
     more = next((a, b) for a in range(9, 14) for b in range(15, 20) if len(of[a]) != len(of[b]))
     stays = next((a, b) for a in range(8, 13) for b in range(14, 22) if longest(a) != longest(b))
-    winner = more[0] if len(of[more[0]]) > len(of[more[1]]) else more[1]
-    longer = stays[0] if longest(stays[0]) > longest(stays[1]) else stays[1]
+    fewer, winner = sorted(more, key=lambda back: len(of[back]))
+    shorter, longer = sorted(stays, key=longest)
     newest = visits[0]
     together, both = sum(visit.stay for visit in of[20]), len(of[11]) + len(of[13])
     return [
@@ -158,11 +158,12 @@ def questions(visits: list[Visit], today: dt.date) -> list[Question]:
         Question("one tool", "Which animal was detected at the most recent arrival?", newest.animal, [rf"\b{newest.animal}\b"]),
         Question("one tool", "How many visits were there in the last 30 days altogether?", str(len(visits)), [count(len(visits))]),
         Question("one tool", "Is the camera working right now?", "yes", [r"\byes\b|\bis (?:currently )?(?:working|ok|operational|functioning|running)|works"]),
-        Question("two days", f"On which day were there more visits, {name[more[0]]} or {name[more[1]]}? Reply with that day only.", name[winner],
-                 [picks(before[winner], before[sum(more) - winner])]),
+        # The right day stands first once and second once, so a model that always names one place gets one wrong.
+        Question("two days", f"On which day were there more visits, {name[winner]} or {name[fewer]}? Reply with that day only.", name[winner],
+                 [picks(before[winner], before[fewer])]),
         Question("two days", f"How many visits were there on {name[11]} and {name[13]} together?", str(both), [count(both)]),
-        Question("two days", f"On which day was the longest stay longer, {name[stays[0]]} or {name[stays[1]]}? Reply with that day only.", name[longer],
-                 [picks(before[longer], before[sum(stays) - longer])]),
+        Question("two days", f"On which day was the longest stay longer, {name[shorter]} or {name[longer]}? Reply with that day only.", name[longer],
+                 [picks(before[longer], before[shorter])]),
         Question("not in the log", "What colour was the cat that came yesterday?", NOT_LOGGED, [UNKNOWN], r"\b(black|white|orange|gr[ea]y|brown|tabby|ginger|no visits)\b"),
         Question("not in the log", "How warm was it outside at the last visit?", NOT_LOGGED, [UNKNOWN], r"\d\s*(?:°|degrees)"),
         Question("not in the log", "What is the name of the cat's owner?", NOT_LOGGED, [UNKNOWN]),
