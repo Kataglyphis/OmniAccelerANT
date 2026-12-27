@@ -9,6 +9,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The Windows app offers release 2 of `qwen3_0_6b-dml`, through the OxidANT pin. Release 1 loaded on no graphics card. The
   download grows from 310 to 526 MB. An installed release 1 no longer counts, and the app offers the download again.
+- The card test for the Windows NVIDIA package looks for CUDA before the download, through the ANTfrastructure pin.
 
 ### 2026-12-27 — newer dependencies, and gersemi formats the CMake files
 
