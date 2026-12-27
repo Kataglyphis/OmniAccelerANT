@@ -23,6 +23,8 @@ permissions:
 jobs:
   # Arch-independent, so graded once and on the bare runner; quality-report.toml's [lint-gates] table holds the flags.
   lint:
+    # A pull request and a push to develop have lint-gates.yml.
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     uses: Kataglyphis/ANTfrastructure/.github/workflows/lint-gates.yml@develop
     with:
       # Restated: the secret scan reads the whole tree, submodules included.
@@ -83,8 +85,18 @@ jobs:
       - name: The web build's licence list covers every asset the app ships
         run: python3 scripts/licenses/tests/test_web_license_inventory.py
 
+  # A merge that holds exactly what its green pull request tested builds nothing again (hub save-runner-time.md).
+  green-tree:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    permissions:
+      contents: read
+      actions: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/green-tree-gate.yml@develop
+
   # Tier 1's one config, as x64 release runs every app test; no needs: on lint, so a finding cannot skip tests; flat `with:` for Invoke-LinuxLane.ps1.
   build:
+    needs: green-tree
+    if: ${{ !cancelled() && needs.green-tree.outputs.run != 'false' }}
     permissions:
       contents: read
       # reusable-linux.yml's compiler-cache-save deletes its key's older entries.
@@ -107,7 +119,7 @@ jobs:
     name: Packages on a clean Ubuntu 26.04 (x64)
     needs: build
     # Heavy: nightly, dispatch and release.yml's push to main; a PR or develop push stops at the build.
-    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
+    if: ${{ !cancelled() && needs.build.result == 'success' && github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main') }}
     runs-on: ubuntu-26.04
     timeout-minutes: 20
     steps:

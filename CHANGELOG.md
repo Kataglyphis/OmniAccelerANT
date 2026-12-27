@@ -11,7 +11,6 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   brings DEIM-D-FINE-M as a detector on request and the lists of native libraries in its packages.
 - gersemi replaces cmake-format, whose last release is from 2020. Linux and Windows call the hub's check. 16 of the 18 CMake
   files are formatted anew, and only whitespace changed.
-- The README shows the family's one badge set, with a row for the platforms.
 
 ### 2026-12-27 — the card test runs the agent on a downloaded model
 
@@ -21,6 +20,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   Linux AMD runs it on the CPU: MIGraphX compiles Qwen3 anew for each token, about 18 s each on an RX 9070 XT.
 - Found on the way: `qwen3_0_6b-dml` release 1, which the Windows app offers, loads on no graphics card. ModelANT has the fix;
   a Windows AMD receipt needs its release 2 in OxidANT's `llm.lock`.
+
+### 2026-12-27 — The same badges as every repository
+
+- The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind
+  `All workflows`. A badge turns red only for a run on the default branch.
+
+### Changed (2026-12-26, no second build after a merge)
+
+- A push to `develop` skips its Linux x64 build when the merged pull request was green with exactly the same files. The
+  nightly run and a release always build.
 
 ### 2026-12-26 — the support matrix counts the card receipts of 2.4.0
 
