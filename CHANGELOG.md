@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-27 — The same badges as every repository
+
+- The badges follow the hub's one set: the same names in the same order in every repository, and the rest behind
+  `All workflows`. A badge turns red only for a run on the default branch.
+
 ### Changed (2026-12-26, no second build after a merge)
 
 - A push to `develop` skips its Linux x64 build when the merged pull request was green with exactly the same files. The

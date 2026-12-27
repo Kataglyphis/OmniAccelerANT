@@ -23,6 +23,8 @@ permissions:
 jobs:
   # Arch-independent, so graded once and on the bare runner; quality-report.toml's [lint-gates] table holds the flags.
   lint:
+    # A pull request and a push to develop have lint-gates.yml.
+    if: github.event_name != 'pull_request' && (github.event_name != 'push' || github.ref == 'refs/heads/main')
     uses: Kataglyphis/ANTfrastructure/.github/workflows/lint-gates.yml@develop
     with:
       # Restated: the secret scan reads the whole tree, submodules included.
