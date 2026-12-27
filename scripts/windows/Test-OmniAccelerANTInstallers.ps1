@@ -48,6 +48,8 @@ $identityName = $identity.MsixName
 $prefix = Join-Path $env:ProgramFiles $product
 $machine = Get-PeMachineType -Arch $Arch
 $modelFiles = @(& (Join-Path $PSScriptRoot 'Get-DetectorModelFile.ps1'))
+# What a Snapdragon needs beside ONNX Runtime for its NPU, and Qualcomm's own licence.
+$npuFiles = @(if ($Arch -eq 'arm64') { 'onnxruntime_providers_qnn.dll', 'QnnHtp.dll', 'QnnHtpV73Stub.dll', 'libQnnHtpV73Skel.so', 'libqnnhtpv73.cat', 'DirectML.dll', 'licenses/qairt/LICENSE.pdf' })
 
 $Msi = Resolve-OneFile $Msi 'Msi'
 $Msix = Resolve-OneFile $Msix 'Msix'
@@ -75,6 +77,11 @@ Assert-Test -Name 'the Start menu shortcut exists' {
 Assert-Test -Name 'the installed MSI contains the model and its notices' {
     @($modelFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $prefix "resources\models\$_") -PathType Leaf) }).Count -eq 0
 }
+if ($npuFiles) {
+    Assert-Test -Name 'the installed MSI contains what a Snapdragon needs' {
+        @($npuFiles | Where-Object { -not (Test-Path -LiteralPath (Join-Path $prefix $_) -PathType Leaf) }).Count -eq 0
+    }
+}
 Assert-Test -Name "the installed app starts from Program Files without PATH help and is alive after $Seconds s" {
     & $launch -AppDir $prefix -Seconds $Seconds -OrtStamp | ForEach-Object { Write-Host "      $_" }
     $true
@@ -98,6 +105,9 @@ Assert-MsixIdentity -Identity $view.Identity -Label "its identity is $identityNa
 Assert-Test -Name 'it carries the exe and oxidant.dll side by side' { $entries -contains $exeName -and $entries -contains 'oxidant.dll' }
 Assert-Test -Name 'the MSIX contains the model and its notices' {
     @($modelFiles | Where-Object { $entries -cnotcontains "resources/models/$_" }).Count -eq 0
+}
+if ($npuFiles) {
+    Assert-Test -Name 'the MSIX contains what a Snapdragon needs' { @($npuFiles | Where-Object { $entries -cnotcontains $_ }).Count -eq 0 }
 }
 
 Assert-Test -Name 'Windows installs it, and removes it again' {

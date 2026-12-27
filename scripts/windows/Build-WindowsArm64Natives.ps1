@@ -36,13 +36,12 @@ $cargoTarget = Join-Path $env:TEMP 'omni-arm64-cargo'
 if ($LASTEXITCODE) { throw "cargo build of oxidant.dll for aarch64-pc-windows-msvc failed (exit $LASTEXITCODE)." }
 Copy-Item -LiteralPath (Join-Path $cargoTarget 'aarch64-pc-windows-msvc\release\oxidant.dll') -Destination $runtime
 
-# ORT and the plugins are loaded by name, never imported, so they seed the closure by copy.
-$ortDll = Join-Path "$env:ONNX_ROOT" 'bin\onnxruntime.dll'
-if (-not (Test-Path -LiteralPath $ortDll)) { throw "No chain ONNX Runtime at $ortDll (ONNX_ROOT='$env:ONNX_ROOT')." }
-Copy-Item -LiteralPath $ortDll -Destination $runtime
-# The chain layout checks every PE against the target, so arm64 is named before GenAI is staged and G6 runs.
+# The chain layout checks every PE against the target, so arm64 is named before the first copy and before G6 runs.
 $env:WINDOWS_TARGET_ARCH = 'arm64'
+# ORT and the plugins are loaded by name, never imported, so they seed the closure by copy.
+$null = Copy-ChainOrtBeside -OnnxRoot "$env:ONNX_ROOT" -Destination $runtime
 $null = Copy-ChainGenAiBeside -OnnxRoot "$env:ONNX_ROOT" -OnnxGenAiRoot "$env:ONNX_GENAI_ROOT" -Destination $runtime
+$null = Copy-ChainQnnBeside -Destination $runtime
 $null = Copy-CapturePlugin -Destination (Join-Path $runtime 'gstreamer-1.0') -Arch arm64
 
 $seeds = @(Get-ChildItem -LiteralPath $runtime -Filter '*.dll' -File -Recurse | ForEach-Object FullName)
@@ -61,6 +60,8 @@ if ($LASTEXITCODE) { throw "cargo build of the G6 host stub for aarch64-pc-windo
 Copy-Item -LiteralPath (Join-Path $hostCrate 'target\aarch64-pc-windows-msvc\release\omni_accelerant.exe') -Destination $proofDir
 $proof = Invoke-RunnerOrtProof -RunnerDir $proofDir
 Copy-Item -LiteralPath (Join-Path $proofDir 'ort-chain-stamp.json') -Destination $runtime
+# The proof's folder holds the NPU's texts too; copied onto an existing licenses\ it would nest.
+Remove-Item -LiteralPath (Join-Path $runtime 'licenses') -Recurse -Force
 Copy-Item -LiteralPath (Join-Path $proofDir 'licenses') -Destination $runtime -Recurse
 Remove-Item -LiteralPath $proofDir, $hostCrate -Recurse -Force
 Write-Host "G6: the chain ONNX Runtime in runtime\ is proved and stamped: $(@($proof.Stamp.sha256.Keys) -join ', ')"

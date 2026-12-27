@@ -51,10 +51,12 @@ Describe 'The Windows packages'' GStreamer' {
         $last = [array]::FindIndex($lines, [Predicate[string]] { $args[0] -like '*Copy-MsvcRuntime -Root*' })
         $script:observant = $lines[$first..$last] -join "`n"
         function Copy-ChainOrtBeside { }
+        function Copy-ChainQnnBeside([string] $Destination) { $script:npuStage = $Destination }
         function Get-ProductDllSearchPath { }
         function Copy-PeImportClosure { 'a.dll', 'b.dll' }
         function Copy-MsvcRuntime([string] $Root, [string] $Arch) { "$Root|$Arch" }
         function Invoke-ObservantStage([string] $Root, [string] $arch = 'amd64') {
+            $script:npuStage = ''
             $runtime = $Root
             $stage = Join-Path $Root 'stage'
             $plugDir = Join-Path $stage 'lib\gstreamer-1.0'
@@ -116,6 +118,9 @@ Describe 'The Windows packages'' GStreamer' {
         Get-DllName (Join-Path $stage 'lib\gstreamer-1.0') | Should -Be ((@($script:observantPlugins + 'gstvpx', 'gstd3d11', 'gstisomp4') | Sort-Object) -join ' ')
         Test-Path -LiteralPath (Join-Path $stage 'libexec\gstreamer-1.0\gst-plugin-scanner.exe') | Should -BeTrue
         $script:vcRuntime | Should -Be "$stage|arm64"
+        $script:npuStage | Should -Be $stage
+        $null = Invoke-ObservantStage (New-Runtime -Plugin ($script:observantPlugins + 'gstvpx', 'gstd3d11', 'gstisomp4'))
+        $script:npuStage | Should -Be '' -Because 'only an arm64 PC has the NPU'
     }
 
     It 'refuses <File> of the other machine for ObservANT' -ForEach @(

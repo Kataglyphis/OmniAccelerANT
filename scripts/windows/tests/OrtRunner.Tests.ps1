@@ -169,6 +169,15 @@ Describe 'WindowsOrtRunner.Common' {
         }
     }
 
+    It 'stamps the NPU plugin of an arm64 app instead of calling it a stray' {
+        $c = New-Case 'qnn-census'
+        Invoke-WithOnnxRoot $c.Root {
+            $null = Copy-ChainOrtBeside -OnnxRoot $c.Root -Destination $c.Runner
+            New-OrtTestPe -Path (Join-Path $c.Runner 'onnxruntime_providers_qnn.dll') -Text 'qnn'
+            Get-ThrowMessage { Invoke-RunnerOrtProof -RunnerDir $c.Runner } | Should -Not -Match 'STRAY'
+        }
+    }
+
     It 'refuses on a host a changed or missing stamped dnnl.dll, which no ORT-family census hashes (mutation)' {
         $c = New-Case 'dnnl-stamp'
         Add-CaseDnnl $c

@@ -159,6 +159,36 @@
    "note": "Only in Linux AMD packages, unchanged from the ANTfrastructure rocm image. Those packages also carry that image's plugin tree under licenses/onnxruntime-ep-amdgpu, with provenance.txt."
   },
   {
+   "id": "onnxruntime-qnn",
+   "name": "ONNX Runtime plugin execution provider for Qualcomm NPUs (QNN)",
+   "license": "MIT",
+   "source": "https://github.com/onnxruntime/onnxruntime-qnn",
+   "files": {
+    "windows": [
+     "onnxruntime_providers_qnn.dll"
+    ]
+   },
+   "texts": [],
+   "note": "Only in Windows arm64 packages. Those packages also carry the plugin's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime-qnn."
+  },
+  {
+   "id": "qairt",
+   "name": "Qualcomm AI Runtime (QAIRT)",
+   "license": "LicenseRef-Qualcomm-AI-Stack",
+   "source": "https://softwarecenter.qualcomm.com",
+   "files": {
+    "windows": [
+     "QnnHtp.dll",
+     "QnnHtpPrepare.dll",
+     "QnnSystem.dll",
+     "QnnHtpV73Stub.dll",
+     "QnnHtpV81Stub.dll"
+    ]
+   },
+   "texts": [],
+   "note": "Qualcomm's redistributable runtime for the NPU, not open source. Only in Windows arm64 packages, with libQnnHtpV73Skel.so, libQnnHtpV81Skel.so and their catalogs, which run on the NPU. Those packages also carry the original licence under licenses/qairt/LICENSE.pdf."
+  },
+  {
    "id": "directml",
    "files": {
     "windows": [
