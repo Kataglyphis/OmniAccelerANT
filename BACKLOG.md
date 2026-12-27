@@ -221,12 +221,13 @@ Owned elsewhere:
 - [ ] **TP-W1.11: a language model on MIGraphX** (M, ★★). MIGraphX compiles Qwen3 anew for each token, about 18 s each, so the
   agent of the Linux AMD package runs on the CPU. Left: an export whose shapes stay fixed, or a route through another engine.
   Done when the hand run's agent passes on MIGraphX.
-- [b] **TP-W2.2: model management on the board's page** (S, ★). The app downloads the lock's models with progress and a checksum
-  on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. Blocked on
-  the owner: approve "not applicable" there, as for A7 on 2026-12-08.
-- [b] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The CPU package takes DirectML when it loads, else the CPU. The
-  DirectML receipt of 2.3.0 comes from an RX 9070 XT. Left: the CPU package's own run on an NVIDIA card, an AMD card and a
-  Snapdragon. Blocked on a Snapdragon X.
+- [ ] **TP-W2.2: model management on the board's page** (M, ★). The app downloads the lock's models with progress and a checksum
+  on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. The owner
+  wants it there too (2026-12-27). Done when that page lists, downloads and deletes the board's models, and a test on
+  ObservANT's endpoints holds it.
+- [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The CPU package takes DirectML when it loads, else the CPU. The
+  DirectML receipt of 2.3.0 comes from an RX 9070 XT. On a Snapdragon X `auto` measures all three and takes the NPU
+  (2026-12-27). Left: the CPU package's own run on an NVIDIA card and an AMD card.
 - [b] **TP-W5.4: the Pi CSI camera in the app** (M, ★★). After OxidANT TP-W5.4: `libcamerasrc` and its IPA modules in
   the arm64 bundle and in `check-bundle-gst-elements.sh`. Done when the element gate requires `libcamerasrc` and a
   Pi 5 shows its camera in the app. Since 2026-12-07 the arm64 bundle copies `libcamerasrc` from the image's
@@ -449,13 +450,17 @@ The owner picked these on 2026-12-24.
 - [ ] **An apt repository** (S, ★★★). The release page is the repository, and `release.yml` signs the lists. ObservANT keeps
   its nightly updater, because apt does not put a bad release back. On 2026-12-26 a clean Ubuntu 26.04 went from 2.3.0 to
   2.4.0 through it and installed ObservANT. Left: the same on a Pi.
-- [ ] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
-  there. Done when both are listed and install.
+- [b] **Flathub** (M, ★★). Both flatpaks in the software centre of most Linux desktops. The AppStream data it asks for is
+  there. The owner does this by hand: Flathub takes no manifest and no request that an AI wrote
+  ([its rules](https://docs.flathub.org/docs/for-app-authors/requirements)). Done when both are listed and install.
 
 ## Ideas, for the owner to pick
 
 - **An NPU as a device** (L, ★★): the list already has a place for one. Snapdragon X through QNN is TP-W11.1; Intel and
   AMD Ryzen AI need a provider in the hub's ONNX Runtime first.
+- **A language model on the NPU without GenieX** (L, ★★): today it needs that server beside the app
+  ([ai-playground.md](docs/source/ai-playground.md#a-language-model-on-a-snapdragons-npu)). It takes an export for ONNX Runtime GenAI
+  on QNN.
 - **Two cameras in one ObservANT** (L, ★★): the feeding trough and the living room on one computer, sharing one model.
 
 ## Later, parked by the owner on 2026-12-24
