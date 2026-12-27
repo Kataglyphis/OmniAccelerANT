@@ -4,10 +4,7 @@ function(omni_windows_ort_device output oxidant_dir)
   if(NOT DEFINED OMNI_WINDOWS_ORT_PROVIDER OR OMNI_WINDOWS_ORT_PROVIDER STREQUAL "")
     set(OMNI_WINDOWS_ORT_PROVIDER "auto")
   endif()
-  if(NOT
-     OMNI_WINDOWS_ORT_PROVIDER
-     MATCHES
-     "^(auto|cpu|cuda|directml)$")
+  if(NOT OMNI_WINDOWS_ORT_PROVIDER MATCHES "^(auto|cpu|cuda|directml)$")
     message(FATAL_ERROR "OMNI_WINDOWS_ORT_PROVIDER must be auto, cpu, cuda, or directml")
   endif()
   if(OMNI_WINDOWS_ORT_PROVIDER MATCHES "^(cuda|directml)$")
@@ -20,10 +17,9 @@ function(omni_windows_ort_device output oxidant_dir)
     if(NOT _supported)
       message(
         FATAL_ERROR
-          "Windows GPU builds require an OxidANT pin advertising strict ${OMNI_WINDOWS_ORT_PROVIDER} selection")
+        "Windows GPU builds require an OxidANT pin advertising strict ${OMNI_WINDOWS_ORT_PROVIDER} selection"
+      )
     endif()
   endif()
-  set(${output}
-      "${OMNI_WINDOWS_ORT_PROVIDER}"
-      PARENT_SCOPE)
+  set(${output} "${OMNI_WINDOWS_ORT_PROVIDER}" PARENT_SCOPE)
 endfunction()

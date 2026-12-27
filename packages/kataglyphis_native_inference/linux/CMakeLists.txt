@@ -16,11 +16,7 @@ endif()
 set(PLUGIN_NAME "kataglyphis_native_inference_plugin")
 
 # Any new source files that you add to the plugin should be added here.
-list(
-  APPEND
-  PLUGIN_SOURCES
-  "kataglyphis_native_inference_plugin.cc"
-  "my_texture.cc")
+list(APPEND PLUGIN_SOURCES "kataglyphis_native_inference_plugin.cc" "my_texture.cc")
 
 list(APPEND PLUGIN_MODULES "my_texture.ixx")
 
@@ -33,14 +29,7 @@ set(KCI_TEXTURE_ABI_DIR "${_KCI_REPO_ROOT}/third_party/OxidANT/include")
 # Named PLUGIN_NAME, which must not change.
 add_library(${PLUGIN_NAME} SHARED ${PLUGIN_SOURCES})
 
-target_sources(
-  ${PLUGIN_NAME}
-  PUBLIC FILE_SET
-         CXX_MODULES
-         BASE_DIRS
-         ${CMAKE_CURRENT_SOURCE_DIR}
-         FILES
-         ${PLUGIN_MODULES})
+target_sources(${PLUGIN_NAME} PUBLIC FILE_SET CXX_MODULES BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR} FILES ${PLUGIN_MODULES})
 
 # PUBLIC: CMake synthesizes a target for the public module file set, and it takes the standard from here.
 target_compile_features(${PLUGIN_NAME} PUBLIC cxx_std_20)
@@ -68,13 +57,12 @@ myproject_set_project_warnings(
   ""
   ""
   ""
-  "")
+  ""
+)
 myproject_enable_hardening(kci_plugin_quality OFF FALSE)
 target_link_libraries(${PLUGIN_NAME} PRIVATE kci_plugin_quality)
 # The plugin bundles no library of its own since AccelerANTgine left it (owner D1); the Rust core ships beside it.
-set(kataglyphis_native_inference_bundled_libraries
-    ""
-    PARENT_SCOPE)
+set(kataglyphis_native_inference_bundled_libraries "" PARENT_SCOPE)
 
 # Tests
 
@@ -95,16 +83,17 @@ if(${include_${PROJECT_NAME}_tests})
     FetchContent_MakeAvailable(googletest)
 
     # The sources compiled in, as the export is too narrow; EXCLUDE_FROM_ALL, so a broken test never breaks the app build.
-    add_executable(${TEST_RUNNER} EXCLUDE_FROM_ALL test/kataglyphis_native_inference_plugin_test.cc
-                                                   ../shared/frame_store_test.cc ${PLUGIN_SOURCES})
+    add_executable(
+      ${TEST_RUNNER}
+      EXCLUDE_FROM_ALL
+      test/kataglyphis_native_inference_plugin_test.cc
+      ../shared/frame_store_test.cc
+      ${PLUGIN_SOURCES}
+    )
     target_sources(
       ${TEST_RUNNER}
-      PUBLIC FILE_SET
-             CXX_MODULES
-             BASE_DIRS
-             ${CMAKE_CURRENT_SOURCE_DIR}
-             FILES
-             ${PLUGIN_MODULES})
+      PUBLIC FILE_SET CXX_MODULES BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR} FILES ${PLUGIN_MODULES}
+    )
     target_compile_features(${TEST_RUNNER} PUBLIC cxx_std_20)
     apply_standard_settings(${TEST_RUNNER})
     target_include_directories(${TEST_RUNNER} PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -116,6 +105,5 @@ if(${include_${PROJECT_NAME}_tests})
     # PRE_TEST: listing the tests runs the binary, which belongs in ctest, not in the build.
     include(GoogleTest)
     gtest_discover_tests(${TEST_RUNNER} DISCOVERY_MODE PRE_TEST)
-
   endif() # CMake version check
 endif() # include_${PROJECT_NAME}_tests

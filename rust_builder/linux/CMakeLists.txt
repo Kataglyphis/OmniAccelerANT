@@ -7,11 +7,7 @@ project(${PROJECT_NAME} LANGUAGES CXX)
 # REALPATH: the kernel resolves the ephemeral symlink before "..", so a count from it overshoots (AGENTS.md § 4).
 get_filename_component(MANIFEST_ABS "${CMAKE_SOURCE_DIR}/../third_party/OxidANT" ABSOLUTE)
 get_filename_component(PLUGIN_LINUX_REAL "${CMAKE_CURRENT_SOURCE_DIR}" REALPATH)
-file(
-  RELATIVE_PATH
-  MANIFEST_REL
-  "${PLUGIN_LINUX_REAL}"
-  "${MANIFEST_ABS}")
+file(RELATIVE_PATH MANIFEST_REL "${PLUGIN_LINUX_REAL}" "${MANIFEST_ABS}")
 
 # A GPU package's core starts on this device and takes no other but the CPU; the CPU package's takes any.
 include("${CMAKE_CURRENT_SOURCE_DIR}/ort-device.cmake")
@@ -27,29 +23,22 @@ apply_cargokit(
   ${PROJECT_NAME}
   "${MANIFEST_REL}"
   oxidant
-  "")
+  ""
+)
 
 # ort dlopens ORT, so no ELF dependency bundles it. See docs/source/camera-native.md § Relocatable Linux bundles
 set(oxidant_extra_bundled_libraries "")
-if(DEFINED ENV{ORT_LIB_LOCATION}
-   AND NOT
-       "$ENV{ORT_LIB_LOCATION}"
-       STREQUAL
-       "")
+if(DEFINED ENV{ORT_LIB_LOCATION} AND NOT "$ENV{ORT_LIB_LOCATION}" STREQUAL "")
   set(ORT_CHAIN_LIB_DIR "$ENV{ORT_LIB_LOCATION}")
 else()
   set(ORT_CHAIN_LIB_DIR "/usr/local/lib/onnxruntime-cpu/lib")
 endif()
 unset(ONNXRUNTIME_LIB CACHE)
-find_library(
-  ONNXRUNTIME_LIB
-  NAMES onnxruntime
-  PATHS "${ORT_CHAIN_LIB_DIR}"
-  NO_DEFAULT_PATH)
+find_library(ONNXRUNTIME_LIB NAMES onnxruntime PATHS "${ORT_CHAIN_LIB_DIR}" NO_DEFAULT_PATH)
 if(NOT ONNXRUNTIME_LIB)
   message(
     FATAL_ERROR
-      "The chain-built libonnxruntime.so is not in ${ORT_CHAIN_LIB_DIR}. Build inside the family image; no other ONNX Runtime may be bundled."
+    "The chain-built libonnxruntime.so is not in ${ORT_CHAIN_LIB_DIR}. Build inside the family image; no other ONNX Runtime may be bundled."
   )
 endif()
 # The real file: install(FILES) on the distro symlink would copy a link that dangles in the bundle.
@@ -64,11 +53,7 @@ list(APPEND oxidant_extra_bundled_libraries "${_ort_staged}")
 message(STATUS "Bundling ONNX Runtime: ${ONNXRUNTIME_REAL}")
 
 # OxidANT dlopens GenAI beside liboxidant.so after loading the chain ORT; llguidance is linked into it.
-if(DEFINED ENV{ONNX_GENAI_ROOT}
-   AND NOT
-       "$ENV{ONNX_GENAI_ROOT}"
-       STREQUAL
-       "")
+if(DEFINED ENV{ONNX_GENAI_ROOT} AND NOT "$ENV{ONNX_GENAI_ROOT}" STREQUAL "")
   set(GENAI_CHAIN_LIB "$ENV{ONNX_GENAI_ROOT}/lib/libonnxruntime-genai.so")
 else()
   set(GENAI_CHAIN_LIB "/usr/local/lib/onnxruntime-genai/lib/libonnxruntime-genai.so")
@@ -97,6 +82,4 @@ foreach(_ort_source IN LISTS _ort_modules)
 endforeach()
 
 # Absolute paths of the libraries bundled with the plugin.
-set(oxidant_bundled_libraries
-    "${${PROJECT_NAME}_cargokit_lib}" ${oxidant_extra_bundled_libraries}
-    PARENT_SCOPE)
+set(oxidant_bundled_libraries "${${PROJECT_NAME}_cargokit_lib}" ${oxidant_extra_bundled_libraries} PARENT_SCOPE)
