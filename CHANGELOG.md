@@ -8,7 +8,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-27 — the NPU of a Snapdragon
 
 - The Windows arm64 packages of the app and of ObservANT run the detector on a Snapdragon's NPU: device `qnn`. On a Snapdragon X
-  one picture takes 22 ms there, against 165 ms on the CPU and 54 ms on DirectML. `auto` finds the fastest by itself.
+  one picture takes 22 ms there, against 34 ms on the CPU and 55 ms on DirectML. `auto` finds the fastest by itself.
 - The arm64 app now carries its own `DirectML.dll`. It had relied on the copy in Windows.
 
 ### 2026-12-27 — all four GPU packages pass with the agent

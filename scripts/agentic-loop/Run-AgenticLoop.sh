@@ -26,7 +26,7 @@ _agentic_template_usage() {
 #   --max-iterations N   Override max iterations (0 = unlimited)
 #   --skip-build         Skip the build phase
 #   --skip-tests         Skip the test phase
-#   --skip-quality       Skip clang-tidy / cmake-format
+#   --skip-quality       Skip clang-tidy / gersemi
 #   --planner-only       Run the planner once and exit
 #   --executor-only      Drain the current queue and exit
 #   --help               Show this help

@@ -38,7 +38,8 @@ void main() {
   test('a page without the core asks for no device', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     await loadRustCore(() async => throw StateError('none'), optional: true);
-    await loadBootData();
+    // The question comes before the settings, which a browser test has no server for.
+    loadBootData().ignore();
     expect(core.asked, 0);
   });
 }
