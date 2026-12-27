@@ -1,31 +1,50 @@
 #!/usr/bin/env bash
-# publish-lane-badges.sh writes shields' endpoint JSON per lane, keeps a skipped lane's last result and refuses an unknown lane or result (TP-W10.7). See docs/source/ci-lanes.md#workflows
+# The hub owns endpoint bytes; this pins OmniAccelerANT's labels and reusable-workflow wiring.
 set -euo pipefail
 
-here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-publish="${here}/../ci/publish-lane-badges.sh"
-work="$(mktemp -d)"
-trap 'rm -rf "${work}"' EXIT
-
-bash "${publish}" "${work}" web=success linux-arm64=failure gpu-win=skipped
-python3 -I - "${work}/badges" <<'PY'
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+python3 -I - "${root}" <<'PY'
 import json
-import pathlib
 import sys
+from pathlib import Path
 
-badges = pathlib.Path(sys.argv[1])
-web = json.loads((badges / "web.json").read_text(encoding="utf-8"))
-assert web["schemaVersion"] == 1 and web["label"] == "Web", web
-assert web["message"].startswith("passed ") and web["color"] == "brightgreen", web
-failed = json.loads((badges / "linux-arm64.json").read_text(encoding="utf-8"))
-assert failed["message"].startswith("failed ") and failed["color"] == "red", failed
-assert not (badges / "gpu-win.json").exists(), "a lane that was skipped gets no file"
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / "third_party/ANTfrastructure/linux/scripts"))
+import verify_workflow_conventions as V
+
+expected = {
+    "linux-arm64": "Linux arm64",
+    "windows-x64": "Windows x64",
+    "windows-arm64": "Windows arm64",
+    "android": "Android",
+    "web": "Web",
+    "gpu-lin": "Linux GPU",
+    "gpu-win": "Windows GPU",
+}
+workflow_path = root / ".github/workflows/on-request.yml"
+workflow = V.load_yaml(workflow_path)
+badges = V.value(V.value(workflow, "jobs"), "badges")
+assert V.value(badges, "uses") == "Kataglyphis/ANTfrastructure/.github/workflows/publish-lane-badges.yml@develop"
+assert V.value(badges, "needs") == ["request", *expected]
+assert V.value(badges, "if") == "${{ always() && needs.request.result == 'success' }}"
+assert V.value(badges, "runs-on") is None
+assert V.value(badges, "steps") is None
+permissions = V.value(badges, "permissions")
+assert set(permissions) == {"contents"}
+assert V.value(permissions, "contents") == "write"
+inputs = V.value(badges, "with")
+assert V.value(inputs, "results") == "${{ toJSON(needs) }}"
+lines = workflow_path.read_text(encoding="utf-8").splitlines()
+start = lines.index("      labels: |") + 1
+end = next(i for i in range(start, len(lines)) if lines[i].startswith("      results:"))
+labels = json.loads("\n".join(lines[start:end]))
+assert labels == expected, labels
+manifest = json.loads((root / ".github/readme-badges.json").read_text(encoding="utf-8"))
+endpoints = {
+    entry["url"].rsplit("/", 1)[-1][:-5]: entry["label"]
+    for entry in manifest["endpoints"]
+}
+assert endpoints == expected, endpoints
 PY
 
-printf '{"kept": true}\n' > "${work}/badges/gpu-win.json"
-bash "${publish}" "${work}" gpu-win=skipped
-grep -q '"kept": true' "${work}/badges/gpu-win.json" || { echo "FAIL: a skipped lane lost its last result" >&2; exit 1; }
-
-if bash "${publish}" "${work}" nope=success 2>/dev/null; then echo "FAIL: an unknown lane was written" >&2; exit 1; fi
-if bash "${publish}" "${work}" web=weird 2>/dev/null; then echo "FAIL: an unknown result was written" >&2; exit 1; fi
-echo "OK: lane badges written, a skipped lane kept, unknown lanes and results refused"
+echo "OK: seven lane labels and the reusable badge workflow match the README endpoints"
