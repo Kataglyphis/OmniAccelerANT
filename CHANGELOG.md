@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-29 — a release is built once
+
+- `release.yml` with `candidate=true` builds a release on `develop` and keeps its files. `main` then publishes them for
+  exactly that commit and builds nothing again ([release steps](docs/source/project-operations.md#release-hygiene)).
+
 ### 2026-12-28 — capability-driven quality reports
 
 - The ANTfrastructure pin moves to `7e87d09b3` and the report caller selects `quality-report-mode: auto` for declared

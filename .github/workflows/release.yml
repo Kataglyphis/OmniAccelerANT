@@ -1,4 +1,4 @@
-# Every push to main is a release: every lane once more on that commit, then v<version> only when all are green (third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
+# Every push to main is a release: the files that a candidate run on develop finished for this commit, or else every lane, then v<version> (docs/source/project-operations.md § Release Hygiene).
 name: Release · every lane, then v<version>
 
 on:
@@ -9,6 +9,10 @@ on:
     inputs:
       dry-run:
         description: Run every lane and collect the release files on this branch, but tag and publish nothing
+        type: boolean
+        default: false
+      candidate:
+        description: On develop, finish the release and keep its files; main then publishes them without building again
         type: boolean
         default: false
 
@@ -22,7 +26,7 @@ concurrency:
 jobs:
   # A minute, so a merge without a new version stops before an hour of lanes; elsewhere only a dry run runs.
   version:
-    if: github.ref == 'refs/heads/main' || inputs.dry-run
+    if: github.ref == 'refs/heads/main' || inputs.dry-run || inputs.candidate
     # The grant covers the publish job of the same file; the check job itself takes contents: read.
     permissions:
       contents: write
@@ -32,10 +36,25 @@ jobs:
       name: OmniAccelerANT
       version-file: pubspec.yaml
       dry-run: ${{ inputs.dry-run == true }}
+      candidate: ${{ inputs.candidate == true }}
+
+  # On main, publishes a finished candidate of this commit; run then names it, and nothing below builds.
+  finished:
+    needs: version
+    permissions:
+      contents: write
+      actions: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/release-finished.yml@develop
+    with:
+      name: OmniAccelerANT
+      version-file: pubspec.yaml
+      # Else a dry run on main would publish the candidate.
+      dry-run: ${{ inputs.dry-run == true }}
 
   # The same lanes on-request.yml calls, plus linux-x64; each grants what its lane's jobs ask for.
   linux-x64:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       actions: write
@@ -43,7 +62,8 @@ jobs:
     secrets: inherit
 
   linux-arm64:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       actions: write
@@ -51,7 +71,8 @@ jobs:
     secrets: inherit
 
   windows-x64:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       security-events: write
@@ -61,14 +82,16 @@ jobs:
     secrets: inherit
 
   windows-arm64:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
     uses: ./.github/workflows/windows-arm64.yml
     secrets: inherit
 
   android:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       actions: write
@@ -78,7 +101,8 @@ jobs:
     secrets: inherit
 
   web:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       actions: write
@@ -86,7 +110,8 @@ jobs:
     secrets: inherit
 
   gpu-lin:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       packages: read
@@ -95,7 +120,8 @@ jobs:
     secrets: inherit
 
   gpu-win:
-    needs: version
+    needs: finished
+    if: needs.finished.outputs.run == ''
     permissions:
       contents: read
       packages: read
@@ -149,6 +175,16 @@ jobs:
         with:
           pattern: omni-accelerant-gpu-*-linux-x64
           path: ${{ runner.temp }}/debs
+      # The scripts refuse a missing key on main only, and main publishes these files as they are.
+      - name: A candidate has the release's signing keys
+        if: inputs.candidate
+        env:
+          APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
+          WINDOWS_SIGNING_PFX_BASE64: ${{ secrets.WINDOWS_SIGNING_PFX_BASE64 }}
+        run: |
+          for key in APT_SIGNING_KEY WINDOWS_SIGNING_PFX_BASE64; do
+            [ -n "${!key}" ] || { echo "::error::${key} is empty, so these files are not a release's"; exit 1; }
+          done
       - name: Write and sign the lists
         env:
           APT_SIGNING_KEY: ${{ secrets.APT_SIGNING_KEY }}
@@ -182,6 +218,7 @@ jobs:
       name: OmniAccelerANT
       version-file: pubspec.yaml
       dry-run: ${{ inputs.dry-run == true }}
+      candidate: ${{ inputs.candidate == true }}
       # Every lane's uploads: the app for each platform and the ObservANT packages the cameras update from.
       collect: |
         --include omni-accelerant-gpu-*/*
@@ -253,8 +290,10 @@ jobs:
 
   # After the release, because winget downloads the published MSIs; a failure here takes nothing back.
   winget:
-    needs: release
-    if: ${{ !inputs.dry-run }}
+    needs: [release, finished]
+    if: >-
+      ${{ !cancelled() && !inputs.dry-run && !inputs.candidate && needs.finished.result == 'success'
+      && (needs.release.result == 'success' || needs.finished.outputs.run != '') }}
     permissions:
       contents: read
     uses: ./.github/workflows/winget.yml

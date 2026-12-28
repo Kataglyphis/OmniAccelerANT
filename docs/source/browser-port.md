@@ -319,7 +319,7 @@ The docs site is Apache, filled over FTP, and allows `.htaccess` with `Header` a
 built and uploaded in this repo's docs job, as BeschleunigerBallett publishes its `/webgpu-demo`
 ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#proving-a-webgpu-page)).
 It publishes on a push to main once every other run of the commit is green and the web lane's
-`web / Flutter web build`, which runs the browser suites, passed at that commit; `release.yml` runs it. Without
+`web / Flutter web build`, which runs the browser suites, passed at that commit; a release candidate runs it. Without
 it the site and `/app/` stay as they were (hub `await-green-jobs`). The docs start page links it with a
 picture or a short video.
 

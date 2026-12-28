@@ -162,6 +162,10 @@ what the owner's goal still lacks.
   about 2.5 MB: ANThology's `pubspec.yaml` declares `assets/documents/blog/`, `assets/images/aiBlog/` and the posts' three
   title pictures in `assets/images/` for each app that depends on it, and the website reads them there. Done when the
   app's asset list holds no post file and the website still shows its posts.
+- [ ] **`main` still builds the docs site and `/app/` again** (M, ★★). The release takes the candidate's files, but `docs.yml` builds
+  site and web app once more, and `/app/` stayed at 2.3.0 through 2.4.0 and 2.5.0: a page test timed out once, and once
+  another run of the commit was cancelled. Nobody noticed. Done when `main` publishes the site that the candidate built and a
+  failed publication is reported.
 - [ ] **The README's picture shows the old navigation** (S, ★★). `images/web-app.png` still has *AI* and *Blog* on the
   rail and *Images* beside the chat. Retake it from the built web app with `scripts/linux/web-app-screenshot.js`
   (`docs/source/browser-port.md` § *Hosting*). Done when the picture shows *Camera* with *Live* and *Photo*.

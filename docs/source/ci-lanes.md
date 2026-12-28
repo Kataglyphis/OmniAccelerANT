@@ -19,7 +19,7 @@ CI runs in the family's three tiers
   package check, `ort-license-mutations.yml`, `code-quality-report.yml`, the full docs site and
   `windows-x64.yml`. The first two keep push and pull request triggers on `main` and `develop`, where
   their job skips, because the hub's consumer-lanes gate still asks for them. Its `Nightly verdict` job grades the night.
-- **Tier 3**, every push to `main`: `release.yml` runs every lane, `docs.yml` publishes the site, and
+- **Tier 3**, every push to `main`: `release.yml` publishes the candidate or runs every lane, `docs.yml` publishes the site, and
   `codeql.yml` scans. CodeQL also runs on Sundays at 03:41 UTC.
 
 A change to Windows-, arm64-, Android- or
@@ -44,7 +44,7 @@ debugger.
 | `windows-x64.yml`, `windows-arm64.yml` | The Windows lanes ([below](#the-windows-x64-lane)) |
 | `android.yml`, `web.yml` | The Android and web lanes; `web.yml` also runs the ObservANT package jobs |
 | `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for; every lane on Saturdays |
-| `release.yml` | Every push to `main`; its `gpu-promote` job releases a GPU package only with the newest hand receipt |
+| `release.yml` | By hand on `develop`: a release candidate. Every push to `main`: publishes it, or builds without one. Its `gpu-promote` job releases a GPU package only with the newest hand receipt |
 | `winget.yml` | From `release.yml`: the winget manifests, and their pull requests once the owner switches them on; a pull request that touches it only validates |
 | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | Build unverified GPU candidates (NVIDIA and AMD x64; none for Linux arm64 NVIDIA), on request and from `release.yml` |
 | `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |
