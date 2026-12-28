@@ -154,6 +154,22 @@ what the owner's goal still lacks.
   request. Waiting for the owner: one run in a real browser against a real endpoint with CORS. Done when its answer
   appears word by word and Stop ends it.
 
+## Open — navigation (owner, 2026-12-28)
+
+- [ ] **The Blog tab goes, *About me* links to the blog** (S, ★★★). The blog lives on jonasheinle.de
+  (jotrockenmitlocken), and all three posts of `assets/settings/blog_settings.json` are there too. *About me* gets a link to
+  `https://jonasheinle.de/#/landingPage`, its list of posts. Out go the rail's `/landingPage`, the post pages, their
+  entries in the command palette, `BlockOverviewPage` and the posts' assets. `check-web-browser.sh`,
+  `test-app-page-routes.sh` and `app_layout_test.dart` name them. `webrtcSettings` hangs on the blog's attributes and
+  needs a new home. Done when no target shows or serves a blog page, an old `/landingPage` or `/aiBlog` address leads
+  to *About me*, and a test finds the link there.
+- [b] **Names and groups a visitor understands for *Stream* and *AI*** (M, ★★★). The owner likes what the pages do, not how
+  they are named and sorted. Finding objects stands in two places: live under *Stream*, on a photo under *AI*. On the
+  web *Camera* beside *Stream* holds ObservANT's settings, and on the public site the same word is the live picture.
+  Proposed: one page per intent. *Camera* holds live, photo and settings; *Assistant* holds chat, agent, dictation and
+  later the questions about the user's own files; *Devices* and *About me* stay. Old addresses keep working. Smaller
+  choice: new names only. Blocked on the owner's choice.
+
 ## Open — target parity (owner plan 2026-11-30)
 
 Goal: the same feature IDs (camera C1-C10, agentic LLM A1-A8, frontend F1-F8) on every target, each proven by a
