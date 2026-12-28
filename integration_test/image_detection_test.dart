@@ -11,6 +11,7 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_
 import 'package:omni_accelerant/main.dart';
 
 import 'support/rust_lib.dart';
+import '../test/support/fake_update_check.dart';
 
 /// OxidANT's photo; the Linux lane passes it as a define, Windows drives the container's build on the host through its environment.
 final String _photo = () {
@@ -39,7 +40,10 @@ void main() {
       picked: (name: 'two_cats.jpg', bytes: File(_photo).readAsBytesSync()),
     );
     await tester.pumpWidget(
-      FileActionsScope(actions: files, child: const App()),
+      FileActionsScope(
+        actions: files,
+        child: App(updateCheck: fakeUpdateCheck()),
+      ),
     );
     await tester.pumpAndSettle();
 

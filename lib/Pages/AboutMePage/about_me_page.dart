@@ -21,10 +21,12 @@ class AboutMePage extends StatelessWidget {
     super.key,
     required this.appAttributes,
     required this.footer,
+    required this.check,
   });
 
   final AppAttributes appAttributes;
   final Footer footer;
+  final UpdateCheck check;
 
   @override
   Widget build(BuildContext context) {
@@ -34,7 +36,7 @@ class AboutMePage extends StatelessWidget {
       footer: footer,
       links: const <Widget>[BlogLink()],
       facts: <Widget>[
-        if (!kIsWeb) VersionSection(check: UpdateCheck.instance),
+        if (!kIsWeb) VersionSection(check: check),
         SkillTable(
           aboutMeFile: user.aboutMeFileFor(Localizations.localeOf(context)),
           userSettings: user,

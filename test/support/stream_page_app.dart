@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/main.dart';
 
+import 'fake_update_check.dart';
+
 /// Boots the app on its start page, the Live page, with [plugin] answering the native plugin's channel.
 Future<void> pumpStreamPageApp(
   WidgetTester tester,
@@ -23,7 +25,7 @@ Future<void> pumpStreamPageApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.runAsync(() async {
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(App(updateCheck: fakeUpdateCheck()));
     // The bootstrap reads its settings off the asset bundle, which is real I/O.
     await Future<void>.delayed(const Duration(seconds: 1));
   });

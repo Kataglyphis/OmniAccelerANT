@@ -169,15 +169,14 @@ Future<void> main([List<String> args = const <String>[]]) async {
     browserCamera: browserDetectionSettings,
     device: WebcamControl.instance.chosenDevice,
   );
-  saved.followUpdateCheck(UpdateCheck.instance.enabled);
   registerFallbackFontLicenses();
   registerThirdPartyLicenses();
   runApp(App(saved: saved));
 }
 
 /// OmniAccelerANT's binding of the shared [KataglyphisAppShell].
-class App extends StatelessWidget {
-  const App({super.key, this.saved, this.target});
+class App extends StatefulWidget {
+  const App({super.key, this.saved, this.target, this.updateCheck});
 
   /// The settings kept between runs; tests start without, from the defaults, and save nothing.
   final SavedSettingsController? saved;
@@ -185,11 +184,54 @@ class App extends StatelessWidget {
   /// The pages' target; tests set it, a build is [currentAppTarget].
   final AppTarget? target;
 
+  /// The update checker; tests inject a fake fetcher through it.
+  final UpdateCheck? updateCheck;
+
+  @override
+  State<App> createState() => _AppState();
+}
+
+class _AppState extends State<App> {
+  VoidCallback? _stopFollowingUpdateCheck;
+
+  UpdateCheck get _check => widget.updateCheck ?? UpdateCheck.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _followUpdateCheck();
+  }
+
+  @override
+  void didUpdateWidget(covariant App oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.saved, widget.saved) ||
+        !identical(oldWidget.updateCheck, widget.updateCheck)) {
+      _followUpdateCheck();
+    }
+  }
+
+  void _followUpdateCheck() {
+    _stopFollowingUpdateCheck?.call();
+    _stopFollowingUpdateCheck = widget.saved?.followUpdateCheck(_check.enabled);
+  }
+
+  @override
+  void dispose() {
+    _stopFollowingUpdateCheck?.call();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
+    final SavedSettingsController? saved = widget.saved;
+    final AppTarget? target = widget.target;
+    final UpdateCheck check = _check;
     final SavedSettings? kept = saved?.settings;
     final int? seed = kept?.colorSeed;
     return KataglyphisAppShell<OmniBootstrapData>(
+      // Only a replaced checker rebuilds the shell; theme, language and layout changes retain its router.
+      key: ValueKey<UpdateCheck>(check),
       loadBootstrapData: loadBootData,
       themeBuilder: kataglyphisTheme,
       overlayBuilder: (context, child, router) => CommandPalette(
@@ -226,7 +268,10 @@ class App extends StatelessWidget {
               target: target ?? currentAppTarget,
             ),
           ),
-          routesCreator: OmniRoutes(webrtcSettings: webrtcSettings),
+          routesCreator: OmniRoutes(
+            webrtcSettings: webrtcSettings,
+            updateCheck: check,
+          ),
         );
       },
     );

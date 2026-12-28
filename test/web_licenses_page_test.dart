@@ -13,14 +13,18 @@ import 'package:anthology/constants.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:anthology/material_compatibility.dart';
 import 'package:anthology/user_settings.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AboutMePage/about_me_page.dart';
+import 'package:omni_accelerant/Pages/AboutMePage/version_section.dart';
 import 'package:omni_accelerant/Pages/WebLicensesPage/web_licenses_page.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/Routing/omni_router.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
+import 'package:omni_accelerant/src/updates/update_check.dart';
 import 'package:omni_accelerant/web_license_inventory.dart';
 import 'package:omni_accelerant/app_target.dart';
 
@@ -42,6 +46,40 @@ class _MapBundle extends CachingAssetBundle {
       throw FlutterError('Unable to load asset: "$key".');
     }
     return ByteData.sublistView(utf8.encode(text));
+  }
+}
+
+/// The portrait and skills JSON About needs, without a platform asset server.
+class _AboutBundle extends CachingAssetBundle {
+  static final ByteData _emptyManifest = const StandardMessageCodec()
+      .encodeMessage(<Object?, Object?>{})!;
+  static const Set<String> _images = <String>{
+    'me.jpg',
+    'packages/anthology/assets/images/Pages/AboutMe/paypal.jpg',
+    'packages/anthology/assets/images/Pages/AboutMe/Coffee-removebg.png',
+  };
+
+  @override
+  Future<ByteData> load(String key) async {
+    if (key == 'AssetManifest.bin') return _emptyManifest;
+    if (key == 'AssetManifest.bin.json') {
+      final bytes = _emptyManifest.buffer.asUint8List(
+        _emptyManifest.offsetInBytes,
+        _emptyManifest.lengthInBytes,
+      );
+      return ByteData.sublistView(utf8.encode(jsonEncode(base64Encode(bytes))));
+    }
+    if (_images.contains(key)) {
+      return ByteData.sublistView(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=',
+        ),
+      );
+    }
+    if (key == 'about_en.md' || key == 'about_de.md') {
+      return ByteData.sublistView(utf8.encode('{}'));
+    }
+    throw FlutterError('Unable to load asset: "$key".');
   }
 }
 
@@ -196,8 +234,58 @@ WebRTCSettings _webrtcSettings() =>
       'android': <String, int>{'width': 320, 'height': 240, 'fps': 15},
     });
 
+UpdateCheck _updateCheck() =>
+    UpdateCheck(latestRelease: (Uri page, Duration timeout) async => null);
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  testWidgets('About asks about releases only in a native build', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1280, 2000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final AppAttributes appAttributes = _appAttributes();
+    int asked = 0;
+    final UpdateCheck check = UpdateCheck(
+      latestRelease: (Uri page, Duration timeout) async {
+        asked++;
+        return null;
+      },
+    );
+    await tester.runAsync(() async {
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: anthologyMaterialBuilder,
+          localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...anthologyLocalizationsDelegates,
+            AnthologyLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: DefaultAssetBundle(
+            bundle: _AboutBundle(),
+            child: Scaffold(
+              body: AboutMePage(
+                appAttributes: appAttributes,
+                footer: Footer(
+                  footerPagesConfigs: const [],
+                  userSettings: appAttributes.userSettings,
+                  footerConfig: appAttributes.footerConfig,
+                ),
+                check: check,
+              ),
+            ),
+          ),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await tester.pump();
+    expect(find.byType(VersionSection), kIsWeb ? findsNothing : findsOneWidget);
+    expect(asked, kIsWeb ? 0 : 1);
+  });
 
   testWidgets('English: groups, counts and a text loaded on opening', (
     tester,
@@ -297,6 +385,7 @@ void main() {
     Widget licencesPage(bool web) {
       final OmniRoutes routes = OmniRoutes(
         webrtcSettings: webrtcSettings,
+        updateCheck: _updateCheck(),
         webLicenses: web,
       );
       return routes
@@ -312,7 +401,10 @@ void main() {
   });
 
   test('every routed page fades in and rises when it is opened', () {
-    final OmniRoutes routes = OmniRoutes(webrtcSettings: _webrtcSettings());
+    final OmniRoutes routes = OmniRoutes(
+      webrtcSettings: _webrtcSettings(),
+      updateCheck: _updateCheck(),
+    );
     expect(
       routes
           .getAllPagesWithConfigs(_appAttributes(target: AppTarget.web))

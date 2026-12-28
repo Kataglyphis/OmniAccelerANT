@@ -14,6 +14,8 @@ import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 import 'package:omni_accelerant/src/storage/text_store_io.dart';
 
+import 'support/fake_update_check.dart';
+
 /// A store whose writes always fail, as a read-only disk's would.
 class _ReadOnly extends FileTextStore {
   _ReadOnly(Directory dir) : super(() async => dir, 'app_settings.json');
@@ -62,9 +64,16 @@ void main() {
       colorSeed: 2,
       languageCode: 'de',
       webcam: SavedDetection(threshold: 0.5, classes: <int>[0, 15]),
+      checkForVersions: false,
     );
     final Map<String, Object?> json = settings.toJson();
-    expect(json.keys, <String>['lightMode', 'colorSeed', 'language', 'webcam']);
+    expect(json.keys, <String>[
+      'lightMode',
+      'colorSeed',
+      'language',
+      'webcam',
+      'checkForVersions',
+    ]);
     final SavedSettings back = SavedSettings.fromJson(
       jsonDecode(jsonEncode(json)) as Map<String, Object?>,
     );
@@ -72,6 +81,7 @@ void main() {
     expect((back.colorSeed, back.languageCode), (2, 'de'));
     expect(back.webcam!.classes, <int>[0, 15]);
     expect(back.browserCamera, isNull);
+    expect(back.checkForVersions, isFalse);
     expect(const SavedSettings().themeMode, isNull);
   });
 
@@ -84,11 +94,17 @@ void main() {
         'threshold': 0.3,
         'classes': <Object?>['x'],
       },
+      'checkForVersions': 'yes',
     });
     expect(settings.lightMode, isNull);
     expect(settings.colorSeed, isNull);
     expect(settings.languageCode, 'en');
     expect(settings.webcam, isNull);
+    expect(settings.checkForVersions, isNull);
+    expect(
+      SavedSettings.fromJson(<String, Object?>{}).checkForVersions,
+      isNull,
+    );
   });
 
   test('the chosen device survives a restart', () async {
@@ -195,7 +211,7 @@ void main() {
     final SavedSettingsController first = await SavedSettingsController.load(
       memory,
     );
-    await tester.pumpWidget(App(saved: first));
+    await tester.pumpWidget(App(saved: first, updateCheck: fakeUpdateCheck()));
     await _settle(tester);
     expect(_materialApp(tester).themeMode, ThemeMode.system);
     final MaterialApp before = _materialApp(tester);
@@ -221,7 +237,9 @@ void main() {
     final SavedSettingsController second = await SavedSettingsController.load(
       memory,
     );
-    await tester.pumpWidget(App(key: UniqueKey(), saved: second));
+    await tester.pumpWidget(
+      App(key: UniqueKey(), saved: second, updateCheck: fakeUpdateCheck()),
+    );
     await _settle(tester);
     expect(_materialApp(tester).themeMode, ThemeMode.light);
     expect(_materialApp(tester).locale, other);

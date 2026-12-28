@@ -13,6 +13,7 @@ import 'package:anthology/Pages/stateful_branch_info_provider.dart';
 import 'package:anthology/Widgets/Motion/page_entrance.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
+import 'package:omni_accelerant/src/updates/update_check.dart';
 
 /// The addresses of the blog, which now stands on jonasheinle.de alone; links to them still arrive here.
 const Set<String> formerBlogRoutes = <String>{
@@ -28,10 +29,17 @@ class OmniRoutes extends RoutesCreator {
   /// What the live camera page starts its stream with.
   final WebRTCSettings webrtcSettings;
 
+  /// What *About me* asks for a newer release.
+  final UpdateCheck updateCheck;
+
   /// Whether the licences route lists the web build's inventory instead of the native registry.
   final bool webLicenses;
 
-  OmniRoutes({required this.webrtcSettings, this.webLicenses = kIsWeb});
+  OmniRoutes({
+    required this.webrtcSettings,
+    required this.updateCheck,
+    this.webLicenses = kIsWeb,
+  });
 
   /// On the web the licences route shows what `/app/` ships; the registry's native entries do not apply there.
   @override
@@ -105,16 +113,17 @@ class OmniRoutes extends RoutesCreator {
     AppAttributes appAttributes,
   ) {
     final OmniScreenConfigurations screens = _screens(appAttributes);
+    final AppPageServices services = (
+      webrtcSettings: webrtcSettings,
+      updateCheck: updateCheck,
+    );
     final List<(Widget, StatefulBranchInfoProvider)> pages = [
       // The rail's first: the shell takes a page's place in this list for its place on the rail.
       for (final AppPage page in <AppPage>[
         ...screens.getNavRailPagesConfig(),
         ...screens.getSubPagesConfig(),
       ])
-        (
-          page.build(getFooter(appAttributes), appAttributes, webrtcSettings),
-          page,
-        ),
+        (page.build(getFooter(appAttributes), appAttributes, services), page),
       ...footerPagesWithConfigs(appAttributes),
       ...errorPagesWithConfigs(appAttributes),
     ];

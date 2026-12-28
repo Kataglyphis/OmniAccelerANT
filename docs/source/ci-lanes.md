@@ -26,8 +26,9 @@ A change to Windows-, arm64-, Android- or
 web-only code asks for its lane in its commit message: `[ci windows]`, `[ci arm64]`, `[ci android]`,
 `[ci web]` or `[ci all]`. `on-request.yml` reads that token and starts the lanes. Every Saturday at 05:41 UTC
 it runs all of them unasked, so none breaks unseen until the release.
-Its `badges` job then writes each lane's last result to `badges/<lane>.json` on the `gh-pages` branch, where the
-README's lane badges read it. Only develop's runs write it (`scripts/linux/ci/publish-lane-badges.sh`).
+Its `badges` job passes the seven results and README labels to the hub's
+[lane-badge publisher](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/lane-badges.md);
+`scripts/linux/tests/test-lane-badges.sh` pins that local contract.
 
 `main` moves only by the owner's fast-forward, and every push to it is a release (`release.yml`).
 This repo's release steps: [Release Hygiene](project-operations.md#release-hygiene).
@@ -146,7 +147,7 @@ reaches 0.
 `logs/code-quality/measurements.json` and `queue.md`. `--compare <file>` or
 `--compare previous-develop` grades it: exit 0 is ok, 1 regressed, 2 incomplete.
 `quality-report.toml` declares this repo's lane outputs and metrics; the format is the hub's
-`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
+`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI with `quality-report-mode: auto`, grading declared remote artifact rows. The caller follows the hub workflow at `@develop`. Hosted use needs a hub `develop` with the mode and capability probe.
 
 A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before new feature work.
 

@@ -20,12 +20,19 @@ import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
+import 'package:omni_accelerant/src/updates/update_check.dart';
 
-/// Builds one page from the shared footer, the app's attributes and the live camera's settings.
+/// What single pages need beside the attributes: the live camera's settings, and the update checker of *About me*.
+typedef AppPageServices = ({
+  WebRTCSettings webrtcSettings,
+  UpdateCheck updateCheck,
+});
+
+/// Builds one page from the shared footer, the app's attributes and the [AppPageServices].
 typedef AppPageBuilder = Widget Function(
   Footer footer,
   AppAttributes appAttributes,
-  WebRTCSettings webrtcSettings,
+  AppPageServices services,
 );
 
 /// One page: its route, its entry on the rail or the one it belongs to, and its widget.
@@ -106,8 +113,11 @@ final List<AppPage> appPages = <AppPage>[
       AppTarget.board,
       AppTarget.mobile,
     },
-    build: (footer, app, webrtc) =>
-        StreamPage(footer: footer, appAttributes: app, webrtcSettings: webrtc),
+    build: (footer, app, services) => StreamPage(
+      footer: footer,
+      appAttributes: app,
+      webrtcSettings: services.webrtcSettings,
+    ),
   ),
   // The same address on the public site, where no ObservANT streams: the visitor's own camera.
   AppPage(
@@ -167,7 +177,11 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.person_outlined,
     selectedIcon: Icons.person,
     label: (l10n) => l10n.aboutme,
-    build: (footer, app, _) => AboutMePage(footer: footer, appAttributes: app),
+    build: (footer, app, services) => AboutMePage(
+      footer: footer,
+      appAttributes: app,
+      check: services.updateCheck,
+    ),
   ),
   AppPage(
     route: '/imageDetection',

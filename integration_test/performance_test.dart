@@ -17,6 +17,7 @@ import 'package:omni_accelerant/main.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 import 'support/rust_lib.dart';
+import '../test/support/fake_update_check.dart';
 
 /// An answer with what the chat renders as Markdown: a heading, a list, code and a table.
 const String _answer = """
@@ -86,7 +87,7 @@ void main() {
       page.route: page.icon,
   };
   registerPerformanceTests(
-    app: () => const App(),
+    app: () => App(updateCheck: fakeUpdateCheck()),
     tabs: <IconData>[
       for (final String route in <String>[
         '/aboutMe',

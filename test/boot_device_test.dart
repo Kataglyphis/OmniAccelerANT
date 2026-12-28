@@ -7,6 +7,8 @@ import 'package:omni_accelerant/main.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
+import 'support/fake_update_check.dart';
+
 const String _refusal =
     "KATAGLYPHIS_ORT_DEVICE='dnnl' is not in this package; it takes cuda, cpu and auto";
 
@@ -29,7 +31,7 @@ void main() {
     WidgetTester tester,
   ) async {
     await loadRustCore(() async {}, optional: false);
-    await tester.pumpWidget(const App());
+    await tester.pumpWidget(App(updateCheck: fakeUpdateCheck()));
     await tester.pumpAndSettle();
     expect(find.text(_refusal), findsOneWidget);
     expect(find.byType(Router<Object>), findsNothing);

@@ -8,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/main.dart';
+import 'package:omni_accelerant/settings/saved_settings.dart';
+import 'package:omni_accelerant/src/updates/update_check.dart';
 
+import 'fake_update_check.dart';
 import 'page_checks.dart';
 
 export 'page_checks.dart';
@@ -24,13 +27,16 @@ Future<void> settleApp(
   }
 }
 
-/// The app of [target] in a window of [size], opened at the address [at] as a link from outside does.
+/// The app of [target] in a window of [size], opened at the address [at] as a link from outside does. Its update checker
+/// asks no network.
 Future<GoRouter> startApp(
   WidgetTester tester,
   AppTarget target, {
   Size size = const Size(1100, 900),
   String at = '/',
   Locale locale = const Locale('en'),
+  SavedSettingsController? saved,
+  UpdateCheck? updateCheck,
 }) async {
   await tester.runAsync(loadAnthologyFonts);
   tester.view
@@ -44,7 +50,13 @@ Future<GoRouter> startApp(
   // A file read under an earlier test's clock never arrives in this one.
   rootBundle.clear();
   await tester.runAsync(() async {
-    await tester.pumpWidget(App(target: target));
+    await tester.pumpWidget(
+      App(
+        target: target,
+        saved: saved,
+        updateCheck: updateCheck ?? fakeUpdateCheck(),
+      ),
+    );
     // The settings load off the disk, which only real time lets finish.
     for (int i = 0; i < 250 && find.byType(AppBar).evaluate().isEmpty; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 20));
