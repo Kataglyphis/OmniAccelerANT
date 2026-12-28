@@ -13,6 +13,9 @@ case "${1:-}" in
   *) echo "usage: omni-observant-update [--user]" >&2; exit 2 ;;
 esac
 
+# dpkg's word for the package: installed, or half-configured after a postinst that failed.
+deb_state() { dpkg-query -W -f='${db:Status-Status}' "${package}" 2>/dev/null || true; }
+
 if ! command -v curl >/dev/null; then
   echo "omni-observant-update needs curl" >&2
   exit 1
@@ -24,7 +27,11 @@ if [ "${for_user}" = true ]; then
   state="${XDG_STATE_HOME:-${HOME}/.local/state}/${package}"
   cache="${XDG_CACHE_HOME:-${HOME}/.cache}/${package}"
 else
-  installed="$(dpkg-query -W -f='${Version}' "${package}" 2>/dev/null || true)"
+  # A removed package keeps its record, and with it a version.
+  case "$(deb_state)" in
+    "" | not-installed | config-files) installed="" ;;
+    *) installed="$(dpkg-query -W -f='${Version}' "${package}")" ;;
+  esac
   kind="a .deb"
   state="/var/lib/${package}-update"
   cache="${CACHE_DIRECTORY:-/var/cache/${package}-update}"
@@ -88,6 +95,10 @@ if [ -z "${latest}" ] || [ "${latest}" = "${latest_url}" ]; then
   exit 0
 fi
 if ! newer "${latest}" "${installed}"; then
+  if [ "${for_user}" = false ] && [ "$(deb_state)" != installed ]; then
+    echo "${package} ${installed} is only half installed ($(deb_state)); finishing it"
+    DEBIAN_FRONTEND=noninteractive dpkg --configure "${package}"
+  fi
   echo "${package} ${installed} is up to date (latest release ${latest})"
   exit 0
 fi
@@ -162,13 +173,38 @@ else
   fi
 fi
 
-echo "installing ${package} ${latest} over ${installed}"
-if [ "${for_user}" = true ]; then
-  tar -xzf "${work}/${asset}" -C "${work}"
-  "${work}/${package}/observant" --install --user
-else
-  DEBIAN_FRONTEND=noninteractive dpkg -i "${work}/${asset}"
-fi
+# put_back <why>: the version before again, and this release is not tried a second time.
+put_back() {
+  mkdir -p "${state}"
+  printf '%s\n' "${latest}" > "${skipped}"
+  if [ -z "${kept}" ]; then
+    echo "${package} ${latest} $1, and ${installed} cannot be put back" >&2
+    exit 1
+  fi
+  echo "${package} ${latest} $1; putting ${installed} back and skipping ${latest}" >&2
+  if [ "${for_user}" = true ]; then
+    "${kept}/observant" --install --user
+  else
+    DEBIAN_FRONTEND=noninteractive dpkg -i "${kept}"
+    keep_deb "${kept}"
+  fi
+  exit 1
+}
+# Whether the version before still stands whole: dpkg refuses to start while apt holds its lock.
+untouched() {
+  if [ "${for_user}" = true ]; then
+    [ "$(cat "${prefix}/share/${package}/version" 2>/dev/null)" = "${installed}" ]
+  else
+    [ "$(deb_state) $(dpkg-query -W -f='${Version}' "${package}")" = "installed ${installed}" ]
+  fi
+}
+install_latest() {
+  if [ "${for_user}" = true ]; then
+    tar -xzf "${work}/${asset}" -C "${work}" && "${work}/${package}/observant" --install --user
+  else
+    DEBIAN_FRONTEND=noninteractive dpkg -i "${work}/${asset}"
+  fi
+}
 
 # keep_deb <file>: the installed .deb, alone in the cache, so the next update can go back to it without a download.
 keep_deb() {
@@ -177,6 +213,14 @@ keep_deb() {
   rm -f "${cache}"/*.deb
   mv "${work}/installed.deb" "${cache}/$(basename "$1")"
 }
+echo "installing ${package} ${latest} over ${installed}"
+if ! install_latest; then
+  if untouched; then
+    echo "${package} ${latest} did not install; ${installed} is untouched, and the next run tries again" >&2
+    exit 1
+  fi
+  put_back "did not install"
+fi
 if [ "${was_healthy}" = false ]; then
   keep_deb "${work}/${asset}"
   echo "${package} did not answer ok at ${health_url} before the update, so ${latest} is not judged"
@@ -187,17 +231,4 @@ if healthy "${health_wait}"; then
   echo "${package} ${latest} answers ok at ${health_url}"
   exit 0
 fi
-mkdir -p "${state}"
-printf '%s\n' "${latest}" > "${skipped}"
-if [ -z "${kept}" ]; then
-  echo "${package} ${latest} did not answer ok within ${health_wait} s, and ${installed} cannot be put back" >&2
-  exit 1
-fi
-echo "${package} ${latest} did not answer ok within ${health_wait} s; putting ${installed} back and skipping ${latest}" >&2
-if [ "${for_user}" = true ]; then
-  "${kept}/observant" --install --user
-else
-  DEBIAN_FRONTEND=noninteractive dpkg -i "${kept}"
-  keep_deb "${kept}"
-fi
-exit 1
+put_back "did not answer ok within ${health_wait} s"

@@ -17,7 +17,7 @@ For Raspberry Pi OS, Debian and Ubuntu on arm64 and amd64. What it does once it 
    ```
 
 3. `sudo apt install ./omni-observant_${v}_${arch}.deb`. With a firewall, also `sudo ufw allow OmniObservANT`.
-4. Open `http://<host>.local:8080/`, turn the picture upright with ⟲ and ⟳, and name the camera on the Camera page.
+4. Open `http://<host>.local:8080/`, turn the picture upright with ⟲ and ⟳, and name the camera on the Settings page.
 
 It starts at every boot and updates itself every night.
 
@@ -84,7 +84,7 @@ it starts when you sign in. To switch that off:
 checksum fits, and restarts the service.
 
 **A bad release is put back.** After an update the updater waits up to 90 s for `/healthz` to say `ok`. If that does not
-come, it installs the old version again and skips the bad one from then on. A camera that was not `ok` before is not
+come, or the package does not install, it installs the old version again and skips the bad one from then on. A camera that was not `ok` before is not
 judged. To try a skipped version again, delete `/var/lib/omni-observant-update/skipped-version` (user install:
 `~/.local/state/omni-observant/skipped-version`).
 
