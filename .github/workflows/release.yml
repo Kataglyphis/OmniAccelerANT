@@ -112,6 +112,9 @@ jobs:
       contents: read
       actions: read
     uses: Kataglyphis/ANTfrastructure/.github/workflows/gpu-promote.yml@develop
+    with:
+      # The owner's exception of 2026-12-28; it says nothing for any other version.
+      untested-version: '2.5.1'
 
   # The release page is the apt repository, so its lists name every .deb of this run (docs/source/install.md#with-apt).
   apt-lists:

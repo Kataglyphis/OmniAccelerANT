@@ -7,6 +7,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## 2.5.1+9 — 2026-12-28
 
+### 2026-12-28 — the GPU packages of this version were not checked on a card
+
+- The four packages for NVIDIA and AMD passed the check on a clean host only. Their GPU code is that of 2.5.0, which was
+  checked on both cards.
+
 ### 2026-12-28 — one entry for each thing you want to do
 
 - *Camera* holds *Live*, *Photo* and *Settings*. *Photo* was *Images* among the AI pages, *Settings* the old *Camera* page, and

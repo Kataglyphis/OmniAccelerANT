@@ -60,6 +60,9 @@ build to the release
    `N` is the card's DXGI adapter index, from the hub's `verify-dxgi-adapter.py`.
 3. Approve `gpu-promote` once all four receipts are filed.
 
+The owner can ship one version without step 2: `untested-version` in `release.yml` names it, and no other version is
+covered. The approval stays, and the CHANGELOG has to say it.
+
 **Rehearse first.** One file does steps 1 and 2 on any host and files nothing: it checks the tools, clones the run's
 commit into a new folder, picks the card, starts the command with `--no-submit` and writes a log. It needs no checkout,
 so it also runs on a new host over SSH.
