@@ -4,7 +4,7 @@ homepage: https://jonasheinle.de
 
 publish_to: "none"
 
-version: 2.5.0+8
+version: 2.5.1+9
 
 environment:
   sdk: ">=3.13.0 <4.0.0"
@@ -30,7 +30,7 @@ dependencies:
   intl: ^0.20.2
   oxidant:
     path: rust_builder
-  # Already resolved through ANThology; the AI playground saves its settings in the support directory.
+  # Already resolved through ANThology; the Assistant saves its settings in the support directory.
   path_provider: ^2.1.5
   permission_handler: ^13.0.2
   # Link opens ObservANT's /arrival.mp4 in a new tab; ANThology already resolves it.
@@ -64,7 +64,7 @@ flutter:
     - third_party/Kataglyphis/profile/
     - third_party/Kataglyphis/profile/skills/
     - assets/licenses/
-    # The Images pages' example (lib/Pages/ImageDetectionPage/detection_stage.dart).
+    # The photo pages' example (lib/Pages/ImageDetectionPage/detection_stage.dart).
     - assets/images/two-cats.jpg
 
 flutter_launcher_icons:
@@ -86,5 +86,5 @@ msix_config:
   display_name: OmniAccelerANT
   publisher_display_name: Kataglyphis
   identity_name: Kataglyphis.OmniAccelerANT
-  msix_version: 2.5.0.0
+  msix_version: 2.5.1.0
   logo_path: assets/icons/kataglyphis_app_icon.png
