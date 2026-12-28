@@ -68,9 +68,9 @@ App and Rust core:
   and `RustDllName`/`RustPluginSubDir` in `Get-WindowsBuildConfig.ps1` together.
 - Fetch models through OxidANT's `models.lock`; never track one or name it in a script
   ([camera-streaming.md](docs/source/camera-streaming.md#the-detection-model)).
-- Move `version:` and `msix_config.msix_version` in `pubspec.yaml` and `appVersion` in `update_check.dart`
-  together, the MSIX's fourth field at 0.
-  Never rename `omniIndexedDbName` or `omniSqliteDatabasePath`. `test/pinned_artefacts_test.dart` pins them.
+- Keep `appVersion` local; ANThology shares logic. `App` saves the selected switch. About retries errors on revisits.
+  `pubspec.yaml`'s `version:` and `msix_config.msix_version` move together; MSIX field four stays 0.
+  `test/pinned_artefacts_test.dart` pins `omniIndexedDbName` and `omniSqliteDatabasePath`.
 - Take routes only from `lib/app_pages.dart`.
 - Add a new kind of board to [observant.md](docs/source/observant.md#where-it-runs); OxidANT's
   `observant` crate is the only WebRTC producer.

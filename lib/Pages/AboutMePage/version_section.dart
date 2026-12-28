@@ -15,10 +15,23 @@ class VersionSection extends StatefulWidget {
 }
 
 class _VersionSectionState extends State<VersionSection> {
+  bool _shown = false;
+
   @override
-  void initState() {
-    super.initState();
-    widget.check.run();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final bool shown = TickerMode.valuesOf(context).enabled;
+    // IndexedStack keeps this state mounted; a fresh showing is the page visit, including a retry after an error.
+    if (shown && !_shown) widget.check.run();
+    _shown = shown;
+  }
+
+  @override
+  void didUpdateWidget(covariant VersionSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_shown && !identical(oldWidget.check, widget.check)) {
+      widget.check.run();
+    }
   }
 
   @override
@@ -42,7 +55,7 @@ class _VersionSectionState extends State<VersionSection> {
                 child: FilledButton.tonalIcon(
                   icon: const Icon(Icons.download),
                   label: Text(l10n.appNewVersion(newer)),
-                  onPressed: () => BrowserHelper.open(latestReleasePage),
+                  onPressed: () => BrowserHelper.open(check.latestReleasePage),
                 ),
               ),
             SwitchListTile(

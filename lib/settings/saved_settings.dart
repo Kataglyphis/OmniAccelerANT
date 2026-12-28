@@ -208,13 +208,14 @@ class SavedSettingsController {
       ..addListener(() => update((s) => s.copyWith(device: device.value)));
   }
 
-  /// Gives [enabled] the saved switch, then saves each change of it.
-  void followUpdateCheck(ValueNotifier<bool> enabled) {
+  /// Gives [enabled] the saved switch, then saves each change until the returned callback is called.
+  VoidCallback followUpdateCheck(ValueNotifier<bool> enabled) {
+    void changed() =>
+        update((s) => s.copyWith(checkForVersions: enabled.value));
     enabled
       ..value = settings.checkForVersions ?? enabled.value
-      ..addListener(
-        () => update((s) => s.copyWith(checkForVersions: enabled.value)),
-      );
+      ..addListener(changed);
+    return () => enabled.removeListener(changed);
   }
 
   /// [runtime] with handlers that save the brightness, colour and language before the shell applies them.

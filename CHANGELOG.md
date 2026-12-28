@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-28 — shared update checks
+
+- ANThology owns the generic checker. Omni keeps `appVersion` and its release page in a local facade. The app
+  injects the checker and follows its saved opt-out; native About retries errors on revisits, browser builds never
+  ask, and tests use fake fetchers.
+
 ### 2026-12-27 — a language model on a Snapdragon's NPU
 
 - The guide shows how ObservANT and the app ask Qwen3 4B on the NPU, through Qualcomm's GenieX as an endpoint. The Instruct model

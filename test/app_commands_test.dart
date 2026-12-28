@@ -12,6 +12,8 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/main.dart';
 
+import 'support/fake_update_check.dart';
+
 Future<void> _settle(WidgetTester tester) async {
   await tester.runAsync(
     () => Future<void>.delayed(const Duration(milliseconds: 500)),
@@ -39,7 +41,9 @@ Future<(List<PaletteCommand>, GoRouter)> _start(
   addTearDown(() => aiAgentShown.value = false);
   // The settings load off the disk, which only real time lets finish.
   await tester.runAsync(() async {
-    await tester.pumpWidget(App(target: target));
+    await tester.pumpWidget(
+      App(target: target, updateCheck: fakeUpdateCheck()),
+    );
     await Future<void>.delayed(const Duration(seconds: 1));
   });
   await _settle(tester);

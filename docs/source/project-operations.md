@@ -133,9 +133,10 @@ before the hub submodule exists. The lanes' entry points use `ci-options.sh` ins
 Branches, `[ci <lane>]` tokens and the release itself follow the
 [family's rule](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md). This repository's part:
 
-1. Raise `version:` and `msix_config.msix_version` in `pubspec.yaml` and `appVersion` in
-   `lib/src/updates/update_check.dart` together, and write the CHANGELOG section. The About page of an older app
-   then offers the new version.
+1. Keep `appVersion` in Omni's local `lib/src/updates/update_check.dart` facade.
+   Raise it with `version:` and `msix_config.msix_version` in `pubspec.yaml`, and write the CHANGELOG section.
+   ANThology shares generic logic; app tests fake fetches. Native About retries errors on revisits. It follows the
+   selected checker's saved opt-out. An older app offers the new version. Browser builds never ask.
 2. Commit with `[ci all]`, or try it with `gh workflow run release.yml --ref develop -f dry-run=true`. The run's summary
    lists the release's files and checksums. A dry run does not show what only `main` does. Run the
    Pester suites as if on `main`: `GITHUB_REF=refs/heads/main pwsh -c "Invoke-Pester scripts/windows/tests"`.

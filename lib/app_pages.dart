@@ -162,7 +162,10 @@ final List<AppPage> appPages = <AppPage>[
     icon: Icons.person_outlined,
     selectedIcon: Icons.person,
     label: (l10n) => l10n.aboutme,
-    build: (footer, app, blog) =>
-        AboutMePage(footer: footer, appAttributes: app),
+    build: (footer, app, blog) => AboutMePage(
+      footer: footer,
+      appAttributes: app,
+      check: blog.updateCheck,
+    ),
   ),
 ];
