@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-remote-observant.js <check-docs-sidebars.js> <build/web>: the Stream page's explicit ObservANT address in headless Chrome against a fixture ObservANT.
+// web-remote-observant.js <check-docs-sidebars.js> <build/web>: the Live page's explicit ObservANT address in headless Chrome against a fixture ObservANT.
 'use strict';
 
 const { execFileSync } = require('node:child_process');
@@ -99,7 +99,7 @@ const PAGE_TEXT = `(() => {
   return [host.textContent, ...labels].join('\\n');
 })()`;
 
-// Opens the Stream page of `origin` with `address` saved, as a returning visitor; resolves with the text that matched.
+// Opens the Live page of `origin` with `address` saved, as a returning visitor; resolves with the text that matched.
 async function visit(browser, origin, address, wanted) {
   await navigate(browser, `${origin}/manifest.json`);
   await evaluate(browser, `localStorage.setItem(${JSON.stringify(KEY)}, ${JSON.stringify(address)})`);

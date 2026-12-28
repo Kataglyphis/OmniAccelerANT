@@ -1818,7 +1818,7 @@ users is in the [changelog](../CHANGELOG.md).
 - **Questions on the Stream page.** A camera whose `/healthz` says `"ask": true` offers *Ask about the visits* and
   *Summarise today* under its visit statistics, through OxidANT's `/ask` and `/summary`. The panel states that the answer
   comes from the visit figures and may be wrong, shows those figures, and shows the camera's own words on a failure
-  ([Questions on the Stream page](source/observant.md#questions-on-the-stream-page)). OxidANT's pin moves for
+  ([Questions on the Stream page](source/observant.md#questions-on-the-live-page)). OxidANT's pin moves for
   it, with the bridge regenerated; its `text_embed` also reaches a local model now.
 
 ## 2026-11-03 (allow debt)

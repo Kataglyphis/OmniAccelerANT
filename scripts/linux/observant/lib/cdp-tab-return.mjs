@@ -25,7 +25,7 @@ const { targetInfos } = await send('Target.getTargets');
 const page = targetInfos.find((t) => t.type === 'page');
 const { sessionId } = await send('Target.attachToTarget', { targetId: page.targetId, flatten: true });
 await send('Page.enable', {}, sessionId);
-// The Stream page keeps its <video> in a shadow root; -1 when there is none.
+// The Live page keeps its <video> in a shadow root; -1 when there is none.
 const frames = async () =>
   (
     await send(

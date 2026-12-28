@@ -143,7 +143,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
     }
   }
 
-  /// The Stream page's model on its device; only the plugin knows where an APK's model lies.
+  /// The live camera page's model on its device; only the plugin knows where an APK's model lies.
   static Future<OperatorProfile> _askTheCore() async => profilingOperators(
     modelPath: currentAppTarget == AppTarget.mobile
         ? await NativeInferenceChannel.detectorModel() ?? ''

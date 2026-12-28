@@ -1,21 +1,20 @@
-# AI Playground
+# The Assistant
 
-The AI Playground page (`/aiPlayground`, `lib/Pages/AiPlaygroundPage/`) chats with a language model
+The Assistant page (`/aiPlayground`, `lib/Pages/AiPlaygroundPage/`) chats with a language model
 and shows how fast it answers. It is LAI-F1 and LAI-F2 of
 [ANTfrastructure's language-AI plan](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/language-ai.md),
 built from [ANThology's chat widgets](https://github.com/Kataglyphis/ANThology/blob/develop/docs/chat-widgets.md)
 and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md).
 
-## One place for the AI pages
+## Chat, agent and dictation
 
-`ai_page_frame.dart` gives four modes the same column, heading and switch. The switch shows only what the build runs.
+`ai_page_frame.dart` gives three modes the same column, heading and switch. The switch shows only what the build runs.
 
 | Mode | Route | Where |
 | --- | --- | --- |
-| Chat | `/aiPlayground` | every platform |
+| Chat | `/aiPlayground` | everywhere but on the page ObservANT serves |
 | Agent | `/aiPlayground` | Linux, Windows, the web ([below](#agent-mode)) |
-| Images | `/imageDetection` | Linux, Windows, Android, the web ([browser-port.md § *Provenance*](browser-port.md#provenance)) |
-| Speech | `/speechToText` | Linux |
+| Dictation | `/speechToText` | Linux |
 
 An empty conversation says what to do first. It shows the model to load and what that model is good for, then
 questions to try. Until a model can answer, the field is shut and says why. After the first message the model moves
@@ -151,7 +150,7 @@ without the data. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent
 
 | Act | Runs where |
 | --- | --- |
-| `start_camera`, `stop_camera` | Linux, Windows, on the open Stream page; else `start_camera` is refused |
+| `start_camera`, `stop_camera` | Linux, Windows, on the open Live page; else `start_camera` is refused |
 | `set_detection_classes`, `set_detection_threshold` | Linux, Windows; a running camera restarts with them |
 | `clear_detection_history` | Linux, Windows; OxidANT's `clear_detection_history` |
 | `set_esp32_led` | where `esp32Available` |
@@ -203,7 +202,7 @@ GenAI model (`tiny-genai-model.py`) and names a download root (`KATAGLYPHIS_LLM_
 tiny model as a `.tgz`, serves it from loopback with one byte changed (refused as `hashMismatch`, nothing left) and
 whole (unpacked, decodes `defg`). Then the page's own store downloads SmolLM2-135M from the catalog's GitHub URL,
 and its answer to "What is the capital of France?" must contain `Paris`. Greedy decoding of `abc` must give exactly
-`defg`. A third test points the playground at a
+`defg`. A third test points the Assistant at a
 recording loopback server and checks that the request body carries `seed`, `response_format` and
 `stop`. An unset model directory fails the test rather than skipping it.
 

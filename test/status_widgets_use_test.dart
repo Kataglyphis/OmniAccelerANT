@@ -24,7 +24,7 @@ List<File> _dart(String dir) => <File>[
 ];
 
 void main() {
-  test('the Stream, AI and Images pages colour no status of their own', () {
+  test('the camera and assistant pages colour no status of their own', () {
     final List<String> own = <String>[
       for (final String dir in _pages)
         for (final File file in _dart(dir))

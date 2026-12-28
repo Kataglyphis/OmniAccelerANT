@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/main.dart';
 
-/// Boots the app on its start page, the Stream page, with [plugin] answering the native plugin's channel.
+/// Boots the app on its start page, the Live page, with [plugin] answering the native plugin's channel.
 Future<void> pumpStreamPageApp(
   WidgetTester tester,
   Future<Object?> Function(MethodCall call) plugin,

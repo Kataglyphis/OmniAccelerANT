@@ -501,7 +501,15 @@
   "find": "(on == \"\" || index(on, want) || index(on, want2))",
   "replace": "(1)",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
-  "why": "A target's rail drops the pages whose runsOn line leaves it out; else the web check visits /device, which the web build does not route (TP-W9.1)."
+  "why": "A target loses the pages whose runsOn line leaves it out; else the list for the public site names /cameraSettings, which that build does not route (TP-W9.1)."
+ },
+ {
+  "id": "consumer.omni-page-routes-unreadable-page",
+  "target": "scripts/linux/app-page-routes.sh",
+  "find": "-gt \"$(wc -l <<<\"$routes\")\"",
+  "replace": "-gt 99",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A page nested deeper in the table, or with its route in a constant, would lose its browser check without a word."
  },
  {
   "id": "consumer.omni-page-routes-conditional",
@@ -526,6 +534,14 @@
   "replace": "rail=/stream",
   "test": "bash scripts/linux/tests/test-app-page-routes.sh",
   "why": "The web check takes its rail routes from the page table, not from a copy."
+ },
+ {
+  "id": "consumer.omni-web-check-asks-for-the-old-addresses",
+  "target": "scripts/linux/check-web-browser.sh",
+  "find": "\"$base\" '#/aboutMe' \"${former_blog[@]}\"",
+  "replace": "\"$base\" '#/errorPage' \"${former_blog[@]}\"",
+  "test": "bash scripts/linux/tests/test-app-page-routes.sh",
+  "why": "A link to the former blog must open About me; the error page would pass every other browser check."
  },
  {
   "id": "consumer.omni-web-check-knows-the-release",

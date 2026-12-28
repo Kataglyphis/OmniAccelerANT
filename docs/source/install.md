@@ -1,7 +1,7 @@
 # Install and Run
 
 How to install the OmniAccelerANT app from a [release](https://github.com/Kataglyphis/OmniAccelerANT/releases),
-start it the first time, and get the camera and the AI page going. Only want the camera server?
+start it the first time, and get the camera and the Assistant going. Only want the camera server?
 That is ObservANT: [a new camera in four steps](observant-install.md#a-new-camera-in-four-steps). Building the app
 yourself: [Getting Started](getting-started.md).
 
@@ -111,7 +111,7 @@ omni-accelerant --onnx-check
 
 ## The camera
 
-Open **Stream** (Linux and Windows). Pick **Webcam**, press the refresh button to list the cameras,
+Open **Camera** (Linux and Windows). Pick **Webcam**, press the refresh button to list the cameras,
 choose one and press **Start**; **Test pattern** runs the same detector without a camera. Boxes come
 from the bundled model; the class picker starts on *person*, and **ONNX model path** stays empty for the
 bundled model.
@@ -123,9 +123,9 @@ bundled model.
   capability and is listed by name.
 - **No camera found** means the listing came back empty; the page then switches to the test pattern.
 
-## The AI page
+## The Assistant
 
-The **AI** page answers from one of two sources:
+The **Assistant** answers from one of two sources:
 
 - **Endpoint:** an OpenAI-compatible server. The default is `http://127.0.0.1:18200` with the model
   `smollm2_135m_instruct-cpu`; enter another server's base URL (without `/v1`), model and API key. The
@@ -135,7 +135,7 @@ The **AI** page answers from one of two sources:
   release OxidANT's `resources/models/llm.lock` names, checks its SHA-256 before unpacking and keeps it in its
   support directory. **Execution provider** offers the CPU and each graphics card that works.
 
-Details: [AI Playground](ai-playground.md).
+Details: [The Assistant](ai-playground.md).
 
 ## GPU variants
 

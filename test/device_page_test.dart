@@ -21,7 +21,7 @@ import 'support/fake_esp32_api.dart';
 
 import 'package:omni_accelerant/app_target.dart';
 
-/// The Device page alone, footer off, over [controller] (or its own Rust one when null).
+/// The Devices page alone, footer off, over [controller] (or its own Rust one when null).
 Future<void> _pumpDevicePage(
   WidgetTester tester, {
   Esp32Controller? controller,
@@ -52,10 +52,7 @@ Future<void> _pumpDevicePage(
       disableFooter: true,
     ),
     userSettings: userSettings,
-    screenConfigurations: OmniScreenConfigurations(
-      blogPageConfigs: const [],
-      target: AppTarget.desktop,
-    ),
+    screenConfigurations: OmniScreenConfigurations(target: AppTarget.desktop),
     railAnimation: CurvedAnimation(
       parent: kAlwaysCompleteAnimation,
       curve: Curves.linear,

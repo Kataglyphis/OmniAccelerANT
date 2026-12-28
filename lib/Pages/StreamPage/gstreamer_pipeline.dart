@@ -1,4 +1,4 @@
-/// The plugin's GStreamer pipelines on Android, per source, and the order the Stream page tries sources in.
+/// The plugin's GStreamer pipelines on Android, per source, and the order the live camera page tries sources in.
 library;
 
 import 'package:flutter/foundation.dart';

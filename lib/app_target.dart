@@ -11,12 +11,12 @@ enum AppTarget {
   /// The browser build: ORT Web, the browser's camera and ObservANT over HTTP.
   web,
 
-  /// The browser build on the public site, a static host with no ObservANT behind it: the Stream page is the visitor's
+  /// The browser build on the public site, a static host with no ObservANT behind it: the live page is the visitor's
   /// own camera, and ObservANT's settings have no page.
   hosted,
 
   /// The browser build as ObservANT serves it from the board (TP-W8.7): plain HTTP and no ORT Web or model mirror,
-  /// so neither the Images nor the AI page; its own camera and settings over the same origin.
+  /// so neither the photo page nor the assistant; its own camera and settings over the same origin.
   board,
 
   /// Android, with neither a serial port nor ObservANT's API; iOS and macOS, which this app does not build,

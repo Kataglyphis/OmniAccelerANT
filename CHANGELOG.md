@@ -5,6 +5,25 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.5.1+9 — 2026-12-28
+
+### 2026-12-28 — one entry for each thing you want to do
+
+- *Camera* holds *Live*, *Photo* and *Settings*. *Photo* was *Images* among the AI pages, *Settings* the old *Camera* page, and
+  *Live* was *Stream*. A page shows only where it runs, as before.
+- *Assistant* holds *Chat*, *Agent* and *Dictation*, which was *Speech*. *Device* is now *Devices*.
+- The blog is no longer in the app. It is on [jonasheinle.de](https://jonasheinle.de/#/landingPage), and *About me* links to it.
+- Old addresses work. Those of the blog lead to *About me*.
+- The command palette has one command for each of these pages and still finds them by their old names.
+
+### 2026-12-28 — ObservANT's nightly update installs again
+
+- The update of 2.5.0 stopped halfway: systemd starts it without a `HOME`, which the package's setup asked for. It now needs
+  none.
+- An update that does not install puts the version before back and skips that release. While apt holds dpkg's lock, the next
+  night tries again.
+- A half installed package is finished instead of being called up to date.
+
 ### 2026-12-27 — a language model on a Snapdragon's NPU
 
 - The guide shows how ObservANT and the app ask Qwen3 4B on the NPU, through Qualcomm's GenieX as an endpoint. The Instruct model

@@ -4,6 +4,7 @@ import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart';
 import 'package:omni_accelerant/Pages/StreamPage/hosted_stream_page.dart';
 import 'package:omni_accelerant/Pages/StreamPage/observant_panels.dart';
 import 'package:omni_accelerant/Pages/StreamPage/visit_questions.dart';
+import 'package:omni_accelerant/app_target.dart';
 
 import 'support/image_page_app.dart';
 
@@ -15,9 +16,15 @@ void main() {
         tester,
         (appAttributes, footer) =>
             HostedStreamPage(appAttributes: appAttributes, footer: footer),
+        target: AppTarget.hosted,
       );
       await tester.pump();
-      expect(find.text('Your camera'), findsOneWidget);
+      expect(find.text('Camera'), findsOneWidget);
+      expect(
+        find.text('Your camera'),
+        findsNothing,
+        reason: 'the page shows nothing else, so its heading says it',
+      );
       expect(find.byKey(const Key('camera-start')), findsOneWidget);
       expect(find.byType(DetectionStatusLine), findsNothing);
     },

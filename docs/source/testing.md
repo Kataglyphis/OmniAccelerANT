@@ -13,9 +13,9 @@ page is the why behind it.
 | Built web app | `scripts/linux/check-web-browser.sh` | Every branch boots in real Chrome at desktop and phone sizes; scrolling triggers no external font fetch, console error or missing asset; every build file and version is served. With `--remote`, an explicit ObservANT address connects from an http page, and an https page refuses an http address and a denied local-network permission without a request ([browser-port.md](browser-port.md#remote-modes)) | `web.yml`, after the WASM and Flutter build; an idle ObservANT fixture answers signalling and API requests |
 | Rust unit tests | OxidANT `crates/*`, `src/` | ObservANT's motion, arrival, clip and HTTP rules; the webcam engine on `videotestsrc` with the real model, headless; the detector on a real photo | OxidANT's Linux and Windows lanes |
 | Property tests | OxidANT `crates/observant` (`mod properties`) | A rule holds for every input, not a few examples: no request path, however encoded, leaves the web root; a served byte range stays inside the file; a public host name is refused; a config that validates keeps its numbers in range | With the Rust unit tests, 256 random inputs per rule and run |
-| Integration tests | `integration_test/` | The app starts in a real window; a test-pattern frame travels Rust → `knt_push_frame` → the native texture; the native Images page finds two cats in `two_cats.jpg` (`image_detection_test.dart`); the chain GenAI decodes the tiny model to `defg` and SmolLM2-135M names Paris (`text_generate_test.dart`); the agent runs a scripted read, an approved and a denied act in order (`agent_test.dart`, [ai-playground.md](ai-playground.md) § *Tests*) | Linux under Xvfb, each file; Windows all but the performance test in one app (`desktop_test.dart`), through `flutter drive` |
+| Integration tests | `integration_test/` | The app starts in a real window; a test-pattern frame travels Rust → `knt_push_frame` → the native texture; the native Photo page finds two cats in `two_cats.jpg` (`image_detection_test.dart`); the chain GenAI decodes the tiny model to `defg` and SmolLM2-135M names Paris (`text_generate_test.dart`); the agent runs a scripted read, an approved and a denied act in order (`agent_test.dart`, [ai-playground.md](ai-playground.md) § *Tests*) | Linux under Xvfb, each file; Windows all but the performance test in one app (`desktop_test.dart`), through `flutter drive` |
 | End-to-end | `scripts/linux/observant/test-observant-package.sh`, `scripts/windows/observant/Test-ObservANTWindows.ps1` | The installed .deb, AppImage, flatpak and MSI start, answer every endpoint, detect, notify, and a real headless Chrome plays at least 200 frames of the stream | `web.yml`'s `observant` jobs; the Windows arm64 MSI on `windows-11-arm` |
-| Browser inference | `test-web-inference-fallbacks.sh`, `check-web-camera.sh`, `test-web-image-detection.sh`, `test-web-text-generation.sh`, `test-web-endpoint-stream.js`, `test-web-serial-link.sh`, `test-endpoint-tool-calls.sh` (`scripts/linux/`, `tests/`) | The worker's fallback reasons, the fake camera, refused cameras, two cats from the built app's worker on the CPU build and SwiftShader's WebGPU, and the playground's model loading, streaming, cancelling, refusing a changed byte and streaming from an endpoint of another origin ([browser-port.md § *Tests*](browser-port.md#tests)); the Device page's Web Serial link over a stand-in port, in node ([§ *The ESP32 over Web Serial*](browser-port.md#the-esp32-over-web-serial)) | The web lane, in Chrome and node |
+| Browser inference | `test-web-inference-fallbacks.sh`, `check-web-camera.sh`, `test-web-image-detection.sh`, `test-web-text-generation.sh`, `test-web-endpoint-stream.js`, `test-web-serial-link.sh`, `test-endpoint-tool-calls.sh` (`scripts/linux/`, `tests/`) | The worker's fallback reasons, the fake camera, refused cameras, two cats from the built app's worker on the CPU build and SwiftShader's WebGPU, and the Assistant's model loading, streaming, cancelling, refusing a changed byte and streaming from an endpoint of another origin ([browser-port.md § *Tests*](browser-port.md#tests)); the Devices page's Web Serial link over a stand-in port, in node ([§ *The ESP32 over Web Serial*](browser-port.md#the-esp32-over-web-serial)) | The web lane, in Chrome and node |
 | GPU candidates | `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml` | The packages carry the chain ORT, its texts and the locked model and run the detector with the CPU; an AMD package refuses `migraphx` without ROCm. Nothing about a GPU: the GPU profile is the owner's hand run ([gpu-packages.md § *GPU receipts*](gpu-packages.md#gpu-receipts)) | On request, and from a `release.yml` dry run, Linux and Windows x64 |
 | Clean host | the `clean-host` job of `linux-x64.yml` and `linux-arm64.yml` (ANTfrastructure's `clean-host-package-check`) | The `.deb` installs with apt on a bare Ubuntu 26.04, every ELF it installs resolves, and the app stays up 20 s under Xvfb from the `.deb`, the AppImage and the unpacked tarball; then each decodes the lane's tiny GenAI model with `--text-check` and finds the two cats with `--detect-check`. Inside the image every library exists, so only a bare host shows a missing one: its first run caught the `.deb` lacking `libegl1` | Linux x64 and arm64, on the bare runner after the lane |
 | Performance | `integration_test/performance_test.dart`; OxidANT's Criterion benches | The app's frame build times at start, page switches and resizes; what a frame costs before the model, and a whole detection | Linux x64 (Flutter); OxidANT's Linux lanes |
@@ -39,19 +39,21 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
 - actual bottom-navigation, brightness and language taps, followed by a breakpoint change,
   preserve the selected route and router; ANThology also tests retained form state, localized
   asset reloads and native file extraction through injectable system actions;
+- the modes each target offers, their rail entry and the blog's old addresses (`page_groups_test.dart`);
+- one heading per camera page, in Chrome (`camera_pages_web_test.dart`);
 - the camera stream's state across remounts, page changes, lost signalling and failed sessions
   (`webrtc_stream_controller_test.dart`);
 - the cat status line, its visits, its arrival picture and video, and the earlier videos
   (`detection_status_test.dart`), the visit statistics per day and hour (`visit_stats_test.dart`),
-  and the Stream page's questions on a fake camera (`visit_questions_test.dart`);
-- the AI Playground on the web: a loaded model's and an endpoint's way through the inference worker, on a fake
+  and the Live page's questions on a fake camera (`visit_questions_test.dart`);
+- the Assistant on the web: a loaded model's and an endpoint's way through the inference worker, on a fake
   engine (`browser_text_test.dart`), and in Chrome the binding to the worker (`text_engine_web_test.dart`);
-- in Chrome, the requests the Camera page sends ObservANT (`observant_api_web_test.dart`), and the
-  Stream page's video view against the gstwebrtc-api build the page ships (`webrtc_view_test.dart`,
+- in Chrome, the requests the Settings page sends ObservANT (`observant_api_web_test.dart`), and the
+  Live page's video view against the gstwebrtc-api build the page ships (`webrtc_view_test.dart`,
   `webrtc_view_first_view_test.dart`; § *The WebRTC view in Chrome*);
-- the Camera page: what it reads from an ObservANT camera, what each button, the slider and the
+- the Settings page: what it reads from an ObservANT camera, what each button, the slider and the
   name field send, a refused change, and the page off an ObservANT camera (`camera_settings_test.dart`);
-- the Stream page's calls to the plugin, its camera fallback, its buttons and its error
+- the Live page's calls to the plugin, its camera fallback, its buttons and its error
   messages, on Android (camera permission included) and the rest, against a fake plugin
   (`stream_page_native_test.dart`);
 - overlapping presses and late answers, against that page's pipeline controller
@@ -62,8 +64,8 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
 - the GStreamer pipeline strings, which otherwise fail only on a machine with a camera
   (`gstreamer_pipeline_builder_test.dart`);
 - the settings files: a malformed key named in the error, the web's signalling URL resolved
-  against the page (`webrtc_settings_test.dart`), and every file that the posts and the profile name found in the app's
-  bundle (`bootstrap_settings_test.dart`, with ANThology's `expectSharedSettings`);
+  against the page (`webrtc_settings_test.dart`), and every file that the profile names found in the app's
+  bundle (`bootstrap_settings_test.dart`);
 - the web booting without the Rust core, and native refusing to (`rust_core_test.dart`);
 - what no build step checks: the bridge's versions, the version written twice, and the browser
   database's name (`pinned_artefacts_test.dart`); and that every social link has an icon
@@ -162,7 +164,7 @@ Windows and a Linux host are in
   hand on a Raspberry Pi (camera-native.md § *Relocatable Linux bundles*).
 - The frame timings run on Linux x64 alone: a profile build costs minutes, and one arch is enough
   to see the Dart side get slower. `reusable-linux.yml` keeps the default branch's last 20
-  results as `bench-history-frontend-perf-x64` artifacts. The run's summary compares with their median
+  results as `bench-history-frontend-perf-groups-x64` artifacts. The run's summary compares with their median
   (thresholds: § *Rules that keep a green run honest*).
 - The webcam frame test runs on Linux and Windows: both plugins answer `hasPushedFrame`. Windows builds one
   integration app per target, so `desktop_test.dart` runs `simple_test.dart` and the frame test in it.
@@ -260,7 +262,7 @@ So a green run is read for what it is:
   `flutter test --platform chrome --coverage` runs the tests, writes no lcov and exits 1 (Flutter
   3.47.6), so their Chrome tests count towards no floor. `webrtc_view.dart` has them (§ *The WebRTC view in Chrome*); measured once through Chrome's V8 coverage, they run
   218 of its 221 mapped lines, all but overlay texts for a stage that never shows them.
-  `observant_api_web.dart`, through which the Camera page reads and saves ObservANT's settings, has
+  `observant_api_web.dart`, through which the Settings page reads and saves ObservANT's settings, has
   a Chrome-only test (`observant_api_web_test.dart`, `@TestOn('browser')`): it
   swaps the page's `fetch` for a fake and checks each request's URL, method, header, JSON body and
   timeout, and that an error status or a failed request reads as nothing. The binding to the inference worker has

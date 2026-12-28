@@ -5,27 +5,27 @@ equivalent of each function, and how local inference runs in a visitor's browser
 the steps in order are in [BACKLOG.md](../../BACKLOG.md) § *Open — browser/WebAssembly feature parity*.
 
 The app lives at `/app/` on this repo's docs site. It runs its AI on the visitor's device with the
-family's own ONNX Runtime Web builds: DEIM detection on the Images page and SmolLM2 in the AI Playground
+family's own ONNX Runtime Web builds: DEIM detection on the Photo page and SmolLM2 in the Assistant
 (since `cdd98ccf`).
 
 ## Inventory
 
 | Function | Native today | Web today | In the browser | Risk |
 | --- | --- | --- | --- | --- |
-| Still-image detection | Linux, Windows and Android: the native Images page, a picture from the system's file dialog through the bridge's `detectRgbaOn`. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Images page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
-| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: the plugin's camera picture with the same boxes, figures, threshold and class filter ([camera-native.md](camera-native.md)) | The Stream page's browser camera: `getUserMedia` frames to the worker, boxes over the video, fps and ms, and the same threshold and class filter (`lib/src/camera_view/`). `RustWebcamView` does not run on the web | Done on the Stream page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
+| Still-image detection | Linux, Windows and Android: the native Photo page, a picture from the system's file dialog through the bridge's `detectRgbaOn`. The CLI checks `--detect-check`, `--detect-latency`, `--onnx-check` and `--onnx-profile-image` (`lib/main.dart`) | The Photo page: a picked or dropped image runs DEIM in the inference worker on WebGPU or the CPU, with boxes, classes, ms and provenance | Done: see [The backend and the worker](#the-backend-and-the-worker) | Medium |
+| Live webcam detection | Linux and Windows: `RustWebcamView`, with camera choice, threshold and class filter. Android: the plugin's camera picture with the same boxes, figures, threshold and class filter ([camera-native.md](camera-native.md)) | The Live page's browser camera: `getUserMedia` frames to the worker, boxes over the video, fps and ms, and the same threshold and class filter (`lib/src/camera_view/`). `RustWebcamView` does not run on the web | Done on the Live page: see [The backend and the worker](#the-backend-and-the-worker) | High: needs a secure context, and threads need isolation |
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
-| Text AI: AI Playground | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
+| Text AI: the Assistant | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
 | Text AI on ObservANT (`/ask`, `/summary`) | None | Works | Stays a remote mode | Low |
 | ESP32 device | Linux and Windows over Rust `serialport` | Web Serial in Chromium over HTTPS or localhost, a refusal elsewhere: see [The ESP32 over Web Serial](#the-esp32-over-web-serial) | Open: the link from a browser detection to the board | Medium: USB serial only in desktop Chromium |
-| Storage | Files | The playground uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
-| Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Images page also takes a dropped image | Download as a blob | Low |
+| Storage | Files | The Assistant uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
+| Files | ANThology's `FileActions.pickFile`: `file_selector`'s dialog on Linux and Windows | The same call opens a file input; the Photo page also takes a dropped image | Download as a blob | Low |
 | Licenses page | The inventory with `files` keys for Android, Linux and Windows | Its own inventory, derived from the files `/app/` ships and gated: [licences.md](licences.md#the-web-builds-inventory) | Done: the engine, Dart packages, wasm crates, ORT Web, the model texts, `gstwebrtc-api` with its `webrtc-adapter`, `sqlite3.wasm`, the fonts | Low: a file without an entry fails the build |
 | Provenance | One line, "backend on provider" | Nothing about local inference | A panel: see [Provenance](#provenance) | Medium |
 | Translations | English and German ARB files | The same | New texts for capabilities, fallback reasons, permissions and downloads | Low |
-| About, blog, legal pages | Work | Work; `check-web-browser.sh` visits every route | No change. The About page's Rust `greet()` needs the core | Low |
+| About, legal pages | Work | Work; `check-web-browser.sh` visits every route | No change. The About page's Rust `greet()` needs the core | Low |
 | Rust core (flutter_rust_bridge) | Must load | Optional, with a timeout; Firefox and Safari do not load it without isolation | Browser inference never needs the core | High |
 | `text_embed` | No Dart caller | None | Out of scope until a page uses it | Low |
 | Hosting | Not needed | `/app/` on the docs site, built in `docs.yml`; `web.yml` still uploads an artifact, and the release skips it | Stays: see [Hosting](#hosting) | Medium |
@@ -49,7 +49,7 @@ proxy worker does not work with the WebGPU provider.
 
 - `lib/src/inference/inference_backend.dart` holds the interface, `plan()`, `load()` and `dispose()`, and the
   parsed provenance. `inference_backend_stub.dart` answers natively with the refusal `not-web`;
-  `inference_backend_web.dart` sends the steps of the browser. The Images page imports them behind
+  `inference_backend_web.dart` sends the steps of the browser. The Photo page imports them behind
   `if (dart.library.js_interop)`.
 - `inference_worker_web.dart` starts `web/inference/inference_worker.mjs` as a module worker and gives each answer
   to its step. The detector and the text engine both talk through it.
@@ -79,11 +79,11 @@ proxy worker does not work with the WebGPU provider.
 - The camera lives in `lib/src/camera/`. `local_camera_web.dart` calls `getUserMedia`, lists the video inputs,
   shows its `<video>` as a platform view, and grabs a `WebCameraFrame` (an `ImageBitmap`) from the video.
   A refusal maps to a `CameraRefusal`, and the page has its own text for each one.
-- The Stream page's browser camera (`camera_detection_view.dart`) sends the next frame only after the last answer. Its
+- The Live page's browser camera (`camera_detection_view.dart`) sends the next frame only after the last answer. Its
   class filter offers the worker's `classNames` and filters the answer; its threshold goes with each frame.
   So a slow build lowers the frame rate instead of queueing frames. It draws the boxes over the video and shows
   the fps, the ms per frame and the count. A refused frame stops the loop and names its code.
-- Every camera and the Images page start at OxidANT's `DEFAULT_SCORE_THRESHOLD` (`start_score.dart`). Natively the Rust
+- Every camera and the Photo page start at OxidANT's `DEFAULT_SCORE_THRESHOLD` (`start_score.dart`). Natively the Rust
   core names it. A browser may run without the core, so `omni_web_app_build` writes the number into the app as
   `OMNI_START_SCORE`. The worker has no number of its own. A build without that number, open without the core, leaves no
   box out.
@@ -101,9 +101,9 @@ proxy worker does not work with the WebGPU provider.
   no `token`. Its end says `answered_by: endpoint`
   ([ai-playground.md](ai-playground.md#an-endpoint-in-the-browser)).
 - The text model picks its build itself: WebGPU only when a real adapter answers, the CPU build otherwise, and a
-  software adapter such as SwiftShader counts as none. *Advanced* may ask for WebGPU or the CPU. The playground's
+  software adapter such as SwiftShader counts as none. *Advanced* may ask for WebGPU or the CPU. The Assistant's
   text engine (`lib/src/inference/text_engine*.dart`) starts a worker of its own, so a new choice gets a new
-  worker and the Images page keeps its build. A server's answers come through a third one.
+  worker and the Photo page keeps its build. A server's answers come through a third one.
 
 ### Where each piece lives
 
@@ -168,7 +168,7 @@ In the browser, `fetch` the file, check its SHA-256 with `crypto.subtle`, then c
 check is required: a missing `.onnx` can come back as `index.html` with status 200.
 
 First the worker checks the room. It compares the uncached files with what `navigator.storage.estimate()` leaves
-free. Too little room ends the load with `storage-quota`. The AI page names it, and no visit fetches 141 MB in vain.
+free. Too little room ends the load with `storage-quota`. The Assistant names it, and no visit fetches 141 MB in vain.
 Loading a model also asks `navigator.storage.persist()`. Only a page may ask that. The Chrome test loads the tiny
 model under a 1 kB quota (TP-W8.4).
 
@@ -186,7 +186,7 @@ The panel shows:
 ORT puts nodes it cannot run on the CPU without a word, so the requested provider proves nothing. The hub's
 `verify_ort_profile.py` checks the profile; it needs a WebGPU entry first.
 
-The Images page (`/imageDetection`, one of [the AI pages](ai-playground.md#one-place-for-the-ai-pages)) keeps the panel
+The Photo page (`/imageDetection`, one of [the Camera pages](overview.md#the-apps-pages)) keeps the panel
 under *Technical details*. It shows the plan before anything is downloaded: the build and its hash, the ORT version, GPU or CPU,
 the reason in words, the adapter (marked software for SwiftShader), secure context, isolation, the threads (one,
 with the reason, without isolation) and whether the files matched their SHA-256. The first picked or dropped
@@ -213,7 +213,7 @@ with the APK's own model and offers no device choice.
 
 ### Text AI
 
-The AI Playground's *Local* source runs SmolLM2-135M-Instruct in the browser on the web build. It is the web's
+The Assistant's *Local* source runs SmolLM2-135M-Instruct in the browser on the web build. It is the web's
 default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
 length and the backend sit under a collapsed *Advanced*.
 
@@ -247,7 +247,7 @@ length and the backend sit under a collapsed *Advanced*.
   isolation, so the app offers no local inference there and says why.
 - The public site sets no STUN server by default; the bundled settings name Google's.
 
-The web build's Stream page has an **ObservANT address** field (`lib/Pages/StreamPage/remote/`). Empty, the
+The web build's Live page has an **ObservANT address** field (`lib/Pages/StreamPage/remote/`). Empty, the
 page asks the ObservANT that served it, as before. Filled, `observant_api_web.dart` sends every request,
 picture and clip link to that origin; native builds keep their stub. The address must be `http://` or
 `https://` with a host and nothing after it. It is kept in the browser's local storage under
@@ -288,7 +288,7 @@ the permission is granted, the same page connects. The decisions themselves have
 
 ### The ESP32 over Web Serial
 
-TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-serial.mjs`.
+TP-W8.5. The web build's Devices page reaches the board through `web/esp32/esp32-serial.mjs`.
 
 - The frames come from OxidANT's `kataglyphis_esp32_proto_web`, the desktop's protocol crate as wasm.
   `omni_esp32_proto_web` builds it into `web/esp32/` after OxidANT's replay against native.
@@ -302,7 +302,7 @@ TP-W8.5. The web build's Device page reaches the board through `web/esp32/esp32-
 - A module that failed to load is loaded again on the next click. Chromium keeps a failed import for good. Each retry
   therefore has its own address (`?retry=1`).
 - Firefox, Safari and plain-HTTP origins have no Web Serial, so the page shows a refusal there. The board's own
-  page is plain HTTP, so its rail has no Device page.
+  page is plain HTTP, so its rail has no Devices page.
 
 Tests:
 
@@ -340,8 +340,8 @@ by SHA-256. By hand in the CI image:
 The hosted build passes `--dart-define=OMNI_START_ROUTE=/aiPlayground`, which makes it the `hosted` target. No
 ObservANT serves the static host, so three things differ from the web build:
 
-- The app opens on the local-AI page.
-- `/stream` is `HostedStreamPage`, the rail's *Camera*: detection on the visitor's own camera. It opens no signalling
+- The app opens on the Assistant.
+- `/stream` is `HostedStreamPage`, the public Live page: detection on the visitor's own camera. It opens no signalling
   socket and asks for no `/healthz`. The ObservANT address waits in a closed line below; once it answers, the line shows
   that camera's status, visits and figures.
 - ObservANT's settings have no page.
@@ -351,7 +351,7 @@ Without it, the app starts in the browser's first language it offers, otherwise 
 menu changes it afterwards.
 `scripts/linux/web-app-screenshot.js <URL> images/web-app.png` takes the README's picture in the CI image. It sets
 the consent cookie first, so the cookie notice stays hidden as it does for a returning visitor. `--tap X,Y` taps there
-first and waits again: the README's picture is the Images page after its example was tried.
+first and waits again: the README's picture is the Photo page after its example was tried.
 
 `/app/.htaccess` comes from the hub's template for isolated apps and sets:
 

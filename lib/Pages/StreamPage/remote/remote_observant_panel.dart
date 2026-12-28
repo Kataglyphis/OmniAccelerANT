@@ -7,7 +7,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/Pages/StreamPage/remote/observant_address.dart';
 import 'package:omni_accelerant/Pages/StreamPage/remote/remote_observant.dart';
 
-/// The Stream page's card for an explicit ObservANT address; without one the page asks the ObservANT that serves it.
+/// The live camera page's card for an explicit ObservANT address; without one the page asks the ObservANT that serves it.
 class RemoteObservantPanel extends StatelessWidget {
   const RemoteObservantPanel({super.key, required this.controller});
 

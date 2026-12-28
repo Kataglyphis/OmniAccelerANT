@@ -2,7 +2,7 @@ import 'package:record/record.dart';
 
 import 'package:omni_accelerant/src/speech/speech_clip_file.dart';
 
-/// The clip the speech page records: 16 kHz, mono, 16-bit WAV, which the Rust core reads as it is.
+/// The clip the dictation page records: 16 kHz, mono, 16-bit WAV, which the Rust core reads as it is.
 const RecordConfig speechClipConfig = RecordConfig(
   encoder: AudioEncoder.wav,
   sampleRate: 16000,

@@ -86,7 +86,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 | Launch smoke, 20 s | under Xvfb, on the host's and the bundled glibc, and the app flatpak | host | device | | |
 | Integration test (`integration_test/simple_test.dart`) | under Xvfb | `flutter drive` against the clang-cl app | `flutter drive` (the Debug app) | | |
 | Webcam frame through `knt_push_frame` (`integration_test/webcam_frame_test.dart`) | under Xvfb, test pattern | `flutter drive`, test pattern (`desktop_test.dart`) | `flutter drive`, test pattern (`desktop_test.dart`) | | |
-| The native Images page finds two cats in OxidANT's `two_cats.jpg` through `detectRgba` (`integration_test/image_detection_test.dart`) | under Xvfb | `flutter drive` (`desktop_test.dart`) | `flutter drive` (`desktop_test.dart`) | | |
+| The native Photo page finds two cats in OxidANT's `two_cats.jpg` through `detectRgba` (`integration_test/image_detection_test.dart`) | under Xvfb | `flutter drive` (`desktop_test.dart`) | `flutter drive` (`desktop_test.dart`) | | |
 | Text generation (`integration_test/text_generate_test.dart`): the tiny model's `defg` and schema answer `7`, a changed archive refused, SmolLM2-135M downloaded and its `Paris`, the request body | under Xvfb | `flutter drive` (`desktop_test.dart`, models from `-TextModels`) | `flutter drive`, schema case skipped until hub LAI-H2 | | |
 | The agent loop (`integration_test/agent_test.dart`): scripted read, approved and denied acts in order; the tiny model's forced read | under Xvfb | `flutter drive` (`desktop_test.dart`) | `flutter drive`, tiny case skipped until hub LAI-H2 | | |
 | Frame timings in profile mode (`integration_test/performance_test.dart`, `flutter drive --profile`), against the median of the last 20 default-branch runs (the hub's `frontend-perf-report` action, bench-history key `frontend-perf-x64`, declared in `quality-report.toml` for fleet-health) | x64, under Xvfb | | | | |
@@ -101,7 +101,7 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 | ObservANT MSIX install checks (`Test-ObservANTMsix.ps1 -Install`) | | | | | in `web.yml`: x64 on the `observant-windows` runner itself, arm64 on `windows-11-arm` (`observant-windows-arm64-test`) |
 | The app's MSI and MSIX: installed, started from Program Files and the app entry, `--onnx-check`, `--detect-check` and `--text-check` on the tiny model, removed (`Test-OmniAccelerANTInstallers.ps1`) | | host, after `Package-OmniAccelerANT.ps1` | device, the same | | |
 | `.deb`, AppImage and tarball on a bare `ubuntu-26.04` runner, 20 s under Xvfb, then `--text-check` on the tiny model and `--detect-check` with two cats (the hub's `clean-host-package-check`) | yes | | | | |
-| Browser inference: the worker's fallbacks (`test-web-inference-fallbacks.sh`), the fake camera (`check-web-camera.sh`), two cats (`test-web-image-detection.sh`), the playground's model (`test-web-text-generation.sh`) | | | | | yes, in Chrome, CPU and SwiftShader |
+| Browser inference: the worker's fallbacks (`test-web-inference-fallbacks.sh`), the fake camera (`check-web-camera.sh`), two cats (`test-web-image-detection.sh`), the Assistant's model (`test-web-text-generation.sh`) | | | | | yes, in Chrome, CPU and SwiftShader |
 | GPU candidates, CPU only: image runtime and package proofs (`verify-gpu-candidate.sh`), clean-host `--onnx-check` and the refusal of the package's own GPU; Windows runner re-proof, `--onnx-check`, MSI and MSIX with the CPU | x64, `linux-gpu-candidates.yml` | `windows-gpu-candidates.yml` | | | |
 
 ## Security audit
@@ -156,8 +156,8 @@ image chain. It times two-cats p50 and p95 through the release bundle's bridge w
 `--detect-latency`. Run it as a `systemd-run --user` unit. `--update-baseline` rewrites the
 baseline. The rules are `third_party/ANTfrastructure/docs/fleet-health.md` § perf-host.
 
-The bench-history keys are `frontend-perf-x64` and `frontend-perf-arm64`, with the artifacts
-`bench-history-frontend-perf-<arch>`. They hold the profile-mode frame timings, graded against the
+The bench-history keys are `frontend-perf-groups-x64` and `frontend-perf-groups-arm64`, with the artifacts
+`bench-history-frontend-perf-groups-<arch>`. They hold the profile-mode frame timings, graded against the
 median of earlier default-branch runs.
 
 ## The Linux CI entry points

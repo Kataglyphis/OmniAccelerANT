@@ -12,16 +12,18 @@ import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/Theme/kataglyphis_theme.dart';
 import 'package:anthology/Widgets/CommandPalette/command_palette.dart';
 import 'package:anthology/Widgets/CommandPalette/shared_commands.dart';
+import 'package:anthology/app_settings.dart';
 import 'package:anthology/app_shell.dart';
 import 'package:anthology/constants.dart';
+import 'package:anthology/kataglyphis_profile.dart';
 import 'package:anthology/settings_loader.dart';
+import 'package:anthology/user_settings.dart';
 
 import 'package:omni_accelerant/CommandPalette/app_commands.dart';
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/Routing/omni_router.dart';
-import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/saved_settings.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
@@ -41,14 +43,28 @@ import 'package:omni_accelerant/src/updates/update_check.dart';
 import 'package:omni_accelerant/third_party_licenses.dart';
 import 'package:omni_accelerant/app_target.dart';
 
-/// Everything read off disk before the first frame; [WebRTCSettings] makes it Omni's own type.
-typedef OmniBootstrapData = SharedSettings<WebRTCSettings>;
+/// Everything read off disk before the first frame.
+typedef OmniBootstrapData = (AppSettings, UserSettings, WebRTCSettings);
 
-/// Loads the shared settings and the app's own.
-Future<OmniBootstrapData> loadAppSettings() => SettingsLoader().loadShared(
-  'assets/settings/webrtc_settings.json',
-  (json) => WebRTCSettings.fromJsonFile(json as Map<String, dynamic>),
-);
+/// Loads the app's settings, the owner's profile and the live camera's settings, in parallel.
+Future<OmniBootstrapData> loadAppSettings() async {
+  final SettingsLoader loader = SettingsLoader();
+  final Future<AppSettings> app = loader.load(
+    appSettingsPath,
+    parseAppSettings,
+  );
+  final Future<UserSettings> profile = loader.load(
+    profilePath,
+    parseKataglyphisProfile,
+  );
+  final Future<WebRTCSettings> webrtc = loader.load(
+    'assets/settings/webrtc_settings.json',
+    (json) => WebRTCSettings.fromJsonFile(json as Map<String, dynamic>),
+  );
+  // Rethrows the first failure as it was thrown; the record's own `wait` would wrap it, and the shell shows it.
+  await Future.wait<Object?>(<Future<Object?>>[app, profile, webrtc]);
+  return (await app, await profile, await webrtc);
+}
 
 /// The settings, once the core has taken the device it was started with; the shell shows a refusal in the app's place.
 Future<OmniBootstrapData> loadBootData() async {
@@ -194,17 +210,11 @@ class App extends StatelessWidget {
         AppLocalizations.delegate,
       ],
       buildBinding: (OmniBootstrapData data, KataglyphisAppShellRuntime shell) {
-        final (appSettings, userSettings, blogConfigs, webrtcSettings) = data;
+        final (appSettings, userSettings, webrtcSettings) = data;
         // Each brightness, colour and language change is saved before the shell applies it.
         final KataglyphisAppShellRuntime runtime =
             saved?.saving(shell, appSettings.supportedLocales ?? const []) ??
             shell;
-
-        final OmniScreenConfigurations screenConfigurations =
-            OmniScreenConfigurations(
-              blogPageConfigs: blogConfigs,
-              target: target ?? currentAppTarget,
-            );
 
         return KataglyphisAppShellBinding(
           appAttributes: runtime.buildAppAttributes(
@@ -212,15 +222,11 @@ class App extends StatelessWidget {
             homeConfig: DefaultHomeConfig(),
             appSettings: appSettings,
             userSettings: userSettings,
-            screenConfigurations: screenConfigurations,
-          ),
-          routesCreator: OmniRoutes(
-            blogDependentAppAttributes: OmniBlogDependentAppAttributes(
-              blogDependentScreenConfigurations: screenConfigurations,
-              blockSettings: blogConfigs,
-              webrtcSettings: webrtcSettings,
+            screenConfigurations: OmniScreenConfigurations(
+              target: target ?? currentAppTarget,
             ),
           ),
+          routesCreator: OmniRoutes(webrtcSettings: webrtcSettings),
         );
       },
     );

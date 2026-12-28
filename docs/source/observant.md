@@ -87,10 +87,10 @@ Visits, pictures and videos survive a restart. They live in `/var/lib/omni-obser
 
 ## What it detects
 
-Cats, or any of the 80 COCO classes: `classes = ["cat", "dog"]` in `observant.toml`, or *What it detects* on the Camera
+Cats, or any of the 80 COCO classes: `classes = ["cat", "dog"]` in `observant.toml`, or *What it detects* on the Settings
 page. Everything that counts a cat then counts these. `all_classes = true` counts every class.
 
-## The Camera page
+## The Settings page
 
 Changes apply at once, without a restart, and are kept in `settings.json`. They win over `observant.toml`; a key the page
 never set still follows the file.
@@ -102,7 +102,7 @@ never set still follows the file.
   latest arrivals under *Recent detections*. *Watch again* forgets all spots, and so does turning the picture.
 - The name appears in messages, in `/healthz` and on the page. The WebRTC stream keeps its first name until a restart.
 
-## The Stream page
+## The Live page
 
 It plays the camera and shows the visits, the last pictures and videos, and the visits per day and hour. *Stats* shows
 what the camera delivers and costs. When the camera stops answering, the page says since when and keeps what it knew.
@@ -127,7 +127,7 @@ The page then shows a card per camera. A camera answers another one's page only 
 `/opt/omni-observant/web`. A package upgrade replaces that file. Never commit credentials, and give the relay a user of
 its own: every viewer's browser receives them.
 
-## Questions on the Stream page
+## Questions on the Live page
 
 When `/healthz` says `"ask": true`, the page offers *Ask about the visits* and *Summarise today*
 ([the endpoints](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/observant.md#questions-about-the-visits)).

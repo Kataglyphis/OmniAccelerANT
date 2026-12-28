@@ -1,32 +1,37 @@
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:anthology/Pages/ErrorPage/error_page_stateful_branch_info_provider.dart';
 import 'package:anthology/Pages/Footer/default_footer_pages.dart';
 import 'package:omni_accelerant/Pages/WebLicensesPage/web_licenses_page.dart';
+import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/app_target.dart';
-import 'package:anthology/Pages/DataPage/BlockOverviewPage/block_overview_page.dart';
-import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:anthology/Routing/router_creater.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/Pages/stateful_branch_info_provider.dart';
 import 'package:anthology/Widgets/Motion/page_entrance.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
-import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
-import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
+import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
 
-/// All OmniAccelerANT routes, each paired with its [StatefulBranchInfoProvider]; the footer, blog and error pages come from ANThology's helpers.
+/// The addresses of the blog, which now stands on jonasheinle.de alone; links to them still arrive here.
+const Set<String> formerBlogRoutes = <String>{
+  '/landingPage',
+  '/aiBlog',
+  '/aiBlog2',
+  '/rendering',
+  '/blockEntries',
+};
+
+/// All OmniAccelerANT routes, each paired with its [StatefulBranchInfoProvider]; the footer and error pages come from ANThology's helpers.
 class OmniRoutes extends RoutesCreator {
-  OmniBlogDependentAppAttributes blogDependentAppAttributes;
+  /// What the live camera page starts its stream with.
+  final WebRTCSettings webrtcSettings;
 
   /// Whether the licences route lists the web build's inventory instead of the native registry.
   final bool webLicenses;
 
-  OmniRoutes({
-    required this.blogDependentAppAttributes,
-    this.webLicenses = kIsWeb,
-  });
+  OmniRoutes({required this.webrtcSettings, this.webLicenses = kIsWeb});
 
   /// On the web the licences route shows what `/app/` ships; the registry's native entries do not apply there.
   @override
@@ -63,7 +68,35 @@ class OmniRoutes extends RoutesCreator {
       appAttributes,
       controller,
       handleChangedPageIndex,
-      startPageIndex(hostedStartRoute, currentPageIndex, _railPages),
+      startPageIndex(
+        hostedStartRoute,
+        currentPageIndex,
+        _screens(appAttributes).getNavRailPagesConfig(),
+      ),
+    );
+  }
+
+  /// The shared router sends an unknown address to the error page with its path in `from`; the blog's go on from there
+  /// to the page that links to it.
+  @override
+  GoRoute buildGoRouteForSPA(
+    (Widget, StatefulBranchInfoProvider) allPagesWithConfigs,
+    AppAttributes appAttributes,
+  ) {
+    final GoRoute route = super.buildGoRouteForSPA(
+      allPagesWithConfigs,
+      appAttributes,
+    );
+    if (allPagesWithConfigs.$2 is! ErrorPageStatefulBranchInfoProvider) {
+      return route;
+    }
+    return GoRoute(
+      path: route.path,
+      pageBuilder: route.pageBuilder,
+      redirect: (_, GoRouterState state) =>
+          formerBlogRoutes.contains(state.uri.queryParameters['from'])
+          ? '/aboutMe'
+          : null,
     );
   }
 
@@ -71,37 +104,18 @@ class OmniRoutes extends RoutesCreator {
   List<(Widget, StatefulBranchInfoProvider)> getAllPagesWithConfigs(
     AppAttributes appAttributes,
   ) {
-    final screens =
-        blogDependentAppAttributes.blogDependentScreenConfigurations;
-    final data = screens.getDataPagesConfig();
+    final OmniScreenConfigurations screens = _screens(appAttributes);
     final List<(Widget, StatefulBranchInfoProvider)> pages = [
-      ..._getNavBarPagesAndConfigs(appAttributes),
-      ...footerPagesWithConfigs(appAttributes),
-      ...blogPagesWithConfigs(appAttributes, screens.getBlogPagesConfig()),
-      ...pairPagesWithConfigs([
-        BlockOverviewPage(
-          footer: getFooter(appAttributes),
-          appAttributes: appAttributes,
-          blogDependentAppAttributes: blogDependentAppAttributes,
+      // The rail's first: the shell takes a page's place in this list for its place on the rail.
+      for (final AppPage page in <AppPage>[
+        ...screens.getNavRailPagesConfig(),
+        ...screens.getSubPagesConfig(),
+      ])
+        (
+          page.build(getFooter(appAttributes), appAttributes, webrtcSettings),
+          page,
         ),
-        // Only where the target runs it; its config is then in the list as well.
-        if (data.any((c) => c.getRoutingName() == imageDetectionRoute))
-          if (kIsWeb)
-            ImageDetectionPage(
-              footer: getFooter(appAttributes),
-              appAttributes: appAttributes,
-            )
-          else
-            NativeImageDetectionPage(
-              footer: getFooter(appAttributes),
-              appAttributes: appAttributes,
-            ),
-        if (data.any((c) => c.getRoutingName() == speechToTextRoute))
-          SpeechToTextPage(
-            footer: getFooter(appAttributes),
-            appAttributes: appAttributes,
-          ),
-      ], data),
+      ...footerPagesWithConfigs(appAttributes),
       ...errorPagesWithConfigs(appAttributes),
     ];
     return <(Widget, StatefulBranchInfoProvider)>[
@@ -110,23 +124,7 @@ class OmniRoutes extends RoutesCreator {
     ];
   }
 
-  /// The rail's pages for the build's target, as the screen configurations hold them.
-  List<AppPage> get _railPages => blogDependentAppAttributes
-      .blogDependentScreenConfigurations
-      .getNavRailPagesConfig()
-      .cast<AppPage>();
-
-  List<(Widget, StatefulBranchInfoProvider)> _getNavBarPagesAndConfigs(
-    AppAttributes appAttributes,
-  ) {
-    final pages = _railPages;
-    return pairPagesWithConfigs([
-      for (final page in pages)
-        page.build(
-          getFooter(appAttributes),
-          appAttributes,
-          blogDependentAppAttributes,
-        ),
-    ], pages);
-  }
+  /// The pages of the build's target.
+  OmniScreenConfigurations _screens(AppAttributes appAttributes) =>
+      appAttributes.screenConfigurations as OmniScreenConfigurations;
 }

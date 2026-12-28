@@ -1,4 +1,4 @@
-// ObservANT's device menu on the Camera page: what it lists, what a choice posts, and a device that does not load.
+// ObservANT's device menu on the camera's settings page: what it lists, what a choice posts, and a device that does not load.
 import 'package:anthology/material_compatibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

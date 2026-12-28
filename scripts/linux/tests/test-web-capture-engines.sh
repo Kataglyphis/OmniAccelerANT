@@ -16,7 +16,7 @@ while IFS= read -r route; do args+=(--route "${route#/#}"); done <<<"$routes"
 
 : "${CHROME_EXECUTABLE:?CHROME_EXECUTABLE names the Chrome for Testing of the image}"
 
-# The capture serves files only, so no signalling server answers the Stream page; Firefox gives that error no text.
+# The capture serves files only, so no signalling server answers the Live page; Firefox gives that error no text.
 for engine in chromium firefox; do
     echo "=== console capture of ${build_dir} in ${engine} ==="
     python3 -I "$capture" --build-dir "$build_dir" --port 8092 --engine "$engine" \

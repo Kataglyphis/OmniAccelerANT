@@ -23,7 +23,7 @@ final String _photo = () {
       : '${Directory.current.path}/third_party/OxidANT/crates/inference/tests/fixtures/two_cats.jpg';
 }();
 
-/// The native Images page in the real app: a picture through the Rust core's detectRgba; the fake answers the dialog Xvfb cannot drive.
+/// The native photo page in the real app: a picture through the Rust core's detectRgba; the fake answers the dialog Xvfb cannot drive.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -31,7 +31,7 @@ void main() {
     await initRustLibOnce();
   });
 
-  testWidgets('the native Images page finds two cats in OxidANT\'s photo', (
+  testWidgets('the native photo page finds two cats in OxidANT\'s photo', (
     WidgetTester tester,
   ) async {
     expect(File(_photo).existsSync(), isTrue, reason: 'no photo at $_photo');

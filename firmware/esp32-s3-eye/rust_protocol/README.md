@@ -45,6 +45,6 @@ links the archive into the ESP-IDF app. The archive sits at the end of the IDF l
 - The C++ app console must be **UART0**: a USB console consumes the host's `HostHello` before
   this task reads it.
 - `idf.py monitor` is not the view; it competes for the protocol port. Use
-  `cargo run -p kataglyphis_esp32 --example probe` or the app's Device page.
+  `cargo run -p kataglyphis_esp32 --example probe` or the app's Devices page.
 - The ESP-WHO pin and the esp-dl API patches live in `scripts/linux/esp32/build-eye-demo.sh`;
   see `docs/source/esp32.md` § *Camera and on-device AI*.

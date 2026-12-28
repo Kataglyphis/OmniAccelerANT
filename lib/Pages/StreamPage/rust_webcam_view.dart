@@ -388,7 +388,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
               providers: _providers,
               offered: (p) => p.detectorDevices,
               value: _control.device,
-              label: 'Device',
+              label: AppLocalizations.of(context)!.detectionDevice,
               probeTooltip: 'Find the devices this package loads',
               enabled: !_running,
               onChanged: (String device) =>

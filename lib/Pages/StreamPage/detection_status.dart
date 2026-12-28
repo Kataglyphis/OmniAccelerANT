@@ -226,7 +226,7 @@ class DetectionStatusLine extends StatefulWidget {
   /// Builds the last arrival's picture from its URL and label; tests swap the network out.
   final Widget Function(String url, String label) arrivalImage;
 
-  /// Posts to ObservANT's `/settings`; with it the picture can be turned right here, as on the Camera page.
+  /// Posts to ObservANT's `/settings`; with it the picture can be turned right here, as on the settings page.
   final Future<bool> Function(Map<String, Object> update)? saveSettings;
 
   /// Where a picture or clip path lives: on the web an explicit ObservANT address replaces the page's origin.

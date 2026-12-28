@@ -96,7 +96,8 @@ jobs:
         if: always() && hashFiles('out/perf/frontend.json') != ''
         uses: Kataglyphis/ANTfrastructure/.github/actions/frontend-perf-report@develop
         with:
-          key: frontend-perf-${{ inputs.arch }}
+          # A new name since the run visits other pages: a median over both would compare two workloads.
+          key: frontend-perf-groups-${{ inputs.arch }}
 
       # The plugin gtest's knt_push_frame and copy_pixels milliseconds per frame, against the same median; it only warns.
       - name: Frame path timings

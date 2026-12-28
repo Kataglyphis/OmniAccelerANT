@@ -65,9 +65,9 @@ The rows that close the `part` and `no` cells:
 Not applicable, with the approval:
 
 - **C10** on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Linux x64, Linux arm64, Linux x64 NVIDIA, Linux x64 AMD, Web /app/, Android arm64: events stay ObservANT-only (owner 2026-11-30, decision 3)
-- **C8** on ObservANT board page: the Images page is hidden (owner 2026-12-08)
-- **A2** on ObservANT board page: the AI page is hidden (owner 2026-12-08)
-- **A7** on ObservANT board page: the AI page is hidden (owner 2026-12-08)
+- **C8** on ObservANT board page: the Photo page is hidden (owner 2026-12-08)
+- **A2** on ObservANT board page: the Assistant page is hidden (owner 2026-12-08)
+- **A7** on ObservANT board page: the Assistant page is hidden (owner 2026-12-08)
 - **C9** on Android arm64: the board talks over a serial port, which phones lack (owner 2026-12-06)
 
 <!-- parity-matrix:end -->

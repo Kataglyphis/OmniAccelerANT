@@ -131,7 +131,7 @@ omni_observant_page() {
   find "${out}" -name '*.symbols' -delete || return 1
   # A board's page registers no offline worker (javascript/offline.js).
   rm -f "${out}/offline_worker.js" || return 1
-  # The meta tag keeps the Images and AI pages off the board's page, so no browser model or ORT Web travels with it.
+  # The meta tag keeps the photo page and the assistant off the board's page, so no browser model or ORT Web travels with it.
   sed -i 's|<meta charset="UTF-8">|<meta charset="UTF-8">\n    <meta name="omni-host" content="observant">|' "${out}/index.html" || return 1
   omni_is_observant_page "${out}" || {
     printf 'index.html has no <meta charset="UTF-8"> to stamp the board marker after\n' >&2

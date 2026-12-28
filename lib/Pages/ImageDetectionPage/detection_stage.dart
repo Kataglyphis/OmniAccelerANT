@@ -9,6 +9,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_view.dart';
+import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/native_image_detection.dart';
@@ -88,7 +89,7 @@ class StagePair extends StatelessWidget {
   );
 }
 
-/// The picture's place on both Images pages: how to hand one over, then the picture, its boxes and what was found.
+/// The picture's place on both photo pages: how to hand one over, then the picture, its boxes and what was found.
 class DetectionStage extends StatelessWidget {
   const DetectionStage({
     super.key,
@@ -188,7 +189,7 @@ class DetectionStage extends StatelessWidget {
           onPressed: onExample,
           child: Text(l10n.imageDetectionExample),
         ),
-        // Every target with an Images page detects live on its camera page.
+        // Every target with a photo page has a live one beside it.
         TextButton.icon(
           key: const Key('detection-camera'),
           onPressed: () => context.go(streamRoute),

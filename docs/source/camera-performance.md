@@ -22,8 +22,8 @@ only stable values are gated, and a run the report failed never joins the histor
 - **Flutter:** `integration_test/performance_test.dart`, driven in profile mode by
   `flutter drive --profile -d linux --driver=test_driver/perf_driver.dart
   --target=integration_test/performance_test.dart`. Flutter's `watchPerformance` times the
-  frames of the app's start, three rounds through every tab, resizes across both layout
-  breakpoints, and a playground answer streamed by a fake `TextClient` at about 60 pieces a
+  frames of the app's start, three rounds through About me, the Assistant and the camera, resizes across both layout
+  breakpoints, and an Assistant answer streamed by a fake `TextClient` at about 60 pieces a
   second beside three earlier Markdown answers (`playground_streaming`). The first three and the driver are ANThology's, so
   that the website measures the same. The driver keeps them in `out/perf/frontend.json`, and
   ANTfrastructure's `bench-history.py` makes the table (frames, build and raster time on
@@ -46,7 +46,7 @@ still splits a frame into BUILD, LAYOUT, PAINT, SEMANTICS and garbage collection
 
 The app also shows its own times in debug and profile builds. The *Profiling*
 page on the desktop, on Android and in the browser records how long each frame takes to build and to draw, how long the
-detection takes per camera frame and how long each chat answer in the playground takes. The step with the largest share of
+detection takes per camera frame and how long each chat answer in the Assistant takes. The step with the largest share of
 the time stands first. Charts below show the whole recording, all over the same seconds, and the page can export a trace
 for the Perfetto viewer. An agent's run is not timed. It only shows in the load, which is missing in a browser and on
 Windows arm64.
@@ -69,7 +69,7 @@ In the browser the inference worker times its own steps. There the picture is fi
 graphics card may hold it. A browser shows no processor use, no threads and no operations. It also tells no refresh
 rate, so the page assumes 60 Hz there, even on a faster screen.
 
-*Measure* under *Inside the detection model* lists which kinds of operation take the time in the Stream page's
+*Measure* under *Inside the detection model* lists which kinds of operation take the time in the Live page's
 detection model, over up to 20 runs after three warm-up runs. It needs no recording and uses a session of its own, so
 the running camera is never measured. While a recording runs it is off, because it would add to that recording's load.
 On a graphics card the operations show only the time to hand them over.
@@ -124,7 +124,7 @@ What it says:
   core and half a K3 core each.
 - **Plain HTTP costs 0.75 MB a visit**: Flutter loads `skwasm_heavy` (2.29 MB compressed)
   instead of `skwasm` (1.54 MB), since without a secure context the browser has no
-  `ImageDecoder` (*What a browser downloads* under *The Stream page*), and without
+  `ImageDecoder` ([The Live page](observant.md#the-live-page)), and without
   cross-origin isolation it renders on one thread.
 
 ## Comparing boards fairly

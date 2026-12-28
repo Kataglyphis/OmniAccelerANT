@@ -48,8 +48,8 @@ Feature by feature: the [support matrix](https://github.com/Kataglyphis/OmniAcce
 
 - **ObservANT, installable**: a `.deb`, AppImage, flatpak, MSI or small-board bundle that streams a camera to a browser and spots cats.
 - **GStreamer WebRTC livestreaming** with ready pipelines for USB and Raspberry Pi cameras, and native GTK integration on Linux.
-- **ESP32-S3-EYE on-device cat detection**, its USB protocol in Rust, shown on the app's Device page.
-- **AI Playground:** chat with any OpenAI-compatible endpoint or the chain GenAI. The hosted browser app runs DEIM and SmolLM2 on the visitor's device.
+- **ESP32-S3-EYE on-device cat detection**, its USB protocol in Rust, shown on the app's Devices page.
+- **The Assistant:** chat with any OpenAI-compatible endpoint or the chain GenAI. The hosted browser app runs DEIM and SmolLM2 on the visitor's device.
 - **flutter_rust_bridge** between the Dart UI and the Rust core; device sessions survive language, theme and layout changes.
 - **Containerized builds** in [ANTfrastructure](https://github.com/Kataglyphis/ANTfrastructure)'s images: a local run invokes the script CI invokes.
 

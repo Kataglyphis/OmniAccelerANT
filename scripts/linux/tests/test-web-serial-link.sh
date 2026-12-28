@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Device page's Web Serial link (web/esp32/esp32-serial.mjs) over a stand-in port, with OxidANT's protocol as wasm. See docs/source/browser-port.md#the-esp32-over-web-serial
+# The Devices page's Web Serial link (web/esp32/esp32-serial.mjs) over a stand-in port, with OxidANT's protocol as wasm. See docs/source/browser-port.md#the-esp32-over-web-serial
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail

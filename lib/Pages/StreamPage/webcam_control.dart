@@ -2,7 +2,10 @@ import 'package:flutter/foundation.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 
-/// The Stream page's view while it is shown; it runs the session on its texture.
+/// Why the camera does not start; the agent's model reads it and names the page to the user, as the palette does.
+const String liveCameraClosed = 'Camera: Live must be open to start the camera';
+
+/// The live camera page's view while it is mounted; it runs the session on its texture.
 abstract interface class WebcamHost {
   bool get running;
 
@@ -14,7 +17,7 @@ abstract interface class WebcamHost {
   void applySettings();
 }
 
-/// The Rust webcam's threshold, classes, device, model and session, shared by the Stream page and the agent's acts.
+/// The Rust webcam's threshold, classes, device, model and session, shared by the live camera page and the agent's acts.
 class WebcamControl extends DetectionSettings {
   WebcamControl() : super(classes: const <int>[0]);
 
@@ -31,7 +34,7 @@ class WebcamControl extends DetectionSettings {
 
   WebcamHost? _host;
 
-  /// True while the Stream page is shown; only it runs a session.
+  /// True once the live camera page was opened; only it runs a session.
   bool get pageOpen => _host != null;
 
   bool get running => _host?.running ?? false;
@@ -49,11 +52,11 @@ class WebcamControl extends DetectionSettings {
     super.remember(scoreThreshold: scoreThreshold, classes: classes);
   }
 
-  /// Starts the Stream page's session; without the page there is no texture to show it on.
+  /// Starts the live camera page's session; without the page there is no texture to show it on.
   void start() {
     final host = _host;
     if (host == null) {
-      throw StateError('the Stream page must be open to start the camera');
+      throw StateError(liveCameraClosed);
     }
     host.start();
     notifyListeners();

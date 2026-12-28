@@ -20,21 +20,21 @@ no Wi-Fi, no driver installation, no web server on the board.
 ```
  ESP32-S3 companion (Rust)                 Host (OmniAccelerANT)
  ┌───────────────────────────┐   USB CDC  ┌──────────────────────────────┐
- │ GPIO0  BOOT button        │  /dev/tty  │ Rust link  → frb → Device    │
+ │ GPIO0  BOOT button        │  /dev/tty  │ Rust link  → frb → Devices   │
  │ GPIO2  status LED         │  ACM0/COMx │ page (Flutter)               │
  │ Hello, telemetry, pong    │ ◄────────► │ webcam engine ──► detections │
  └───────────────────────────┘   frames   └──────────────────────────────┘
 
  ESP32-S3-EYE camera (ESP-IDF)             Host (same link)
  ┌───────────────────────────┐   USB CDC  ┌──────────────────────────────┐
- │ OV2640 → ESP-DL cat model │  /dev/tty  │ CameraDetection → Device page│
+ │ OV2640 → ESP-DL cat model │  /dev/tty  │ CameraDetection → Devices    │
  │ Rust protocol staticlib   │  ACM0/COMx │ (count, best score)          │
  └───────────────────────────┘   frames   └──────────────────────────────┘
 ```
 
 1. **Plug in.** The chip's built-in USB peripheral is a plain serial port (`/dev/ttyACM0`,
    `COMx`); nothing is installed on the PC.
-2. **Select and connect** on the Device page. The Rust host opens the port and sends
+2. **Select and connect** on the Devices page. The Rust host opens the port and sends
    `HostHello`; the board answers `Hello` (firmware version, chip, MAC). That is the handshake.
 3. **Stay in touch.** The board sends telemetry about once a second (uptime, button state, last
    detection count) and answers `Ping` with `Pong`. If the host hears nothing for 6 s, it
@@ -43,8 +43,8 @@ no Wi-Fi, no driver installation, no web server on the board.
    sends a `Button` event back (companion).
 5. **Detections.** Companion: the host's Rust webcam detector sends `Detection`, and the board
    pulses its LED. Camera firmware: the board's ESP-DL detector sends `CameraDetection`, and the
-   Device page shows the count and best score. Dart is in neither path.
-6. **Unplug.** The link reports the failure to the Device page; plug back in, rescan, connect.
+   Devices page shows the count and best score. Dart is in neither path.
+6. **Unplug.** The link reports the failure to the Devices page; plug back in, rescan, connect.
 
 One frame of the small, versioned protocol:
 
@@ -179,7 +179,7 @@ The frb surface is `third_party/OxidANT/src/api/esp32.rs`:
 | `esp32SetTelemetryPeriod(ms)` | telemetry cadence |
 | `esp32NotifyDetection(count, score)` | external/manual detection forwarding |
 
-The **Device** page (`lib/Pages/DevicePage/`) shows the port, firmware, MAC, uptime, heap,
+The **Devices** page (`lib/Pages/DevicePage/`) shows the port, firmware, MAC, uptime, heap,
 temperature, button, the latest host-webcam detection count, the LED sliders and a ping; with
 the camera firmware, also **On-device camera** (count and best score) once the first `camera`
 event arrives. It is a view over `Esp32Controller`; `Esp32Api` is the seam the tests fake, so
@@ -238,7 +238,7 @@ the `cat_detect` model (C++ camera + ESP-DL) **plus** `firmware/esp32-s3-eye/rus
 calls `omni_proto_on_detections`; the Rust task sends `Hello`, `Telemetry` and
 `CameraDetection`, and handles `HostHello`, `Ping`, `SetLed` and `SetTelemetryPeriod`. The C++
 app console is UART0, so the USB port belongs to the protocol: **`idf.py monitor` is not the
-view**, it competes for the protocol port. Use the host probe or the app's Device page.
+view**, it competes for the protocol port. Use the host probe or the app's Devices page.
 
 ```bash
 scripts/linux/esp32/build-eye-demo.sh            # build only
@@ -289,11 +289,11 @@ of the IDF link line, so the main component forces `esp_efuse_mac_get_default`,
 cd third_party/OxidANT
 cargo run -p kataglyphis_esp32 --example probe
 
-# Or rebuild the desktop app and open the Device page, then Connect.
+# Or rebuild the desktop app and open the Devices page, then Connect.
 flutter run -d linux
 ```
 
-Point the camera at a cat: the probe's `camera:` line and the Device page's **On-device camera**
+Point the camera at a cat: the probe's `camera:` line and the Devices page's **On-device camera**
 field change together.
 
 ### Running the probe firmware

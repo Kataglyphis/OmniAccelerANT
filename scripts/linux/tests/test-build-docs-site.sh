@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the AI page with ORT Web staged and its models mirrored beside it, and docs.yml isolates and live-checks it.
+# build-docs-site.sh: the hosted app's settings carry no STUN server, the app lands at /app/ on the assistant with ORT Web staged and its models mirrored beside it, and docs.yml isolates and live-checks it.
 set -uo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"

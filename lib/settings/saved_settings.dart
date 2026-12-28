@@ -85,7 +85,7 @@ class SavedSettings {
   /// The native webcam's settings, which the agent's acts share.
   final SavedDetection? webcam;
 
-  /// The web build's camera on the Stream page.
+  /// The web build's camera on the live page.
   final SavedDetection? browserCamera;
 
   /// What the native detector runs on, for the camera and for pictures; an `inferenceDevices` name or `auto`.

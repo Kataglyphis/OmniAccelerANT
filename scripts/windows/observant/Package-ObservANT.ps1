@@ -60,7 +60,7 @@ if (-not $Producer) {
     # Container-local, never the mounted checkout: cargo's renames fail on a bind mount.
     $env:CARGO_TARGET_DIR = 'C:\observant-target'
     if (-not $env:OBSERVANT_VERSION) {
-        # /healthz and the Camera page name the build; without git or .git, the version alone.
+        # /healthz and the camera's settings page name the build; without git or .git, the version alone.
         $commit = $null
         try { $commit = git -C $repoRoot rev-parse --short HEAD 2>$null } catch { $commit = $null }
         $env:OBSERVANT_VERSION = if ($commit) { "$Version ($commit)" } else { $Version }
@@ -139,7 +139,7 @@ $webParagraph = Join-Path $web 'canvaskit\webparagraph'
 if (Test-Path -LiteralPath $webParagraph) { Remove-Item -LiteralPath $webParagraph -Recurse -Force }
 Get-ChildItem -LiteralPath (Join-Path $web 'canvaskit') -Filter 'wimp.*' -File | Remove-Item -Force
 Get-ChildItem -LiteralPath $web -Recurse -Filter '*.symbols' -File | Remove-Item -Force
-# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps its Images and AI pages off the rail.
+# The board's page has no ORT Web, model mirror or HTTPS: the meta tag keeps the photo page and the assistant off it.
 $index = Join-Path $web 'index.html'
 $html = [IO.File]::ReadAllText($index)
 $charset = '<meta charset="UTF-8">'

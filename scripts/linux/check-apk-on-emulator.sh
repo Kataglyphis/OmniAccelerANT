@@ -86,7 +86,7 @@ detect_check() {
 
 # An arm64 app reads two cores in /proc/cpuinfo here; if sysfs has more, the image's ONNX Runtime dies as it loads (TP-W5.3).
 AVD_CORES=2 android-avd.sh start
-# -g grants the camera, so the Stream page's start runs the plugin's create, its JNI and gst_init.
+# -g grants the camera, so the Live page's start runs the plugin's create, its JNI and gst_init.
 "$adb" -s "$serial" install -r -g --abi arm64-v8a "$apk"
 
 # The device lists x86_64 first: without --abi an x86_64 slice would win, and the plugin exists for arm64 only.
@@ -150,7 +150,7 @@ if [ -n "$plugin_problem" ]; then
   grep -E 'KataglyphisGStreamer|GStreamer' "$logcat" | tail -n 40 >&2
   fail "$package's plugin on ${serial}: ${plugin_problem}"
 fi
-# TP-W5.3: the Stream page's detector ran on a frame; with the chain ORT in the APK it must be ORT, never tract.
+# TP-W5.3: the Live page's detector ran on a frame; with the chain ORT in the APK it must be ORT, never tract.
 detection="$(awk 'match($0, /frame detection: [a-z]+ on [^,]+/) { print substr($0, RSTART, RLENGTH); exit }' "$logcat")"
 if [ -z "$detection" ]; then
   printf -- '--- logcat, the app'"'"'s Dart and plugin lines, last 40\n' >&2

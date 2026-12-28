@@ -10,7 +10,7 @@ import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/start_score.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show detectRgbaOn;
 
-/// What Flutter's image codec decodes, as the Images pages' file dialogs filter it.
+/// What Flutter's image codec decodes, as the photo pages' file dialogs filter it.
 const List<String> imageDetectionExtensions = <String>[
   'jpg',
   'jpeg',

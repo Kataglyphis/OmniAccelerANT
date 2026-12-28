@@ -77,7 +77,7 @@ antfrastructure_source linux/scripts/01-core/http-readiness.sh
     bash "$(antfrastructure_path linux/webserver/scripts/flutter_integration_smoke_test.sh)" http://127.0.0.1:8080
 )
 
-echo "=== The Device page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
+echo "=== The Devices page's Web Serial link over a stand-in port, framed by OxidANT's wasm (TP-W8.5) ==="
 bash scripts/linux/tests/test-web-serial-link.sh
 
 echo "=== The console capture of the built app in Chromium and Firefox (TP-W8.2) ==="
@@ -95,10 +95,10 @@ bash scripts/linux/tests/test-web-image-detection.sh build/web
 echo "=== The app without a connection, in Chrome and Firefox: it starts, detects, and never mixes two builds ==="
 bash scripts/linux/tests/test-web-offline.sh build/web
 
-echo "=== The playground's browser model in Chrome: plan, load, a streamed round, cancel, a schema under llguidance, the agent loop, the cache ==="
+echo "=== The Assistant's browser model in Chrome: plan, load, a streamed round, cancel, a schema under llguidance, the agent loop, the cache ==="
 bash scripts/linux/tests/test-web-text-generation.sh build/web
 
-echo "=== The playground's real SmolLM2 from the lock in Chrome, answering Paris on the CPU build (TP-W2.2) ==="
+echo "=== The Assistant's real SmolLM2 from the lock in Chrome, answering Paris on the CPU build (TP-W2.2) ==="
 OMNI_WEB_TEXT_LLM=1 bash scripts/linux/tests/test-web-text-generation.sh build/web
 # Qwen3-0.6B by name from the same lock: Paris, and one get_weather call for Paris (TP-W6.6).
 OMNI_WEB_TEXT_LLM=qwen3 bash scripts/linux/tests/test-web-text-generation.sh build/web
@@ -107,7 +107,7 @@ echo "=== Browser smoke: all routes, local assets, no external hosts ==="
 bash scripts/linux/check-web-browser.sh
 bash scripts/linux/tests/test-check-web-browser.sh
 
-echo "=== Browser smoke: the Stream page with nothing behind it backs off ==="
+echo "=== Browser smoke: the Live page with nothing behind it backs off ==="
 bash scripts/linux/check-web-browser.sh --empty
 
 echo "=== Browser check: an explicit ObservANT address over http, mixed content, a refused local network ==="

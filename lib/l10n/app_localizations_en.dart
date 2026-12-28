@@ -12,13 +12,10 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get homepage => 'Blog';
-
-  @override
   String get aboutme => 'About me';
 
   @override
-  String get stream => 'Stream';
+  String get aboutMeBlog => 'Read my blog';
 
   @override
   String get imageDetectionNativeHint =>
@@ -243,9 +240,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get follow => 'Visit page';
-
-  @override
   String get webLicensesIntro =>
       'Everything this web app ships, read from its own build: each component, its license and the files it covers.';
 
@@ -326,10 +320,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detectionEarlierVideos => 'Earlier videos:';
 
   @override
-  String get cameraSettingsNav => 'Camera';
+  String get cameraNav => 'Camera';
 
   @override
-  String get deviceNav => 'Device';
+  String get cameraModeLive => 'Live';
+
+  @override
+  String get cameraModePhoto => 'Photo';
+
+  @override
+  String get cameraModeSettings => 'Settings';
+
+  @override
+  String get detectionDevice => 'Device';
+
+  @override
+  String get devicesNav => 'Devices';
 
   @override
   String get deviceTitle => 'ESP32-S3 board';
@@ -458,9 +464,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deviceWebSerialHint =>
       'Add the board: the browser asks which serial port this page may open.';
-
-  @override
-  String get cameraSettingsTitle => 'Camera settings';
 
   @override
   String get cameraNotReachable =>
@@ -810,10 +813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get visitStatsPerHour => 'By time of day';
 
   @override
-  String get aiPlaygroundNav => 'AI';
-
-  @override
-  String get aiPlaygroundTitle => 'AI Playground';
+  String get assistantNav => 'Assistant';
 
   @override
   String get aiSettings => 'Model and settings';
@@ -1306,10 +1306,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiModeAgent => 'Agent';
 
   @override
-  String get aiModeImages => 'Images';
-
-  @override
-  String get aiModeSpeech => 'Speech';
+  String get aiModeDictation => 'Dictation';
 
   @override
   String get aiAgentNote =>
@@ -1751,7 +1748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profilingOperatorsHint =>
-      'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. Model and device are the Stream page\'s. A running camera makes the times longer, so switch it off first where you can.';
+      'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. It uses the model and device set under Camera: Live. A running camera makes the times longer, so switch it off first where you can.';
 
   @override
   String get profilingOperatorsMeasure => 'Measure';
