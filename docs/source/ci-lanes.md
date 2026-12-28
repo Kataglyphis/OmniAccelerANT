@@ -147,7 +147,7 @@ reaches 0.
 `logs/code-quality/measurements.json` and `queue.md`. `--compare <file>` or
 `--compare previous-develop` grades it: exit 0 is ok, 1 regressed, 2 incomplete.
 `quality-report.toml` declares this repo's lane outputs and metrics; the format is the hub's
-`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI.
+`third_party/ANTfrastructure/docs/code-quality-tooling.md` § quality-report. `code-quality-report.yml` runs it in CI with `quality-report-mode: auto`, grading declared remote artifact rows. The caller follows the hub workflow at `@develop`. Hosted use needs a hub `develop` with the mode and capability probe.
 
 A regressed verdict on `develop` is fixed, or recorded in `BACKLOG.md`, before new feature work.
 

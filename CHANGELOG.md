@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-28 — capability-driven quality reports prepared locally
+
+- The ANTfrastructure pin moves to `7e87d09b3` and the report caller selects `quality-report-mode: auto` for declared
+  remote artifacts. Hosted CI needs the compatible hub workflow on `develop` first; this commit is local preparation.
+
 ### 2026-12-28 — shared update checks
 
 - ANThology owns the generic checker. Omni keeps `appVersion` and its release page in a local facade. The app
