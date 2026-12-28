@@ -109,7 +109,7 @@ what the owner's goal still lacks.
 - [ ] **ObservANT on the K3's AI cores** (L, ★★). SpacemiT's plugin needs 43 ms there against 236 ms on the X100 cores,
   with the same accuracy (`docs/source/camera-performance.md` § *SpacemiT's plugin*). The hub's own
   ONNX Runtime 1.31.1 gives the same time and the same boxes. The hub's riscv64 image builds it (CON370), the
-  package takes it from there, and `device = "spacemit"` in `observant.toml` or the settings page chooses it. Left: the published
+  package takes it from there, and `device = "spacemit"` in `observant.toml` or the Settings page chooses it. Left: the published
   image, a package built from it, and a run on the K3. `libspine_tcm.so` comes from the board, by `sudo apt install spacemit-tcm`: its
   package names no licence, so nobody may ship it. The day of full
   load that it needs before it becomes the default passed on 2026-12-26 (`docs/source/k3-benchmarks.md`). Done when the service on the K3 reports a
@@ -147,7 +147,7 @@ what the owner's goal still lacks.
   on the CPU. Left, in the owner's order: Windows, the browser, Android, each once it is verified. Blocked on a verified
   Windows build of OxidANT's `kataglyphis_speech`.
 
-- [b] **The web playground's stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
+- [b] **The Assistant's web stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
   for a stream with the usage last (owner decision, replacing LAI-F2's whole answer). `test-web-endpoint-stream.js` runs
   the built app's worker in Chrome, cross-origin, against a fake OpenAI server with CORS (owner, 2026-12-08: the fake
   server now): thirty words arrive over 3.5 s, and a stop after five ends the answer as cancelled and closes the
@@ -156,19 +156,15 @@ what the owner's goal still lacks.
 
 ## Open — navigation (owner, 2026-12-28)
 
-- [ ] **The Blog tab goes, *About me* links to the blog** (S, ★★★). The blog lives on jonasheinle.de
-  (jotrockenmitlocken), and all three posts of `assets/settings/blog_settings.json` are there too. *About me* gets a link to
-  `https://jonasheinle.de/#/landingPage`, its list of posts. Out go the rail's `/landingPage`, the post pages, their
-  entries in the command palette, `BlockOverviewPage` and the posts' assets. `check-web-browser.sh`,
-  `test-app-page-routes.sh` and `app_layout_test.dart` name them. `webrtcSettings` hangs on the blog's attributes and
-  needs a new home. Done when no target shows or serves a blog page, an old `/landingPage` or `/aiBlog` address leads
-  to *About me*, and a test finds the link there.
-- [b] **Names and groups a visitor understands for *Stream* and *AI*** (M, ★★★). The owner likes what the pages do, not how
-  they are named and sorted. Finding objects stands in two places: live under *Stream*, on a photo under *AI*. On the
-  web *Camera* beside *Stream* holds ObservANT's settings, and on the public site the same word is the live picture.
-  Proposed: one page per intent. *Camera* holds live, photo and settings; *Assistant* holds chat, agent, dictation and
-  later the questions about the user's own files; *Devices* and *About me* stay. Old addresses keep working. Smaller
-  choice: new names only. Blocked on the owner's choice.
+- [ ] **Your own files as a fourth mode of the Assistant** (L, ★★★). The user names a folder, the app reads it and answers
+  from it. Blocked on OxidANT's row *Your own files in the app*. Done when the app names a folder and an answer shows its file.
+- [ ] **The blog posts' files still travel in the app** (S, ★). No page of the app reads them, but every package carries
+  about 2.5 MB: ANThology's `pubspec.yaml` declares `assets/documents/blog/`, `assets/images/aiBlog/` and the posts' three
+  title pictures in `assets/images/` for each app that depends on it, and the website reads them there. Done when the
+  app's asset list holds no post file and the website still shows its posts.
+- [ ] **The README's picture shows the old navigation** (S, ★★). `images/web-app.png` still has *AI* and *Blog* on the
+  rail and *Images* beside the chat. Retake it from the built web app with `scripts/linux/web-app-screenshot.js`
+  (`docs/source/browser-port.md` § *Hosting*). Done when the picture shows *Camera* with *Live* and *Photo*.
 
 ## Open — target parity (owner plan 2026-11-30)
 
@@ -238,7 +234,7 @@ Owned elsewhere:
   agent of the Linux AMD package runs on the CPU. Left: an export whose shapes stay fixed, or a route through another engine.
   Done when the hand run's agent passes on MIGraphX.
 - [ ] **TP-W2.2: model management on the board's page** (M, ★). The app downloads the lock's models with progress and a checksum
-  on Linux, Windows and the web. The page that ObservANT serves hides the AI page, so it has nothing to manage. The owner
+  on Linux, Windows and the web. The page that ObservANT serves hides the Assistant, so it has nothing to manage. The owner
   wants it there too (2026-12-27). Done when that page lists, downloads and deletes the board's models, and a test on
   ObservANT's endpoints holds it.
 - [ ] **TP-W4.3: `auto` is the Windows default** (S, ★★★). The CPU package takes DirectML when it loads, else the CPU. The
@@ -265,7 +261,7 @@ Owned elsewhere:
   lane's `test-web-text-generation.sh`). The packaged ObservANT reads `day_summary` and waits for Approve on
   `set_observant_settings` (2026-12-07, `test-observant-package.sh`). Left: Android's acts, whose Agent tab is
   hidden until TP-W2.4. `start_camera` is refused
-  unless the Stream page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
+  unless the Live page is open (`test/agent_mode_test.dart`, `test/agent_live_test.dart`). Done when those run in
   a test and none acts without an approval. Blocked: Android's acts, whose Agent tab stays hidden until TP-W2.4 is proven on a device.
 - [ ] **TP-W6.9: the agent on the cards** (S, ★★). The hand run checks the agent and Qwen3's tool call since 2026-12-27. All
   four packages pass a rehearsal, on an RTX 2080 and an RX 9070 XT. Left: the receipts of the next release; Linux AMD waits for TP-W1.11.
@@ -435,12 +431,12 @@ CON294.
 - [b] **False arrivals on the test Pi: nearly gone, one mark left.** On 2026-10-12 and 13 a drying rack at
   the bottom edge of the test Pi's frame made dozens of "visits" a day at 0.26 to 0.65, each
   with a clip encode, and one reached the phone. Since 2026-10-14 two fixes are in place:
-  a detection starts a visit only where something moved in the last 10 s, and the Camera
+  a detection starts a visit only where something moved in the last 10 s, and the Settings
   page's "Not a cat" makes ObservANT ignore a boxed spot for good
-  (`docs/source/observant.md`, *Detection, visits and /healthz* and the Camera page).
+  (`docs/source/observant.md`, *Detection, visits and /healthz* and the Settings page).
   - 2026-10-14 by 09:30: one rack visit (09:09, score 0.36, 172 s, as morning light or a
     hand on the laundry moved near it), against 33 by noon on 2026-10-12. Motion alone
-    narrows it; the spot needs "Not a cat" once, which the owner presses on the Camera page
+    narrows it; the spot needs "Not a cat" once, which the owner presses on the Settings page
     while its box shows.
 
   Blocked on the owner marking the rack. Done when a day counts no visit the rack made,

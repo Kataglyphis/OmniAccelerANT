@@ -4,7 +4,7 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 
-/// Where the browser detects, kept while the visitor moves between the Images and Stream pages (TP-W4.4).
+/// Where the browser detects, kept while the visitor moves between the photo and the live page (TP-W4.4).
 final ValueNotifier<BrowserTextBackend> browserDetectorBackend = ValueNotifier(
   BrowserTextBackend.auto,
 );
@@ -14,7 +14,7 @@ typedef DetectorBackendFactory = InferenceBackend Function(
   BrowserTextBackend detector,
 );
 
-/// The browser detector's Auto, WebGPU and CPU, as the AI page offers them for its text model.
+/// The browser detector's Auto, WebGPU and CPU, as the assistant offers them for its text model.
 class DetectorBackendPicker extends StatelessWidget {
   const DetectorBackendPicker({
     super.key,

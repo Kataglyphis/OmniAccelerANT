@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The Images page's worker on two_cats.jpg in Chrome and Firefox: two cats at 0.4 or more on the CPU build, nothing on a blank frame, JSPI on WebGPU within the hub's parity tolerances of it, and the photo as Chrome's camera. See docs/source/browser-port.md#tests
+# The photo page's worker on two_cats.jpg in Chrome and Firefox: two cats at 0.4 or more on the CPU build, nothing on a blank frame, JSPI on WebGPU within the hub's parity tolerances of it, and the photo as Chrome's camera. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail

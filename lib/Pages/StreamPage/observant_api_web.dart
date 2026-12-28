@@ -22,7 +22,7 @@ final RemoteObservantController remoteObservant = RemoteObservantController(
 /// [path] on the explicit ObservANT, or on the page's own origin; pictures and clip links take it too.
 String observantUrl(String path) => remoteObservant.resolve(path);
 
-/// The Stream page's address field and connection status.
+/// The live camera page's address field and connection status.
 Widget? remoteObservantPanel() =>
     RemoteObservantPanel(controller: remoteObservant);
 

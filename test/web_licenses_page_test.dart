@@ -22,7 +22,6 @@ import 'package:omni_accelerant/Pages/AboutMePage/version_section.dart';
 import 'package:omni_accelerant/Pages/WebLicensesPage/web_licenses_page.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/Routing/omni_router.dart';
-import 'package:omni_accelerant/blog_dependent_app_attributes.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
@@ -164,30 +163,28 @@ UserSettings _userSettings() => UserSettings(
   assetPathImgOfMe: 'me.jpg',
 );
 
-AppAttributes _appAttributes() => AppAttributes(
-  footerConfig: DefaultFooterConfig(),
-  homeConfig: DefaultHomeConfig(),
-  appSettings: AppSettings(
-    appNameDe: 'OmniAccelerANT',
-    appNameEn: 'OmniAccelerANT',
-    appTitleDe: 'OmniAccelerANT',
-    appTitleEn: 'OmniAccelerANT',
-    disableFooter: true,
-  ),
-  userSettings: _userSettings(),
-  screenConfigurations: OmniScreenConfigurations(
-    blogPageConfigs: const [],
-    target: AppTarget.desktop,
-  ),
-  railAnimation: CurvedAnimation(
-    parent: kAlwaysCompleteAnimation,
-    curve: Curves.linear,
-  ),
-  showMediumSizeLayout: false,
-  showLargeSizeLayout: false,
-  colorSelected: ColorSeed.baseColor,
-  useLightMode: true,
-);
+AppAttributes _appAttributes({AppTarget target = AppTarget.desktop}) =>
+    AppAttributes(
+      footerConfig: DefaultFooterConfig(),
+      homeConfig: DefaultHomeConfig(),
+      appSettings: AppSettings(
+        appNameDe: 'OmniAccelerANT',
+        appNameEn: 'OmniAccelerANT',
+        appTitleDe: 'OmniAccelerANT',
+        appTitleEn: 'OmniAccelerANT',
+        disableFooter: true,
+      ),
+      userSettings: _userSettings(),
+      screenConfigurations: OmniScreenConfigurations(target: target),
+      railAnimation: CurvedAnimation(
+        parent: kAlwaysCompleteAnimation,
+        curve: Curves.linear,
+      ),
+      showMediumSizeLayout: false,
+      showLargeSizeLayout: false,
+      colorSelected: ColorSeed.baseColor,
+      useLightMode: true,
+    );
 
 /// The page alone in [locale], footer off, over [bundle].
 Future<void> _pumpPage(
@@ -387,15 +384,8 @@ void main() {
     final AppAttributes appAttributes = _appAttributes();
     Widget licencesPage(bool web) {
       final OmniRoutes routes = OmniRoutes(
-        blogDependentAppAttributes: OmniBlogDependentAppAttributes(
-          blogDependentScreenConfigurations: OmniScreenConfigurations(
-            blogPageConfigs: const [],
-            target: AppTarget.desktop,
-          ),
-          blockSettings: const [],
-          updateCheck: _updateCheck(),
-          webrtcSettings: webrtcSettings,
-        ),
+        webrtcSettings: webrtcSettings,
+        updateCheck: _updateCheck(),
         webLicenses: web,
       );
       return routes
@@ -412,18 +402,13 @@ void main() {
 
   test('every routed page fades in and rises when it is opened', () {
     final OmniRoutes routes = OmniRoutes(
-      blogDependentAppAttributes: OmniBlogDependentAppAttributes(
-        blogDependentScreenConfigurations: OmniScreenConfigurations(
-          blogPageConfigs: const [],
-          target: AppTarget.web,
-        ),
-        blockSettings: const [],
-        updateCheck: _updateCheck(),
-        webrtcSettings: _webrtcSettings(),
-      ),
+      webrtcSettings: _webrtcSettings(),
+      updateCheck: _updateCheck(),
     );
     expect(
-      routes.getAllPagesWithConfigs(_appAttributes()).map((page) => page.$1),
+      routes
+          .getAllPagesWithConfigs(_appAttributes(target: AppTarget.web))
+          .map((page) => page.$1),
       everyElement(isA<PageEntrance>()),
     );
   });

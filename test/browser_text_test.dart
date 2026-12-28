@@ -1,4 +1,4 @@
-// The web build's worker in the AI Playground against a fake engine: plan on sight, load on click, an endpoint without a load, stream, stop and refusals.
+// The web build's worker in the Assistant against a fake engine: plan on sight, load on click, an endpoint without a load, stream, stop and refusals.
 @TestOn('vm')
 library;
 

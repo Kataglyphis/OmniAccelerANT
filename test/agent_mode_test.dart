@@ -428,7 +428,7 @@ void main() {
     ]);
   });
 
-  test('start_camera without the Stream page answers a tool error and starts nothing', () async {
+  test('start_camera without the live camera page answers a tool error and starts nothing', () async {
     final bridge = _FakeBridge();
     final host = _FakeHost()..streamPageOpen = false;
     final session = _session(bridge, host);
@@ -448,7 +448,7 @@ void main() {
     expect(bridge.log, <String>[
       'run',
       'approve s',
-      'result s false the Stream page must be open to start the camera',
+      'result s false Camera: Live must be open to start the camera',
     ]);
   });
 

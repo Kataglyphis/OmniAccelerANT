@@ -8,7 +8,7 @@ import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
-/// The web build's side: a worker of its own, so its ORT build never competes with the Images page's.
+/// The web build's side: a worker of its own, so its ORT build never competes with the photo page's.
 TextEngine createTextEngine() => WebTextEngine();
 
 /// The inference worker's text steps; a generate and an agent run answer several times until `done`.

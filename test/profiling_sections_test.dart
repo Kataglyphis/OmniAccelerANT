@@ -367,7 +367,7 @@ void main() {
     expect(find.text('/stem/Conv'), findsOneWidget, reason: 'the last figures');
   });
 
-  testWidgets('it measures the Stream page\'s model on its device', (
+  testWidgets('it measures the live camera page\'s model on its device', (
     WidgetTester tester,
   ) async {
     final _FakeCore core = _FakeCore();

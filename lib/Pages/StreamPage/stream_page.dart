@@ -28,6 +28,8 @@ import 'package:omni_accelerant/Pages/StreamPage/webrtc_view_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/StreamPage/webrtc_view.dart'
     as webrtc_import;
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
+import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
+import 'package:omni_accelerant/Pages/group_header.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/Pages/StreamPage/observant_panels.dart';
 // The address field on the web, nothing on native.
@@ -50,7 +52,7 @@ const double kVideoBorderWidth = 2.0;
 
 // StreamPage Widget
 
-/// Video stream page: WebRTC on web, the Rust webcam on Windows and Linux, the plugin's GStreamer texture on Android.
+/// The live camera page: WebRTC on web, the Rust webcam on Windows and Linux, the plugin's GStreamer texture on Android.
 class StreamPage extends StatefulWidget {
   /// The application-wide attributes for theming and layout.
   final AppAttributes appAttributes;
@@ -258,59 +260,57 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     return _buildWebView();
   }
 
-  Widget _buildRustWebcamPage() {
+  /// The group's heading in the column of the other camera pages, and below it [body], as wide as the page.
+  Widget _buildPage(List<Widget> body) {
     return SinglePage(
       footer: widget.footer,
       appAttributes: widget.appAttributes,
       showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
       showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
       children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: groupColumnWidth),
+              // As wide as the column, or the heading and the switch would meet in its middle.
+              child: SizedBox(
+                width: double.infinity,
+                child: CameraPageHeader(
+                  mode: CameraMode.live,
+                  appAttributes: widget.appAttributes,
+                ),
+              ),
+            ),
+          ),
+        ),
         Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 10,
-            children: [
-              _buildSectionTitle('Webcam Live Inference (Rust)'),
-              RustWebcamView(width: textureWidth, height: textureHeight),
-            ],
+            children: body,
           ),
         ),
       ],
     );
   }
 
-  Widget _buildWebView() {
-    return SinglePage(
-      footer: widget.footer,
-      appAttributes: widget.appAttributes,
-      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
-      children: [
-        Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 10,
-            children: [
-              if (remoteObservantPanel() case final Widget panel) panel,
-              _buildWebRTCContainer(
-                child: webrtc_import.buildWebRTCView(
-                  settings: widget.webrtcSettings,
-                  producerIdToConsume: null,
-                ),
-              ),
-              const SizedBox(height: 20),
-              // TP-W5.2: the visitor's own camera sits on the camera page, beside the remote one.
-              if (kIsWeb) ...[
-                const BrowserCameraSection(),
-                const SizedBox(height: 20),
-              ],
-              ...observantPanels(own: true),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildRustWebcamPage() =>
+      _buildPage([RustWebcamView(width: textureWidth, height: textureHeight)]);
+
+  Widget _buildWebView() => _buildPage([
+    if (remoteObservantPanel() case final Widget panel) panel,
+    _buildWebRTCContainer(
+      child: webrtc_import.buildWebRTCView(
+        settings: widget.webrtcSettings,
+        producerIdToConsume: null,
+      ),
+    ),
+    const SizedBox(height: 20),
+    // TP-W5.2: the visitor's own camera sits on the live page, beside the remote one.
+    if (kIsWeb) ...[const BrowserCameraSection(), const SizedBox(height: 20)],
+    ...observantPanels(own: true),
+  ]);
 
   Widget _buildWebRTCContainer({required Widget child}) {
     return Container(
@@ -326,46 +326,27 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
     );
   }
 
-  Widget _buildNativeView() {
-    return SinglePage(
-      footer: widget.footer,
-      appAttributes: widget.appAttributes,
-      showMediumSizeLayout: widget.appAttributes.showMediumSizeLayout,
-      showLargeSizeLayout: widget.appAttributes.showLargeSizeLayout,
-      children: [
-        Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: 10,
-            children: <Widget>[
-              if (_pipeline.problem case final PluginPipelineProblem problem)
-                _buildErrorMessage(_problemText(problem)),
-              if (_pipeline.phase == PluginPipelinePhase.failed)
-                _buildRetry(_pipeline.start),
-              _buildTextureWidget(),
-              _buildPlaybackStatus(),
-              _buildDetectionStatus(),
-              if (_labels.isNotEmpty) ...<Widget>[
-                DetectionControls(
-                  settings: WebcamControl.instance,
-                  labels: _labels,
-                ),
-                _buildDevicePicker(),
-              ],
-              if (developerDemos) ...<Widget>[
-                const Divider(),
-                _buildSectionTitle('GStreamer Controls'),
-                _buildPlaybackControls(),
-              ],
-              const Divider(),
-              _buildSectionTitle('Video Sources'),
-              _buildVideoSourceButtons(),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  Widget _buildNativeView() => _buildPage([
+    if (_pipeline.problem case final PluginPipelineProblem problem)
+      _buildErrorMessage(_problemText(problem)),
+    if (_pipeline.phase == PluginPipelinePhase.failed)
+      _buildRetry(_pipeline.start),
+    _buildTextureWidget(),
+    _buildPlaybackStatus(),
+    _buildDetectionStatus(),
+    if (_labels.isNotEmpty) ...<Widget>[
+      DetectionControls(settings: WebcamControl.instance, labels: _labels),
+      _buildDevicePicker(),
+    ],
+    if (developerDemos) ...<Widget>[
+      const Divider(),
+      _buildSectionTitle('GStreamer Controls'),
+      _buildPlaybackControls(),
+    ],
+    const Divider(),
+    _buildSectionTitle('Video Sources'),
+    _buildVideoSourceButtons(),
+  ]);
 
   Widget _buildErrorMessage(String message) => StatusNotice.error(message);
 
@@ -454,7 +435,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       providers: ExecutionProviders.instance,
       offered: (p) => p.detectorDevices,
       value: WebcamControl.instance.device,
-      label: l10n.deviceNav,
+      label: l10n.detectionDevice,
       probeTooltip: l10n.epProbe,
       onChanged: (String device) =>
           setState(() => WebcamControl.instance.remember(device: device)),

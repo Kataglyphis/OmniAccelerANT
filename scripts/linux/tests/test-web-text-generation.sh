@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The playground's browser model in Chrome and Firefox through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256, a quota too small refused before the download; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
+# The Assistant's browser model in Chrome and Firefox through the app's worker: the agent on a fake endpoint before any model loads (an approved act, then words), the hub's tiny GenAI model mirrored as the site mirrors SmolLM2, planned without a download, a streamed chat round, cancel, a schema answered under llguidance, the agent loop (an approved act, a denied one, a read tool), a cached reload, a changed byte refused by its SHA-256, a quota too small refused before the download; the CPU build on a software adapter unless WebGPU is asked for. See docs/source/browser-port.md#tests
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail

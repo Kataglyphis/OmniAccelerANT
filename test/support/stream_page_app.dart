@@ -6,7 +6,7 @@ import 'package:omni_accelerant/main.dart';
 
 import 'fake_update_check.dart';
 
-/// Boots the app on its start page, the Stream page, with [plugin] answering the native plugin's channel.
+/// Boots the app on its start page, the Live page, with [plugin] answering the native plugin's channel.
 Future<void> pumpStreamPageApp(
   WidgetTester tester,
   Future<Object?> Function(MethodCall call) plugin,

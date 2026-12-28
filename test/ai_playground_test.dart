@@ -1,4 +1,4 @@
-// The AI Playground against a fake backend, and its bridge client against a mocked Rust core.
+// The Assistant against a fake backend, and its bridge client against a mocked Rust core.
 @TestOn('vm')
 library;
 
@@ -175,10 +175,7 @@ Widget _page(AiPlaygroundController controller) {
       disableFooter: true,
     ),
     userSettings: userSettings,
-    screenConfigurations: OmniScreenConfigurations(
-      blogPageConfigs: const [],
-      target: AppTarget.desktop,
-    ),
+    screenConfigurations: OmniScreenConfigurations(target: AppTarget.desktop),
     railAnimation: CurvedAnimation(
       parent: kAlwaysCompleteAnimation,
       curve: Curves.linear,
@@ -572,7 +569,7 @@ void main() {
       final client = _FakeClient();
       final playground = AiPlaygroundController(client: client);
       await tester.pumpWidget(_page(playground));
-      expect(find.text('AI Playground'), findsOneWidget);
+      expect(find.text('Assistant'), findsOneWidget);
       playground.send('hi');
       client.running!
         ..addError('the endpoint is unreachable')

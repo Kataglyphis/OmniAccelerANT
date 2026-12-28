@@ -386,10 +386,6 @@ class _CameraSettingsPanelState extends State<CameraSettingsPanel> {
       crossAxisAlignment: CrossAxisAlignment.center,
       spacing: 12,
       children: [
-        Text(
-          l10n.cameraSettingsTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
         if (_lostSince case final since?) _LostNote(since: since),
         ClipRect(
           child: CustomPaint(
@@ -760,7 +756,7 @@ bool _ignores(List<Rect> ignored, List<Rect> boxes) => boxes.every(
   (box) => ignored.any((spot) => listEquals(zoneJson(spot), zoneJson(box))),
 );
 
-/// One recent arrival on the Camera page: its picture, its time, and "not a cat" or that it is ignored.
+/// One recent arrival on the settings page: its picture, its time, and "not a cat" or that it is ignored.
 class _DetectionCard extends StatelessWidget {
   const _DetectionCard({
     required this.picture,

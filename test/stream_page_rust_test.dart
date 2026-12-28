@@ -5,6 +5,7 @@ library;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/Pages/StreamPage/rust_webcam_view.dart';
 import 'package:omni_accelerant/src/rust/api/webcam.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
@@ -59,7 +60,7 @@ void main() {
         });
 
         expect(find.byType(RustWebcamView), findsOneWidget);
-        expect(find.text('Webcam Live Inference (Rust)'), findsOneWidget);
+        expect(find.byType(CameraPageHeader), findsOneWidget);
         // One create, the view's: a second from the page would race it for the plugin's single texture.
         expect(calls.map((MethodCall c) => c.method), <String>['create']);
         expect(rust.probed, 0, reason: 'the target decides, not a probe');

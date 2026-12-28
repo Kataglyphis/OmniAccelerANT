@@ -49,9 +49,10 @@ file or a request to a foreign host fails it.
 
 - The pages come from `lib/app_pages.dart`. One whose `runsOn` leaves out the web is not opened. Neither is Profiling,
   because a release build does not have it.
+- The blog's old addresses must end on *About me* (`scripts/linux/tests/web-old-addresses.js`).
 - A fixture plays an idle ObservANT: the real handshake with empty camera lists, so no camera is needed. It covers
   HTTP, not media. The ObservANT package tests cover media.
-- The page ObservANT serves itself is the board target. It leaves out AI and Images, which need ORT Web and HTTPS.
+- The page ObservANT serves itself is the board target. It leaves out the Assistant and Photo, which need ORT Web and HTTPS.
 - The public site's build is the hosted target ([what differs](browser-port.md#hosting)).
 - `bash scripts/linux/tests/test-check-web-browser.sh` plants a console error, a Google request and a missing file, and
   proves each is caught.

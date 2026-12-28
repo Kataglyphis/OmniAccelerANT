@@ -83,7 +83,17 @@ void main() {
     },
   );
 
-  // The web Stream page's own section, which the VM layout contract never renders (TP-W9.5).
+  testWidgets('a section that is all the page shows leaves the title to it', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_host(const BrowserCameraSection(titled: false)));
+    await tester.pump();
+    expect(find.text('Deine Kamera'), findsNothing);
+    expect(find.byKey(const Key('camera-start')), findsOneWidget);
+    await tester.pumpWidget(_host(const SizedBox()));
+  });
+
+  // The web build's own section on the live page, which the VM layout contract never renders (TP-W9.5).
   for (final Brightness brightness in Brightness.values) {
     testWidgets(
       'the section meets the guidelines in the ${brightness.name} theme',

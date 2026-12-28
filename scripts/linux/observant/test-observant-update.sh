@@ -152,7 +152,8 @@ export OMNI_OBSERVANT_HEALTHZ="http://127.0.0.1:${port}/healthz" OMNI_OBSERVANT_
 cache="${work}/cache"
 export CACHE_DIRECTORY="${cache}"
 installed() { dpkg-query -W -f='${Version}' omni-observant 2>/dev/null; }
-update() { bash "${updater}" >"${work}/update.log" 2>&1; }
+# Without a HOME, as systemd starts the nightly service.
+update() { env -u HOME bash "${updater}" >"${work}/update.log" 2>&1; }
 # update_fails <reason>: the run exits 1, neither 0 nor curl's own code, and says why.
 update_fails() {
   local rc=0
@@ -277,6 +278,57 @@ no_trouble
 check "with it, a broken release is put back" update_fails 'putting 1.6.0 back and skipping 1.7.0'
 check "to the version before, now kept" test "$(installed) $(kept_debs)" = "1.6.0 omni-observant_1.6.0_${arch}.deb"
 rm -f "${work}/www/healthz" /var/lib/omni-observant-update/skipped-version
+
+printf '=== an install that fails ===\n'
+# deb_with_postinst <version>: a fake whose postinst is stdin.
+deb_with_postinst() {
+  local root="${work}/pkg-$1-${arch}"
+  mkdir -p "${root}/DEBIAN"
+  cat > "${root}/DEBIAN/postinst"
+  chmod 755 "${root}/DEBIAN/postinst"
+  fake_deb "$1" "${arch}"
+  publish "$1"
+}
+state() { dpkg-query -W -f='${db:Status-Status} ${Version}' omni-observant; }
+deb_with_postinst 1.8.0 <<<$'#!/bin/sh\nexit 1'
+check "a package that does not install fails the update" update_fails 'did not install; putting 1.6.0 back and skipping 1.8.0'
+check "and the version before is whole again" test "$(state)" = "installed 1.6.0"
+check "the next night skips it" update
+check "and says so" grep -q 'skipping 1.8.0' "${work}/update.log"
+rm -f /var/lib/omni-observant-update/skipped-version
+fake_deb 1.8.1 "${arch}"
+publish 1.8.1
+python3 -c 'import fcntl, sys, time
+f = open("/var/lib/dpkg/lock", "w"); fcntl.lockf(f, fcntl.LOCK_EX); print("held", flush=True); time.sleep(60)' > "${work}/lock.log" &
+holder=$!
+for _ in $(seq 50); do grep -q held "${work}/lock.log" && break; sleep 0.1; done
+check "while apt holds dpkg's lock, the update only waits for the next run" update_fails '1.6.0 is untouched, and the next run tries again'
+kill "${holder}"
+wait "${holder}" 2>/dev/null
+check "and skips nothing" test ! -e /var/lib/omni-observant-update/skipped-version
+check "the next run installs it" update
+check "as the installed version" test "$(state)" = "installed 1.8.1"
+
+deb_with_postinst 1.9.0 <<<$'#!/bin/sh\n[ -e /var/lib/omni-observant-update-test/ready ]'
+dpkg -i "${work}/omni-observant_1.9.0_${arch}.deb" >/dev/null 2>&1
+check "a half installed newest version is not called up to date" bash -c "! env -u HOME bash '${updater}' >'${work}/update.log' 2>&1"
+check "and is named" grep -q '1.9.0 is only half installed (half-configured)' "${work}/update.log"
+touch /var/lib/omni-observant-update-test/ready
+check "the next run finishes it" update
+check "so it is whole" test "$(state)" = "installed 1.9.0"
+
+# The package's own setup, as postinst calls it.
+root="${work}/pkg-1.10.0-${arch}"
+install -D -m 755 "${here}/package/observant-install" "${root}/opt/omni-observant/libexec/observant-install"
+mkdir -p "${root}/opt/omni-observant/share/omni-observant"
+printf '# fake settings\n' > "${root}/opt/omni-observant/share/omni-observant/observant.toml"
+deb_with_postinst 1.10.0 <<<$'#!/bin/sh\nset -e\n/opt/omni-observant/libexec/observant-install setup'
+check "the real setup installs without a HOME" update
+check "and leaves the package whole" test "$(state)" = "installed 1.10.0"
+check "with its settings file" test -f /etc/omni-accelerant/observant.toml
+dpkg -r omni-observant >/dev/null 2>&1
+check "a removed package is not installed again" update
+check "and the run says it is not installed" grep -q 'is not installed as a .deb' "${work}/update.log"
 
 printf '=== --user, a user install ===\n'
 user_version="${user_home}/.local/opt/omni-observant/share/omni-observant/version"

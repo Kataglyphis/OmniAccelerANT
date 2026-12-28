@@ -1,5 +1,0 @@
-[
-	{ "routingName": "/aiBlog", "shared": true },
-	{ "routingName": "/aiBlog2", "shared": true },
-	{ "routingName": "/rendering", "shared": true }
-]

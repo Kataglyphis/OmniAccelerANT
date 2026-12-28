@@ -169,7 +169,7 @@ packaged_gz_served() {
   gzip -dc "${file}.gz" | cmp -s - "${file}"
 }
 
-# The Images and AI pages stay hidden on a board (owner, 2026-12-08), so their models and ORT Web stay out of the package.
+# The photo page and the assistant stay hidden on a board (owner, 2026-12-08), so their models and ORT Web stay out of the package.
 no_browser_models() { if ! test -e "${prefix}/web/models" && ! test -e "${prefix}/web/ort"; then return 0; fi; return 1; }
 
 # A board downloads the .deb every night a release is new, and a Pi Zero's card is small.
@@ -572,7 +572,7 @@ printf '=== the .deb ===\n'
 mkdir -p /etc/omni-accelerant /var/lib/omni-accelerant-catcam
 printf 'name = "Vor ObservANT"\n' >/etc/omni-accelerant/catcam.toml
 printf '{"last_seen":5,"visits":7,"last_score":0.5,"recent":[{"arrived":4,"stayed_s":1}]}' >/var/lib/omni-accelerant-catcam/cat.json
-dpkg -i "${deb}" </dev/null >"${work}/install.log" 2>&1
+env -u HOME dpkg -i "${deb}" </dev/null >"${work}/install.log" 2>&1
 check "dpkg installs it with no terminal" grep -q '^Setting up omni-observant' "${work}/install.log"
 check "an install from before ObservANT hands over its settings" grep -qx 'name = "Vor ObservANT"' "${config}"
 check "and its visits, owned by the service" legacy_visits_moved
@@ -644,7 +644,7 @@ check "main.dart.wasm goes out as the packaged zopfli .gz" packaged_gz_served "$
 check "the web build ships without the renderers and debug maps no browser fetches" web_pruned
 check "the page carries no browser models and no ONNX Runtime Web" no_browser_models
 check "every file the server gzips ships its zopfli .gz" web_precompressed
-check "the board's page names its host, so its AI and Images pages stay hidden" board_marker_served "${ip}"
+check "the board's page names its host, so its assistant and photo page stay hidden" board_marker_served "${ip}"
 check "a restart keeps the visit the photo counted" visit_remembered "${ip}"
 check "a restart closes the visit the stop cut short, at its last sighting" visit_closed "${ip}" 2
 check "a restart keeps the arrival frame" jpeg_at "${ip}" /arrival.jpg
@@ -683,7 +683,7 @@ stop_service "${pid}"
 kill "${endpoint}" 2>/dev/null
 
 echo 'rotate = 180' >>"${config}"
-dpkg -i "${deb}" </dev/null >"${work}/upgrade.log" 2>&1
+env -u HOME dpkg -i "${deb}" </dev/null >"${work}/upgrade.log" 2>&1
 check "an upgrade over an edited settings file needs no terminal" grep -q '^Setting up omni-observant' "${work}/upgrade.log"
 check "the upgrade keeps the edit" grep -q '^rotate = 180' "${config}"
 dpkg -r omni-observant >"${work}/remove.log" 2>&1

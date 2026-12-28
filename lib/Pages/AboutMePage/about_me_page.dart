@@ -6,6 +6,7 @@ import 'package:anthology/Sqlite/sqlite3_healthcheck_widget.dart';
 import 'package:anthology/Widgets/skill_table.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/user_settings.dart';
+import 'package:omni_accelerant/Pages/AboutMePage/blog_link.dart';
 import 'package:omni_accelerant/Pages/AboutMePage/skill_projects.dart';
 import 'package:omni_accelerant/Pages/AboutMePage/version_section.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
@@ -14,7 +15,7 @@ import 'package:omni_accelerant/src/db/sqlite3_storage.dart';
 import 'package:omni_accelerant/src/rust/api/simple.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
 
-/// Who runs this app: the portrait and the contact beside the skills, which link to projects, and the Rust and SQLite demos for developers.
+/// Who runs this app: the portrait, the contact and the blog beside the skills, which link to projects, and the Rust and SQLite demos for developers.
 class AboutMePage extends StatelessWidget {
   const AboutMePage({
     super.key,
@@ -33,6 +34,7 @@ class AboutMePage extends StatelessWidget {
     return AboutMeLayout(
       appAttributes: appAttributes,
       footer: footer,
+      links: const <Widget>[BlogLink()],
       facts: <Widget>[
         if (!kIsWeb) VersionSection(check: check),
         SkillTable(

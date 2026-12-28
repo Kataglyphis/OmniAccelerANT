@@ -1,4 +1,4 @@
-// The speech page needs 16 kHz WAV clips, and a clip that is already gone is no error.
+// The dictation page needs 16 kHz WAV clips, and a clip that is already gone is no error.
 @TestOn('vm')
 library;
 

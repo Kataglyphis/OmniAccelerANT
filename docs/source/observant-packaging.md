@@ -35,8 +35,8 @@ the kernel.
 **The web app is compressed ahead.** `--precompress` writes a `.gz` beside each file, so the board compresses nothing. Debug
 maps and two unused renderers are left out; the packager stops if the app starts to ask for them.
 
-The app's AI and Images pages need HTTPS, because browsers verify the models only in a secure context. Set `web_cert` and
-`web_key` for that.
+The page ObservANT serves has no Assistant and no Photo page, with or without HTTPS
+([pages](overview.md#the-apps-pages)).
 
 ## Rules
 
@@ -68,7 +68,7 @@ Both run in `web.yml` after packaging, on both architectures. The package suite 
 | Detection | The model finds the cats in a photo; the visit, its picture, video and webhook event appear and survive a restart |
 | Settings | Rotation, score, name and "not a cat" apply and persist; a form post and another site's page are refused |
 | Web app | The models and compressed files are served byte for byte |
-| Updates | An update, no downgrade, a wrong checksum, a missing architecture, and a broken release that is put back |
+| Updates | An update, no downgrade, a wrong checksum, a missing architecture, a release that is broken or does not install and is put back, and a run without `HOME`, as systemd starts it |
 
 Not covered by any test: the Flatpak's start at a real sign-in, and a USB webcam on amd64 and arm64. Open work stands in
 [`BACKLOG.md`](../../BACKLOG.md).

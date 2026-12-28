@@ -63,7 +63,7 @@ function fakeEndpoint(seen) {
   });
 }
 
-// Runs in the page: the app's own worker, as the playground's text engine speaks to it.
+// Runs in the page: the app's own worker, as the Assistant's text engine speaks to it.
 function scenario({ base, stopAt, long, held, gone }) {
   const client = (app) => {
     const worker = new Worker(`${app}/inference/inference_worker.mjs`, { type: 'module' });

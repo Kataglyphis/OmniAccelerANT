@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The compiled-app browser gate must reject console errors, Google requests and missing assets.
+# The compiled-app browser gate must reject console errors, Google requests, missing assets and an old address that ends on the error page.
 
 # suite-runner: scripts/linux/ci/ci-container-run-web-linux.sh
 set -euo pipefail
@@ -47,3 +47,17 @@ PY
   fi
   echo "PASS: browser gate rejects $mutation ($expected)"
 done
+
+cp "$work/original.html" "$work/web/index.html"
+if node "$SCRIPT_DIR/web-old-addresses.js" "$(antfrastructure_path linux/scripts/check-docs-sidebars.js)" \
+  "http://127.0.0.1:${port}" '#/aboutMe' /#/noSuchPage >"$work/result" 2>&1; then
+  cat "$work/result"
+  echo 'FAIL: the check of the old addresses accepted an unknown one' >&2
+  exit 1
+fi
+if ! grep -qF 'FAIL /#/noSuchPage ends on #/errorPage' "$work/result"; then
+  cat "$work/result"
+  echo 'FAIL: the unknown address failed without its expected diagnosis' >&2
+  exit 1
+fi
+echo 'PASS: the check of the old addresses rejects an unknown one (#/errorPage)'

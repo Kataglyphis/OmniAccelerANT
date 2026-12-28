@@ -9,11 +9,11 @@ on port 8080.
   Ubuntu or Raspberry Pi OS (amd64 [from Haswell on](camera-native.md#the-amd64-cpu-floor), arm64; riscv64 builds on the board), or without sudo the
   tarball's `observant --install --user`. It starts at once and at every boot, and updates
   itself from the releases every night.
-- Watch: `http://<board>:8080/`. The Stream page plays the camera, says whether a cat
+- Watch: `http://<board>:8080/`. The Live page plays the camera, says whether a cat
   is there, lists the visits with their pictures and videos, and shows the other ObservANT cameras
-  ([The Stream page](observant.md#the-stream-page)).
-- Adjust: the Camera page turns the picture, sets how sure detection must be, renames
-  the camera and marks a spot as "not a cat" ([The Camera page](observant.md#the-camera-page)).
+  ([The Live page](observant.md#the-live-page)).
+- Adjust: the Settings page turns the picture, sets how sure detection must be, renames
+  the camera and marks a spot as "not a cat" ([The Settings page](observant.md#the-settings-page)).
 - Get told: `notify_url` sends each arrival to a webhook; Home Assistant turns it into
   a phone notification with the picture and the video ([Home Assistant](observant-alerts.md#home-assistant)).
 - Check: `/healthz` says whether the camera delivers, and what it saw
@@ -25,7 +25,7 @@ on port 8080.
 - [No secure context needed](#no-secure-context-needed)
 - [Troubleshooting](#troubleshooting)
 
-The other camera pages:
+The other camera guides:
 
 - [The ObservANT package](observant.md): cameras, visits and the web pages. [Install](observant-install.md),
   [messages](observant-alerts.md), [packaging](observant-packaging.md).
@@ -73,7 +73,7 @@ and OxidANT's git trees. It is DEIM's COCO checkpoint: 80 classes, 4 M parameter
 
 ## No secure context needed
 
-**The Stream page needs no secure context; only the Rust wasm core wants isolation, and the
+**The Live page needs no secure context; only the Rust wasm core wants isolation, and the
 web boots without it.** The page is receive-only gstwebrtc-api JS. The core's `oxidant_bg.wasm` in `pkg/` is a
 threads build. Firefox and Safari refuse its shared memory unless the page is cross-origin
 isolated (COOP/COEP, honoured only on HTTPS or localhost); Chromium creates it anyway. On web
@@ -93,8 +93,8 @@ Either way it proxies `/webrtc-ws` to the producer's plain `ws://` server (port 
 
 ## Troubleshooting
 
-- **An ObservANT camera reports cats that are not there.** Open its page, *Camera* in the
-  bottom bar. While the false box shows in the preview, press "Not a cat": ObservANT ignores
+- **An ObservANT camera reports cats that are not there.** Open its page, *Camera*, then
+  *Settings*. While the false box shows in the preview, press "Not a cat": ObservANT ignores
   that spot for good. A false arrival from earlier is under "Recent detections", with the same
   button. Since 2026-10-14 only a detection where something moved starts a visit, so a still
   object rarely does. For a false cat that moves, the line under the detection slider names the

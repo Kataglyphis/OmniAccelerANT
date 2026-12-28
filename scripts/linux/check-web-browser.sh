@@ -5,17 +5,16 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=scripts/linux/lib/web-smoke-env.sh
 source "$SCRIPT_DIR/lib/web-smoke-env.sh"
 
-# Hash paths are GoRouter's URL strategy; the web rail, every branch and every blog post.
+# Hash paths are GoRouter's URL strategy; the pages of the web build's table, on the rail or off it, and the footer's.
 rail="$(bash "$SCRIPT_DIR/app-page-routes.sh" "" web)"
 # A release build has no profiling page, and the error page in its place would pass.
 rail="$(grep -vxF -e /profiling <<<"$rail")"
 routes=(/)
 while IFS= read -r route; do routes+=("/#${route}"); done <<<"$rail"
-routes+=(/#/imageDetection /#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
-  /#/copyright /#/openSourceLicenses /#/errorPage /#/blockEntries)
-while IFS= read -r route; do routes+=("/#${route}"); done < <(
-  python3 -c 'import json; print("\n".join(item["routingName"] for item in json.load(open("assets/settings/blog_settings.json"))))'
-)
+routes+=(/#/imprint /#/contact /#/privacyPolicy /#/cookieDeclaration /#/declarationOnAccessibility
+  /#/copyright /#/openSourceLicenses /#/errorPage)
+# The blog's addresses, from when it was part of the app; links to them still arrive.
+former_blog=(/#/landingPage /#/aiBlog /#/aiBlog2 /#/rendering /#/blockEntries)
 
 # --routes: the list alone, for the check of the other browsers.
 if [[ "${1:-}" == "--routes" ]]; then
@@ -23,12 +22,12 @@ if [[ "${1:-}" == "--routes" ]]; then
   exit 0
 fi
 
-# --remote: the Stream page's explicit ObservANT address against a fixture camera; it serves the build itself.
+# --remote: the Live page's explicit ObservANT address against a fixture camera; it serves the build itself.
 if [[ "${1:-}" == "--remote" ]]; then
   exec node "$SCRIPT_DIR/tests/web-remote-observant.js" "$(antfrastructure_path linux/scripts/check-docs-sidebars.js)" "${2:-build/web}"
 fi
 
-# --empty: the Stream page with nothing behind it, as on the hosted site, must back off its polls and socket.
+# --empty: the Live page with nothing behind it, as on the hosted site, must back off its polls and socket.
 server_args=()
 if [[ "${1:-}" == "--empty" ]]; then
   server_args=(--empty)
@@ -49,6 +48,10 @@ if ((${#server_args[@]})); then
     "$base/#/stream" "${OMNI_WEB_EMPTY_SECONDS:-60}" "${OMNI_WEB_EMPTY_MAX_CAMERA:-16}" "${OMNI_WEB_EMPTY_MAX_SOCKETS:-8}"
   exit 0
 fi
+
+# The hub's check passes the error page as well, so where an old address ends is asked here.
+node "$SCRIPT_DIR/tests/web-old-addresses.js" "$(antfrastructure_path linux/scripts/check-docs-sidebars.js)" \
+  "$base" '#/aboutMe' "${former_blog[@]}"
 
 # The hub rejects every external host, so gstatic.com, googleapis.com and google.com also fail.
 node "$(antfrastructure_path linux/scripts/check-live-site.js)" "$base/" "${routes[@]}" \

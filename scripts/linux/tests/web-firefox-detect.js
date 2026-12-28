@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// web-firefox-detect.js <app dir> <image> <threshold> <out.json>: the app's inference worker plans, loads and detects on one image file in Firefox, as the Images page asks it to. See docs/source/browser-port.md#tests
+// web-firefox-detect.js <app dir> <image> <threshold> <out.json>: the app's inference worker plans, loads and detects on one image file in Firefox, as the photo page asks it to. See docs/source/browser-port.md#tests
 'use strict';
 
 const fs = require('node:fs');

@@ -14,17 +14,21 @@ import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
 /// The browser's threshold and classes, kept while the visitor moves between pages, as the native webcam keeps its.
 final DetectionSettings browserDetectionSettings = DetectionSettings();
 
-/// The visitor's own camera on the Stream page of the web build: detection in the browser's worker, with the same
+/// The visitor's own camera on the live page of the web build: detection in the browser's worker, with the same
 /// frame, overlay, stats and controls as the native webcam.
 class BrowserCameraSection extends StatefulWidget {
   const BrowserCameraSection({
     super.key,
+    this.titled = true,
     this.backend,
     this.createBackend,
     this.camera,
     this.settings,
     this.video,
   });
+
+  /// False where the section is all the page shows, so that the page's heading already says it.
+  final bool titled;
 
   /// Injected by tests; production starts the browser's inference worker.
   final InferenceBackend? backend;
@@ -82,13 +86,11 @@ class _BrowserCameraSectionState extends State<BrowserCameraSection> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: <Widget>[
-          Semantics(
-            header: true,
-            child: Text(
+          if (widget.titled)
+            Text(
               l10n.cameraDetectionTitle,
-              style: Theme.of(context).textTheme.headlineSmall,
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-          ),
           CameraDetectionView(
             key: ValueKey(('browser-camera', _detector)),
             backend: _backend,

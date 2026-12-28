@@ -48,7 +48,7 @@ Inference runs on a background thread, so the WebRTC stream keeps camera rate wh
 lag one inference behind (seconds per frame on a Pi 5 CPU).
 
 Serve the web build with the `/webrtc-ws` proxy. `serve.sh` also sends COOP/COEP, which only
-the optional Rust core needs (*No secure context needed*); the Stream page streams without
+the optional Rust core needs (*No secure context needed*); the Live page streams without
 them, so `--http` drops TLS and the certificate warning with it:
 
 ```bash

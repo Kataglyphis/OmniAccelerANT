@@ -47,7 +47,7 @@ void main() {
       );
     });
 
-    test('reads the texture geometry the native Stream page uses', () {
+    test('reads the texture geometry the native Live page uses', () {
       expect(settings.texture.width, 640);
       expect(settings.texture.height, 480);
     });

@@ -1,4 +1,4 @@
-// TP-W8.5: the JSON web/esp32/esp32-serial.mjs exchanges with the Device page, read and written without a browser.
+// TP-W8.5: the JSON web/esp32/esp32-serial.mjs exchanges with the Devices page, read and written without a browser.
 
 import 'dart:convert';
 

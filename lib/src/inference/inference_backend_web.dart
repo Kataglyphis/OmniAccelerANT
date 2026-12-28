@@ -30,7 +30,7 @@ class WebInferenceBackend implements InferenceBackend {
          log: 'omni-inference',
        );
 
-  /// The detector's backend, as the AI page's: auto is WebGPU on a real GPU, otherwise the CPU build.
+  /// The detector's backend, as the assistant's: auto is WebGPU on a real GPU, otherwise the CPU build.
   final BrowserTextBackend detector;
 
   final InferenceWorker _worker;

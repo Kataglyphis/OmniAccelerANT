@@ -10,9 +10,23 @@ OmniAccelerANT is a Flutter frontend over native Rust/C++ inference and GStreame
 - **Targets:** Linux, Windows, Android, Web, and embedded Linux variants
 - **ObservANT:** a `.deb`, AppImage, flatpak or Windows MSI that streams a camera to any browser
   and spots cats with a detection model. It logs their visits, keeps a picture and a 10 s video of each
-  arrival, and posts them to a webhook such as Home Assistant's. Its web page has a Camera page
+  arrival, and posts them to a webhook such as Home Assistant's. Its web page has a Settings page
   that turns the picture, sets how sure detection must be and renames the camera while it runs.
   It runs on x64 PCs, the Raspberry Pi 3, 4 and 5, and the SpacemiT X100 (riscv64).
+
+## The app's pages
+
+| Entry | Page | Address | Where |
+| --- | --- | --- | --- |
+| Camera | Live | `/stream` | everywhere |
+| Camera | Photo | `/imageDetection` | everywhere but on the page ObservANT serves |
+| Camera | Settings | `/cameraSettings` | the web build and the page ObservANT serves, not the public site |
+| Assistant | Chat | `/aiPlayground` | everywhere but on the page ObservANT serves |
+| Assistant | Agent | `/aiPlayground` | Linux, Windows, the web ([agent mode](ai-playground.md#agent-mode)) |
+| Assistant | Dictation | `/speechToText` | Linux |
+| Devices | | `/device` | Linux, Windows, the web build and the public site |
+| Profiling | | `/profiling` | debug and profile builds, but not on the page ObservANT serves |
+| About me | | `/aboutMe` | everywhere |
 
 ## Repository Structure
 

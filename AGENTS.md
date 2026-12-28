@@ -57,7 +57,7 @@ App and Rust core:
 - Never pass `--features`, add a feature variable or bring back a Rust-less path.
 - Take COCO class names only from OxidANT's `detectorLabels()`; keep the German names in id order in
   `class_labels.dart`.
-- Never call `listCameras()` on the Stream page's start: it delays the first frame.
+- Never call `listCameras()` on the Live page's start: it delays the first frame.
 - Never recreate ANThology's router for a language, theme or breakpoint change.
 - Never duplicate the texture ABI's declarations; `third_party/OxidANT/abi/texture.json` generates them.
 - Pass a Rust `i64` as `PlatformInt64Util.from(...)`; only web catches a bare `int`.

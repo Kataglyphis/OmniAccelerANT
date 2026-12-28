@@ -121,7 +121,7 @@ http {
     root ${web_root};
 
     # Isolation lets Firefox and Safari load the Rust core's shared-memory wasm.
-    # The Stream page needs neither; over plain HTTP browsers ignore both headers.
+    # The Live page needs neither; over plain HTTP browsers ignore both headers.
     add_header Cross-Origin-Opener-Policy same-origin always;
     add_header Cross-Origin-Embedder-Policy require-corp always;
 

@@ -119,10 +119,7 @@ Future<void> pumpProfilingPage(
       disableFooter: true,
     ),
     userSettings: userSettings,
-    screenConfigurations: OmniScreenConfigurations(
-      blogPageConfigs: const [],
-      target: AppTarget.desktop,
-    ),
+    screenConfigurations: OmniScreenConfigurations(target: AppTarget.desktop),
     railAnimation: CurvedAnimation(
       parent: kAlwaysCompleteAnimation,
       curve: Curves.linear,

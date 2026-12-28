@@ -13,6 +13,7 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_web.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
+import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
@@ -20,8 +21,8 @@ import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
 import 'package:omni_accelerant/src/inference/start_score.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 
-export 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
-    show imageDetectionAvailable, imageDetectionRoute, imageDetectionTargets;
+export 'package:omni_accelerant/Pages/StreamPage/camera_header.dart'
+    show imageDetectionRoute;
 
 /// Still-image detection in the browser: pick or drop an image, see its boxes, the ms and which ORT Web build ran.
 class ImageDetectionPage extends StatefulWidget {
@@ -167,7 +168,10 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
       footer: widget.footer,
       appAttributes: widget.appAttributes,
       children: <Widget>[
-        const AiPageHeader(mode: AiMode.images),
+        CameraPageHeader(
+          mode: CameraMode.photo,
+          appAttributes: widget.appAttributes,
+        ),
         if (probe != null && !probe.ok)
           inferenceRefusal(
             l10n,

@@ -46,7 +46,7 @@ export PATH="${work}/bin:${PATH}" STUB_CALLS="${work}/calls"
 # What a healthy start logs: the plugin's gst_init ran (gstreamer_native.cpp's "GStreamer initialized"), then a source played.
 initialized='I KataglyphisGStreamer: Registered 42 GStreamer plugins\nI KataglyphisGStreamer: GStreamer initialized\n'
 played="${initialized}11-28 10:00:31.250  4242  4250 I KataglyphisGStreamer: play set_state(PLAYING): SUCCESS\n"
-# TP-W5.3: then the Stream page's detector ran on a frame (android_frame_detection.dart).
+# TP-W5.3: then the Live page's detector ran on a frame (android_frame_detection.dart).
 detected='I flutter : frame detection: ort on xnnpack · deim_dfine_n_coco.onnx, 0 box(es) in a 320x240 frame\n'
 healthy="${played}${detected}"
 # An APK that carries the chain ORT, where only ORT may detect.

@@ -3,7 +3,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-# The camera itself, then the Stream page's browser camera filtering its boxes by class and threshold (TP-W5.2).
+# The camera itself, then the Live page's browser camera filtering its boxes by class and threshold (TP-W5.2).
 if [[ $# -gt 0 ]]; then
   suites=("$@")
 else

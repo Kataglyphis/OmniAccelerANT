@@ -1,4 +1,4 @@
-// TP-W5.3: the Android Stream page's detector loop, with the plugin and the Rust core replaced.
+// TP-W5.3: the Android Live page's detector loop, with the plugin and the Rust core replaced.
 
 import 'dart:async';
 import 'dart:ui' show Rect, Size;

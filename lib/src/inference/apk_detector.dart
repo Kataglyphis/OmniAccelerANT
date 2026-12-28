@@ -25,7 +25,7 @@ Future<String?> nameApkDetector({
   return path;
 }
 
-/// Before a detection outside the Stream page: on Android [nameApkDetector], or [NoApkDetector]; the desktop core finds its own model.
+/// Before a detection outside the live camera page: on Android [nameApkDetector], or [NoApkDetector]; the desktop core finds its own model.
 Future<void> requireApkDetector() async {
   if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
   if (await nameApkDetector() == null) throw const NoApkDetector();

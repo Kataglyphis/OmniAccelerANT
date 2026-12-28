@@ -36,7 +36,7 @@ String _genAiEngine(PlaygroundSettings settings) {
   return name.isEmpty ? engine : '$engine · $name';
 }
 
-/// Whether the AI page offers its Agent tab: the web runs the loop in its worker, Android once its APK carries the
+/// Whether the assistant offers its Agent tab: the web runs the loop in its worker, Android once its APK carries the
 /// chain GenAI ([localText], TP-W2.4). [localText] asks the bridge, so it runs on Android only.
 bool agentTabOffered({
   required bool web,

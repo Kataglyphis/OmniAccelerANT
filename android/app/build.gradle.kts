@@ -73,8 +73,8 @@ flutter {
     source = "../.."
 }
 
-// The image's ONNX Runtime for Android beside the Rust core, so the Stream page detects on XNNPACK (TP-W5.3), and its
-// GenAI when the image has it, so the AI page decodes on the device (TP-W2.4).
+// The image's ONNX Runtime for Android beside the Rust core, so the Live page detects on XNNPACK (TP-W5.3), and its
+// GenAI when the image has it, so the Assistant decodes on the device (TP-W2.4).
 val ortRootAndroid: String? = System.getenv("ONNXRUNTIME_ROOT_ANDROID")
 val ortJniDir = layout.buildDirectory.dir("ort-jni").get().asFile
 if (ortRootAndroid != null && file("$ortRootAndroid/lib/libonnxruntime.so").exists()) {
@@ -98,7 +98,7 @@ val apkModels = rootProject.file("../build/apk-models")
 if (apkModels.resolve("models").isDirectory) {
     android.sourceSets.getByName("main").assets.srcDir(apkModels)
 } else {
-    logger.warn("no build/apk-models/models: the APK ships no detector, so its Stream page detects nothing")
+    logger.warn("no build/apk-models/models: the APK ships no detector, so its Live page detects nothing")
 }
 
 kotlin {

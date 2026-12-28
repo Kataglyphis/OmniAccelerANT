@@ -135,7 +135,7 @@ class ExecutionProviderPicker extends StatefulWidget {
   final String probeTooltip;
   final String autoLabel;
 
-  /// Probes when shown; the Stream page waits for a click, as the probe would delay its first frame.
+  /// Probes when shown; the live camera page waits for a click, as the probe would delay its first frame.
   final bool probeOnShow;
   final bool enabled;
 

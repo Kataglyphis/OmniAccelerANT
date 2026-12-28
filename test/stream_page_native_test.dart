@@ -1,4 +1,4 @@
-// On Android the Stream page drives the plugin over a MethodChannel; only a device ran these calls and their source fallback before.
+// On Android the Live page drives the plugin over a MethodChannel; only a device ran these calls and their source fallback before.
 @TestOn('vm')
 library;
 

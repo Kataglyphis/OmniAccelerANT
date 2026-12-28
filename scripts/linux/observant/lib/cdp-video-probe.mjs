@@ -21,7 +21,7 @@ await new Promise((resolve) => (ws.onopen = resolve));
 await send('Page.enable');
 await send('Page.navigate', { url });
 await new Promise((resolve) => setTimeout(resolve, Number(waitMs)));
-// The Stream page keeps its <video> in a shadow root, so the walk descends into each one.
+// The Live page keeps its <video> in a shadow root, so the walk descends into each one.
 const probe = await send('Runtime.evaluate', {
   returnByValue: true,
   expression: `(() => {

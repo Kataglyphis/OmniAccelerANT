@@ -1,4 +1,4 @@
-/// TP-W8.5: what crosses between the Device page and `web/esp32/esp32-serial.mjs`, as JSON, without `dart:js_interop`.
+/// TP-W8.5: what crosses between the Devices page and `web/esp32/esp32-serial.mjs`, as JSON, without `dart:js_interop`.
 library;
 
 import 'package:omni_accelerant/src/rust/api/esp32.dart';

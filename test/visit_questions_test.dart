@@ -1,4 +1,4 @@
-// The Stream page's questions against a fake ObservANT; the HTTP half is `observant_api_web_test.dart`.
+// The Live page's questions against a fake ObservANT; the HTTP half is `observant_api_web_test.dart`.
 import 'package:anthology/material_compatibility.dart';
 
 import 'dart:async';

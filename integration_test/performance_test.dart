@@ -81,20 +81,20 @@ void main() {
     await initRustLibOnce();
   });
 
-  // Only the tabs this target's rail shows (TP-W8.7): the desktop has no camera settings page.
-  final Set<IconData> shown = <IconData>{
-    for (final AppPage page in pagesFor(currentAppTarget)) page.icon,
+  // By address, so a page that leaves the rail fails here instead of shortening the run; the camera last, for the resizes.
+  final Map<String, IconData> rail = <String, IconData>{
+    for (final AppPage page in pagesFor(currentAppTarget))
+      page.route: page.icon,
   };
   registerPerformanceTests(
     app: () => App(updateCheck: fakeUpdateCheck()),
     tabs: <IconData>[
-      for (final IconData icon in <IconData>[
-        Icons.tune_outlined,
-        Icons.house_outlined,
-        Icons.person_outlined,
-        Icons.camera_enhance_outlined,
+      for (final String route in <String>[
+        '/aboutMe',
+        '/aiPlayground',
+        '/stream',
       ])
-        if (shown.contains(icon)) icon,
+        rail[route]!,
     ],
   );
 

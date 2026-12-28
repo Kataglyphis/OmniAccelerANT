@@ -265,7 +265,6 @@ void main() {
     final cam = _FakeObservant();
     await _pump(tester, fetchSettings: cam.fetchSettings, save: cam.save);
     await tester.pump();
-    expect(find.text('Camera settings'), findsOneWidget);
     expect(find.textContaining('preview /snapshot.jpg'), findsOneWidget);
     expect(find.text('270°'), findsOneWidget);
     expect(find.text('A detection counts from 45 % certainty'), findsOneWidget);
@@ -347,7 +346,6 @@ void main() {
       locale: const Locale('de'),
     );
     await tester.pump();
-    expect(find.text('Kamera-Einstellungen'), findsOneWidget);
     expect(
       find.text('Eine Erkennung zählt ab 45 % Sicherheit'),
       findsOneWidget,

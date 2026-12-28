@@ -56,7 +56,7 @@ void main() {
       expect(startPageIndex('/aiPlayground', 0, appPages), playground);
       expect(startPageIndex('', 0, appPages), 0);
       expect(startPageIndex('/noSuchPage', 2, appPages), 2);
-      // A page the target does not run is no start page there: Android has no Device page.
+      // A page the target does not run is no start page there: Android has no Devices page.
       final List<AppPage> phone = pagesFor(AppTarget.mobile);
       expect(startPageIndex('/device', 1, phone), 1);
       expect(

@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
+import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
@@ -104,7 +105,10 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
       footer: widget.footer,
       appAttributes: widget.appAttributes,
       children: <Widget>[
-        const AiPageHeader(mode: AiMode.images),
+        CameraPageHeader(
+          mode: CameraMode.photo,
+          appAttributes: widget.appAttributes,
+        ),
         if (_error case final String error)
           StatusNotice.error(
             error,
@@ -143,7 +147,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
               value: _control.device,
               onChanged: (value) =>
                   setState(() => _control.remember(device: value)),
-              label: l10n.deviceNav,
+              label: l10n.detectionDevice,
               probeTooltip: l10n.epProbe,
               enabled: !_busy,
             ),

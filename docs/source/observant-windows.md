@@ -4,7 +4,7 @@
 of the package above. `scripts/windows/observant/Package-ObservANT.ps1` builds one install
 folder and the zip and the MSI around it. The MSI comes from the hub's WiX source, and
 `observant-extras.wxi` adds what only ObservANT has. Like `package-observant.sh`, the script stamps the build into the exe as
-`OBSERVANT_VERSION` (the version and the short commit), which `/healthz` and the Camera page
+`OBSERVANT_VERSION` (the version and the short commit), which `/healthz` and the Settings page
 show. Run it inside `:winamd64` with the web lane's build:
 
 ```powershell

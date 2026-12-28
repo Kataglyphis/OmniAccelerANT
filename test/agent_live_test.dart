@@ -154,7 +154,7 @@ void main() {
     core.starts.clear();
   });
 
-  test('without the Stream page the control starts nothing and keeps the settings for the page', () {
+  test('without the live camera page the control starts nothing and keeps the settings for the page', () {
     final control = WebcamControl();
     expect((control.scoreThreshold, control.running), (0.25, false));
     expect(control.pageOpen, isFalse);
@@ -167,7 +167,7 @@ void main() {
         isA<StateError>().having(
           (e) => e.message,
           'message',
-          'the Stream page must be open to start the camera',
+          'Camera: Live must be open to start the camera',
         ),
       ),
     );
@@ -182,7 +182,7 @@ void main() {
   });
 
   test(
-    'with the Stream page shown the control hands every change to its view',
+    'with the live camera page open the control hands every change to its view',
     () {
       final control = WebcamControl();
       final host = _Host();
@@ -215,7 +215,7 @@ void main() {
         isA<AgentActError>().having(
           (e) => e.toString(),
           'message',
-          'the Stream page must be open to start the camera',
+          'Camera: Live must be open to start the camera',
         ),
       ),
     );

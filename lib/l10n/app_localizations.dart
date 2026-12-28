@@ -96,23 +96,17 @@ abstract class AppLocalizations {
     Locale('en'),
   ];
 
-  /// No description provided for @homepage.
-  ///
-  /// In en, this message translates to:
-  /// **'Blog'**
-  String get homepage;
-
   /// No description provided for @aboutme.
   ///
   /// In en, this message translates to:
   /// **'About me'**
   String get aboutme;
 
-  /// No description provided for @stream.
+  /// No description provided for @aboutMeBlog.
   ///
   /// In en, this message translates to:
-  /// **'Stream'**
-  String get stream;
+  /// **'Read my blog'**
+  String get aboutMeBlog;
 
   /// No description provided for @imageDetectionNativeHint.
   ///
@@ -486,12 +480,6 @@ abstract class AppLocalizations {
   /// **'{code}: {message}'**
   String inferenceErrorOther(String code, String message);
 
-  /// No description provided for @follow.
-  ///
-  /// In en, this message translates to:
-  /// **'Visit page'**
-  String get follow;
-
   /// Opens the licenses page of the web build
   ///
   /// In en, this message translates to:
@@ -624,17 +612,41 @@ abstract class AppLocalizations {
   /// **'Earlier videos:'**
   String get detectionEarlierVideos;
 
-  /// No description provided for @cameraSettingsNav.
+  /// Rail entry and heading of the camera pages.
   ///
   /// In en, this message translates to:
   /// **'Camera'**
-  String get cameraSettingsNav;
+  String get cameraNav;
 
-  /// No description provided for @deviceNav.
+  /// No description provided for @cameraModeLive.
+  ///
+  /// In en, this message translates to:
+  /// **'Live'**
+  String get cameraModeLive;
+
+  /// No description provided for @cameraModePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get cameraModePhoto;
+
+  /// No description provided for @cameraModeSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get cameraModeSettings;
+
+  /// Label of the picker for what the detector runs on, the CPU or a GPU.
   ///
   /// In en, this message translates to:
   /// **'Device'**
-  String get deviceNav;
+  String get detectionDevice;
+
+  /// No description provided for @devicesNav.
+  ///
+  /// In en, this message translates to:
+  /// **'Devices'**
+  String get devicesNav;
 
   /// No description provided for @deviceTitle.
   ///
@@ -828,12 +840,6 @@ abstract class AppLocalizations {
   /// **'Add the board: the browser asks which serial port this page may open.'**
   String get deviceWebSerialHint;
 
-  /// No description provided for @cameraSettingsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Camera settings'**
-  String get cameraSettingsTitle;
-
   /// No description provided for @cameraNotReachable.
   ///
   /// In en, this message translates to:
@@ -936,7 +942,7 @@ abstract class AppLocalizations {
   /// **'Switching …'**
   String get cameraDeviceSwitching;
 
-  /// Under the device menu on the Camera page; the reason is ObservANT's own English text.
+  /// Under the device menu on the camera's settings page; the reason is ObservANT's own English text.
   ///
   /// In en, this message translates to:
   /// **'The chosen device does not work here, so the model runs on another one: {reason}'**
@@ -1080,7 +1086,7 @@ abstract class AppLocalizations {
   /// **'off (set in the settings file)'**
   String get cameraPrivacyOff;
 
-  /// Heading on the Camera page above the watched object classes.
+  /// Heading on the camera's settings page above the watched object classes.
   ///
   /// In en, this message translates to:
   /// **'What it detects'**
@@ -1092,7 +1098,7 @@ abstract class AppLocalizations {
   /// **'Add a class'**
   String get cameraAddClass;
 
-  /// Help under the watched classes on the Camera page.
+  /// Help under the watched classes on the camera's settings page.
   ///
   /// In en, this message translates to:
   /// **'Visits, notifications and boxes count these objects (COCO classes; cat is the default). A change applies at the next model run. The privacy filter keeps every one of them sharp, people too.'**
@@ -1104,19 +1110,19 @@ abstract class AppLocalizations {
   /// **'The privacy filter is on, so only the settings file (observant.toml) can change these.'**
   String get cameraClassesLocked;
 
-  /// Button under the Camera page's not-reachable text that asks the camera again.
+  /// Button under the settings page's not-reachable text that asks the camera again.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get cameraRetry;
 
-  /// Status line on the Stream page while ObservANT's picture is black, as at night without IR.
+  /// Status line on the live camera page while ObservANT's picture is black, as at night without IR.
   ///
   /// In en, this message translates to:
   /// **'Too dark: the camera sees black and detects nothing'**
   String get detectionTooDark;
 
-  /// Button on the Stream page that opens the panel of performance numbers.
+  /// Button on the live camera page that opens the panel of performance numbers.
   ///
   /// In en, this message translates to:
   /// **'Stats'**
@@ -1212,7 +1218,7 @@ abstract class AppLocalizations {
   /// **'Privacy filter on: everything but the detected animals is pixelated'**
   String get observantPixelated;
 
-  /// Heading over the pictures of the latest arrivals on the Camera page.
+  /// Heading over the pictures of the latest arrivals on the camera's settings page.
   ///
   /// In en, this message translates to:
   /// **'Recent detections'**
@@ -1362,7 +1368,7 @@ abstract class AppLocalizations {
   /// **'See the browser console for the underlying error.'**
   String get webrtcSeeConsole;
 
-  /// Button on the Stream page that opens the visit statistics.
+  /// Button on the live camera page that opens the visit statistics.
   ///
   /// In en, this message translates to:
   /// **'Visits'**
@@ -1398,17 +1404,11 @@ abstract class AppLocalizations {
   /// **'By time of day'**
   String get visitStatsPerHour;
 
-  /// No description provided for @aiPlaygroundNav.
+  /// Rail entry and heading of the assistant's pages.
   ///
   /// In en, this message translates to:
-  /// **'AI'**
-  String get aiPlaygroundNav;
-
-  /// No description provided for @aiPlaygroundTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'AI Playground'**
-  String get aiPlaygroundTitle;
+  /// **'Assistant'**
+  String get assistantNav;
 
   /// No description provided for @aiSettings.
   ///
@@ -1698,7 +1698,7 @@ abstract class AppLocalizations {
   /// **'ObservANT turns a small computer with a camera into a cat camera. If one runs in your home, enter its address, such as http://catcam.local:8080.'**
   String get observantHostedHelp;
 
-  /// Heading of the Stream page's panel for an explicit ObservANT address (web only).
+  /// Heading of the live camera page's panel for an explicit ObservANT address (web only).
   ///
   /// In en, this message translates to:
   /// **'ObservANT address'**
@@ -1872,7 +1872,7 @@ abstract class AppLocalizations {
   /// **'Your camera'**
   String get cameraDetectionTitle;
 
-  /// What the camera page does, shown before the camera is on.
+  /// What the live camera page does, shown before the camera is on.
   ///
   /// In en, this message translates to:
   /// **'The model finds people, animals and things live in your camera\'s picture. The picture stays in this browser.'**
@@ -2172,17 +2172,11 @@ abstract class AppLocalizations {
   /// **'Agent'**
   String get aiModeAgent;
 
-  /// No description provided for @aiModeImages.
+  /// No description provided for @aiModeDictation.
   ///
   /// In en, this message translates to:
-  /// **'Images'**
-  String get aiModeImages;
-
-  /// No description provided for @aiModeSpeech.
-  ///
-  /// In en, this message translates to:
-  /// **'Speech'**
-  String get aiModeSpeech;
+  /// **'Dictation'**
+  String get aiModeDictation;
 
   /// No description provided for @aiAgentNote.
   ///
@@ -2877,7 +2871,7 @@ abstract class AppLocalizations {
   /// No description provided for @profilingOperatorsHint.
   ///
   /// In en, this message translates to:
-  /// **'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. Model and device are the Stream page\'s. A running camera makes the times longer, so switch it off first where you can.'**
+  /// **'Times each kind of operation in the detection model on an empty picture, over up to 20 runs after three warm-up runs. It uses the model and device set under Camera: Live. A running camera makes the times longer, so switch it off first where you can.'**
   String get profilingOperatorsHint;
 
   /// No description provided for @profilingOperatorsMeasure.

@@ -12,13 +12,10 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get homepage => 'Blog';
-
-  @override
   String get aboutme => 'Über mich';
 
   @override
-  String get stream => 'Stream';
+  String get aboutMeBlog => 'Zu meinem Blog';
 
   @override
   String get imageDetectionNativeHint =>
@@ -247,9 +244,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get follow => 'Hier geht\'s weiter';
-
-  @override
   String get webLicensesIntro =>
       'Alles, was diese Web-App ausliefert, aus ihrem eigenen Build gelesen: jede Komponente, ihre Lizenz und die Dateien, die sie abdeckt.';
 
@@ -331,10 +325,22 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detectionEarlierVideos => 'Frühere Videos:';
 
   @override
-  String get cameraSettingsNav => 'Kamera';
+  String get cameraNav => 'Kamera';
 
   @override
-  String get deviceNav => 'Gerät';
+  String get cameraModeLive => 'Live';
+
+  @override
+  String get cameraModePhoto => 'Foto';
+
+  @override
+  String get cameraModeSettings => 'Einstellungen';
+
+  @override
+  String get detectionDevice => 'Gerät';
+
+  @override
+  String get devicesNav => 'Geräte';
 
   @override
   String get deviceTitle => 'ESP32-S3-Platine';
@@ -457,9 +463,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get deviceWebSerialHint =>
       'Platine hinzufügen: Der Browser fragt, welchen seriellen Port diese Seite öffnen darf.';
-
-  @override
-  String get cameraSettingsTitle => 'Kamera-Einstellungen';
 
   @override
   String get cameraNotReachable =>
@@ -810,10 +813,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get visitStatsPerHour => 'Nach Uhrzeit';
 
   @override
-  String get aiPlaygroundNav => 'KI';
-
-  @override
-  String get aiPlaygroundTitle => 'KI-Spielwiese';
+  String get assistantNav => 'Assistent';
 
   @override
   String get aiSettings => 'Modell und Einstellungen';
@@ -1313,10 +1313,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiModeAgent => 'Agent';
 
   @override
-  String get aiModeImages => 'Bilder';
-
-  @override
-  String get aiModeSpeech => 'Sprache';
+  String get aiModeDictation => 'Diktat';
 
   @override
   String get aiAgentNote =>
@@ -1757,7 +1754,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilingOperatorsHint =>
-      'Misst jede Art von Rechenoperation im Erkennungsmodell auf einem leeren Bild, in bis zu 20 Läufen nach drei Aufwärmläufen. Modell und Gerät sind die der Stream-Seite. Eine laufende Kamera verlängert die Zeiten; schalte sie vorher aus, wo das geht.';
+      'Misst jede Art von Rechenoperation im Erkennungsmodell auf einem leeren Bild, in bis zu 20 Läufen nach drei Aufwärmläufen. Es gelten Modell und Gerät, die unter Kamera: Live eingestellt sind. Eine laufende Kamera verlängert die Zeiten; schalte sie vorher aus, wo das geht.';
 
   @override
   String get profilingOperatorsMeasure => 'Messen';

@@ -11,7 +11,7 @@ const { WEBGPU_FLAGS } = require(path.join(hub, 'webgpu-canvas-readback.js'));
 const { serveRoutes, within, consoleLine, ISOLATION } = require(path.join(hub, 'ort-web-detector-parity.js'));
 const { runInFirefox } = require(path.join(__dirname, 'web-firefox.js'));
 
-// Runs in the page: the app's own worker, as the playground's text engine speaks to it.
+// Runs in the page: the app's own worker, as the Assistant's text engine speaks to it.
 function chat(o) {
   // TP-W8.4: estimate() stubbed to a small quota, since this Chrome's estimate() ignores CDP's Storage.overrideQuotaForOrigin.
   const blob = (text) => URL.createObjectURL(new Blob([text], { type: 'text/javascript' }));
@@ -35,7 +35,7 @@ import ${JSON.stringify(o.worker)};`);
   const mark = (name) => fetch(`/mark/${name}`).then(() => { marks[name] = true; });
   const messages = [{ role: 'user', content: o.prompt }];
   const greedy = { max_new_tokens: o.budget, temperature: 0 };
-  // No name is the manifest's first text model, the playground's default.
+  // No name is the manifest's first text model, the Assistant's default.
   const model = o.model ? { model: o.model } : {};
   const object = (properties, required = []) => ({ type: 'object', properties, required, additionalProperties: false });
   const pick = { type: 'function', acts: true, function: { name: 'pick', description: 'Pick a number.', parameters: object({ n: { enum: [7] } }, ['n']) } };

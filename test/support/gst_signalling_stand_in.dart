@@ -137,7 +137,7 @@ WebRTCSettings webrtcTestSettings(
 /// The English strings the view's overlay shows.
 final AppLocalizations l10n = lookupAppLocalizations(const Locale('en'));
 
-/// [view] as the Stream page holds it, in English.
+/// [view] as the Live page holds it, in English.
 Widget webrtcViewApp(Widget view) => MaterialApp(
   builder: anthologyMaterialBuilder,
   locale: const Locale('en'),

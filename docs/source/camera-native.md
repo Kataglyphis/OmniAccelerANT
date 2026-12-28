@@ -1,6 +1,6 @@
 # Rust-owned webcam inference (local, no WebRTC)
 
-On Windows and Linux the **Stream** page runs a fully local webcam → ONNX → texture pipeline
+On Windows and Linux the **Live** page runs a fully local webcam → ONNX → texture pipeline
 owned end-to-end by Rust: no signalling server, no browser. Video frames never cross the Dart
 bridge; only detection metadata does.
 
@@ -20,7 +20,7 @@ bridge; only detection metadata does.
 > **Android detects on the plugin's frames (TP-W5.3).** Every Android pipeline tees its RGBA frames. One branch goes
 > to the GL sink, the other goes unscaled into `appsink name=frames`, because the APK's GStreamer has no
 > `videoscale`. `setPipeline` refuses a pipeline with a missing element. Before, such a pipeline played with that
-> branch unlinked. Twice a second the Stream page
+> branch unlinked. Twice a second the Live page
 > pulls the newest frame with the plugin's `latestFrame` and runs OxidANT's `detect_frame` on it, off the UI thread.
 > The boxes are drawn over the rotated picture. Beneath it stand the frame rate, the time per frame and the engine, then
 > the desktop's class picker and threshold (`DetectionStats`, `DetectionControls`). Both start as on the desktop, with
@@ -28,7 +28,7 @@ bridge; only detection metadata does.
 > the core drops every score under 0.25 (`DETECT_SCORE_FLOOR`). The first frame waits for the model, so it counts in
 > neither figure. The device list is the desktop's too, and another choice
 > holds from the next frame on. The APK carries the image's Android ORT, which has XNNPACK, and the detector with its LICENSE and NOTICE as assets. `detectorModel` copies them to the
-> files directory, and `useAppModel` names the copy (`lib/src/inference/apk_detector.dart`), before the Images page's first
+> files directory, and `useAppModel` names the copy (`lib/src/inference/apk_detector.dart`), before the Photo page's first
 > detection as well. The emulator check needs a `frame detection: <backend> on <EP>`
 > line. When the APK carries `libonnxruntime.so`, that line must say ORT on xnnpack or cpu. On the lane's emulator
 > it is XNNPACK.
@@ -98,7 +98,7 @@ crates/media (gstreamer-rs)     src/webcam_engine.rs            src/api/webcam.r
   carries the change that sends it through the stream), and reports "no frames" after 5 s
   without an event.
 
-**Run it:** launch the app (`Start-Windows.ps1`), open the **Stream** tab, pick a camera
+**Run it:** launch the app (`Start-Windows.ps1`), open the **Camera** tab, pick a camera
 (or *Test pattern*), optionally set a model path + score threshold, and press **Start**.
 The app carries the ten GStreamer plugins that `WindowsCapturePlugins.Common.psm1` lists, among them the
 capture sources `gstmediafoundation.dll` and `gstwinks.dll`. Both Windows builds stop when one is missing.
@@ -143,7 +143,7 @@ loads in `std::terminate`
 takes that device by default, and an explicit `KATAGLYPHIS_ORT_DEVICE` still overrides it. A named GPU device never
 falls back to tract. A GPU package accepts `cpu`, `auto` or its own device (`cuda`, `migraphx` or `directml`). With any
 other value the app shows OxidANT's error in place of its pages.
-The device name on the Stream page stays `migraphx`.
+The device name on the Live page stays `migraphx`.
 
 **What an AMD package carries.** The chain CPU core (both sonames), the image's plugin module,
 unpatched, and the image's plugin texts in `licenses/onnxruntime-ep-amdgpu/`: `licenses/` (the plugin's
