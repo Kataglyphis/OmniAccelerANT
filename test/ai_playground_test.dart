@@ -506,9 +506,21 @@ void main() {
   testWidgets('the endpoint fields set the next request', (tester) async {
     final playground = AiPlaygroundController(client: _FakeClient());
     await _openSettings(tester, playground);
-    await tester.enterText(
-      _field('Base URL (without /v1)'),
-      ' http://lan:11434 ',
+    final address = _field('Address of the server');
+    for (final typed in <String>['http://me:secret@lan:11434', 'my server']) {
+      await tester.enterText(address, typed);
+      await tester.pump();
+      expect(playground.settings.baseUrl, isEmpty, reason: typed);
+      expect(
+        find.textContaining("This is not a server's address."),
+        findsOneWidget,
+      );
+    }
+    await tester.enterText(address, ' lan:11434/v1 ');
+    await tester.pump();
+    expect(
+      find.textContaining("This is not a server's address."),
+      findsNothing,
     );
     await tester.enterText(_field('Model'), 'qwen3:4b');
     await tester.enterText(_field('API key'), 'secret');

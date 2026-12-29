@@ -51,7 +51,7 @@ export, the same model at a larger size, unless it is there already. It download
 
 - Progress streams per MiB; *Cancel download* ends it, and nothing is kept.
 - The archive is checked against the lock's SHA-256 before it is unpacked. A changed byte deletes it and the page
-  says *The download failed its SHA-256 check and was deleted*. Every `TextModelFailureKind` has its sentence in
+  says *The download arrived damaged and was deleted*. Every `TextModelFailureKind` has its sentence in
   `describeModelFailure`.
 - Unpacking goes through a scratch directory and one rename and refuses entries outside the model's directory.
 - A model unpacked before, by the app or by the hub's `fetch-data-lock.py`, is found by its stamp and used on load.
@@ -203,8 +203,8 @@ second denied and never run, and each turn sends the results before it. A reorde
 forced to `webcam_status`, calls it each step until the step budget ends the run.
 
 `test/native_model_panel_test.dart` drives the download panel against a mocked core: the catalog with its sizes,
-progress, the model put in use, a failed SHA-256 check, cancel, a model found on load, and a sentence for every
-failure kind. It also drives the first start with and without a local model, a saved choice, the provider of a DirectML
+progress, the model put in use, a failed SHA-256 check, cancel, a model found on load, a sentence for every
+failure kind, and what a phone shows of it. It also drives the first start with and without a local model, a saved choice, the provider of a DirectML
 model, and the agent on the chosen server and on a model without tools.
 
 `integration_test/text_generate_test.dart` runs on the Linux lanes in the built app, under Xvfb, and on both

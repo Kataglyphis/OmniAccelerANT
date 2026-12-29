@@ -86,10 +86,14 @@ class ExamplePrompts extends StatelessWidget {
       Wrap(
         alignment: WrapAlignment.center,
         spacing: 8,
-        runSpacing: 4,
+        runSpacing: 8,
         children: <Widget>[
           for (final String prompt in prompts)
-            ActionChip(label: Text(prompt), onPressed: () => onSend(prompt)),
+            // No chip: that fades out what one line cannot hold.
+            OutlinedButton(
+              onPressed: () => onSend(prompt),
+              child: Text(prompt, textAlign: TextAlign.center),
+            ),
         ],
       ),
     ],

@@ -1455,7 +1455,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiServerModel.
   ///
   /// In en, this message translates to:
-  /// **'Name of the model on it'**
+  /// **'Name of the model on the server'**
   String get aiServerModel;
 
   /// No description provided for @aiServerUse.
@@ -1487,12 +1487,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Execution provider'**
   String get aiProvider;
-
-  /// No description provided for @aiBaseUrl.
-  ///
-  /// In en, this message translates to:
-  /// **'Base URL (without /v1)'**
-  String get aiBaseUrl;
 
   /// No description provided for @aiModel.
   ///
@@ -1533,7 +1527,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiJsonSchema.
   ///
   /// In en, this message translates to:
-  /// **'JSON schema for the answer (empty: free text)'**
+  /// **'JSON schema (empty: free text)'**
   String get aiJsonSchema;
 
   /// No description provided for @aiStop.
@@ -2172,29 +2166,35 @@ abstract class AppLocalizations {
   /// **'Download a model first'**
   String get aiModelNone;
 
+  /// No description provided for @aiModelComing.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is still loading'**
+  String get aiModelComing;
+
   /// No description provided for @aiModelFailedHash.
   ///
   /// In en, this message translates to:
-  /// **'The download failed its SHA-256 check and was deleted: {detail}'**
-  String aiModelFailedHash(String detail);
+  /// **'The download arrived damaged and was deleted. Try again.'**
+  String get aiModelFailedHash;
 
   /// No description provided for @aiModelFailedNetwork.
   ///
   /// In en, this message translates to:
-  /// **'The download failed: {detail}'**
-  String aiModelFailedNetwork(String detail);
+  /// **'The download did not work. Check the internet connection and try again.'**
+  String get aiModelFailedNetwork;
 
   /// No description provided for @aiModelFailedArchive.
   ///
   /// In en, this message translates to:
-  /// **'The model archive was refused: {detail}'**
-  String aiModelFailedArchive(String detail);
+  /// **'The downloaded model could not be unpacked.'**
+  String get aiModelFailedArchive;
 
   /// No description provided for @aiModelFailedStorage.
   ///
   /// In en, this message translates to:
-  /// **'The model could not be saved: {detail}'**
-  String aiModelFailedStorage(String detail);
+  /// **'The model could not be saved. There may be too little free space.'**
+  String get aiModelFailedStorage;
 
   /// No description provided for @aiModelFailedCancelled.
   ///
@@ -2205,8 +2205,8 @@ abstract class AppLocalizations {
   /// No description provided for @aiModelFailedUnsupported.
   ///
   /// In en, this message translates to:
-  /// **'This build cannot download models: {detail}'**
-  String aiModelFailedUnsupported(String detail);
+  /// **'This version of the app cannot download models.'**
+  String get aiModelFailedUnsupported;
 
   /// No description provided for @aiModeChat.
   ///

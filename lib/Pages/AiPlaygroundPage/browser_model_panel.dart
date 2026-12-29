@@ -145,13 +145,15 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
       switch (code) {
         // The native download words a failed SHA-256 check the same way.
         'model-hash-mismatch' => StatusNotice.error(
-          l10n.aiModelFailedHash(message),
+          l10n.aiModelFailedHash,
           icon: Icons.error_outline,
+          detail: message,
         ),
         // TP-W8.4: the quota the worker checks before the first byte.
         'storage-quota' => StatusNotice.error(
-          l10n.aiModelFailedStorage(message),
+          l10n.aiModelFailedStorage,
           icon: Icons.error_outline,
+          detail: message,
         ),
         _ => inferenceRefusal(
           l10n,

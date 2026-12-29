@@ -43,11 +43,18 @@ class NativeModelStore extends ChangeNotifier {
   Future<void> load() => _loading ??= _load();
 
   Future<void> _load() async {
-    final at = root = await _root();
-    catalog = textModelCatalog();
-    for (final model in catalog) {
-      final dir = textModelInstalled(entry: model, root: at);
-      if (dir != null) installed[model.file] = dir;
+    try {
+      final at = root = await _root();
+      catalog = textModelCatalog();
+      for (final model in catalog) {
+        final dir = textModelInstalled(entry: model, root: at);
+        if (dir != null) installed[model.file] = dir;
+      }
+      error = null;
+    } on Object catch (e) {
+      // Said on the page, which would otherwise offer nothing and not say why; the next visit tries again.
+      error = _words(e);
+      _loading = null;
     }
     _notify();
     for (final model in catalog) {
@@ -96,7 +103,7 @@ class NativeModelStore extends ChangeNotifier {
         }
       },
       onError: (Object e) {
-        error = e is AnyhowException ? e.message : '$e';
+        error = _words(e);
         finish(null);
       },
       onDone: () => finish(null),
@@ -108,6 +115,9 @@ class NativeModelStore extends ChangeNotifier {
   void cancel() {
     if (downloading != null) textModelCancel();
   }
+
+  static String _words(Object failure) =>
+      failure is AnyhowException ? failure.message : '$failure';
 
   void _notify() {
     if (!_disposed) notifyListeners();

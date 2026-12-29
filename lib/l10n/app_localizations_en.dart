@@ -839,7 +839,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiServerAddress => 'Address of the server';
 
   @override
-  String get aiServerModel => 'Name of the model on it';
+  String get aiServerModel => 'Name of the model on the server';
 
   @override
   String get aiServerUse => 'Use this server';
@@ -857,9 +857,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiProvider => 'Execution provider';
-
-  @override
-  String get aiBaseUrl => 'Base URL (without /v1)';
 
   @override
   String get aiModel => 'Model';
@@ -880,7 +877,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSeed => 'Seed (empty: a fresh answer each time)';
 
   @override
-  String get aiJsonSchema => 'JSON schema for the answer (empty: free text)';
+  String get aiJsonSchema => 'JSON schema (empty: free text)';
 
   @override
   String get aiStop => 'Stop strings, one per line';
@@ -1299,33 +1296,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiModelNone => 'Download a model first';
 
   @override
-  String aiModelFailedHash(String detail) {
-    return 'The download failed its SHA-256 check and was deleted: $detail';
-  }
+  String get aiModelComing => 'The model is still loading';
 
   @override
-  String aiModelFailedNetwork(String detail) {
-    return 'The download failed: $detail';
-  }
+  String get aiModelFailedHash =>
+      'The download arrived damaged and was deleted. Try again.';
 
   @override
-  String aiModelFailedArchive(String detail) {
-    return 'The model archive was refused: $detail';
-  }
+  String get aiModelFailedNetwork =>
+      'The download did not work. Check the internet connection and try again.';
 
   @override
-  String aiModelFailedStorage(String detail) {
-    return 'The model could not be saved: $detail';
-  }
+  String get aiModelFailedArchive =>
+      'The downloaded model could not be unpacked.';
+
+  @override
+  String get aiModelFailedStorage =>
+      'The model could not be saved. There may be too little free space.';
 
   @override
   String get aiModelFailedCancelled =>
       'The download was cancelled; nothing was kept.';
 
   @override
-  String aiModelFailedUnsupported(String detail) {
-    return 'This build cannot download models: $detail';
-  }
+  String get aiModelFailedUnsupported =>
+      'This version of the app cannot download models.';
 
   @override
   String get aiModeChat => 'Chat';

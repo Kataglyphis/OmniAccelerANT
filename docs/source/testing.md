@@ -70,6 +70,7 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
 - the window `main` shows when the library is missing or damaged (`start_failure_test.dart`). Linux kills a process that
   loads a cut-off library, so that one is found first (`whole_libraries_test.dart`);
 - the error report. A marker word stands in everything an error quotes and must not reach the disk (`error_file_test.dart`);
+- the German texts, which say "du" (`german_address_test.dart`);
 - what no build step checks: the bridge's versions, the version written twice, and the browser
   database's name (`pinned_artefacts_test.dart`); and that every social link has an icon
   (`bootstrap_settings_test.dart`).

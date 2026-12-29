@@ -6,21 +6,19 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
-/// A failed download as a sentence, the core's English detail kept behind it; a new kind fails this switch.
-String describeModelFailure(TextModelFailure failure, AppLocalizations l10n) {
-  final detail = failure.message;
-  return switch (failure.kind) {
-    TextModelFailureKind.hashMismatch => l10n.aiModelFailedHash(detail),
-    TextModelFailureKind.unreachable ||
-    TextModelFailureKind.httpStatus ||
-    TextModelFailureKind.truncated => l10n.aiModelFailedNetwork(detail),
-    TextModelFailureKind.archive => l10n.aiModelFailedArchive(detail),
-    TextModelFailureKind.storage => l10n.aiModelFailedStorage(detail),
-    TextModelFailureKind.cancelled => l10n.aiModelFailedCancelled,
-    TextModelFailureKind.unsupported ||
-    TextModelFailureKind.lock => l10n.aiModelFailedUnsupported(detail),
-  };
-}
+/// A failed download's [kind] as a sentence that says what to do; a new kind fails this switch until it has one.
+String describeModelFailure(TextModelFailureKind kind, AppLocalizations l10n) =>
+    switch (kind) {
+      TextModelFailureKind.hashMismatch => l10n.aiModelFailedHash,
+      TextModelFailureKind.unreachable ||
+      TextModelFailureKind.httpStatus ||
+      TextModelFailureKind.truncated => l10n.aiModelFailedNetwork,
+      TextModelFailureKind.archive => l10n.aiModelFailedArchive,
+      TextModelFailureKind.storage => l10n.aiModelFailedStorage,
+      TextModelFailureKind.cancelled => l10n.aiModelFailedCancelled,
+      TextModelFailureKind.unsupported ||
+      TextModelFailureKind.lock => l10n.aiModelFailedUnsupported,
+    };
 
 /// The models for this device with their sizes: download one, follow its progress, and pick the one that answers.
 class NativeModelPanel extends StatefulWidget {
@@ -66,6 +64,17 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
     });
   }
 
+  @override
+  void didUpdateWidget(NativeModelPanel old) {
+    super.didUpdateWidget(old);
+    // This device was chosen in the settings, with the panel on the page already.
+    if (old.selected == null && widget.selected != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _pick();
+      });
+    }
+  }
+
   /// Puts an unpacked model in use when the chosen one is not there; the chosen one again, for the device it needs.
   void _pick() {
     final selected = widget.selected;
@@ -108,22 +117,28 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
           title: widget.heading ? l10n.aiModelsTitle : null,
           lines: <String>[l10n.aiModelsNote],
           children: <Widget>[
-            for (final model in store.catalog.where(_listed))
-              ..._row(model, l10n),
-            if (failure != null || store.error != null)
+            // Above the models: below them a phone hides it behind the message field.
+            if (failure != null)
               StatusNotice.error(
-                failure != null
-                    ? describeModelFailure(failure, l10n)
-                    : l10n.aiError(store.error!),
+                describeModelFailure(failure.kind, l10n),
+                icon: Icons.error_outline,
+                detail: failure.kind == TextModelFailureKind.cancelled
+                    ? null
+                    : failure.message,
+              )
+            else if (store.error case final String error)
+              StatusNotice.error(
+                l10n.aiError(error),
                 icon: Icons.error_outline,
               ),
+            for (final model in store.catalog.where(_listed)) _row(model, l10n),
           ],
         );
       },
     );
   }
 
-  List<Widget> _row(TextModelEntry model, AppLocalizations l10n) {
+  Widget _row(TextModelEntry model, AppLocalizations l10n) {
     final store = widget.store;
     final size = store.sizes[model.file];
     final dir = store.installed[model.file];
@@ -133,59 +148,64 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
         ? l10n.aiModelOnGraphics(label)
         : label;
     final note = modelNote(model.name, l10n);
-    return <Widget>[
-      Row(
-        children: <Widget>[
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: <Widget>[
-                Text(
-                  size == null
-                      ? l10n.aiModelSizeUnknown(name)
-                      : l10n.aiModelSize(name, (size / 1000000).round()),
-                ),
-                if (note != null)
-                  Text(note, style: Theme.of(context).textTheme.bodySmall),
-              ],
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 6,
+      children: <Widget>[
+        Row(
+          spacing: 12,
+          children: <Widget>[
+            Expanded(
+              child: Text(
+                size == null
+                    ? l10n.aiModelSizeUnknown(name)
+                    : l10n.aiModelSize(name, (size / 1000000).round()),
+              ),
             ),
+            if (running)
+              TextButton(
+                onPressed: store.cancel,
+                child: Text(l10n.aiModelCancel),
+              )
+            else if (dir == null)
+              FilledButton.icon(
+                onPressed: store.downloading == null
+                    ? () => _download(model)
+                    : null,
+                icon: const Icon(Icons.download),
+                label: Text(l10n.aiModelDownload),
+              )
+            else if (dir == widget.selected)
+              Chip(
+                avatar: const Icon(Icons.check, size: 18),
+                label: Text(l10n.aiModelInUse),
+              )
+            else
+              OutlinedButton(
+                onPressed: () {
+                  widget.onChoose?.call();
+                  widget.onUse(model, dir);
+                },
+                child: Text(l10n.aiModelUse),
+              ),
+          ],
+        ),
+        // Under the button too: beside it a phone leaves room for two words.
+        if (note != null)
+          Text(note, style: Theme.of(context).textTheme.bodySmall),
+        if (running) ...<Widget>[
+          LinearProgressIndicator(
+            value: (store.total ?? 0) > 0 ? store.bytes / store.total! : null,
           ),
-          if (running)
-            TextButton(onPressed: store.cancel, child: Text(l10n.aiModelCancel))
-          else if (dir == null)
-            FilledButton.icon(
-              onPressed: store.downloading == null
-                  ? () => _download(model)
-                  : null,
-              icon: const Icon(Icons.download),
-              label: Text(l10n.aiModelDownload),
-            )
-          else if (dir == widget.selected)
-            Chip(
-              avatar: const Icon(Icons.check, size: 18),
-              label: Text(l10n.aiModelInUse),
-            )
-          else
-            OutlinedButton(
-              onPressed: () {
-                widget.onChoose?.call();
-                widget.onUse(model, dir);
-              },
-              child: Text(l10n.aiModelUse),
+          Text(
+            l10n.aiModelDownloading(
+              (store.bytes / 1000000).round(),
+              store.total == null ? '?' : '${(store.total! / 1000000).round()}',
             ),
+            textAlign: TextAlign.center,
+          ),
         ],
-      ),
-      if (running) ...<Widget>[
-        LinearProgressIndicator(
-          value: (store.total ?? 0) > 0 ? store.bytes / store.total! : null,
-        ),
-        Text(
-          l10n.aiModelDownloading(
-            (store.bytes / 1000000).round(),
-            store.total == null ? '?' : '${(store.total! / 1000000).round()}',
-          ),
-        ),
       ],
-    ];
+    );
   }
 }

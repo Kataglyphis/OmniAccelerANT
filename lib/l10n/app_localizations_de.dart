@@ -839,7 +839,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiServerAddress => 'Adresse des Servers';
 
   @override
-  String get aiServerModel => 'Name des Modells darauf';
+  String get aiServerModel => 'Name des Modells auf dem Server';
 
   @override
   String get aiServerUse => 'Diesen Server verwenden';
@@ -857,9 +857,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiProvider => 'Ausführungsanbieter';
-
-  @override
-  String get aiBaseUrl => 'Basis-URL (ohne /v1)';
 
   @override
   String get aiModel => 'Modell';
@@ -880,7 +877,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiSeed => 'Seed (leer: jedes Mal eine neue Antwort)';
 
   @override
-  String get aiJsonSchema => 'JSON-Schema der Antwort (leer: freier Text)';
+  String get aiJsonSchema => 'JSON-Schema (leer: freier Text)';
 
   @override
   String get aiStop => 'Stoppzeichenfolgen, eine pro Zeile';
@@ -911,7 +908,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiErrorEndpoint =>
-      'Der Server hat nicht richtig geantwortet; bitte Adresse und Betrieb prüfen.';
+      'Der Server hat nicht richtig geantwortet. Prüfe die Adresse und ob er läuft.';
 
   @override
   String get aiErrorTimedOut =>
@@ -1218,7 +1215,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiModelQwen =>
-      'Antwortet auch auf Deutsch und hilft dem Agenten, ist aber ein größerer Download.';
+      'Antwortet auch auf Deutsch und eignet sich für den Agenten, ist aber ein größerer Download.';
 
   @override
   String aiBrowserKept(String backend) {
@@ -1303,33 +1300,31 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiModelNone => 'Erst ein Modell herunterladen';
 
   @override
-  String aiModelFailedHash(String detail) {
-    return 'Der Download hat die SHA-256-Prüfung nicht bestanden und wurde gelöscht: $detail';
-  }
+  String get aiModelComing => 'Das Modell wird noch geladen';
 
   @override
-  String aiModelFailedNetwork(String detail) {
-    return 'Der Download ist fehlgeschlagen: $detail';
-  }
+  String get aiModelFailedHash =>
+      'Der Download kam beschädigt an und wurde gelöscht. Versuche es noch einmal.';
 
   @override
-  String aiModelFailedArchive(String detail) {
-    return 'Das Modellarchiv wurde abgelehnt: $detail';
-  }
+  String get aiModelFailedNetwork =>
+      'Der Download hat nicht geklappt. Prüfe die Internetverbindung und versuche es noch einmal.';
 
   @override
-  String aiModelFailedStorage(String detail) {
-    return 'Das Modell konnte nicht gespeichert werden: $detail';
-  }
+  String get aiModelFailedArchive =>
+      'Das heruntergeladene Modell ließ sich nicht auspacken.';
+
+  @override
+  String get aiModelFailedStorage =>
+      'Das Modell ließ sich nicht speichern. Vielleicht ist zu wenig Platz frei.';
 
   @override
   String get aiModelFailedCancelled =>
       'Der Download wurde abgebrochen; nichts wurde behalten.';
 
   @override
-  String aiModelFailedUnsupported(String detail) {
-    return 'Dieser Build kann keine Modelle herunterladen: $detail';
-  }
+  String get aiModelFailedUnsupported =>
+      'Diese Version der App kann keine Modelle herunterladen.';
 
   @override
   String get aiModeChat => 'Chat';

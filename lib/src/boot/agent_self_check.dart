@@ -41,9 +41,9 @@ Future<String> downloadCheckModel(String root, String name) async {
   final NativeModelStore models = NativeModelStore(root: () async => root);
   try {
     await models.load();
-    final model = models.catalog.singleWhere((m) => m.name == name);
-    return models.installed[model.file] ??
-        await models.download(model) ??
+    final model = models.catalog.where((m) => m.name == name).firstOrNull;
+    return models.installed[model?.file] ??
+        (model == null ? null : await models.download(model)) ??
         (throw StateError(
           'no $name: ${models.failure?.message ?? models.error}',
         ));

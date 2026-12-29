@@ -146,10 +146,12 @@ class AiPlaygroundView extends StatelessWidget {
   }
 
   String? _closed(AppLocalizations l10n, AnswerGap? gap) => switch (gap) {
-    AnswerGap.model =>
-      controller.client.browser == null
-          ? l10n.aiModelNone
-          : l10n.aiBrowserLoadFirst,
+    AnswerGap.model => switch (controller.client.browser) {
+      BrowserTextModel(state: BrowserModelState.loading) => l10n.aiModelComing,
+      null when models?.downloading != null => l10n.aiModelComing,
+      null => l10n.aiModelNone,
+      _ => l10n.aiBrowserLoadFirst,
+    },
     AnswerGap.server => l10n.aiServerFirst,
     AnswerGap.tools => l10n.aiAgentOtherModel,
     null => null,
@@ -321,7 +323,7 @@ class AiPlaygroundView extends StatelessWidget {
         Align(
           alignment: Alignment.centerLeft,
           child: ExecutionProviderChip(
-            engine: 'genai on ${settings.provider} · $name',
+            engine: 'genai on ${settings.provider} · ${modelLabel(name)}',
             textKey: const ValueKey<String>('textProvider'),
           ),
         ),
@@ -405,6 +407,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
     ValueChanged<String> changed, {
     bool secret = false,
     int lines = 1,
+    FormFieldValidator<String>? refuse,
   }) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6),
     child: TextFormField(
@@ -414,8 +417,11 @@ class PlaygroundSettingsForm extends StatelessWidget {
       maxLines: lines,
       decoration: InputDecoration(
         labelText: label,
+        errorMaxLines: 3,
         border: const OutlineInputBorder(),
       ),
+      autovalidateMode: AutovalidateMode.onUserInteraction,
+      validator: refuse,
       onChanged: changed,
     ),
   );
@@ -444,9 +450,13 @@ class PlaygroundSettingsForm extends StatelessWidget {
       ),
     ] else if (!inBrowser) ...<Widget>[
       _field(
-        l10n.aiBaseUrl,
+        l10n.aiServerAddress,
         s.baseUrl,
-        (v) => _set(s.copyWith(baseUrl: v.trim())),
+        // One that names no server is not kept: it could hold a password, and the chat would open for it.
+        (v) => _set(s.copyWith(baseUrl: serverAddressOf(v) ?? '')),
+        refuse: (v) => v!.trim().isEmpty || serverAddressOf(v) != null
+            ? null
+            : l10n.aiServerInvalid,
       ),
       _field(l10n.aiModel, s.model, (v) => _set(s.copyWith(model: v.trim()))),
       _field(
@@ -553,6 +563,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
             selected: <PlaygroundSourceKind>{s.kind},
             onSelectionChanged: (kinds) => _set(s.copyWith(kind: kinds.first)),
           ),
+          const SizedBox(height: 6),
           if (!local)
             Text(
               l10n.aiLocalUnavailable,

@@ -4,8 +4,10 @@ library;
 
 import 'dart:async';
 
+import 'package:anthology/Testing/real_fonts.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:anthology/material_compatibility.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +17,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
@@ -216,8 +219,9 @@ void main() {
     bool localAvailable = true,
     PlaygroundSettingsStore? saved,
     AgentBridge? agent,
+    Size size = const Size(1280, 2400),
   }) async {
-    tester.view.physicalSize = const Size(1280, 2400);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final controller = AiPlaygroundController(
@@ -297,6 +301,8 @@ void main() {
       api.running!.add(_progress(1000000, 2000000));
       await tester.pump();
       expect(find.text('Downloading and checking: 1 of 2 MB'), findsOneWidget);
+      expect(find.text('Download a model first'), findsNothing);
+      expect(find.text('The model is still loading'), findsOneWidget);
       expect((sample.evaluate().length, fieldOpen(tester)), (0, false));
       api.running!.add(_done('/m/smollm2_135m_instruct-cpu'));
       await tester.pumpAndSettle();
@@ -307,6 +313,70 @@ void main() {
       );
     },
   );
+
+  testWidgets('a phone shows a failed download without scrolling', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAnthologyFonts);
+    api.catalog = const <TextModelEntry>[_smolLm, _qwen, _qwenDml];
+    await pumpView(tester, size: const Size(390, 844));
+    // The last model, with the list scrolled as far as it goes.
+    final last = find.text('Download').last;
+    await tester.ensureVisible(last);
+    await tester.pump();
+    await tester.tap(last);
+    await tester.pump();
+    api.running!.add(
+      _failed(TextModelFailureKind.unreachable, 'no route to host'),
+    );
+    await tester.pumpAndSettle();
+    final Rect said = tester.getRect(find.text('no route to host'));
+    expect(said.top, greaterThan(0));
+    expect(
+      said.bottom,
+      lessThan(tester.getRect(find.byType(TextField).first).top),
+      reason: 'the notice is behind the message field',
+    );
+  });
+
+  testWidgets('a phone shows the note and each sample question whole', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAnthologyFonts);
+    api
+      ..catalog = const <TextModelEntry>[_smolLm]
+      ..installed = <String, String>{_smolLm.file: '/m/smol'};
+    await pumpView(tester, size: const Size(390, 2400));
+    expect(
+      tester
+          .getSize(find.text('Small and fast, answers in English only.'))
+          .width,
+      greaterThan(250),
+      reason: 'beside the button there is room for two words',
+    );
+    // Every width of a phone: a chip cut a question off at some of them only.
+    for (double width = 320; width <= 430; width += 5) {
+      tester.view.physicalSize = Size(width, 2400);
+      await tester.pumpAndSettle();
+      for (final String question in chatExamplePrompts) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.text(question),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(
+          paragraph.size.height,
+          greaterThanOrEqualTo(
+            paragraph.getMinIntrinsicHeight(paragraph.size.width),
+          ),
+          reason: '"$question" is cut off at $width',
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+        expect(paragraph.overflow == TextOverflow.fade, isFalse);
+      }
+    }
+  });
 
   testWidgets('where no model runs, the empty chat asks for a server', (
     tester,
@@ -502,6 +572,72 @@ void main() {
     },
   );
 
+  testWidgets(
+    'choosing this device in the settings takes the model that is there',
+    (tester) async {
+      api
+        ..catalog = const <TextModelEntry>[_smolLm, _qwen]
+        ..installed = <String, String>{_qwen.file: '/m/qwen3_0_6b-cpu'};
+      // The agent shows the models of this device beside a server whose model has no tools.
+      final (controller, _) = await pumpView(
+        tester,
+        settings: const PlaygroundSettings(
+          baseUrl: 'http://e',
+          model: 'smollm2_135m_instruct-cpu',
+        ),
+        agent: _Asked(),
+      );
+      await tester.tap(find.text('Agent'));
+      await tester.pumpAndSettle();
+      expect(controller.settings.modelDir, isEmpty);
+      await tester.tap(find.text('Model and settings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('This device'));
+      // The provider picker keeps looking, so the page never settles.
+      await tester.pump();
+      await tester.pump();
+      expect(controller.settings.modelDir, '/m/qwen3_0_6b-cpu');
+      expect(agentSample, findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'a list of models that cannot be read says so, and is read again',
+    (tester) async {
+      final store = NativeModelStore(
+        root: () async =>
+            api.catalog.isEmpty ? throw StateError('no place') : '/m',
+      );
+      addTearDown(store.dispose);
+      Future<void> show() => tester.pumpWidget(
+        MaterialApp(
+          builder: anthologyMaterialBuilder,
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...anthologyLocalizationsDelegates,
+          ],
+          home: Scaffold(
+            body: NativeModelPanel(
+              store: store,
+              selected: '',
+              onUse: (_, _) {},
+            ),
+          ),
+        ),
+      );
+      api.catalog = const <TextModelEntry>[];
+      await show();
+      await tester.pumpAndSettle();
+      expect(find.textContaining('no place'), findsOneWidget);
+      api.catalog = const <TextModelEntry>[_smol];
+      await tester.pumpWidget(const SizedBox());
+      await show();
+      await tester.pumpAndSettle();
+      expect(find.text('smollm2: 270 MB'), findsOneWidget);
+      expect(find.textContaining('no place'), findsNothing);
+    },
+  );
+
   testWidgets('a download that ends away from the page is used all the same', (
     tester,
   ) async {
@@ -562,12 +698,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text(
-        'The download failed its SHA-256 check and was deleted: '
-        'sha256 00, the lock says ab',
-      ),
+      find.text('The download arrived damaged and was deleted. Try again.'),
       findsOneWidget,
     );
+    expect(find.text('sha256 00, the lock says ab'), findsOneWidget);
     expect(controller.settings.modelDir, isEmpty);
     expect(store.installed, isEmpty);
     expect(find.text('Download'), findsOneWidget);
@@ -627,27 +761,31 @@ void main() {
 
   test('every failure kind has its sentence', () {
     final l10n = AppLocalizationsEn();
-    String said(TextModelFailureKind kind) =>
-        describeModelFailure(TextModelFailure(kind: kind, message: 'd'), l10n);
-    expect(said(TextModelFailureKind.unreachable), 'The download failed: d');
-    expect(said(TextModelFailureKind.httpStatus), 'The download failed: d');
-    expect(said(TextModelFailureKind.truncated), 'The download failed: d');
+    String said(TextModelFailureKind kind) => describeModelFailure(kind, l10n);
+    for (final kind in <TextModelFailureKind>[
+      TextModelFailureKind.unreachable,
+      TextModelFailureKind.httpStatus,
+      TextModelFailureKind.truncated,
+    ]) {
+      expect(
+        said(kind),
+        'The download did not work. Check the internet connection and try again.',
+      );
+    }
     expect(
       said(TextModelFailureKind.archive),
-      'The model archive was refused: d',
+      'The downloaded model could not be unpacked.',
     );
     expect(
       said(TextModelFailureKind.storage),
-      'The model could not be saved: d',
+      'The model could not be saved. There may be too little free space.',
     );
-    expect(
-      said(TextModelFailureKind.unsupported),
-      'This build cannot download models: d',
-    );
-    expect(
-      said(TextModelFailureKind.lock),
-      'This build cannot download models: d',
-    );
+    for (final kind in <TextModelFailureKind>[
+      TextModelFailureKind.unsupported,
+      TextModelFailureKind.lock,
+    ]) {
+      expect(said(kind), 'This version of the app cannot download models.');
+    }
     for (final kind in TextModelFailureKind.values) {
       expect(said(kind), isNotEmpty);
     }

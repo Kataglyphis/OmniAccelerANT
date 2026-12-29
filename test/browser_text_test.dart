@@ -918,11 +918,10 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(
-      find.text(
-        'The download failed its SHA-256 check and was deleted: http://x/m.onnx: 10 bytes',
-      ),
+      find.text('The download arrived damaged and was deleted. Try again.'),
       findsOneWidget,
     );
+    expect(find.text('http://x/m.onnx: 10 bytes'), findsOneWidget);
   });
 
   testWidgets('a plan that is refused can be asked again', (tester) async {

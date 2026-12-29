@@ -245,7 +245,7 @@ void main() {
       '7',
     );
     await tester.enterText(
-      field('JSON schema for the answer (empty: free text)'),
+      field('JSON schema (empty: free text)'),
       ' {"type":"object"} ',
     );
     await tester.enterText(field('Stop strings, one per line'), 'END\n\nSTOP');

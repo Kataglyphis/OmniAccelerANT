@@ -5,6 +5,20 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-29 — the Assistant and the start window after a second look
+
+- The German texts say "du" everywhere, with ANThology's legal pages. A test in both repositories finds a "Sie".
+- The settings take only a server address the start screen would take. They kept any text, even one with a password, and
+  opened the chat for it.
+- The result of an act that ends after the agent gave up on it is dropped. The next call could have the same number and
+  took it for its own.
+- A failed download says what to do, with the reason in small print, above the models: a phone hid it behind the message
+  field. A list of models that cannot be read says so and is read again on the next visit.
+- *This device*, chosen in the settings, takes the model that is there at once.
+- On a phone a model's note has the whole width and no question to try is cut off. During a download the message field
+  says that the model is still loading.
+- The start window's technical details also hide folders with brackets or an apostrophe in their names.
+
 ### 2026-12-29 — the app says why it does not start, and notes its errors
 
 - Without its Rust library, or with a damaged one, the desktop and Android app shows a window: what is wrong, that a new
