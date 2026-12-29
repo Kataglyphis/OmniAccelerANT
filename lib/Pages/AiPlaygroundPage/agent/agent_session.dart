@@ -177,6 +177,9 @@ class BridgeAgentSession implements AgentSession {
 
   final Completer<void> _finished = Completer<void>();
 
+  /// The loop was told to end, so it waits for nothing any more.
+  bool _ending = false;
+
   /// Completes once the loop's stream ended, or [close] dropped it.
   Future<void> get finished => _finished.future;
 
@@ -234,9 +237,12 @@ class BridgeAgentSession implements AgentSession {
     final call = _waiting.remove(callId);
     // A second tap, or one after the end, must not run the act again.
     if (call == null) return;
+    final AgentCallView? shown = transcript.call(callId);
     transcript.approve(callId);
     bridge.approve(callId);
     final (ok, content) = await _act(call);
+    // The loop gave up on the act. Its next call can have the same id, and would take this result for its own.
+    if (_ending || !transcript.running || shown?.contentJson != null) return;
     bridge.toolResult(callId, ok: ok, content: content);
   }
 
@@ -273,11 +279,14 @@ class BridgeAgentSession implements AgentSession {
   }
 
   @override
-  Future<void> stop() async => bridge.cancel();
+  Future<void> stop() async {
+    _ending = true;
+    bridge.cancel();
+  }
 
   /// Ends the run and drops its stream, as leaving the page does.
   Future<void> close() async {
-    bridge.cancel();
+    unawaited(stop());
     await _run.cancel();
     _end();
   }

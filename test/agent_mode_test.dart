@@ -75,6 +75,9 @@ class _FakeHost implements AgentActHost {
   final bool observantAvailable;
   final List<String> did = <String>[];
 
+  /// Holds the next settings POST back until the test lets it go.
+  Completer<void>? observantWait;
+
   /// What ObservANT answers the next settings POST; null is no answer.
   ObservantReply? observantReply = (status: 200, body: '{"rotate":90}');
 
@@ -120,6 +123,7 @@ class _FakeHost implements AgentActHost {
     Map<String, Object> update,
   ) async {
     did.add('observant ${jsonEncode(update)}');
+    await observantWait?.future;
     return observantReply;
   }
 }
@@ -347,6 +351,55 @@ void main() {
       reason: 'a loop that ends without a word is over',
     );
   });
+
+  for (final (String how, void Function(_FakeBridge, BridgeAgentSession) giveUp)
+      in <(String, void Function(_FakeBridge, BridgeAgentSession))>[
+        (
+          'a loop that waited too long',
+          (bridge, _) => bridge.events.add(
+            const AgentEventItem(
+              kind: AgentEventKind.toolResult,
+              callId: 'call_1',
+              needsApproval: false,
+              ok: false,
+              error: 'gave no result in 5000 ms',
+            ),
+          ),
+        ),
+        ('Stop', (_, session) => session.stop()),
+        ('a new question', (_, session) => session.close()),
+        ('the end of the run', (bridge, _) => bridge.events.close()),
+      ]) {
+    test(
+      'the result of an act that ends after $how is not kept for the next call of the same id',
+      () async {
+        final bridge = _FakeBridge();
+        final host = _FakeHost(webcamAvailable: false, observantAvailable: true)
+          ..observantWait = Completer<void>();
+        final session = _session(bridge, host);
+        bridge.events
+          ..add(
+            _item(
+              AgentEventKind.toolCall,
+              callId: 'call_1',
+              name: 'set_observant_settings',
+              arguments: '{"rotate":90}',
+              needsApproval: true,
+            ),
+          )
+          ..add(_item(AgentEventKind.approvalNeeded, callId: 'call_1'));
+        await pumpEventQueue();
+        final act = session.approve('call_1');
+        await pumpEventQueue();
+        giveUp(bridge, session);
+        await pumpEventQueue();
+        host.observantWait!.complete();
+        await act;
+        expect(host.did, <String>['observant {"rotate":90}']);
+        expect(bridge.log.where((l) => l.startsWith('result')), isEmpty);
+      },
+    );
+  }
 
   test('each act, once approved, does what its name says', () async {
     final bridge = _FakeBridge();

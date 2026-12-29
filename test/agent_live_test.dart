@@ -274,7 +274,13 @@ void main() {
       ..add(_call('b', 'set_detection_threshold', '{bad'))
       ..add(_call('c', 'rm', '{}'))
       ..add(_call('d', 'stop_camera', ''))
-      ..add(_call('x', 'stop_camera', ''))
+      ..add(_call('x', 'stop_camera', ''));
+    await pumpEventQueue();
+    for (final id in <String>['a', 'b', 'c', 'd']) {
+      await session.approve(id);
+    }
+    await session.deny('x', reason: 'no');
+    core.agent!
       ..add(
         const AgentEventItem(
           kind: AgentEventKind.toolResult,
@@ -296,10 +302,6 @@ void main() {
       )
       ..addError(StateError('the core broke'));
     await pumpEventQueue();
-    for (final id in <String>['a', 'b', 'c', 'd']) {
-      await session.approve(id);
-    }
-    await session.deny('x', reason: 'no');
     await session.stop();
     expect(core.log, <Object>[
       'run 6',
