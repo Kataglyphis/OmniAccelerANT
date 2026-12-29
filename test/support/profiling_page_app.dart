@@ -8,6 +8,7 @@ import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/constants.dart';
+import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:anthology/user_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,7 +142,10 @@ Future<void> pumpProfilingPage(
   );
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+        AnthologyLocalizations.delegate,
+        ...AppLocalizations.localizationsDelegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: FileActionsScope(

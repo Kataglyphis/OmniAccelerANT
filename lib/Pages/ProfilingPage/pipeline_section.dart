@@ -1,6 +1,6 @@
+import 'package:anthology/Widgets/Figures/titled_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
@@ -29,7 +29,7 @@ class PipelineSection extends StatelessWidget {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final double way = pipeline.typicalUs.values.fold(0, (sum, us) => sum + us);
     String time(int us) => format.millis(us / 1000);
-    return ProfilingSection(
+    return TitledCard(
       title: l10n.profilingPipeline,
       hint: l10n.profilingPipelineHint(
         pipeline.total.count,

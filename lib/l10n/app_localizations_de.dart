@@ -1556,14 +1556,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Alle Verläufe zeigen dieselben Sekunden, vom Start der Aufzeichnung an. Fallen mehrere Werte auf einen Punkt, zeigt er den höchsten.';
 
   @override
-  String get profilingPeak => 'Höchster Wert';
-
-  @override
-  String profilingAt(String time) {
-    return 'Bei $time';
-  }
-
-  @override
   String get profilingAnswer => 'Das Sprachmodell antwortet';
 
   @override

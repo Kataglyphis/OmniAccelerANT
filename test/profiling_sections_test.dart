@@ -3,12 +3,12 @@ library;
 
 import 'dart:async';
 
+import 'package:anthology/Widgets/Figures/line_chart.dart';
 import 'package:flutter/services.dart' show MethodCall;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_tiles.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/threads_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
@@ -260,8 +260,8 @@ void main() {
       reason: 'a full bar is a whole core',
     );
 
-    final List<ProfilingChart> charts = tester
-        .widgetList<ProfilingChart>(find.byType(ProfilingChart))
+    final List<LineChart> charts = tester
+        .widgetList<LineChart>(find.byType(LineChart))
         .toList();
     expect(
       charts.first.series.map(

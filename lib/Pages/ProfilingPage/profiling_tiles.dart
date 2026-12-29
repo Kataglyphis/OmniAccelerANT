@@ -1,5 +1,6 @@
-import 'dart:math' as math;
-
+import 'package:anthology/Widgets/Figures/figure_tiles.dart';
+import 'package:anthology/Widgets/Figures/line_chart_painter.dart'
+    show TimedValue;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
 import 'package:omni_accelerant/app_target.dart';
@@ -8,7 +9,7 @@ import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 
-/// The headline figures: tiles of one width, or a list where fewer than three of them fit beside each other.
+/// The recording's headline figures.
 class ProfilingTiles extends StatelessWidget {
   const ProfilingTiles({
     super.key,
@@ -23,24 +24,15 @@ class ProfilingTiles extends StatelessWidget {
   final double budgetMs;
   final ProfilingFormat format;
 
-  /// The narrowest tile at the normal text size.
-  static const double _narrowest = 160;
-  static const double _gap = 12;
-
   @override
-  Widget build(BuildContext context) {
-    final List<(String, String)> told = _told(AppLocalizations.of(context)!);
-    final double narrowest = _narrowest * textGrowth(context);
-    return LayoutBuilder(
-      builder: (BuildContext context, BoxConstraints box) {
-        final int columns = ((box.maxWidth + _gap) / (narrowest + _gap))
-            .floor();
-        return columns < 3
-            ? _list(context, told, box.maxWidth / 2)
-            : _grid(context, told, math.min(columns, 5));
-      },
-    );
-  }
+  Widget build(BuildContext context) => FigureTiles(
+    figures: <Figure>[
+      for (final (String name, String value) in _told(
+        AppLocalizations.of(context)!,
+      ))
+        (name: name, value: value),
+    ],
+  );
 
   /// Each figure's name and value, as far as the recording holds it.
   List<(String, String)> _told(AppLocalizations l10n) {
@@ -106,97 +98,5 @@ class ProfilingTiles extends StatelessWidget {
         if (span.args['fps'] case final num fps when fps > 0) fps.toDouble(),
     ]..sort();
     return rates.isEmpty ? null : rates[(rates.length - 1) ~/ 2];
-  }
-
-  static Widget _grid(
-    BuildContext context,
-    List<(String, String)> told,
-    int columns,
-  ) => Column(
-    spacing: _gap,
-    children: <Widget>[
-      for (int from = 0; from < told.length; from += columns)
-        IntrinsicHeight(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: _gap,
-            children: <Widget>[
-              for (int i = from; i < from + columns; i++)
-                Expanded(
-                  child: i < told.length
-                      ? _tile(context, told[i])
-                      : const SizedBox.shrink(),
-                ),
-            ],
-          ),
-        ),
-    ],
-  );
-
-  static Widget _tile(BuildContext context, (String, String) figure) => Card(
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(12),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        spacing: 4,
-        children: <Widget>[
-          _name(context, figure.$1),
-          _value(figure.$2, Theme.of(context).textTheme.titleLarge),
-        ],
-      ),
-    ),
-  );
-
-  static Widget _list(
-    BuildContext context,
-    List<(String, String)> told,
-    double widestValue,
-  ) => Card(
-    // A screen reader reads the figures one by one.
-    semanticContainer: false,
-    margin: EdgeInsets.zero,
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 8,
-        children: <Widget>[
-          for (final (String name, String value) in told)
-            MergeSemantics(
-              child: Row(
-                spacing: 12,
-                children: <Widget>[
-                  Expanded(child: _name(context, name)),
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: widestValue),
-                    child: _value(
-                      value,
-                      Theme.of(context).textTheme.titleMedium,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-        ],
-      ),
-    ),
-  );
-
-  /// On one line, smaller where that is too narrow for it.
-  static Widget _value(String value, TextStyle? style) => FittedBox(
-    fit: BoxFit.scaleDown,
-    child: Text(value, maxLines: 1, style: style),
-  );
-
-  static Widget _name(BuildContext context, String name) {
-    final ThemeData theme = Theme.of(context);
-    return Text(
-      name,
-      style: theme.textTheme.bodySmall?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
-    );
   }
 }
