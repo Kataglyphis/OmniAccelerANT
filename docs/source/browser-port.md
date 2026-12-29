@@ -418,8 +418,9 @@ half-uploaded build and a full one. Safari needs a check by hand.
   beside the built app, mirrors the model with the lock's license texts, and asks the worker to detect in
   `two_cats.jpg` through the hub check's `--worker --image`, once on the CPU build and once on JSPI on
   SwiftShader's WebGPU. `web-firefox-detect.js` asks the same of the image's Firefox. Each must find two cats at 0.4 or
-  more, and the hub's `compare_detector_parity.py` must match JSPI and Firefox against Chrome's CPU run. The web lane runs it on amd64 after the build; on arm64 the image has no bundles and it
-  says SKIP.
+  more. The app's own example picture must show one box per cat. The hub's `compare_detector_parity.py` must match JSPI
+  and Firefox against Chrome's CPU run. The web lane runs it on amd64 after the build; on arm64 the image has no bundles
+  and it says SKIP.
 - **Text AI**: `scripts/linux/tests/test-web-text-generation.sh [app dir]` stages ORT Web beside the built app,
   packs the hub's tiny GenAI model as ModelANT packs SmolLM2 and mirrors it with the hub's `--genai`. Then
   `web-text-worker.js` drives the app's worker in Chrome. First an agent run goes to a fake endpoint the test

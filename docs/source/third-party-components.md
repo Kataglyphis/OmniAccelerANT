@@ -606,7 +606,7 @@ licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Mainten
 | zip | 9.10.1 | MIT | oxidant |
 | zlib-rs | 0.6.10 | Zlib | kataglyphis_observant, oxidant |
 | zmij | 1.0.23 | MIT | kataglyphis_esp32_proto_web, kataglyphis_observant, kataglyphis_text_web, oxidant |
-| zopfli | 0.8.4 | Apache-2.0 | kataglyphis_observant |
+| zopfli | 0.8.4 | Apache-2.0 | kataglyphis_observant, oxidant |
 | zune-core | 0.5.6 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |
 | zune-inflate | 0.2.56 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |
 | zune-jpeg | 0.5.19 | MIT OR Apache-2.0 OR Zlib | kataglyphis_observant, oxidant |

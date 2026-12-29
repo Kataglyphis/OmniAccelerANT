@@ -156,8 +156,10 @@ what the owner's goal still lacks.
 
 ## Open — navigation (owner, 2026-12-28)
 
-- [ ] **Your own files as a fourth mode of the Assistant** (L, ★★★). The user names a folder, the app reads it and answers
-  from it. Blocked on OxidANT's row *Your own files in the app*. Done when the app names a folder and an answer shows its file.
+- [ ] **Your own files as a mode of the Assistant** (L, ★★★). The switch then has three modes: Chat, Agent and *Dateien*
+  (*Files*, *Fichiers*). Dictation is no mode any more, but a microphone in the text field. The user names a folder, the app
+  reads it and answers from it. Blocked on OxidANT's row *Your own files in the app*. Done when the app names a folder, an
+  answer shows its file, and a spoken question lands in the text field.
 - [ ] **The blog posts' files still travel in the app** (S, ★). No page of the app reads them, but every package carries
   about 2.5 MB: ANThology's `pubspec.yaml` declares `assets/documents/blog/`, `assets/images/aiBlog/` and the posts' three
   title pictures in `assets/images/` for each app that depends on it, and the website reads them there. Done when the
@@ -165,9 +167,6 @@ what the owner's goal still lacks.
 - [ ] **The next release proves that `/app/` follows it** (S, ★★). `/app/` stayed at 2.3.0 through 2.4.0 and 2.5.0, and nobody noticed.
   Since 2026-12-29 the candidate builds the site and `release.yml`'s `publish-site` puts it online. Done when a release shows
   its own version at `/app/` that way.
-- [ ] **The example photo shows five cats where two sit** (S, ★★). Since every camera starts at a score of 0.25, `/imageDetection` draws
-  three more boxes at 30 to 39 % on the example, on the public site too. Two of them overlap a better box by about half,
-  one by about 85 %. Done when the example shows one box per cat, and `third_party/OxidANT`'s labelled photos lose no animal.
 
 ## Open — target parity (owner plan 2026-11-30)
 

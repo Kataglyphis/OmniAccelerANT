@@ -18715,7 +18715,8 @@
     }
    ],
    "used_by": [
-    "kataglyphis_observant"
+    "kataglyphis_observant",
+    "oxidant"
    ],
    "version": "0.8.4",
    "wasm_roots": [
@@ -19819,8 +19820,8 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "b71412d2575572365b98e1ebcd599a68eb3dabccfcacbf5756611526db15c503",
-  "third_party/OxidANT/packaging/cargo-license-policy.json": "ce0602dca43203ea17be501e63d0a25a1f5085238e309efe099dbfe1be0396bd"
+  "third_party/OxidANT/Cargo.lock": "529614642720f778acd97ead79998815f93be86f17d7637804ac65dc7574343c",
+  "third_party/OxidANT/packaging/cargo-license-policy.json": "b0b86e6c0d3484156cdf12f9bc8eeef46bc58377f27983b53035b50eb5772923"
  },
  "schema": 1,
  "text_files": [

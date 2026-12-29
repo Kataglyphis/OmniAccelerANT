@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-29 — one box per animal
+
+- The example photo shows two boxes for its two cats, not five. OxidANT drops a box that overlaps a better one of its kind
+  by more than half, in the app, in the browser and in ObservANT. Its pin moves for it.
+
 ### 2026-12-29 — the Assistant and the start window after a second look
 
 - The German texts say "du" everywhere, with ANThology's legal pages. A test in both repositories finds a "Sie".
