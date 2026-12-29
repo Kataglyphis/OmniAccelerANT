@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/main.dart' as app;
+import 'package:omni_accelerant/src/boot/start_failure.dart';
 
 import 'support/clipboard.dart';
 
@@ -88,6 +89,32 @@ void main() {
       expect(copied.single, contains(_library));
       expect(copied.single, contains('package:omni_accelerant/'));
       await tester.pumpAndSettle(const Duration(seconds: 3));
+    });
+  }
+
+  for (final String folder in const <String>[
+    '/home/anna',
+    '/home/anna/App (1)',
+    "/home/Anna O'Neil",
+    r"C:\Users\Anna O'Neil\Downloads\App (1)",
+    r'\\nas\Anna (privat)\App',
+  ]) {
+    test('the details keep the reason, but not the folder $folder', () {
+      final String at = '$folder${folder.startsWith('/') ? '/' : r'\'}';
+      final String details = startFailureDetails(
+        ArgumentError(
+          "Failed to load dynamic library '${at}oxidant.so': ${at}onnxruntime.so.1: "
+          "version `GLIBC_2.43' not found (required by ${at}oxidant.so)",
+        ),
+        StackTrace.empty,
+      );
+      expect(
+        details,
+        endsWith(
+          "Failed to load dynamic library 'oxidant.so': onnxruntime.so.1: "
+          "version `GLIBC_2.43' not found (required by oxidant.so)",
+        ),
+      );
     });
   }
 

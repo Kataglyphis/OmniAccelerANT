@@ -8,9 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/errors/error_file.dart';
 
-/// The folders of a path, up to its file name; the slashes of a web address follow a colon, a slash or a letter.
+/// The folders of a path, up to its file name; the slashes of a web address follow a colon, a slash or a letter. A
+/// folder can have brackets, as a second download, or an apostrophe, as a person's name.
 final RegExp _folders = RegExp(
-  r'''(?<![\w:/\\.])(?:[A-Za-z]:)?[\\/]{1,2}(?:[^\\/:*?"'<>|()\r\n]+[\\/])+''',
+  r'(?<![\w:/\\.])(?:[A-Za-z]:)?[\\/]{1,2}(?:[^\\/:*?"<>|\r\n]+[\\/])+',
 );
 
 /// What the loader said about the Rust core, without the folders, which can name the person.
