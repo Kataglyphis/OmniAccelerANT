@@ -109,6 +109,18 @@ omni-accelerant --onnx-check
 (Start-Process -Wait -PassThru "$env:ProgramFiles\OmniAccelerANT\omni_accelerant.exe" '--onnx-check').ExitCode
 ```
 
+## When something goes wrong
+
+The app does not start: a window says so when its Rust library is missing or damaged. Install the app again. *Copy technical
+details* copies the loader's message, without the names of your folders.
+
+Something fails while it runs: open *About me* → *Error report*. You can copy or delete it there.
+
+- It lists the errors nothing else caught. Each has its time, the version, the system, its kind and the places in the code.
+- An error's own message is left out. It can quote a question, a file name or a key.
+- The file is `errors.log` in the app's support directory. It holds at most 32 KB, with one older copy.
+- An error that repeats is noted once per run. A crash inside a driver leaves no note. The web app keeps nothing.
+
 ## The camera
 
 Open **Camera** (Linux and Windows). Pick **Webcam**, press the refresh button to list the cameras,

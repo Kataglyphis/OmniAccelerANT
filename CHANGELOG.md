@@ -5,6 +5,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-29 — the app says why it does not start, and notes its errors
+
+- Without its Rust library, or with a damaged one, the desktop and Android app shows a window: what is wrong, that a new
+  installation helps, and a button that copies the technical details. The window used to stay empty.
+- *About me* has an *Error report*: the uncaught errors on this device, to copy or delete
+  ([what it holds](docs/source/install.md#when-something-goes-wrong)). It never holds an error's own message, which can quote a
+  question, a file name or a key. The web app keeps nothing.
+- The pin of ANThology brings `CopyTextButton` with words on it and the new Flet panels.
+
 ### 2026-12-29 — the Assistant works at the first tap
 
 - A new installation offers the model on this device, with its size, its progress and then questions to try. It used to
