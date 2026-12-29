@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/group_header.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 
 /// The live camera page's route, as the page table spells it.
 const String streamRoute = '/stream';
@@ -33,7 +34,7 @@ enum CameraMode with PageMode {
   @override
   String label(AppLocalizations l10n) => switch (this) {
     live => l10n.cameraModeLive,
-    photo => l10n.cameraModePhoto,
+    photo => l10n.shared.cameraModePhoto,
     settings => l10n.cameraModeSettings,
   };
 }
@@ -58,7 +59,7 @@ class CameraPageHeader extends StatelessWidget {
         .getAllValidRoutes();
     return GroupHeader<CameraMode>(
       switchKey: const ValueKey<String>('cameraMode'),
-      title: AppLocalizations.of(context)!.cameraNav,
+      title: AppLocalizations.of(context)!.shared.cameraNav,
       offered: <CameraMode>[
         for (final CameraMode one in CameraMode.values)
           if (served.contains(one.route)) one,

@@ -1,6 +1,6 @@
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
@@ -99,7 +99,7 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
         final model = widget.model;
         final plan = model.plan;
         final memory = plan?.memoryGb;
-        return AiStart(
+        return StageStart(
           title: widget.heading ? l10n.aiBrowserTitle : null,
           lines: <String>[l10n.aiBrowserPrivate],
           children: <Widget>[
@@ -207,7 +207,7 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                 : l10n.aiBrowserLoad(plan.megabytes),
           ),
         ),
-        if (plan != null) AiStartNote(l10n.aiBrowserKept(backend)),
+        if (plan != null) StageStartNote(l10n.aiBrowserKept(backend)),
       ],
     };
   }

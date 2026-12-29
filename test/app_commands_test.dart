@@ -102,8 +102,17 @@ void main() {
           await settleApp(tester, const Duration(milliseconds: 50));
           expect(addressOf(router), command.detail, reason: command.title);
         }
-        for (final String word in <String>['docs', 'theme', 'language']) {
-          expect(filterCommands(commands, word), hasLength(1), reason: word);
+        // One command per language but the one the app speaks.
+        for (final (String word, int found) in <(String, int)>[
+          ('docs', 1),
+          ('theme', 1),
+          ('language', 2),
+        ]) {
+          expect(
+            filterCommands(commands, word),
+            hasLength(found),
+            reason: word,
+          );
         }
         for (final MapEntry(key: name, value: address) in _oldNames.entries) {
           expect(
@@ -118,18 +127,24 @@ void main() {
       },
     );
 
-    testWidgets('${target.name}: no two German commands say the same', (
-      tester,
-    ) async {
-      final (commands, _) = await _start(
+    for (final (String name, String code, String first)
+        in <(String, String, String)>[
+          ('German', 'de', 'Kamera: Live'),
+          ('French', 'fr', 'Caméra: Direct'),
+        ]) {
+      testWidgets('${target.name}: no two $name commands say the same', (
         tester,
-        target,
-        locale: const Locale('de'),
-      );
-      expect(commands.first.title, 'Kamera: Live');
-      expectOneCommandEach(commands);
-      await stopApp(tester);
-    });
+      ) async {
+        final (commands, _) = await _start(
+          tester,
+          target,
+          locale: Locale(code),
+        );
+        expect(commands.first.title, first);
+        expectOneCommandEach(commands);
+        await stopApp(tester);
+      });
+    }
   }
 
   testWidgets(

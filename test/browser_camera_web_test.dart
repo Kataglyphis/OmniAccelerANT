@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 

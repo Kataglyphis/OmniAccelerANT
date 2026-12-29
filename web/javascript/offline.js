@@ -17,7 +17,8 @@
 		} else {
 			setMessage(navigator.language || 'en', 'offline-notice',
 				'Offline: Bereits Geöffnetes funktioniert weiter.',
-				'Offline: what you have opened still works.');
+				'Offline: what you have opened still works.',
+				'Hors ligne : ce que vous avez déjà ouvert fonctionne encore.');
 		}
 	}
 	window.addEventListener('online', showConnection);

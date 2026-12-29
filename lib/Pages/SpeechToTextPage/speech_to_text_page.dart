@@ -1,10 +1,10 @@
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/native_speech_to_text.dart';
 import 'package:omni_accelerant/src/speech/speech_clip.dart';
@@ -121,7 +121,7 @@ class _SpeechToTextPageState extends State<SpeechToTextPage> {
         Card(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
-            child: AiStart(
+            child: StageStart(
               lines: <String>[if (transcript == null) l10n.speechToTextHint],
               children: <Widget>[
                 if (transcript != null) ...<Widget>[

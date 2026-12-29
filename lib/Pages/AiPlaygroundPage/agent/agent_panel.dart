@@ -2,14 +2,15 @@ import 'dart:async';
 
 import 'package:anthology/Widgets/Chat/agent_run_view.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -104,12 +105,12 @@ class AgentIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AiStart(
-      title: l10n.aiAgentPrompt,
+    return StageStart(
+      title: l10n.shared.aiAgentPrompt,
       lines: <String>[
         controller.host.observantAvailable
-            ? '${l10n.aiAgentNote} ${l10n.aiAgentObservantNote}'
-            : l10n.aiAgentNote,
+            ? '${l10n.shared.aiAgentNote} ${l10n.aiAgentObservantNote}'
+            : l10n.shared.aiAgentNote,
       ],
     );
   }
@@ -177,7 +178,9 @@ class AgentPanel extends StatelessWidget {
               ),
               if (answered != null)
                 Text(
-                  l10n.aiAgentAnsweredBy(answerSourceLabel(l10n, answered)),
+                  l10n.shared.aiAgentAnsweredBy(
+                    answerSourceLabel(l10n, answered),
+                  ),
                   key: const ValueKey<String>('agentAnsweredBy'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

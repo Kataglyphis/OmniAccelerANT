@@ -41,6 +41,23 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - A picture in a model's answer is never fetched: it shows as its address, a link for a web address. Fetching it could
   have carried the conversation to a stranger's server.
 
+### 2026-12-29 — The app speaks French
+
+- Every text of the app has a French version, and the language button offers it. A French system starts in French. So do
+  the notices of an old browser and an in-app browser, and the Linux packages' names and descriptions. The loading page's
+  message and the cookie notice come in French from ANTfrastructure's shared web scripts.
+- The class names and the texts shared with OrchestrANT are French in ANThology. The legal pages stay German and English:
+  a French visitor reads the English ones, as on the website.
+- The German cookie notice says "du" now, no longer "Sie".
+- ObservANT's `/ask` takes only `de` and `en`, so the camera's model gets no language with a French question.
+
+### 2026-12-29 — shared texts, boxes, bars and the board's panel come from ANThology
+
+- 94 texts that OrchestrANT shows too moved to ANThology's catalogue. `l10n.shared` reads them in the app's language.
+- The detection boxes, the photo page's card, the profiling bars and the ESP32-S3 panel are ANThology's now, with their
+  tests. The app keeps the camera, the detector and the link to the board. The pages look as before.
+- The German class names no longer wait for the Rust core, and a screen reader hears them on a German page too.
+
 ### 2026-12-29 — the figures and the page heading come from ANThology
 
 - The profiling page's chart, tiles, cards and colours and the heading over a group's pages are ANThology's now, with

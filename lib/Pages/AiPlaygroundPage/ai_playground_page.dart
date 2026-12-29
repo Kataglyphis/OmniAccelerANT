@@ -2,6 +2,7 @@ import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:anthology/Widgets/Scroll/details_tile.dart';
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform, kIsWeb;
@@ -22,6 +23,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/server_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
@@ -149,7 +151,7 @@ class AiPlaygroundView extends StatelessWidget {
     AnswerGap.model => switch (controller.client.browser) {
       BrowserTextModel(state: BrowserModelState.loading) => l10n.aiModelComing,
       null when models?.downloading != null => l10n.aiModelComing,
-      null => l10n.aiModelNone,
+      null => l10n.shared.aiModelNone,
       _ => l10n.aiBrowserLoadFirst,
     },
     AnswerGap.server => l10n.aiServerFirst,
@@ -253,7 +255,9 @@ class AiPlaygroundView extends StatelessWidget {
         ?model,
         if (gap == null) ...<Widget>[
           if (agentMode || model == null)
-            AiStartNote(l10n.aiAnswersFrom(answerSourceLabel(l10n, source))),
+            StageStartNote(
+              l10n.shared.aiAnswersFrom(answerSourceLabel(l10n, source)),
+            ),
           ExamplePrompts(
             prompts: agentMode ? agentExamplePrompts : chatExamplePrompts,
             onSend: agentMode
@@ -354,11 +358,11 @@ class AiPlaygroundView extends StatelessWidget {
           child: TextButton.icon(
             onPressed: agentMode ? agent!.clear : controller.clear,
             icon: const Icon(Icons.restart_alt),
-            label: Text(l10n.aiClear),
+            label: Text(l10n.shared.aiClear),
           ),
         ),
       DetailsTile(
-        title: l10n.aiSettings,
+        title: l10n.shared.aiSettings,
         children: <Widget>[
           // Before the first message the model stands in the conversation's place; a server has its fields in the form.
           if (started && model != null && gap != AnswerGap.server)
@@ -441,7 +445,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
             providers: providers ?? ExecutionProviders.instance,
             offered: (p) => p.textProviders,
             value: s.provider,
-            label: l10n.aiProvider,
+            label: l10n.shared.aiProvider,
             probeTooltip: l10n.epProbe,
             probeOnShow: true,
             onChanged: (v) => _set(controller.settings.copyWith(provider: v)),
@@ -458,9 +462,13 @@ class PlaygroundSettingsForm extends StatelessWidget {
             ? null
             : l10n.aiServerInvalid,
       ),
-      _field(l10n.aiModel, s.model, (v) => _set(s.copyWith(model: v.trim()))),
       _field(
-        l10n.aiApiKey,
+        l10n.shared.aiModel,
+        s.model,
+        (v) => _set(s.copyWith(model: v.trim())),
+      ),
+      _field(
+        l10n.shared.aiApiKey,
         s.apiKey,
         (v) => _set(s.copyWith(apiKey: v)),
         secret: true,
@@ -474,15 +482,15 @@ class PlaygroundSettingsForm extends StatelessWidget {
     PlaygroundSettings s,
     bool inBrowser,
   ) => DetailsTile(
-    title: l10n.aiAdvanced,
+    title: l10n.shared.aiAdvanced,
     children: <Widget>[
       _field(
-        l10n.aiMaxTokens,
+        l10n.shared.aiMaxTokens,
         '${s.maxNewTokens}',
         (v) =>
             _set(s.copyWith(maxNewTokens: int.tryParse(v) ?? s.maxNewTokens)),
       ),
-      Text('${l10n.aiTemperature}: ${s.temperature.toStringAsFixed(2)}'),
+      Text('${l10n.shared.aiTemperature}: ${s.temperature.toStringAsFixed(2)}'),
       Slider(
         value: s.temperature,
         max: 1.5,
@@ -490,7 +498,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
         onChanged: (v) => _set(s.copyWith(temperature: v)),
       ),
       _field(
-        l10n.aiTopK,
+        l10n.shared.aiTopK,
         '${s.topK}',
         (v) => _set(s.copyWith(topK: _topK(v.trim()) ?? s.topK)),
       ),
@@ -502,7 +510,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
         onChanged: (v) => _set(s.copyWith(topP: v)),
       ),
       _field(
-        l10n.aiSeed,
+        l10n.shared.aiSeed,
         s.seed?.toString() ?? '',
         (v) => _set(
           v.trim().isEmpty
@@ -552,11 +560,11 @@ class PlaygroundSettingsForm extends StatelessWidget {
             segments: <ButtonSegment<PlaygroundSourceKind>>[
               ButtonSegment(
                 value: PlaygroundSourceKind.endpoint,
-                label: Text(l10n.aiSourceEndpoint),
+                label: Text(l10n.aiSourceServer),
               ),
               ButtonSegment(
                 value: PlaygroundSourceKind.local,
-                label: Text(l10n.aiSourceLocal),
+                label: Text(l10n.aiSourceDevice),
                 enabled: local,
               ),
             ],
@@ -571,19 +579,19 @@ class PlaygroundSettingsForm extends StatelessWidget {
             ),
           ..._sourceFields(l10n, s, inBrowser),
           _field(
-            l10n.aiSystemPrompt,
+            l10n.shared.aiSystemPrompt,
             s.systemPrompt,
             (v) => _set(s.copyWith(systemPrompt: v)),
           ),
           _advanced(l10n, s, inBrowser),
           _field(
-            l10n.aiJsonSchema,
+            l10n.aiAnswerSchema,
             s.jsonSchema,
             (v) => _set(s.copyWith(jsonSchema: v.trim())),
             lines: 4,
           ),
           _field(
-            l10n.aiStop,
+            l10n.shared.aiStop,
             s.stop.join('\n'),
             (v) => _set(
               s.copyWith(

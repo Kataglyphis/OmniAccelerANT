@@ -1,10 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:anthology/Widgets/Detection/detection_stage.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
@@ -12,6 +14,7 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
 import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -74,9 +77,9 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
         engine = found.engine;
         shown = (
           image: image,
-          found: found,
+          found: overlayOf(found),
           line: found.detections.isEmpty
-              ? l10n.imageDetectionNothing(startScore())
+              ? l10n.shared.imageDetectionNothing(startScore())
               : l10n.imageDetectionNativeSummary(
                   found.detections.length,
                   detectionTime(found.totalMs, l10n),
@@ -86,7 +89,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
     } on NoApkDetector {
       error = l10n.streamDetectionNoModel;
     } on Object catch (e) {
-      error = l10n.imageDetectionFailed('$e');
+      error = l10n.shared.imageDetectionFailed('$e');
     }
     if (!mounted) return;
     setState(() {
@@ -118,8 +121,8 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
         DetectionStage(
           hint: l10n.imageDetectionNativeHint,
           pickLabel: _busy
-              ? l10n.imageDetectionDetecting
-              : l10n.imageDetectionPick,
+              ? l10n.shared.imageDetectionDetecting
+              : l10n.shared.imageDetectionPick,
           onPick: _busy
               ? null
               : () => _detectFrom(
@@ -128,6 +131,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
           onExample: _busy
               ? null
               : () => _detectFrom(() => loadDetectionExample(context)),
+          onCamera: () => context.go(streamRoute),
           pending: _pending,
           shown: _shown,
         ),
@@ -138,7 +142,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
           ),
         DetailsTile(
           key: const Key('inference-details'),
-          title: l10n.inferenceDetails,
+          title: l10n.shared.inferenceDetails,
           childrenPadding: const EdgeInsets.all(16),
           children: <Widget>[
             ExecutionProviderPicker(

@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
-import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:anthology/Widgets/Detection/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera/local_camera_api.dart';

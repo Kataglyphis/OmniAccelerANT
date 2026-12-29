@@ -1,7 +1,9 @@
+import 'package:anthology/Layout/text_growth.dart';
 import 'package:anthology/Widgets/Figures/titled_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
@@ -47,7 +49,7 @@ class StepsSection extends StatelessWidget {
       (l10n.profilingTotal, format.one(stats.totalUs / 1000)),
       (l10n.profilingShare, format.percent(figures.shareOf(step))),
       (l10n.profilingCount, format.whole(stats.count)),
-      (l10n.profilingMedian, format.two(stats.medianUs / 1000)),
+      (l10n.shared.profilingMedian, format.two(stats.medianUs / 1000)),
       ('P90', format.two(stats.p90Us / 1000)),
       ('P99', format.two(stats.p99Us / 1000)),
       (l10n.profilingMax, format.two(stats.maxUs / 1000)),

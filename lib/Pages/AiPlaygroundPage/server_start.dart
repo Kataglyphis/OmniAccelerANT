@@ -1,5 +1,5 @@
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
@@ -48,7 +48,7 @@ class _ServerStartState extends State<ServerStart> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AiStart(
+    return StageStart(
       lines: <String>[l10n.aiServerAsk],
       children: <Widget>[
         TextField(

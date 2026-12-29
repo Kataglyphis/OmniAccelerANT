@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:anthology/Widgets/Detection/detection_frame.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -381,6 +381,17 @@ void main() {
         await tester.pumpWidget(const SizedBox());
         expect(made.last.$2.disposed, isTrue);
       },
+    );
+  });
+
+  testWidgets('one button leads to the live camera', (tester) async {
+    await expectCameraOpens(
+      tester,
+      (appAttributes, footer) => ImageDetectionPage(
+        appAttributes: appAttributes,
+        footer: footer,
+        backend: _FakeBackend(),
+      ),
     );
   });
 }

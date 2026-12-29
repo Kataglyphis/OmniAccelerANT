@@ -1,8 +1,9 @@
 import 'package:anthology/Widgets/Figures/titled_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
+import 'package:anthology/Widgets/Figures/value_bars.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 
 /// Where a camera frame's time goes between the camera and the app, one bar per part.
@@ -68,7 +69,7 @@ class PipelineSection extends StatelessWidget {
     StepStats stats,
     String Function(int us) time,
   ) =>
-      '${l10n.profilingMedian}: ${time(stats.medianUs)}\n'
+      '${l10n.shared.profilingMedian}: ${time(stats.medianUs)}\n'
       '${l10n.profilingP90}: ${time(stats.p90Us)}\n'
       '${l10n.profilingP99}: ${time(stats.p99Us)}\n'
       '${l10n.profilingMax}: ${time(stats.maxUs)}';
@@ -79,9 +80,9 @@ class PipelineSection extends StatelessWidget {
         CameraPart.texture => l10n.profilingPartTexture,
         CameraPart.waiting => l10n.profilingPartWaiting,
         CameraPart.readBack => l10n.profilingPartReadBack,
-        CameraPart.preprocess => l10n.profilingPartPreprocess,
-        CameraPart.model => l10n.profilingPartModel,
-        CameraPart.postprocess => l10n.profilingPartPostprocess,
+        CameraPart.preprocess => l10n.shared.profilingPartPreprocess,
+        CameraPart.model => l10n.shared.profilingPartModel,
+        CameraPart.postprocess => l10n.shared.profilingPartPostprocess,
         CameraPart.delivery => l10n.profilingPartDelivery,
       };
 }

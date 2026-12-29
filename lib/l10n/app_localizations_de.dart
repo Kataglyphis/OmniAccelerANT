@@ -12,26 +12,12 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get aboutme => 'Über mich';
-
-  @override
-  String get aboutMeBlog => 'Zu meinem Blog';
-
-  @override
   String get imageDetectionNativeHint =>
       'Eine Bilddatei wählen. Sie bleibt auf diesem Gerät: Der Rust-Kern erkennt hier.';
 
   @override
-  String get imageDetectionFileType => 'Bilder';
-
-  @override
   String imageDetectionNativeSummary(int count, String time) {
     return '$count gefunden in $time vom Rust-Kern';
-  }
-
-  @override
-  String imageDetectionFailed(String message) {
-    return 'Erkennung fehlgeschlagen: $message';
   }
 
   @override
@@ -69,15 +55,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein Bild wählen oder auf der Seite ablegen. Es bleibt in diesem Browser: Das Modell läuft hier.';
 
   @override
-  String get imageDetectionPick => 'Bild wählen';
-
-  @override
-  String get imageDetectionExample => 'Beispiel ausprobieren';
-
-  @override
-  String get imageDetectionDetecting => 'Erkennung läuft …';
-
-  @override
   String get inferenceModel => 'Modell';
 
   @override
@@ -90,11 +67,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get inferenceErrorModelHash =>
       'das Modell weicht von seiner veröffentlichten SHA-256 ab';
-
-  @override
-  String imageDetectionNothing(double threshold) {
-    return 'Nichts ab $threshold gefunden.';
-  }
 
   @override
   String imageDetectionSummary(int count, String time, String provider) {
@@ -236,9 +208,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get inferenceDetails => 'Technische Details';
-
-  @override
   String inferenceErrorOther(String code, String message) {
     return '$code: $message';
   }
@@ -325,13 +294,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detectionEarlierVideos => 'Frühere Videos:';
 
   @override
-  String get cameraNav => 'Kamera';
-
-  @override
   String get cameraModeLive => 'Live';
-
-  @override
-  String get cameraModePhoto => 'Foto';
 
   @override
   String get cameraModeSettings => 'Einstellungen';
@@ -340,129 +303,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detectionDevice => 'Gerät';
 
   @override
-  String get devicesNav => 'Geräte';
-
-  @override
-  String get deviceTitle => 'ESP32-S3-Platine';
-
-  @override
-  String get deviceIntro =>
-      'Eine kleine Platine am USB-Anschluss. Sie meldet hier ihren Zustand, und ihre LED lässt sich schalten.';
-
-  @override
-  String get deviceIntroCamera =>
-      'Sobald die Kamera etwas erkennt, blitzt die LED auf.';
-
-  @override
   String get deviceDesktopOnly =>
       'Die Verbindung zur Platine gibt es in der Desktop-App für Linux und Windows. Dieser Build hat keinen seriellen Anschluss.';
 
   @override
-  String get deviceFailed => 'Mit der Platine gibt es ein Problem.';
-
-  @override
-  String get devicePort => 'Serieller Anschluss';
-
-  @override
-  String get devicePortNone => 'Kein serieller Anschluss gefunden';
-
-  @override
-  String get devicePortSelect => 'Anschluss wählen';
-
-  @override
-  String get devicePortRescan => 'Serielle Anschlüsse neu suchen';
-
-  @override
-  String get devicePortHint =>
-      'Die Platine am USB-Anschluss einstecken und neu suchen. Sie erscheint als serielles Gerät von Espressif.';
-
-  @override
-  String devicePortCount(int boards, int ports) {
-    String _temp0 = intl.Intl.pluralLogic(
-      boards,
-      locale: localeName,
-      other: '$boards Espressif-Platinen',
-      one: '1 Espressif-Platine',
-      zero: 'Keine Espressif-Platine',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      ports,
-      locale: localeName,
-      other: '$ports seriellen Anschlüssen',
-      one: '1 seriellen Anschluss',
-    );
-    return '$_temp0 an $_temp1';
-  }
-
-  @override
-  String get deviceConnect => 'Verbinden';
-
-  @override
-  String get deviceDisconnect => 'Trennen';
-
-  @override
-  String get deviceConnected => 'Verbunden';
-
-  @override
-  String get deviceConnecting => 'Verbinde …';
-
-  @override
-  String get deviceDisconnected => 'Nicht verbunden';
-
-  @override
-  String get deviceError => 'Fehler';
-
-  @override
-  String get deviceUptime => 'Laufzeit';
-
-  @override
-  String get deviceFreeHeap => 'Freier Speicher';
-
-  @override
-  String get deviceTemperature => 'Chip-Temperatur';
-
-  @override
-  String get deviceBootButton => 'BOOT-Taste';
-
-  @override
-  String get deviceButtonDown => 'gedrückt';
-
-  @override
-  String get deviceButtonUp => 'losgelassen';
-
-  @override
-  String get deviceDetections => 'Letzte Erkennungen';
-
-  @override
-  String get deviceCamera => 'Kamera der Platine';
-
-  @override
-  String get deviceCameraNothing => 'noch keine Treffer';
-
-  @override
-  String deviceCameraHits(int count, int percent) {
-    return '$count Treffer, $percent %';
-  }
-
-  @override
-  String devicePing(String id) {
-    return 'Ping (letzte ID $id)';
-  }
-
-  @override
-  String get deviceLedNote =>
-      'Die Platine zeigt jede Farbe als An und Schwarz als Aus. Eine Erkennung lässt die LED 120 bis 300 ms aufblitzen.';
-
-  @override
   String get deviceWebSerialMissing =>
       'Dieser Browser hat kein Web Serial. Öffne die Seite in Chromium, Chrome oder Edge, über HTTPS oder auf localhost; Firefox und Safari erreichen die Platine nicht.';
-
-  @override
-  String get deviceWebSerialAdd => 'Platine hinzufügen';
-
-  @override
-  String get deviceWebSerialHint =>
-      'Platine hinzufügen: Der Browser fragt, welchen seriellen Port diese Seite öffnen darf.';
 
   @override
   String get cameraNotReachable =>
@@ -497,12 +343,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cameraDevice => 'Kamera';
 
   @override
-  String get cameraResolution => 'Auflösung';
-
-  @override
-  String get cameraFrameRate => 'Bildrate';
-
-  @override
   String get cameraRunsOn => 'Das Modell läuft auf';
 
   @override
@@ -531,9 +371,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cameraDevicesUnknown => 'Die Kamera hat ihre Geräte nicht genannt';
-
-  @override
-  String get cameraDetection => 'Erkennung';
 
   @override
   String get cameraOn => 'an';
@@ -813,19 +650,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get visitStatsPerHour => 'Nach Uhrzeit';
 
   @override
-  String get assistantNav => 'Assistent';
-
-  @override
-  String get aiSettings => 'Modell und Einstellungen';
-
-  @override
   String get aiWhoAnswers => 'Wer soll im Chat und beim Agenten antworten?';
 
   @override
-  String get aiSourceEndpoint => 'Ein Server';
+  String get aiSourceServer => 'Ein Server';
 
   @override
-  String get aiSourceLocal => 'Dieses Gerät';
+  String get aiSourceDevice => 'Dieses Gerät';
 
   @override
   String get aiLocalUnavailable =>
@@ -856,43 +687,12 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausführungsanbieter suchen, die dieses Paket auf diesem Rechner lädt';
 
   @override
-  String get aiProvider => 'Ausführungsanbieter';
-
-  @override
-  String get aiModel => 'Modell';
-
-  @override
-  String get aiApiKey => 'API-Schlüssel';
-
-  @override
-  String get aiSystemPrompt => 'Systemprompt';
-
-  @override
-  String get aiMaxTokens => 'Höchstens neue Tokens';
-
-  @override
-  String get aiTemperature => 'Temperatur';
-
-  @override
-  String get aiSeed => 'Seed (leer: jedes Mal eine neue Antwort)';
-
-  @override
-  String get aiJsonSchema => 'JSON-Schema (leer: freier Text)';
-
-  @override
-  String get aiStop => 'Stoppzeichenfolgen, eine pro Zeile';
-
-  @override
-  String get aiClear => 'Neues Gespräch';
+  String get aiAnswerSchema => 'JSON-Schema (leer: freier Text)';
 
   @override
   String aiError(String detail) {
     return 'Das Modell ist fehlgeschlagen: $detail';
   }
-
-  @override
-  String get aiErrorModelLoad =>
-      'Das Modell ließ sich nicht laden; bitte den Modellordner prüfen.';
 
   @override
   String get aiErrorPagePart =>
@@ -901,18 +701,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiErrorLibrary =>
       'Diese Version kann kein Modell selbst ausführen; bitte einen Server nutzen.';
-
-  @override
-  String get aiErrorProvider =>
-      'Das gewählte Gerät gibt es hier nicht; bitte CPU wählen.';
-
-  @override
-  String get aiErrorEndpoint =>
-      'Der Server hat nicht richtig geantwortet. Prüfe die Adresse und ob er läuft.';
-
-  @override
-  String get aiErrorTimedOut =>
-      'Der Server hat zu lange für die Antwort gebraucht; bitte erneut oder kürzer fragen.';
 
   @override
   String get aiErrorTokenizer =>
@@ -927,10 +715,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Frage ließ sich nicht für das Modell kodieren.';
 
   @override
-  String get aiErrorGeneration =>
-      'Das Modell ist beim Antworten mit einem Fehler abgebrochen.';
-
-  @override
   String get aiErrorStreamLine =>
       'Der Server hat einen zu großen Teil seiner Antwort geschickt.';
 
@@ -941,18 +725,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get aiErrorEmbeddings =>
       'Dieses Modell kann keine Embeddings erzeugen.';
-
-  @override
-  String get aiErrorInvalid =>
-      'Die Anfrage wurde abgelehnt; bitte die Einstellungen prüfen.';
-
-  @override
-  String get aiErrorContextLength =>
-      'Das Gespräch ist zu lang für das Modell; bitte leeren oder weniger neue Tokens erlauben.';
-
-  @override
-  String get aiErrorNoAnswer =>
-      'Das Modell hat keine Antwort gegeben; bitte erneut oder anders fragen.';
 
   @override
   String get visitQuestions => 'Fragen zu den Besuchen';
@@ -1140,9 +912,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Modell erkennt Personen, Tiere und Gegenstände live im Bild deiner Kamera. Das Bild bleibt in diesem Browser.';
 
   @override
-  String get cameraDetectionStart => 'Auf meiner Kamera erkennen';
-
-  @override
   String get cameraDetectionLoading =>
       'Das Modell wird geladen. Beim ersten Mal dauert das einen Moment.';
 
@@ -1181,12 +950,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String cameraRefusedOther(String message) {
     return 'Die Kamera startete nicht: $message';
   }
-
-  @override
-  String get aiAdvanced => 'Erweitert';
-
-  @override
-  String get aiTopK => 'Top-k (0 behält jedes Token)';
 
   @override
   String get aiTopP => 'Top-p';
@@ -1255,13 +1018,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiBrowserLoadFirst => 'Erst das Modell laden';
 
   @override
-  String get aiBrowserExamples => 'Zum Ausprobieren:';
-
-  @override
-  String get aiModelsTitle => 'Sprachmodelle auf diesem Gerät';
-
-  @override
-  String get aiModelsNote =>
+  String get aiModelsOnce =>
       'Lade eines einmal herunter, dann antwortet es ohne Internet. Nichts, was du schreibst, verlässt dieses Gerät.';
 
   @override
@@ -1270,34 +1027,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String aiModelSizeUnknown(String name) {
-    return '$name: Größe noch unbekannt';
-  }
-
-  @override
   String aiModelOnGraphics(String name) {
     return '$name für die Grafikkarte';
   }
-
-  @override
-  String get aiModelDownload => 'Herunterladen';
-
-  @override
-  String get aiModelUse => 'Verwenden';
-
-  @override
-  String get aiModelInUse => 'In Verwendung';
-
-  @override
-  String get aiModelCancel => 'Download abbrechen';
-
-  @override
-  String aiModelDownloading(int done, String total) {
-    return 'Laden und prüfen: $done von $total MB';
-  }
-
-  @override
-  String get aiModelNone => 'Erst ein Modell herunterladen';
 
   @override
   String get aiModelComing => 'Das Modell wird noch geladen';
@@ -1319,10 +1051,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Modell ließ sich nicht speichern. Vielleicht ist zu wenig Platz frei.';
 
   @override
-  String get aiModelFailedCancelled =>
-      'Der Download wurde abgebrochen; nichts wurde behalten.';
-
-  @override
   String get aiModelFailedUnsupported =>
       'Diese Version der App kann keine Modelle herunterladen.';
 
@@ -1334,13 +1062,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiModeDictation => 'Diktat';
-
-  @override
-  String get aiAgentNote =>
-      'Der Agent liest den Status von Kamera, Erkennung und Platine. Vor jeder Änderung fragt er.';
-
-  @override
-  String get aiAgentPrompt => 'Den Agenten fragen';
 
   @override
   String aiAgentLocal(String name) {
@@ -1363,16 +1084,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String aiAgentUseModel(String name) {
     return '$name verwenden';
-  }
-
-  @override
-  String aiAgentAnsweredBy(String source) {
-    return 'Geantwortet hat $source';
-  }
-
-  @override
-  String aiAnswersFrom(String source) {
-    return 'Es antwortet $source.';
   }
 
   @override
@@ -1404,21 +1115,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get thresholdLabel => 'Schwelle';
-
-  @override
-  String get boardHeading => 'Platine';
-
-  @override
-  String get statusLedLabel => 'Status-LED';
-
-  @override
-  String get applyButton => 'Übernehmen';
-
-  @override
-  String get pulseButton => 'Impuls 0,5 s';
-
-  @override
-  String get offButton => 'Aus';
 
   @override
   String noFramesFor(int seconds) {
@@ -1484,14 +1180,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get classesAll => 'Alle Klassen';
-
-  @override
-  String detectionSummary(int count, String objects) {
-    return '$count gefunden: $objects';
-  }
-
-  @override
-  String get detectionNone => 'Nichts gefunden';
 
   @override
   String get profilingNav => 'Profiling';
@@ -1614,9 +1302,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get profilingShare => 'Anteil';
 
   @override
-  String get profilingMedian => 'Median';
-
-  @override
   String get profilingP90 => '90. Perzentil';
 
   @override
@@ -1705,15 +1390,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profilingPartReadBack => 'Als Bildpunkte zurücklesen';
-
-  @override
-  String get profilingPartPreprocess => 'Eingabe vorbereiten';
-
-  @override
-  String get profilingPartModel => 'Modell rechnen';
-
-  @override
-  String get profilingPartPostprocess => 'Ausgabe auswerten';
 
   @override
   String get profilingPartDelivery => 'An die App übergeben';

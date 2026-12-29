@@ -18,6 +18,7 @@ import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/Pages/group_header.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
@@ -105,7 +106,7 @@ final List<AppPage> appPages = <AppPage>[
     route: '/stream',
     icon: Icons.camera_enhance_outlined,
     selectedIcon: Icons.camera_enhance,
-    label: (l10n) => l10n.cameraNav,
+    label: (l10n) => l10n.shared.cameraNav,
     modes: CameraMode.values,
     runsOn: {
       AppTarget.desktop,
@@ -124,7 +125,7 @@ final List<AppPage> appPages = <AppPage>[
     route: '/stream',
     icon: Icons.camera_enhance_outlined,
     selectedIcon: Icons.camera_enhance,
-    label: (l10n) => l10n.cameraNav,
+    label: (l10n) => l10n.shared.cameraNav,
     modes: CameraMode.values,
     runsOn: {AppTarget.hosted},
     build: (footer, app, _) =>
@@ -134,7 +135,7 @@ final List<AppPage> appPages = <AppPage>[
     route: '/aiPlayground',
     icon: Icons.smart_toy_outlined,
     selectedIcon: Icons.smart_toy,
-    label: (l10n) => l10n.assistantNav,
+    label: (l10n) => l10n.shared.assistantNav,
     modes: AiMode.values,
     // The board's page has no ORT Web, model mirror or HTTPS, so no local model (TP-W8.7).
     runsOn: {
@@ -150,7 +151,7 @@ final List<AppPage> appPages = <AppPage>[
     route: '/device',
     icon: Icons.usb_outlined,
     selectedIcon: Icons.usb,
-    label: (l10n) => l10n.devicesNav,
+    label: (l10n) => l10n.shared.devicesNav,
     // TP-W8.5: Web Serial in the browser; Android has no serial port, the board's plain-HTTP page no Web Serial.
     runsOn: {AppTarget.desktop, AppTarget.web, AppTarget.hosted},
     build: (footer, app, _) => DevicePage(footer: footer, appAttributes: app),
@@ -176,7 +177,7 @@ final List<AppPage> appPages = <AppPage>[
     route: '/aboutMe',
     icon: Icons.person_outlined,
     selectedIcon: Icons.person,
-    label: (l10n) => l10n.aboutme,
+    label: (l10n) => l10n.shared.aboutme,
     build: (footer, app, services) => AboutMePage(
       footer: footer,
       appAttributes: app,
