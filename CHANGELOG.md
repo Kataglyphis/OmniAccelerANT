@@ -5,6 +5,19 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-29 — the Assistant works at the first tap
+
+- A new installation offers the model on this device, with its size, its progress and then questions to try. It used to
+  start with a server address nobody has. Where no model runs, as on Android, the empty chat asks for a server. A saved
+  choice stays.
+- One choice of who answers counts for Chat and Agent. The agent took Qwen3-0.6B once it was installed, even with a server
+  chosen. With a model that cannot call tools it now says so and offers one that can.
+- The agent's run survives a look at the chat. Coming back used to end in an error, and the run was lost. A second tap on
+  *Approve* no longer runs the act again.
+- A model for the graphics card (DirectML) now runs there. Picking one kept the CPU, where it does not load.
+- A picture in a model's answer is never fetched: it shows as its address, a link for a web address. Fetching it could
+  have carried the conversation to a stranger's server.
+
 ### 2026-12-29 — the figures and the page heading come from ANThology
 
 - The profiling page's chart, tiles, cards and colours and the heading over a group's pages are ANThology's now, with

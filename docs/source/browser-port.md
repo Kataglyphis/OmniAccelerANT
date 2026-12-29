@@ -217,7 +217,8 @@ The Assistant's *Local* source runs SmolLM2-135M-Instruct in the browser on the 
 default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
 length and the backend sit under a collapsed *Advanced*.
 
-- A picker offers SmolLM2 (the default) and Qwen3-0.6B. The choice is saved; a load swaps the session.
+- A picker offers SmolLM2 (the default) and Qwen3-0.6B, and the agent only Qwen3-0.6B. The choice is saved; a load swaps
+  the session.
 - The page plans on sight and loads on click: it shows the model's download size, the build it would run on,
   SmolLM2's English-only notice, and English example prompts once it is loaded. Under 4 GB of
   `navigator.deviceMemory`, or on iOS, it warns and still offers the load. After a refused plan *Try again* asks a

@@ -16,15 +16,18 @@ and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/
 | Agent | `/aiPlayground` | Linux, Windows, the web ([below](#agent-mode)) |
 | Dictation | `/speechToText` | Linux |
 
-An empty conversation says what to do first. It shows the model to load and what that model is good for, then
-questions to try. Until a model can answer, the field is shut and says why. After the first message the model moves
-under *Model and settings*.
+An empty conversation says what to do first. It offers the model to download, with its size and what it is good for.
+Where no model runs on the device, it asks for a server's address and model. Questions to try come once somebody can
+answer; until then the field is shut and says why. After the first message the model moves under *Model and settings*.
 
 ## Where the answers come from
 
+One choice counts for Chat and Agent (`answer_source.dart`). A model that is merely there does not take its place.
+Without a saved choice it is the model on this device where one runs. Elsewhere it is a server. None is preset.
+
 | Source | Platforms | How |
 | --- | --- | --- |
-| Endpoint | every platform | An OpenAI-compatible server by base URL, model and optional API key. The default is `http://127.0.0.1:18200` with `smollm2_135m_instruct-cpu`, OrchestrANT's `orchestrant-serve` on ModelANT's SmolLM2 |
+| Endpoint | every platform | An OpenAI-compatible server by base URL, model and optional API key, such as OrchestrANT's `orchestrant-serve` |
 | Local model | Linux, Windows | A model from OxidANT's `llm.lock`, downloaded in the app ([below](#downloading-a-model)), run in the app's process on the chain's ONNX Runtime GenAI with the CPU, CUDA or DirectML provider |
 | Local model | web | ModelANT's SmolLM2-135M web export or Qwen3-0.6B in the browser's inference worker on ORT Web, WebGPU or CPU; SmolLM2 is the web's default ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
 
@@ -42,8 +45,8 @@ offered. A saved one that cannot load gives way to the first that can. GenAI nev
 ## Downloading a model
 
 No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's
-`resources/models/llm.lock`, compiled into the core, with the size a HEAD request reports, and downloads one on
-click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
+`resources/models/llm.lock`, compiled into the core, with the size a HEAD request reports. It leaves out the `-web`
+export, the same model at a larger size, unless it is there already. It downloads one on click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
 [OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).
 
 - Progress streams per MiB; *Cancel download* ends it, and nothing is kept.
@@ -53,6 +56,8 @@ click into `<support directory>/models/llm/` (`native_model_store.dart`, `native
 - Unpacking goes through a scratch directory and one rename and refuses entries outside the model's directory.
 - A model unpacked before, by the app or by the hub's `fetch-data-lock.py`, is found by its stamp and used on load.
   The directory in use is the saved `modelDir`; a message waits until there is one.
+- A model in use brings its provider: `dml` for a `-dml` export, and `cpu` again for another model after it. A download
+  that ends while another page shows is put in use too.
 
 The web build has no such list: its *Local* source is the browser model the site mirrors, each file checked by
 SHA-256 in the worker, and a mismatch is worded the same way ([browser-port.md § *Text AI*](browser-port.md#text-ai)).
@@ -119,7 +124,7 @@ Every change is saved at once and restored at the next start: a JSON file,
 local storage on the web (`playground_settings_store.dart`). **The API key is never written.**
 `PlaygroundSettings.toJson` leaves it out, every store writes only that encoding, and the key lives
 in memory until the app closes. A file that cannot be read shows its error above the conversation
-and the defaults apply.
+and the choice of a first start applies. Until the file is read, the page offers nothing.
 
 ## Seed, JSON schema and stop strings
 
@@ -137,7 +142,8 @@ builds GenAI with llguidance on Linux and Windows; a GenAI without it answers a 
 Each message is sent with the system prompt and the whole conversation before it. While an answer
 runs, the button stops it after its current token, and the answer is marked as stopped. Under each
 finished answer the page shows the token count, the time to the first token, the decode rate and, one tap away, the
-model's thinking. A failure, such as an unreachable endpoint or a missing model, appears above the conversation.
+model's thinking. A picture in an answer is never fetched. Its name and address stand there. A web address opens on a tap. A
+failure, such as an unreachable endpoint or a missing model, appears above the conversation.
 "New conversation" clears it and brings the start back.
 
 ## Agent mode
@@ -158,11 +164,14 @@ without the data. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent
 
 Every target has the same names; one that cannot run an act does not offer it. An act runs only after
 Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservANT's refusal is a tool error.
+An answered act runs once, however often its button is tapped.
 
-Natively the run uses Qwen3-0.6B from the catalog when it is downloaded (`qwen3_0_6b-dml` first, listed only on
-Windows), otherwise the configured endpoint. On the web it runs on the loaded browser model. Until one is loaded, it
-runs on the configured endpoint ([an endpoint in the browser](#an-endpoint-in-the-browser)). Under the question the
-page names who answers it.
+The run uses the chosen source, as the chat does. SmolLM2 cannot call tools. The page then says so and offers
+Qwen3-0.6B, or a server where no model runs. `language_models.dart` holds what the app knows of each model. One it does
+not know is left to try. Under the question the page names who answers it.
+
+The session keeps the run (`BridgeAgentSession.transcript`). The view only shows it. So the run goes on while the chat
+shows. A question still open waits for its answer.
 
 ## Tests
 
@@ -182,8 +191,9 @@ under the store's directory and finds no trace of it, then restores the rest in 
 as a restart does. It also covers a broken file, a store that cannot write, the default store through
 the mocked support directory and the seed, schema and stop fields.
 
-`test/agent_mode_test.dart` maps every bridge event, runs an approved act before its result, never a denied one,
-refuses bad arguments, picks the model and drives the panel to Approve. It also checks the ObservANT act.
+`test/agent_mode_test.dart` maps every bridge event, runs an approved act once and before its result, never a denied
+one, refuses bad arguments, names what the chosen source lacks, and drives the panel to Approve, also after a look at the
+chat. It also checks the ObservANT act.
 `test/browser_text_test.dart` covers the browser bridge and the picker. `test/text_engine_web_test.dart` covers the
 worker's agent steps in Chrome. browser-port.md § Tests runs the loop on the tiny model.
 `integration_test/agent_test.dart` runs OxidANT's loop in the built app (Linux under Xvfb, both Windows lanes in
@@ -194,7 +204,8 @@ forced to `webcam_status`, calls it each step until the step budget ends the run
 
 `test/native_model_panel_test.dart` drives the download panel against a mocked core: the catalog with its sizes,
 progress, the model put in use, a failed SHA-256 check, cancel, a model found on load, and a sentence for every
-failure kind.
+failure kind. It also drives the first start with and without a local model, a saved choice, the provider of a DirectML
+model, and the agent on the chosen server and on a model without tools.
 
 `integration_test/text_generate_test.dart` runs on the Linux lanes in the built app, under Xvfb, and on both
 Windows lanes (`desktop_test.dart`), against the chain GenAI through OxidANT's bridge. The lane writes the hub's tiny

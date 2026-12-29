@@ -125,15 +125,14 @@ bundled model.
 
 ## The Assistant
 
-The **Assistant** answers from one of two sources:
+The **Assistant** answers from one of two sources. A new installation starts with the first where it runs:
 
-- **Endpoint:** an OpenAI-compatible server. The default is `http://127.0.0.1:18200` with the model
-  `smollm2_135m_instruct-cpu`; enter another server's base URL (without `/v1`), model and API key. The
-  key is never saved.
-- **Local model** (Linux, Windows): a language model run inside the app. The packages ship the runtime but no
+- **This device** (Linux, Windows): a language model run inside the app. The packages ship the runtime but no
   model: pick one under **Language models on this device** and press **Download**. The app fetches it from the
   release OxidANT's `resources/models/llm.lock` names, checks its SHA-256 before unpacking and keeps it in its
   support directory. **Execution provider** offers the CPU and each graphics card that works.
+- **A server** (everywhere): any OpenAI-compatible one. Enter its address, the model's name and, under
+  *Model and settings*, its API key. The key is never saved.
 
 Details: [The Assistant](ai-playground.md).
 
