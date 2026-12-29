@@ -26,6 +26,9 @@ ChatFigures figuresOf(TextEvent done) => ChatFigures(
   },
 );
 
+/// The saved settings could not be read or, while [saving], not be written; [detail] holds the store's own words.
+typedef SettingsFailure = ({bool saving, String detail});
+
 /// One conversation with a language model: its messages, the running answer and the settings it uses.
 class AiPlaygroundController extends ChangeNotifier {
   AiPlaygroundController({TextClient? client, this.store})
@@ -58,8 +61,11 @@ class AiPlaygroundController extends ChangeNotifier {
   int _sentUs = 0;
   bool busy = false;
 
-  /// The last failure without a kind, such as a broken store, cleared by the next message.
+  /// The last failure without a kind, such as a panic in the core, cleared by the next message.
   String? error;
+
+  /// Cleared by the next message, and a failed save by one that works.
+  SettingsFailure? settingsFailure;
 
   /// The last failed turn, which the page words by its kind; cleared by the next message.
   TextFailure? failure;
@@ -76,7 +82,7 @@ class AiPlaygroundController extends ChangeNotifier {
         restored++;
       }
     } on Object catch (failure) {
-      error = 'the saved settings could not be read: $failure';
+      settingsFailure = (saving: false, detail: '$failure');
     }
     restoring = false;
     notifyListeners();
@@ -87,12 +93,20 @@ class AiPlaygroundController extends ChangeNotifier {
     settings = next;
     final target = store;
     if (target != null) {
-      _saved = _saved.then((_) => target.save(next)).catchError((
-        Object failure,
-      ) {
-        error = 'the settings could not be saved: $failure';
-        notifyListeners();
-      });
+      _saved = _saved
+          .then((_) => target.save(next))
+          .then(
+            (_) {
+              if (settingsFailure?.saving ?? false) {
+                settingsFailure = null;
+                notifyListeners();
+              }
+            },
+            onError: (Object failure) {
+              settingsFailure = (saving: true, detail: '$failure');
+              notifyListeners();
+            },
+          );
     }
     notifyListeners();
   }
@@ -142,6 +156,7 @@ class AiPlaygroundController extends ChangeNotifier {
       );
     busy = true;
     if (profilingAvailable) _sentUs = ProfilingRecorder.instance.now();
+    settingsFailure = null;
     error = null;
     failure = null;
     notifyListeners();
@@ -160,6 +175,7 @@ class AiPlaygroundController extends ChangeNotifier {
     _run?.cancel();
     _messages.clear();
     busy = false;
+    settingsFailure = null;
     error = null;
     failure = null;
     notifyListeners();

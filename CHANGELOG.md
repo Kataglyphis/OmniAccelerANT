@@ -5,10 +5,16 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
-### 2026-12-29 — one box per animal
+### 2026-12-29 — one box per animal, and plainer words in the Assistant
 
 - The example photo shows two boxes for its two cats, not five. OxidANT drops a box that overlaps a better one of its kind
   by more than half, in the app, in the browser and in ObservANT. Its pin moves for it.
+- The chip above the conversation says who answers, such as *Qwen3-0.6B on this device*. It said `genai on cpu`, which is
+  its tooltip now.
+- Settings that cannot be read or saved are told in the page's language. A German sentence blamed the model and went on in
+  English.
+- An agent whose server has a model without tools asks for another model of that server. It asked for an address, which
+  was there.
 
 ### 2026-12-29 — the Assistant and the start window after a second look
 

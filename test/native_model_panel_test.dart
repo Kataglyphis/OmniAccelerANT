@@ -573,6 +573,69 @@ void main() {
   );
 
   testWidgets(
+    'an agent whose server has a model without tools asks for another model, not for an address',
+    (tester) async {
+      final asked = _Asked();
+      final (controller, _) = await pumpView(
+        tester,
+        settings: const PlaygroundSettings(
+          baseUrl: 'http://e',
+          model: 'smollm2_135m_instruct',
+        ),
+        localAvailable: false,
+        agent: asked,
+      );
+      expect(sample, findsOneWidget, reason: 'the chat needs no tools');
+      await tester.tap(find.text('Agent'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('and SmolLM2-135M cannot.'), findsOneWidget);
+      expect(
+        find.text('Enter another model that this server runs.'),
+        findsOneWidget,
+      );
+      expect(find.text('Choose another model first'), findsOneWidget);
+      expect(find.textContaining('Enter the address'), findsNothing);
+      await tester.enterText(
+        find.byKey(const ValueKey<String>('serverModel')),
+        'qwen3:4b',
+      );
+      await tester.pump();
+      await tester.tap(find.text('Use this server'));
+      await tester.pumpAndSettle();
+      await tester.tap(agentSample);
+      await tester.pumpAndSettle();
+      expect(controller.settings.baseUrl, 'http://e');
+      expect(asked.sources.single.model, 'qwen3:4b');
+    },
+  );
+
+  testWidgets(
+    'who answers stands above the conversation once, on a narrow phone too',
+    (tester) async {
+      await tester.runAsync(loadAnthologyFonts);
+      api
+        ..catalog = const <TextModelEntry>[_qwen]
+        ..installed = <String, String>{_qwen.file: '/m/qwen3_0_6b-cpu'};
+      await pumpView(tester, size: const Size(320, 2400), agent: _Asked());
+      for (final String mode in <String>['Chat', 'Agent']) {
+        await tester.tap(find.text(mode));
+        await tester.pumpAndSettle();
+        final words = find.textContaining('Qwen3-0.6B on this device');
+        expect(words, findsOneWidget, reason: mode);
+        expect(find.textContaining('genai'), findsNothing, reason: mode);
+        expect(
+          tester
+              .renderObject<RenderParagraph>(
+                find.descendant(of: words, matching: find.byType(RichText)),
+              )
+              .didExceedMaxLines,
+          isFalse,
+        );
+      }
+    },
+  );
+
+  testWidgets(
     'choosing this device in the settings takes the model that is there',
     (tester) async {
       api

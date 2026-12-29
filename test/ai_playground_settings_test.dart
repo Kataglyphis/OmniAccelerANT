@@ -38,6 +38,20 @@ const PlaygroundSettings _custom = PlaygroundSettings(
   stop: <String>['\n\n', 'END'],
 );
 
+/// A disk that never reads, and writes once it is no longer [broken].
+class _BrokenStore implements PlaygroundSettingsStore {
+  bool broken = true;
+
+  @override
+  Future<PlaygroundSettings?> load() async =>
+      throw const FormatException('broken');
+
+  @override
+  Future<void> save(PlaygroundSettings settings) async {
+    if (broken) throw const FormatException('broken');
+  }
+}
+
 class _NoClient implements TextClient {
   @override
   bool get localAvailable => true;
@@ -85,7 +99,7 @@ void main() {
         ..updateSettings(const PlaygroundSettings(apiKey: _planted))
         ..updateSettings(_custom);
       await first.saved;
-      expect(first.error, isNull);
+      expect(first.settingsFailure, isNull);
       expect(File('${dir.path}/$settingsFileName').existsSync(), isTrue);
       expect(_everyByte(dir), isNot(contains(_planted)));
       expect(_everyByte(dir), isNot(contains('planted-never')));
@@ -95,7 +109,7 @@ void main() {
         store: store(),
       );
       await restarted.restore();
-      expect(restarted.error, isNull);
+      expect(restarted.settingsFailure, isNull);
       expect(restarted.restored, 1);
       _expectSameButKey(restarted.settings, _custom);
       expect(restarted.settings.apiKey, isEmpty);
@@ -121,7 +135,7 @@ void main() {
       store: store(),
     );
     await playground.restore();
-    expect((playground.restored, playground.error), (0, null));
+    expect((playground.restored, playground.settingsFailure), (0, null));
     _expectSameButKey(
       playground.settings,
       const PlaygroundSettings(kind: PlaygroundSourceKind.local),
@@ -135,7 +149,8 @@ void main() {
       store: store(),
     );
     await playground.restore();
-    expect(playground.error, contains('not an object'));
+    expect(playground.settingsFailure!.saving, isFalse);
+    expect(playground.settingsFailure!.detail, contains('not an object'));
     _expectSameButKey(
       playground.settings,
       const PlaygroundSettings(kind: PlaygroundSourceKind.local),
@@ -154,7 +169,65 @@ void main() {
       store: failing,
     )..updateSettings(_custom);
     await playground.saved;
-    expect(playground.error, contains('could not be saved'));
+    expect(playground.settingsFailure!.saving, isTrue);
+    expect(playground.settingsFailure!.detail, contains('read-only'));
+  });
+
+  test('a save that works takes back the notice of the one before', () async {
+    final store = _BrokenStore();
+    final playground = AiPlaygroundController(client: _NoClient(), store: store)
+      ..updateSettings(_custom);
+    await playground.saved;
+    expect(playground.settingsFailure, isNotNull);
+    store.broken = false;
+    playground.updateSettings(_custom);
+    await playground.saved;
+    expect(playground.settingsFailure, isNull);
+  });
+
+  testWidgets('a German page says in German that the settings are lost', (
+    tester,
+  ) async {
+    final playground = AiPlaygroundController(
+      client: _NoClient(),
+      store: _BrokenStore(),
+    );
+    addTearDown(playground.dispose);
+    await playground.restore();
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        builder: anthologyMaterialBuilder,
+        localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+          AppLocalizations.delegate,
+          ...anthologyLocalizationsDelegates,
+          AnthologyLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: AiPlaygroundView(controller: playground),
+          ),
+        ),
+      ),
+    );
+    expect(
+      find.text(
+        'Deine gespeicherten Einstellungen ließen sich nicht lesen. Es gelten jetzt die Grundeinstellungen.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('FormatException: broken'), findsOneWidget);
+    playground.updateSettings(_custom);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Diese Änderung ließ sich nicht speichern. Sie gilt, bis du die App schließt.',
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining('could not'), findsNothing);
+    expect(find.textContaining('Das Modell ist fehlgeschlagen'), findsNothing);
   });
 
   test('a typed server address gets its scheme and loses /v1; what names no server is refused', () {

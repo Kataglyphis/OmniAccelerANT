@@ -667,6 +667,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Saisissez l\'adresse du serveur qui doit vous répondre.';
 
   @override
+  String get aiServerOtherModel => 'Saisissez un autre modèle de ce serveur.';
+
+  @override
   String get aiServerAddress => 'Adresse du serveur';
 
   @override
@@ -693,6 +696,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String aiError(String detail) {
     return 'Le modèle a échoué : $detail';
   }
+
+  @override
+  String get aiSettingsUnread =>
+      'Vos réglages enregistrés n\'ont pas pu être lus. Les réglages de base s\'appliquent.';
+
+  @override
+  String get aiSettingsUnsaved =>
+      'Cette modification n\'a pas pu être enregistrée. Elle reste valable jusqu\'à la fermeture de l\'application.';
 
   @override
   String get aiErrorPagePart =>

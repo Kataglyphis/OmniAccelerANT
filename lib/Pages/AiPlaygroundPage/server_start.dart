@@ -3,14 +3,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
-/// The start where no model runs on this device: which server should answer.
+/// The start where no model runs on this device: which server and which of its models should answer.
 class ServerStart extends StatefulWidget {
   const ServerStart({
     super.key,
+    required this.ask,
     required this.onUse,
     this.address = '',
     this.model = '',
   });
+
+  /// What to enter here.
+  final String ask;
 
   /// Takes the checked address and the model's name.
   final void Function(String address, String model) onUse;
@@ -49,7 +53,7 @@ class _ServerStartState extends State<ServerStart> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return StageStart(
-      lines: <String>[l10n.aiServerAsk],
+      lines: <String>[widget.ask],
       children: <Widget>[
         TextField(
           key: const ValueKey<String>('serverAddress'),

@@ -234,23 +234,30 @@ class _ExecutionProviderPickerState extends State<ExecutionProviderPicker> {
   }
 }
 
-/// The engine that runs the model now, such as `ort on directml`, as a chip.
+/// The engine that runs the model now, such as `ort on directml`, as a chip; [words] say it plainly instead.
 class ExecutionProviderChip extends StatelessWidget {
   const ExecutionProviderChip({
     super.key,
     required this.engine,
+    this.words,
     this.textKey = const ValueKey<String>('inferenceProvider'),
   });
 
   final String engine;
 
+  /// With them the engine is the tooltip.
+  final String? words;
+
   /// Integration tests read the text by this key.
   final Key textKey;
 
   @override
-  Widget build(BuildContext context) => Chip(
-    avatar: const Icon(Icons.memory, size: 18),
-    label: Text(engine, key: textKey),
-    visualDensity: VisualDensity.compact,
-  );
+  Widget build(BuildContext context) {
+    final Widget chip = Chip(
+      avatar: const Icon(Icons.memory, size: 18),
+      label: Text(words ?? engine, key: textKey),
+      visualDensity: VisualDensity.compact,
+    );
+    return words == null ? chip : Tooltip(message: engine, child: chip);
+  }
 }

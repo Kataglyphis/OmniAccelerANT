@@ -1166,6 +1166,12 @@ abstract class AppLocalizations {
   /// **'Enter the address of the server that should answer you.'**
   String get aiServerAsk;
 
+  /// No description provided for @aiServerOtherModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter another model that this server runs.'**
+  String get aiServerOtherModel;
+
   /// No description provided for @aiServerAddress.
   ///
   /// In en, this message translates to:
@@ -1213,6 +1219,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The model failed: {detail}'**
   String aiError(String detail);
+
+  /// No description provided for @aiSettingsUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'Your saved settings could not be read. The defaults apply now.'**
+  String get aiSettingsUnread;
+
+  /// No description provided for @aiSettingsUnsaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This change could not be saved. It holds until you close the app.'**
+  String get aiSettingsUnsaved;
 
   /// Shown in the browser when a file of the page itself does not arrive as a question is asked.
   ///

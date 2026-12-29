@@ -661,6 +661,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enter the address of the server that should answer you.';
 
   @override
+  String get aiServerOtherModel => 'Enter another model that this server runs.';
+
+  @override
   String get aiServerAddress => 'Address of the server';
 
   @override
@@ -687,6 +690,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String aiError(String detail) {
     return 'The model failed: $detail';
   }
+
+  @override
+  String get aiSettingsUnread =>
+      'Your saved settings could not be read. The defaults apply now.';
+
+  @override
+  String get aiSettingsUnsaved =>
+      'This change could not be saved. It holds until you close the app.';
 
   @override
   String get aiErrorPagePart =>

@@ -556,10 +556,19 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('GenAI model directory'), findsNothing);
       expect(rust.probes, 1, reason: 'the form probes once it shows');
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('textProvider'))).data,
-        'genai on cpu · smol',
-      );
+      (String?, String?) answers() {
+        final words = find.byKey(const ValueKey('textProvider'));
+        return (
+          tester.widget<Text>(words).data,
+          tester
+              .widget<Tooltip>(
+                find.ancestor(of: words, matching: find.byType(Tooltip)),
+              )
+              .message,
+        );
+      }
+
+      expect(answers(), ('smol on this device', 'genai on cpu'));
       await tester.tap(find.text('CPU'));
       await tester.pumpAndSettle();
       // CUDA is registered but cannot load here, so it is not offered.
@@ -571,10 +580,7 @@ void main() {
         (s.kind, s.modelDir, s.provider),
         (PlaygroundSourceKind.local, '/m/smol', 'dml'),
       );
-      expect(
-        tester.widget<Text>(find.byKey(const ValueKey('textProvider'))).data,
-        'genai on dml · smol',
-      );
+      expect(answers(), ('smol on this device', 'genai on dml'));
     },
   );
 

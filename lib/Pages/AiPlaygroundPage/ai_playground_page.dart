@@ -131,6 +131,13 @@ class AiPlaygroundView extends StatelessWidget {
     ),
   };
 
+  Widget _settingsNotice(AppLocalizations l10n, SettingsFailure failure) =>
+      StatusNotice.error(
+        failure.saving ? l10n.aiSettingsUnsaved : l10n.aiSettingsUnread,
+        icon: Icons.error_outline,
+        detail: failure.detail,
+      );
+
   void _set(PlaygroundSettings next) => controller.updateSettings(next);
 
   void _useHere() {
@@ -166,7 +173,7 @@ class AiPlaygroundView extends StatelessWidget {
     final BrowserTextModel? browser = controller.client.browser;
     final NativeModelStore? store = models;
     final bool busy = controller.busy || (agent?.running ?? false);
-    if (gap == AnswerGap.server) return _server(settings);
+    if (gap == AnswerGap.server) return _server(l10n.aiServerAsk, settings);
     if (!local && gap == null) return null;
     if (browser != null) {
       return gap == AnswerGap.tools
@@ -191,10 +198,11 @@ class AiPlaygroundView extends StatelessWidget {
         heading: !agentMode,
       );
     }
-    return gap == null ? null : _server(settings);
+    return gap == null ? null : _server(l10n.aiServerOtherModel, settings);
   }
 
-  Widget _server(PlaygroundSettings settings) => ServerStart(
+  Widget _server(String ask, PlaygroundSettings settings) => ServerStart(
+    ask: ask,
     address: settings.baseUrl,
     model: settings.model,
     onUse: controller.useServer,
@@ -227,13 +235,14 @@ class AiPlaygroundView extends StatelessWidget {
     ],
   );
 
-  /// The middle of an empty conversation: what is missing, or who answers and questions to try.
+  /// The middle of an empty conversation: what is missing, or who answers, unless it is [named] above, and questions to try.
   Widget _start(
     AppLocalizations l10n, {
     required AnswerGap? gap,
     required bool agentMode,
     required AnswerSource source,
     required Widget? model,
+    required bool named,
   }) {
     final PlaygroundSettings settings = controller.settings;
     return Column(
@@ -254,7 +263,7 @@ class AiPlaygroundView extends StatelessWidget {
           ),
         ?model,
         if (gap == null) ...<Widget>[
-          if (agentMode || model == null)
+          if (!named && (agentMode || model == null))
             StageStartNote(
               l10n.shared.aiAnswersFrom(answerSourceLabel(l10n, source)),
             ),
@@ -313,24 +322,31 @@ class AiPlaygroundView extends StatelessWidget {
     final started = agentMode
         ? agent!.session != null
         : controller.messages.isNotEmpty;
+    final named =
+        gap != AnswerGap.server &&
+        !source.inBrowser &&
+        (source.localModel ?? '').isNotEmpty;
     final start = _start(
       l10n,
       gap: gap,
       agentMode: agentMode,
       source: source,
       model: model,
+      named: named,
     );
     return <Widget>[
-      // GenAI never falls back, so the chosen provider is the one that runs.
-      if (source.localModel case final String name
-          when !source.inBrowser && name.isNotEmpty && gap != AnswerGap.server)
+      if (named)
         Align(
           alignment: Alignment.centerLeft,
           child: ExecutionProviderChip(
-            engine: 'genai on ${settings.provider} · ${modelLabel(name)}',
+            words: answerSourceLabel(l10n, source),
+            // GenAI never falls back, so the chosen provider is the one that runs.
+            engine: 'genai on ${settings.provider}',
             textKey: const ValueKey<String>('textProvider'),
           ),
         ),
+      if (controller.settingsFailure case final SettingsFailure failure)
+        _settingsNotice(l10n, failure),
       if (controller.failure != null || controller.error != null)
         _failure(l10n),
       if (agentMode)

@@ -39,8 +39,9 @@ every desktop package carries. The NVIDIA packages also carry its CUDA half. Dir
 
 The local source offers OxidANT's `textProviders()`: `cpu`, `cuda` or `dml` for each device that
 loads. `inferenceDevices()` probes them once per process, when the settings show. A provider that cannot load is not
-offered. A saved one that cannot load gives way to the first that can. GenAI never falls back, so the chip
-(`genai on dml`) names the provider that runs.
+offered. A saved one that cannot load gives way to the first that can. The chip above the conversation says who
+answers, such as *Qwen3-0.6B on this device*. Its tooltip names the provider (`genai on dml`). That one runs, since
+GenAI never falls back.
 
 ## Downloading a model
 
@@ -122,8 +123,9 @@ Every change is saved at once and restored at the next start: a JSON file,
 `ai_playground_settings.json`, in the app's support directory on native builds, and the browser's
 local storage on the web (`playground_settings_store.dart`). **The API key is never written.**
 `PlaygroundSettings.toJson` leaves it out, every store writes only that encoding, and the key lives
-in memory until the app closes. A file that cannot be read shows its error above the conversation
-and the choice of a first start applies. Until the file is read, the page offers nothing.
+in memory until the app closes. The page says above the conversation when
+the file cannot be read, with the error in small print, and the choice of a first start applies. It says the same way when
+a change cannot be saved. Until the file is read, the page offers nothing.
 
 ## Seed, JSON schema and stop strings
 
@@ -166,8 +168,8 @@ Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservAN
 An answered act runs once, however often its button is tapped.
 
 The run uses the chosen source, as the chat does. SmolLM2 cannot call tools. The page then says so and offers
-Qwen3-0.6B, or a server where no model runs. `language_models.dart` holds what the app knows of each model. One it does
-not know is left to try. Under the question the page names who answers it.
+Qwen3-0.6B. Where no model runs on the device, it asks for another model of the server. `language_models.dart` holds
+what the app knows of each model. One it does not know is left to try. Under the question the page names who answers it.
 
 The session keeps the run (`BridgeAgentSession.transcript`). The view only shows it. So the run goes on while the chat
 shows. A question still open waits for its answer.
