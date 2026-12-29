@@ -1,13 +1,9 @@
 import 'dart:convert';
-import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:omni_accelerant/src/errors/error_file.dart';
 import 'package:path_provider/path_provider.dart';
-
-/// Such as `linux_x64, Linux 6.17.0-8-generic`; neither names the computer or the person.
-String get systemName => '${Abi.current()}, ${Platform.operatingSystemVersion}';
 
 /// `errors.log` in [directory]; once it reaches [limit] bytes it becomes `errors.old.log`, in the place of the last one.
 class DiskErrorFile implements ErrorFile {

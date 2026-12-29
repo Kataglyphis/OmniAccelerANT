@@ -15,6 +15,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   English.
 - An agent whose server has a model without tools asks for another model of that server. It asked for an address, which
   was there.
+- The web lane's Chrome tests compile again. The error report's file pulled in `dart:ffi`, which Chrome does not have, and
+  one such import stops every test. The suite `test-chrome-test-imports.sh` finds that now, before a browser starts.
 
 ### 2026-12-29 — the Assistant and the start window after a second look
 

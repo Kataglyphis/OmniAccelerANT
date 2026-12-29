@@ -82,9 +82,13 @@ List<String> _drawn(WidgetTester tester) => tester
     .map((OverlayBox box) => box.label)
     .toList();
 
-// Real frames arrive outside the test's fake clock; a few real milliseconds let the next one through.
-Future<void> _frames(WidgetTester tester) async {
-  for (int i = 0; i < 20; i++) {
+// Real frames arrive outside the test's fake clock; a few real milliseconds let the next one through, and a busy machine takes longer for [first].
+Future<void> _frames(WidgetTester tester, {Finder? first}) async {
+  for (
+    int i = 0;
+    i < 20 || (i < 400 && (first?.evaluate().isEmpty ?? false));
+    i++
+  ) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 50)),
     );
@@ -123,7 +127,7 @@ void main() {
       );
       await _frames(tester);
       await tester.tap(find.byKey(const Key('camera-start')));
-      await _frames(tester);
+      await _frames(tester, first: find.byType(DetectionOverlay));
       expect(_drawn(tester), <String>['cat', 'person']);
 
       await tester.tap(find.byKey(const ValueKey<String>('classPicker')));

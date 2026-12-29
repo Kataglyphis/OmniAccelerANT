@@ -4,6 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:omni_accelerant/src/errors/error_file_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/errors/error_file_io.dart'
     as platform;
+// Apart from the file: a test of the file must compile for Chrome, which has no dart:ffi.
+import 'package:omni_accelerant/src/errors/system_name_stub.dart'
+    if (dart.library.io) 'package:omni_accelerant/src/errors/system_name_io.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart' show appVersion;
 
 /// The uncaught errors noted on this device, for the person to read, copy and delete.
@@ -43,7 +46,7 @@ void noteErrors(ErrorFile file) {
 /// [error] as text: when, which version, on what, its type and [codePlaces]. Its own words can quote a question, a file
 /// name or a key, so they stand there only as [words], which a caller must have checked.
 String errorNote(Object error, StackTrace? stack, {String? words}) => <String>[
-  '${DateTime.now().toUtc().toIso8601String()} · OmniAccelerANT $appVersion · ${platform.systemName}',
+  '${DateTime.now().toUtc().toIso8601String()} · OmniAccelerANT $appVersion · $systemName',
   words == null ? '${error.runtimeType}' : '${error.runtimeType}: $words',
   ...codePlaces(stack),
 ].join('\n');
