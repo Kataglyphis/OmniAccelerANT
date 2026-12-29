@@ -28,7 +28,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Photo page and SmolL
 | About, legal pages | Work | Work; `check-web-browser.sh` visits every route | No change. The About page's Rust `greet()` needs the core | Low |
 | Rust core (flutter_rust_bridge) | Must load | Optional, with a timeout; Firefox and Safari do not load it without isolation | Browser inference never needs the core | High |
 | `text_embed` | No Dart caller | None | Out of scope until a page uses it | Low |
-| Hosting | Not needed | `/app/` on the docs site, built in `docs.yml`; `web.yml` still uploads an artifact, and the release skips it | Stays: see [Hosting](#hosting) | Medium |
+| Hosting | Not needed | `/app/` on the docs site, built in `release.yml`; `web.yml` still uploads an artifact, and the release skips it | Stays: see [Hosting](#hosting) | Medium |
 
 ## Architecture
 
@@ -316,11 +316,11 @@ Tests:
 ## Hosting
 
 The docs site is Apache, filled over FTP, and allows `.htaccess` with `Header` and `AddType`. The app is
-built and uploaded in this repo's docs job, as BeschleunigerBallett publishes its `/webgpu-demo`
+built by this repo's release run, as BeschleunigerBallett publishes its `/webgpu-demo`
 ([hub docs-sites.md](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/docs-sites.md#proving-a-webgpu-page)).
-It publishes on a push to main once every other run of the commit is green and the web lane's
-`web / Flutter web build`, which runs the browser suites, passed at that commit; a release candidate runs it. Without
-it the site and `/app/` stay as they were (hub `await-green-jobs`). The docs start page links it with a
+A release candidate builds the site beside its lanes, the web lane with the browser suites among them. Once `main` has
+published the release, `release.yml` puts exactly that site online. When its job `publish-site` is red, the site and
+`/app/` are still the old ones: rerun that job. The docs start page links it with a
 picture or a short video.
 
 A second demo lives at `/develop/app/`. The `develop-demo` job of `docs.yml` builds it on every push to `develop`
@@ -329,7 +329,7 @@ its own directory on the server, its own upload state and, through `OMNI_STORAGE
 browser. A release never touches it.
 
 `scripts/linux/build-docs-site.sh` runs `generate-docs.sh`, then builds the app with `--base-href /app/`
-into the site's `app/` and mirrors its models into `app/models/`. `docs.yml` passes `isolated-apps: app`,
+into the site's `app/` and mirrors its models into `app/models/`. `release.yml` passes `isolated-apps: app`,
 so the hub's stager copies the template into `app/` as its `.htaccess` before the link gate. It also passes `live-url`, so
 the hub's `live-check` job runs `check-live-site.js <site>/app/ --isolated` after each publish: the isolation
 headers, a boot without console errors, every published file answered with 200, and each mirrored model's bytes

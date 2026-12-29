@@ -52,7 +52,7 @@ jobs:
       contents: read
     uses: ./.github/workflows/code-quality-report.yml
 
-  # Builds and checks the full site; main publishes it, since /app/ waits for a green web lane that runs only on request.
+  # Builds and checks the full site; only release.yml publishes it, since /app/ goes online after a green release.
   docs:
     needs: [changed, linux-x64]
     if: needs.changed.outputs.run == 'true'

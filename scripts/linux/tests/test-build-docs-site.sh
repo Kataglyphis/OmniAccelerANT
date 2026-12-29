@@ -43,10 +43,25 @@ t_assert_eq '  python3 -I scripts/licenses/web-license-inventory.py --write --ap
 t_case "the web build refuses profiling code, for the lane and the public site alike"
 t_assert_ok grep -qx '  bash scripts/linux/check-no-profiling.sh build/web/main.dart.js build/web/main.dart.wasm || return 1' "${lib}"
 
-t_case "docs.yml builds through it, has the hub isolate app/ and check it live after the publish"
-t_assert_ok grep -qx '      command: bash scripts/linux/build-docs-site.sh' "${repo}/.github/workflows/docs.yml"
-t_assert_ok grep -qx '      isolated-apps: app' "${repo}/.github/workflows/docs.yml"
-t_assert_ok grep -qx '      live-url: https://kataglyphisinferenceengine.jonasheinle.de' "${repo}/.github/workflows/docs.yml"
+# job <workflow> <id>: that job's lines.
+job() { awk -v id="  $2:" '$0 == id { on = 1; next } on && /^  [a-z]/ { exit } on' "${repo}/.github/workflows/$1.yml"; }
+
+t_case "docs.yml and release.yml build through it, have the hub isolate app/, and publish nothing on the way"
+for site in "$(job docs docs)" "$(job release docs-site)"; do
+  for line in 'command: bash scripts/linux/build-docs-site.sh' 'isolated-apps: app' 'publish: false'; do
+    t_assert_ok grep -qx "      ${line}" <<<"${site}"
+  done
+done
+
+t_case "release.yml publishes the site that it or its candidate built, and the hub checks /app/ live"
+t_assert_contains "$(job release release)" "needs.docs-site.result == 'success'"
+# shellcheck disable=SC2016
+t_assert_contains "$(job release take-site)" 'run-id: ${{ needs.finished.outputs.run || github.run_id }}'
+t_assert_contains "$(job release take-site)" "needs.finished.outputs.run != ''"
+publish_site="$(job release publish-site)"
+t_assert_contains "${publish_site}" "!cancelled() && needs.take-site.result == 'success'"
+t_assert_ok grep -qx '      isolated-apps: app' <<<"${publish_site}"
+t_assert_ok grep -qx '      live-url: https://kataglyphisinferenceengine.jonasheinle.de' <<<"${publish_site}"
 
 t_case "develop's demo is its own site under /develop/, with its own saved data, published from develop alone"
 develop_body="$(sed -n '/^--develop)$/,/^\t;;$/p' "${script}")"

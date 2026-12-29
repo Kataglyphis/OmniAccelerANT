@@ -129,6 +129,22 @@ jobs:
     uses: ./.github/workflows/windows-gpu-candidates.yml
     secrets: inherit
 
+  # The docs site with the stable demo at /app/: built and checked beside the lanes, online only after the release.
+  docs-site:
+    needs: finished
+    if: needs.finished.outputs.run == ''
+    permissions:
+      contents: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
+    with:
+      command: bash scripts/linux/build-docs-site.sh
+      site-dir: .docs-markdown/html
+      isolated-apps: app
+      link-allow: docs/site-links.allow
+      publish: false
+      # As long as the candidate's other files.
+      retention-days: 90
+
   # Gives the GPU packages the names a release collects, once their receipts from a clean host and from the owner's GPU are there; it waits for the owner's approval.
   gpu-promote:
     needs: [gpu-lin, gpu-win]
@@ -200,13 +216,13 @@ jobs:
 
   # needs: every lane, so one red or cancelled lane means no tag and no release.
   release:
-    needs: [linux-x64, linux-arm64, windows-x64, windows-arm64, android, web, gpu-lin, gpu-win, gpu-promote, apt-lists]
+    needs: [linux-x64, linux-arm64, windows-x64, windows-arm64, android, web, docs-site, gpu-lin, gpu-win, gpu-promote, apt-lists]
     # Spelled out, because a dry run's skipped gpu-promote would skip this job too; a real release needs every one.
     if: >-
       ${{ !cancelled()
       && needs.linux-x64.result == 'success' && needs.linux-arm64.result == 'success'
       && needs.windows-x64.result == 'success' && needs.windows-arm64.result == 'success'
-      && needs.android.result == 'success' && needs.web.result == 'success'
+      && needs.android.result == 'success' && needs.web.result == 'success' && needs.docs-site.result == 'success'
       && needs.gpu-lin.result == 'success' && needs.gpu-win.result == 'success'
       && needs.apt-lists.result == 'success'
       && (needs.gpu-promote.result == 'success' || (inputs.dry-run && needs.gpu-promote.result == 'skipped')) }}
@@ -287,6 +303,58 @@ jobs:
         --expect omni-observant-{version}-windows-arm64-testcert.cer
         --expect omni-observant-{version}-windows-x64.zip
         --expect omni-observant-{version}-windows-arm64.zip
+
+  # The site that the candidate or this run built. build-docs.yml writes its server files anew and refuses a site that has them.
+  take-site:
+    name: Take the built site
+    needs: [release, finished]
+    if: >-
+      ${{ !cancelled() && !inputs.dry-run && !inputs.candidate && needs.finished.result == 'success'
+      && (needs.release.result == 'success' || needs.finished.outputs.run != '') }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: docs-site-docs
+          run-id: ${{ needs.finished.outputs.run || github.run_id }}
+          github-token: ${{ github.token }}
+          path: site
+          digest-mismatch: error
+      - run: rm site/.htaccess site/app/.htaccess
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: built-docs-site
+          path: site
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  # Red here means that the release is out and the site is not: rerun the failed job.
+  publish-site:
+    needs: take-site
+    # Spelled out: a job skipped further up, such as the release after a candidate, would skip this one too.
+    if: ${{ !cancelled() && needs.take-site.result == 'success' }}
+    permissions:
+      contents: read
+    uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
+    with:
+      artifact: built-docs-site
+      site-name: release
+      isolated-apps: app
+      link-allow: docs/site-links.allow
+      publish-on-dispatch: true
+      # The first upload of a moved API reference is thousands of files, and a cut-off upload starts over.
+      publish-timeout-minutes: 180
+      # After each publish the hub checks /app/ live: headers, a clean boot, every published file, the models' bytes.
+      live-url: https://kataglyphisinferenceengine.jonasheinle.de
+    secrets:
+      FTP_SERVER: ${{ secrets.SERVER }}
+      FTP_USERNAME: ${{ secrets.USERNAME }}
+      FTP_PASSWORD: ${{ secrets.PW }}
 
   # After the release, because winget downloads the published MSIs; a failure here takes nothing back.
   winget:

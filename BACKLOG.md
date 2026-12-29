@@ -162,10 +162,9 @@ what the owner's goal still lacks.
   about 2.5 MB: ANThology's `pubspec.yaml` declares `assets/documents/blog/`, `assets/images/aiBlog/` and the posts' three
   title pictures in `assets/images/` for each app that depends on it, and the website reads them there. Done when the
   app's asset list holds no post file and the website still shows its posts.
-- [ ] **`main` still builds the docs site and `/app/` again** (M, ★★). The release takes the candidate's files, but `docs.yml` builds
-  site and web app once more, and `/app/` stayed at 2.3.0 through 2.4.0 and 2.5.0: a page test timed out once, and once
-  another run of the commit was cancelled. Nobody noticed. Done when `main` publishes the site that the candidate built and a
-  failed publication is reported.
+- [ ] **The next release proves that `/app/` follows it** (S, ★★). `/app/` stayed at 2.3.0 through 2.4.0 and 2.5.0, and nobody noticed.
+  Since 2026-12-29 the candidate builds the site and `release.yml`'s `publish-site` puts it online. Done when a release shows
+  its own version at `/app/` that way.
 - [ ] **The example photo shows five cats where two sit** (S, ★★). Since every camera starts at a score of 0.25, `/imageDetection` draws
   three more boxes at 30 to 39 % on the example, on the public site too. Two of them overlap a better box by about half,
   one by about 85 %. Done when the example shows one box per cat, and `third_party/OxidANT`'s labelled photos lose no animal.

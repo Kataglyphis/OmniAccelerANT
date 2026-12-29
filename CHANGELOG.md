@@ -14,6 +14,9 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - `release.yml` with `candidate=true` builds a release on `develop` and keeps its files. `main` then publishes them for
   exactly that commit and builds nothing again ([release steps](docs/source/project-operations.md#release-hygiene)).
+- The candidate also builds the docs site with `/app/`, and `release.yml` puts that one online once the release is out
+  ([Hosting](docs/source/browser-port.md#hosting)). `docs.yml` waited on `main` for a web lane that a candidate leaves out,
+  so `/app/` would have stayed old.
 
 ### 2026-12-28 — capability-driven quality reports
 

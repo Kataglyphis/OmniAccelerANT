@@ -1,14 +1,14 @@
-# The docs site with the stable demo at /app/ from main, and the demo at /develop/app/ from develop, through the hub's build-docs.yml (docs/source/browser-port.md § Hosting).
+# Checks the docs site, which release.yml publishes with the stable demo at /app/, and publishes the demo at /develop/app/ from develop, through the hub's build-docs.yml (docs/source/browser-port.md § Hosting).
 name: Docs · build + publish
 
 # Least privilege: the reusable workflow reads the repository and publishes with its own FTP secrets.
 permissions:
   contents: read
 
-# Nightly builds develop's site and main publishes it; a push to develop publishes only its demo; no PR job, as the site has no Sphinx conf and linux-x64 analyzes the Dart it renders.
+# Nightly builds develop's site and publishes nothing; a push to develop publishes only its demo; no PR job, as the site has no Sphinx conf and linux-x64 analyzes the Dart it renders.
 on:
   push:
-    branches: ["main", "develop"]
+    branches: ["develop"]
   workflow_dispatch:
   workflow_call:
 
@@ -18,26 +18,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   docs:
-    if: github.event_name != 'push' || github.ref == 'refs/heads/main'
+    if: github.event_name != 'push'
     uses: Kataglyphis/ANTfrastructure/.github/workflows/build-docs.yml@develop
     with:
-      # The first upload of a moved API reference is thousands of files, and a cut-off upload starts over.
-      publish-timeout-minutes: 180
       command: bash scripts/linux/build-docs-site.sh
       site-dir: .docs-markdown/html
       isolated-apps: app
-      # Owner rule: /app/ publishes after a green pipeline; a [ci all] round runs about four hours.
-      await-green: true
-      await-green-timeout-minutes: 300
-      # web.yml runs only on request and alone runs the browser suites: without its green build, /app/ stays as it was.
-      await-green-jobs: web / Flutter web build
-      # After each publish the hub checks /app/ live: headers, a clean boot, every published file, the models' bytes.
-      live-url: https://kataglyphisinferenceengine.jonasheinle.de
       link-allow: docs/site-links.allow
-    secrets:
-      FTP_SERVER: ${{ secrets.SERVER }}
-      FTP_USERNAME: ${{ secrets.USERNAME }}
-      FTP_PASSWORD: ${{ secrets.PW }}
+      publish: false
 
   # Bleeding edge on purpose: no await-green, so a red develop still publishes. Its own server-dir keeps its own sync state.
   develop-demo:

@@ -69,9 +69,8 @@ Build and preview the site: [Getting Started](getting-started.md#6-build-api-doc
 
 ### Publishing
 
-[`docs.yml`](../../.github/workflows/docs.yml) builds the site through the hub's
-[docs workflow](../../third_party/ANTfrastructure/docs/docs-sites.md). When it publishes:
-[What CI runs](ci-lanes.md#workflows). A pull request never does.
+The hub's [docs workflow](../../third_party/ANTfrastructure/docs/docs-sites.md) builds the site. A release publishes it
+([Hosting](browser-port.md#hosting)). [`docs.yml`](../../.github/workflows/docs.yml) only checks it at night.
 
 1. `scripts/linux/build-docs-site.sh` turns the README and the guides into pages and runs `dart doc` into `api/`.
 2. It builds the web app into `app/` ([Serving the web build](web-build.md#serving-the-web-build)).
@@ -144,7 +143,7 @@ Branches, `[ci <lane>]` tokens and the release itself follow the
    Pester suites as if on `main`: `GITHUB_REF=refs/heads/main pwsh -c "Invoke-Pester scripts/windows/tests"`.
 3. The owner fast-forwards `main` to that commit
    ([how](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md#merging-into-main)). `release.yml`
-   publishes the candidate's files in a few minutes. Without a green candidate of that commit it runs every lane first.
+   publishes the candidate's files in a few minutes. Then it uploads the docs site with `/app/`. Without a green candidate of that commit it runs every lane first.
 
 | Platform | The app | ObservANT |
 | --- | --- | --- |

@@ -19,7 +19,7 @@ CI runs in the family's three tiers
   package check, `ort-license-mutations.yml`, `code-quality-report.yml`, the full docs site and
   `windows-x64.yml`. The first two keep push and pull request triggers on `main` and `develop`, where
   their job skips, because the hub's consumer-lanes gate still asks for them. Its `Nightly verdict` job grades the night.
-- **Tier 3**, every push to `main`: `release.yml` publishes the candidate or runs every lane, `docs.yml` publishes the site, and
+- **Tier 3**, every push to `main`: `release.yml` publishes the candidate or runs every lane, then the docs site, and
   `codeql.yml` scans. CodeQL also runs on Sundays at 03:41 UTC.
 
 A change to Windows-, arm64-, Android- or
@@ -50,7 +50,7 @@ debugger.
 | `gpu-receipt.yml` | Files the owner's hand receipt for a GPU candidate ([GPU receipts](gpu-packages.md#gpu-receipts)) |
 | `nightly.yml` | Tier 2: the heavy lanes when `develop` moved, then `Nightly verdict` |
 | `codeql.yml` | CodeQL for `actions` and `c-cpp` through the hub's reusable workflow, weekly and on `main` |
-| `docs.yml` | Builds the docs site nightly and publishes it from `main`; publishes the develop demo on every push to `develop` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
+| `docs.yml` | Builds and checks the docs site nightly, which only `release.yml` publishes; publishes the develop demo on every push to `develop` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
 | `lint-gates.yml` | The hub's lint gates on every push and pull request; nightly and release runs have them inside `linux-x64.yml` |
 | `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`, `code-quality-report.yml` | The quality lanes below |
 | `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |
