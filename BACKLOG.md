@@ -166,9 +166,9 @@ what the owner's goal still lacks.
   site and web app once more, and `/app/` stayed at 2.3.0 through 2.4.0 and 2.5.0: a page test timed out once, and once
   another run of the commit was cancelled. Nobody noticed. Done when `main` publishes the site that the candidate built and a
   failed publication is reported.
-- [ ] **The README's picture shows the old navigation** (S, ★★). `images/web-app.png` still has *AI* and *Blog* on the
-  rail and *Images* beside the chat. Retake it from the built web app with `scripts/linux/web-app-screenshot.js`
-  (`docs/source/browser-port.md` § *Hosting*). Done when the picture shows *Camera* with *Live* and *Photo*.
+- [ ] **The example photo shows five cats where two sit** (S, ★★). Since every camera starts at a score of 0.25, `/imageDetection` draws
+  three more boxes at 30 to 39 % on the example, on the public site too. Two of them overlap a better box by about half,
+  one by about 85 %. Done when the example shows one box per cat, and `third_party/OxidANT`'s labelled photos lose no animal.
 
 ## Open — target parity (owner plan 2026-11-30)
 
