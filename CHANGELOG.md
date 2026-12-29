@@ -9,7 +9,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - Every text of the app has a French version, and the language button offers it. A French system starts in French. So do
   the notices of an old browser and an in-app browser, and the Linux packages' names and descriptions. The loading page's
-  message follows with ANTfrastructure's shared web scripts.
+  message and the cookie notice come in French from ANTfrastructure's shared web scripts.
 - The class names and the texts shared with OrchestrANT are French in ANThology. The legal pages stay German and English:
   a French visitor reads the English ones, as on the website.
 - ObservANT's `/ask` takes only `de` and `en`, so the camera's model gets no language with a French question.
