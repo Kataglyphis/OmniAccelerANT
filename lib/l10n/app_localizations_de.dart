@@ -699,7 +699,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cameraRecentDetectionsHelp =>
-      'War eine davon ein Fehlalarm? Markieren Sie sie, und die Kamera ignoriert diese Stelle ab jetzt.';
+      'War eine davon ein Fehlalarm? Markiere sie, und die Kamera ignoriert diese Stelle ab jetzt.';
 
   @override
   String get cameraWasFalseAlarm => 'Fehlalarm';
@@ -766,7 +766,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get webrtcPeerError =>
-      'Die Verbindung meldete einen Fehler. Ist die Kamera ein anderes Gerät, prüfen Sie, ob der WebRTC-UDP-Bereich es erreicht.';
+      'Die Verbindung meldete einen Fehler. Ist die Kamera ein anderes Gerät, prüfe, ob der WebRTC-UDP-Bereich es erreicht.';
 
   @override
   String get webrtcPeerNotStarted =>
@@ -774,7 +774,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get webrtcNoCamera =>
-      'Der Signalisierungsserver läuft, aber keine Kamera hat sich gemeldet. Starten Sie kataglyphis_observant auf dem Kamerarechner.';
+      'Der Signalisierungsserver läuft, aber keine Kamera hat sich gemeldet. Starte kataglyphis_observant auf dem Kamerarechner.';
 
   @override
   String get webrtcExchangingCandidates =>
@@ -1051,7 +1051,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String observantAddressPrompting(String address) {
-    return 'Chrome fragt, ob diese Website Geräte in Ihrem lokalen Netzwerk erreichen darf. Wählen Sie Zulassen, um $address zu lesen.';
+    return 'Chrome fragt, ob diese Website Geräte in deinem lokalen Netzwerk erreichen darf. Wähle Zulassen, um $address zu lesen.';
   }
 
   @override
@@ -1071,16 +1071,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get observantAddressNotUrl => 'Das ist keine Adresse.';
 
   @override
-  String get observantAddressScheme =>
-      'Beginnen Sie mit http:// oder https://.';
+  String get observantAddressScheme => 'Beginne mit http:// oder https://.';
 
   @override
   String get observantAddressNoHost =>
       'Die Adresse braucht einen Host, etwa catcam.local.';
 
   @override
-  String get observantAddressCredentials =>
-      'Lassen Sie Benutzer und Passwort weg.';
+  String get observantAddressCredentials => 'Lass Benutzer und Passwort weg.';
 
   @override
   String get observantAddressPath =>
@@ -1115,7 +1113,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String observantAddressUnreachable(String address, String origin) {
-    return '$address gab keine Antwort, die diese Seite lesen darf. Prüfen Sie die Adresse und ob ObservANT dort läuft. ObservANT antwortet einer anderen Seite nur, wenn deren Ursprung $origin in seiner read_origins-Liste steht.';
+    return '$address gab keine Antwort, die diese Seite lesen darf. Prüfe die Adresse und ob ObservANT dort läuft. ObservANT antwortet einer anderen Seite nur, wenn deren Ursprung $origin in seiner read_origins-Liste steht.';
   }
 
   @override
@@ -1869,7 +1867,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get appCheckForVersionsHint =>
-      'Fragt GitHub, wenn Sie diese Seite öffnen. GitHub sieht dabei Ihre IP-Adresse, wie bei jedem Seitenaufruf.';
+      'Fragt GitHub, wenn du diese Seite öffnest. GitHub sieht dabei deine IP-Adresse, wie bei jedem Seitenaufruf.';
 
   @override
   String get cameraPreparingModel =>
