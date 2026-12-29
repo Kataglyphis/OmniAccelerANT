@@ -6,7 +6,9 @@ import 'package:anthology/material_compatibility.dart';
 
 import 'dart:async';
 
+import 'package:anthology/Testing/real_fonts.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
@@ -62,6 +64,7 @@ class _FakeEngine implements TextEngine {
   Map<String, Object?>? agentOptions;
   StreamController<AgentEventItem>? agent;
   final List<TextOptions> asked = <TextOptions>[];
+  String? question;
 
   /// The endpoint each generate named, null for the loaded model.
   final List<TextEndpoint?> endpoints = <TextEndpoint?>[];
@@ -102,6 +105,7 @@ class _FakeEngine implements TextEngine {
     TextEndpoint? endpoint,
   }) {
     asked.add(options);
+    question = messages.last.content;
     endpoints.add(endpoint);
     running = StreamController<TextEvent>();
     return running!.stream;
@@ -363,17 +367,14 @@ void main() {
       final saved = const PlaygroundSettings.browser().copyWith(
         topK: 20,
         browserBackend: BrowserTextBackend.cpu,
-        browserModel: 'qwen3_0_6b',
+        browserModel: 'smollm2_135m_instruct_web',
       );
       final back = PlaygroundSettings.fromJson(saved.toJson());
       expect(
         (back.topP, back.topK, back.browserBackend, back.browserModel),
-        (0.9, 20, BrowserTextBackend.cpu, 'qwen3_0_6b'),
+        (0.9, 20, BrowserTextBackend.cpu, 'smollm2_135m_instruct_web'),
       );
-      expect(
-        const PlaygroundSettings.browser().browserModel,
-        'smollm2_135m_instruct_web',
-      );
+      expect(const PlaygroundSettings.browser().browserModel, 'qwen3_0_6b');
       expect(
         () => PlaygroundSettings.fromJson(<String, Object?>{
           'browserBackend': 'npu',
@@ -649,18 +650,18 @@ void main() {
     final model = BrowserTextModel(createEngine: () => engine);
     addTearDown(model.dispose);
     await model.ensurePlanned();
-    model.setModel('qwen3_0_6b');
+    model.setModel('smollm2_135m_instruct_web');
     await pumpEventQueue();
     final loading = model.load();
-    model.setModel('smollm2_135m_instruct_web');
+    model.setModel('qwen3_0_6b');
     engine.loading!.complete(TextEngineReply.fromReply(_reply()));
     await loading;
     expect(engine.models, <String?>[
+      'qwen3_0_6b',
       'smollm2_135m_instruct_web',
-      'qwen3_0_6b',
-      'qwen3_0_6b',
+      'smollm2_135m_instruct_web',
     ]);
-    expect((model.model, model.loaded), ('qwen3_0_6b', true));
+    expect((model.model, model.loaded), ('smollm2_135m_instruct_web', true));
   });
 
   test(
@@ -670,14 +671,17 @@ void main() {
       final model = BrowserTextModel(createEngine: () => engine);
       addTearDown(model.dispose);
       final first = model.ensurePlanned();
-      model.setModel('qwen3_0_6b');
-      engine.answers.last.complete(
+      model.setModel('smollm2_135m_instruct_web');
+      engine.answers.last.complete(TextEngineReply.fromReply(_reply()));
+      await pumpEventQueue();
+      engine.answers.first.complete(
         TextEngineReply.fromReply(_reply(name: 'qwen3_0_6b', bytes: 900000000)),
       );
-      await pumpEventQueue();
-      engine.answers.first.complete(TextEngineReply.fromReply(_reply()));
       await first;
-      expect((model.model, model.plan!.megabytes), ('qwen3_0_6b', 900));
+      expect(
+        (model.model, model.plan!.megabytes),
+        ('smollm2_135m_instruct_web', 141),
+      );
     },
   );
 
@@ -728,38 +732,33 @@ void main() {
     expect(engines.last.plans, <BrowserTextBackend>[BrowserTextBackend.cpu]);
   });
 
-  testWidgets(
-    'the page shows the English notice and the size, and fetches nothing before the click',
-    (tester) async {
-      final (_, engine) = await _open(tester);
-      expect(find.textContaining('answers in English only'), findsOneWidget);
-      expect(find.text('Load model (141 MB)'), findsOneWidget);
-      expect(find.textContaining('Runs on WebGPU.'), findsOneWidget);
-      expect(
-        tester.widget<TextField>(find.byType(TextField).first).enabled,
-        isFalse,
-      );
-      expect(find.text('Load the model first'), findsOneWidget);
-      expect(find.text('What is the capital of France?'), findsNothing);
-      expect(engine.plans.length, 1);
-      expect(engine.loads, isEmpty);
-      await tester.tap(find.text('Load model (141 MB)'));
-      await tester.pump();
-      expect(engine.loads, <BrowserTextBackend>[BrowserTextBackend.auto]);
-      expect(
-        find.text('Downloading and checking: 70 of 141 MB'),
-        findsOneWidget,
-      );
-      engine.loading!.complete(TextEngineReply.fromReply(_reply(gpu: false)));
-      await tester.pumpAndSettle();
-      expect(
-        find.text(
-          'Model loaded and checked by SHA-256; runs on CPU (WebAssembly)',
-        ),
-        findsOneWidget,
-      );
-    },
-  );
+  testWidgets('the page shows the size, and fetches nothing before the click', (
+    tester,
+  ) async {
+    final (_, engine) = await _open(tester);
+    expect(find.text('Load model (141 MB)'), findsOneWidget);
+    expect(find.textContaining('Runs on WebGPU.'), findsOneWidget);
+    expect(
+      tester.widget<TextField>(find.byType(TextField).first).enabled,
+      isFalse,
+    );
+    expect(find.text('Load the model first'), findsOneWidget);
+    expect(find.text('What is the capital of France?'), findsNothing);
+    expect(engine.plans.length, 1);
+    expect(engine.loads, isEmpty);
+    await tester.tap(find.text('Load model (141 MB)'));
+    await tester.pump();
+    expect(engine.loads, <BrowserTextBackend>[BrowserTextBackend.auto]);
+    expect(find.text('Downloading and checking: 70 of 141 MB'), findsOneWidget);
+    engine.loading!.complete(TextEngineReply.fromReply(_reply(gpu: false)));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Model loaded and checked by SHA-256; runs on CPU (WebAssembly)',
+      ),
+      findsOneWidget,
+    );
+  });
 
   testWidgets(
     'a quota too small for the model is named on the page (TP-W8.4)',
@@ -792,6 +791,7 @@ void main() {
       await tester.tap(find.text('What is the capital of France?'));
       await tester.pump();
       expect(engine.asked.single.temperature, 0.7);
+      expect(engine.question, 'What is the capital of France? /no_think');
       engine.running!.add(
         textEventOf(<String, Object?>{'done': false, 'text': 'The capital'})!,
       );
@@ -841,16 +841,55 @@ void main() {
     },
   );
 
-  testWidgets('the picker offers SmolLM2 first and plans Qwen3 once picked', (
-    tester,
-  ) async {
-    final (controller, engine) = await _open(tester);
-    expect(find.text('SmolLM2-135M'), findsOneWidget);
-    await tester.tap(find.text('Qwen3-0.6B'));
-    await tester.pumpAndSettle();
-    expect(controller.settings.browserModel, 'qwen3_0_6b');
-    expect(engine.models, <String?>['smollm2_135m_instruct_web', 'qwen3_0_6b']);
-    expect(find.textContaining('answers in English only'), findsNothing);
+  testWidgets(
+    'the picker offers Qwen3 first, as recommended, and plans SmolLM2 once picked',
+    (tester) async {
+      final (controller, engine) = await _open(tester);
+      expect(
+        tester
+            .widget<SegmentedButton<String>>(
+              find.byKey(const ValueKey<String>('browserModel')),
+            )
+            .segments
+            .map((segment) => (segment.value, segment.tooltip)),
+        <(String, String?)>[
+          ('qwen3_0_6b', 'Recommended'),
+          ('smollm2_135m_instruct_web', null),
+        ],
+      );
+      expect(controller.settings.browserModel, 'qwen3_0_6b');
+      expect(find.text('Recommended'), findsOneWidget);
+      expect(find.textContaining('answers in English only'), findsNothing);
+      await tester.tap(find.text('SmolLM2-135M'));
+      await tester.pumpAndSettle();
+      expect(controller.settings.browserModel, 'smollm2_135m_instruct_web');
+      expect(engine.models, <String?>[
+        'qwen3_0_6b',
+        'smollm2_135m_instruct_web',
+      ]);
+      expect(find.textContaining('answers in English only'), findsOneWidget);
+      expect(find.text('Recommended'), findsNothing);
+    },
+  );
+
+  testWidgets('a narrow phone shows both model names whole', (tester) async {
+    await tester.runAsync(loadAnthologyFonts);
+    tester.view.physicalSize = const Size(320, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await _open(tester);
+    for (final String name in <String>['Qwen3-0.6B', 'SmolLM2-135M']) {
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: find.text(name), matching: find.byType(RichText)),
+      );
+      expect(
+        paragraph.size.width,
+        greaterThanOrEqualTo(
+          paragraph.getMaxIntrinsicWidth(double.infinity).floor(),
+        ),
+        reason: name,
+      );
+    }
   });
 
   testWidgets(
@@ -863,7 +902,11 @@ void main() {
       final engine = _FakeEngine();
       final model = BrowserTextModel(createEngine: () => engine);
       final controller = AiPlaygroundController(client: _BrowserClient(model))
-        ..updateSettings(const PlaygroundSettings.browser());
+        ..updateSettings(
+          const PlaygroundSettings.browser().copyWith(
+            browserModel: 'smollm2_135m_instruct_web',
+          ),
+        );
       final agent = AgentModeController(
         actHost: NoAgentActs(),
         bridge: BrowserAgentBridge(model),

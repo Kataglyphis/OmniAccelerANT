@@ -49,6 +49,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
   Uint8List? _pending;
   DetectedImage? _shown;
   String? _engine;
+  String _model = '';
   String? _error;
   bool _busy = false;
 
@@ -66,6 +67,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
     String? error;
     DetectedImage? shown = _shown;
     String? engine = _engine;
+    String model = _model;
     try {
       final Uint8List? image = await source();
       if (image != null) {
@@ -75,6 +77,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
             ? detect(image)
             : detectImageNatively(image, device: _control.device));
         engine = found.engine;
+        model = found.model;
         shown = (
           image: image,
           found: overlayOf(found),
@@ -98,6 +101,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
       _error = error;
       _shown = shown;
       _engine = engine;
+      _model = model;
     });
   }
 
@@ -138,7 +142,12 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
         if (_engine case final String engine)
           Align(
             alignment: Alignment.centerLeft,
-            child: ExecutionProviderChip(engine: engine),
+            child: ExecutionProviderChip(
+              engine: engine,
+              words: _model.isEmpty
+                  ? l10n.aiSourceDevice
+                  : l10n.aiAgentLocal(detectorLabel(_model)),
+            ),
           ),
         DetailsTile(
           key: const Key('inference-details'),

@@ -595,8 +595,9 @@ void main() {
     addTearDown(browser.dispose);
     const web = PlaygroundSettings.browser();
     final qwen = web.copyWith(browserModel: 'qwen3_0_6b');
+    final smolWeb = web.copyWith(browserModel: 'smollm2_135m_instruct_web');
     expect(gap(web, browser: browser), AnswerGap.model);
-    expect(gap(web, browser: browser, agent: true), AnswerGap.tools);
+    expect(gap(smolWeb, browser: browser, agent: true), AnswerGap.tools);
     expect(gap(qwen, browser: browser, agent: true), AnswerGap.model);
     browser.state = BrowserModelState.loaded;
     expect(gap(qwen, browser: browser, agent: true), isNull);

@@ -71,5 +71,13 @@ Future<ImageDetection> detectImageNatively(
     engine: run.model.isEmpty
         ? '${run.backend} on ${run.executionProvider}'
         : '${run.backend} on ${run.executionProvider} · ${run.model}',
+    model: run.model,
   );
 }
+
+/// How people read the detector [file]; one the app does not know keeps its name without the ending.
+String detectorLabel(String file) =>
+    switch (file.replaceFirst(RegExp(r'\.onnx$'), '')) {
+      'deim_dfine_n_coco' => 'DEIM-D-FINE-N',
+      final String name => name,
+    };

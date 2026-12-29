@@ -1241,7 +1241,7 @@ abstract class AppLocalizations {
   /// Shown when ONNX Runtime GenAI is missing (kind library_unavailable).
   ///
   /// In en, this message translates to:
-  /// **'This build cannot run a model itself; use an endpoint.'**
+  /// **'This version cannot run a model itself; use a server.'**
   String get aiErrorLibrary;
 
   /// Shown when the tokenizer fails (kind tokenizer_failed).
@@ -1730,6 +1730,12 @@ abstract class AppLocalizations {
   /// **'{name} for the graphics card'**
   String aiModelOnGraphics(String name);
 
+  /// No description provided for @aiModelRecommended.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended'**
+  String get aiModelRecommended;
+
   /// No description provided for @aiModelComing.
   ///
   /// In en, this message translates to:
@@ -1783,6 +1789,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dictation'**
   String get aiModeDictation;
+
+  /// No description provided for @aiExampleFrance.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the capital of France?'**
+  String get aiExampleFrance;
+
+  /// No description provided for @aiExampleHaiku.
+  ///
+  /// In en, this message translates to:
+  /// **'Write a haiku about a cat watching the snow.'**
+  String get aiExampleHaiku;
+
+  /// No description provided for @aiExampleNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain in two sentences what a neural network is.'**
+  String get aiExampleNetwork;
+
+  /// No description provided for @aiAgentExampleCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Is the camera running?'**
+  String get aiAgentExampleCamera;
+
+  /// No description provided for @aiAgentExampleSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'What did the detector see last?'**
+  String get aiAgentExampleSeen;
 
   /// No description provided for @aiAgentLocal.
   ///

@@ -1,6 +1,7 @@
 import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
@@ -112,6 +113,12 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                     ButtonSegment<String>(
                       value: name,
                       label: Text(modelLabel(name)),
+                      icon: modelRecommended(name)
+                          ? const Icon(Icons.star, size: 16)
+                          : null,
+                      tooltip: modelRecommended(name)
+                          ? l10n.aiModelRecommended
+                          : null,
                     ),
                 ],
                 selected: <String>{widget.modelName},
@@ -122,6 +129,8 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
               )
             else
               Text(modelLabel(widget.modelName)),
+            if (widget.names.length > 1 && modelRecommended(widget.modelName))
+              const RecommendedMark(),
             if (modelNote(model.model, l10n) case final String note)
               Text(note, textAlign: TextAlign.center),
             if (plan != null && plan.lowMemory && !model.loaded)

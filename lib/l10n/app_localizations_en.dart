@@ -705,7 +705,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiErrorLibrary =>
-      'This build cannot run a model itself; use an endpoint.';
+      'This version cannot run a model itself; use a server.';
 
   @override
   String get aiErrorTokenizer =>
@@ -1034,6 +1034,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get aiModelRecommended => 'Recommended';
+
+  @override
   String get aiModelComing => 'The model is still loading';
 
   @override
@@ -1064,6 +1067,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiModeDictation => 'Dictation';
+
+  @override
+  String get aiExampleFrance => 'What is the capital of France?';
+
+  @override
+  String get aiExampleHaiku => 'Write a haiku about a cat watching the snow.';
+
+  @override
+  String get aiExampleNetwork =>
+      'Explain in two sentences what a neural network is.';
+
+  @override
+  String get aiAgentExampleCamera => 'Is the camera running?';
+
+  @override
+  String get aiAgentExampleSeen => 'What did the detector see last?';
 
   @override
   String aiAgentLocal(String name) {

@@ -4,6 +4,7 @@ import 'package:anthology/Widgets/Chat/chat_entry.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
@@ -146,7 +147,13 @@ class AiPlaygroundController extends ChangeNotifier {
       TextMessage(
         toolCalls: const <TextToolCall>[],
         role: 'user',
-        content: text,
+        // A server's model keeps the thinking its owner chose.
+        content: settings.kind == PlaygroundSourceKind.local
+            ? questionFor(
+                settings.answeringModel(browser: client.browser != null),
+                text,
+              )
+            : text,
       ),
     ];
     _messages

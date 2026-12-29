@@ -7,13 +7,13 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 /// Which ORT Web build runs the browser's text model: `auto` takes WebGPU only on a real adapter.
 enum BrowserTextBackend { auto, webgpu, cpu }
 
-/// The browser's default text model, which a site without a picker choice loads.
-const String defaultBrowserTextModel = 'smollm2_135m_instruct_web';
+/// The browser's text model until a person picks another.
+const String defaultBrowserTextModel = 'qwen3_0_6b';
 
 /// The browser's text models by their manifest name, the default first; `build-docs-site.sh` mirrors each.
 const List<String> browserTextModels = <String>[
   defaultBrowserTextModel,
-  'qwen3_0_6b',
+  'smollm2_135m_instruct_web',
 ];
 
 int _int(Map<String, Object?> json, String key) =>

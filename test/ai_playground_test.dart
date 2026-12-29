@@ -443,6 +443,51 @@ void main() {
     });
   });
 
+  for (final (who, settings, sent)
+      in const <(String, PlaygroundSettings, String)>[
+        (
+          'Qwen3 on this device answers without thinking first',
+          PlaygroundSettings(
+            kind: PlaygroundSourceKind.local,
+            modelDir: '/m/qwen3_0_6b-cpu',
+          ),
+          'Und von Italien? /no_think',
+        ),
+        (
+          'SmolLM2, which knows no such switch, gets the bare question',
+          PlaygroundSettings(
+            kind: PlaygroundSourceKind.local,
+            modelDir: '/m/smollm2_135m_instruct-cpu',
+          ),
+          'Und von Italien?',
+        ),
+        (
+          "a server's Qwen3 thinks as its owner set it",
+          PlaygroundSettings(
+            baseUrl: 'http://lan:11434',
+            model: 'qwen3_0_6b-cpu',
+          ),
+          'Und von Italien?',
+        ),
+      ]) {
+    test(who, () async {
+      final client = _FakeClient(local: true);
+      final controller = AiPlaygroundController(client: client)
+        ..updateSettings(settings);
+      addTearDown(controller.dispose);
+      controller.send('Hauptstadt von Frankreich?');
+      client.answer(<String>['Paris.']);
+      await pumpEventQueue();
+      controller.send('Und von Italien?');
+      expect(client.asked.last.map((m) => m.content), <String>[
+        'Hauptstadt von Frankreich?',
+        'Paris.',
+        sent,
+      ]);
+      expect(controller.messages[2].text, 'Und von Italien?');
+    });
+  }
+
   test('the figures carry the thinking count, and none is zero', () {
     const thought = TextEvent(
       toolCalls: <TextToolCall>[],

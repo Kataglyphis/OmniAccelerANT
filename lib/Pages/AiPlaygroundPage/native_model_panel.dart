@@ -1,6 +1,7 @@
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Widgets/stage_start.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -114,6 +115,10 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
       builder: (context, _) {
         final store = widget.store;
         final failure = store.failure;
+        final listed = offeredModels(
+          store.catalog.where(_listed),
+          (model) => model.name,
+        );
         return StageStart(
           title: widget.heading ? l10n.shared.aiModelsTitle : null,
           lines: <String>[l10n.aiModelsOnce],
@@ -132,16 +137,29 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
                 l10n.aiError(error),
                 icon: Icons.error_outline,
               ),
-            for (final model in store.catalog.where(_listed)) _row(model, l10n),
+            for (final model in listed)
+              _row(
+                model,
+                l10n,
+                // Of one there is nothing to choose; of two exports of the same model the first runs everywhere.
+                recommended:
+                    listed.length > 1 &&
+                    model == listed.first &&
+                    modelRecommended(model.name),
+              ),
           ],
         );
       },
     );
   }
 
-  Widget _row(TextModelEntry model, AppLocalizations l10n) {
+  Widget _row(
+    TextModelEntry model,
+    AppLocalizations l10n, {
+    required bool recommended,
+  }) {
     final store = widget.store;
-    final size = store.sizes[model.file];
+    final size = store.bytesOf(model);
     final dir = store.installed[model.file];
     final running = store.downloading == model.file;
     final label = modelLabel(model.name);
@@ -153,6 +171,7 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 6,
       children: <Widget>[
+        if (recommended) const RecommendedMark(),
         Row(
           spacing: 12,
           children: <Widget>[

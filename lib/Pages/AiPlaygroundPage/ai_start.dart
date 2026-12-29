@@ -3,12 +3,35 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/shared_words.dart';
 
-/// English, since the small models answer in English whatever the page's language.
-const List<String> chatExamplePrompts = <String>[
-  'What is the capital of France?',
-  'Write a haiku about a cat watching the snow.',
-  'Explain in two sentences what a neural network is.',
+/// Questions to try in the chat, in the page's language.
+List<String> chatExamplePrompts(AppLocalizations l10n) => <String>[
+  l10n.aiExampleFrance,
+  l10n.aiExampleHaiku,
+  l10n.aiExampleNetwork,
 ];
+
+/// Marks the model to take first.
+class RecommendedMark extends StatelessWidget {
+  const RecommendedMark({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 4,
+      children: <Widget>[
+        Icon(Icons.star, size: 16, color: theme.colorScheme.primary),
+        Text(
+          AppLocalizations.of(context)!.aiModelRecommended,
+          style: theme.textTheme.labelLarge?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
 /// Questions to start with; one tap sends one.
 class ExamplePrompts extends StatelessWidget {

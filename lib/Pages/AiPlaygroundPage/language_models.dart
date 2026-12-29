@@ -1,9 +1,10 @@
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
-/// What the app knows of the language models it offers, by the start of their names in OxidANT's `llm.lock` and on the site.
+/// What the app knows of the language models it offers, by the start of their names in OxidANT's `llm.lock` and on the
+/// site, in the order it offers them: the first is recommended, since it answers in the page's language.
 enum LanguageModel {
-  smolLm('smollm2_135m_instruct', 'SmolLM2-135M', callsTools: false),
-  qwen('qwen3_0_6b', 'Qwen3-0.6B', callsTools: true);
+  qwen('qwen3_0_6b', 'Qwen3-0.6B', callsTools: true),
+  smolLm('smollm2_135m_instruct', 'SmolLM2-135M', callsTools: false);
 
   const LanguageModel(this.prefix, this.label, {required this.callsTools});
 
@@ -18,6 +19,33 @@ enum LanguageModel {
   static LanguageModel? of(String name) =>
       values.where((model) => name.startsWith(model.prefix)).firstOrNull;
 }
+
+/// The downloads of `llm.lock` in bytes, by their SHA-256: a page that shows a size asks no server for it.
+const Map<String, int> modelArchiveBytes = <String, int>{
+  '3ac33417031e5fdd629f71d24d6ac1e75abb6fe9716191c7b680062bb2027d69': 320407584,
+  '74cd3ee7aa3c5293c613a8edeff2bb29476b27037e25de3d520acc5014129dc4': 526058748,
+  'b3853a1cd5c0af0d604fdae0b3d495a2f3d4ec7ab0653704b4e6b896d5a27f8f': 70149824,
+  'ea4d8b6816a7326d4f2147fc1f89edec2f548de9ddbfd41e21ff1534e87cc81a': 88879712,
+};
+
+/// [models] in the order of [LanguageModel], and one the app does not know last.
+List<T> offeredModels<T>(Iterable<T> models, String Function(T model) name) =>
+    <T>[
+      for (final LanguageModel? known in <LanguageModel?>[
+        ...LanguageModel.values,
+        null,
+      ])
+        ...models.where((T model) => LanguageModel.of(name(model)) == known),
+    ];
+
+/// [text] as the last question to [model]. Qwen3 thinks before it answers, which took half a minute and most of the
+/// answer's tokens; its own switch turns that off, as OxidANT's agent loop does.
+String questionFor(String model, String text) =>
+    LanguageModel.of(model) == LanguageModel.qwen ? '$text /no_think' : text;
+
+/// Whether the model [name] is the one to take first.
+bool modelRecommended(String name) =>
+    LanguageModel.of(name) == LanguageModel.values.first;
 
 /// How people read the model [name]; one the app does not know keeps its name.
 String modelLabel(String name) => LanguageModel.of(name)?.label ?? name;

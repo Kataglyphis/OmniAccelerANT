@@ -267,6 +267,11 @@ Owned elsewhere:
   a test and none acts without an approval. Blocked: Android's acts, whose Agent tab stays hidden until TP-W2.4 is proven on a device.
 - [ ] **TP-W6.9: the agent on the cards** (S, ★★). The hand run checks the agent and Qwen3's tool call since 2026-12-27. All
   four packages pass a rehearsal, on an RTX 2080 and an RX 9070 XT. Left: the receipts of the next release; Linux AMD waits for TP-W1.11.
+- [ ] **TP-W6.13: the agent on Qwen3-0.6B looks before it answers** (M, ★★★). On 2026-12-29 it called no tool in 17 of 17 questions
+  about the camera and the detections, in English, German and French, and made its answers up: "The camera is currently running"
+  with no camera. Two system prompts that demand a tool did not change that; one of 18 questions then reached a tool. Left: OxidANT's
+  loop forces a tool call in the first step (llguidance can), or the page says that nothing was looked up. Done when both sample
+  questions reach their tool in all three languages, in a test with the real model.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.

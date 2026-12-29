@@ -268,7 +268,9 @@ class AiPlaygroundView extends StatelessWidget {
               l10n.shared.aiAnswersFrom(answerSourceLabel(l10n, source)),
             ),
           ExamplePrompts(
-            prompts: agentMode ? agentExamplePrompts : chatExamplePrompts,
+            prompts: agentMode
+                ? agentExamplePrompts(l10n)
+                : chatExamplePrompts(l10n),
             onSend: agentMode
                 ? (text) => agent!.run(text, source, settings)
                 : controller.send,

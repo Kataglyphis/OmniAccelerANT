@@ -3,6 +3,7 @@
 library;
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:anthology/Testing/real_fonts.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
@@ -19,6 +20,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
@@ -46,13 +48,21 @@ const TextModelEntry _tiny = TextModelEntry(
   url: 'https://example.invalid/tiny.tar.xz',
 );
 
-/// The core's download surface: a catalog, what is unpacked, sizes and one download stream the test drives.
+/// The known downloads by SHA-256; `tiny`'s is not among them.
+const Map<String, int> _bytes = <String, int>{
+  'ab': 270000000,
+  '02': 270000000,
+  '03': 540000000,
+};
+
+/// The core's download surface: a catalog, what is unpacked and one download stream the test drives.
 class _Models extends Fake implements RustLibApi {
   List<TextModelEntry> catalog = const <TextModelEntry>[_smol];
   Map<String, String> installed = <String, String>{};
-  Map<String, int> sizes = <String, int>{'smollm2.tar.xz': 270000000};
+  int sizeRequests = 0;
   StreamController<TextModelEvent>? running;
   String? root;
+  String? requested;
   int cancels = 0;
 
   @override
@@ -68,9 +78,8 @@ class _Models extends Fake implements RustLibApi {
   Future<BigInt?> crateApiTextModelsTextModelSize({
     required TextModelEntry entry,
   }) async {
-    final size = sizes[entry.file];
-    if (size == null) throw AnyhowException('offline');
-    return BigInt.from(size);
+    sizeRequests++;
+    throw AnyhowException('offline');
   }
 
   @override
@@ -79,6 +88,7 @@ class _Models extends Fake implements RustLibApi {
     required String root,
   }) {
     this.root = root;
+    requested = entry.file;
     running = StreamController<TextModelEvent>();
     return running!.stream;
   }
@@ -206,7 +216,7 @@ void main() {
     api
       ..catalog = const <TextModelEntry>[_smol]
       ..installed = <String, String>{}
-      ..sizes = <String, int>{'smollm2.tar.xz': 270000000}
+      ..sizeRequests = 0
       ..running = null
       ..cancels = 0;
   });
@@ -220,6 +230,8 @@ void main() {
     PlaygroundSettingsStore? saved,
     AgentBridge? agent,
     Size size = const Size(1280, 2400),
+    Locale locale = const Locale('en'),
+    Map<String, int> archiveBytes = _bytes,
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -231,7 +243,10 @@ void main() {
     addTearDown(controller.dispose);
     if (settings != null) controller.updateSettings(settings);
     if (saved != null) unawaited(controller.restore());
-    final store = NativeModelStore(root: () async => '/support/models/llm');
+    final store = NativeModelStore(
+      root: () async => '/support/models/llm',
+      archiveBytes: archiveBytes,
+    );
     addTearDown(store.dispose);
     AgentModeController? agentMode;
     if (agent != null) {
@@ -251,6 +266,7 @@ void main() {
     }
     await tester.pumpWidget(
       MaterialApp(
+        locale: locale,
         builder: anthologyMaterialBuilder,
         localizationsDelegates: <LocalizationsDelegate<dynamic>>[
           AppLocalizations.delegate,
@@ -281,12 +297,7 @@ void main() {
   testWidgets(
     'a fresh install offers the model on this device, and a question only once it is there',
     (tester) async {
-      api
-        ..catalog = const <TextModelEntry>[_smolLm, _smolLmWeb]
-        ..sizes = <String, int>{
-          _smolLm.file: 270000000,
-          _smolLmWeb.file: 540000000,
-        };
+      api.catalog = const <TextModelEntry>[_smolLm, _smolLmWeb];
       final (controller, _) = await pumpView(tester, settings: null);
       expect(find.text('SmolLM2-135M: 270 MB'), findsOneWidget);
       expect(
@@ -314,6 +325,75 @@ void main() {
     },
   );
 
+  /// The catalog this version carries, as OxidANT reads it from its lock.
+  final locked = <TextModelEntry>[
+    for (final line in File(
+      'third_party/OxidANT/resources/models/llm.lock',
+    ).readAsLinesSync())
+      if (line.split(RegExp(r'\s+')) case [final sha256, final file, final url]
+          when sha256.length == 64)
+        TextModelEntry(
+          name: file.replaceFirst('.tar.xz', ''),
+          file: file,
+          sha256: sha256,
+          url: url,
+        ),
+  ];
+
+  test('every download of the lock has its size in the code, and no other', () {
+    expect(<String>{
+      for (final model in locked) model.sha256,
+    }, modelArchiveBytes.keys.toSet());
+  });
+
+  for (final (language, mark, qwen, smol)
+      in const <(String, String, String, String)>[
+        ('de', 'Empfohlen', 'Qwen3-0.6B: 320 MB', 'SmolLM2-135M: 70 MB'),
+        ('en', 'Recommended', 'Qwen3-0.6B: 320 MB', 'SmolLM2-135M: 70 MB'),
+        ('fr', 'Recommandé', 'Qwen3-0.6B : 320 Mo', 'SmolLM2-135M : 70 Mo'),
+      ]) {
+    testWidgets(
+      'a first start in $language recommends Qwen3 first, with its size and without a request',
+      (tester) async {
+        expect(
+          locked.first.name,
+          startsWith('smollm2'),
+          reason: 'the lock keeps its own order',
+        );
+        api.catalog = locked;
+        await pumpView(
+          tester,
+          settings: null,
+          locale: Locale(language),
+          archiveBytes: modelArchiveBytes,
+        );
+        final marked = find.text(mark);
+        expect(marked, findsOneWidget);
+        final double top = tester.getTopLeft(marked).dy;
+        final double first = tester.getTopLeft(find.text(qwen)).dy;
+        expect(first, greaterThan(top));
+        expect(tester.getTopLeft(find.text(smol)).dy, greaterThan(first));
+        expect(api.sizeRequests, 0);
+        final buttons = find.byIcon(Icons.download);
+        await tester.tap(buttons.first);
+        await tester.pump();
+        expect(
+          api.requested,
+          locked.singleWhere((model) => model.name == 'qwen3_0_6b-cpu').file,
+        );
+        expect(api.sizeRequests, 0);
+      },
+    );
+  }
+
+  testWidgets('a single model is not marked: there is nothing to choose', (
+    tester,
+  ) async {
+    api.catalog = const <TextModelEntry>[_qwen];
+    await pumpView(tester);
+    expect(find.text('Recommended'), findsNothing);
+  });
+
   testWidgets('a phone shows a failed download without scrolling', (
     tester,
   ) async {
@@ -339,9 +419,7 @@ void main() {
     );
   });
 
-  testWidgets('a phone shows the note and each sample question whole', (
-    tester,
-  ) async {
+  testWidgets('a phone shows the note of a model whole', (tester) async {
     await tester.runAsync(loadAnthologyFonts);
     api
       ..catalog = const <TextModelEntry>[_smolLm]
@@ -354,27 +432,69 @@ void main() {
       greaterThan(250),
       reason: 'beside the button there is room for two words',
     );
-    // Every width of a phone: a chip cut a question off at some of them only.
-    for (double width = 320; width <= 430; width += 5) {
-      tester.view.physicalSize = Size(width, 2400);
-      await tester.pumpAndSettle();
-      for (final String question in chatExamplePrompts) {
-        final paragraph = tester.renderObject<RenderParagraph>(
-          find.descendant(
-            of: find.text(question),
-            matching: find.byType(RichText),
-          ),
+  });
+
+  for (final Locale locale in AppLocalizations.supportedLocales) {
+    testWidgets(
+      'a phone in ${locale.languageCode} shows each sample question of its language whole',
+      (tester) async {
+        await tester.runAsync(loadAnthologyFonts);
+        api
+          ..catalog = const <TextModelEntry>[_qwen]
+          ..installed = <String, String>{_qwen.file: '/m/qwen3_0_6b-cpu'};
+        await pumpView(
+          tester,
+          size: const Size(390, 2400),
+          locale: locale,
+          agent: _Asked(),
         );
-        expect(
-          paragraph.size.height,
-          greaterThanOrEqualTo(
-            paragraph.getMinIntrinsicHeight(paragraph.size.width),
-          ),
-          reason: '"$question" is cut off at $width',
-        );
-        expect(paragraph.didExceedMaxLines, isFalse);
-        expect(paragraph.overflow == TextOverflow.fade, isFalse);
-      }
+        final AppLocalizations l10n = lookupAppLocalizations(locale);
+        for (final (mode, questions) in <(String, List<String>)>[
+          (l10n.aiModeChat, chatExamplePrompts(l10n)),
+          (l10n.aiModeAgent, agentExamplePrompts(l10n)),
+        ]) {
+          await tester.tap(find.text(mode));
+          // Every width of a phone: a chip cut a question off at some of them only.
+          for (double width = 320; width <= 430; width += 5) {
+            tester.view.physicalSize = Size(width, 2400);
+            await tester.pumpAndSettle();
+            for (final String question in questions) {
+              final paragraph = tester.renderObject<RenderParagraph>(
+                find.descendant(
+                  of: find.text(question),
+                  matching: find.byType(RichText),
+                ),
+              );
+              expect(
+                paragraph.size.height,
+                greaterThanOrEqualTo(
+                  paragraph.getMinIntrinsicHeight(paragraph.size.width),
+                ),
+                reason: '"$question" is cut off at $width',
+              );
+              expect(paragraph.didExceedMaxLines, isFalse);
+              expect(paragraph.overflow == TextOverflow.fade, isFalse);
+            }
+          }
+        }
+      },
+    );
+  }
+
+  test('no sample question stays in English on a German or French page', () {
+    List<String> questions(String language) {
+      final l10n = lookupAppLocalizations(Locale(language));
+      return <String>[
+        ...chatExamplePrompts(l10n),
+        ...agentExamplePrompts(l10n),
+      ];
+    }
+
+    final english = questions('en');
+    for (final String language in const <String>['de', 'fr']) {
+      final own = questions(language);
+      expect(own, hasLength(english.length));
+      expect(own.toSet().intersection(english.toSet()), isEmpty);
     }
   });
 
@@ -670,6 +790,7 @@ void main() {
       final store = NativeModelStore(
         root: () async =>
             api.catalog.isEmpty ? throw StateError('no place') : '/m',
+        archiveBytes: _bytes,
       );
       addTearDown(store.dispose);
       Future<void> show() => tester.pumpWidget(

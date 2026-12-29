@@ -235,6 +235,7 @@ class ImageDetection {
     required this.ms,
     this.endedMs,
     this.engine,
+    this.model = '',
   });
 
   factory ImageDetection.fromJson(Map<String, Object?> json) => ImageDetection(
@@ -268,6 +269,9 @@ class ImageDetection {
 
   /// The engine that ran the image, such as `ort on directml`; `null` where the build cannot name it.
   final String? engine;
+
+  /// The detector's file; empty where the build cannot name it.
+  final String model;
 
   /// The whole time for the image.
   double get totalMs => ms.values.fold(0, (a, b) => a + b);

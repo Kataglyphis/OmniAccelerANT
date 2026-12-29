@@ -5,6 +5,19 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-29 — the Assistant recommends a model that speaks your language
+
+- Qwen3-0.6B stands first in the list of models and is marked as recommended, on Linux, Windows and in the browser, where it
+  is the default now. SmolLM2 stood first and answers in English only. A saved choice stays.
+- Qwen3 answers the chat without thinking first. The thinking took most of the 256 tokens, so an answer came late and was
+  often cut off.
+- The questions to try in the chat and with the agent are in the page's language. They were English everywhere.
+- Opening the Assistant asks no server for the size of its models. The sizes stand in the app.
+- The chip on the photo page says *DEIM-D-FINE-N on this device*. It said `ort on cpu · deim_dfine_n_coco.onnx`, which is its
+  tooltip now.
+- The sentence about a version that cannot run a model itself says "server", as the settings do. The chat's tokens per
+  second have a decimal comma in German and French.
+
 ### 2026-12-29 — one box per animal, and plainer words in the Assistant
 
 - The example photo shows two boxes for its two cats, not five. OxidANT drops a box that overlaps a better one of its kind

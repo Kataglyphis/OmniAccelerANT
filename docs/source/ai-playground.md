@@ -29,7 +29,7 @@ Without a saved choice it is the model on this device where one runs. Elsewhere 
 | --- | --- | --- |
 | Endpoint | every platform | An OpenAI-compatible server by base URL, model and optional API key, such as OrchestrANT's `orchestrant-serve` |
 | Local model | Linux, Windows | A model from OxidANT's `llm.lock`, downloaded in the app ([below](#downloading-a-model)), run in the app's process on the chain's ONNX Runtime GenAI with the CPU, CUDA or DirectML provider |
-| Local model | web | ModelANT's SmolLM2-135M web export or Qwen3-0.6B in the browser's inference worker on ORT Web, WebGPU or CPU; SmolLM2 is the web's default ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
+| Local model | web | ModelANT's Qwen3-0.6B (the default) or SmolLM2-135M web export in the browser's inference worker on ORT Web, WebGPU or CPU ([browser-port.md § *Text AI*](browser-port.md#text-ai)) |
 
 Native builds go through OxidANT's `text_generate`, which streams each piece as it is decoded. The web build asks its
 inference worker, for both sources ([an endpoint in the browser](#an-endpoint-in-the-browser)). There a server that
@@ -46,7 +46,9 @@ GenAI never falls back.
 ## Downloading a model
 
 No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's
-`resources/models/llm.lock`, compiled into the core, with the size a HEAD request reports. It leaves out the `-web`
+`resources/models/llm.lock`, compiled into the core. Qwen3-0.6B comes first, marked as recommended. It also answers
+in German and French, and it can call tools. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
+server before a download. A test compares them with the lock. The list leaves out the `-web`
 export, the same model at a larger size, unless it is there already. It downloads one on click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
 [OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).
 
@@ -80,6 +82,8 @@ leaves a server's answer running.
 - The loop comes with the first answer: about 1.5 MB of compressed wasm, which a loaded browser model has fetched
   already. A visitor who only looks at the page does not pay for it.
 - An error is shown in the server's own words, small under the sentence of its kind.
+- Qwen3 on the device answers the chat without thinking first. Its thinking took most of the answer's 256 tokens. The app
+  adds the model's own switch `/no_think` to the question. A server's model thinks as its owner set it.
 - Thinking is not the answer. It stands one tap away under it. When a server's chat template opens the `<think>` block
   in the prompt, a stream has shown the text before a lone `</think>` and cannot take it back. The answer follows it.
 - A reply without a word is a failure, not an empty bubble. Its message says whether the model spent its budget

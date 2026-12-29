@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -12,15 +13,17 @@ Future<String> defaultModelRoot() async =>
 
 /// The models of OxidANT's `llm.lock` on this device: which are unpacked, their sizes, and the one download running.
 class NativeModelStore extends ChangeNotifier {
-  NativeModelStore({Future<String> Function()? root})
-    : _root = root ?? defaultModelRoot;
+  NativeModelStore({
+    Future<String> Function()? root,
+    this.archiveBytes = modelArchiveBytes,
+  }) : _root = root ?? defaultModelRoot;
 
   final Future<String> Function() _root;
+
+  /// The known downloads in bytes, by SHA-256.
+  final Map<String, int> archiveBytes;
   String? root;
   List<TextModelEntry> catalog = const <TextModelEntry>[];
-
-  /// Bytes by archive file, as the server announces them.
-  final Map<String, int> sizes = <String, int>{};
 
   /// Unpacked, checked directories by archive file.
   final Map<String, String> installed = <String, String>{};
@@ -39,7 +42,7 @@ class NativeModelStore extends ChangeNotifier {
   Future<void>? _loading;
   bool _disposed = false;
 
-  /// Reads the catalog and what is unpacked once; the sizes follow as the servers answer.
+  /// Reads the catalog and what is unpacked once, all of it on this device.
   Future<void> load() => _loading ??= _load();
 
   Future<void> _load() async {
@@ -57,17 +60,10 @@ class NativeModelStore extends ChangeNotifier {
       _loading = null;
     }
     _notify();
-    for (final model in catalog) {
-      try {
-        final size = await textModelSize(entry: model);
-        if (size != null) sizes[model.file] = size.toInt();
-      } on Object {
-        // Offline the size stays unknown; the download names the failure.
-        continue;
-      }
-      _notify();
-    }
   }
+
+  /// How much [model]'s download is; null for one the app does not know, whose server says it once the download runs.
+  int? bytesOf(TextModelEntry model) => archiveBytes[model.sha256];
 
   /// Fetches, checks and unpacks [model]; completes with its directory, or null after a failure this store keeps.
   Future<String?> download(TextModelEntry model) {
@@ -75,7 +71,7 @@ class NativeModelStore extends ChangeNotifier {
     if (downloading != null || at == null) return Future<String?>.value();
     downloading = model.file;
     bytes = 0;
-    total = sizes[model.file];
+    total = bytesOf(model);
     failure = null;
     error = null;
     _notify();

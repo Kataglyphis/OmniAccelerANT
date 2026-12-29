@@ -417,7 +417,7 @@
   "@aiErrorPagePart": {
     "description": "Shown in the browser when a file of the page itself does not arrive as a question is asked."
   },
-  "aiErrorLibrary": "This build cannot run a model itself; use an endpoint.",
+  "aiErrorLibrary": "This version cannot run a model itself; use a server.",
   "@aiErrorLibrary": {
     "description": "Shown when ONNX Runtime GenAI is missing (kind library_unavailable)."
   },
@@ -575,6 +575,7 @@
   "@aiModelSize": {"placeholders": {"name": {"type": "String"}, "megabytes": {"type": "int"}}},
   "aiModelOnGraphics": "{name} for the graphics card",
   "@aiModelOnGraphics": {"placeholders": {"name": {"type": "String"}}},
+  "aiModelRecommended": "Recommended",
   "aiModelComing": "The model is still loading",
   "aiModelFailedHash": "The download arrived damaged and was deleted. Try again.",
   "aiModelFailedNetwork": "The download did not work. Check the internet connection and try again.",
@@ -584,6 +585,11 @@
   "aiModeChat": "Chat",
   "aiModeAgent": "Agent",
   "aiModeDictation": "Dictation",
+  "aiExampleFrance": "What is the capital of France?",
+  "aiExampleHaiku": "Write a haiku about a cat watching the snow.",
+  "aiExampleNetwork": "Explain in two sentences what a neural network is.",
+  "aiAgentExampleCamera": "Is the camera running?",
+  "aiAgentExampleSeen": "What did the detector see last?",
   "aiAgentLocal": "{name} on this device",
   "@aiAgentLocal": {"placeholders": {"name": {"type": "String"}}},
   "aiAgentServer": "the server {address}",

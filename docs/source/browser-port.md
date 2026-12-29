@@ -5,8 +5,7 @@ equivalent of each function, and how local inference runs in a visitor's browser
 the steps in order are in [BACKLOG.md](../../BACKLOG.md) § *Open — browser/WebAssembly feature parity*.
 
 The app lives at `/app/` on this repo's docs site. It runs its AI on the visitor's device with the
-family's own ONNX Runtime Web builds: DEIM detection on the Photo page and SmolLM2 in the Assistant
-(since `cdd98ccf`).
+family's own ONNX Runtime Web builds: DEIM detection on the Photo page and Qwen3-0.6B or SmolLM2 in the Assistant.
 
 ## Inventory
 
@@ -17,7 +16,7 @@ family's own ONNX Runtime Web builds: DEIM detection on the Photo page and SmolL
 | ObservANT stream (WebRTC, status, visits, peers) | A stub | Works when ObservANT serves the page. The own camera is the page's origin; peers are other origins | Stays. A remote mode with an explicit camera address joins it | Medium: see [Remote modes](#remote-modes) |
 | Visit clips (`/arrival.mp4`) and "Not a cat" areas | A stub | Work against ObservANT | Stay remote functions | Low |
 | Camera settings | Only a "camera not reachable" hint | Work against ObservANT | Stay for remote cameras; the local mode keeps its own settings in browser storage | Low |
-| Text AI: the Assistant | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
+| Text AI: the Assistant | Linux and Windows: an endpoint or the chain GenAI. Android: an endpoint | *Local* runs Qwen3-0.6B or SmolLM2 in the inference worker on the hub's ORT Web generation loop, loaded on click; the endpoint stays an explicit remote choice | Done: see [Text AI](#text-ai) | High: WebGPU for text is unproven |
 | Text AI on ObservANT (`/ask`, `/summary`) | None | Works | Stays a remote mode | Low |
 | ESP32 device | Linux and Windows over Rust `serialport` | Web Serial in Chromium over HTTPS or localhost, a refusal elsewhere: see [The ESP32 over Web Serial](#the-esp32-over-web-serial) | Open: the link from a browser detection to the board | Medium: USB serial only in desktop Chromium |
 | Storage | Files | The Assistant uses `localStorage`; SQLite on IndexedDB holds only the About page's health-check row | Cache Storage or OPFS keyed by SHA-256, `navigator.storage.persist()`, size and cache state shown | Medium |
@@ -213,14 +212,14 @@ with the APK's own model and offers no device choice.
 
 ### Text AI
 
-The Assistant's *Local* source runs SmolLM2-135M-Instruct in the browser on the web build. It is the web's
-default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
+The Assistant's *Local* source runs Qwen3-0.6B or SmolLM2-135M-Instruct in the browser on the web build. It is the
+web's default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
 length and the backend sit under a collapsed *Advanced*.
 
-- A picker offers SmolLM2 (the default) and Qwen3-0.6B, and the agent only Qwen3-0.6B. The choice is saved; a load swaps
-  the session.
+- A picker offers Qwen3-0.6B (the default, marked as recommended) and SmolLM2, and the agent only Qwen3-0.6B. The choice
+  is saved; a load swaps the session.
 - The page plans on sight and loads on click: it shows the model's download size, the build it would run on,
-  SmolLM2's English-only notice, and English example prompts once it is loaded. Under 4 GB of
+  SmolLM2's English-only notice, and example prompts in the page's language once it is loaded. Under 4 GB of
   `navigator.deviceMemory`, or on iOS, it warns and still offers the load. After a refused plan *Try again* asks a
   fresh worker.
 - A conversation keeps its history; the template sees every turn. *New conversation* clears it, the stop button
@@ -232,7 +231,7 @@ length and the backend sit under a collapsed *Advanced*.
 - The agent mode runs OxidANT's loop in the worker (`agent`, `agentDecide`). Every act waits for Approve.
 - The CPU build runs the int8 `MatMulInteger` export; on a Pi 5 it decodes at about 12 tokens/s. On WebGPU that model
   has not run yet.
-- Qwen3-0.6B is the second text model, for tool calls. Its int4 `MatMulNBits` export runs on the CPU build: all 485
+- Qwen3-0.6B answers in the page's language and calls tools. Its int4 `MatMulNBits` export runs on the CPU build: all 485
   nodes on the CPU. On a Ryzen 9 9950X it decodes at 4 to 5 tokens/s; native GenAI does 64. Its Paris ids equal
   ModelANT's. The tool case's call is the same, but its ids part from native's at token 85 of 116. So the browser
   test checks the call (`get_weather` for Paris), never token ids. A `tools` list goes through the model's own
@@ -347,7 +346,7 @@ ObservANT serves the static host, so three things differ from the web build:
   that camera's status, visits and figures.
 - ObservANT's settings have no page.
 
-`?lang=en` or `?lang=de` before the `#` picks the starting language, for example `/app/?lang=en#/aiPlayground`.
+`?lang=en`, `?lang=de` or `?lang=fr` before the `#` picks the starting language, for example `/app/?lang=en#/aiPlayground`.
 Without it, the app starts in the browser's first language it offers, otherwise in its first one; the language
 menu changes it afterwards.
 `scripts/linux/web-app-screenshot.js <URL> images/web-app.png` takes the README's picture in the CI image. It sets

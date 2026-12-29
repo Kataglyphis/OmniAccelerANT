@@ -138,6 +138,7 @@ void main() {
     expect(found.ms.keys, ['decode', 'run']);
     expect(detector.devices.last, 'auto');
     expect(found.engine, 'ort on cpu · detector.onnx');
+    expect(found.model, 'detector.onnx');
   }, variant: desktop);
 
   testWidgets('the page names the engine that ran the picture', (tester) async {
@@ -149,13 +150,40 @@ void main() {
         height: 3,
         detections: <Detection>[],
         ms: <String, double>{},
+        engine: 'ort on cpu · deim_dfine_n_coco.onnx',
+        model: 'deim_dfine_n_coco.onnx',
+      ),
+    );
+    expect(find.textContaining('DEIM'), findsNothing);
+
+    await _choose(tester);
+    expect(find.text('DEIM-D-FINE-N on this device'), findsOneWidget);
+    expect(find.textContaining('ort on cpu'), findsNothing);
+    expect(
+      find.byTooltip('ort on cpu · deim_dfine_n_coco.onnx'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('a detector without a name leaves "this device"', (tester) async {
+    await _pumpNative(
+      tester,
+      files: _picking(_png),
+      detect: (_) async => const ImageDetection(
+        width: 2,
+        height: 3,
+        detections: <Detection>[],
+        ms: <String, double>{},
         engine: 'ort on cpu',
       ),
     );
-    expect(find.text('ort on cpu'), findsNothing);
-
     await _choose(tester);
-    expect(find.text('ort on cpu'), findsOneWidget);
+    expect(find.text('This device'), findsOneWidget);
+    expect(find.byTooltip('ort on cpu'), findsOneWidget);
+  });
+
+  test('a detector the app does not know keeps its file name', () {
+    expect(detectorLabel('yolo26n.onnx'), 'yolo26n');
   });
 
   testWidgets('a chosen picture shows its two cats and their boxes', (

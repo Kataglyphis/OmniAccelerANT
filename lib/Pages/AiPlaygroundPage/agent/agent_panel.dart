@@ -14,10 +14,10 @@ import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
-/// English, since the small models answer in English whatever the page's language; each asks for a tool.
-const List<String> agentExamplePrompts = <String>[
-  'Is the camera running?',
-  'What did the detector see last?',
+/// Questions to try with the agent, in the page's language; each asks for a tool.
+List<String> agentExamplePrompts(AppLocalizations l10n) => <String>[
+  l10n.aiAgentExampleCamera,
+  l10n.aiAgentExampleSeen,
 ];
 
 /// One agent run after another: the session the view shows, what it was asked and which model answers it.

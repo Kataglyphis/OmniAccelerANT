@@ -1044,6 +1044,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get aiModelRecommended => 'Empfohlen';
+
+  @override
   String get aiModelComing => 'Das Modell wird noch geladen';
 
   @override
@@ -1074,6 +1077,23 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiModeDictation => 'Diktat';
+
+  @override
+  String get aiExampleFrance => 'Was ist die Hauptstadt von Frankreich?';
+
+  @override
+  String get aiExampleHaiku =>
+      'Schreib ein Haiku über eine Katze, die dem Schnee zusieht.';
+
+  @override
+  String get aiExampleNetwork =>
+      'Erkläre in zwei Sätzen, was ein neuronales Netz ist.';
+
+  @override
+  String get aiAgentExampleCamera => 'Läuft die Kamera?';
+
+  @override
+  String get aiAgentExampleSeen => 'Was hat die Erkennung zuletzt gesehen?';
 
   @override
   String aiAgentLocal(String name) {
