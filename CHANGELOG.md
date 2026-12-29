@@ -12,6 +12,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   message and the cookie notice come in French from ANTfrastructure's shared web scripts.
 - The class names and the texts shared with OrchestrANT are French in ANThology. The legal pages stay German and English:
   a French visitor reads the English ones, as on the website.
+- The German cookie notice says "du" now, no longer "Sie".
 - ObservANT's `/ask` takes only `de` and `en`, so the camera's model gets no language with a French question.
 
 ### 2026-12-29 — shared texts, boxes, bars and the board's panel come from ANThology
