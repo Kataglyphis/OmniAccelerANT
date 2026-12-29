@@ -137,12 +137,14 @@ Branches, `[ci <lane>]` tokens and the release itself follow the
    Raise it with `version:` and `msix_config.msix_version` in `pubspec.yaml`, and write the CHANGELOG section.
    ANThology shares generic logic; app tests fake fetches. Native About retries errors on revisits. It follows the
    selected checker's saved opt-out. An older app offers the new version. Browser builds never ask.
-2. Commit with `[ci all]`, or try it with `gh workflow run release.yml --ref develop -f dry-run=true`. The run's summary
-   lists the release's files and checksums. A dry run does not show what only `main` does. Run the
+2. Build the release on `develop`: `gh workflow run release.yml --ref develop -f candidate=true`. It runs every lane, waits
+   for the [GPU receipts](gpu-packages.md#gpu-receipts) and keeps the finished files
+   ([how](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/release-build-once.md)). `-f dry-run=true` lists the files without the
+   GPU packages and keeps nothing. Neither shows what only `main` does. Run the
    Pester suites as if on `main`: `GITHUB_REF=refs/heads/main pwsh -c "Invoke-Pester scripts/windows/tests"`.
 3. The owner fast-forwards `main` to that commit
-   ([how](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md#merging-into-main)). `release.yml` runs
-   every lane again, waits for the [GPU receipts](gpu-packages.md#gpu-receipts) and publishes.
+   ([how](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md#merging-into-main)). `release.yml`
+   publishes the candidate's files in a few minutes. Without a green candidate of that commit it runs every lane first.
 
 | Platform | The app | ObservANT |
 | --- | --- | --- |

@@ -44,10 +44,10 @@ build to the release
 `.github/gpu-packages.json`: it names the packages and the check of each. `release.yml` holds `gpu-promote` in the
 `gpu-receipts` environment, where the owner is the required reviewer.
 
-1. Check out the release run's commit on each machine, with `gh auth login` done:
+1. Check out the release candidate's commit on each machine, with `gh auth login` done:
    `git checkout --detach <sha>; git submodule update --init --checkout third_party/ANTfrastructure third_party/OxidANT`.
 2. Check each package with
-   `python3 third_party/ANTfrastructure/shared/python/gpu_hand_run.py RUN VARIANT`. `RUN` is the release run's id. On
+   `python3 third_party/ANTfrastructure/shared/python/gpu_hand_run.py RUN VARIANT`. `RUN` is the candidate run's id. On
    Windows the program is `python`.
 
    | Machine | System | `VARIANT` |

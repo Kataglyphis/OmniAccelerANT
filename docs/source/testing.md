@@ -190,7 +190,7 @@ Windows and a Linux host are in
   [`branch-and-release-strategy.md`](../../third_party/ANTfrastructure/docs/branch-and-release-strategy.md).
   A push to `develop` runs Linux x64 alone, so a test that only another column runs is proved by
   asking for that lane: `[ci windows]`, `[ci arm64]`, `[ci android]`, `[ci web]` or `[ci all]` in
-  the commit message. `release.yml` runs every lane on each push to `main`
+  the commit message. `release.yml` runs every lane for a release
   (project-operations.md § *Release Hygiene*).
 
 ## Running them

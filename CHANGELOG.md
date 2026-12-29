@@ -10,6 +10,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The profiling page's chart, tiles, cards and colours and the heading over a group's pages are ANThology's now, with
   their tests, so OrchestrANT's Flet window draws the same ones. The pages look as before.
 
+### 2026-12-29 — a release is built once
+
+- `release.yml` with `candidate=true` builds a release on `develop` and keeps its files. `main` then publishes them for
+  exactly that commit and builds nothing again ([release steps](docs/source/project-operations.md#release-hygiene)).
+
 ### 2026-12-28 — capability-driven quality reports
 
 - The ANTfrastructure pin moves to `7e87d09b3` and the report caller selects `quality-report-mode: auto` for declared
