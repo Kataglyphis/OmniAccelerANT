@@ -274,6 +274,7 @@ void main() {
       ..add(_call('b', 'set_detection_threshold', '{bad'))
       ..add(_call('c', 'rm', '{}'))
       ..add(_call('d', 'stop_camera', ''))
+      ..add(_call('x', 'stop_camera', ''))
       ..add(
         const AgentEventItem(
           kind: AgentEventKind.toolResult,

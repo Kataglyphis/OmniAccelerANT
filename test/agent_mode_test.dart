@@ -141,6 +141,14 @@ class _NoChat implements TextClient {
   void cancel() {}
 }
 
+/// A chat that names a server, so the agent can ask it too.
+AiPlaygroundController _served() {
+  final playground = AiPlaygroundController(client: _NoChat())
+    ..updateSettings(const PlaygroundSettings(baseUrl: 'http://e', model: 'm'));
+  addTearDown(playground.dispose);
+  return playground;
+}
+
 Widget _app(Widget child) => MaterialApp(
   builder: anthologyMaterialBuilder,
   localizationsDelegates: <LocalizationsDelegate<dynamic>>[
@@ -296,6 +304,49 @@ void main() {
     ]);
     expect(session.ran, <String>['set_detection_threshold']);
     expect(seen.whereType<AgentApprovalNeeded>().single.callId, 'a1');
+  });
+
+  test('an act runs once: not on a second Approve, not after a Deny, not after the end', () async {
+    final bridge = _FakeBridge();
+    final host = _FakeHost();
+    final session = _session(bridge, host);
+    void call(String id) => bridge.events
+      ..add(
+        _item(
+          AgentEventKind.toolCall,
+          callId: id,
+          name: 'stop_camera',
+          arguments: '{}',
+          needsApproval: true,
+        ),
+      )
+      ..add(_item(AgentEventKind.approvalNeeded, callId: id));
+    call('twice');
+    call('denied');
+    call('late');
+    await pumpEventQueue();
+    await Future.wait(<Future<void>>[
+      session.approve('twice'),
+      session.approve('twice'),
+      session.deny('twice'),
+      session.deny('denied'),
+      session.approve('denied'),
+    ]);
+    await bridge.events.close();
+    await session.finished;
+    await session.approve('late');
+    expect(host.did, <String>['stop']);
+    expect(bridge.log, <String>[
+      'run',
+      'approve twice',
+      'deny denied',
+      'result twice true {"stopped":false}',
+    ]);
+    expect(
+      session.transcript.running,
+      isFalse,
+      reason: 'a loop that ends without a word is over',
+    );
   });
 
   test('each act, once approved, does what its name says', () async {
@@ -593,6 +644,87 @@ void main() {
       agent.clear();
       await tester.pump();
       expect(find.text('the start'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'the run goes on while the chat shows, and comes back whole with its question still open',
+    (tester) async {
+      final bridge = _FakeBridge();
+      final host = _FakeHost();
+      final agent = AgentModeController(
+        actHost: host,
+        bridge: bridge,
+        defaults: () => _options,
+      );
+      addTearDown(agent.dispose);
+      addTearDown(() => aiAgentShown.value = false);
+      Future<void> show(String mode) async {
+        await tester.tap(find.text(mode));
+        await tester.pump();
+        await tester.pump();
+        expect(tester.takeException(), isNull);
+      }
+
+      Finder said(String words) =>
+          find.textContaining(words, findRichText: true);
+      await tester.pumpWidget(
+        _app(AiPlaygroundView(controller: _served(), agent: agent)),
+      );
+      await show('Agent');
+      await tester.tap(find.text('Is the camera running?'));
+      bridge.events.add(_item(AgentEventKind.piece, text: 'It runs. '));
+      await tester.pump();
+      await tester.pump();
+      expect(said('It runs.'), findsOneWidget);
+
+      await show('Chat');
+      expect(said('It runs.'), findsNothing);
+      bridge.events
+        ..add(_item(AgentEventKind.piece, text: 'I stop it.'))
+        ..add(
+          _item(
+            AgentEventKind.toolCall,
+            callId: 'a',
+            name: 'stop_camera',
+            arguments: '{}',
+            needsApproval: true,
+          ),
+        )
+        ..add(_item(AgentEventKind.approvalNeeded, callId: 'a'));
+      await tester.pump();
+      await show('Agent');
+      expect(said('It runs. I stop it.'), findsOneWidget);
+      expect(find.text('Is the camera running?'), findsOneWidget);
+      await tester.ensureVisible(find.text('Approve'));
+      await tester.tap(find.text('Approve'));
+      await tester.pump();
+      expect(host.did, <String>['stop']);
+
+      await show('Chat');
+      await show('Agent');
+      expect(find.text('Approve'), findsNothing, reason: 'it is answered');
+      bridge.events
+        ..add(
+          AgentEventItem(
+            kind: AgentEventKind.toolResult,
+            callId: 'a',
+            needsApproval: false,
+            ok: true,
+            contentJson: '{"stopped":true}',
+          ),
+        )
+        ..add(_item(AgentEventKind.done, finish: 'stop'));
+      await tester.runAsync(bridge.events.close);
+      await tester.pump();
+      expect(agent.running, isFalse);
+      await show('Chat');
+      await show('Agent');
+      expect(said('It runs. I stop it.'), findsOneWidget);
+      expect(find.textContaining('"stopped": true'), findsOneWidget);
+      expect(find.text('Finished'), findsOneWidget);
+      expect(host.did, <String>['stop']);
+      expect(bridge.log.where((l) => l == 'run'), hasLength(1));
     },
   );
 

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:anthology/Widgets/Chat/agent_event.dart';
+import 'package:anthology/Widgets/Chat/agent_transcript.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
@@ -163,8 +164,12 @@ class BridgeAgentSession implements AgentSession {
   final AgentBridge bridge;
   final Map<String, AgentAct> _acts;
 
-  // Single-subscription: events before the view listens are buffered, not lost.
-  final StreamController<AgentEvent> _events = StreamController<AgentEvent>();
+  @override
+  final AgentTranscript transcript = AgentTranscript();
+
+  // Broadcast: only a caller without a view listens, and an unheard event must not pile up.
+  final StreamController<AgentEvent> _events =
+      StreamController<AgentEvent>.broadcast();
   late final StreamSubscription<AgentEventItem> _run;
 
   /// Act calls waiting for the user, by call id.
@@ -184,8 +189,13 @@ class BridgeAgentSession implements AgentSession {
   /// The tools this run offers beside OxidANT's read tools.
   List<String> get offered => _acts.keys.toList();
 
-  @override
+  /// Every event as it comes, for a caller that answers the run without a view.
   Stream<AgentEvent> get events => _events.stream;
+
+  void _add(AgentEvent event) {
+    transcript.apply(event);
+    _events.add(event);
+  }
 
   void _seen(AgentEventItem item) {
     final AgentEvent event;
@@ -202,26 +212,30 @@ class BridgeAgentSession implements AgentSession {
         answer.write(text);
       default:
     }
-    _events.add(event);
+    _add(event);
   }
 
   void _end() {
-    if (!_events.isClosed) unawaited(_events.close());
-    if (!_finished.isCompleted) _finished.complete();
+    if (_events.isClosed) return;
+    // A loop that ends without a word would leave its question open for good.
+    if (transcript.running) _add(const AgentDone(AgentFinish.cancelled));
+    _waiting.clear();
+    unawaited(_events.close());
+    _finished.complete();
   }
 
   void _broke(Object failure) {
     if (_events.isClosed) return;
-    _events.add(
-      AgentFailed(failureKind: 'bridge', message: failure.toString()),
-    );
+    _add(AgentFailed(failureKind: 'bridge', message: failure.toString()));
   }
 
   @override
   Future<void> approve(String callId) async {
     final call = _waiting.remove(callId);
-    bridge.approve(callId);
+    // A second tap, or one after the end, must not run the act again.
     if (call == null) return;
+    transcript.approve(callId);
+    bridge.approve(callId);
     final (ok, content) = await _act(call);
     bridge.toolResult(callId, ok: ok, content: content);
   }
@@ -253,7 +267,8 @@ class BridgeAgentSession implements AgentSession {
 
   @override
   Future<void> deny(String callId, {String? reason}) async {
-    _waiting.remove(callId);
+    if (_waiting.remove(callId) == null) return;
+    transcript.deny(callId);
     bridge.deny(callId, reason);
   }
 
