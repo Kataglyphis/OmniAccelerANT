@@ -3041,6 +3041,24 @@ abstract class AppLocalizations {
   /// **'Preparing the model. The first start on a graphics card can take several minutes.'**
   String get cameraPreparingModel;
 
+  /// Shown instead of the app when its Rust library does not load
+  ///
+  /// In en, this message translates to:
+  /// **'OmniAccelerANT cannot start: part of the program is missing or damaged.'**
+  String get startBroken;
+
+  /// No description provided for @startInstallAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please install the app again.'**
+  String get startInstallAgain;
+
+  /// No description provided for @startCopyDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy technical details'**
+  String get startCopyDetails;
+
   /// No description provided for @errorReport.
   ///
   /// In en, this message translates to:

@@ -30,11 +30,14 @@ import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/boot/agent_self_check.dart';
 import 'package:omni_accelerant/src/boot/onnx_self_check.dart';
+import 'package:omni_accelerant/src/boot/start_failure.dart';
 import 'package:omni_accelerant/src/boot/text_self_check.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
 import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
+import 'package:omni_accelerant/src/boot/whole_libraries_stub.dart'
+    if (dart.library.io) 'package:omni_accelerant/src/boot/whole_libraries_io.dart';
 import 'package:omni_accelerant/src/errors/error_file.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show checkOrtDevice;
@@ -160,12 +163,19 @@ Future<void> main([List<String> args = const <String>[]]) async {
   WidgetsFlutterBinding.ensureInitialized();
   final ErrorFile? errors = await openErrorFile();
   if (errors != null) noteErrors(errors);
-  // The timeout matters: without web/pkg/ frb's loader never completes, and the page would stay on its spinner.
-  await loadRustCore(
-    () => RustLib.init().timeout(const Duration(seconds: 20)),
-    // Firefox and Safari refuse the core's shared wasm memory without COOP/COEP, and the web streams without it.
-    optional: kIsWeb,
-  );
+  try {
+    requireWholeLibraries();
+    // The timeout matters: without web/pkg/ frb's loader never completes, and the page would stay on its spinner.
+    await loadRustCore(
+      () => RustLib.init().timeout(const Duration(seconds: 20)),
+      // Firefox and Safari refuse the core's shared wasm memory without COOP/COEP, and the web streams without it.
+      optional: kIsWeb,
+    );
+  } on Object catch (error, stack) {
+    errors?.add(error, stack);
+    runApp(StartFailure(details: startFailureDetails(error, stack)));
+    return;
+  }
   // Before the first frame, so the saved theme and language are the first ones drawn.
   final SavedSettingsController saved = await restoreSettings(
     appTextStore(savedSettingsName),

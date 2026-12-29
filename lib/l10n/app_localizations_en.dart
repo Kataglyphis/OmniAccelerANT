@@ -1871,6 +1871,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preparing the model. The first start on a graphics card can take several minutes.';
 
   @override
+  String get startBroken =>
+      'OmniAccelerANT cannot start: part of the program is missing or damaged.';
+
+  @override
+  String get startInstallAgain => 'Please install the app again.';
+
+  @override
+  String get startCopyDetails => 'Copy technical details';
+
+  @override
   String get errorReport => 'Error report';
 
   @override
