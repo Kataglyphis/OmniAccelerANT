@@ -1874,4 +1874,20 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get cameraPreparingModel =>
       'Das Modell wird vorbereitet. Der erste Start auf einer Grafikkarte kann einige Minuten dauern.';
+
+  @override
+  String get errorReport => 'Fehlerbericht';
+
+  @override
+  String get errorReportHint =>
+      'Geht etwas schief, notiert die App Uhrzeit, Version, System und die Stelle im Programm. Fragen, Antworten, Dateinamen und Schlüssel stehen nie darin. Der Bericht bleibt auf diesem Gerät.';
+
+  @override
+  String get errorReportEmpty => 'Bisher keine Fehler.';
+
+  @override
+  String get errorReportCopy => 'Kopieren';
+
+  @override
+  String get errorReportDelete => 'Löschen';
 }

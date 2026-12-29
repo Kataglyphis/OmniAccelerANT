@@ -35,6 +35,7 @@ import 'package:omni_accelerant/src/boot/url_options.dart';
 import 'package:omni_accelerant/src/boot/webcam_self_check.dart';
 import 'package:omni_accelerant/src/boot/self_check_exit_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/self_check_exit_io.dart';
+import 'package:omni_accelerant/src/errors/error_file.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show checkOrtDevice;
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
@@ -156,6 +157,9 @@ Future<void> main([List<String> args = const <String>[]]) async {
     );
     finishSelfCheck(message, code);
   }
+  WidgetsFlutterBinding.ensureInitialized();
+  final ErrorFile? errors = await openErrorFile();
+  if (errors != null) noteErrors(errors);
   // The timeout matters: without web/pkg/ frb's loader never completes, and the page would stay on its spinner.
   await loadRustCore(
     () => RustLib.init().timeout(const Duration(seconds: 20)),

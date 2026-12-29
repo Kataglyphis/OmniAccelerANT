@@ -864,5 +864,10 @@
   "@appNewVersion": {"placeholders": {"version": {"type": "String"}}},
   "appCheckForVersions": "Look for new versions",
   "appCheckForVersionsHint": "Asks GitHub when you open this page. GitHub then sees your IP address, as with any page you visit.",
-  "cameraPreparingModel": "Preparing the model. The first start on a graphics card can take several minutes."
+  "cameraPreparingModel": "Preparing the model. The first start on a graphics card can take several minutes.",
+  "errorReport": "Error report",
+  "errorReportHint": "When something goes wrong, the app notes the time, its version, the system and the place in the program. Questions, answers, file names and keys are never in it. The report stays on this device.",
+  "errorReportEmpty": "No errors so far.",
+  "errorReportCopy": "Copy",
+  "errorReportDelete": "Delete"
 }

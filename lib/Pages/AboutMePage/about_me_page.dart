@@ -12,6 +12,7 @@ import 'package:omni_accelerant/Pages/AboutMePage/version_section.dart';
 import 'package:omni_accelerant/src/boot/rust_core.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/src/db/sqlite3_storage.dart';
+import 'package:omni_accelerant/src/errors/error_file.dart';
 import 'package:omni_accelerant/src/rust/api/simple.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
 
@@ -36,7 +37,7 @@ class AboutMePage extends StatelessWidget {
       footer: footer,
       links: const <Widget>[BlogLink()],
       facts: <Widget>[
-        if (!kIsWeb) VersionSection(check: check),
+        if (!kIsWeb) VersionSection(check: check, errors: errorFile),
         SkillTable(
           aboutMeFile: user.aboutMeFileFor(Localizations.localeOf(context)),
           userSettings: user,

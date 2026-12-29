@@ -3040,6 +3040,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Preparing the model. The first start on a graphics card can take several minutes.'**
   String get cameraPreparingModel;
+
+  /// No description provided for @errorReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Error report'**
+  String get errorReport;
+
+  /// No description provided for @errorReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'When something goes wrong, the app notes the time, its version, the system and the place in the program. Questions, answers, file names and keys are never in it. The report stays on this device.'**
+  String get errorReportHint;
+
+  /// No description provided for @errorReportEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No errors so far.'**
+  String get errorReportEmpty;
+
+  /// No description provided for @errorReportCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get errorReportCopy;
+
+  /// No description provided for @errorReportDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get errorReportDelete;
 }
 
 class _AppLocalizationsDelegate

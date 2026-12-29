@@ -1,14 +1,19 @@
 import 'package:anthology/Url/browser_helper.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:omni_accelerant/Pages/AboutMePage/error_report.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/errors/error_file.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
 
-/// The app's version, a newer one with its download page, and the switch for the question to GitHub.
+/// The app's version, a newer one with its download page, the switch for the question to GitHub, and the noted errors.
 class VersionSection extends StatefulWidget {
-  const VersionSection({super.key, required this.check});
+  const VersionSection({super.key, required this.check, this.errors});
 
   final UpdateCheck check;
+
+  /// Null where the app notes none.
+  final ErrorFile? errors;
 
   @override
   State<VersionSection> createState() => _VersionSectionState();
@@ -68,6 +73,8 @@ class _VersionSectionState extends State<VersionSection> {
                 check.run();
               },
             ),
+            if (widget.errors case final ErrorFile file)
+              ErrorReportButton(file: file),
           ],
         );
       },
