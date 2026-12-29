@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/Widgets/Figures/figure_colors.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart' show kDebugMode, kIsWeb;
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
@@ -11,7 +12,6 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
     show AiPageFrame;
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/pipeline_section.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_colors.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_tiles.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/steps_section.dart';
@@ -265,7 +265,7 @@ class _ProfilingPageState extends State<ProfilingPage> {
   }) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ProfilingFormat format = ProfilingFormat(l10n.localeName);
-    final ProfilingColors colors = profilingColors(context);
+    final FigureColors colors = figureColors(context);
     // Flutter always says 60 Hz in a browser, which does not tell the rate.
     final double told = kIsWeb ? 0 : View.of(context).display.refreshRate;
     final double hertz = told > 1 ? told : 60;

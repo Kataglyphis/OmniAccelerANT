@@ -1,8 +1,10 @@
+import 'package:anthology/Widgets/Figures/figure_colors.dart';
+import 'package:anthology/Widgets/Figures/line_chart.dart';
+import 'package:anthology/Widgets/Figures/line_chart_painter.dart'
+    show TimedValue;
+import 'package:anthology/Widgets/Figures/titled_card.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_colors.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_section.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
@@ -27,9 +29,10 @@ class TimelineSections extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final ProfilingColors colors = profilingColors(context);
-    final List<(String, ProfilingChart)> charts = <(String, ProfilingChart)>[
+    final FigureColors colors = figureColors(context);
+    final List<(String, LineChart)> charts = <(String, LineChart)>[
       ?_chart(
+        l10n,
         l10n.profilingFrameChart,
         <(String, Color, List<TimedValue>)>[
           (
@@ -49,6 +52,7 @@ class TimelineSections extends StatelessWidget {
         cut: true,
       ),
       ?_chart(
+        l10n,
         l10n.profilingDetectionChart,
         <(String, Color, List<TimedValue>)>[
           (
@@ -60,7 +64,7 @@ class TimelineSections extends StatelessWidget {
         format.time,
         cut: true,
       ),
-      ?_chart(l10n.profilingLoad, <(String, Color, List<TimedValue>)>[
+      ?_chart(l10n, l10n.profilingLoad, <(String, Color, List<TimedValue>)>[
         (l10n.profilingLoadApp, colors.first, figures.loadOf((s) => s.appCpu)),
         (
           l10n.profilingLoadMachine,
@@ -69,7 +73,7 @@ class TimelineSections extends StatelessWidget {
         ),
         (l10n.profilingLoadCard, colors.third, figures.loadOf((s) => s.gpu)),
       ], format.percent),
-      ?_chart(l10n.profilingMemory, <(String, Color, List<TimedValue>)>[
+      ?_chart(l10n, l10n.profilingMemory, <(String, Color, List<TimedValue>)>[
         (
           l10n.profilingMemoryApp,
           colors.first,
@@ -86,9 +90,8 @@ class TimelineSections extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: <Widget>[
-        for (final (int i, (String title, ProfilingChart chart))
-            in charts.indexed)
-          ProfilingSection(
+        for (final (int i, (String title, LineChart chart)) in charts.indexed)
+          TitledCard(
             title: title,
             hint: i == 0 ? l10n.profilingChartsHint : null,
             child: chart,
@@ -98,7 +101,8 @@ class TimelineSections extends StatelessWidget {
   }
 
   /// A chart of the [lines] that were measured, with its title, or none when none was.
-  (String, ProfilingChart)? _chart(
+  (String, LineChart)? _chart(
+    AppLocalizations l10n,
     String title,
     List<(String, Color, List<TimedValue>)> lines,
     String Function(double value) words, {
@@ -115,10 +119,11 @@ class TimelineSections extends StatelessWidget {
         ? null
         : (
             title,
-            ProfilingChart(
+            LineChart(
               series: series,
               seconds: figures.seconds,
-              answers: figures.answers,
+              shaded: figures.answers,
+              shadedLabel: l10n.profilingAnswer,
               format: words,
               limit: limit,
               limitLabel: limitLabel,

@@ -1,6 +1,6 @@
+import 'package:anthology/Widgets/Figures/titled_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_section.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
@@ -28,7 +28,7 @@ class StepsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final double tableFrom = _tableFrom * textGrowth(context);
-    return ProfilingSection(
+    return TitledCard(
       title: l10n.profilingSteps,
       hint: l10n.profilingStepsHint,
       child: LayoutBuilder(

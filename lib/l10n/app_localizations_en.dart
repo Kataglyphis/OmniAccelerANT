@@ -1550,14 +1550,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'All charts cover the same seconds, from the start of the recording. Where several values share a point, it shows the highest.';
 
   @override
-  String get profilingPeak => 'Highest value';
-
-  @override
-  String profilingAt(String time) {
-    return 'At $time';
-  }
-
-  @override
   String get profilingAnswer => 'The language model answers';
 
   @override

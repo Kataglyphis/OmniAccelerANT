@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 
+import 'package:anthology/Widgets/Figures/line_chart_painter.dart'
+    show TimedValue;
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/profiling_stats.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
     show LoadSample, ThreadLoad;
-
-/// A value at a moment, in seconds since the recording began.
-typedef TimedValue = ({double at, double value});
 
 /// What a recording holds, sorted and counted once for all parts of the page.
 class ProfilingFigures {

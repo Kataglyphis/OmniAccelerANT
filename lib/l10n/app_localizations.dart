@@ -2544,18 +2544,6 @@ abstract class AppLocalizations {
   /// **'All charts cover the same seconds, from the start of the recording. Where several values share a point, it shows the highest.'**
   String get profilingChartsHint;
 
-  /// No description provided for @profilingPeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Highest value'**
-  String get profilingPeak;
-
-  /// No description provided for @profilingAt.
-  ///
-  /// In en, this message translates to:
-  /// **'At {time}'**
-  String profilingAt(String time);
-
   /// No description provided for @profilingAnswer.
   ///
   /// In en, this message translates to:

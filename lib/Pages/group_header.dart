@@ -1,10 +1,11 @@
+import 'package:anthology/Widgets/mode_header.dart' hide PageMode;
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
 /// The widest column of a group's heading and of its pages; only the live page's body is wider.
-const double groupColumnWidth = 900;
+const double groupColumnWidth = pageColumnWidth;
 
 /// One entry of a group's switch, such as Live or Chat: a page of its own, or one of the views of a shared page.
 mixin PageMode {
@@ -43,12 +44,6 @@ class GroupHeader<M extends PageMode> extends StatelessWidget {
 
   final Key switchKey;
 
-  /// From this window width on the switch has room for icons.
-  static const double _iconsFrom = 480;
-
-  /// Below this window width the switch gives up most of its padding, so that no word breaks at 320 px.
-  static const double _smallPhone = 350;
-
   void _open(BuildContext context, M next) {
     next.choose();
     // A page with several modes listens to the choice; only another page has to be opened.
@@ -57,43 +52,16 @@ class GroupHeader<M extends PageMode> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final double width = MediaQuery.sizeOf(context).width;
-    final bool icons = width >= _iconsFrom;
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 16,
-      runSpacing: 8,
-      children: <Widget>[
-        Semantics(
-          header: true,
-          child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
-        ),
-        if (offered.length > 1)
-          SegmentedButton<M>(
-            key: switchKey,
-            showSelectedIcon: false,
-            // Material's 12 px would break "Einstellungen" inside the word beside two other modes on a phone.
-            style: icons
-                ? null
-                : SegmentedButton.styleFrom(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: width < _smallPhone ? 3 : 8,
-                    ),
-                  ),
-            segments: <ButtonSegment<M>>[
-              for (final M one in offered)
-                ButtonSegment<M>(
-                  value: one,
-                  icon: icons ? Icon(one.icon) : null,
-                  label: Text(one.label(l10n)),
-                ),
-            ],
-            selected: <M>{mode},
-            onSelectionChanged: (Set<M> next) => _open(context, next.single),
-          ),
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
+    return ModeHeader<M>(
+      title: title,
+      switchKey: switchKey,
+      modes: <({M value, Widget icon, String label})>[
+        for (final M one in offered)
+          (value: one, icon: Icon(one.icon), label: one.label(l10n)),
       ],
+      mode: mode,
+      onSelected: (M next) => _open(context, next),
     );
   }
 }

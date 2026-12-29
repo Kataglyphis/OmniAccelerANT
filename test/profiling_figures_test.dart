@@ -1,3 +1,5 @@
+import 'package:anthology/Widgets/Figures/line_chart_painter.dart'
+    show TimedValue;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';

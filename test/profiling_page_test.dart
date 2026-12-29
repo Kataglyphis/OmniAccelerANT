@@ -5,11 +5,12 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' show FrameTiming, PointerDeviceKind;
 
+import 'package:anthology/Widgets/Figures/line_chart.dart';
+import 'package:anthology/Widgets/Figures/line_chart_painter.dart'
+    show TimedValue;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/profiling_chart.dart';
-import 'package:omni_accelerant/src/profiling/profiling_figures.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/profiling/trace_export.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart'
@@ -63,7 +64,7 @@ void main() {
       ),
       reason: 'what took the largest share comes first',
     );
-    expect(find.byType(ProfilingChart), findsNWidgets(2));
+    expect(find.byType(LineChart), findsNWidgets(2));
 
     recorder.addLoad(
       const <LoadSample>[
@@ -147,7 +148,7 @@ void main() {
     expect(find.text('Recording, 30 s'), findsOneWidget);
     expect(find.textContaining('are kept from the last 11 s'), findsOneWidget);
     final ChartSeries line = tester
-        .widget<ProfilingChart>(find.byType(ProfilingChart))
+        .widget<LineChart>(find.byType(LineChart))
         .series
         .single;
     expect(line.points.map((TimedValue point) => point.at), <double>[
@@ -310,7 +311,7 @@ void main() {
     addTearDown(tester.view.display.reset);
     await pumpProfilingPage(tester, recorder: recorder);
 
-    final Finder chart = find.byType(ProfilingChart).first;
+    final Finder chart = find.byType(LineChart).first;
     Finder told(String text) =>
         find.descendant(of: chart, matching: find.text(text));
     expect(told('Budget 8.3 ms at 120 Hz'), findsOneWidget);
@@ -356,7 +357,7 @@ void main() {
       greaterThan(300),
       reason: 'a figure shrinks before it wraps or is cut off',
     );
-    final Finder chart = find.byType(ProfilingChart).first;
+    final Finder chart = find.byType(LineChart).first;
     await tester.ensureVisible(chart);
     await tester.pump();
     Finder told(String text) =>
@@ -491,16 +492,16 @@ void main() {
     ];
     expect(tops, tops.toList()..sort());
 
-    final List<ProfilingChart> charts = tester
-        .widgetList<ProfilingChart>(find.byType(ProfilingChart))
+    final List<LineChart> charts = tester
+        .widgetList<LineChart>(find.byType(LineChart))
         .toList();
     expect(
-      charts.map((ProfilingChart chart) => (chart.seconds, chart.cut)),
+      charts.map((LineChart chart) => (chart.seconds, chart.cut)),
       <(double, bool)>[(10, true), (10, true), (10, false), (10, false)],
       reason: 'one axis for all, and only times are cut',
     );
-    for (final ProfilingChart chart in charts) {
-      expect(chart.answers, <(double, double)>[(0, 0.1), (1, 3)]);
+    for (final LineChart chart in charts) {
+      expect(chart.shaded, <(double, double)>[(0, 0.1), (1, 3)]);
     }
     expect(find.text('The language model answers'), findsNWidgets(4));
     expect(find.textContaining('(at most 2)'), findsNothing);

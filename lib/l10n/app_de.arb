@@ -413,8 +413,6 @@
   "profilingFirstToken": "Erstes Token, letzte Antwort",
   "profilingTokensPerSecond": "Tokens pro Sekunde, letzte Antwort",
   "profilingChartsHint": "Alle Verläufe zeigen dieselben Sekunden, vom Start der Aufzeichnung an. Fallen mehrere Werte auf einen Punkt, zeigt er den höchsten.",
-  "profilingPeak": "Höchster Wert",
-  "profilingAt": "Bei {time}",
   "profilingAnswer": "Das Sprachmodell antwortet",
   "profilingFrameChart": "Frame-Zeiten",
   "profilingDetectionChart": "Erkennung je Kamerabild",
