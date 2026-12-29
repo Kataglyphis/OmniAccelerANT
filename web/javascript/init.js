@@ -4,7 +4,7 @@
 		const language = navigator.language || 'en';
 		setMessage(language, 'message',
 			'Ich verwende ausschließlich technisch notwendige Cookies, um Dienstleistungen zu erbringen.\n'
-			+ 'Weitere Informationen finden Sie in der Cookie-Erklärung im unteren Teil der Website. Viel Spaß :)',
+			+ 'Weitere Informationen findest du in der Cookie-Erklärung im unteren Teil der Website. Viel Spaß :)',
 			'I only use technically necessary cookies to provide services.\n'
 			+ 'Further information can be found in the cookie statement at the bottom of the website. Have fun :)',
 			'Je n\'utilise que les cookies techniquement nécessaires au fonctionnement de ce service.\n'
