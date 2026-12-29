@@ -188,25 +188,50 @@ void main() {
     });
   }
 
-  for (final double width in const <double>[320, 360]) {
+  for (final (
+        double width,
+        String name,
+        Locale locale,
+        String heading,
+        List<String> modes,
+      )
+      in const <(double, String, Locale, String, List<String>)>[
+        (
+          320,
+          'German',
+          Locale('de'),
+          'Kamera',
+          <String>['Live', 'Foto', 'Einstellungen'],
+        ),
+        (
+          360,
+          'German',
+          Locale('de'),
+          'Kamera',
+          <String>['Live', 'Foto', 'Einstellungen'],
+        ),
+        (
+          320,
+          'French',
+          Locale('fr'),
+          'Caméra',
+          <String>['Direct', 'Photo', 'Réglages'],
+        ),
+      ]) {
     testWidgets(
-      'a German phone of ${width.toInt()} px keeps each of three camera modes on one line',
+      'a $name phone of ${width.toInt()} px keeps each of three camera modes on one line',
       (tester) async {
         final GoRouter router = await startApp(
           tester,
           AppTarget.web,
           size: Size(width, 800),
-          locale: const Locale('de'),
+          locale: locale,
         );
         for (final String address in _cameraModes[AppTarget.web]!.values) {
           router.go(address);
           await settleApp(tester, const Duration(milliseconds: 50));
-          expect(headingsOnScreen(tester), <String>['Kamera']);
-          expect(modesOffered(tester, 'cameraMode'), <String>[
-            'Live',
-            'Foto',
-            'Einstellungen',
-          ]);
+          expect(headingsOnScreen(tester), <String>[heading]);
+          expect(modesOffered(tester, 'cameraMode'), modes);
           expectWordsOnOneLine(tester, 'cameraMode');
           expect(tester.takeException(), isNull, reason: address);
         }

@@ -7,7 +7,9 @@ import 'package:anthology/constants.dart';
 import 'package:anthology/material_compatibility.dart';
 import 'package:anthology/user_settings.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/app_target.dart';
@@ -80,4 +82,28 @@ Future<void> pumpImagePage(
       ),
     ),
   );
+}
+
+/// The photo page [build] makes leads to the live camera.
+Future<void> expectCameraOpens(
+  WidgetTester tester,
+  Widget Function(AppAttributes appAttributes, Footer footer) build,
+) async {
+  final GoRouter router = GoRouter(
+    initialLocation: imageDetectionRoute,
+    routes: <RouteBase>[
+      for (final String path in <String>[imageDetectionRoute, streamRoute])
+        GoRoute(path: path, builder: (_, _) => const SizedBox.shrink()),
+    ],
+  );
+  addTearDown(router.dispose);
+  await pumpImagePage(
+    tester,
+    (AppAttributes appAttributes, Footer footer) => InheritedGoRouter(
+      goRouter: router,
+      child: build(appAttributes, footer),
+    ),
+  );
+  await tester.tap(find.byKey(const Key('detection-camera')));
+  expect(router.routeInformationProvider.value.uri.path, streamRoute);
 }

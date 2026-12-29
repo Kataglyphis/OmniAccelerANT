@@ -287,6 +287,7 @@ Type=Application
 Name=ObservANT
 Comment=Camera, cat detection boxes and a WebRTC stream for any browser on the network
 Comment[de]=Kamera, Katzenerkennung und ein Livebild für jeden Browser im Netz
+Comment[fr]=Caméra, détection de chats et image en direct pour tout navigateur du réseau
 Exec=$2
 Icon=$3
 Categories=AudioVideo;Video;

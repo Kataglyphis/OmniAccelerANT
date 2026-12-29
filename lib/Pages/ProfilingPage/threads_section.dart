@@ -1,7 +1,7 @@
 import 'package:anthology/Widgets/Figures/titled_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_format.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
+import 'package:anthology/Widgets/Figures/value_bars.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/profiling.dart' show ThreadLoad;
 

@@ -1,11 +1,12 @@
+import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
+import 'package:anthology/Widgets/Detection/detection_frame.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:anthology/material_compatibility.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
-import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -49,7 +50,7 @@ const _detection = ImageDetection(
 
 void main() {
   test('a detector answer becomes one overlay frame in its own pixels', () {
-    final frame = OverlayFrame.fromImageDetection(_detection);
+    final frame = overlayOf(_detection);
     expect(frame.source, const Size(640, 480));
     expect(frame.boxes.map((b) => (b.classId, b.label)), <(int, String)>[
       (15, 'cat'),
@@ -67,7 +68,7 @@ void main() {
       settings.remember(classes: <int>[15]);
       expect(settings.keeps(15, 0.6), isTrue);
       expect(settings.keeps(0, 0.9), isFalse);
-      final kept = OverlayFrame.fromImageDetection(_detection)
+      final kept = overlayOf(_detection)
           .where((b) => settings.keeps(b.classId, b.score));
       expect(kept.boxes.single.label, 'cat');
     },
@@ -97,9 +98,7 @@ void main() {
           child: DetectionFrame(
             aspectRatio: DetectionFrame.aspectOf(640, 480),
             picture: const ColoredBox(color: Colors.black),
-            overlay: DetectionOverlay(
-              frame: OverlayFrame.fromImageDetection(_detection),
-            ),
+            overlay: DetectionOverlay(frame: overlayOf(_detection)),
           ),
         ),
       ),
@@ -113,66 +112,24 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    OverlayBox box(String label, int classId) => OverlayBox(
-      rect: const Rect.fromLTWH(0, 0, 10, 10),
-      classId: classId,
-      label: label,
-      score: 0.9,
-    );
-    final frame = OverlayFrame(
-      source: const Size(640, 480),
-      boxes: <OverlayBox>[box('cat', 15), box('person', 0), box('person', 0)],
-    );
-    final live = ValueNotifier<OverlayFrame>(frame);
-    addTearDown(live.dispose);
-    await tester.pumpWidget(
-      _host(
-        SizedBox.square(
-          dimension: 200,
-          child: LiveDetectionOverlay(frame: live),
+    for (final (String language, String heard) in <(String, String)>[
+      ('en', '2 found: cat, person'),
+      ('de', '2 gefunden: Katze, Person'),
+      ('fr', '2 trouvés : chat, personne'),
+    ]) {
+      await tester.pumpWidget(
+        _host(
+          SizedBox.square(
+            dimension: 200,
+            child: DetectionOverlay(frame: overlayOf(_detection)),
+          ),
+          locale: Locale(language),
         ),
-      ),
-    );
-    expect(find.bySemanticsLabel('3 found: person ×2, cat'), findsOneWidget);
-
-    live.value = const OverlayFrame.empty(Size(640, 480));
-    await tester.pump();
-    expect(find.bySemanticsLabel('Nothing found'), findsOneWidget);
-
-    await tester.pumpWidget(
-      _host(
-        SizedBox.square(dimension: 200, child: DetectionOverlay(frame: frame)),
-        locale: const Locale('de'),
-      ),
-    );
-    expect(find.bySemanticsLabel('3 gefunden: person ×2, cat'), findsOneWidget);
-
-    // Without the app's strings, as in a bare host, the overlay still paints and stays silent.
-    await tester.pumpWidget(
-      Directionality(
-        textDirection: TextDirection.ltr,
-        child: DetectionOverlay(frame: frame),
-      ),
-    );
-    expect(find.byKey(const Key('detection-boxes')), findsOneWidget);
+      );
+      await tester.pump();
+      expect(find.bySemanticsLabel(heard), findsOneWidget, reason: language);
+    }
     semantics.dispose();
-  });
-
-  test('two names at one corner stand one under the other', () {
-    const Size tag = Size(60, 16), view = Size(200, 200);
-    const Rect box = Rect.fromLTRB(20, 40, 180, 190);
-    Rect place(Rect rect, List<Rect> taken) =>
-        DetectionOverlayPainter.placeTag(rect, tag, view, taken);
-    final Rect first = place(box, const <Rect>[]);
-    expect(first, const Rect.fromLTWH(20, 24, 60, 16), reason: 'on its edge');
-    final Rect second = place(box.shift(const Offset(4, 2)), <Rect>[first]);
-    expect(second.top, first.bottom);
-    expect(place(box, <Rect>[second, first]).top, second.bottom);
-    expect(
-      place(const Rect.fromLTRB(190, 0, 200, 50), const <Rect>[]),
-      const Rect.fromLTWH(140, 0, 60, 16),
-      reason: 'inside the picture',
-    );
   });
 
   testWidgets('one stats line for every source, in the page\'s language', (

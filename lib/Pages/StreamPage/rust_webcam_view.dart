@@ -9,9 +9,9 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
-import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
+import 'package:anthology/Widgets/Detection/detection_frame.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart';

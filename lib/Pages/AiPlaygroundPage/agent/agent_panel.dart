@@ -1,17 +1,18 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Widgets/Chat/agent_run_view.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -75,7 +76,7 @@ String agentSourceLabel(
     browserModelLabel(name),
   ),
   final String name => l10n.aiAgentLocal(name),
-  null => l10n.aiAgentEndpoint(settings.baseUrl, settings.model),
+  null => l10n.shared.aiAgentEndpoint(settings.baseUrl, settings.model),
 };
 
 /// One agent run after another: the session the view shows, what it was asked and which model answers it.
@@ -163,12 +164,12 @@ class AgentIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return AiStart(
-      title: l10n.aiAgentPrompt,
+    return StageStart(
+      title: l10n.shared.aiAgentPrompt,
       lines: <String>[
         controller.host.observantAvailable
-            ? '${l10n.aiAgentNote} ${l10n.aiAgentObservantNote}'
-            : l10n.aiAgentNote,
+            ? '${l10n.shared.aiAgentNote} ${l10n.aiAgentObservantNote}'
+            : l10n.shared.aiAgentNote,
       ],
     );
   }
@@ -236,7 +237,7 @@ class AgentPanel extends StatelessWidget {
               ),
               if (answered != null)
                 Text(
-                  l10n.aiAgentAnsweredBy(
+                  l10n.shared.aiAgentAnsweredBy(
                     agentSourceLabel(l10n, answered, settings),
                   ),
                   key: const ValueKey<String>('agentAnsweredBy'),

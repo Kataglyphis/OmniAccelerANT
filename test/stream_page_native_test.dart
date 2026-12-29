@@ -14,7 +14,7 @@ import 'package:omni_accelerant/Pages/StreamPage/plugin_pipeline_controller.dart
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/developer_demos.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';

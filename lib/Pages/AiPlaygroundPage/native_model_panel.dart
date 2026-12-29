@@ -1,8 +1,9 @@
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
 /// A failed download as a sentence, the core's English detail kept behind it; a new kind fails this switch.
@@ -15,7 +16,7 @@ String describeModelFailure(TextModelFailure failure, AppLocalizations l10n) {
     TextModelFailureKind.truncated => l10n.aiModelFailedNetwork(detail),
     TextModelFailureKind.archive => l10n.aiModelFailedArchive(detail),
     TextModelFailureKind.storage => l10n.aiModelFailedStorage(detail),
-    TextModelFailureKind.cancelled => l10n.aiModelFailedCancelled,
+    TextModelFailureKind.cancelled => l10n.shared.aiModelFailedCancelled,
     TextModelFailureKind.unsupported ||
     TextModelFailureKind.lock => l10n.aiModelFailedUnsupported(detail),
   };
@@ -73,9 +74,9 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
       builder: (context, _) {
         final store = widget.store;
         final failure = store.failure;
-        return AiStart(
-          title: widget.heading ? l10n.aiModelsTitle : null,
-          lines: <String>[l10n.aiModelsNote],
+        return StageStart(
+          title: widget.heading ? l10n.shared.aiModelsTitle : null,
+          lines: <String>[l10n.shared.aiModelsNote],
           children: <Widget>[
             for (final model in store.catalog) ..._row(model, l10n),
             if (failure != null || store.error != null)
@@ -102,29 +103,32 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
           Expanded(
             child: Text(
               size == null
-                  ? l10n.aiModelSizeUnknown(model.name)
+                  ? l10n.shared.aiModelSizeUnknown(model.name)
                   : l10n.aiModelSize(model.name, (size / 1000000).round()),
             ),
           ),
           if (running)
-            TextButton(onPressed: store.cancel, child: Text(l10n.aiModelCancel))
+            TextButton(
+              onPressed: store.cancel,
+              child: Text(l10n.shared.aiModelCancel),
+            )
           else if (dir == null)
             FilledButton.icon(
               onPressed: store.downloading == null
                   ? () => _download(model)
                   : null,
               icon: const Icon(Icons.download),
-              label: Text(l10n.aiModelDownload),
+              label: Text(l10n.shared.aiModelDownload),
             )
           else if (dir == widget.selected)
             Chip(
               avatar: const Icon(Icons.check, size: 18),
-              label: Text(l10n.aiModelInUse),
+              label: Text(l10n.shared.aiModelInUse),
             )
           else
             OutlinedButton(
               onPressed: () => widget.onUse(dir),
-              child: Text(l10n.aiModelUse),
+              child: Text(l10n.shared.aiModelUse),
             ),
         ],
       ),
@@ -133,7 +137,7 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
           value: (store.total ?? 0) > 0 ? store.bytes / store.total! : null,
         ),
         Text(
-          l10n.aiModelDownloading(
+          l10n.shared.aiModelDownloading(
             (store.bytes / 1000000).round(),
             store.total == null ? '?' : '${(store.total! / 1000000).round()}',
           ),

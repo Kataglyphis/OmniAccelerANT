@@ -107,10 +107,9 @@ The app and ObservANT run the detector on the NPU themselves, but no language mo
 Each failure kind has its sentence in `lib/Pages/AiPlaygroundPage/text_failure.dart`. The page shows it with
 the bridge's own message small under it. The switch
 is exhaustive, so a kind OxidANT adds fails the build until it has a case. To add one, put the
-`aiError…` key with its `@` entry in `lib/l10n/app_en.arb`, and the
-German string in `app_de.arb`. Run `flutter gen-l10n` in the image and commit the regenerated
-`lib/l10n/app_localizations*.dart`. Then add the case to the switch and to
-`test/text_failure_test.dart`.
+`aiError…` key into ANThology's three catalogues, since OrchestrANT shows the same sentence. A text of this app alone
+goes into `lib/l10n/app_en.arb`, `app_de.arb` and `app_fr.arb`. Run `flutter gen-l10n` in the image and commit the generated Dart.
+Then add the case to the switch and to `test/text_failure_test.dart`.
 
 ## Saved settings
 
