@@ -6,20 +6,27 @@
   <name>OmniAccelerANT</name>
   <summary>Detect objects in a camera picture and run AI models on your own computer</summary>
   <summary xml:lang="de">Objekte im Kamerabild erkennen und KI-Modelle auf dem eigenen Rechner ausführen</summary>
+  <summary xml:lang="fr">Détecter des objets à la caméra et exécuter des modèles d'IA sur son ordinateur</summary>
   <description>
     <p>OmniAccelerANT draws a labelled box around every person, animal and thing its detection model finds in your camera
       picture or in a photo. Everything runs on your own computer, and no picture leaves it.</p>
     <p xml:lang="de">OmniAccelerANT zeichnet einen beschrifteten Rahmen um alles, was sein Erkennungsmodell im Kamerabild oder
       in einem Foto findet. Alles läuft auf dem eigenen Rechner, und kein Bild verlässt ihn.</p>
+    <p xml:lang="fr">OmniAccelerANT dessine un cadre légendé autour de tout ce que son modèle de détection trouve dans l'image
+      de la caméra ou dans une photo. Tout tourne sur votre propre ordinateur, et aucune image ne le quitte.</p>
     <p>It also does:</p>
     <p xml:lang="de">Außerdem kann es:</p>
+    <p xml:lang="fr">Il sait aussi :</p>
     <ul>
       <li>Chat with a language model on this computer, or with any OpenAI-compatible server</li>
       <li xml:lang="de">Mit einem Sprachmodell auf diesem Rechner oder mit jedem OpenAI-kompatiblen Server chatten</li>
+      <li xml:lang="fr">Discuter avec un modèle de langage sur cet ordinateur ou avec tout serveur compatible OpenAI</li>
       <li>Turn a spoken clip into text</li>
       <li xml:lang="de">Eine Sprachaufnahme in Text umwandeln</li>
+      <li xml:lang="fr">Transformer un enregistrement vocal en texte</li>
       <li>Watch and set up an ObservANT camera or an ESP32 camera board</li>
       <li xml:lang="de">Eine ObservANT-Kamera oder ein ESP32-Kameraboard ansehen und einrichten</li>
+      <li xml:lang="fr">Regarder et configurer une caméra ObservANT ou une carte caméra ESP32</li>
     </ul>
   </description>
   <launchable type="desktop-id">@DESKTOP_ID@</launchable>
@@ -33,6 +40,7 @@
     <screenshot type="default">
       <caption>Two cats found in a photo</caption>
       <caption xml:lang="de">Zwei Katzen, in einem Foto gefunden</caption>
+      <caption xml:lang="fr">Deux chats trouvés dans une photo</caption>
       <image>https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png</image>
     </screenshot>
   </screenshots>

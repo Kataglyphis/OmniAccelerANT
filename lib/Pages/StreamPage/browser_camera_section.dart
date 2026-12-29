@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/camera_detection_view.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detector_backend_picker.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -99,7 +100,7 @@ class _BrowserCameraSectionState extends State<BrowserCameraSection> {
             video: widget.video,
           ),
           DetailsTile(
-            title: l10n.inferenceDetails,
+            title: l10n.shared.inferenceDetails,
             childrenPadding: const EdgeInsets.all(16),
             children: <Widget>[
               DetectorBackendPicker(value: _detector, onChanged: _choose),

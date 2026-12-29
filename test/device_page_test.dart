@@ -8,6 +8,7 @@ import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/constants.dart';
+import 'package:anthology/material_compatibility.dart';
 import 'package:anthology/user_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -64,7 +65,11 @@ Future<void> _pumpDevicePage(
   );
   await tester.pumpWidget(
     MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      builder: anthologyMaterialBuilder,
+      localizationsDelegates: const <LocalizationsDelegate<Object?>>[
+        AppLocalizations.delegate,
+        ...anthologyLocalizationsDelegates,
+      ],
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: DevicePage(

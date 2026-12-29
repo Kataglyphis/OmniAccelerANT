@@ -23,7 +23,7 @@ Set<String> _skills(String language) {
 }
 
 void main() {
-  for (final String language in <String>['de', 'en']) {
+  for (final String language in <String>['de', 'en', 'fr']) {
     test('every linked skill is in the $language profile', () {
       expect(
         kSkillRepositories.keys.toSet().difference(_skills(language)),

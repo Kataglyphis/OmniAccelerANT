@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Device/board_panel.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
@@ -124,6 +125,35 @@ class Esp32Controller extends ChangeNotifier {
   }
 
   bool get canRequestPort => available && _api.canRequestPort;
+
+  /// What the panel shows of all this.
+  BoardState get board => BoardState(
+    ports: <BoardPort>[
+      for (final Esp32Device device in devices)
+        BoardPort(
+          path: device.path,
+          product: device.product,
+          manufacturer: device.manufacturer,
+          serialNumber: device.serialNumber,
+          espressif: device.espressif,
+        ),
+    ],
+    chosen: selectedPath,
+    busy: loading,
+    connected: connected,
+    error: error,
+    firmware: firmware,
+    mac: mac,
+    uptimeMs: uptimeMs,
+    freeHeap: freeHeap,
+    temperatureCentiC: temperatureCentiC,
+    buttonDown: buttonDown,
+    detections: detectionCount,
+    camera: cameraSeen
+        ? (hits: cameraDetections, permille: cameraScorePermille)
+        : null,
+    pong: lastPong,
+  );
 
   /// Web Serial: the browser's chooser, then the list again with the granted port.
   Future<void> addPort() async {

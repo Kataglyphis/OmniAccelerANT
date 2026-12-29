@@ -189,30 +189,45 @@ void main() {
     );
   }
 
-  testWidgets(
-    'a German phone-sized window keeps each of three assistant modes on one line',
-    (tester) async {
-      final GoRouter router = await startApp(
-        tester,
-        AppTarget.desktop,
-        size: const Size(360, 800),
-        at: '/aiPlayground',
-        locale: const Locale('de'),
-      );
-      for (final String address in <String>['/aiPlayground', '/speechToText']) {
-        router.go(address);
-        await settleApp(tester, const Duration(milliseconds: 50));
-        expect(headingsOnScreen(tester), <String>['Assistent']);
-        expect(modesOffered(tester, 'aiMode'), <String>[
-          'Chat',
-          'Agent',
-          'Diktat',
-        ]);
-        expectWordsOnOneLine(tester, 'aiMode');
-        expect(tester.takeException(), isNull, reason: address);
-      }
-      await stopApp(tester);
-    },
-    variant: linux,
-  );
+  for (final (String name, Locale locale, String heading, List<String> modes)
+      in const <(String, Locale, String, List<String>)>[
+        (
+          'German',
+          Locale('de'),
+          'Assistent',
+          <String>['Chat', 'Agent', 'Diktat'],
+        ),
+        (
+          'French',
+          Locale('fr'),
+          'Assistant',
+          <String>['Discussion', 'Agent', 'Dictée'],
+        ),
+      ]) {
+    testWidgets(
+      'a $name phone-sized window keeps each of three assistant modes on one line',
+      (tester) async {
+        final GoRouter router = await startApp(
+          tester,
+          AppTarget.desktop,
+          size: const Size(360, 800),
+          at: '/aiPlayground',
+          locale: locale,
+        );
+        for (final String address in <String>[
+          '/aiPlayground',
+          '/speechToText',
+        ]) {
+          router.go(address);
+          await settleApp(tester, const Duration(milliseconds: 50));
+          expect(headingsOnScreen(tester), <String>[heading]);
+          expect(modesOffered(tester, 'aiMode'), modes);
+          expectWordsOnOneLine(tester, 'aiMode');
+          expect(tester.takeException(), isNull, reason: address);
+        }
+        await stopApp(tester);
+      },
+      variant: linux,
+    );
+  }
 }

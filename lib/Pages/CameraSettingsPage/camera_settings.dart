@@ -1,8 +1,10 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Detection/class_names.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/class_labels.dart';
 import 'package:omni_accelerant/Pages/CameraSettingsPage/device_chooser.dart';
 import 'package:omni_accelerant/Pages/StreamPage/detection_status.dart'
@@ -715,7 +717,7 @@ class _ClassesEditor extends StatelessWidget {
             children: [
               for (final c in classes)
                 InputChip(
-                  label: Text(classLabel(c, language)),
+                  label: Text(className(c, language)),
                   onDeleted: !locked && classes.length > 1
                       ? () => onChanged([
                           for (final other in classes)
@@ -735,7 +737,7 @@ class _ClassesEditor extends StatelessWidget {
                 for (final c in addable)
                   DropdownMenuEntry<String>(
                     value: c,
-                    label: classLabel(c, language),
+                    label: className(c, language),
                   ),
               ],
               onSelected: (c) {
@@ -840,11 +842,11 @@ class _InfoTable extends StatelessWidget {
       if (info.problem case final problem?) (l10n.cameraProblem, problem),
       (l10n.cameraDevice, info.camera),
       if (info.width != null && info.height != null)
-        (l10n.cameraResolution, '${info.width} × ${info.height}'),
+        (l10n.shared.cameraResolution, '${info.width} × ${info.height}'),
       if (info.fps case final fps? when fps > 0)
-        (l10n.cameraFrameRate, '$fps fps'),
+        (l10n.shared.cameraFrameRate, '$fps fps'),
       (
-        l10n.cameraDetection,
+        l10n.shared.cameraDetection,
         info.engine ?? (info.inference ? l10n.cameraOn : l10n.cameraOff),
       ),
       (

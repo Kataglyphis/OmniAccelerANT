@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/operators_section.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_tiles.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/threads_section.dart';
-import 'package:omni_accelerant/Pages/ProfilingPage/value_bars.dart';
+import 'package:anthology/Widgets/Figures/value_bars.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';

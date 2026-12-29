@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:typed_data';
 
+import 'package:anthology/Widgets/Detection/detection_stage.dart';
 import 'package:anthology/Media/Files/file_actions.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/app_attributes.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
@@ -15,6 +17,7 @@ import 'package:omni_accelerant/Pages/ImageDetectionPage/image_drop_stub.dart'
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
 import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/inference_backend_stub.dart'
     if (dart.library.js_interop) 'package:omni_accelerant/src/inference/inference_backend_web.dart';
@@ -141,7 +144,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
       _pending = null;
       // A refused detection keeps the last picture and its boxes.
       if (found != null) {
-        _shown = (image: bytes, found: found, line: _line(found));
+        _shown = (image: bytes, found: overlayOf(found), line: _line(found));
       }
     });
   }
@@ -149,7 +152,7 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
   String _line(ImageDetection found) {
     final l10n = AppLocalizations.of(context)!;
     return found.detections.isEmpty
-        ? l10n.imageDetectionNothing(startScore())
+        ? l10n.shared.imageDetectionNothing(startScore())
         : l10n.imageDetectionSummary(
             found.detections.length,
             detectionTime(found.totalMs, l10n),
@@ -184,16 +187,17 @@ class _ImageDetectionPageState extends State<ImageDetectionPage> {
           pickLabel: probe == null
               ? l10n.inferencePlanning
               : _busy
-              ? l10n.imageDetectionDetecting
-              : l10n.imageDetectionPick,
+              ? l10n.shared.imageDetectionDetecting
+              : l10n.shared.imageDetectionPick,
           onPick: ready ? _pick : null,
           onExample: ready ? _example : null,
+          onCamera: () => context.go(streamRoute),
           pending: _pending,
           shown: _shown,
         ),
         DetailsTile(
           key: const Key('inference-details'),
-          title: l10n.inferenceDetails,
+          title: l10n.shared.inferenceDetails,
           childrenPadding: const EdgeInsets.all(16),
           children: <Widget>[
             DetectorBackendPicker(

@@ -1,10 +1,4 @@
-import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
-
-/// How much larger than usual the reader's text is. Room for text grows by it: [TextScaler.scale] is made for font
-/// sizes, and Android hardly enlarges large ones.
-double textGrowth(BuildContext context) =>
-    MediaQuery.textScalerOf(context).scale(14) / 14;
 
 /// Words the page's figures in the app's language.
 class ProfilingFormat {

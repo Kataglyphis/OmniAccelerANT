@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
@@ -19,6 +20,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
@@ -184,7 +186,7 @@ class AiPlaygroundView extends StatelessWidget {
         final browserPanel = browser != null && (inBrowser || agentMode);
         // The chosen source answers only once its model is there.
         final String? closed = noModel
-            ? l10n.aiModelNone
+            ? l10n.shared.aiModelNone
             : inBrowser && !browser.loaded
             ? l10n.aiBrowserLoadFirst
             : null;
@@ -220,8 +222,8 @@ class AiPlaygroundView extends StatelessWidget {
             ?model,
             if (closed == null) ...<Widget>[
               if (agentMode || model == null)
-                AiStartNote(
-                  l10n.aiAnswersFrom(
+                StageStartNote(
+                  l10n.shared.aiAnswersFrom(
                     agentSourceLabel(l10n, source, controller.settings),
                   ),
                 ),
@@ -282,11 +284,11 @@ class AiPlaygroundView extends StatelessWidget {
                 child: TextButton.icon(
                   onPressed: agentMode ? agent!.clear : controller.clear,
                   icon: const Icon(Icons.restart_alt),
-                  label: Text(l10n.aiClear),
+                  label: Text(l10n.shared.aiClear),
                 ),
               ),
             DetailsTile(
-              title: l10n.aiSettings,
+              title: l10n.shared.aiSettings,
               children: <Widget>[
                 // Before the first message the model stands in the conversation's place.
                 if (started && model != null)
@@ -368,7 +370,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
             providers: providers ?? ExecutionProviders.instance,
             offered: (p) => p.textProviders,
             value: s.provider,
-            label: l10n.aiProvider,
+            label: l10n.shared.aiProvider,
             probeTooltip: l10n.epProbe,
             probeOnShow: true,
             onChanged: (v) => _set(controller.settings.copyWith(provider: v)),
@@ -377,13 +379,17 @@ class PlaygroundSettingsForm extends StatelessWidget {
       ),
     ] else if (!inBrowser) ...<Widget>[
       _field(
-        l10n.aiBaseUrl,
+        l10n.shared.aiBaseUrl,
         s.baseUrl,
         (v) => _set(s.copyWith(baseUrl: v.trim())),
       ),
-      _field(l10n.aiModel, s.model, (v) => _set(s.copyWith(model: v.trim()))),
       _field(
-        l10n.aiApiKey,
+        l10n.shared.aiModel,
+        s.model,
+        (v) => _set(s.copyWith(model: v.trim())),
+      ),
+      _field(
+        l10n.shared.aiApiKey,
         s.apiKey,
         (v) => _set(s.copyWith(apiKey: v)),
         secret: true,
@@ -397,15 +403,15 @@ class PlaygroundSettingsForm extends StatelessWidget {
     PlaygroundSettings s,
     bool inBrowser,
   ) => DetailsTile(
-    title: l10n.aiAdvanced,
+    title: l10n.shared.aiAdvanced,
     children: <Widget>[
       _field(
-        l10n.aiMaxTokens,
+        l10n.shared.aiMaxTokens,
         '${s.maxNewTokens}',
         (v) =>
             _set(s.copyWith(maxNewTokens: int.tryParse(v) ?? s.maxNewTokens)),
       ),
-      Text('${l10n.aiTemperature}: ${s.temperature.toStringAsFixed(2)}'),
+      Text('${l10n.shared.aiTemperature}: ${s.temperature.toStringAsFixed(2)}'),
       Slider(
         value: s.temperature,
         max: 1.5,
@@ -413,7 +419,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
         onChanged: (v) => _set(s.copyWith(temperature: v)),
       ),
       _field(
-        l10n.aiTopK,
+        l10n.shared.aiTopK,
         '${s.topK}',
         (v) => _set(s.copyWith(topK: _topK(v.trim()) ?? s.topK)),
       ),
@@ -425,7 +431,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
         onChanged: (v) => _set(s.copyWith(topP: v)),
       ),
       _field(
-        l10n.aiSeed,
+        l10n.shared.aiSeed,
         s.seed?.toString() ?? '',
         (v) => _set(
           v.trim().isEmpty
@@ -473,11 +479,11 @@ class PlaygroundSettingsForm extends StatelessWidget {
             segments: <ButtonSegment<PlaygroundSourceKind>>[
               ButtonSegment(
                 value: PlaygroundSourceKind.endpoint,
-                label: Text(l10n.aiSourceEndpoint),
+                label: Text(l10n.shared.aiSourceEndpoint),
               ),
               ButtonSegment(
                 value: PlaygroundSourceKind.local,
-                label: Text(l10n.aiSourceLocal),
+                label: Text(l10n.shared.aiSourceLocal),
                 enabled: local,
               ),
             ],
@@ -491,19 +497,19 @@ class PlaygroundSettingsForm extends StatelessWidget {
             ),
           ..._sourceFields(l10n, s, inBrowser),
           _field(
-            l10n.aiSystemPrompt,
+            l10n.shared.aiSystemPrompt,
             s.systemPrompt,
             (v) => _set(s.copyWith(systemPrompt: v)),
           ),
           _advanced(l10n, s, inBrowser),
           _field(
-            l10n.aiJsonSchema,
+            l10n.shared.aiJsonSchema,
             s.jsonSchema,
             (v) => _set(s.copyWith(jsonSchema: v.trim())),
             lines: 4,
           ),
           _field(
-            l10n.aiStop,
+            l10n.shared.aiStop,
             s.stop.join('\n'),
             (v) => _set(
               s.copyWith(

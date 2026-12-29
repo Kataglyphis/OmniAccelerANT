@@ -3,7 +3,7 @@
 	"appNameEn": "OmniAccelerANT",
 	"appTitleDe": "OmniAccelerANT",
 	"appTitleEn": "OmniAccelerANT",
-	"supportedLocales": ["de", "en"],
+	"supportedLocales": ["de", "en", "fr"],
 	"docsUrl": "https://kataglyphisinferenceengine.jonasheinle.de/",
 	"paletteButton": true,
 	"disableFooter": false

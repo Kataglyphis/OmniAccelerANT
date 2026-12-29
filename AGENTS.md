@@ -55,8 +55,9 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
 App and Rust core:
 
 - Never pass `--features`, add a feature variable or bring back a Rust-less path.
-- Take COCO class names only from OxidANT's `detectorLabels()`; keep the German names in id order in
-  `class_labels.dart`.
+- Take COCO class names only from OxidANT's `detectorLabels()`; ANThology's `className` translates them.
+- Put a text that OrchestrANT shows too into ANThology's catalogue and read it with `l10n.shared`.
+- Give every new text its English, German and French version in the same commit.
 - Never call `listCameras()` on the Live page's start: it delays the first frame.
 - Never recreate ANThology's router for a language, theme or breakpoint change.
 - Never duplicate the texture ABI's declarations; `third_party/OxidANT/abi/texture.json` generates them.

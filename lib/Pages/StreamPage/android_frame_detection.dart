@@ -9,7 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:kataglyphis_native_inference/kataglyphis_native_inference.dart';
 import 'package:omni_accelerant/src/camera/local_camera_api.dart'
     show FrameRate;
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';

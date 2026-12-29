@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/mode_header.dart' show pageStageHeight;
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/app_attributes.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/group_header.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 
 /// The route of the chat and the agent, as the page table spells it.
 const String aiPlaygroundRoute = '/aiPlayground';
@@ -91,7 +93,7 @@ class AiPageHeader extends StatelessWidget {
         served?.contains(speechToTextRoute) ?? speechToTextAvailable();
     return GroupHeader<AiMode>(
       switchKey: const ValueKey<String>('aiMode'),
-      title: AppLocalizations.of(context)!.assistantNav,
+      title: AppLocalizations.of(context)!.shared.assistantNav,
       offered: <AiMode>[
         AiMode.chat,
         if (agent) AiMode.agent,
@@ -139,10 +141,6 @@ class AiPageFrame extends StatelessWidget {
   );
 }
 
-/// How tall the main card of the pages in an [AiPageFrame] is: the window without the bars and the heading, within what stays usable.
-double aiStageHeight(BuildContext context) =>
-    (MediaQuery.sizeOf(context).height - 300).clamp(420, 760);
-
 /// The card a conversation or an agent's run fills; it scrolls inside while the page scrolls around it.
 class ConversationCard extends StatelessWidget {
   const ConversationCard({super.key, required this.child});
@@ -151,7 +149,7 @@ class ConversationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: aiStageHeight(context),
+    height: pageStageHeight(context),
     child: Card(child: child),
   );
 }

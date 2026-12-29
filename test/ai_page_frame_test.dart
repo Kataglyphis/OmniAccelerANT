@@ -11,8 +11,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart'
     show agentTabOffered;
-import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
-import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
@@ -32,16 +30,6 @@ GoRouter _router(String at, {bool agentOffered = true}) => GoRouter(
         ),
       ),
     ),
-    GoRoute(
-      path: imageDetectionRoute,
-      builder: (_, _) => const DetectionStage(
-        hint: '',
-        pickLabel: 'Pick',
-        onPick: null,
-        onExample: null,
-      ),
-    ),
-    GoRoute(path: streamRoute, builder: (_, _) => const Text('camera page')),
     GoRoute(
       path: speechToTextRoute,
       builder: (_, _) => const AiPageHeader(mode: AiMode.speech),
@@ -187,17 +175,6 @@ void main() {
       isSemantics(label: 'Assistant', isHeader: true),
     );
     semantics.dispose();
-  });
-
-  testWidgets('from the photo page one button leads to the live camera', (
-    tester,
-  ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
-    await _pump(tester, imageDetectionRoute);
-    await tester.tap(find.byKey(const Key('detection-camera')));
-    await tester.pumpAndSettle();
-    expect(find.text('camera page'), findsOneWidget);
-    debugDefaultTargetPlatformOverride = null;
   });
 
   testWidgets('a phone keeps the words and drops the icons', (tester) async {

@@ -1,15 +1,17 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Detection/detection_stage.dart';
+import 'package:anthology/Widgets/stage_start.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/detection_stage.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/camera/local_camera.dart';
 import 'package:omni_accelerant/src/camera_view/detection_controls.dart';
-import 'package:omni_accelerant/src/camera_view/detection_frame.dart';
-import 'package:omni_accelerant/src/camera_view/detection_overlay.dart';
+import 'package:anthology/Widgets/Detection/detection_frame.dart';
+import 'package:anthology/Widgets/Detection/detection_overlay.dart';
 import 'package:omni_accelerant/src/camera_view/detection_settings.dart';
 import 'package:omni_accelerant/src/camera_view/detection_stats.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
@@ -252,14 +254,14 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
       child: size == null
           ? Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 56),
-              child: AiStart(
+              child: StageStart(
                 icon: Icons.videocam_outlined,
                 lines: [l10n.cameraDetectionHint],
                 children: [
                   FilledButton(
                     key: const Key('camera-start'),
                     onPressed: _opening ? null : () => _start(),
-                    child: Text(l10n.cameraDetectionStart),
+                    child: Text(l10n.shared.cameraDetectionStart),
                   ),
                   ..._notices(l10n),
                 ],
@@ -274,7 +276,7 @@ class _CameraDetectionViewState extends State<CameraDetectionView> {
     // The class filter applies here: the worker answers every class above the threshold.
     final frame = detection == null
         ? null
-        : OverlayFrame.fromImageDetection(detection)
+        : overlayOf(detection)
               .where((box) => _settings.keeps(box.classId, box.score));
     return StagePair(
       picture: DetectionFrame(
