@@ -1416,23 +1416,65 @@ abstract class AppLocalizations {
   /// **'Model and settings'**
   String get aiSettings;
 
+  /// No description provided for @aiWhoAnswers.
+  ///
+  /// In en, this message translates to:
+  /// **'Who should answer in Chat and Agent?'**
+  String get aiWhoAnswers;
+
   /// No description provided for @aiSourceEndpoint.
   ///
   /// In en, this message translates to:
-  /// **'Endpoint'**
+  /// **'A server'**
   String get aiSourceEndpoint;
 
   /// No description provided for @aiSourceLocal.
   ///
   /// In en, this message translates to:
-  /// **'Local model'**
+  /// **'This device'**
   String get aiSourceLocal;
 
   /// No description provided for @aiLocalUnavailable.
   ///
   /// In en, this message translates to:
-  /// **'This build runs no local model; Linux and Windows builds do through the chain\'s ONNX Runtime GenAI.'**
+  /// **'No language model runs on this device yet, so a server has to answer.'**
   String get aiLocalUnavailable;
+
+  /// No description provided for @aiServerAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the address of the server that should answer you.'**
+  String get aiServerAsk;
+
+  /// No description provided for @aiServerAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address of the server'**
+  String get aiServerAddress;
+
+  /// No description provided for @aiServerModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the model on it'**
+  String get aiServerModel;
+
+  /// No description provided for @aiServerUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this server'**
+  String get aiServerUse;
+
+  /// No description provided for @aiServerInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a server\'s address. One looks like this: http://192.0.2.10:8080'**
+  String get aiServerInvalid;
+
+  /// No description provided for @aiServerFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a server first'**
+  String get aiServerFirst;
 
   /// No description provided for @epProbe.
   ///
@@ -1998,17 +2040,17 @@ abstract class AppLocalizations {
   /// **'Nothing you type leaves this device.'**
   String get aiBrowserPrivate;
 
-  /// No description provided for @aiBrowserSmolLm.
+  /// No description provided for @aiModelSmolLm.
   ///
   /// In en, this message translates to:
   /// **'Small and fast, answers in English only.'**
-  String get aiBrowserSmolLm;
+  String get aiModelSmolLm;
 
-  /// No description provided for @aiBrowserQwen.
+  /// No description provided for @aiModelQwen.
   ///
   /// In en, this message translates to:
-  /// **'Calls tools and runs the agent, but is a larger download.'**
-  String get aiBrowserQwen;
+  /// **'Also answers in German and works for the agent, but is a larger download.'**
+  String get aiModelQwen;
 
   /// No description provided for @aiBrowserKept.
   ///
@@ -2073,7 +2115,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiModelsNote.
   ///
   /// In en, this message translates to:
-  /// **'Downloaded from the release OxidANT\'s model lock names and checked by SHA-256 before it is unpacked.'**
+  /// **'Download one once, then it answers without the internet. Nothing you type leaves this device.'**
   String get aiModelsNote;
 
   /// No description provided for @aiModelSize.
@@ -2087,6 +2129,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name}: size not known yet'**
   String aiModelSizeUnknown(String name);
+
+  /// No description provided for @aiModelOnGraphics.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} for the graphics card'**
+  String aiModelOnGraphics(String name);
 
   /// No description provided for @aiModelDownload.
   ///
@@ -2193,14 +2241,32 @@ abstract class AppLocalizations {
   /// No description provided for @aiAgentLocal.
   ///
   /// In en, this message translates to:
-  /// **'Qwen3-0.6B on this device ({name})'**
+  /// **'{name} on this device'**
   String aiAgentLocal(String name);
 
-  /// No description provided for @aiAgentEndpoint.
+  /// No description provided for @aiAgentServer.
   ///
   /// In en, this message translates to:
-  /// **'the endpoint {url} ({model})'**
-  String aiAgentEndpoint(String url, String model);
+  /// **'the server {address}'**
+  String aiAgentServer(String address);
+
+  /// No description provided for @aiAgentNoTools.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent needs a model that can look things up and change things, and {name} cannot.'**
+  String aiAgentNoTools(String name);
+
+  /// No description provided for @aiAgentOtherModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another model first'**
+  String get aiAgentOtherModel;
+
+  /// No description provided for @aiAgentUseModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Use {name}'**
+  String aiAgentUseModel(String name);
 
   /// No description provided for @aiAgentAnsweredBy.
   ///

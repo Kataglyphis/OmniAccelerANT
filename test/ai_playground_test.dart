@@ -140,6 +140,11 @@ class _FakeRustApi extends Fake implements RustLibApi {
   String crateApiProfilingProfilingMarker() => '';
 }
 
+const PlaygroundSettings _server = PlaygroundSettings(
+  baseUrl: 'http://e',
+  model: 'm',
+);
+
 Widget _localized(Widget child) => MaterialApp(
   builder: anthologyMaterialBuilder,
   localizationsDelegates: <LocalizationsDelegate<dynamic>>[
@@ -376,10 +381,10 @@ void main() {
     expect(rust.messages!.single.content, 'hi');
     client.cancel();
     expect(rust.cancels, 1);
-    final endpoint = const PlaygroundSettings(apiKey: '').source();
+    final endpoint = _server.source();
     expect(
       (endpoint.baseUrl, endpoint.model, endpoint.apiKey, endpoint.modelDir),
-      ('http://127.0.0.1:18200', 'smollm2_135m_instruct-cpu', null, null),
+      ('http://e', 'm', null, null),
     );
   });
 
@@ -387,7 +392,8 @@ void main() {
     tester,
   ) async {
     final client = _FakeClient();
-    final playground = AiPlaygroundController(client: client);
+    final playground = AiPlaygroundController(client: client)
+      ..updateSettings(_server);
     await tester.pumpWidget(
       MaterialApp(
         builder: anthologyMaterialBuilder,
@@ -518,7 +524,7 @@ void main() {
     );
     expect(s.temperature, greaterThan(0));
     expect(
-      find.textContaining('This build runs no local model'),
+      find.textContaining('No language model runs on this device yet'),
       findsOneWidget,
     );
   });
@@ -528,19 +534,19 @@ void main() {
     (tester) async {
       final playground = AiPlaygroundController(
         client: _FakeClient(local: true),
-      );
+      )..updateSettings(_server.copyWith(modelDir: '/m/smol'));
       await _openSettings(tester, playground);
       expect(
-        find.textContaining('This build runs no local model'),
+        find.textContaining('No language model runs on this device yet'),
         findsNothing,
       );
-      await tester.tap(find.text('Local model'));
+      await tester.tap(find.text('This device'));
       await tester.pumpAndSettle();
       expect(find.text('GenAI model directory'), findsNothing);
       expect(rust.probes, 1, reason: 'the form probes once it shows');
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('textProvider'))).data,
-        'genai on cpu',
+        'genai on cpu · smol',
       );
       await tester.tap(find.text('CPU'));
       await tester.pumpAndSettle();
@@ -551,11 +557,11 @@ void main() {
       final s = playground.settings;
       expect(
         (s.kind, s.modelDir, s.provider),
-        (PlaygroundSourceKind.local, '', 'dml'),
+        (PlaygroundSourceKind.local, '/m/smol', 'dml'),
       );
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('textProvider'))).data,
-        'genai on dml',
+        'genai on dml · smol',
       );
     },
   );

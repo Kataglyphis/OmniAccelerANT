@@ -39,7 +39,16 @@ class AiPlaygroundController extends ChangeNotifier {
 
   /// Null keeps the settings for this run only.
   final PlaygroundSettingsStore? store;
-  PlaygroundSettings settings = PlaygroundSettings.platformDefault;
+  PlaygroundSettings? _settings;
+
+  /// The saved choice, and what a first start takes here before there is one; only the latter asks the core.
+  PlaygroundSettings get settings => _settings ??=
+      PlaygroundSettings.firstStart(localAvailable: client.localAvailable);
+
+  set settings(PlaygroundSettings next) => _settings = next;
+
+  /// The saved choice is on its way; a change made before it arrives would overwrite it.
+  bool restoring = false;
   Future<void> _saved = Future<void>.value();
 
   /// Counts restores, so a form built before one rebuilds its fields from the restored values.
@@ -59,15 +68,17 @@ class AiPlaygroundController extends ChangeNotifier {
 
   /// Takes the saved settings, keeping the key typed in this run; a broken store shows its error and keeps the defaults.
   Future<void> restore() async {
+    restoring = true;
     try {
       final saved = await store?.load();
       if (saved != null) {
-        settings = saved.copyWith(apiKey: settings.apiKey);
+        _settings = saved.copyWith(apiKey: _settings?.apiKey);
         restored++;
       }
     } on Object catch (failure) {
       error = 'the saved settings could not be read: $failure';
     }
+    restoring = false;
     notifyListeners();
   }
 
@@ -84,6 +95,19 @@ class AiPlaygroundController extends ChangeNotifier {
       });
     }
     notifyListeners();
+  }
+
+  /// Asks the server at [address] for its [model] from now on.
+  void useServer(String address, String model) {
+    // Like a restore, for the settings' own fields.
+    restored++;
+    updateSettings(
+      settings.copyWith(
+        kind: PlaygroundSourceKind.endpoint,
+        baseUrl: address,
+        model: model,
+      ),
+    );
   }
 
   /// Completes after every save started so far.

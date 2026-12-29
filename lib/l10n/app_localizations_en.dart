@@ -819,14 +819,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSettings => 'Model and settings';
 
   @override
-  String get aiSourceEndpoint => 'Endpoint';
+  String get aiWhoAnswers => 'Who should answer in Chat and Agent?';
 
   @override
-  String get aiSourceLocal => 'Local model';
+  String get aiSourceEndpoint => 'A server';
+
+  @override
+  String get aiSourceLocal => 'This device';
 
   @override
   String get aiLocalUnavailable =>
-      'This build runs no local model; Linux and Windows builds do through the chain\'s ONNX Runtime GenAI.';
+      'No language model runs on this device yet, so a server has to answer.';
+
+  @override
+  String get aiServerAsk =>
+      'Enter the address of the server that should answer you.';
+
+  @override
+  String get aiServerAddress => 'Address of the server';
+
+  @override
+  String get aiServerModel => 'Name of the model on it';
+
+  @override
+  String get aiServerUse => 'Use this server';
+
+  @override
+  String get aiServerInvalid =>
+      'This is not a server\'s address. One looks like this: http://192.0.2.10:8080';
+
+  @override
+  String get aiServerFirst => 'Enter a server first';
 
   @override
   String get epProbe =>
@@ -1187,11 +1210,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiBrowserPrivate => 'Nothing you type leaves this device.';
 
   @override
-  String get aiBrowserSmolLm => 'Small and fast, answers in English only.';
+  String get aiModelSmolLm => 'Small and fast, answers in English only.';
 
   @override
-  String get aiBrowserQwen =>
-      'Calls tools and runs the agent, but is a larger download.';
+  String get aiModelQwen =>
+      'Also answers in German and works for the agent, but is a larger download.';
 
   @override
   String aiBrowserKept(String backend) {
@@ -1238,7 +1261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiModelsNote =>
-      'Downloaded from the release OxidANT\'s model lock names and checked by SHA-256 before it is unpacked.';
+      'Download one once, then it answers without the internet. Nothing you type leaves this device.';
 
   @override
   String aiModelSize(String name, int megabytes) {
@@ -1248,6 +1271,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String aiModelSizeUnknown(String name) {
     return '$name: size not known yet';
+  }
+
+  @override
+  String aiModelOnGraphics(String name) {
+    return '$name for the graphics card';
   }
 
   @override
@@ -1317,12 +1345,25 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String aiAgentLocal(String name) {
-    return 'Qwen3-0.6B on this device ($name)';
+    return '$name on this device';
   }
 
   @override
-  String aiAgentEndpoint(String url, String model) {
-    return 'the endpoint $url ($model)';
+  String aiAgentServer(String address) {
+    return 'the server $address';
+  }
+
+  @override
+  String aiAgentNoTools(String name) {
+    return 'The agent needs a model that can look things up and change things, and $name cannot.';
+  }
+
+  @override
+  String get aiAgentOtherModel => 'Choose another model first';
+
+  @override
+  String aiAgentUseModel(String name) {
+    return 'Use $name';
   }
 
   @override

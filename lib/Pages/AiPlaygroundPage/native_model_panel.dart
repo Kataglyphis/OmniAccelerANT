@@ -1,6 +1,7 @@
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
@@ -21,23 +22,31 @@ String describeModelFailure(TextModelFailure failure, AppLocalizations l10n) {
   };
 }
 
-/// The lock's models with their sizes: download one, follow its progress, and pick the one the local source runs.
+/// The models for this device with their sizes: download one, follow its progress, and pick the one that answers.
 class NativeModelPanel extends StatefulWidget {
   const NativeModelPanel({
     super.key,
     required this.store,
     required this.selected,
     required this.onUse,
+    this.onChoose,
+    this.forAgent = false,
     this.heading = true,
   });
 
   final NativeModelStore store;
 
-  /// The directory the playground runs now.
-  final String selected;
+  /// The directory that answers now; null while something else does, and then nothing is picked unasked.
+  final String? selected;
 
-  /// Makes a directory the one the playground runs.
-  final ValueChanged<String> onUse;
+  /// Makes a model's directory the one that answers from this device.
+  final void Function(TextModelEntry model, String dir) onUse;
+
+  /// A tap on Download or Use: from now on this device answers, before the model is there.
+  final VoidCallback? onChoose;
+
+  /// Lists only the models the agent can work with.
+  final bool forAgent;
 
   /// False under another start's title, as in the agent mode.
   final bool heading;
@@ -53,17 +62,39 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
     // After this frame: loading notifies the page that is building this panel.
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       await widget.store.load();
-      final ready = widget.store.installed.values;
-      if (mounted && ready.isNotEmpty && !ready.contains(widget.selected)) {
-        widget.onUse(ready.first);
-      }
+      if (mounted) _pick();
     });
   }
 
-  Future<void> _download(TextModelEntry model) async {
-    final dir = await widget.store.download(model);
-    if (dir != null && mounted) widget.onUse(dir);
+  /// Puts an unpacked model in use when the chosen one is not there; the chosen one again, for the device it needs.
+  void _pick() {
+    final selected = widget.selected;
+    if (selected == null) return;
+    final installed = widget.store.installed;
+    final ready = <TextModelEntry>[
+      for (final model in widget.store.catalog)
+        if (installed.containsKey(model.file)) model,
+    ];
+    final model =
+        ready.where((m) => installed[m.file] == selected).firstOrNull ??
+        ready.where((m) => modelCallsTools(m.name)).firstOrNull ??
+        ready.firstOrNull;
+    if (model != null) widget.onUse(model, installed[model.file]!);
   }
+
+  Future<void> _download(TextModelEntry model) async {
+    // Taken before the wait: the download goes on while the page shows another mode, without this panel.
+    final use = widget.onUse;
+    widget.onChoose?.call();
+    final dir = await widget.store.download(model);
+    if (dir != null) use(model, dir);
+  }
+
+  /// The web's export answers here too, but the other one of its model is smaller; it stays for who has it.
+  bool _listed(TextModelEntry model) =>
+      (!widget.forAgent || modelCallsTools(model.name)) &&
+      (!model.name.endsWith('-web') ||
+          widget.store.installed.containsKey(model.file));
 
   @override
   Widget build(BuildContext context) {
@@ -77,7 +108,8 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
           title: widget.heading ? l10n.aiModelsTitle : null,
           lines: <String>[l10n.aiModelsNote],
           children: <Widget>[
-            for (final model in store.catalog) ..._row(model, l10n),
+            for (final model in store.catalog.where(_listed))
+              ..._row(model, l10n),
             if (failure != null || store.error != null)
               StatusNotice.error(
                 failure != null
@@ -96,14 +128,26 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
     final size = store.sizes[model.file];
     final dir = store.installed[model.file];
     final running = store.downloading == model.file;
+    final label = modelLabel(model.name);
+    final name = model.name.endsWith('-dml')
+        ? l10n.aiModelOnGraphics(label)
+        : label;
+    final note = modelNote(model.name, l10n);
     return <Widget>[
       Row(
         children: <Widget>[
           Expanded(
-            child: Text(
-              size == null
-                  ? l10n.aiModelSizeUnknown(model.name)
-                  : l10n.aiModelSize(model.name, (size / 1000000).round()),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text(
+                  size == null
+                      ? l10n.aiModelSizeUnknown(name)
+                      : l10n.aiModelSize(name, (size / 1000000).round()),
+                ),
+                if (note != null)
+                  Text(note, style: Theme.of(context).textTheme.bodySmall),
+              ],
             ),
           ),
           if (running)
@@ -123,7 +167,10 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
             )
           else
             OutlinedButton(
-              onPressed: () => widget.onUse(dir),
+              onPressed: () {
+                widget.onChoose?.call();
+                widget.onUse(model, dir);
+              },
               child: Text(l10n.aiModelUse),
             ),
         ],

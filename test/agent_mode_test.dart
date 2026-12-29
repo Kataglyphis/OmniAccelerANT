@@ -16,15 +16,14 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/Pages/StreamPage/observant_api.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
-import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
 /// Records every call in order; a test feeds the loop's events.
 class _FakeBridge implements AgentBridge {
@@ -503,70 +502,74 @@ void main() {
     ]);
   });
 
-  test('the local Qwen3-0.6B answers once unpacked, DirectML first; else the endpoint', () {
-    const settings = PlaygroundSettings(
-      baseUrl: 'http://127.0.0.1:18200',
-      model: 'qwen',
-    );
-    final models = NativeModelStore(root: () async => '/m');
-    addTearDown(models.dispose);
-    models.catalog = const <TextModelEntry>[
-      TextModelEntry(
-        name: 'qwen3_0_6b-cpu',
-        file: 'q-cpu',
-        sha256: '',
-        url: '',
-      ),
-      TextModelEntry(
-        name: 'qwen3_0_6b-dml',
-        file: 'q-dml',
-        sha256: '',
-        url: '',
-      ),
-    ];
-    var picked = agentSource(settings, models, localAvailable: true);
-    expect(
-      (picked.localModel, picked.source.baseUrl),
-      (null, settings.baseUrl),
-    );
-    models.installed['q-cpu'] = '/m/cpu';
-    picked = agentSource(settings, models, localAvailable: true);
-    expect(
-      (picked.localModel, picked.source.modelDir, picked.source.provider),
-      ('qwen3_0_6b-cpu', '/m/cpu', 'cpu'),
-    );
-    models.installed['q-dml'] = '/m/dml';
-    picked = agentSource(settings, models, localAvailable: true);
-    expect(
-      (picked.localModel, picked.source.provider),
-      ('qwen3_0_6b-dml', 'dml'),
-    );
-    picked = agentSource(settings, models, localAvailable: false);
-    expect(picked.localModel, isNull);
-    final browser = BrowserTextModel()..model = 'qwen3_0_6b';
-    addTearDown(browser.dispose);
-    picked = agentSource(
+  test('the chosen source answers, and what it lacks is named', () {
+    const server = PlaygroundSettings(baseUrl: 'http://e', model: 'qwen');
+    const here = PlaygroundSettings(kind: PlaygroundSourceKind.local);
+    AnswerGap? gap(
+      PlaygroundSettings settings, {
+      bool agent = false,
+      bool local = true,
+      BrowserTextModel? browser,
+    }) => answerGap(
       settings,
-      null,
-      localAvailable: false,
+      localAvailable: () => local,
+      forAgent: agent,
       browser: browser,
     );
+    for (final agent in <bool>[false, true]) {
+      expect(gap(server, agent: agent, local: false), isNull);
+      expect(gap(server.copyWith(baseUrl: '')), AnswerGap.server);
+      expect(
+        gap(server.copyWith(model: ''), agent: agent),
+        AnswerGap.server,
+        reason: "OxidANT's client refuses a request without a model",
+      );
+      expect(gap(here, agent: agent), AnswerGap.model);
+      expect(gap(here, agent: agent, local: false), AnswerGap.server);
+      expect(
+        gap(here.copyWith(modelDir: '/m/qwen3_0_6b-cpu'), agent: agent),
+        isNull,
+      );
+    }
+    final smol = here.copyWith(modelDir: r'C:\m\smollm2_135m_instruct-cpu\');
+    expect((gap(smol), gap(smol, agent: true)), (null, AnswerGap.tools));
+    expect(
+      gap(server.copyWith(model: 'smollm2_135m_instruct-cpu'), agent: true),
+      AnswerGap.tools,
+    );
+
+    final browser = BrowserTextModel();
+    addTearDown(browser.dispose);
+    const web = PlaygroundSettings.browser();
+    final qwen = web.copyWith(browserModel: 'qwen3_0_6b');
+    expect(gap(web, browser: browser), AnswerGap.model);
+    expect(gap(web, browser: browser, agent: true), AnswerGap.tools);
+    expect(gap(qwen, browser: browser, agent: true), AnswerGap.model);
+    browser.state = BrowserModelState.loaded;
+    expect(gap(qwen, browser: browser, agent: true), isNull);
+    expect(
+      gap(server.copyWith(model: ''), browser: browser, agent: true),
+      isNull,
+      reason: "the browser's client leaves the model to the server",
+    );
+
+    var picked = answerSource(server, browser: browser);
     expect(
       (picked.localModel, picked.inBrowser, picked.source.baseUrl),
-      (null, false, settings.baseUrl),
-      reason: 'until the browser model is loaded, the endpoint answers',
+      (null, false, 'http://e'),
+      reason: 'a loaded model does not take the place of the chosen server',
     );
-    browser.state = BrowserModelState.loaded;
-    picked = agentSource(
-      settings,
-      null,
-      localAvailable: false,
-      browser: browser,
-    );
+    picked = answerSource(qwen, browser: browser);
     expect(
       (picked.localModel, picked.inBrowser, picked.source.baseUrl),
       ('qwen3_0_6b', true, null),
-      reason: 'local first: the loaded browser model answers',
+    );
+    picked = answerSource(
+      here.withModel('qwen3_0_6b-dml', '/m/qwen3_0_6b-dml'),
+    );
+    expect(
+      (picked.localModel, picked.source.modelDir, picked.source.provider),
+      ('qwen3_0_6b-dml', '/m/qwen3_0_6b-dml', 'dml'),
     );
   });
 
@@ -595,7 +598,7 @@ void main() {
               child: AgentPanel(
                 controller: agent,
                 settings: settings,
-                source: agentSource(settings, null, localAvailable: false),
+                source: answerSource(settings),
                 start: const Text('the start'),
               ),
             ),
@@ -610,10 +613,7 @@ void main() {
       expect(find.text('the start'), findsNothing);
       expect(find.text('lower the threshold'), findsOneWidget);
       expect(bridge.source?.baseUrl, 'http://e');
-      expect(
-        find.text('Answered by the endpoint http://e (m)'),
-        findsOneWidget,
-      );
+      expect(find.text('Answered by the server http://e (m)'), findsOneWidget);
       bridge.events
         ..add(
           _item(
@@ -766,8 +766,7 @@ void main() {
   testWidgets('the page switches from the chat to the agent tab', (
     tester,
   ) async {
-    final playground = AiPlaygroundController(client: _NoChat());
-    addTearDown(playground.dispose);
+    final playground = _served();
     final agent = AgentModeController(
       actHost: _FakeHost(),
       bridge: _FakeBridge(),
@@ -784,9 +783,7 @@ void main() {
     expect(aiAgentShown.value, isTrue);
     expect(find.text('Ask the agent'), findsOneWidget);
     expect(
-      find.text(
-        'Answers come from the endpoint http://127.0.0.1:18200 (smollm2_135m_instruct-cpu).',
-      ),
+      find.text('Answers come from the server http://e (m).'),
       findsOneWidget,
     );
     expect(find.text('New conversation'), findsNothing);

@@ -819,14 +819,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiSettings => 'Modell und Einstellungen';
 
   @override
-  String get aiSourceEndpoint => 'Endpunkt';
+  String get aiWhoAnswers => 'Wer soll im Chat und beim Agenten antworten?';
 
   @override
-  String get aiSourceLocal => 'Lokales Modell';
+  String get aiSourceEndpoint => 'Ein Server';
+
+  @override
+  String get aiSourceLocal => 'Dieses Gerät';
 
   @override
   String get aiLocalUnavailable =>
-      'Dieser Build führt kein lokales Modell aus; die Linux- und Windows-Builds tun es über das ONNX Runtime GenAI der Chain.';
+      'Auf diesem Gerät läuft noch kein Sprachmodell, deshalb muss ein Server antworten.';
+
+  @override
+  String get aiServerAsk =>
+      'Gib die Adresse des Servers ein, der dir antworten soll.';
+
+  @override
+  String get aiServerAddress => 'Adresse des Servers';
+
+  @override
+  String get aiServerModel => 'Name des Modells darauf';
+
+  @override
+  String get aiServerUse => 'Diesen Server verwenden';
+
+  @override
+  String get aiServerInvalid =>
+      'Das ist keine Adresse eines Servers. So sieht eine aus: http://192.0.2.10:8080';
+
+  @override
+  String get aiServerFirst => 'Erst einen Server eintragen';
 
   @override
   String get epProbe =>
@@ -1193,12 +1216,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiBrowserPrivate => 'Keine Eingabe verlässt dieses Gerät.';
 
   @override
-  String get aiBrowserSmolLm =>
-      'Klein und schnell, antwortet nur auf Englisch.';
+  String get aiModelSmolLm => 'Klein und schnell, antwortet nur auf Englisch.';
 
   @override
-  String get aiBrowserQwen =>
-      'Ruft Werkzeuge auf und führt den Agenten aus, ist aber ein größerer Download.';
+  String get aiModelQwen =>
+      'Antwortet auch auf Deutsch und hilft dem Agenten, ist aber ein größerer Download.';
 
   @override
   String aiBrowserKept(String backend) {
@@ -1245,7 +1267,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiModelsNote =>
-      'Aus dem Release geladen, das OxidANTs Modell-Lock nennt, und vor dem Entpacken per SHA-256 geprüft.';
+      'Lade eines einmal herunter, dann antwortet es ohne Internet. Nichts, was du schreibst, verlässt dieses Gerät.';
 
   @override
   String aiModelSize(String name, int megabytes) {
@@ -1255,6 +1277,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String aiModelSizeUnknown(String name) {
     return '$name: Größe noch unbekannt';
+  }
+
+  @override
+  String aiModelOnGraphics(String name) {
+    return '$name für die Grafikkarte';
   }
 
   @override
@@ -1324,12 +1351,25 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aiAgentLocal(String name) {
-    return 'Qwen3-0.6B auf diesem Gerät ($name)';
+    return '$name auf diesem Gerät';
   }
 
   @override
-  String aiAgentEndpoint(String url, String model) {
-    return 'der Endpunkt $url ($model)';
+  String aiAgentServer(String address) {
+    return 'der Server $address';
+  }
+
+  @override
+  String aiAgentNoTools(String name) {
+    return 'Der Agent braucht ein Modell, das nachsehen und etwas ändern kann, und $name kann das nicht.';
+  }
+
+  @override
+  String get aiAgentOtherModel => 'Erst ein anderes Modell wählen';
+
+  @override
+  String aiAgentUseModel(String name) {
+    return '$name verwenden';
   }
 
   @override

@@ -9,7 +9,9 @@ import 'dart:async';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
@@ -19,6 +21,8 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
+
+import 'support/no_agent_acts.dart';
 
 /// The worker's planText answer: 141 MB on JSPI's WebGPU, or on the CPU build.
 Map<String, Object?> _reply({
@@ -848,6 +852,51 @@ void main() {
     expect(engine.models, <String?>['smollm2_135m_instruct_web', 'qwen3_0_6b']);
     expect(find.textContaining('answers in English only'), findsNothing);
   });
+
+  testWidgets(
+    'the agent offers Qwen3 when the chat runs SmolLM2, and the choice holds for both',
+    (tester) async {
+      tester.view.physicalSize = const Size(1280, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      addTearDown(() => aiAgentShown.value = false);
+      final engine = _FakeEngine();
+      final model = BrowserTextModel(createEngine: () => engine);
+      final controller = AiPlaygroundController(client: _BrowserClient(model))
+        ..updateSettings(const PlaygroundSettings.browser());
+      final agent = AgentModeController(
+        actHost: NoAgentActs(),
+        bridge: BrowserAgentBridge(model),
+      );
+      addTearDown(agent.dispose);
+      await tester.pumpWidget(
+        _localized(AiPlaygroundView(controller: controller, agent: agent)),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Agent'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('and SmolLM2-135M cannot.'), findsOneWidget);
+      expect(find.text('Is the camera running?'), findsNothing);
+      await tester.tap(find.text('Use Qwen3-0.6B'));
+      await tester.pumpAndSettle();
+      expect(controller.settings.browserModel, 'qwen3_0_6b');
+      expect(engine.models.last, 'qwen3_0_6b');
+      expect(find.text('Load the model first'), findsOneWidget);
+      await tester.tap(find.textContaining('Load model ('));
+      engine.loading!.complete(
+        TextEngineReply.fromReply(_reply(name: 'qwen3_0_6b')),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Is the camera running?'), findsOneWidget);
+      expect(
+        find.text('Answers come from Qwen3-0.6B in this browser.'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Chat'));
+      await tester.pumpAndSettle();
+      expect(find.text('What is the capital of France?'), findsOneWidget);
+    },
+  );
 
   testWidgets('little memory warns but still offers the load', (tester) async {
     await _open(tester, planned: _reply(memory: 2));

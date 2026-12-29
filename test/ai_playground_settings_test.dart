@@ -122,7 +122,10 @@ void main() {
     );
     await playground.restore();
     expect((playground.restored, playground.error), (0, null));
-    _expectSameButKey(playground.settings, const PlaygroundSettings());
+    _expectSameButKey(
+      playground.settings,
+      const PlaygroundSettings(kind: PlaygroundSourceKind.local),
+    );
   });
 
   test('a broken file shows its error and keeps the defaults', () async {
@@ -133,7 +136,10 @@ void main() {
     );
     await playground.restore();
     expect(playground.error, contains('not an object'));
-    _expectSameButKey(playground.settings, const PlaygroundSettings());
+    _expectSameButKey(
+      playground.settings,
+      const PlaygroundSettings(kind: PlaygroundSourceKind.local),
+    );
   });
 
   test('a store that cannot write shows its error', () async {
@@ -149,6 +155,24 @@ void main() {
     )..updateSettings(_custom);
     await playground.saved;
     expect(playground.error, contains('could not be saved'));
+  });
+
+  test('a typed server address gets its scheme and loses /v1; what names no server is refused', () {
+    for (final (typed, address) in <(String, String?)>[
+      (' http://192.0.2.10:8080 ', 'http://192.0.2.10:8080'),
+      ('nas:8080', 'http://nas:8080'),
+      ('192.0.2.10', 'http://192.0.2.10'),
+      ('https://llm.example/api/v1/', 'https://llm.example/api'),
+      ('http://e/v1', 'http://e'),
+      ('', null),
+      ('my server', null),
+      ('ftp://e', null),
+      ('http://', null),
+      ('http://me:secret@e', null),
+      ('http://e/?key=secret', null),
+    ]) {
+      expect(serverAddressOf(typed), address, reason: typed);
+    }
   });
 
   test('a mistyped or unknown field is refused', () {
@@ -193,7 +217,8 @@ void main() {
     tester.view.physicalSize = const Size(1280, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final playground = AiPlaygroundController(client: _NoClient());
+    final playground = AiPlaygroundController(client: _NoClient())
+      ..settings = const PlaygroundSettings();
     await tester.pumpWidget(
       MaterialApp(
         builder: anthologyMaterialBuilder,

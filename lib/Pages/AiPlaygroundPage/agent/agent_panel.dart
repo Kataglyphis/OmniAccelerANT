@@ -7,76 +7,17 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
-
-/// The agent's local models in the order tried: the catalog lists `-dml` only on Windows.
-const List<String> agentLocalModels = <String>[
-  'qwen3_0_6b-dml',
-  'qwen3_0_6b-cpu',
-];
 
 /// English, since the small models answer in English whatever the page's language; each asks for a tool.
 const List<String> agentExamplePrompts = <String>[
   'Is the camera running?',
   'What did the detector see last?',
 ];
-
-/// Who answers a run: an unpacked Qwen3-0.6B, the browser's model, or the configured endpoint.
-typedef AgentSource = ({TextSource source, String? localModel, bool inBrowser});
-
-/// The local model first, when it is unpacked and this build runs one; otherwise the playground's endpoint.
-/// The web build runs the loop in its worker, on [browser]'s model once it is loaded.
-AgentSource agentSource(
-  PlaygroundSettings settings,
-  NativeModelStore? models, {
-  required bool localAvailable,
-  BrowserTextModel? browser,
-}) {
-  if (browser != null && browser.loaded) {
-    return (
-      source: const TextSource(provider: 'cpu'),
-      localModel: browser.model,
-      inBrowser: true,
-    );
-  }
-  if (localAvailable && models != null) {
-    for (final name in agentLocalModels) {
-      final entry = models.catalog.where((m) => m.name == name);
-      final dir = entry.isEmpty ? null : models.installed[entry.single.file];
-      if (dir != null) {
-        return (
-          source: TextSource(
-            modelDir: dir,
-            provider: name.endsWith('-dml') ? 'dml' : 'cpu',
-          ),
-          localModel: name,
-          inBrowser: false,
-        );
-      }
-    }
-  }
-  final endpoint = settings.copyWith(kind: PlaygroundSourceKind.endpoint);
-  return (source: endpoint.source(), localModel: null, inBrowser: false);
-}
-
-/// [source] in words: its model by name, or the endpoint of [settings] by its address.
-String agentSourceLabel(
-  AppLocalizations l10n,
-  AgentSource source,
-  PlaygroundSettings settings,
-) => switch (source.localModel) {
-  final String name when source.inBrowser => l10n.aiAgentBrowser(
-    browserModelLabel(name),
-  ),
-  final String name => l10n.aiAgentLocal(name),
-  null => l10n.aiAgentEndpoint(settings.baseUrl, settings.model),
-};
 
 /// One agent run after another: the session the view shows, what it was asked and which model answers it.
 class AgentModeController extends ChangeNotifier {
@@ -92,7 +33,7 @@ class AgentModeController extends ChangeNotifier {
   final AgentRunOptions Function() _defaults;
 
   BridgeAgentSession? session;
-  AgentSource? answeredBy;
+  AnswerSource? answeredBy;
 
   /// What [session] was asked.
   String question = '';
@@ -101,7 +42,7 @@ class AgentModeController extends ChangeNotifier {
   /// The live host is made on first use: it asks the core what this target runs.
   late final AgentActHost host = _host ?? LiveAgentActHost();
 
-  void run(String prompt, AgentSource source, PlaygroundSettings settings) {
+  void run(String prompt, AnswerSource source, PlaygroundSettings settings) {
     if (running || prompt.trim().isEmpty) return;
     unawaited(session?.close());
     final next = BridgeAgentSession(
@@ -188,7 +129,7 @@ class AgentPanel extends StatelessWidget {
   final AgentModeController controller;
 
   /// The model the next run uses.
-  final AgentSource source;
+  final AnswerSource source;
   final PlaygroundSettings settings;
 
   /// What stands in the run's place before the first question.
@@ -218,7 +159,7 @@ class AgentPanel extends StatelessWidget {
 
   Widget _run(BuildContext context, BridgeAgentSession session) {
     final l10n = AppLocalizations.of(context)!;
-    final AgentSource? answered = controller.answeredBy;
+    final AnswerSource? answered = controller.answeredBy;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
@@ -236,9 +177,7 @@ class AgentPanel extends StatelessWidget {
               ),
               if (answered != null)
                 Text(
-                  l10n.aiAgentAnsweredBy(
-                    agentSourceLabel(l10n, answered, settings),
-                  ),
+                  l10n.aiAgentAnsweredBy(answerSourceLabel(l10n, answered)),
                   key: const ValueKey<String>('agentAnsweredBy'),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),

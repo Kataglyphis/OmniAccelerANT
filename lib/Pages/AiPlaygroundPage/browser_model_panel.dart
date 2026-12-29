@@ -2,24 +2,11 @@ import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/provenance_panel.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/inference_backend.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
-
-/// The picker's label for a browser model's manifest name.
-String browserModelLabel(String name) => switch (name) {
-  'smollm2_135m_instruct_web' => 'SmolLM2-135M',
-  'qwen3_0_6b' => 'Qwen3-0.6B',
-  _ => name,
-};
-
-/// What a browser model is good for, in one line; one the page does not know has none.
-String? browserModelNote(String name, AppLocalizations l10n) => switch (name) {
-  'smollm2_135m_instruct_web' => l10n.aiBrowserSmolLm,
-  'qwen3_0_6b' => l10n.aiBrowserQwen,
-  _ => null,
-};
 
 /// What a provenance runs on, as the panel shows it; which of the WebGPU builds is for the technical details.
 String browserBackendLabel(
@@ -41,6 +28,7 @@ class BrowserModelPanel extends StatefulWidget {
     required this.busy,
     required this.onModel,
     this.modelName = defaultBrowserTextModel,
+    this.names = browserTextModels,
     this.heading = true,
   });
 
@@ -53,6 +41,9 @@ class BrowserModelPanel extends StatefulWidget {
 
   /// The saved choice of [browserTextModels]; a change plans that model, and the load swaps it in.
   final String modelName;
+
+  /// The models to pick from.
+  final List<String> names;
 
   /// Saves another pick.
   final ValueChanged<String> onModel;
@@ -76,11 +67,11 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) widget.model.ensurePlanned();
     });
+    _follow();
   }
 
-  @override
-  void didUpdateWidget(BrowserModelPanel old) {
-    super.didUpdateWidget(old);
+  /// Hands the model the saved choice, also one made while this panel was not there.
+  void _follow() {
     if (widget.backend != widget.model.backend) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) widget.model.setBackend(widget.backend);
@@ -91,6 +82,12 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
         if (mounted) widget.model.setModel(widget.modelName);
       });
     }
+  }
+
+  @override
+  void didUpdateWidget(BrowserModelPanel old) {
+    super.didUpdateWidget(old);
+    _follow();
   }
 
   @override
@@ -106,23 +103,26 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
           title: widget.heading ? l10n.aiBrowserTitle : null,
           lines: <String>[l10n.aiBrowserPrivate],
           children: <Widget>[
-            SegmentedButton<String>(
-              key: const ValueKey<String>('browserModel'),
-              showSelectedIcon: false,
-              segments: <ButtonSegment<String>>[
-                for (final name in browserTextModels)
-                  ButtonSegment<String>(
-                    value: name,
-                    label: Text(browserModelLabel(name)),
-                  ),
-              ],
-              selected: <String>{widget.modelName},
-              onSelectionChanged:
-                  model.state == BrowserModelState.loading || widget.busy
-                  ? null
-                  : (names) => widget.onModel(names.first),
-            ),
-            if (browserModelNote(model.model, l10n) case final String note)
+            if (widget.names.length > 1)
+              SegmentedButton<String>(
+                key: const ValueKey<String>('browserModel'),
+                showSelectedIcon: false,
+                segments: <ButtonSegment<String>>[
+                  for (final name in widget.names)
+                    ButtonSegment<String>(
+                      value: name,
+                      label: Text(modelLabel(name)),
+                    ),
+                ],
+                selected: <String>{widget.modelName},
+                onSelectionChanged:
+                    model.state == BrowserModelState.loading || widget.busy
+                    ? null
+                    : (names) => widget.onModel(names.first),
+              )
+            else
+              Text(modelLabel(widget.modelName)),
+            if (modelNote(model.model, l10n) case final String note)
               Text(note, textAlign: TextAlign.center),
             if (plan != null && plan.lowMemory && !model.loaded)
               StatusLine(

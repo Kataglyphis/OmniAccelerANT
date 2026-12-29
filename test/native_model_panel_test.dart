@@ -10,18 +10,25 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge.dart'
     show AnyhowException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/app_localizations_en.dart';
+import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
+
+import 'support/no_agent_acts.dart';
 
 const TextModelEntry _smol = TextModelEntry(
   name: 'smollm2',
@@ -77,9 +84,36 @@ class _Models extends Fake implements RustLibApi {
   void crateApiTextModelsTextModelCancel() => cancels++;
 }
 
-class _LocalClient implements TextClient {
+const TextModelEntry _qwen = TextModelEntry(
+  name: 'qwen3_0_6b-cpu',
+  file: 'qwen.tar.xz',
+  sha256: 'ef',
+  url: 'https://example.invalid/qwen.tar.xz',
+);
+const TextModelEntry _qwenDml = TextModelEntry(
+  name: 'qwen3_0_6b-dml',
+  file: 'qwen-dml.tar.xz',
+  sha256: '01',
+  url: 'https://example.invalid/qwen-dml.tar.xz',
+);
+const TextModelEntry _smolLm = TextModelEntry(
+  name: 'smollm2_135m_instruct-cpu',
+  file: 'smol.tar.xz',
+  sha256: '02',
+  url: 'https://example.invalid/smol.tar.xz',
+);
+const TextModelEntry _smolLmWeb = TextModelEntry(
+  name: 'smollm2_135m_instruct-web',
+  file: 'smol-web.tar.xz',
+  sha256: '03',
+  url: 'https://example.invalid/smol-web.tar.xz',
+);
+
+class _Client implements TextClient {
+  _Client({this.localAvailable = true});
+
   @override
-  bool get localAvailable => true;
+  final bool localAvailable;
 
   @override
   BrowserTextModel? get browser => null;
@@ -93,6 +127,61 @@ class _LocalClient implements TextClient {
   @override
   void cancel() {}
 }
+
+/// What an earlier run saved; answers once the test lets it.
+class _Saved implements PlaygroundSettingsStore {
+  _Saved(this.settings);
+
+  PlaygroundSettings? settings;
+  int saves = 0;
+  final Completer<void> read = Completer<void>();
+
+  @override
+  Future<PlaygroundSettings?> load() async {
+    await read.future;
+    return settings;
+  }
+
+  @override
+  Future<void> save(PlaygroundSettings settings) async {
+    saves++;
+    this.settings = settings;
+  }
+}
+
+/// A loop that only notes who was asked.
+class _Asked implements AgentBridge {
+  final List<TextSource> sources = <TextSource>[];
+
+  @override
+  Stream<AgentEventItem> run({
+    required TextSource source,
+    required List<TextMessage> messages,
+    required List<TextTool> tools,
+    required AgentRunOptions options,
+  }) {
+    sources.add(source);
+    return const Stream<AgentEventItem>.empty();
+  }
+
+  @override
+  void approve(String callId) {}
+
+  @override
+  void deny(String callId, String? reason) {}
+
+  @override
+  void cancel() {}
+
+  @override
+  void toolResult(String callId, {required bool ok, required String content}) {}
+}
+
+TextModelEvent _done(String dir) => TextModelEvent(
+  kind: TextModelEventKind.done,
+  bytes: BigInt.from(2000000),
+  modelDir: dir,
+);
 
 TextModelEvent _progress(int bytes, int? total) => TextModelEvent(
   kind: TextModelEventKind.progress,
@@ -120,17 +209,42 @@ void main() {
   });
 
   Future<(AiPlaygroundController, NativeModelStore)> pumpView(
-    WidgetTester tester,
-  ) async {
+    WidgetTester tester, {
+    PlaygroundSettings? settings = const PlaygroundSettings(
+      kind: PlaygroundSourceKind.local,
+    ),
+    bool localAvailable = true,
+    PlaygroundSettingsStore? saved,
+    AgentBridge? agent,
+  }) async {
     tester.view.physicalSize = const Size(1280, 2400);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final controller = AiPlaygroundController(client: _LocalClient())
-      ..updateSettings(
-        const PlaygroundSettings(kind: PlaygroundSourceKind.local),
-      );
+    final controller = AiPlaygroundController(
+      client: _Client(localAvailable: localAvailable),
+      store: saved,
+    );
+    addTearDown(controller.dispose);
+    if (settings != null) controller.updateSettings(settings);
+    if (saved != null) unawaited(controller.restore());
     final store = NativeModelStore(root: () async => '/support/models/llm');
     addTearDown(store.dispose);
+    AgentModeController? agentMode;
+    if (agent != null) {
+      agentMode = AgentModeController(
+        actHost: NoAgentActs(),
+        bridge: agent,
+        defaults: () => AgentRunOptions(
+          maxSteps: 2,
+          maxTokens: 64,
+          maxMillis: BigInt.from(1000),
+          toolTimeoutMillis: BigInt.from(500),
+          generation: const PlaygroundSettings().options(),
+        ),
+      );
+      addTearDown(agentMode.dispose);
+      addTearDown(() => aiAgentShown.value = false);
+    }
     await tester.pumpWidget(
       MaterialApp(
         builder: anthologyMaterialBuilder,
@@ -142,7 +256,11 @@ void main() {
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: SingleChildScrollView(
-            child: AiPlaygroundView(controller: controller, models: store),
+            child: AiPlaygroundView(
+              controller: controller,
+              models: store,
+              agent: agentMode,
+            ),
           ),
         ),
       ),
@@ -150,6 +268,251 @@ void main() {
     await tester.pumpAndSettle();
     return (controller, store);
   }
+
+  final sample = find.text('What is the capital of France?');
+  final agentSample = find.text('Is the camera running?');
+  bool fieldOpen(WidgetTester tester) =>
+      tester.widgetList<TextField>(find.byType(TextField)).last.enabled ?? true;
+
+  testWidgets(
+    'a fresh install offers the model on this device, and a question only once it is there',
+    (tester) async {
+      api
+        ..catalog = const <TextModelEntry>[_smolLm, _smolLmWeb]
+        ..sizes = <String, int>{
+          _smolLm.file: 270000000,
+          _smolLmWeb.file: 540000000,
+        };
+      final (controller, _) = await pumpView(tester, settings: null);
+      expect(find.text('SmolLM2-135M: 270 MB'), findsOneWidget);
+      expect(
+        find.textContaining('540 MB'),
+        findsNothing,
+        reason: "the web's export is the same model, twice as big",
+      );
+      expect(find.text('Download a model first'), findsOneWidget);
+      expect((sample.evaluate().length, fieldOpen(tester)), (0, false));
+      await tester.tap(find.text('Download'));
+      await tester.pump();
+      api.running!.add(_progress(1000000, 2000000));
+      await tester.pump();
+      expect(find.text('Downloading and checking: 1 of 2 MB'), findsOneWidget);
+      expect((sample.evaluate().length, fieldOpen(tester)), (0, false));
+      api.running!.add(_done('/m/smollm2_135m_instruct-cpu'));
+      await tester.pumpAndSettle();
+      expect((sample.evaluate().length, fieldOpen(tester)), (1, true));
+      expect(
+        (controller.settings.kind, controller.settings.modelDir),
+        (PlaygroundSourceKind.local, '/m/smollm2_135m_instruct-cpu'),
+      );
+    },
+  );
+
+  testWidgets('where no model runs, the empty chat asks for a server', (
+    tester,
+  ) async {
+    final (controller, _) = await pumpView(
+      tester,
+      settings: null,
+      localAvailable: false,
+    );
+    expect(
+      find.text('Enter the address of the server that should answer you.'),
+      findsOneWidget,
+    );
+    expect(find.text('Enter a server first'), findsOneWidget);
+    expect((sample.evaluate().length, fieldOpen(tester)), (0, false));
+    final address = find.byKey(const ValueKey<String>('serverAddress'));
+    await tester.enterText(address, 'my server');
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('serverModel')),
+      'qwen3:4b',
+    );
+    await tester.pump();
+    await tester.tap(find.text('Use this server'));
+    await tester.pump();
+    expect(
+      find.textContaining("This is not a server's address."),
+      findsOneWidget,
+    );
+    expect((sample.evaluate().length, fieldOpen(tester)), (0, false));
+    await tester.enterText(address, 'nas:8080/v1');
+    await tester.tap(find.text('Use this server'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Answers come from the server http://nas:8080 (qwen3:4b).'),
+      findsOneWidget,
+    );
+    expect((sample.evaluate().length, fieldOpen(tester)), (1, true));
+    expect(controller.settings.source().baseUrl, 'http://nas:8080');
+  });
+
+  for (final (name, before) in <(String, PlaygroundSettings)>[
+    (
+      'server',
+      const PlaygroundSettings(baseUrl: 'http://e', model: 'm', seed: 3),
+    ),
+    (
+      'model',
+      const PlaygroundSettings(
+        kind: PlaygroundSourceKind.local,
+        modelDir: '/m/tiny',
+        provider: 'cuda',
+      ),
+    ),
+  ]) {
+    testWidgets(
+      'a saved $name stays the choice, though another model is on this device',
+      (tester) async {
+        api
+          ..catalog = const <TextModelEntry>[_smol, _tiny]
+          ..installed = <String, String>{
+            _smol.file: '/m/smollm2',
+            _tiny.file: '/m/tiny',
+          };
+        final saved = _Saved(before);
+        final (controller, _) = await pumpView(
+          tester,
+          settings: null,
+          saved: saved,
+        );
+        expect(sample, findsNothing, reason: 'the choice is not read yet');
+        saved.read.complete();
+        await tester.pumpAndSettle();
+        expect(controller.settings.toJson(), before.toJson());
+        expect(saved.saves, 0);
+        expect((sample.evaluate().length, fieldOpen(tester)), (1, true));
+      },
+    );
+  }
+
+  testWidgets(
+    "a model for the graphics card runs there, and the processor's one does not",
+    (tester) async {
+      api
+        ..catalog = const <TextModelEntry>[_qwen, _qwenDml]
+        ..installed = <String, String>{
+          _qwen.file: '/m/qwen3_0_6b-cpu',
+          _qwenDml.file: '/m/qwen3_0_6b-dml',
+        };
+      final (controller, _) = await pumpView(
+        tester,
+        settings: const PlaygroundSettings(
+          kind: PlaygroundSourceKind.local,
+          modelDir: '/m/qwen3_0_6b-cpu',
+        ),
+      );
+      (String?, String) chosen() {
+        final source = controller.settings.source();
+        return (source.modelDir, source.provider);
+      }
+
+      expect(chosen(), ('/m/qwen3_0_6b-cpu', 'cpu'));
+      await tester.tap(find.text('Use'));
+      await tester.pumpAndSettle();
+      expect(chosen(), ('/m/qwen3_0_6b-dml', 'dml'));
+      await tester.tap(find.text('Use'));
+      await tester.pumpAndSettle();
+      expect(chosen(), ('/m/qwen3_0_6b-cpu', 'cpu'));
+    },
+  );
+
+  testWidgets(
+    'a graphics card model saved without its device gets it when the page opens',
+    (tester) async {
+      api
+        ..catalog = const <TextModelEntry>[_qwenDml]
+        ..installed = <String, String>{_qwenDml.file: '/m/qwen3_0_6b-dml'};
+      final (controller, _) = await pumpView(
+        tester,
+        settings: const PlaygroundSettings(
+          kind: PlaygroundSourceKind.local,
+          modelDir: '/m/qwen3_0_6b-dml',
+        ),
+      );
+      expect(controller.settings.provider, 'dml');
+    },
+  );
+
+  testWidgets(
+    'the chosen server answers the agent too, though Qwen3 is on this device',
+    (tester) async {
+      api
+        ..catalog = const <TextModelEntry>[_qwen]
+        ..installed = <String, String>{_qwen.file: '/m/qwen3_0_6b-cpu'};
+      final asked = _Asked();
+      await pumpView(
+        tester,
+        settings: const PlaygroundSettings(baseUrl: 'http://e', model: 'm'),
+        agent: asked,
+      );
+      await tester.tap(find.text('Agent'));
+      await tester.pumpAndSettle();
+      await tester.tap(agentSample);
+      await tester.pumpAndSettle();
+      expect(
+        (asked.sources.single.baseUrl, asked.sources.single.modelDir),
+        ('http://e', null),
+      );
+    },
+  );
+
+  testWidgets(
+    'an agent whose model has no tools says so, and offers the one that has',
+    (tester) async {
+      api
+        ..catalog = const <TextModelEntry>[_smolLm, _qwen]
+        ..installed = <String, String>{
+          _smolLm.file: '/m/smollm2_135m_instruct-cpu',
+        };
+      final asked = _Asked();
+      final (controller, _) = await pumpView(
+        tester,
+        settings: const PlaygroundSettings(
+          kind: PlaygroundSourceKind.local,
+          modelDir: '/m/smollm2_135m_instruct-cpu',
+        ),
+        agent: asked,
+      );
+      expect(sample, findsOneWidget, reason: 'the chat needs no tools');
+      await tester.tap(find.text('Agent'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          'The agent needs a model that can look things up and change things, and SmolLM2-135M cannot.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Choose another model first'), findsOneWidget);
+      expect((agentSample.evaluate().length, fieldOpen(tester)), (0, false));
+      expect(find.textContaining('Qwen3-0.6B: '), findsOneWidget);
+      expect(find.textContaining('SmolLM2-135M: '), findsNothing);
+      await tester.tap(find.text('Download'));
+      await tester.pump();
+      api.running!.add(_done('/m/qwen3_0_6b-cpu'));
+      await tester.pumpAndSettle();
+      expect(controller.settings.modelDir, '/m/qwen3_0_6b-cpu');
+      await tester.tap(agentSample);
+      await tester.pumpAndSettle();
+      expect(asked.sources.single.modelDir, '/m/qwen3_0_6b-cpu');
+      expect(
+        find.text('Answered by Qwen3-0.6B on this device'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('a download that ends away from the page is used all the same', (
+    tester,
+  ) async {
+    final (controller, _) = await pumpView(tester);
+    await tester.tap(find.text('Download'));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    api.running!.add(_done('/m/smollm2'));
+    await tester.pumpAndSettle();
+    expect(controller.settings.modelDir, '/m/smollm2');
+  });
 
   testWidgets(
     'the catalog shows the size, a download streams progress, and the model is used',

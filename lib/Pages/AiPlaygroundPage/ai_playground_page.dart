@@ -11,30 +11,21 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_session.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/server_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
-
-/// The chat's GenAI engine, with the model directory's name when one is set.
-String _genAiEngine(PlaygroundSettings settings) {
-  final String engine = 'genai on ${settings.provider}';
-  final String dir = settings.modelDir.trim();
-  final String name =
-      dir
-          .split(RegExp(r'[\\/]'))
-          .where((String part) => part.isNotEmpty)
-          .lastOrNull ??
-      '';
-  return name.isEmpty ? engine : '$engine · $name';
-}
+import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
 /// Whether the assistant offers its Agent tab: the web runs the loop in its worker, Android once its APK carries the
 /// chain GenAI ([localText], TP-W2.4). [localText] asks the bridge, so it runs on Android only.
@@ -138,170 +129,246 @@ class AiPlaygroundView extends StatelessWidget {
     ),
   };
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return AnimatedBuilder(
-      animation: Listenable.merge(<Listenable?>[
-        controller,
-        controller.client.browser,
-        models,
-        agent,
-        aiAgentShown,
-      ]),
-      builder: (context, _) {
-        final browser = controller.client.browser;
-        final inBrowser =
-            browser != null &&
-            controller.settings.kind == PlaygroundSourceKind.local;
-        final store = models;
-        final onDevice =
-            store != null &&
-            browser == null &&
-            controller.settings.kind == PlaygroundSourceKind.local &&
-            // Last: it asks the core, which the endpoint source never needs.
-            controller.client.localAvailable;
-        final genAi =
-            browser == null &&
-            controller.settings.kind == PlaygroundSourceKind.local &&
-            controller.client.localAvailable;
-        final agentMode = agent != null && aiAgentShown.value;
-        // The agent takes its model from the panel's downloads whatever the chat's source is.
-        final agentModels =
-            agentMode &&
-            store != null &&
-            browser == null &&
-            controller.client.localAvailable;
-        final source = agentSource(
-          controller.settings,
-          store,
-          localAvailable: agentModels,
-          browser: browser,
-        );
-        final noModel =
-            !agentMode && onDevice && controller.settings.modelDir.isEmpty;
-        // The web's agent runs on the browser's model once it is loaded, whatever the chat's source is.
-        final browserPanel = browser != null && (inBrowser || agentMode);
-        // The chosen source answers only once its model is there.
-        final String? closed = noModel
-            ? l10n.aiModelNone
-            : inBrowser && !browser.loaded
-            ? l10n.aiBrowserLoadFirst
-            : null;
-        final Widget? model = browserPanel
-            ? BrowserModelPanel(
-                model: browser,
-                backend: controller.settings.browserBackend,
-                modelName: controller.settings.browserModel,
-                onModel: (name) => controller.updateSettings(
-                  controller.settings.copyWith(browserModel: name),
-                ),
-                busy: controller.busy || (agent?.running ?? false),
-                heading: !agentMode,
-              )
-            : store != null && (onDevice || agentModels)
-            ? NativeModelPanel(
-                store: store,
-                selected: controller.settings.modelDir,
-                onUse: (dir) => controller.updateSettings(
-                  controller.settings.copyWith(modelDir: dir),
-                ),
-                heading: !agentMode,
-              )
-            : null;
-        final started = agentMode
-            ? agent!.session != null
-            : controller.messages.isNotEmpty;
-        final start = Column(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 16,
-          children: <Widget>[
-            if (agentMode) AgentIntro(controller: agent!),
-            ?model,
-            if (closed == null) ...<Widget>[
-              if (agentMode || model == null)
-                AiStartNote(
-                  l10n.aiAnswersFrom(
-                    agentSourceLabel(l10n, source, controller.settings),
+  void _set(PlaygroundSettings next) => controller.updateSettings(next);
+
+  void _useHere() {
+    if (controller.settings.kind == PlaygroundSourceKind.local) return;
+    _set(controller.settings.copyWith(kind: PlaygroundSourceKind.local));
+  }
+
+  /// Saves only a change: a page that opens writes nothing.
+  void _useModel(TextModelEntry model, String dir) {
+    final PlaygroundSettings now = controller.settings;
+    final PlaygroundSettings next = now.withModel(model.name, dir);
+    if ((next.modelDir, next.provider) != (now.modelDir, now.provider)) {
+      _set(next);
+    }
+  }
+
+  String? _closed(AppLocalizations l10n, AnswerGap? gap) => switch (gap) {
+    AnswerGap.model =>
+      controller.client.browser == null
+          ? l10n.aiModelNone
+          : l10n.aiBrowserLoadFirst,
+    AnswerGap.server => l10n.aiServerFirst,
+    AnswerGap.tools => l10n.aiAgentOtherModel,
+    null => null,
+  };
+
+  /// What fills [gap], and without one the models of the chosen source; null for a server that is named.
+  Widget? _model(AppLocalizations l10n, AnswerGap? gap, bool agentMode) {
+    final PlaygroundSettings settings = controller.settings;
+    final bool local = settings.kind == PlaygroundSourceKind.local;
+    final BrowserTextModel? browser = controller.client.browser;
+    final NativeModelStore? store = models;
+    final bool busy = controller.busy || (agent?.running ?? false);
+    if (gap == AnswerGap.server) return _server(settings);
+    if (!local && gap == null) return null;
+    if (browser != null) {
+      return gap == AnswerGap.tools
+          ? _browserModelForAgent(l10n, browser, busy)
+          : BrowserModelPanel(
+              model: browser,
+              backend: settings.browserBackend,
+              modelName: settings.browserModel,
+              names: agentMode ? _browserModelsForAgent : browserTextModels,
+              onModel: (name) => _set(settings.copyWith(browserModel: name)),
+              busy: busy,
+              heading: !agentMode,
+            );
+    }
+    if (store != null && controller.client.localAvailable) {
+      return NativeModelPanel(
+        store: store,
+        selected: local ? settings.modelDir : null,
+        onUse: _useModel,
+        onChoose: _useHere,
+        forAgent: agentMode,
+        heading: !agentMode,
+      );
+    }
+    return gap == null ? null : _server(settings);
+  }
+
+  Widget _server(PlaygroundSettings settings) => ServerStart(
+    address: settings.baseUrl,
+    model: settings.model,
+    onUse: controller.useServer,
+  );
+
+  static final List<String> _browserModelsForAgent = <String>[
+    ...browserTextModels.where(modelCallsTools),
+  ];
+
+  Widget _browserModelForAgent(
+    AppLocalizations l10n,
+    BrowserTextModel browser,
+    bool busy,
+  ) => Wrap(
+    alignment: WrapAlignment.center,
+    spacing: 8,
+    children: <Widget>[
+      for (final String name in _browserModelsForAgent)
+        FilledButton(
+          onPressed: busy || browser.state == BrowserModelState.loading
+              ? null
+              : () => _set(
+                  controller.settings.copyWith(
+                    kind: PlaygroundSourceKind.local,
+                    browserModel: name,
                   ),
                 ),
-              ExamplePrompts(
-                prompts: agentMode ? agentExamplePrompts : chatExamplePrompts,
-                onSend: agentMode
-                    ? (text) => agent!.run(text, source, controller.settings)
-                    : controller.send,
+          child: Text(l10n.aiAgentUseModel(modelLabel(name))),
+        ),
+    ],
+  );
+
+  /// The middle of an empty conversation: what is missing, or who answers and questions to try.
+  Widget _start(
+    AppLocalizations l10n, {
+    required AnswerGap? gap,
+    required bool agentMode,
+    required AnswerSource source,
+    required Widget? model,
+  }) {
+    final PlaygroundSettings settings = controller.settings;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 16,
+      children: <Widget>[
+        if (agentMode) AgentIntro(controller: agent!),
+        if (gap == AnswerGap.tools)
+          Text(
+            l10n.aiAgentNoTools(
+              modelLabel(
+                settings.answeringModel(
+                  browser: controller.client.browser != null,
+                ),
               ),
-            ],
-          ],
-        );
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: <Widget>[
-            AiPageHeader(
-              mode: agentMode ? AiMode.agent : AiMode.chat,
-              agent: agent != null,
             ),
-            // GenAI never falls back, so the chosen provider is the one that runs.
-            if (genAi || agentModels)
-              Align(
-                alignment: Alignment.centerLeft,
-                child: ExecutionProviderChip(
-                  engine: genAi
-                      ? _genAiEngine(controller.settings)
-                      : source.localModel == null
-                      ? 'genai on ${controller.settings.provider}'
-                      : 'genai on ${controller.settings.provider} · ${source.localModel}',
-                  textKey: const ValueKey<String>('textProvider'),
-                ),
-              ),
-            if (controller.failure != null || controller.error != null)
-              _failure(l10n),
-            if (agentMode)
-              AgentPanel(
-                controller: agent!,
-                settings: controller.settings,
-                source: source,
-                start: start,
-                closed: closed,
-              )
-            else
-              ConversationCard(
-                child: ChatPanel(
-                  messages: controller.messages,
-                  onSend: controller.send,
-                  onStop: controller.stop,
-                  busy: controller.busy,
-                  start: start,
-                  closed: closed,
-                ),
-              ),
-            if (started)
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: agentMode ? agent!.clear : controller.clear,
-                  icon: const Icon(Icons.restart_alt),
-                  label: Text(l10n.aiClear),
-                ),
-              ),
-            DetailsTile(
-              title: l10n.aiSettings,
-              children: <Widget>[
-                // Before the first message the model stands in the conversation's place.
-                if (started && model != null)
-                  Padding(padding: const EdgeInsets.all(16), child: model),
-                PlaygroundSettingsForm(
-                  key: ValueKey<int>(controller.restored),
-                  controller: controller,
-                  providers: providers,
-                ),
-              ],
-            ),
-          ],
-        );
-      },
+            textAlign: TextAlign.center,
+          ),
+        ?model,
+        if (gap == null) ...<Widget>[
+          if (agentMode || model == null)
+            AiStartNote(l10n.aiAnswersFrom(answerSourceLabel(l10n, source))),
+          ExamplePrompts(
+            prompts: agentMode ? agentExamplePrompts : chatExamplePrompts,
+            onSend: agentMode
+                ? (text) => agent!.run(text, source, settings)
+                : controller.send,
+          ),
+        ],
+      ],
     );
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: Listenable.merge(<Listenable?>[
+      controller,
+      controller.client.browser,
+      models,
+      agent,
+      aiAgentShown,
+    ]),
+    builder: (context, _) {
+      final l10n = AppLocalizations.of(context)!;
+      final agentMode = agent != null && aiAgentShown.value;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: <Widget>[
+          AiPageHeader(
+            mode: agentMode ? AiMode.agent : AiMode.chat,
+            agent: agent != null,
+          ),
+          if (controller.restoring)
+            const ConversationCard(child: SizedBox.shrink())
+          else
+            ..._conversation(l10n, agentMode),
+        ],
+      );
+    },
+  );
+
+  List<Widget> _conversation(AppLocalizations l10n, bool agentMode) {
+    final settings = controller.settings;
+    final browser = controller.client.browser;
+    final gap = answerGap(
+      settings,
+      localAvailable: () => controller.client.localAvailable,
+      forAgent: agentMode,
+      browser: browser,
+    );
+    final source = answerSource(settings, browser: browser);
+    final closed = _closed(l10n, gap);
+    final model = _model(l10n, gap, agentMode);
+    final started = agentMode
+        ? agent!.session != null
+        : controller.messages.isNotEmpty;
+    final start = _start(
+      l10n,
+      gap: gap,
+      agentMode: agentMode,
+      source: source,
+      model: model,
+    );
+    return <Widget>[
+      // GenAI never falls back, so the chosen provider is the one that runs.
+      if (source.localModel case final String name
+          when !source.inBrowser && name.isNotEmpty && gap != AnswerGap.server)
+        Align(
+          alignment: Alignment.centerLeft,
+          child: ExecutionProviderChip(
+            engine: 'genai on ${settings.provider} · $name',
+            textKey: const ValueKey<String>('textProvider'),
+          ),
+        ),
+      if (controller.failure != null || controller.error != null)
+        _failure(l10n),
+      if (agentMode)
+        AgentPanel(
+          controller: agent!,
+          settings: settings,
+          source: source,
+          start: start,
+          closed: closed,
+        )
+      else
+        ConversationCard(
+          child: ChatPanel(
+            messages: controller.messages,
+            onSend: controller.send,
+            onStop: controller.stop,
+            busy: controller.busy,
+            start: start,
+            closed: closed,
+          ),
+        ),
+      if (started)
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: agentMode ? agent!.clear : controller.clear,
+            icon: const Icon(Icons.restart_alt),
+            label: Text(l10n.aiClear),
+          ),
+        ),
+      DetailsTile(
+        title: l10n.aiSettings,
+        children: <Widget>[
+          // Before the first message the model stands in the conversation's place; a server has its fields in the form.
+          if (started && model != null && gap != AnswerGap.server)
+            Padding(padding: const EdgeInsets.all(16), child: model),
+          PlaygroundSettingsForm(
+            key: ValueKey<int>(controller.restored),
+            controller: controller,
+            providers: providers,
+          ),
+        ],
+      ),
+    ];
   }
 }
 
@@ -469,6 +536,8 @@ class PlaygroundSettingsForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
+          Text(l10n.aiWhoAnswers),
+          const SizedBox(height: 6),
           SegmentedButton<PlaygroundSourceKind>(
             segments: <ButtonSegment<PlaygroundSourceKind>>[
               ButtonSegment(

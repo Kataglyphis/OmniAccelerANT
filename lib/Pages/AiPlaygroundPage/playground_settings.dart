@@ -5,14 +5,32 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 /// Where the playground's answers come from.
 enum PlaygroundSourceKind { local, endpoint }
 
-/// The playground's backend and generation settings; the defaults reach OrchestrANT's `orchestrant-serve`.
+/// A typed server address as the requests need it, with a scheme and without `/v1`; null when it names no server.
+String? serverAddressOf(String typed) {
+  final String text = typed.trim();
+  // Looked for as text: `nas:8080` parses with the scheme `nas`.
+  final Uri? uri = Uri.tryParse(text.contains('://') ? text : 'http://$text');
+  if (uri == null || !(uri.isScheme('http') || uri.isScheme('https'))) {
+    return null;
+  }
+  // Dart percent-encodes a space into the host, which nobody would find; a password in the address would be saved.
+  if (!RegExp(r'^[A-Za-z0-9.:-]+$').hasMatch(uri.host) ||
+      uri.userInfo.isNotEmpty ||
+      uri.hasQuery ||
+      uri.hasFragment) {
+    return null;
+  }
+  return '$uri'.replaceFirst(RegExp(r'(/v1)?/*$'), '');
+}
+
+/// The playground's backend and generation settings, for the chat and the agent; they name no server until a person does.
 class PlaygroundSettings {
   const PlaygroundSettings({
     this.kind = PlaygroundSourceKind.endpoint,
     this.modelDir = '',
     this.provider = 'cpu',
-    this.baseUrl = 'http://127.0.0.1:18200',
-    this.model = 'smollm2_135m_instruct-cpu',
+    this.baseUrl = '',
+    this.model = '',
     this.apiKey = '',
     this.systemPrompt = '',
     this.maxNewTokens = 256,
@@ -30,9 +48,17 @@ class PlaygroundSettings {
   const PlaygroundSettings.browser()
     : this(kind: PlaygroundSourceKind.local, temperature: 0.7, topP: 0.9);
 
-  /// What a first visit starts with on this platform.
+  /// What a field takes on this platform when nobody chose it.
   static PlaygroundSettings get platformDefault =>
       kIsWeb ? const PlaygroundSettings.browser() : const PlaygroundSettings();
+
+  /// Who answers before anyone chose: a model on this device where one runs, otherwise a server the chat asks for.
+  static PlaygroundSettings firstStart({required bool localAvailable}) =>
+      platformDefault.copyWith(
+        kind: localAvailable
+            ? PlaygroundSourceKind.local
+            : PlaygroundSourceKind.endpoint,
+      );
 
   /// Restores what [toJson] wrote; a missing field keeps its default, a mistyped one throws [FormatException].
   factory PlaygroundSettings.fromJson(Map<String, Object?> json) {
@@ -117,6 +143,32 @@ class PlaygroundSettings {
 
   /// Strings that end the answer; the answer excludes them.
   final List<String> stop;
+
+  /// The model that answers, by name: the folder's last part, the [browser]'s pick, or the server's model.
+  String answeringModel({required bool browser}) => switch (kind) {
+    PlaygroundSourceKind.endpoint => model,
+    PlaygroundSourceKind.local when browser => browserModel,
+    PlaygroundSourceKind.local =>
+      modelDir
+              .split(RegExp(r'[\\/]'))
+              .where((String part) => part.trim().isNotEmpty)
+              .lastOrNull ??
+          '',
+  };
+
+  /// Whether a server can be asked; OxidANT's own client refuses a request without a model.
+  bool namesServer({required bool modelNeeded}) =>
+      baseUrl.isNotEmpty && (model.isNotEmpty || !modelNeeded);
+
+  /// These settings with the unpacked model [name] in [dir], on the device its export is made for.
+  PlaygroundSettings withModel(String name, String dir) => copyWith(
+    modelDir: dir,
+    provider: name.endsWith('-dml')
+        ? 'dml'
+        : provider == 'dml'
+        ? 'cpu'
+        : provider,
+  );
 
   PlaygroundSettings copyWith({
     PlaygroundSourceKind? kind,
