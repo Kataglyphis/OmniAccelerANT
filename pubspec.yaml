@@ -30,6 +30,8 @@ dependencies:
   intl: ^0.20.2
   oxidant:
     path: rust_builder
+  # Already resolved through path_provider; asks the system how much room is left on a disk.
+  ffi: ^2.2.0
   # Already resolved through ANThology; the Assistant saves its settings in the support directory.
   path_provider: ^2.1.5
   permission_handler: ^13.0.2
