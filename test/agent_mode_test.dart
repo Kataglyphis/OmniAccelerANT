@@ -29,8 +29,7 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 /// Records every call in order; a test feeds the loop's events.
 class _FakeBridge implements AgentBridge {
   final List<String> log = <String>[];
-  final StreamController<AgentEventItem> events =
-      StreamController<AgentEventItem>();
+  StreamController<AgentEventItem> events = StreamController<AgentEventItem>();
   List<TextTool> tools = const <TextTool>[];
   TextSource? source;
 
@@ -823,6 +822,79 @@ void main() {
           ], settings: here),
           findsNothing,
           reason: 'nothing was answered',
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'the note also follows words that a stop, a limit or an error cut off, and goes with the next question',
+    (tester) async {
+      final bridge = _FakeBridge();
+      final agent = AgentModeController(
+        actHost: _FakeHost(),
+        bridge: bridge,
+        defaults: () => _options,
+      );
+      addTearDown(agent.dispose);
+      const settings = PlaygroundSettings(baseUrl: 'http://e', model: 'm');
+      final source = answerSource(settings);
+      await tester.pumpWidget(
+        _app(
+          AgentPanel(
+            controller: agent,
+            settings: settings,
+            source: source,
+            start: const Text('the start'),
+          ),
+          locale: const Locale('en'),
+        ),
+      );
+      final Finder note = find.text(unchecked['en']!);
+      AgentEventItem done(String finish) =>
+          _item(AgentEventKind.done, finish: finish);
+      const failed = AgentEventItem(
+        kind: AgentEventKind.failed,
+        needsApproval: false,
+        failureKind: 'endpoint',
+        message: 'gone',
+      );
+      for (final (AgentEventItem end, String words, bool looked)
+          in <(AgentEventItem, String, bool)>[
+            (done('cancelled'), 'The camera is', false),
+            (done('stop'), 'The camera is off.', true),
+            (failed, 'The camera is', false),
+            (failed, '', false),
+            (failed, 'The camera is', true),
+            (done('length'), 'The camera is', false),
+            (done('budget'), 'The camera is', false),
+          ]) {
+        bridge.events = StreamController<AgentEventItem>();
+        agent.run('?', source, settings);
+        await tester.pump();
+        expect(note, findsNothing, reason: 'the next question');
+        if (looked) {
+          bridge.events.add(
+            _item(
+              AgentEventKind.toolCall,
+              callId: 'r',
+              name: 'webcam_status',
+              arguments: '{}',
+            ),
+          );
+        }
+        bridge.events.add(_item(AgentEventKind.piece, text: words));
+        await tester.pump();
+        await tester.pump();
+        expect(note, findsNothing, reason: 'the run goes on');
+        bridge.events.add(end);
+        await tester.runAsync(bridge.events.close);
+        await tester.pump();
+        expect(agent.running, isFalse);
+        expect(
+          note,
+          words.isEmpty || looked ? findsNothing : findsOneWidget,
+          reason: '${end.finish ?? end.failureKind}, "$words", tool: $looked',
         );
       }
     },
