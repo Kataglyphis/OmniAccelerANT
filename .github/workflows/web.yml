@@ -20,8 +20,8 @@ jobs:
   build:
     name: Flutter web build
     runs-on: ubuntu-26.04
-    # A run takes 11-18 min, image pull and the wasm build included.
-    timeout-minutes: 60
+    # A run took 38-55 min in December 2026, image pull and the wasm build included.
+    timeout-minutes: 90
     # No security-events: CodeQL is off and nothing uploads SARIF.
     permissions:
       contents: read
