@@ -103,12 +103,8 @@ String nameOf(String path) => path
     .split(_slash)
     .lastWhere((String part) => part.isNotEmpty, orElse: () => path);
 
-/// The folder that holds [path].
-String folderOf(String path) {
-  final int slash = path.lastIndexOf(_slash);
-  // Below 1 it is the root itself.
-  return slash < 1 ? path : path.substring(0, slash);
-}
+/// The folder that holds [path], with its slash at the end: without it a drive such as `E:` is no folder.
+String folderOf(String path) => path.substring(0, path.lastIndexOf(_slash) + 1);
 
 /// OxidANT's index in this process, in the app's own data folder.
 class BridgeKnowledgeClient implements KnowledgeClient {

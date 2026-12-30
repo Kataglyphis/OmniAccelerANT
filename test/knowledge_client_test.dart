@@ -85,13 +85,17 @@ void main() {
     await client.show(7);
     expect(files.openedPaths, <String>[
       '/home/me/Papers/a/letter.pdf',
-      '/home/me/Papers/a',
+      '/home/me/Papers/a/',
     ]);
   });
 
   test('a path is cut at either slash', () {
-    expect(folderOf(r'\\server\share\a\b.pdf'), r'\\server\share\a');
-    expect(folderOf('/b.pdf'), '/b.pdf');
+    expect(folderOf(r'\\server\share\a\b.pdf'), r'\\server\share\a\');
+    expect(folderOf('/a/b.pdf'), '/a/');
+    expect(folderOf('/b.pdf'), '/');
+    // `E:` alone is no address of a folder.
+    final String drive = folderOf(r'E:\offer.html');
+    expect(Uri.file(drive, windows: true).toString(), 'file:///E:/');
     expect(nameOf(r'D:\My papers\'), 'My papers');
     expect(nameOf('/home/me/Papers'), 'Papers');
   });

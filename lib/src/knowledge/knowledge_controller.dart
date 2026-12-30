@@ -424,8 +424,13 @@ class KnowledgeController extends ChangeNotifier {
 
   void _watch() {
     _idle = Completer<void>();
+    Iterable<int> missed = const <int>[];
     _watching = client.watch().listen(
       (KnowledgeJob job) {
+        if (job.state == KnowledgeJobState.running) {
+          missed.where((int id) => !job.missing.contains(id)).forEach(_isBack);
+        }
+        missed = job.missing;
         _job = job;
         _tell();
       },
@@ -435,6 +440,11 @@ class KnowledgeController extends ChangeNotifier {
     // A paused reading that made room for a count goes on paused.
     if (_paused) client.pause(paused: true);
     _tell();
+  }
+
+  /// The reading found the folder of [id] again, so a count that missed it gets its turn after all.
+  void _isBack(int id) {
+    if (_unseen.remove(id)) _looks.add((id: id, acceptMissing: false));
   }
 
   Future<void> _ended() async {
