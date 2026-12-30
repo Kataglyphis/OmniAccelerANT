@@ -18,7 +18,12 @@ generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
 
 CATALOGUE = generator.Catalogue()
-CHAIN = {"onnxruntime": "ONNXRUNTIME_VERSION", "onnxruntime-genai": "ONNXRUNTIME_GENAI_VERSION"}
+CHAIN = {
+    "onnxruntime": "ONNXRUNTIME_VERSION",
+    "onnxruntime-genai": "ONNXRUNTIME_GENAI_VERSION",
+    "gstreamer": "GSTREAMER_VERSION",
+    "gst-editing-services": "GSTREAMER_VERSION",
+}
 
 
 def recipe(platform="linux"):
@@ -54,6 +59,10 @@ class ShippedSourceTest(unittest.TestCase):
             "linux: https://example.org/tree/v0.0.1; windows: https://example.org/win/v0.0.1",
         )
 
+    def test_the_images_own_patches_win_over_those_of_the_recipe(self):
+        entry = shipped(recipe()) | {"shipped_sources": {recipe(): dict.fromkeys(("linux", "windows"), f"https://example.org/tree/{recipe()}")}}
+        self.assertEqual(self.source(entry), f"https://example.org/tree/{recipe()}")
+
     def test_an_older_version_without_its_address_is_refused(self):
         for entry in (
             row(version="v0.0.1", version_var="ONNXRUNTIME_VERSION"),
@@ -78,9 +87,20 @@ class ImageVersionTest(unittest.TestCase):
         self.assertEqual({name: rows[name].get("version_var") for name in CHAIN}, CHAIN)
         listed = {c["name"]: c["source"] for c in generator.load_json(generator.INDEX)["components"]}
         for name in CHAIN:
-            self.assertTrue(
-                generator.names_version(listed[CATALOGUE.component(name)["name"]], [{"version": rows[name]["version"]}])
-            )
+            address = listed[CATALOGUE.component(name)["name"]]
+            self.assertTrue(self.named(address, name, rows[name]["version"]), name)
+            if rows[name]["version"] in rows[name].get("shipped_sources", {}):
+                self.assertNotIn("/ANTfrastructure/tree/develop/", address, "patches that change after the image was built")
+
+    def named(self, address, name, version):
+        """The recipe's address may give the version by its commit, which only the catalogue's evidence knows."""
+        proofs = [proof for proof in CATALOGUE.evidence(name, ["linux"]) if proof["version"] == version]
+        return generator.names_version(address, [{"version": version}, *proofs])
+
+    def test_the_list_may_follow_the_recipe_to_a_version_named_by_its_commit(self):
+        genai = CATALOGUE.evidence("onnxruntime-genai", ["linux"])[0]["version"]
+        self.assertTrue(self.named(CATALOGUE.source("onnxruntime-genai", "linux"), "onnxruntime-genai", genai))
+        self.assertFalse(self.named(CATALOGUE.source("onnxruntime-genai", "linux"), "onnxruntime-genai", "v0.0.1"))
 
     def check(self, environment, *rows):
         with tempfile.TemporaryDirectory() as folder:
@@ -103,6 +123,14 @@ class ImageVersionTest(unittest.TestCase):
             "generate-third-party-licenses.py --write",
         ):
             self.assertIn(part, errors[0])
+
+    def test_a_new_image_also_ends_the_patches_of_an_unchanged_version(self):
+        patched = shipped("v0.0.1") | {"id": "gstreamer", "version_var": "GSTREAMER_VERSION"}
+        image = {"ONNXRUNTIME_VERSION": "v0.0.2", "GSTREAMER_VERSION": "v0.0.1"}
+        errors = self.check(image, shipped("v0.0.1"), patched)
+        self.assertEqual(len(errors), 2)
+        self.assertRegex(errors[1], "^gstreamer: .*patches.*shipped_sources")
+        self.assertEqual(self.check(image | {"ONNXRUNTIME_VERSION": "v0.0.1"}, shipped("v0.0.1"), patched), [])
 
     def test_outside_the_image_nothing_passes(self):
         for environment in ({}, {"ONNXRUNTIME_VERSION": ""}):

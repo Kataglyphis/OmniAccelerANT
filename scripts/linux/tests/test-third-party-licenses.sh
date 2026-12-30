@@ -71,10 +71,10 @@ python3 - "$work/tree/$hub/shared/licenses/native-components.json" <<'PY'
 import json, pathlib, sys
 path = pathlib.Path(sys.argv[1])
 data = json.loads(path.read_text(encoding="utf-8"))
-next(row for row in data["components"] if row["id"] == "gstreamer")["sources"].pop("android")
+next(row for row in data["components"] if row["id"] == "glib")["sources"].pop("android")
 path.write_text(json.dumps(data), encoding="utf-8")
 PY
-t_assert_contains "$(check_tree 2>&1)" 'gstreamer: the license catalogue names no source of the version on android'
+t_assert_contains "$(check_tree 2>&1)" 'glib: the license catalogue names no source of the version on android'
 fresh_tree
 sed -i 's|https://static.crates.io/crates/serialport/serialport-4.10.1.crate|https://github.com/serialport/serialport-rs|' "$work/tree/assets/licenses/third-party-licenses.json"
 t_assert_contains "$(check_tree 2>&1)" 'serialport@4.10.1 (MPL-2.0): no source of this version: https://github.com/serialport/serialport-rs'
@@ -113,7 +113,21 @@ while IFS= read -r name; do
   esac
 done < <(grep '^[^#]' "${repo}/third_party/ANTfrastructure/linux/scripts/06-packaging/glibc-sonames.txt")
 t_assert_ok test -s "$work/glibc/libc.so.6"
-t_assert_ok python3 "$coverage" --platform linux "$work/glibc"
+
+t_case 'the list names the source of the C library that the package holds'
+t_assert_contains "$(python3 "$coverage" --platform linux "$work/glibc" 2>&1)" 'libc.so.6 states no version'
+# The packages for a graphics card come from younger images than the others, so the list has both.
+for version in 2.43-2ubuntu2.8 2.43-2ubuntu2.9; do
+  t_fake_elf "$work/glibc/libc.so.6" 62
+  printf 'GNU C Library (Ubuntu GLIBC %s) stable release version 2.43.\n' "$version" >> "$work/glibc/libc.so.6"
+  t_assert_ok python3 "$coverage" --platform linux "$work/glibc"
+done
+for version in 2.43-2ubuntu2 2.43-2ubuntu2.81 2.43-2ubuntu3; do
+  t_fake_elf "$work/glibc/libc.so.6" 62
+  printf 'GNU C Library (Ubuntu GLIBC %s) stable release version 2.43.\n' "$version" >> "$work/glibc/libc.so.6"
+  t_assert_contains "$(python3 "$coverage" --platform linux "$work/glibc" 2>&1)" "libc.so.6 is glibc $version"
+  t_assert_fails python3 "$coverage" --platform linux "$work/glibc"
+done
 
 t_case 'Windows names match case-insensitively and an unknown DLL fails'
 mkdir -p "$work/windows/gstreamer-1.0"
@@ -153,13 +167,14 @@ for row in json.load(open(sys.argv[1], encoding="utf-8"))["components"]:
         print(f"{row['version_var']}={row['version']}")
 PY
 )"
-image_check() { env -u ONNXRUNTIME_VERSION -u ONNXRUNTIME_GENAI_VERSION "$@" python3 "${repo}/scripts/licenses/generate-third-party-licenses.py" --check-image; }
+image_check() { env -u ONNXRUNTIME_VERSION -u ONNXRUNTIME_GENAI_VERSION -u GSTREAMER_VERSION "$@" python3 "${repo}/scripts/licenses/generate-third-party-licenses.py" --check-image; }
 mapfile -t pins <<< "$listed"
 t_assert_ok image_check "${pins[@]}"
 t_assert_contains "$(image_check "${pins[@]}")" 'ONNXRUNTIME_VERSION'
 t_assert_contains "$(image_check "${pins[@]}")" 'ONNXRUNTIME_GENAI_VERSION'
 t_assert_fails image_check "${pins[@]}" ONNXRUNTIME_VERSION=v0.0.1
 t_assert_fails image_check "${pins[@]}" ONNXRUNTIME_GENAI_VERSION=v0.0.1
+t_assert_fails image_check "${pins[@]}" GSTREAMER_VERSION=0.0.1
 t_assert_fails image_check
 t_assert_contains "$(image_check "${pins[@]}" ONNXRUNTIME_VERSION=v0.0.1 2>&1)" 'onnxruntime: this image holds v0.0.1'
 

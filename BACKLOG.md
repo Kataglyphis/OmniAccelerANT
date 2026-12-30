@@ -405,15 +405,12 @@ Owned elsewhere:
 - [ ] **The APK's lowest Android follows its libraries** (S, ★★). `minSdk` is 34 by hand since 2026-12-30, as the image builds
   ONNX Runtime for that level. An image with a newer level would again ship an app that installs where its library cannot
   load. Done when `check-apk-abi.sh` reads the level in each library's `.note.android.ident` and fails above `minSdk`.
-- [ ] **Three more addresses in the licence list that follow no package** (S, ★★). Found on 2026-12-30 in the packages of 2.5.1.
-  - Ubuntu's glibc is 2.43-2ubuntu2.8 in the CPU packages and 2.43-2ubuntu2.9 in the NVIDIA and AMD ones, whose images are
-    younger. The list names 2.9 for all.
-  - GStreamer's address names the hub's patches at `develop`. They changed after the images were built: on Linux three came
-    and three went, on Windows one went. Its version, 1.29.2, is right, and no lane compares it.
-  - The notices of ONNX Runtime in the list are 1.32.0's, which has ggml's licence and no longer Intel MKL's. The desktop
-    packages also carry the right text of their wheel. The APK does not.
-
-  Done when each address and text is that of the package, and a lane fails when it is not.
+- [ ] **ONNX Runtime's notices in the APK's licence list are those of 1.32.0** (S, ★). They have ggml's licence and lack Intel
+  MKL's, which 1.31.1 has. The APK has no MKL, and the desktop packages also carry the right text of their wheel. Done when
+  the text in the list is that of the version that ships.
+- [ ] **New patches of an unchanged GStreamer pass the licence check** (S, ★★). The list names GStreamer's patches at the hub
+  commit of the images. No file in an image states that commit, so a rebuild with the same version and other patches stays
+  green. Done when the image states its hub commit and `--check-image` compares it.
 - [b] **A rerun of only the failed GPU candidate jobs cannot find its producer** (S, ★★). Artifact names carry
   `github.run_attempt`, but `gh run rerun --failed` keeps a green producer's attempt-1 artifacts while the rerun
   clean-host job asks for attempt 2 (`windows-gpu-candidates.yml` run 46659120018: "Artifact not found for name:

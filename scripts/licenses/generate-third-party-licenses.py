@@ -122,11 +122,11 @@ def own_component(row: dict[str, Any]) -> dict[str, Any]:
 
 
 def platform_source(row: dict[str, Any], platform: str, catalogue: Catalogue) -> str:
-    """The catalogue's address, or the row's own while our images hold another version than the hub's recipe."""
+    """The catalogue's address, or the row's own while our images hold another version or other patches than the recipe."""
     proofs = catalogue.evidence(row["id"], [platform])
     named = proofs[0]["version"] if proofs else ""
     version = row.get("version", named)
-    if version == named:
+    if version == named and version not in row.get("shipped_sources", {}):
         return catalogue.source(row["id"], platform)
     return shipped_source(row, version, named, platform)
 
@@ -592,6 +592,13 @@ def check_image(environment: Mapping[str, str]) -> list[str]:
                 f"version to {holds} in scripts/licenses/native-components.json and run "
                 "scripts/licenses/generate-third-party-licenses.py --write"
             )
+    if errors:
+        # A patch has no version that the image could state, but this is another image than the one the address was read for.
+        errors += [
+            f"{row['id']}: still {row['version']}, but its patches may be other ones; compare the address in the row's shipped_sources"
+            for row in rows
+            if environment.get(row["version_var"]) == row["version"] and row["version"] in row.get("shipped_sources", {})
+        ]
     return errors
 
 
@@ -686,7 +693,7 @@ def main() -> int:
     if args.check_image:
         if not errors:
             pins = [f"{row['version_var']}={row['version']}" for row in load_json(NATIVE)["components"] if "version_var" in row]
-            print(f"PASS: the license list names the versions that this image holds ({', '.join(pins)})")
+            print(f"PASS: the license list names the versions that this image holds ({', '.join(dict.fromkeys(pins))})")
         return int(bool(errors))
     if errors:
         print(

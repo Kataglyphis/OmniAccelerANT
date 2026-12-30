@@ -274,7 +274,7 @@
  {
   "id": "consumer.omni-shipped-source",
   "target": "scripts/licenses/generate-third-party-licenses.py",
-  "find": "    if version == named:\n",
+  "find": "    if version == named and version not in row.get(\"shipped_sources\", {}):\n",
   "replace": "    if True:\n",
   "test": "python3 scripts/licenses/tests/test_shipped_versions.py",
   "why": "The list would name the source of the hub's next ONNX Runtime while the images still hold the last one."
@@ -286,6 +286,30 @@
   "replace": "        elif False:\n",
   "test": "python3 scripts/licenses/tests/test_shipped_versions.py",
   "why": "A new image would ship under the address of the version before."
+ },
+ {
+  "id": "consumer.omni-shipped-patches",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "    if version == named and version not in row.get(\"shipped_sources\", {}):\n",
+  "replace": "    if version == named:\n",
+  "test": "python3 scripts/licenses/tests/test_shipped_versions.py",
+  "why": "The list would name GStreamer's patches of a moving branch, not those in the packages."
+ },
+ {
+  "id": "consumer.omni-image-patches",
+  "target": "scripts/licenses/generate-third-party-licenses.py",
+  "find": "            if environment.get(row[\"version_var\"]) == row[\"version\"] and row[\"version\"] in row.get(\"shipped_sources\", {})\n",
+  "replace": "            if False\n",
+  "test": "python3 scripts/licenses/tests/test_shipped_versions.py",
+  "why": "Whoever follows a new image must also look at the patches of the versions that stayed."
+ },
+ {
+  "id": "consumer.omni-glibc-source",
+  "target": "scripts/licenses/check-native-coverage.py",
+  "find": "            errors = unnamed_glibc(args.payload, files, json.loads(INDEX.read_text(encoding=\"utf-8\")))\n",
+  "replace": "            pass\n",
+  "test": "bash scripts/linux/tests/test-third-party-licenses.sh",
+  "why": "A package would ship Ubuntu's glibc without the address of its source."
  },
  {
   "id": "consumer.omni-image-version-lane",

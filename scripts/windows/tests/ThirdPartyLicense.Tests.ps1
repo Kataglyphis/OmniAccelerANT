@@ -44,7 +44,7 @@ Describe 'WindowsThirdPartyLicense.Common' {
     It 'accepts an image with the listed versions, and refuses another version or none (mutation)' {
         $rows = @((Get-Content -LiteralPath (Join-Path $script:repoRoot 'scripts/licenses/native-components.json') -Raw | ConvertFrom-Json).components |
                 Where-Object { $_.PSObject.Properties['version_var'] })
-        $rows.Count | Should -Be 2
+        @($rows.version_var | Sort-Object -Unique) | Should -Be @('GSTREAMER_VERSION', 'ONNXRUNTIME_GENAI_VERSION', 'ONNXRUNTIME_VERSION')
         $check = { Assert-ImageLicenseVersion -RepoRoot $script:repoRoot }
         $saved = @{}
         foreach ($row in $rows) { $saved[$row.version_var] = [Environment]::GetEnvironmentVariable($row.version_var) }

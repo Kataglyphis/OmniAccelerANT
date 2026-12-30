@@ -260,7 +260,7 @@
      "libnss_*.so.2"
     ]
    },
-   "note": "Unmodified copies of the build image's Ubuntu glibc; its corresponding source is Ubuntu's glibc source package."
+   "note": "Unmodified copies of the build image's Ubuntu glibc; its corresponding source is Ubuntu's glibc source package. The packages for NVIDIA and AMD hold 2.43-2ubuntu2.9, all others 2.43-2ubuntu2.8 from https://launchpad.net/ubuntu/+source/glibc/2.43-2ubuntu2.8 ."
   },
   {
    "id": "gcc-runtime",
@@ -281,6 +281,15 @@
   },
   {
    "id": "gstreamer",
+   "version": "1.29.2",
+   "version_var": "GSTREAMER_VERSION",
+   "shipped_sources": {
+    "1.29.2": {
+     "android": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2",
+     "linux": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/linux/scripts/patches/gstreamer",
+     "windows": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/windows/scripts/patches/gstreamer"
+    }
+   },
    "files": {
     "linux": [
      "libgst*.so",
@@ -297,6 +306,14 @@
   },
   {
    "id": "gst-editing-services",
+   "version": "1.29.2",
+   "version_var": "GSTREAMER_VERSION",
+   "shipped_sources": {
+    "1.29.2": {
+     "linux": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2",
+     "windows": "https://gitlab.freedesktop.org/gstreamer/gstreamer/-/tree/1.29.2, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/windows/scripts/patches/gstreamer"
+    }
+   },
    "files": {
     "linux": [
      "libges-*.so*"
