@@ -165,6 +165,8 @@ what the owner's goal still lacks.
   - The search by meaning ran only against a scripted server, not against Ollama.
   - An index that cannot be opened has no way to start anew. OxidANT's bridge needs a call for it.
   - Folders can be left out only before the first reading. Later it takes removing the folder and adding it again.
+  - An eleventh question asked for the end of a lease that names none. The model took the file's own date for it and named the file
+    as its source. OxidANT's prompt hands that date over as *Stand*.
   - A question right after an unrelated one also searches for the words of the last one. That cost one of ten answers.
   - The question's field says *Message*; ANThology's `ChatInput` takes no text of its own.
 - [b] **FILES-1: your own files in the browser** (L, ★★). The same page asks a server at home, through a second `KnowledgeClient`. A
