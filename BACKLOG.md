@@ -172,6 +172,12 @@ what the owner's goal still lacks.
     as its source. OxidANT's prompt hands that date over as *Stand*.
   - A question right after an unrelated one also searches for the words of the last one. That cost one of ten answers.
   - The question's field says *Message*; ANThology's `ChatInput` takes no text of its own.
+  - A file whose name is not UTF-8 is in no count, and nobody is told. OxidANT counts it as `bad_names`; `KnowledgeJob` has no
+    field for it.
+  - A folder that is back is read on after up to a minute, OxidANT's pause for a share. The page does not say so.
+- [ ] **A footer of two lines hides the text field of the Assistant** (S, ★★). In French at 1280 pixels its links need a second
+  line, and half of the field stands below it until somebody scrolls. ANThology's `pageStageHeight` takes a fixed 300 pixels off
+  the window. Done when it takes off what the bars really need.
 - [b] **FILES-1: your own files in the browser** (L, ★★). The same page asks a server at home, through a second `KnowledgeClient`. A
   phone gets it that way too. Left as well: whether ObservANT's own page ever shows it. Blocked on that server.
 - [ ] **The blog posts' files still travel in the app** (S, ★). No page of the app reads them, but every package carries

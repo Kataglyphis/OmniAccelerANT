@@ -717,6 +717,28 @@ void main() {
       expect(find.text('tax.pdf'), findsOneWidget);
     });
 
+    testWidgets('a question from before the last file is worth another try', (
+      tester,
+    ) async {
+      final FilesPage page = await asked(tester, waiting: 5);
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(found()),
+        doneEvent(cited: <int>[], shown: 0),
+      ]);
+      await tester.runAsync(
+        () => page.index.end(holds: <KnowledgeSource>[readFolder()]),
+      );
+      await page.settle();
+      expect(
+        find.textContaining('read more since your', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('has not read everything', findRichText: true),
+        findsNothing,
+      );
+    });
+
     testWidgets('files with orders to a model are named', (tester) async {
       final FilesPage page = await asked(tester);
       await say(page, <KnowledgeEvent>[

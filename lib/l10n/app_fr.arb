@@ -516,6 +516,7 @@
   "filesNameFits": "Seul le nom de ces fichiers correspond",
   "filesNothing": "L'application n'a rien trouvé qui convienne dans vos fichiers. Essayez d'autres mots ou une question plus courte.",
   "filesStillReading": "Elle n'a pas encore tout lu ; reposez la question plus tard.",
+  "filesReadSince": "Elle a continué à lire depuis votre question ; reposez-la.",
   "filesSilent": "Le modèle n'a pas écrit de réponse. Demandez autrement ou regardez dans les fichiers ci-dessous.",
   "filesUnproven": "Le modèle ne donne pas de source. Vérifiez dans les fichiers ci-dessous.",
   "filesCut": "La réponse est coupée ici.",

@@ -2145,6 +2145,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elle n\'a pas encore tout lu ; reposez la question plus tard.';
 
   @override
+  String get filesReadSince =>
+      'Elle a continué à lire depuis votre question ; reposez-la.';
+
+  @override
   String get filesSilent =>
       'Le modèle n\'a pas écrit de réponse. Demandez autrement ou regardez dans les fichiers ci-dessous.';
 

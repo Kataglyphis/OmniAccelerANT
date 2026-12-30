@@ -11,6 +11,7 @@ import 'package:omni_accelerant/src/rust/api/text.dart';
 class FileAnswer {
   const FileAnswer(
     this.question, {
+    this.early = false,
     this.found,
     this.text = '',
     this.end,
@@ -19,6 +20,9 @@ class FileAnswer {
   });
 
   final String question;
+
+  /// Asked while files still waited to be read, so the same question may find more later.
+  final bool early;
 
   /// What the search found; the numbers in [text] count its places from 1.
   final KnowledgeFound? found;
@@ -45,16 +49,19 @@ class FileAnswer {
   FileAnswer after(KnowledgeEvent event) => switch (event.kind) {
     KnowledgeEventKind.sources => FileAnswer(
       question,
+      early: early,
       found: event.found,
       text: text,
     ),
     KnowledgeEventKind.piece => FileAnswer(
       question,
+      early: early,
       found: found,
       text: '$text${event.text ?? ''}',
     ),
     KnowledgeEventKind.done => FileAnswer(
       question,
+      early: early,
       found: found,
       text: text,
       end: event,
@@ -66,6 +73,7 @@ class FileAnswer {
   /// Ended by [failure]; what is there already stays.
   FileAnswer failed(KnowledgeFailure? failure) => FileAnswer(
     question,
+    early: early,
     found: found,
     text: text,
     failure:
@@ -111,11 +119,12 @@ class KnowledgeChat extends ChangeNotifier {
   StreamSubscription<KnowledgeEvent>? _running;
   bool get busy => _running != null;
 
-  /// Asks the model on this computer; the last answer goes along, so "And when does it end?" works.
-  void ask(String question, TextSource model) {
+  /// Asks the model on this computer; the last answer goes along, so "And when does it end?" works. It is [early] while
+  /// files still wait to be read.
+  void ask(String question, TextSource model, {bool early = false}) {
     if (busy) return;
     final KnowledgeTurn? before = _before();
-    _answers.add(FileAnswer(question));
+    _answers.add(FileAnswer(question, early: early));
     _running = client
         .ask(
           KnowledgeQuestion(

@@ -134,7 +134,10 @@ class _AnswerListState extends State<AnswerList> {
         text: answer.nothing
             ? <String>[
                 l10n.filesNothing,
-                if (widget.reading) l10n.filesStillReading,
+                if (widget.reading)
+                  l10n.filesStillReading
+                else if (answer.early)
+                  l10n.filesReadSince,
               ].join(' ')
             : linkSources(answer.text, answer.found?.places.length ?? 0),
         streaming: answer.running,

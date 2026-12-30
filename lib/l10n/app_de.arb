@@ -520,6 +520,7 @@
   "filesNameFits": "Bei diesen Dateien passt nur der Name",
   "filesNothing": "Die App hat in deinen Dateien nichts Passendes gefunden. Versuch es mit anderen Worten oder einer kürzeren Frage.",
   "filesStillReading": "Sie hat noch nicht alles gelesen, frag also später noch einmal.",
+  "filesReadSince": "Seit deiner Frage hat sie weitergelesen, frag also noch einmal.",
   "filesSilent": "Das Modell hat keine Antwort geschrieben. Frag mit anderen Worten oder sieh unten in den Dateien nach.",
   "filesUnproven": "Das Modell nennt dafür keine Quelle. Sieh unten in den Dateien nach.",
   "filesCut": "Die Antwort ist hier abgeschnitten.",

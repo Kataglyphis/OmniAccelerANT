@@ -249,7 +249,11 @@ class _FilesPanelState extends State<FilesPanel> {
       ConversationCard(
         above: JobCard.tells(_reader) ? JobCard.room : 0,
         child: ChatFrame(
-          onSend: (String question) => _chat.ask(question, widget.model),
+          onSend: (String question) => _chat.ask(
+            question,
+            widget.model,
+            early: _reader.sources.toRead > 0,
+          ),
           onStop: _chat.stop,
           busy: _chat.busy,
           closed: elsewhere ? l10n.filesModelFirst : widget.closed,

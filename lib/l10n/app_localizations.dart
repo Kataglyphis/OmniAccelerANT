@@ -3205,6 +3205,12 @@ abstract class AppLocalizations {
   /// **'It has not read everything yet, so ask again later.'**
   String get filesStillReading;
 
+  /// No description provided for @filesReadSince.
+  ///
+  /// In en, this message translates to:
+  /// **'It has read more since your question, so ask again.'**
+  String get filesReadSince;
+
   /// No description provided for @filesSilent.
   ///
   /// In en, this message translates to:

@@ -878,6 +878,7 @@
   "filesNameFits": "Only the name of these files fits",
   "filesNothing": "The app found nothing in your files that fits. Try other words, or a shorter question.",
   "filesStillReading": "It has not read everything yet, so ask again later.",
+  "filesReadSince": "It has read more since your question, so ask again.",
   "filesSilent": "The model wrote no answer. Ask in other words, or look in the files below.",
   "filesUnproven": "The model names no source for this. Check it in the files below.",
   "filesCut": "The answer is cut off here.",

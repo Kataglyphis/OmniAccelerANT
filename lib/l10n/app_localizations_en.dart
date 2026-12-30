@@ -2126,6 +2126,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'It has not read everything yet, so ask again later.';
 
   @override
+  String get filesReadSince =>
+      'It has read more since your question, so ask again.';
+
+  @override
   String get filesSilent =>
       'The model wrote no answer. Ask in other words, or look in the files below.';
 
