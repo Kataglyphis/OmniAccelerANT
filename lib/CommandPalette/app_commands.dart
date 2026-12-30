@@ -20,7 +20,7 @@ List<PaletteCommand> appCommands(BuildContext context, GoRouter router) {
   if (attributes == null) return const <PaletteCommand>[];
   final AppLocalizations l10n = AppLocalizations.of(context)!;
   final screens = attributes.screenConfigurations;
-  // Only routes this target serves: the board has no assistant, and dictation runs on Linux alone.
+  // Only routes this target serves: the board has no assistant.
   final List<String> routes = screens.getAllValidRoutes();
   final String? docsUrl = attributes.appSettings.docsUrl;
   final bool agent = agentTabOffered(

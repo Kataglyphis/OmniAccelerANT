@@ -15,13 +15,15 @@ import 'package:omni_accelerant/settings/webrtc_settings.dart';
 import 'package:omni_accelerant/src/boot/url_options.dart';
 import 'package:omni_accelerant/src/updates/update_check.dart';
 
-/// The addresses of the blog, which now stands on jonasheinle.de alone; links to them still arrive here.
-const Set<String> formerBlogRoutes = <String>{
-  '/landingPage',
-  '/aiBlog',
-  '/aiBlog2',
-  '/rendering',
-  '/blockEntries',
+/// Where the addresses of former pages lead; links to them still arrive here. The blog stands on jonasheinle.de alone, and
+/// dictation is the microphone in the assistant's text field.
+const Map<String, String> formerRoutes = <String, String>{
+  '/landingPage': '/aboutMe',
+  '/aiBlog': '/aboutMe',
+  '/aiBlog2': '/aboutMe',
+  '/rendering': '/aboutMe',
+  '/blockEntries': '/aboutMe',
+  '/speechToText': '/aiPlayground',
 };
 
 /// All OmniAccelerANT routes, each paired with its [StatefulBranchInfoProvider]; the footer and error pages come from ANThology's helpers.
@@ -84,8 +86,8 @@ class OmniRoutes extends RoutesCreator {
     );
   }
 
-  /// The shared router sends an unknown address to the error page with its path in `from`; the blog's go on from there
-  /// to the page that links to it.
+  /// The shared router sends an unknown address to the error page with its path in `from`; a former one goes on from
+  /// there.
   @override
   GoRoute buildGoRouteForSPA(
     (Widget, StatefulBranchInfoProvider) allPagesWithConfigs,
@@ -98,13 +100,16 @@ class OmniRoutes extends RoutesCreator {
     if (allPagesWithConfigs.$2 is! ErrorPageStatefulBranchInfoProvider) {
       return route;
     }
+    final List<String> served = appAttributes.screenConfigurations
+        .getAllValidRoutes();
     return GoRoute(
       path: route.path,
       pageBuilder: route.pageBuilder,
-      redirect: (_, GoRouterState state) =>
-          formerBlogRoutes.contains(state.uri.queryParameters['from'])
-          ? '/aboutMe'
-          : null,
+      redirect: (_, GoRouterState state) {
+        final String? now = formerRoutes[state.uri.queryParameters['from']];
+        // A board has no assistant.
+        return served.contains(now) ? now : null;
+      },
     );
   }
 

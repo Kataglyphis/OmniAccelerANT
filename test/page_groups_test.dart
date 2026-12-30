@@ -160,7 +160,7 @@ void main() {
         expect(
           find.byType(ErrorPage),
           findsOneWidget,
-          reason: 'only the blog has a new place',
+          reason: 'only a former page has a new place',
         );
         await stopApp(tester);
       });
@@ -172,6 +172,21 @@ void main() {
           await stopApp(tester);
         });
       }
+
+      testWidgets('the former address of dictation leads to the assistant', (
+        tester,
+      ) async {
+        final GoRouter router = await startApp(
+          tester,
+          target,
+          at: '/speechToText',
+        );
+        // A board has no assistant; there it is an address like any other that nobody serves.
+        final bool served = target != AppTarget.board;
+        expect(find.byType(ErrorPage), served ? findsNothing : findsOneWidget);
+        if (served) expect(addressOf(router), '/aiPlayground');
+        await stopApp(tester);
+      });
 
       if (target != AppTarget.board) {
         // On the VM no core runs a model, so the chat stands alone, as on an Android without the chain GenAI.

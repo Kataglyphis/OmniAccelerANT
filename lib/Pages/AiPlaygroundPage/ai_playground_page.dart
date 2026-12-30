@@ -15,6 +15,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/dictation_controls.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
@@ -31,6 +32,7 @@ import 'package:omni_accelerant/src/inference/text_engine.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
+import 'package:omni_accelerant/src/speech/dictation.dart';
 
 /// Whether the assistant offers its Agent tab: the web runs the loop in its worker, Android once its APK carries the
 /// chain GenAI ([localText], TP-W2.4). [localText] asks the bridge, so it runs on Android only.
@@ -86,8 +88,16 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
       ? FilesMode(KnowledgeController.instance)
       : null;
 
+  final ChatDraft _draft = ChatDraft();
+
+  late final Dictation? _dictation = speechToTextAvailable()
+      ? Dictation(draft: _draft)
+      : null;
+
   @override
   void dispose() {
+    _dictation?.dispose();
+    _draft.dispose();
     if (widget.controller == null) _controller.dispose();
     _files?.dispose();
     _models?.dispose();
@@ -105,6 +115,8 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
         models: _models,
         agent: _agent,
         files: _files,
+        draft: _draft,
+        dictation: _dictation,
       ),
     ],
   );
@@ -120,6 +132,8 @@ class AiPlaygroundView extends StatelessWidget {
     this.agent,
     this.files,
     this.providers,
+    this.draft,
+    this.dictation,
   });
 
   final AiPlaygroundController controller;
@@ -132,6 +146,12 @@ class AiPlaygroundView extends StatelessWidget {
 
   /// The user's own files; null where this build keeps no index of them.
   final FilesMode? files;
+
+  /// The words in the text field, which stay when the mode changes.
+  final ChatDraft? draft;
+
+  /// The microphone of the text field; null where this build writes down no speech.
+  final Dictation? dictation;
 
   /// The downloadable models a native local source runs; null on the web and where no test hands one in.
   final NativeModelStore? models;
@@ -155,6 +175,16 @@ class AiPlaygroundView extends StatelessWidget {
         icon: Icons.error_outline,
         detail: failure.detail,
       );
+
+  ChatInputExtras? get _extras => switch ((draft, dictation)) {
+    (null, _) => null,
+    (final ChatDraft draft, null) => ChatInputExtras(draft: draft),
+    (final ChatDraft draft, final Dictation dictation) => ChatInputExtras(
+      draft: draft,
+      tool: DictationButton(dictation: dictation),
+      note: dictation.state.tells ? DictationNote(dictation: dictation) : null,
+    ),
+  };
 
   void _set(PlaygroundSettings next) => controller.updateSettings(next);
 
@@ -313,6 +343,7 @@ class AiPlaygroundView extends StatelessWidget {
       controller.client.browser,
       models,
       agent,
+      dictation,
       aiModeShown,
     ]),
     builder: (context, _) {
@@ -394,6 +425,7 @@ class AiPlaygroundView extends StatelessWidget {
               _modelsHere(store, forAgent: false, heading: false),
             _ => null,
           },
+          extras: _extras,
         )
       else if (agentMode)
         AgentPanel(
@@ -402,6 +434,7 @@ class AiPlaygroundView extends StatelessWidget {
           source: source,
           start: start,
           closed: closed,
+          extras: _extras,
         )
       else
         ConversationCard(
@@ -412,6 +445,7 @@ class AiPlaygroundView extends StatelessWidget {
             busy: controller.busy,
             start: start,
             closed: closed,
+            extras: _extras,
           ),
         ),
       if (started && mode != AiMode.files)

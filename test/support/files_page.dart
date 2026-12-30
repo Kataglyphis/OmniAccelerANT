@@ -10,6 +10,7 @@ import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
@@ -22,8 +23,11 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_memory.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
+import 'package:omni_accelerant/src/speech/dictation.dart';
 
 import 'fake_knowledge.dart';
+import 'fake_speech.dart';
+import 'no_agent_acts.dart';
 
 class _Client implements TextClient {
   @override
@@ -48,9 +52,9 @@ const PlaygroundSettings modelHere = PlaygroundSettings(
   modelDir: '/models/qwen3_0_6b-cpu',
 );
 
-/// The assistant with its Files mode open, over [index].
+/// The assistant with its Files mode open, over [index], and with a microphone where there is a [speech].
 class FilesPage {
-  FilesPage(this.tester, this.index, {FakeTextStore? kept})
+  FilesPage(this.tester, this.index, {FakeTextStore? kept, this.speech})
     : reader = KnowledgeController(
         client: index,
         memory: KnowledgeMemoryStore(kept ?? FakeTextStore()),
@@ -59,6 +63,16 @@ class FilesPage {
 
   final WidgetTester tester;
   final FakeKnowledge index;
+  final FakeSpeech? speech;
+  final ChatDraft draft = ChatDraft();
+  late final Dictation? dictation = speech?.over(draft);
+
+  /// False while another page of the app is shown.
+  final ValueNotifier<bool> onScreen = ValueNotifier<bool>(true);
+
+  /// Whether the test ended [dictation] itself.
+  bool gone = false;
+  final AgentModeController agent = AgentModeController(actHost: NoAgentActs());
   final KnowledgeController reader;
   final FakeFileActions actions = FakeFileActions();
   late final FilesMode mode = FilesMode(reader);
@@ -72,13 +86,17 @@ class FilesPage {
     Brightness brightness = Brightness.light,
     PlaygroundSettings settings = modelHere,
     NativeModelStore? models,
+    AiMode shown = AiMode.files,
   }) async {
     await tester.runAsync(loadAnthologyFonts);
     tester.view
       ..physicalSize = size
       ..devicePixelRatio = 1;
-    aiModeShown.value = AiMode.files;
+    aiModeShown.value = shown;
     addTearDown(() {
+      if (!gone) dictation?.dispose();
+      draft.dispose();
+      agent.dispose();
       tester.view.reset();
       aiModeShown.value = AiMode.chat;
       mode.dispose();
@@ -107,10 +125,18 @@ class FilesPage {
           home: Scaffold(
             body: SingleChildScrollView(
               padding: const EdgeInsets.all(16),
-              child: AiPlaygroundView(
-                controller: chat,
-                models: models,
-                files: mode,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: onScreen,
+                builder: (_, bool shown, Widget? child) =>
+                    TickerMode(enabled: shown, child: child!),
+                child: AiPlaygroundView(
+                  controller: chat,
+                  models: models,
+                  files: mode,
+                  agent: speech == null ? null : agent,
+                  draft: draft,
+                  dictation: dictation,
+                ),
               ),
             ),
           ),

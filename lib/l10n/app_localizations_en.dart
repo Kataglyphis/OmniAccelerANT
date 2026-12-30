@@ -21,34 +21,48 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get speechToTextHint =>
-      'Record a short clip from the microphone. The Rust core transcribes it here, and the clip is deleted afterwards.';
+  String get dictationSpeak => 'Speak instead of typing';
 
   @override
-  String get speechToTextRecord => 'Record';
+  String get dictationStop => 'Stop listening';
 
   @override
-  String get speechToTextStop => 'Stop and transcribe';
+  String get dictationListening =>
+      'The microphone is listening. Press it again when you have finished.';
 
   @override
-  String get speechToTextRecording => 'Recording… speak now';
+  String get dictationWriting => 'Writing down your words…';
 
   @override
-  String get speechToTextTranscribing => 'Transcribing…';
-
-  @override
-  String get speechToTextTranscript => 'Transcript';
-
-  @override
-  String get speechToTextEmpty => 'No speech was recognised.';
-
-  @override
-  String get speechToTextNoMicrophone => 'No microphone is available.';
-
-  @override
-  String speechToTextFailed(String message) {
-    return 'Speech to text failed: $message';
+  String dictationModel(int megabytes) {
+    return 'To write down what you say, the app downloads $megabytes MB once. Your voice never leaves this computer.';
   }
+
+  @override
+  String get dictationNotNow => 'Not now';
+
+  @override
+  String get dictationReady => 'Ready. Press the microphone and speak.';
+
+  @override
+  String get dictationNothing =>
+      'Nothing could be understood. Try again, a little closer to the microphone.';
+
+  @override
+  String get dictationNoMicrophone =>
+      'The app finds no microphone. Connect one, then press again.';
+
+  @override
+  String get dictationNotAllowed =>
+      'The app may not use your microphone. Allow it in your computer\'s settings, then press again.';
+
+  @override
+  String get dictationNoProgram =>
+      'The app needs two more programs to listen. Install pulseaudio-utils and ffmpeg, then press again.';
+
+  @override
+  String get dictationFailed =>
+      'Your words could not be written down. Try again.';
 
   @override
   String get imageDetectionHint =>
@@ -1064,9 +1078,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiModeAgent => 'Agent';
-
-  @override
-  String get aiModeDictation => 'Dictation';
 
   @override
   String get aiExampleFrance => 'What is the capital of France?';

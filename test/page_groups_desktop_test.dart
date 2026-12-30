@@ -2,6 +2,7 @@
 @TestOn('vm')
 library;
 
+import 'package:anthology/Pages/ErrorPage/error_page.dart';
 import 'package:anthology/Widgets/CommandPalette/command_palette.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +12,7 @@ import 'package:omni_accelerant/CommandPalette/app_commands.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
     show AiMode, aiModeShown;
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/dictation_controls.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
@@ -39,9 +41,7 @@ const Map<TargetPlatform, Map<String, String>> _assistantModes =
         'Chat': '/aiPlayground',
         'Agent': '/aiPlayground',
         'Files': '/aiPlayground',
-        'Dictation': '/speechToText',
       },
-      // Dictation follows on Windows once it is verified there.
       TargetPlatform.windows: <String, String>{
         'Chat': '/aiPlayground',
         'Agent': '/aiPlayground',
@@ -91,6 +91,14 @@ void main() {
         expect(
           find.byType(AgentIntro),
           mode == 'Agent' ? findsOneWidget : findsNothing,
+          reason: mode,
+        );
+        // Files asks for a folder first and has no text field yet; Windows follows once speech is verified there.
+        expect(
+          find.byType(DictationButton),
+          mode != 'Files' && platform == TargetPlatform.linux
+              ? findsOneWidget
+              : findsNothing,
           reason: mode,
         );
         expect(tester.takeException(), isNull, reason: mode);
@@ -149,12 +157,12 @@ void main() {
         }
       }
       expectOneCommandEach(offered());
-      for (final String word in <String>['speech', 'sprache']) {
+      for (final String word in <String>['speech', 'sprache', 'dictation']) {
         expect(
-          filterCommands(offered(), word).map((c) => c.detail),
-          assistant.containsKey('Dictation')
-              ? contains('/speechToText')
-              : isNot(contains('/speechToText')),
+          filterCommands(offered(), word).map((c) => c.title),
+          platform == TargetPlatform.linux
+              ? contains('Assistant: Chat')
+              : isNot(contains('Assistant: Chat')),
           reason: word,
         );
       }
@@ -172,7 +180,7 @@ void main() {
     Size(1600, 900),
   ]) {
     testWidgets(
-      'dictation marks Assistant at ${window.width.toInt()} px, opened first or later',
+      'the former address of dictation opens the assistant at ${window.width.toInt()} px, first or later',
       (tester) async {
         final GoRouter router = await startApp(
           tester,
@@ -189,8 +197,9 @@ void main() {
             router.go(go);
             await settleApp(tester, const Duration(milliseconds: 50));
           }
-          expect(addressOf(router), go ?? '/speechToText');
+          expect(addressOf(router), marked);
           expect(markedEntry(tester, AppTarget.desktop), marked, reason: go);
+          expect(find.byType(ErrorPage), findsNothing);
         }
         await stopApp(tester);
       },
@@ -204,36 +213,29 @@ void main() {
           'German',
           Locale('de'),
           'Assistent',
-          <String>['Chat', 'Agent', 'Dateien', 'Diktat'],
+          <String>['Chat', 'Agent', 'Dateien'],
         ),
         (
           'French',
           Locale('fr'),
           'Assistant',
-          <String>['Discussion', 'Agent', 'Fichiers', 'Dictée'],
+          <String>['Discussion', 'Agent', 'Fichiers'],
         ),
       ]) {
     testWidgets(
-      'a $name phone-sized window keeps each of four assistant modes on one line',
+      'a $name phone-sized window keeps each of three assistant modes on one line',
       (tester) async {
-        final GoRouter router = await startApp(
+        await startApp(
           tester,
           AppTarget.desktop,
           size: const Size(360, 800),
           at: '/aiPlayground',
           locale: locale,
         );
-        for (final String address in <String>[
-          '/aiPlayground',
-          '/speechToText',
-        ]) {
-          router.go(address);
-          await settleApp(tester, const Duration(milliseconds: 50));
-          expect(headingsOnScreen(tester), <String>[heading]);
-          expect(modesOffered(tester, 'aiMode'), modes);
-          expectWordsOnOneLine(tester, 'aiMode');
-          expect(tester.takeException(), isNull, reason: address);
-        }
+        expect(headingsOnScreen(tester), <String>[heading]);
+        expect(modesOffered(tester, 'aiMode'), modes);
+        expectWordsOnOneLine(tester, 'aiMode');
+        expect(tester.takeException(), isNull);
         await stopApp(tester);
       },
       variant: linux,

@@ -7,7 +7,7 @@ work="$(mktemp -d)"
 trap 'rm -rf -- "$work"' EXIT
 
 routes="$(bash "$reader")"
-for route in /stream /imageDetection /cameraSettings /aiPlayground /speechToText /device /profiling /aboutMe; do
+for route in /stream /imageDetection /cameraSettings /aiPlayground /device /profiling /aboutMe; do
   grep -qxF -e "$route" <<<"$routes" || { echo "FAIL: $route is not read from the table" >&2; exit 1; }
 done
 

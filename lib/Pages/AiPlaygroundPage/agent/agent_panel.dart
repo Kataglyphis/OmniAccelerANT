@@ -170,6 +170,7 @@ class AgentPanel extends StatelessWidget {
     required this.settings,
     required this.start,
     this.closed,
+    this.extras,
   });
 
   final AgentModeController controller;
@@ -184,6 +185,8 @@ class AgentPanel extends StatelessWidget {
   /// Why nothing can answer yet; the field is then closed and shows it.
   final String? closed;
 
+  final ChatInputExtras? extras;
+
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: controller,
@@ -195,6 +198,7 @@ class AgentPanel extends StatelessWidget {
           onStop: session?.stop,
           busy: controller.running,
           closed: closed,
+          extras: extras,
           child: session == null
               ? ChatStart(child: start)
               : _run(context, session),

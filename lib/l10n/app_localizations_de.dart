@@ -21,34 +21,48 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get speechToTextHint =>
-      'Einen kurzen Ausschnitt vom Mikrofon aufnehmen. Der Rust-Kern schreibt ihn hier ab, danach wird er gelöscht.';
+  String get dictationSpeak => 'Sprechen statt tippen';
 
   @override
-  String get speechToTextRecord => 'Aufnehmen';
+  String get dictationStop => 'Aufnahme beenden';
 
   @override
-  String get speechToTextStop => 'Stoppen und abschreiben';
+  String get dictationListening =>
+      'Das Mikrofon hört zu. Drück noch einmal darauf, wenn du fertig bist.';
 
   @override
-  String get speechToTextRecording => 'Aufnahme läuft … jetzt sprechen';
+  String get dictationWriting => 'Deine Worte werden aufgeschrieben …';
 
   @override
-  String get speechToTextTranscribing => 'Wird abgeschrieben …';
-
-  @override
-  String get speechToTextTranscript => 'Transkript';
-
-  @override
-  String get speechToTextEmpty => 'Es wurde keine Sprache erkannt.';
-
-  @override
-  String get speechToTextNoMicrophone => 'Kein Mikrofon verfügbar.';
-
-  @override
-  String speechToTextFailed(String message) {
-    return 'Sprache zu Text fehlgeschlagen: $message';
+  String dictationModel(int megabytes) {
+    return 'Zum Aufschreiben lädt die App einmal $megabytes MB herunter. Deine Stimme verlässt diesen Computer nie.';
   }
+
+  @override
+  String get dictationNotNow => 'Nicht jetzt';
+
+  @override
+  String get dictationReady => 'Fertig. Drück auf das Mikrofon und sprich.';
+
+  @override
+  String get dictationNothing =>
+      'Es war nichts zu verstehen. Versuch es noch einmal, etwas näher am Mikrofon.';
+
+  @override
+  String get dictationNoMicrophone =>
+      'Die App findet kein Mikrofon. Schließ eins an und drück dann noch einmal.';
+
+  @override
+  String get dictationNotAllowed =>
+      'Die App darf dein Mikrofon nicht benutzen. Erlaube es in den Einstellungen deines Computers und drück dann noch einmal.';
+
+  @override
+  String get dictationNoProgram =>
+      'Zum Zuhören fehlen der App zwei Programme. Installiere pulseaudio-utils und ffmpeg und drück dann noch einmal.';
+
+  @override
+  String get dictationFailed =>
+      'Das Aufschreiben hat nicht geklappt. Versuch es noch einmal.';
 
   @override
   String get imageDetectionHint =>
@@ -1074,9 +1088,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiModeAgent => 'Agent';
-
-  @override
-  String get aiModeDictation => 'Diktat';
 
   @override
   String get aiExampleFrance => 'Was ist die Hauptstadt von Frankreich?';

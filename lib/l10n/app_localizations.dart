@@ -110,59 +110,77 @@ abstract class AppLocalizations {
   /// **'{count} found in {time} by the Rust core'**
   String imageDetectionNativeSummary(int count, String time);
 
-  /// No description provided for @speechToTextHint.
+  /// No description provided for @dictationSpeak.
   ///
   /// In en, this message translates to:
-  /// **'Record a short clip from the microphone. The Rust core transcribes it here, and the clip is deleted afterwards.'**
-  String get speechToTextHint;
+  /// **'Speak instead of typing'**
+  String get dictationSpeak;
 
-  /// No description provided for @speechToTextRecord.
+  /// No description provided for @dictationStop.
   ///
   /// In en, this message translates to:
-  /// **'Record'**
-  String get speechToTextRecord;
+  /// **'Stop listening'**
+  String get dictationStop;
 
-  /// No description provided for @speechToTextStop.
+  /// No description provided for @dictationListening.
   ///
   /// In en, this message translates to:
-  /// **'Stop and transcribe'**
-  String get speechToTextStop;
+  /// **'The microphone is listening. Press it again when you have finished.'**
+  String get dictationListening;
 
-  /// No description provided for @speechToTextRecording.
+  /// No description provided for @dictationWriting.
   ///
   /// In en, this message translates to:
-  /// **'Recording… speak now'**
-  String get speechToTextRecording;
+  /// **'Writing down your words…'**
+  String get dictationWriting;
 
-  /// No description provided for @speechToTextTranscribing.
+  /// No description provided for @dictationModel.
   ///
   /// In en, this message translates to:
-  /// **'Transcribing…'**
-  String get speechToTextTranscribing;
+  /// **'To write down what you say, the app downloads {megabytes} MB once. Your voice never leaves this computer.'**
+  String dictationModel(int megabytes);
 
-  /// No description provided for @speechToTextTranscript.
+  /// No description provided for @dictationNotNow.
   ///
   /// In en, this message translates to:
-  /// **'Transcript'**
-  String get speechToTextTranscript;
+  /// **'Not now'**
+  String get dictationNotNow;
 
-  /// No description provided for @speechToTextEmpty.
+  /// No description provided for @dictationReady.
   ///
   /// In en, this message translates to:
-  /// **'No speech was recognised.'**
-  String get speechToTextEmpty;
+  /// **'Ready. Press the microphone and speak.'**
+  String get dictationReady;
 
-  /// No description provided for @speechToTextNoMicrophone.
+  /// No description provided for @dictationNothing.
   ///
   /// In en, this message translates to:
-  /// **'No microphone is available.'**
-  String get speechToTextNoMicrophone;
+  /// **'Nothing could be understood. Try again, a little closer to the microphone.'**
+  String get dictationNothing;
 
-  /// No description provided for @speechToTextFailed.
+  /// No description provided for @dictationNoMicrophone.
   ///
   /// In en, this message translates to:
-  /// **'Speech to text failed: {message}'**
-  String speechToTextFailed(String message);
+  /// **'The app finds no microphone. Connect one, then press again.'**
+  String get dictationNoMicrophone;
+
+  /// No description provided for @dictationNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app may not use your microphone. Allow it in your computer\'s settings, then press again.'**
+  String get dictationNotAllowed;
+
+  /// No description provided for @dictationNoProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'The app needs two more programs to listen. Install pulseaudio-utils and ffmpeg, then press again.'**
+  String get dictationNoProgram;
+
+  /// No description provided for @dictationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your words could not be written down. Try again.'**
+  String get dictationFailed;
 
   /// No description provided for @imageDetectionHint.
   ///
@@ -1783,12 +1801,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Agent'**
   String get aiModeAgent;
-
-  /// No description provided for @aiModeDictation.
-  ///
-  /// In en, this message translates to:
-  /// **'Dictation'**
-  String get aiModeDictation;
 
   /// No description provided for @aiExampleFrance.
   ///

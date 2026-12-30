@@ -1,7 +1,7 @@
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Pages/navbar_page_config.dart';
 import 'package:anthology/app_attributes.dart';
-import 'package:flutter/foundation.dart' show defaultTargetPlatform, kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AboutMePage/about_me_page.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
@@ -11,7 +11,6 @@ import 'package:omni_accelerant/Pages/DevicePage/device_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ImageDetectionPage/native_image_detection_page.dart';
 import 'package:omni_accelerant/Pages/ProfilingPage/profiling_page.dart';
-import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
 import 'package:omni_accelerant/Pages/StreamPage/camera_header.dart';
 import 'package:omni_accelerant/Pages/StreamPage/hosted_stream_page.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
@@ -47,7 +46,6 @@ class AppPage extends NavBarPageConfig {
     this.railRoute,
     this.modes = const <PageMode>[],
     this.runsOn,
-    this.runsIf,
   });
 
   final String route;
@@ -66,12 +64,7 @@ class AppPage extends NavBarPageConfig {
   /// The targets the page can run on; `null` is every target.
   final Set<AppTarget>? runsOn;
 
-  /// What else decides whether a target runs the page. Asked on every call: the table is built once, and its first
-  /// platform would stay.
-  final bool Function(AppTarget target)? runsIf;
-
-  bool runsOnTarget(AppTarget target) =>
-      (runsOn?.contains(target) ?? true) && (runsIf?.call(target) ?? true);
+  bool runsOnTarget(AppTarget target) => runsOn?.contains(target) ?? true;
 
   @override
   NavigationDestination getNavigationDestination(BuildContext context) {
@@ -211,16 +204,5 @@ final List<AppPage> appPages = <AppPage>[
     runsOn: {AppTarget.web, AppTarget.board},
     build: (footer, app, _) =>
         CameraSettingsPage(footer: footer, appAttributes: app),
-  ),
-  AppPage(
-    route: '/speechToText',
-    railRoute: '/aiPlayground',
-    icon: AiMode.speech.icon,
-    selectedIcon: AiMode.speech.icon,
-    label: AiMode.speech.label,
-    runsOn: {AppTarget.desktop},
-    runsIf: (target) => speechToTextAvailableFor(target, defaultTargetPlatform),
-    build: (footer, app, _) =>
-        SpeechToTextPage(footer: footer, appAttributes: app),
   ),
 ];

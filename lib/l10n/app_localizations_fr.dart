@@ -21,34 +21,48 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get speechToTextHint =>
-      'Enregistrez un court extrait au micro. Le cœur Rust le transcrit ici, puis l\'extrait est supprimé.';
+  String get dictationSpeak => 'Parler au lieu d\'écrire';
 
   @override
-  String get speechToTextRecord => 'Enregistrer';
+  String get dictationStop => 'Arrêter l\'écoute';
 
   @override
-  String get speechToTextStop => 'Arrêter et transcrire';
+  String get dictationListening =>
+      'Le micro vous écoute. Appuyez de nouveau dessus quand vous avez fini.';
 
   @override
-  String get speechToTextRecording => 'Enregistrement… parlez maintenant';
+  String get dictationWriting => 'Transcription de vos paroles…';
 
   @override
-  String get speechToTextTranscribing => 'Transcription…';
-
-  @override
-  String get speechToTextTranscript => 'Transcription';
-
-  @override
-  String get speechToTextEmpty => 'Aucune parole n\'a été reconnue.';
-
-  @override
-  String get speechToTextNoMicrophone => 'Aucun micro n\'est disponible.';
-
-  @override
-  String speechToTextFailed(String message) {
-    return 'La transcription a échoué : $message';
+  String dictationModel(int megabytes) {
+    return 'Pour transcrire vos paroles, l\'application télécharge $megabytes Mo une seule fois. Votre voix ne quitte jamais cet ordinateur.';
   }
+
+  @override
+  String get dictationNotNow => 'Pas maintenant';
+
+  @override
+  String get dictationReady => 'C\'est prêt. Appuyez sur le micro et parlez.';
+
+  @override
+  String get dictationNothing =>
+      'Rien n\'a été compris. Réessayez un peu plus près du micro.';
+
+  @override
+  String get dictationNoMicrophone =>
+      'L\'application ne trouve pas de micro. Branchez-en un, puis appuyez de nouveau.';
+
+  @override
+  String get dictationNotAllowed =>
+      'L\'application n\'a pas le droit d\'utiliser votre micro. Autorisez-la dans les réglages de votre ordinateur, puis appuyez de nouveau.';
+
+  @override
+  String get dictationNoProgram =>
+      'Il manque deux programmes à l\'application pour écouter. Installez pulseaudio-utils et ffmpeg, puis appuyez de nouveau.';
+
+  @override
+  String get dictationFailed =>
+      'Vos paroles n\'ont pas pu être transcrites. Réessayez.';
 
   @override
   String get imageDetectionHint =>
@@ -1075,9 +1089,6 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiModeAgent => 'Agent';
-
-  @override
-  String get aiModeDictation => 'Dictée';
 
   @override
   String get aiExampleFrance => 'Quelle est la capitale de la France ?';

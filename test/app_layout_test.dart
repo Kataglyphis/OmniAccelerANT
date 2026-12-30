@@ -7,7 +7,6 @@ import 'package:anthology_test_support/app_contracts.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:omni_accelerant/Pages/SpeechToTextPage/speech_to_text_page.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
 import 'package:omni_accelerant/app_pages.dart';
 import 'package:omni_accelerant/app_target.dart';
@@ -63,7 +62,7 @@ const Map<AppTarget, List<String>> _rails = <AppTarget, List<String>>{
   ],
 };
 
-/// The pages off each target's rail, reached by a switch; dictation joins on Linux.
+/// The pages off each target's rail, reached by a switch.
 const Map<AppTarget, List<String>> _subPages = <AppTarget, List<String>>{
   AppTarget.desktop: <String>['/imageDetection'],
   AppTarget.web: <String>['/imageDetection', '/cameraSettings'],
@@ -91,7 +90,6 @@ void main() {
         _rails[target],
         reason: target.name,
       );
-      // Tests run as Android, where no target has dictation.
       expect(
         subPagesFor(target).map((AppPage page) => page.route),
         _subPages[target],
@@ -191,17 +189,15 @@ void main() {
         screens.getNavRailPagesConfig().map((AppPage page) => page.route),
         _rails[target],
       );
-      final bool speech = defaultTargetPlatform == TargetPlatform.linux;
       expect(
         screens.getSubPagesConfig().map((AppPage page) => page.route),
-        <String>[..._subPages[target]!, if (speech) '/speechToText'],
+        _subPages[target],
       );
       expect(
         screens.getAllValidRoutes(),
         contains('/imageDetection'),
         reason: 'every native app detects in a picture',
       );
-      expect(speechToTextAvailable(), speech);
     },
     variant: TargetPlatformVariant.all(),
   );

@@ -5,6 +5,7 @@ import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Widgets/stage_start.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/action_notice.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/add_folder.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/answer_list.dart';
@@ -39,6 +40,7 @@ class FilesPanel extends StatefulWidget {
     required this.closed,
     required this.modelMissing,
     required this.modelsHere,
+    this.extras,
   });
 
   final FilesMode files;
@@ -52,6 +54,8 @@ class FilesPanel extends StatefulWidget {
 
   /// The models of this computer, for the time when the chosen one runs on another.
   final Widget? modelsHere;
+
+  final ChatInputExtras? extras;
 
   @override
   State<FilesPanel> createState() => _FilesPanelState();
@@ -142,7 +146,7 @@ class _FilesPanelState extends State<FilesPanel> {
 
   List<Widget> _notices(AppLocalizations l10n) => <Widget>[
     if (_reader.failure case final KnowledgeFailure failure)
-      _Notice(
+      ActionNotice(
         words: describeKnowledgeFailure(
           failure,
           l10n,
@@ -159,14 +163,14 @@ class _FilesPanelState extends State<FilesPanel> {
         ],
       ),
     if (_reader.job?.state == KnowledgeJobState.stuck)
-      _Notice(
+      ActionNotice(
         words: l10n.filesStuck,
         tone: StatusTone.warning,
         icon: Icons.hourglass_bottom,
       ),
     for (final KnowledgeSource source in _reader.sources)
       if (_reader.away.contains(source.id))
-        _Notice(
+        ActionNotice(
           words: _reader.waitsFor(source.id)
               ? l10n.filesAway(source.name)
               : l10n.filesAwayIdle(source.name),
@@ -193,7 +197,7 @@ class _FilesPanelState extends State<FilesPanel> {
     AppLocalizations l10n,
     KnowledgeSource source,
     KnowledgeDoubt doubt,
-  ) => _Notice(
+  ) => ActionNotice(
     words: switch (doubt.kind) {
       KnowledgeDoubtKind.nothingFound => l10n.filesEmptyNow(source.name),
       KnowledgeDoubtKind.manyMissing => l10n.filesManyGone(
@@ -241,6 +245,7 @@ class _FilesPanelState extends State<FilesPanel> {
           onStop: _chat.stop,
           busy: _chat.busy,
           closed: elsewhere ? l10n.filesModelFirst : widget.closed,
+          extras: widget.extras,
           child: asked
               ? AnswerList(chat: _chat, reading: _reader.sources.toRead > 0)
               : ChatStart(
@@ -271,7 +276,7 @@ class _FilesPanelState extends State<FilesPanel> {
     children: <Widget>[
       _MeaningSwitch(reader: _reader),
       if (_reader.meaningFailure case final KnowledgeFailure failure)
-        _Notice(
+        ActionNotice(
           // Whatever its server said, the person can only start it again.
           words: failure.kind == KnowledgeFailureKind.model
               ? l10n.filesFailMeaning
@@ -342,31 +347,4 @@ class _MeaningSwitchState extends State<_MeaningSwitch> {
       onChanged: _turning ? null : _turn,
     );
   }
-}
-
-/// A boxed status with what can be done about it.
-class _Notice extends StatelessWidget {
-  const _Notice({
-    required this.words,
-    required this.tone,
-    required this.icon,
-    this.actions = const <Widget>[],
-  });
-
-  final String words;
-  final StatusTone tone;
-  final IconData icon;
-  final List<Widget> actions;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: <Widget>[
-      SizedBox(
-        width: double.infinity,
-        child: StatusNotice(tone: tone, lines: <String>[words], icon: icon),
-      ),
-      if (actions.isNotEmpty) Wrap(spacing: 8, children: actions),
-    ],
-  );
 }

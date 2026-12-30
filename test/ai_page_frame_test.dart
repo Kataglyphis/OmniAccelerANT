@@ -32,10 +32,6 @@ GoRouter _router(
             AiPageHeader(mode: mode, agent: agentOffered, files: filesOffered),
       ),
     ),
-    GoRoute(
-      path: speechToTextRoute,
-      builder: (_, _) => const AiPageHeader(mode: AiMode.speech),
-    ),
   ],
 );
 
@@ -99,7 +95,7 @@ _builds = <(AppTarget, TargetPlatform, bool, List<String>)>[
     AppTarget.desktop,
     TargetPlatform.linux,
     true,
-    <String>['Chat', 'Agent', 'Files', 'Dictation'],
+    <String>['Chat', 'Agent', 'Files'],
   ),
   (
     AppTarget.desktop,
@@ -109,7 +105,6 @@ _builds = <(AppTarget, TargetPlatform, bool, List<String>)>[
   ),
   (AppTarget.web, TargetPlatform.linux, true, <String>['Chat', 'Agent']),
   (AppTarget.hosted, TargetPlatform.linux, true, <String>['Chat', 'Agent']),
-  // The board routes no assistant page; under its attributes the heading must not invent dictation either.
   (AppTarget.board, TargetPlatform.linux, true, <String>['Chat', 'Agent']),
   (AppTarget.mobile, TargetPlatform.android, true, <String>['Chat', 'Agent']),
   // An APK without the chain GenAI runs no agent (TP-W2.4).
@@ -117,35 +112,35 @@ _builds = <(AppTarget, TargetPlatform, bool, List<String>)>[
 ];
 
 void main() {
-  testWidgets('Linux offers all of them, and each leads to its page and back', (
+  test('the microphone is for the Linux desktop only', () {
+    for (final AppTarget target in AppTarget.values) {
+      for (final TargetPlatform platform in TargetPlatform.values) {
+        expect(
+          speechToTextAvailableFor(target, platform),
+          target == AppTarget.desktop && platform == TargetPlatform.linux,
+          reason: '${target.name} on ${platform.name}',
+        );
+      }
+    }
+  });
+
+  testWidgets('a desktop offers all of them, and each leads to its view', (
     tester,
   ) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     final GoRouter router = await _pump(tester, aiPlaygroundRoute);
     String at() => router.routerDelegate.currentConfiguration.uri.path;
     expect(_offered(tester), AiMode.values);
     expect(_shown(tester), AiMode.chat);
 
-    await tester.tap(find.text('Dictation'));
-    await tester.pumpAndSettle();
-    expect((at(), _shown(tester)), (speechToTextRoute, AiMode.speech));
-
-    await tester.tap(find.text('Agent'));
-    await tester.pumpAndSettle();
-    expect((at(), _shown(tester)), (aiPlaygroundRoute, AiMode.agent));
-
-    await tester.tap(find.text('Dictation'));
-    await tester.pumpAndSettle();
-    expect((at(), _shown(tester)), (speechToTextRoute, AiMode.speech));
-
-    await tester.tap(find.text('Files'));
-    await tester.pumpAndSettle();
-    expect((at(), _shown(tester)), (aiPlaygroundRoute, AiMode.files));
-
-    await tester.tap(find.text('Chat'));
-    await tester.pumpAndSettle();
-    expect((at(), _shown(tester)), (aiPlaygroundRoute, AiMode.chat));
-    debugDefaultTargetPlatformOverride = null;
+    for (final (String word, AiMode mode) in const <(String, AiMode)>[
+      ('Agent', AiMode.agent),
+      ('Files', AiMode.files),
+      ('Chat', AiMode.chat),
+    ]) {
+      await tester.tap(find.text(word));
+      await tester.pumpAndSettle();
+      expect((at(), _shown(tester)), (aiPlaygroundRoute, mode));
+    }
   });
 
   testWidgets('each build offers the modes it runs', (tester) async {
@@ -193,17 +188,15 @@ void main() {
   });
 
   testWidgets('a phone keeps the words and drops the icons', (tester) async {
-    debugDefaultTargetPlatformOverride = TargetPlatform.linux;
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await _pump(tester, aiPlaygroundRoute);
-    expect(find.byIcon(AiMode.speech.icon), findsNothing);
-    expect(find.text('Dictation'), findsOneWidget);
+    expect(find.byIcon(AiMode.files.icon), findsNothing);
+    expect(find.text('Files'), findsOneWidget);
     expect(tester.takeException(), isNull);
     tester.view.physicalSize = const Size(480, 640);
     await tester.pumpAndSettle();
-    expect(find.byIcon(AiMode.speech.icon), findsOneWidget);
-    debugDefaultTargetPlatformOverride = null;
+    expect(find.byIcon(AiMode.files.icon), findsOneWidget);
   });
 }
