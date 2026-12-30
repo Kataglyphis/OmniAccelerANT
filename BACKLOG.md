@@ -143,9 +143,15 @@ what the owner's goal still lacks.
 
 ## Language AI
 
-- [b] **LAI-F4: microphone input in the app** (M, ★★). Linux has it since 2026-12-16: a clip, transcribed by Whisper base
-  on the CPU. Left, in the owner's order: Windows, the browser, Android, each once it is verified. Blocked on a verified
-  Windows build of OxidANT's `kataglyphis_speech`.
+- [b] **LAI-F4: microphone input in the app** (M, ★★). Linux has it, since 2026-12-30 as a microphone in the text field of
+  Chat, Agent and Files ([ai-playground.md](docs/source/ai-playground.md#the-microphone)). Left, in the owner's order: Windows,
+  the browser, Android, each once it is verified. Blocked on a verified Windows build of OxidANT's `kataglyphis_speech`.
+- [ ] **LAI-F4a: what the first trial of the microphone left** (S, ★). On Linux x64 a made-up sound server gave the app spoken
+  sentences (2026-12-30). Done when each of these is settled:
+  - Nobody has spoken into a real microphone yet.
+  - No lane runs the speech model. OxidANT's two tests with it skip where it is not there.
+  - The model comes from Hugging Face at a fixed revision. The language models come from ModelANT's releases. The owner decides
+    whether this one moves there.
 
 - [b] **The Assistant's web stream has not run against a real endpoint** (S, ★★). Since 2026-11-16 the request asks
   for a stream with the usage last (owner decision, replacing LAI-F2's whole answer). `test-web-endpoint-stream.js` runs
@@ -156,9 +162,6 @@ what the owner's goal still lacks.
 
 ## Open — navigation (owner, 2026-12-28)
 
-- [ ] **Dictation is a microphone in the text field** (M, ★★★). *Files* is a mode since 2026-12-30: the app reads a folder, and
-  an answer shows its file ([own-files.md](docs/source/own-files.md)). Left: the switch has three modes, Chat, Agent and *Files*,
-  and dictation is no mode any more. Done when a spoken question lands in the text field of each.
 - [ ] **FILES-2: what the first trial of *Files* left** (M, ★★). On Linux x64 with eleven made-up files, Qwen3-0.6B got nine of ten questions
   right (2026-12-30). Done when each of these is settled:
   - Windows ran none of it yet: neither the integration test nor the app by hand. After that the matrix says `yes` there.
@@ -181,7 +184,7 @@ what the owner's goal still lacks.
 
 ## Open — target parity (owner plan 2026-11-30)
 
-Goal: the same feature IDs (camera C1-C10, agentic LLM A1-A9, frontend F1-F8) on every target, each proven by a
+Goal: the same feature IDs (camera C1-C10, agentic LLM A1-A10, frontend F1-F8) on every target, each proven by a
 test or an approved n/a. Milestones: M0 green and honest, M1 CPU parity and a release, M2 EP choice and GPU receipts
 (the gate for v2.3), M3 agentic v1, M4 agentic on the web, M5 the rest of CV and frontend, M6 Hailo and the extra
 accelerators. The owner's decisions of 2026-11-30, which override older wording in the rows below:

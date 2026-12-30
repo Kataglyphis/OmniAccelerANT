@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-30 — a microphone in the text field, instead of *Dictation*
+
+- Chat, Agent and *Files* have a microphone in the text field on Linux. You press it, speak and press again. The words stand in
+  the field, where you can change them before you send them. The mode *Dictation* is gone, and its address leads to the chat.
+- The app downloads the speech model itself when you ask for it, 293 MB once. Until now you had to fetch three files by hand.
+- A clip without speech says that there was nothing to understand. The speech model made up a word for a muted microphone.
+- A text that you have begun stays in the field when you change the mode, on every platform.
+
 ### 2026-12-30 — the Assistant answers from your own files
 
 - *Files* is a new mode of the Assistant on Linux and Windows. You choose a folder, the app counts what is in it, and after your

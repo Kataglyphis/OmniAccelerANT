@@ -38,6 +38,7 @@ A GPU column claims only what ran with its own accelerator. Its proof is the han
 | A7 Model delivery | yes | yes | yes | yes | yes | yes | yes | yes | yes | n/a | no |
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
 | A9 Your own files | part | yes | yes | part | yes | yes | yes | yes | no | no | no |
+| A10 Microphone in the text field | no | no | no | no | yes | yes | yes | yes | no | no | no |
 | F1 Navigation by capability | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F3 Translated, saved appearance | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -53,6 +54,7 @@ The rows that close the `part` and `no` cells:
 
 - **FILES-1**: A9 on Web /app/, ObservANT board page, Android arm64
 - **FILES-2**: A9 on Windows x64, Windows arm64
+- **LAI-F4**: A10 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Web /app/, ObservANT board page, Android arm64
 - **TP-W1.5**: F5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W2.2**: F5 on ObservANT board page
 - **TP-W2.4**: A1 on Android arm64; A2 on Android arm64; A3 on Android arm64; A4 on Android arm64; A7 on Android arm64; F4 on Android arm64; F5 on Android arm64; F6 on Android arm64
@@ -82,5 +84,4 @@ Not applicable, with the approval:
   [The ObservANT package](observant-packaging.md#tests).
 - The ESP32 firmware is a C9 peer, not an app target. `firmware.yml` builds it. That lane is started by hand
   until the CI image carries the toolchains.
-- Hailo is experimental, as the owner decided. It gets a column once a device has run it; see
-  [Hailo](platforms.md#hailo).
+- [Hailo](platforms.md#hailo) is experimental. It gets a column once a device has run it.

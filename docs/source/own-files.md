@@ -10,7 +10,7 @@ it and answers questions from them. Everything stays on this computer. Android a
    folders out here if you like.
 3. **Read now** starts the reading. You can pause or end it and use the app meanwhile. After a restart it goes on by itself.
 4. Choose a model on this computer, the same one that Chat and Agent use. A model on another computer is refused.
-5. Ask. First come the files that fit, then the answer. A number in the answer leads to its file, which opens on a click.
+5. Ask, on Linux by [speaking](ai-playground.md#the-microphone) if you like. First come the files that fit, then the answer. A number in the answer leads to its file, which opens on a click.
 
 - Questions work as soon as the first file is read.
 - Your next question goes along with the last one. **New conversation** starts anew.

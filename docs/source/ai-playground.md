@@ -6,7 +6,7 @@ and shows how fast it answers. It is LAI-F1 and LAI-F2 of
 built from [ANThology's chat widgets](https://github.com/Kataglyphis/ANThology/blob/develop/docs/chat-widgets.md)
 and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md).
 
-## Chat, agent, files and dictation
+## Chat, agent and files
 
 `ai_page_frame.dart` gives the modes the same column, heading and switch. The switch shows only what the build runs.
 
@@ -15,11 +15,27 @@ and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/
 | Chat | `/aiPlayground` | everywhere but on the page ObservANT serves |
 | Agent | `/aiPlayground` | Linux, Windows, the web ([below](#agent-mode)) |
 | Files | `/aiPlayground` | Linux, Windows ([own-files.md](own-files.md)) |
-| Dictation | `/speechToText` | Linux |
 
 An empty conversation says what to do first. It offers the model to download, with its size and what it is good for.
 Where no model runs on the device, it asks for a server's address and model. Questions to try come once somebody can
 answer; until then the field is shut and says why. After the first message the model moves under *Model and settings*.
+
+## The microphone
+
+On Linux the text field of every mode has a microphone. Press it, speak and press it again: the words stand in the field.
+You can change them. Nothing is sent by itself.
+
+- The first press offers to download the speech model once, 293 MB of OxidANT's
+  [`speech.lock`](https://github.com/Kataglyphis/OxidANT/blob/develop/resources/models/speech.lock). The voice never leaves the
+  computer, and the recording is deleted once it is written down.
+- Recording needs `parecord` and `ffmpeg`, on Debian and Ubuntu the packages `pulseaudio-utils` and `ffmpeg`.
+- What is missing is said in one sentence above the field: the model, a program, the microphone or its permission.
+- It works without a language model, too. The words can be copied then, but not sent.
+- `lib/src/speech/dictation.dart` holds the state, `dictation_controls.dart` the button and the sentence. `test/dictation_test.dart`
+  and `test/dictation_page_test.dart` use a made-up recorder and engine. OxidANT's own
+  [tests](https://github.com/Kataglyphis/OxidANT/blob/develop/crates/speech/README.md#test) read a real clip.
+
+The old address `/speechToText` leads to the chat.
 
 ## Where the answers come from
 
