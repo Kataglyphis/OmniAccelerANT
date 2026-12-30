@@ -7,9 +7,12 @@ import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 
 /// Takes a folder from the system's dialog, or by its path, which a folder in the network often only has.
 class AddFolder extends StatefulWidget {
-  const AddFolder({super.key, required this.reader});
+  const AddFolder({super.key, required this.reader, this.onTaken});
 
   final KnowledgeController reader;
+
+  /// Called once a folder is taken and its files are being counted.
+  final VoidCallback? onTaken;
 
   @override
   State<AddFolder> createState() => _AddFolderState();
@@ -60,6 +63,7 @@ class _AddFolderState extends State<AddFolder> {
               sources: widget.reader.sources,
             );
     });
+    if (refusal == null) widget.onTaken?.call();
   }
 
   @override

@@ -14,6 +14,13 @@ class FolderEntry extends StatelessWidget {
   final KnowledgeController reader;
   final KnowledgeSource source;
 
+  /// The card with its progress stands at the top of the page, so the entry says it too.
+  bool get _isCounted => switch (reader.job) {
+    KnowledgeJob(job: KnowledgeJobKind.look, source: final int counted) =>
+      reader.working && counted == source.id,
+    _ => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
@@ -40,7 +47,12 @@ class FolderEntry extends StatelessWidget {
           ),
           Text(source.root, style: text.bodySmall),
           Text(l10n.filesReadSoFar(read, all)),
-          if (source.lookedAtMs case final double looked)
+          if (_isCounted)
+            Text(
+              l10n.filesCounting(source.name, reader.job!.handled),
+              style: text.bodySmall,
+            )
+          else if (source.lookedAtMs case final double looked)
             Text(
               l10n.filesLookedAt(
                 DateFormat.yMMMd(

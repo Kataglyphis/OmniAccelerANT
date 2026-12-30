@@ -7,6 +7,7 @@ import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/job_card.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/source_tile.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
@@ -751,10 +752,38 @@ void main() {
       await page.tapText('Your folders');
       await page.tapText('Look for new files');
       expect(page.index.calls.last, 'look 1');
+      page.index.tell(handled: 40);
+      await page.settle();
+      expect(
+        find.text('Counting the files in “Papers”: 40 so far'),
+        findsNWidgets(2),
+        reason: 'the card at the top can be out of sight',
+      );
       await tester.runAsync(page.index.end);
       page.actions.folder = '/mnt/usb/Photos';
       await page.tapText('Choose a folder');
       expect(page.index.calls, contains('add /mnt/usb/Photos'));
+    });
+
+    testWidgets('a further one is counted before the eyes of the person', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read());
+      await page.open(size: const Size(1000, 700));
+      await page.tapText('Your folders');
+      page.actions.folder = '/mnt/usb/Photos';
+      await page.tapText('Choose a folder');
+      page.index.tell(handled: 40);
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        find
+            .descendant(
+              of: find.byType(JobCard),
+              matching: find.textContaining('Counting the files'),
+            )
+            .hitTestable(),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a folder that others lie in names the other one', (

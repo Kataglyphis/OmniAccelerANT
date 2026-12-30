@@ -79,6 +79,16 @@ class _FilesPanelState extends State<FilesPanel> {
     });
   }
 
+  /// The count of a further folder stands at the top, far above the list it was added in.
+  void _showTop() => unawaited(
+    Scrollable.ensureVisible(
+      context,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 260),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge(<Listenable>[_reader, _chat]),
@@ -295,7 +305,7 @@ class _FilesPanelState extends State<FilesPanel> {
           style: Theme.of(context).textTheme.titleSmall,
         ),
       ),
-      AddFolder(reader: _reader),
+      AddFolder(reader: _reader, onTaken: _showTop),
     ],
   );
 }
