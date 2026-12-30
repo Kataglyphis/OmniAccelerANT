@@ -262,7 +262,7 @@ void main() {
         ),
       );
       addTearDown(agentMode.dispose);
-      addTearDown(() => aiAgentShown.value = false);
+      addTearDown(() => aiModeShown.value = AiMode.chat);
     }
     await tester.pumpWidget(
       MaterialApp(

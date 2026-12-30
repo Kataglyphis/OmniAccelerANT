@@ -911,7 +911,7 @@ void main() {
         defaults: () => _options,
       );
       addTearDown(agent.dispose);
-      addTearDown(() => aiAgentShown.value = false);
+      addTearDown(() => aiModeShown.value = AiMode.chat);
       Future<void> show(String mode) async {
         await tester.tap(find.text(mode));
         await tester.pump();
@@ -1026,14 +1026,14 @@ void main() {
       defaults: () => _options,
     );
     addTearDown(agent.dispose);
-    addTearDown(() => aiAgentShown.value = false);
+    addTearDown(() => aiModeShown.value = AiMode.chat);
     await tester.pumpWidget(
       _app(AiPlaygroundView(controller: playground, agent: agent)),
     );
     expect(find.text('Ask the agent'), findsNothing);
     await tester.tap(find.text('Agent'));
     await tester.pump();
-    expect(aiAgentShown.value, isTrue);
+    expect(aiModeShown.value, AiMode.agent);
     expect(find.text('Ask the agent'), findsOneWidget);
     expect(
       find.text('Answers come from the server http://e (m).'),

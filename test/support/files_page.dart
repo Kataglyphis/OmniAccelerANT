@@ -1,0 +1,152 @@
+import 'package:anthology/Media/Files/file_actions.dart';
+import 'package:anthology/Testing/real_fonts.dart';
+import 'package:anthology/Theme/kataglyphis_theme.dart';
+import 'package:anthology/Widgets/Chat/chat_input.dart';
+import 'package:anthology/app_shell.dart' show kAppShellFontFamily;
+import 'package:anthology/constants.dart';
+import 'package:anthology/l10n/anthology_localizations.dart';
+import 'package:anthology/material_compatibility.dart';
+import 'package:anthology_test_support/fake_file_actions.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_controller.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_panel.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
+import 'package:omni_accelerant/l10n/app_localizations.dart';
+import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
+import 'package:omni_accelerant/src/knowledge/knowledge_memory.dart';
+import 'package:omni_accelerant/src/rust/api/text.dart';
+
+import 'fake_knowledge.dart';
+
+class _Client implements TextClient {
+  @override
+  bool get localAvailable => true;
+
+  @override
+  BrowserTextModel? get browser => null;
+
+  @override
+  Stream<TextEvent> generate(
+    PlaygroundSettings settings,
+    List<TextMessage> messages,
+  ) => const Stream<TextEvent>.empty();
+
+  @override
+  void cancel() {}
+}
+
+/// A model on this device, chosen in the chat before.
+const PlaygroundSettings modelHere = PlaygroundSettings(
+  kind: PlaygroundSourceKind.local,
+  modelDir: '/models/qwen3_0_6b-cpu',
+);
+
+/// The assistant with its Files mode open, over [index].
+class FilesPage {
+  FilesPage(this.tester, this.index, {FakeTextStore? kept})
+    : reader = KnowledgeController(
+        client: index,
+        memory: KnowledgeMemoryStore(kept ?? FakeTextStore()),
+        now: () => DateTime(2026, 12, 30, 12),
+      );
+
+  final WidgetTester tester;
+  final FakeKnowledge index;
+  final KnowledgeController reader;
+  final FakeFileActions actions = FakeFileActions();
+  late final FilesMode mode = FilesMode(reader);
+  late final AiPlaygroundController chat = AiPlaygroundController(
+    client: _Client(),
+  );
+
+  Future<void> open({
+    Size size = const Size(1000, 1600),
+    Locale locale = const Locale('en'),
+    Brightness brightness = Brightness.light,
+    PlaygroundSettings settings = modelHere,
+    NativeModelStore? models,
+  }) async {
+    await tester.runAsync(loadAnthologyFonts);
+    tester.view
+      ..physicalSize = size
+      ..devicePixelRatio = 1;
+    aiModeShown.value = AiMode.files;
+    addTearDown(() {
+      tester.view.reset();
+      aiModeShown.value = AiMode.chat;
+      mode.dispose();
+      chat.dispose();
+    });
+    chat.updateSettings(settings);
+    // A page before this one in the same test would hand its state on.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(
+      FileActionsScope(
+        actions: actions,
+        child: MaterialApp(
+          locale: locale,
+          theme: kataglyphisTheme(
+            brightness,
+            ColorSeed.baseColor.color,
+            kAppShellFontFamily,
+          ),
+          builder: anthologyMaterialBuilder,
+          localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
+            AppLocalizations.delegate,
+            ...anthologyLocalizationsDelegates,
+            AnthologyLocalizations.delegate,
+          ],
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: SingleChildScrollView(
+              padding: const EdgeInsets.all(16),
+              child: AiPlaygroundView(
+                controller: chat,
+                models: models,
+                files: mode,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await settle();
+  }
+
+  /// The bars of a running job never stand still, so nothing may wait for that.
+  Future<void> settle() async {
+    for (int i = 0; i < 8; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+  }
+
+  Future<void> tap(Finder what) async {
+    await tester.ensureVisible(what);
+    await tester.pump();
+    await tester.tap(what);
+    await settle();
+  }
+
+  Future<void> tapText(String words) => tap(find.text(words));
+
+  /// The field a question is typed into.
+  Finder get field => find.descendant(
+    of: find.byType(ChatInput),
+    matching: find.byType(TextField),
+  );
+
+  /// Types [question] into the message field and sends it with Enter.
+  Future<void> ask(String question) async {
+    await tester.ensureVisible(field);
+    await tester.enterText(field, question);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await settle();
+  }
+}

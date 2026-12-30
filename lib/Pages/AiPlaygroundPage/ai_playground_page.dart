@@ -15,6 +15,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/browser_text_model.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/language_models.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
@@ -22,10 +23,12 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings_store.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/server_start.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/inference/execution_providers.dart';
 import 'package:omni_accelerant/src/inference/text_engine.dart';
+import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
@@ -79,9 +82,14 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
         }
       : null;
 
+  late final FilesMode? _files = filesModeAvailableFor(currentAppTarget)
+      ? FilesMode(KnowledgeController.instance)
+      : null;
+
   @override
   void dispose() {
     if (widget.controller == null) _controller.dispose();
+    _files?.dispose();
     _models?.dispose();
     _agent?.dispose();
     super.dispose();
@@ -92,18 +100,25 @@ class _AiPlaygroundPageState extends State<AiPlaygroundPage> {
     footer: widget.footer,
     appAttributes: widget.appAttributes,
     children: <Widget>[
-      AiPlaygroundView(controller: _controller, models: _models, agent: _agent),
+      AiPlaygroundView(
+        controller: _controller,
+        models: _models,
+        agent: _agent,
+        files: _files,
+      ),
     ],
   );
 }
 
-/// The conversation or the agent's run, and under it what belongs to it; [AiPlaygroundPage] puts it in the app's frame.
+/// The conversation, the agent's run or the user's files, and under it what belongs to it; [AiPlaygroundPage] puts it in
+/// the app's frame.
 class AiPlaygroundView extends StatelessWidget {
   const AiPlaygroundView({
     super.key,
     required this.controller,
     this.models,
     this.agent,
+    this.files,
     this.providers,
   });
 
@@ -114,6 +129,9 @@ class AiPlaygroundView extends StatelessWidget {
 
   /// The agent mode; null where this build runs no agent loop.
   final AgentModeController? agent;
+
+  /// The user's own files; null where this build keeps no index of them.
+  final FilesMode? files;
 
   /// The downloadable models a native local source runs; null on the web and where no test hands one in.
   final NativeModelStore? models;
@@ -189,17 +207,25 @@ class AiPlaygroundView extends StatelessWidget {
             );
     }
     if (store != null && controller.client.localAvailable) {
-      return NativeModelPanel(
-        store: store,
-        selected: local ? settings.modelDir : null,
-        onUse: _useModel,
-        onChoose: _useHere,
-        forAgent: agentMode,
-        heading: !agentMode,
-      );
+      return _modelsHere(store, forAgent: agentMode, heading: !agentMode);
     }
     return gap == null ? null : _server(l10n.aiServerOtherModel, settings);
   }
+
+  Widget _modelsHere(
+    NativeModelStore store, {
+    required bool forAgent,
+    required bool heading,
+  }) => NativeModelPanel(
+    store: store,
+    selected: controller.settings.kind == PlaygroundSourceKind.local
+        ? controller.settings.modelDir
+        : null,
+    onUse: _useModel,
+    onChoose: _useHere,
+    forAgent: forAgent,
+    heading: heading,
+  );
 
   Widget _server(String ask, PlaygroundSettings settings) => ServerStart(
     ask: ask,
@@ -287,29 +313,31 @@ class AiPlaygroundView extends StatelessWidget {
       controller.client.browser,
       models,
       agent,
-      aiAgentShown,
+      aiModeShown,
     ]),
     builder: (context, _) {
       final l10n = AppLocalizations.of(context)!;
-      final agentMode = agent != null && aiAgentShown.value;
+      final mode = switch (aiModeShown.value) {
+        AiMode.agent when agent != null => AiMode.agent,
+        AiMode.files when files != null => AiMode.files,
+        _ => AiMode.chat,
+      };
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: <Widget>[
-          AiPageHeader(
-            mode: agentMode ? AiMode.agent : AiMode.chat,
-            agent: agent != null,
-          ),
+          AiPageHeader(mode: mode, agent: agent != null, files: files != null),
           if (controller.restoring)
             const ConversationCard(child: SizedBox.shrink())
           else
-            ..._conversation(l10n, agentMode),
+            ..._conversation(l10n, mode),
         ],
       );
     },
   );
 
-  List<Widget> _conversation(AppLocalizations l10n, bool agentMode) {
+  List<Widget> _conversation(AppLocalizations l10n, AiMode mode) {
+    final agentMode = mode == AiMode.agent;
     final settings = controller.settings;
     final browser = controller.client.browser;
     final gap = answerGap(
@@ -321,9 +349,11 @@ class AiPlaygroundView extends StatelessWidget {
     final source = answerSource(settings, browser: browser);
     final closed = _closed(l10n, gap);
     final model = _model(l10n, gap, agentMode);
-    final started = agentMode
-        ? agent!.session != null
-        : controller.messages.isNotEmpty;
+    final started = switch (mode) {
+      AiMode.agent => agent!.session != null,
+      AiMode.files => files!.chat.answers.isNotEmpty,
+      _ => controller.messages.isNotEmpty,
+    };
     final named =
         gap != AnswerGap.server &&
         !source.inBrowser &&
@@ -349,9 +379,23 @@ class AiPlaygroundView extends StatelessWidget {
         ),
       if (controller.settingsFailure case final SettingsFailure failure)
         _settingsNotice(l10n, failure),
-      if (controller.failure != null || controller.error != null)
+      if (mode != AiMode.files &&
+          (controller.failure != null || controller.error != null))
         _failure(l10n),
-      if (agentMode)
+      if (mode == AiMode.files)
+        FilesPanel(
+          files: files!,
+          model: source.source,
+          closed: closed,
+          modelMissing: gap == null ? null : model,
+          modelsHere: switch (models) {
+            final NativeModelStore store
+                when controller.client.localAvailable =>
+              _modelsHere(store, forAgent: false, heading: false),
+            _ => null,
+          },
+        )
+      else if (agentMode)
         AgentPanel(
           controller: agent!,
           settings: settings,
@@ -370,7 +414,7 @@ class AiPlaygroundView extends StatelessWidget {
             closed: closed,
           ),
         ),
-      if (started)
+      if (started && mode != AiMode.files)
         Align(
           alignment: Alignment.centerRight,
           child: TextButton.icon(

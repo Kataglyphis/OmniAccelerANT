@@ -650,7 +650,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get visitStatsPerHour => 'Nach Uhrzeit';
 
   @override
-  String get aiWhoAnswers => 'Wer soll im Chat und beim Agenten antworten?';
+  String get aiWhoAnswers => 'Wer soll antworten?';
 
   @override
   String get aiSourceServer => 'Ein Server';
@@ -1605,4 +1605,646 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get errorReportDelete => 'Löschen';
+
+  @override
+  String get aiModeFiles => 'Dateien';
+
+  @override
+  String get filesStartTitle => 'Frag deine eigenen Dateien';
+
+  @override
+  String get filesStartWhat =>
+      'Wähle einen Ordner, dann kannst du fragen, was in seinen Dokumenten steht. Nichts davon verlässt diesen Computer.';
+
+  @override
+  String get filesChooseFolder => 'Ordner wählen';
+
+  @override
+  String get filesPath => 'Oder gib den Pfad eines Ordners ein';
+
+  @override
+  String get filesPathHelp =>
+      'Das geht auch mit einem Ordner in deinem Netzwerk.';
+
+  @override
+  String get filesTakePath => 'Diesen Ordner nehmen';
+
+  @override
+  String get filesCountsFirst =>
+      'Die App zählt zuerst nur. Danach entscheidest du, was sie liest.';
+
+  @override
+  String filesCounting(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'Die Dateien in „$name“ werden gezählt: bisher $countString';
+  }
+
+  @override
+  String get filesStop => 'Beenden';
+
+  @override
+  String get filesPause => 'Pause';
+
+  @override
+  String get filesGoOn => 'Weiter';
+
+  @override
+  String get filesTryAgain => 'Noch einmal versuchen';
+
+  @override
+  String get filesLookAgain => 'Nach neuen Dateien sehen';
+
+  @override
+  String get filesCountAgain => 'Noch einmal zählen';
+
+  @override
+  String filesHeld(String name, int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In „$name“ liegen $countString Dateien.',
+      one: 'In „$name“ liegt 1 Datei.',
+      zero: 'In „$name“ liegen keine Dateien.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesReadable => 'Das kann die App lesen';
+
+  @override
+  String get filesNotReadable => 'Das kann die App nicht lesen';
+
+  @override
+  String get filesByNameStill => 'Du findest sie trotzdem, über ihren Namen.';
+
+  @override
+  String get filesNothingReadable =>
+      'Darin ist nichts, was die App lesen kann.';
+
+  @override
+  String get filesKindPdf => 'PDF-Dokumente';
+
+  @override
+  String get filesKindOffice => 'Word, Excel und andere Office-Dateien';
+
+  @override
+  String get filesKindText => 'Textdateien';
+
+  @override
+  String get filesKindMail => 'Gespeicherte E-Mails';
+
+  @override
+  String get filesKindBook => 'E-Books';
+
+  @override
+  String get filesKindData => 'Tabellen und Listen als Text';
+
+  @override
+  String get filesKindPhoto => 'Fotos';
+
+  @override
+  String get filesKindSound => 'Tonaufnahmen';
+
+  @override
+  String get filesKindFilm => 'Videos';
+
+  @override
+  String get filesKindOther => 'Andere Dateien';
+
+  @override
+  String get filesWhyWaiting => 'Noch nicht gelesen';
+
+  @override
+  String get filesWhyEmpty => 'Darin steht kein Text';
+
+  @override
+  String get filesWhyScan =>
+      'Eingescannte Seiten: Das sind Bilder, und die App liest nur Text';
+
+  @override
+  String get filesWhySomePages =>
+      'Gelesen, bis auf einige Seiten, die nur Bilder sind';
+
+  @override
+  String get filesWhyLater => 'Fotos, Ton und Videos: Die App liest nur Text';
+
+  @override
+  String get filesWhyUnsupported => 'Diese Art von Datei kennt die App nicht';
+
+  @override
+  String get filesWhyTooLarge => 'Zu groß';
+
+  @override
+  String get filesWhyLocked =>
+      'Mit einem Passwort gesperrt. Ohne Passwort gespeichert, werden sie gelesen.';
+
+  @override
+  String get filesWhyTooSlow => 'Das Lesen hat zu lange gedauert';
+
+  @override
+  String get filesWhyDenied => 'Dein Konto darf sie nicht öffnen';
+
+  @override
+  String get filesWhyCrashed =>
+      'Die App ist beim Lesen dreimal abgestürzt und lässt sie deshalb aus';
+
+  @override
+  String get filesWhyBroken => 'Beschädigt';
+
+  @override
+  String filesFigures(int count, String size) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Dateien, $size',
+      one: '1 Datei, $size',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesUnderMb => 'weniger als 1 MB';
+
+  @override
+  String filesMb(String size) {
+    return '$size MB';
+  }
+
+  @override
+  String filesGb(String size) {
+    return '$size GB';
+  }
+
+  @override
+  String filesTb(String size) {
+    return '$size TB';
+  }
+
+  @override
+  String filesCount(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Dateien',
+      one: '1 Datei',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesRoom(String needed, String free) {
+    return 'Für die Suche legt die App etwa $needed auf diesem Computer ab; frei sind $free.';
+  }
+
+  @override
+  String filesRoomUnknown(String needed) {
+    return 'Für die Suche legt die App etwa $needed auf diesem Computer ab.';
+  }
+
+  @override
+  String get filesRoomShort =>
+      'Das reicht nicht. Mach erst Platz frei oder lass Ordner aus.';
+
+  @override
+  String get filesCrowded => 'Sehr große Ordner';
+
+  @override
+  String get filesCrowdedWhat =>
+      'Tausende gleichartige Dateien, etwa Handbücher, können deine eigenen Unterlagen verdecken. Getrennt gehalten, stehen sie bei den Treffern hinten.';
+
+  @override
+  String filesReadToo(String folder) {
+    return '„$folder“ mitlesen';
+  }
+
+  @override
+  String get filesApart => 'Getrennt halten';
+
+  @override
+  String get filesApartWhole => 'Diesen ganzen Ordner getrennt halten';
+
+  @override
+  String get filesLeaveOut => 'Ordner auslassen';
+
+  @override
+  String get filesLeaveOutWhat =>
+      'Nimm den Haken bei allem weg, was die App nicht lesen soll.';
+
+  @override
+  String get filesRead => 'Jetzt lesen';
+
+  @override
+  String get filesReadsNothingYet => 'Bisher wurde keine Datei geöffnet.';
+
+  @override
+  String filesReading(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Gelesen: $doneString von $totalString Dateien';
+  }
+
+  @override
+  String get filesReadingSoon => 'Das Lesen beginnt';
+
+  @override
+  String filesResting(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Pause nach $doneString von $totalString Dateien';
+  }
+
+  @override
+  String get filesGoesOn =>
+      'Du kannst währenddessen etwas anderes tun. Nach einem Neustart macht die App von selbst weiter.';
+
+  @override
+  String get filesSecondsLeft => 'noch weniger als eine Minute';
+
+  @override
+  String filesMinutesLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'noch etwa $countString Minuten',
+      one: 'noch etwa 1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesHoursLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'noch etwa $countString Stunden',
+      one: 'noch etwa 1 Stunde',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesDaysLeft(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'noch etwa $countString Tage',
+      one: 'noch etwa 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesStopped(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Du hast das Lesen beendet. $countString Dateien sind noch ungelesen.',
+      one: 'Du hast das Lesen beendet. 1 Datei ist noch ungelesen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesReadOn => 'Weiterlesen';
+
+  @override
+  String filesAway(String name) {
+    return '„$name“ ist gerade nicht erreichbar. Ist das Laufwerk angesteckt und der andere Computer an? Es geht nichts verloren, und die App macht weiter, sobald er wieder da ist.';
+  }
+
+  @override
+  String get filesStuck =>
+      'Einige Dateien halten die App auf. Schließe sie und öffne sie wieder, dann liest sie den Rest.';
+
+  @override
+  String filesUnderstanding(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Die Suche nach dem Sinn wird vorbereitet: $doneString von $totalString Textstücken';
+  }
+
+  @override
+  String get filesErasing => 'Was du entfernt hast, wird gelöscht';
+
+  @override
+  String filesEmptyNow(String name) {
+    return '„$name“ sieht leer aus. Vielleicht ist das Laufwerk nicht angesteckt. Die App behält, was sie gelesen hat.';
+  }
+
+  @override
+  String filesManyGone(String name, int missing, int known) {
+    final intl.NumberFormat missingNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String missingString = missingNumberFormat.format(missing);
+    final intl.NumberFormat knownNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String knownString = knownNumberFormat.format(known);
+
+    return '$missingString von $knownString Dateien in „$name“ sind weg. Die App behält, was sie gelesen hat, bis du sagst, dass das stimmt.';
+  }
+
+  @override
+  String filesCountCut(String name) {
+    return 'Das Zählen in „$name“ wurde abgebrochen, deshalb können Dateien fehlen.';
+  }
+
+  @override
+  String get filesReallyGone => 'Die Dateien sind wirklich weg';
+
+  @override
+  String get filesAsk => 'Was möchtest du wissen?';
+
+  @override
+  String get filesAskExample =>
+      'Zum Beispiel: Wann endet meine Autoversicherung?';
+
+  @override
+  String get filesSearching => 'Deine Dateien werden durchsucht';
+
+  @override
+  String get filesWriting => 'Die Antwort wird geschrieben';
+
+  @override
+  String get filesSources => 'Gefunden in diesen Dateien';
+
+  @override
+  String filesSource(int number) {
+    return 'Quelle $number';
+  }
+
+  @override
+  String filesPage(int page) {
+    return 'Seite $page';
+  }
+
+  @override
+  String filesAlso(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString weitere Dateien haben denselben Inhalt',
+      one: '1 weitere Datei hat denselben Inhalt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesOpen => 'Öffnen';
+
+  @override
+  String get filesShowFolder => 'Ordner zeigen';
+
+  @override
+  String get filesMore => 'Mehr zeigen';
+
+  @override
+  String get filesLess => 'Weniger zeigen';
+
+  @override
+  String get filesNameFits => 'Bei diesen Dateien passt nur der Name';
+
+  @override
+  String get filesNothing =>
+      'Die App hat in deinen Dateien nichts Passendes gefunden. Versuch es mit anderen Worten oder einer kürzeren Frage.';
+
+  @override
+  String get filesStillReading =>
+      'Sie hat noch nicht alles gelesen, frag also später noch einmal.';
+
+  @override
+  String get filesUnproven =>
+      'Das Modell nennt dafür keine Quelle. Sieh unten in den Dateien nach.';
+
+  @override
+  String get filesCut => 'Die Antwort ist hier abgeschnitten.';
+
+  @override
+  String filesWithheld(String names) {
+    return 'Ausgelassen, weil darin Befehle an ein Sprachmodell stehen: $names';
+  }
+
+  @override
+  String get filesWordsOnly =>
+      'Die Suche nach dem Sinn antwortet gerade nicht, deshalb hat die App nur nach deinen Wörtern gesucht.';
+
+  @override
+  String get filesModelElsewhere =>
+      'Das gewählte Modell läuft auf einem anderen Computer. Deine Dateien bekommt nur ein Modell auf diesem hier zu sehen. Wähle eines aus.';
+
+  @override
+  String get filesModelFirst => 'Erst ein Modell auf diesem Computer wählen';
+
+  @override
+  String get filesFolders => 'Deine Ordner';
+
+  @override
+  String filesReadSoFar(int read, int total) {
+    final intl.NumberFormat readNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String readString = readNumberFormat.format(read);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return '$readString von $totalString Dateien gelesen';
+  }
+
+  @override
+  String filesLookedAt(String date) {
+    return 'Zuletzt gezählt am $date';
+  }
+
+  @override
+  String get filesAddAnother => 'Ordner hinzufügen';
+
+  @override
+  String get filesRename => 'Umbenennen';
+
+  @override
+  String get filesRenameWhat =>
+      'Nur der Name in der App ändert sich, nicht der Ordner.';
+
+  @override
+  String get filesName => 'Name';
+
+  @override
+  String get filesRemove => 'Entfernen';
+
+  @override
+  String filesRemoveAsk(String name) {
+    return '„$name“ entfernen?';
+  }
+
+  @override
+  String get filesRemoveWhat =>
+      'Die App vergisst, was sie dort gelesen hat. Die Dateien selbst bleiben unberührt.';
+
+  @override
+  String get filesUnread => 'Was nicht gelesen ist, und warum';
+
+  @override
+  String get filesUnreadNone => 'Alles ist gelesen.';
+
+  @override
+  String filesUnreadMore(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'und $countString weitere',
+      one: 'und 1 weitere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesMeaning => 'Auch andere Wörter mit demselben Sinn finden';
+
+  @override
+  String get filesMeaningWhat =>
+      'Findet deutlich mehr, wenn du mit anderen Worten fragst, als in der Datei stehen. Das läuft auf diesem Computer und braucht einmal etwas Zeit zum Vorbereiten.';
+
+  @override
+  String get filesFailDialog =>
+      'Das Fenster zum Auswählen ließ sich nicht öffnen. Gib stattdessen den Pfad ein.';
+
+  @override
+  String get filesFailUnsupported =>
+      'Dieses Gerät kann keine Dateien durchsuchen. Nimm die App auf einem Computer mit Windows oder Linux.';
+
+  @override
+  String get filesFailInternal =>
+      'In der App ist etwas schiefgegangen. Schließe sie und öffne sie wieder.';
+
+  @override
+  String get filesFailBusy =>
+      'Die App ist noch mit deinen Dateien beschäftigt. Warte einen Moment und versuch es noch einmal.';
+
+  @override
+  String get filesFailOtherProgram =>
+      'Die App ist ein zweites Mal offen und liest dort. Schließe das andere Fenster und versuch es noch einmal.';
+
+  @override
+  String get filesFailUnusable =>
+      'Was die App gelesen hat, lässt sich nicht öffnen. Vielleicht stammt es von einer neueren Version. Installiere die aktuelle.';
+
+  @override
+  String get filesFailInside =>
+      'In diesem Ordner liegen die eigenen Daten der App. Wähle einen anderen oder einen Ordner darin.';
+
+  @override
+  String get filesFailNetwork =>
+      'Die eigenen Daten der App liegen auf einem Netzlaufwerk, die Suche braucht sie aber auf diesem Computer. Nimm ein Konto, dessen Ordner hier liegen.';
+
+  @override
+  String get filesFailFolder =>
+      'Die App findet diesen Ordner nicht. Prüfe den Pfad und ob das Laufwerk angesteckt oder der andere Computer an ist.';
+
+  @override
+  String filesFailOverlap(String name) {
+    return 'Dieser Ordner und „$name“ liegen ineinander. Entferne erst „$name“ oder wähle einen anderen Ordner.';
+  }
+
+  @override
+  String get filesFailName =>
+      'So heißt schon ein anderer Ordner. Nimm einen anderen Namen.';
+
+  @override
+  String get filesFailNoSource =>
+      'Dieser Ordner gehört nicht mehr zu deinen. Füge ihn wieder hinzu.';
+
+  @override
+  String get filesFailNoFile =>
+      'Diese Datei hat sich seit der Antwort geändert. Frag noch einmal.';
+
+  @override
+  String get filesFailChanged =>
+      'Der Ordner hat sich beim Zählen geändert. Zähl noch einmal.';
+
+  @override
+  String get filesFailFull =>
+      'Auf diesem Computer ist kein Platz mehr. Mach etwas frei und versuch es noch einmal.';
+
+  @override
+  String get filesFailStorage =>
+      'Die App konnte nicht speichern, was sie gelesen hat. Prüfe, ob das Laufwerk in Ordnung ist, und versuch es noch einmal.';
+
+  @override
+  String get filesFailNoMeaning =>
+      'Die Suche nach demselben Sinn ist aus. Schalte sie unter „Deine Ordner“ ein.';
+
+  @override
+  String get filesFailMeaningChanged =>
+      'Das Modell für denselben Sinn ist jetzt ein anderes. Schalte den Schalter aus und wieder ein.';
+
+  @override
+  String get filesFailMeaning =>
+      'Das Modell für denselben Sinn antwortet nicht. Starte sein Programm und mach weiter; bis dahin sucht die App nach deinen Wörtern.';
+
+  @override
+  String get filesFailNotUnderstood =>
+      'Die Suche nach demselben Sinn ist noch nicht bereit. Frag später noch einmal.';
+
+  @override
+  String get filesFailTooLong =>
+      'Diese Frage ist zu lang für das Modell. Frag etwas kürzer.';
 }

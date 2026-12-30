@@ -1139,7 +1139,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiWhoAnswers.
   ///
   /// In en, this message translates to:
-  /// **'Who should answer in Chat and Agent?'**
+  /// **'Who should answer?'**
   String get aiWhoAnswers;
 
   /// No description provided for @aiSourceServer.
@@ -2598,6 +2598,816 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete'**
   String get errorReportDelete;
+
+  /// No description provided for @aiModeFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get aiModeFiles;
+
+  /// No description provided for @filesStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask your own files'**
+  String get filesStartTitle;
+
+  /// No description provided for @filesStartWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder, and you can ask what its documents say. Nothing of it leaves this computer.'**
+  String get filesStartWhat;
+
+  /// No description provided for @filesChooseFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a folder'**
+  String get filesChooseFolder;
+
+  /// No description provided for @filesPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Or type the path of a folder'**
+  String get filesPath;
+
+  /// No description provided for @filesPathHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'A folder in your network works too.'**
+  String get filesPathHelp;
+
+  /// No description provided for @filesTakePath.
+  ///
+  /// In en, this message translates to:
+  /// **'Take this folder'**
+  String get filesTakePath;
+
+  /// No description provided for @filesCountsFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'The app counts first. Then you decide what it reads.'**
+  String get filesCountsFirst;
+
+  /// No description provided for @filesCounting.
+  ///
+  /// In en, this message translates to:
+  /// **'Counting the files in “{name}”: {count} so far'**
+  String filesCounting(String name, int count);
+
+  /// No description provided for @filesStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get filesStop;
+
+  /// No description provided for @filesPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get filesPause;
+
+  /// No description provided for @filesGoOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on'**
+  String get filesGoOn;
+
+  /// No description provided for @filesTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get filesTryAgain;
+
+  /// No description provided for @filesLookAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Look for new files'**
+  String get filesLookAgain;
+
+  /// No description provided for @filesCountAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Count again'**
+  String get filesCountAgain;
+
+  /// No description provided for @filesHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{“{name}” holds no files.} =1{“{name}” holds 1 file.} other{“{name}” holds {count} files.}}'**
+  String filesHeld(String name, int count);
+
+  /// No description provided for @filesReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app can read'**
+  String get filesReadable;
+
+  /// No description provided for @filesNotReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot read'**
+  String get filesNotReadable;
+
+  /// No description provided for @filesByNameStill.
+  ///
+  /// In en, this message translates to:
+  /// **'You still find these by their names.'**
+  String get filesByNameStill;
+
+  /// No description provided for @filesNothingReadable.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing in it that the app can read.'**
+  String get filesNothingReadable;
+
+  /// No description provided for @filesKindPdf.
+  ///
+  /// In en, this message translates to:
+  /// **'PDF documents'**
+  String get filesKindPdf;
+
+  /// No description provided for @filesKindOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Word, Excel and other office files'**
+  String get filesKindOffice;
+
+  /// No description provided for @filesKindText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text files'**
+  String get filesKindText;
+
+  /// No description provided for @filesKindMail.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved e-mails'**
+  String get filesKindMail;
+
+  /// No description provided for @filesKindBook.
+  ///
+  /// In en, this message translates to:
+  /// **'E-books'**
+  String get filesKindBook;
+
+  /// No description provided for @filesKindData.
+  ///
+  /// In en, this message translates to:
+  /// **'Tables and lists as text'**
+  String get filesKindData;
+
+  /// No description provided for @filesKindPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get filesKindPhoto;
+
+  /// No description provided for @filesKindSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Sound recordings'**
+  String get filesKindSound;
+
+  /// No description provided for @filesKindFilm.
+  ///
+  /// In en, this message translates to:
+  /// **'Videos'**
+  String get filesKindFilm;
+
+  /// No description provided for @filesKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other files'**
+  String get filesKindOther;
+
+  /// No description provided for @filesWhyWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Not read yet'**
+  String get filesWhyWaiting;
+
+  /// No description provided for @filesWhyEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no text in them'**
+  String get filesWhyEmpty;
+
+  /// No description provided for @filesWhyScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned pages: they are pictures, and the app reads only text'**
+  String get filesWhyScan;
+
+  /// No description provided for @filesWhySomePages.
+  ///
+  /// In en, this message translates to:
+  /// **'Read, except for some pages that are only pictures'**
+  String get filesWhySomePages;
+
+  /// No description provided for @filesWhyLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos, sound and videos: the app reads only text'**
+  String get filesWhyLater;
+
+  /// No description provided for @filesWhyUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'The app does not know this kind of file'**
+  String get filesWhyUnsupported;
+
+  /// No description provided for @filesWhyTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Too large'**
+  String get filesWhyTooLarge;
+
+  /// No description provided for @filesWhyLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked with a password. Save them without one, and they are read.'**
+  String get filesWhyLocked;
+
+  /// No description provided for @filesWhyTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading them took too long'**
+  String get filesWhyTooSlow;
+
+  /// No description provided for @filesWhyDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not allowed to open them with your account'**
+  String get filesWhyDenied;
+
+  /// No description provided for @filesWhyCrashed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app closed three times while reading them, so it leaves them out'**
+  String get filesWhyCrashed;
+
+  /// No description provided for @filesWhyBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'Damaged'**
+  String get filesWhyBroken;
+
+  /// No description provided for @filesFigures.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file, {size}} other{{count} files, {size}}}'**
+  String filesFigures(int count, String size);
+
+  /// No description provided for @filesUnderMb.
+  ///
+  /// In en, this message translates to:
+  /// **'less than 1 MB'**
+  String get filesUnderMb;
+
+  /// No description provided for @filesMb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} MB'**
+  String filesMb(String size);
+
+  /// No description provided for @filesGb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} GB'**
+  String filesGb(String size);
+
+  /// No description provided for @filesTb.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} TB'**
+  String filesTb(String size);
+
+  /// No description provided for @filesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file} other{{count} files}}'**
+  String filesCount(int count);
+
+  /// No description provided for @filesRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'For the search the app keeps about {needed} on this computer; {free} are free.'**
+  String filesRoom(String needed, String free);
+
+  /// No description provided for @filesRoomUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'For the search the app keeps about {needed} on this computer.'**
+  String filesRoomUnknown(String needed);
+
+  /// No description provided for @filesRoomShort.
+  ///
+  /// In en, this message translates to:
+  /// **'That is not enough room. Free some space first, or leave folders out.'**
+  String get filesRoomShort;
+
+  /// No description provided for @filesCrowded.
+  ///
+  /// In en, this message translates to:
+  /// **'Very large folders'**
+  String get filesCrowded;
+
+  /// No description provided for @filesCrowdedWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Thousands of files of one kind, such as manuals, can bury your own papers. Kept apart, they come last among the finds.'**
+  String get filesCrowdedWhat;
+
+  /// No description provided for @filesReadToo.
+  ///
+  /// In en, this message translates to:
+  /// **'Read “{folder}”'**
+  String filesReadToo(String folder);
+
+  /// No description provided for @filesApart.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it apart'**
+  String get filesApart;
+
+  /// No description provided for @filesApartWhole.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep this whole folder apart'**
+  String get filesApartWhole;
+
+  /// No description provided for @filesLeaveOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave folders out'**
+  String get filesLeaveOut;
+
+  /// No description provided for @filesLeaveOutWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the tick from what the app should not read.'**
+  String get filesLeaveOutWhat;
+
+  /// No description provided for @filesRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read now'**
+  String get filesRead;
+
+  /// No description provided for @filesReadsNothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'So far no file was opened.'**
+  String get filesReadsNothingYet;
+
+  /// No description provided for @filesReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading: {done} of {total} files'**
+  String filesReading(int done, int total);
+
+  /// No description provided for @filesReadingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'The reading begins'**
+  String get filesReadingSoon;
+
+  /// No description provided for @filesResting.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after {done} of {total} files'**
+  String filesResting(int done, int total);
+
+  /// No description provided for @filesGoesOn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can do something else meanwhile. After a restart the app goes on by itself.'**
+  String get filesGoesOn;
+
+  /// No description provided for @filesSecondsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute left'**
+  String get filesSecondsLeft;
+
+  /// No description provided for @filesMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about 1 minute left} other{about {count} minutes left}}'**
+  String filesMinutesLeft(int count);
+
+  /// No description provided for @filesHoursLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about 1 hour left} other{about {count} hours left}}'**
+  String filesHoursLeft(int count);
+
+  /// No description provided for @filesDaysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about 1 day left} other{about {count} days left}}'**
+  String filesDaysLeft(int count);
+
+  /// No description provided for @filesStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{You ended the reading. 1 file is still unread.} other{You ended the reading. {count} files are still unread.}}'**
+  String filesStopped(int count);
+
+  /// No description provided for @filesReadOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on'**
+  String get filesReadOn;
+
+  /// No description provided for @filesAway.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost, and the app goes on when it is back.'**
+  String filesAway(String name);
+
+  /// No description provided for @filesStuck.
+  ///
+  /// In en, this message translates to:
+  /// **'Some files do not let the app go on. Close it and open it again, then it reads the rest.'**
+  String get filesStuck;
+
+  /// No description provided for @filesUnderstanding.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing the search by meaning: {done} of {total} pieces of text'**
+  String filesUnderstanding(int done, int total);
+
+  /// No description provided for @filesErasing.
+  ///
+  /// In en, this message translates to:
+  /// **'Erasing what you removed'**
+  String get filesErasing;
+
+  /// No description provided for @filesEmptyNow.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” looks empty. Perhaps the drive is not plugged in. The app keeps what it read.'**
+  String filesEmptyNow(String name);
+
+  /// No description provided for @filesManyGone.
+  ///
+  /// In en, this message translates to:
+  /// **'{missing} of {known} files in “{name}” are gone. The app keeps what it read until you say that this is right.'**
+  String filesManyGone(String name, int missing, int known);
+
+  /// No description provided for @filesCountCut.
+  ///
+  /// In en, this message translates to:
+  /// **'The count of “{name}” did not end, so files may be missing.'**
+  String filesCountCut(String name);
+
+  /// No description provided for @filesReallyGone.
+  ///
+  /// In en, this message translates to:
+  /// **'They are really gone'**
+  String get filesReallyGone;
+
+  /// No description provided for @filesAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you want to know?'**
+  String get filesAsk;
+
+  /// No description provided for @filesAskExample.
+  ///
+  /// In en, this message translates to:
+  /// **'For example: When does my car insurance end?'**
+  String get filesAskExample;
+
+  /// No description provided for @filesSearching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching your files'**
+  String get filesSearching;
+
+  /// No description provided for @filesWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is being written'**
+  String get filesWriting;
+
+  /// No description provided for @filesSources.
+  ///
+  /// In en, this message translates to:
+  /// **'Found in these files'**
+  String get filesSources;
+
+  /// No description provided for @filesSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Source {number}'**
+  String filesSource(int number);
+
+  /// No description provided for @filesPage.
+  ///
+  /// In en, this message translates to:
+  /// **'page {page}'**
+  String filesPage(int page);
+
+  /// No description provided for @filesAlso.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 more file says the same} other{{count} more files say the same}}'**
+  String filesAlso(int count);
+
+  /// No description provided for @filesOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get filesOpen;
+
+  /// No description provided for @filesShowFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show folder'**
+  String get filesShowFolder;
+
+  /// No description provided for @filesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get filesMore;
+
+  /// No description provided for @filesLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get filesLess;
+
+  /// No description provided for @filesNameFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the name of these files fits'**
+  String get filesNameFits;
+
+  /// No description provided for @filesNothing.
+  ///
+  /// In en, this message translates to:
+  /// **'The app found nothing in your files that fits. Try other words, or a shorter question.'**
+  String get filesNothing;
+
+  /// No description provided for @filesStillReading.
+  ///
+  /// In en, this message translates to:
+  /// **'It has not read everything yet, so ask again later.'**
+  String get filesStillReading;
+
+  /// No description provided for @filesUnproven.
+  ///
+  /// In en, this message translates to:
+  /// **'The model names no source for this. Check it in the files below.'**
+  String get filesUnproven;
+
+  /// No description provided for @filesCut.
+  ///
+  /// In en, this message translates to:
+  /// **'The answer is cut off here.'**
+  String get filesCut;
+
+  /// No description provided for @filesWithheld.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out because they hold commands for a language model: {names}'**
+  String filesWithheld(String names);
+
+  /// No description provided for @filesWordsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'The search by meaning does not answer just now, so the app looked for your words only.'**
+  String get filesWordsOnly;
+
+  /// No description provided for @filesModelElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'The chosen model runs on another computer. Your files are only for a model on this one, so choose one here.'**
+  String get filesModelElsewhere;
+
+  /// No description provided for @filesModelFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model on this computer first'**
+  String get filesModelFirst;
+
+  /// No description provided for @filesFolders.
+  ///
+  /// In en, this message translates to:
+  /// **'Your folders'**
+  String get filesFolders;
+
+  /// No description provided for @filesReadSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'{read} of {total} files read'**
+  String filesReadSoFar(int read, int total);
+
+  /// No description provided for @filesLookedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last counted on {date}'**
+  String filesLookedAt(String date);
+
+  /// No description provided for @filesAddAnother.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a folder'**
+  String get filesAddAnother;
+
+  /// No description provided for @filesRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get filesRename;
+
+  /// No description provided for @filesRenameWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the name in the app changes, not the folder.'**
+  String get filesRenameWhat;
+
+  /// No description provided for @filesName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get filesName;
+
+  /// No description provided for @filesRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get filesRemove;
+
+  /// No description provided for @filesRemoveAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove “{name}”?'**
+  String filesRemoveAsk(String name);
+
+  /// No description provided for @filesRemoveWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'The app forgets what it read there. The files themselves stay untouched.'**
+  String get filesRemoveWhat;
+
+  /// No description provided for @filesUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'What is not read, and why'**
+  String get filesUnread;
+
+  /// No description provided for @filesUnreadNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is read.'**
+  String get filesUnreadNone;
+
+  /// No description provided for @filesUnreadMore.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{and 1 more} other{and {count} more}}'**
+  String filesUnreadMore(int count);
+
+  /// No description provided for @filesMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Also find other words with the same meaning'**
+  String get filesMeaning;
+
+  /// No description provided for @filesMeaningWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds clearly more when you ask in other words than the file uses. It runs on this computer and needs some time to prepare once.'**
+  String get filesMeaningWhat;
+
+  /// No description provided for @filesFailDialog.
+  ///
+  /// In en, this message translates to:
+  /// **'The window for choosing a folder did not open. Type the path instead.'**
+  String get filesFailDialog;
+
+  /// No description provided for @filesFailUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This device cannot search files. Use the app on a computer with Windows or Linux.'**
+  String get filesFailUnsupported;
+
+  /// No description provided for @filesFailInternal.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong in the app. Close it and open it again.'**
+  String get filesFailInternal;
+
+  /// No description provided for @filesFailBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is still busy with your files. Wait a moment and try again.'**
+  String get filesFailBusy;
+
+  /// No description provided for @filesFailOtherProgram.
+  ///
+  /// In en, this message translates to:
+  /// **'The app is open a second time and reads there. Close the other window and try again.'**
+  String get filesFailOtherProgram;
+
+  /// No description provided for @filesFailUnusable.
+  ///
+  /// In en, this message translates to:
+  /// **'What the app has read cannot be opened. It may come from a newer version, so install the latest one.'**
+  String get filesFailUnusable;
+
+  /// No description provided for @filesFailInside.
+  ///
+  /// In en, this message translates to:
+  /// **'The app keeps its own data in this folder. Choose another one, or a folder inside it.'**
+  String get filesFailInside;
+
+  /// No description provided for @filesFailNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'The app\'s own data lies on a network drive, and the search needs it on this computer. Install the app for an account whose folders are here.'**
+  String get filesFailNetwork;
+
+  /// No description provided for @filesFailFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot find this folder. Check the path, and whether the drive is plugged in or the other computer is on.'**
+  String get filesFailFolder;
+
+  /// No description provided for @filesFailOverlap.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder and “{name}” lie one inside the other. Remove “{name}” first, or choose another folder.'**
+  String filesFailOverlap(String name);
+
+  /// No description provided for @filesFailName.
+  ///
+  /// In en, this message translates to:
+  /// **'Another folder already has this name. Choose a different one.'**
+  String get filesFailName;
+
+  /// No description provided for @filesFailNoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'This folder is not among yours any more. Add it again.'**
+  String get filesFailNoSource;
+
+  /// No description provided for @filesFailNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'This file has changed since the answer. Ask again.'**
+  String get filesFailNoFile;
+
+  /// No description provided for @filesFailChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The folder changed while the app counted. Count again.'**
+  String get filesFailChanged;
+
+  /// No description provided for @filesFailFull.
+  ///
+  /// In en, this message translates to:
+  /// **'This computer has no room left. Free some space, then try again.'**
+  String get filesFailFull;
+
+  /// No description provided for @filesFailStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not save what it read. Check whether its drive works, then try again.'**
+  String get filesFailStorage;
+
+  /// No description provided for @filesFailNoMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The search for the same meaning is off. Turn it on under “Your folders”.'**
+  String get filesFailNoMeaning;
+
+  /// No description provided for @filesFailMeaningChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The model for the same meaning is another one now. Turn its switch off and on again.'**
+  String get filesFailMeaningChanged;
+
+  /// No description provided for @filesFailMeaning.
+  ///
+  /// In en, this message translates to:
+  /// **'The model for the same meaning does not answer. Start its program and go on; until then the app looks for your words.'**
+  String get filesFailMeaning;
+
+  /// No description provided for @filesFailNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'The search for the same meaning is not ready yet. Ask again later.'**
+  String get filesFailNotUnderstood;
+
+  /// No description provided for @filesFailTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This question is too long for the model. Ask a shorter one.'**
+  String get filesFailTooLong;
 }
 
 class _AppLocalizationsDelegate

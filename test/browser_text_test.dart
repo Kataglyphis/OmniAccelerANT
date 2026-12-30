@@ -898,7 +898,7 @@ void main() {
       tester.view.physicalSize = const Size(1280, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      addTearDown(() => aiAgentShown.value = false);
+      addTearDown(() => aiModeShown.value = AiMode.chat);
       final engine = _FakeEngine();
       final model = BrowserTextModel(createEngine: () => engine);
       final controller = AiPlaygroundController(client: _BrowserClient(model))

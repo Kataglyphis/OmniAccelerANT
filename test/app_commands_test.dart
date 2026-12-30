@@ -75,7 +75,7 @@ Future<(List<PaletteCommand>, GoRouter)> _start(
   Size size = const Size(1100, 900),
   Locale locale = const Locale('en'),
 }) async {
-  addTearDown(() => aiAgentShown.value = false);
+  addTearDown(() => aiModeShown.value = AiMode.chat);
   final GoRouter router = await startApp(
     tester,
     target,
@@ -151,11 +151,11 @@ void main() {
     "a phone's one Assistant command opens the chat after the agent",
     (tester) async {
       final (commands, router) = await _start(tester, AppTarget.mobile);
-      aiAgentShown.value = true;
+      aiModeShown.value = AiMode.agent;
       commands.singleWhere((c) => c.title == 'Assistant').run();
       await settleApp(tester);
       expect(addressOf(router), '/aiPlayground');
-      expect(aiAgentShown.value, isFalse);
+      expect(aiModeShown.value, AiMode.chat);
       await stopApp(tester);
     },
   );

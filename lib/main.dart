@@ -20,6 +20,8 @@ import 'package:anthology/settings_loader.dart';
 import 'package:anthology/user_settings.dart';
 
 import 'package:omni_accelerant/CommandPalette/app_commands.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
+    show filesModeAvailableFor;
 import 'package:omni_accelerant/Pages/StreamPage/browser_camera_section.dart';
 import 'package:omni_accelerant/Pages/StreamPage/webcam_control.dart';
 import 'package:omni_accelerant/Pages/omni_screen_configurations.dart';
@@ -40,6 +42,8 @@ import 'package:omni_accelerant/src/boot/whole_libraries_stub.dart'
     if (dart.library.io) 'package:omni_accelerant/src/boot/whole_libraries_io.dart';
 import 'package:omni_accelerant/src/errors/error_file.dart';
 import 'package:omni_accelerant/src/inference/apk_detector.dart';
+import 'package:omni_accelerant/src/knowledge/knowledge_boot.dart';
+import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/rust/api/onnx.dart' show checkOrtDevice;
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
@@ -186,6 +190,9 @@ Future<void> main([List<String> args = const <String>[]]) async {
   registerFallbackFontLicenses();
   registerThirdPartyLicenses();
   runApp(App(saved: saved));
+  if (filesModeAvailableFor(currentAppTarget)) {
+    keepReading(KnowledgeController.instance);
+  }
 }
 
 /// OmniAccelerANT's binding of the shared [KataglyphisAppShell].

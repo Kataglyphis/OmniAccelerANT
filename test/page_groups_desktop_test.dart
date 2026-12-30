@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/CommandPalette/app_commands.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_panel.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
-    show aiAgentShown;
+    show AiMode, aiModeShown;
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
@@ -38,19 +38,21 @@ const Map<TargetPlatform, Map<String, String>> _assistantModes =
       TargetPlatform.linux: <String, String>{
         'Chat': '/aiPlayground',
         'Agent': '/aiPlayground',
+        'Files': '/aiPlayground',
         'Dictation': '/speechToText',
       },
       // Dictation follows on Windows once it is verified there.
       TargetPlatform.windows: <String, String>{
         'Chat': '/aiPlayground',
         'Agent': '/aiPlayground',
+        'Files': '/aiPlayground',
       },
     };
 
 void main() {
   setUpAll(() => RustLib.initMock(api: _Core()));
   setUp(() {
-    aiAgentShown.value = false;
+    aiModeShown.value = AiMode.chat;
     // The live page asks the runner for its texture, the agent for the folder of the downloaded models.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       ..setMockMethodCallHandler(
@@ -62,7 +64,7 @@ void main() {
         (_) async => '/no/models',
       );
   });
-  tearDown(() => aiAgentShown.value = false);
+  tearDown(() => aiModeShown.value = AiMode.chat);
 
   for (final MapEntry(key: platform, value: assistant)
       in _assistantModes.entries) {
@@ -136,7 +138,14 @@ void main() {
         await settleApp(tester, const Duration(milliseconds: 50));
         expect(addressOf(router), address, reason: title);
         if (address == '/aiPlayground') {
-          expect(aiAgentShown.value, title.endsWith('Agent'), reason: title);
+          expect(
+            title,
+            endsWith(switch (aiModeShown.value) {
+              AiMode.agent => 'Agent',
+              AiMode.files => 'Files',
+              _ => 'Chat',
+            }),
+          );
         }
       }
       expectOneCommandEach(offered());
@@ -195,17 +204,17 @@ void main() {
           'German',
           Locale('de'),
           'Assistent',
-          <String>['Chat', 'Agent', 'Diktat'],
+          <String>['Chat', 'Agent', 'Dateien', 'Diktat'],
         ),
         (
           'French',
           Locale('fr'),
           'Assistant',
-          <String>['Discussion', 'Agent', 'Dictée'],
+          <String>['Discussion', 'Agent', 'Fichiers', 'Dictée'],
         ),
       ]) {
     testWidgets(
-      'a $name phone-sized window keeps each of three assistant modes on one line',
+      'a $name phone-sized window keeps each of four assistant modes on one line',
       (tester) async {
         final GoRouter router = await startApp(
           tester,

@@ -17,17 +17,19 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'support/image_page_app.dart';
 
 /// The assistant's pages reduced to their heading, in a router of their own.
-GoRouter _router(String at, {bool agentOffered = true}) => GoRouter(
+GoRouter _router(
+  String at, {
+  bool agentOffered = true,
+  bool filesOffered = true,
+}) => GoRouter(
   initialLocation: at,
   routes: <RouteBase>[
     GoRoute(
       path: aiPlaygroundRoute,
-      builder: (_, _) => ValueListenableBuilder<bool>(
-        valueListenable: aiAgentShown,
-        builder: (_, agent, _) => AiPageHeader(
-          mode: agent ? AiMode.agent : AiMode.chat,
-          agent: agentOffered,
-        ),
+      builder: (_, _) => ValueListenableBuilder<AiMode>(
+        valueListenable: aiModeShown,
+        builder: (_, mode, _) =>
+            AiPageHeader(mode: mode, agent: agentOffered, files: filesOffered),
       ),
     ),
     GoRoute(
@@ -44,9 +46,13 @@ Future<GoRouter> _pump(
   AppTarget? target,
   bool agent = true,
 }) async {
-  final GoRouter router = _router(at, agentOffered: agent);
+  final GoRouter router = _router(
+    at,
+    agentOffered: agent,
+    filesOffered: filesModeAvailableFor(target ?? AppTarget.desktop),
+  );
   addTearDown(router.dispose);
-  addTearDown(() => aiAgentShown.value = false);
+  addTearDown(() => aiModeShown.value = AiMode.chat);
   await tester.pumpWidget(
     MaterialApp.router(
       key: UniqueKey(),
@@ -93,9 +99,14 @@ _builds = <(AppTarget, TargetPlatform, bool, List<String>)>[
     AppTarget.desktop,
     TargetPlatform.linux,
     true,
-    <String>['Chat', 'Agent', 'Dictation'],
+    <String>['Chat', 'Agent', 'Files', 'Dictation'],
   ),
-  (AppTarget.desktop, TargetPlatform.windows, true, <String>['Chat', 'Agent']),
+  (
+    AppTarget.desktop,
+    TargetPlatform.windows,
+    true,
+    <String>['Chat', 'Agent', 'Files'],
+  ),
   (AppTarget.web, TargetPlatform.linux, true, <String>['Chat', 'Agent']),
   (AppTarget.hosted, TargetPlatform.linux, true, <String>['Chat', 'Agent']),
   // The board routes no assistant page; under its attributes the heading must not invent dictation either.
@@ -106,7 +117,7 @@ _builds = <(AppTarget, TargetPlatform, bool, List<String>)>[
 ];
 
 void main() {
-  testWidgets('Linux offers all three, and each leads to its page and back', (
+  testWidgets('Linux offers all of them, and each leads to its page and back', (
     tester,
   ) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.linux;
@@ -126,6 +137,10 @@ void main() {
     await tester.tap(find.text('Dictation'));
     await tester.pumpAndSettle();
     expect((at(), _shown(tester)), (speechToTextRoute, AiMode.speech));
+
+    await tester.tap(find.text('Files'));
+    await tester.pumpAndSettle();
+    expect((at(), _shown(tester)), (aiPlaygroundRoute, AiMode.files));
 
     await tester.tap(find.text('Chat'));
     await tester.pumpAndSettle();

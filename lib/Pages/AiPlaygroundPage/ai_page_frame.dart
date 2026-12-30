@@ -12,7 +12,7 @@ import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/shared_words.dart';
 
-/// The route of the chat and the agent, as the page table spells it.
+/// The route of the chat, the agent and the files, as the page table spells it.
 const String aiPlaygroundRoute = '/aiPlayground';
 
 /// The dictation page's route: off the rail, under the assistant's entry.
@@ -26,10 +26,22 @@ bool speechToTextAvailableFor(AppTarget target, TargetPlatform platform) =>
 bool speechToTextAvailable() =>
     speechToTextAvailableFor(currentAppTarget, defaultTargetPlatform);
 
+/// Whether [target] keeps an index of the user's files: the core does on Windows and Linux only.
+bool filesModeAvailableFor(AppTarget target) => target == AppTarget.desktop;
+
 /// What the assistant's pages offer, in the order their switch shows it.
 enum AiMode with PageMode {
   chat(Icons.chat_bubble_outline, aiPlaygroundRoute, _assistantKeywords),
   agent(Icons.smart_toy_outlined, aiPlaygroundRoute, _assistantKeywords),
+  files(Icons.folder_outlined, aiPlaygroundRoute, <String>[
+    'ai',
+    'ki',
+    'files',
+    'documents',
+    'dateien',
+    'dokumente',
+    'fichiers',
+  ]),
   speech(Icons.mic_none, speechToTextRoute, <String>[
     'ai',
     'ki',
@@ -60,28 +72,37 @@ enum AiMode with PageMode {
   String label(AppLocalizations l10n) => switch (this) {
     chat => l10n.aiModeChat,
     agent => l10n.aiModeAgent,
+    files => l10n.aiModeFiles,
     speech => l10n.aiModeDictation,
   };
 
   /// Dictation leaves the choice alone, so the assistant opens again as it was left.
   @override
   void choose() {
-    if (route == aiPlaygroundRoute) aiAgentShown.value = this == agent;
+    if (route == aiPlaygroundRoute) aiModeShown.value = this;
   }
 }
 
-/// Whether the assistant's page shows the agent instead of the chat, kept while the visitor moves between the pages.
-final ValueNotifier<bool> aiAgentShown = ValueNotifier<bool>(false);
+/// What the assistant's page shows, kept while the visitor moves between the pages.
+final ValueNotifier<AiMode> aiModeShown = ValueNotifier<AiMode>(AiMode.chat);
 
 /// The assistant pages' heading and the switch between them.
 class AiPageHeader extends StatelessWidget {
-  const AiPageHeader({super.key, required this.mode, this.agent = true});
+  const AiPageHeader({
+    super.key,
+    required this.mode,
+    this.agent = true,
+    this.files = true,
+  });
 
   /// The page this header stands on.
   final AiMode mode;
 
   /// False where this build runs no agent loop.
   final bool agent;
+
+  /// False where this build keeps no index of files.
+  final bool files;
 
   @override
   Widget build(BuildContext context) {
@@ -97,6 +118,7 @@ class AiPageHeader extends StatelessWidget {
       offered: <AiMode>[
         AiMode.chat,
         if (agent) AiMode.agent,
+        if (files) AiMode.files,
         if (speech) AiMode.speech,
       ],
       mode: mode,

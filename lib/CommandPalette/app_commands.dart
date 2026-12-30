@@ -11,6 +11,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_playground_page.dart'
     show agentTabOffered;
 import 'package:omni_accelerant/Pages/group_header.dart';
 import 'package:omni_accelerant/app_pages.dart';
+import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
 /// What the app's command palette offers: the target's own pages, one by one for a group, then what every family app has.
@@ -28,13 +29,16 @@ List<PaletteCommand> appCommands(BuildContext context, GoRouter router) {
     // Android's bridge is asked by the assistant's page itself; its switch offers the agent there.
     localText: () => false,
   );
+  final bool files = filesModeAvailableFor(currentAppTarget);
   final PaletteSwitches? switches = paletteSwitches(attributes);
   return <PaletteCommand>[
     for (final AppPage page
         in screens.getNavRailPagesConfig().whereType<AppPage>())
       ..._pageCommands(router, l10n, page, <PageMode>[
         for (final PageMode mode in page.modes)
-          if (routes.contains(mode.route) && (mode != AiMode.agent || agent))
+          if (routes.contains(mode.route) &&
+              (mode != AiMode.agent || agent) &&
+              (mode != AiMode.files || files))
             mode,
       ]),
     if (docsUrl != null) docsCommand(context, docsUrl),
@@ -65,7 +69,7 @@ List<PaletteCommand> _pageCommands(
       PaletteCommand(
         title: alone ? group : '$group: ${mode.label(l10n)}',
         icon: alone ? page.icon : mode.icon,
-        // The agent shares the chat's address, and no address may stand twice, so it names none.
+        // The agent and the files share the chat's address, and no address may stand twice, so they name none.
         detail: named.add(mode.route) ? mode.route : null,
         keywords: <String>[if (alone) mode.label(l10n), ...mode.keywords],
         run: () {
