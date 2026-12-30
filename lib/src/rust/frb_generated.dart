@@ -5,6 +5,7 @@
 
 import 'api/agent.dart';
 import 'api/esp32.dart';
+import 'api/knowledge.dart';
 import 'api/onnx.dart';
 import 'api/profiling.dart';
 import 'api/simple.dart';
@@ -75,7 +76,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1275150937;
+  int get rustContentHash => 228107323;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -198,6 +199,89 @@ abstract class RustLibApi extends BaseApi {
   Future<List<InferenceDevice>> crateApiOnnxInferenceDevices();
 
   Future<void> crateApiSimpleInitApp();
+
+  Future<int> crateApiKnowledgeKnowledgeAddSource({
+    required String root,
+    required String name,
+  });
+
+  Future<void> crateApiKnowledgeKnowledgeApprove({
+    required int id,
+    required List<String> skip,
+    required List<String> apart,
+  });
+
+  Stream<KnowledgeEvent> crateApiKnowledgeKnowledgeAsk({
+    required KnowledgeQuestion question,
+    required TextSource model,
+  });
+
+  void crateApiKnowledgeKnowledgeAskStop();
+
+  String? crateApiKnowledgeKnowledgeDefaultDir();
+
+  Future<KnowledgeFile> crateApiKnowledgeKnowledgeFile({required int id});
+
+  Future<KnowledgeFound> crateApiKnowledgeKnowledgeFind({
+    required String question,
+    String? before,
+  });
+
+  Future<List<KnowledgeFolder>> crateApiKnowledgeKnowledgeFolders({
+    required int id,
+    required String below,
+  });
+
+  Future<void> crateApiKnowledgeKnowledgeLook({
+    required int id,
+    required bool acceptMissing,
+  });
+
+  Future<KnowledgeMeaning> crateApiKnowledgeKnowledgeMeaning();
+
+  Future<KnowledgeModel> crateApiKnowledgeKnowledgeModel({
+    required TextSource model,
+  });
+
+  Future<void> crateApiKnowledgeKnowledgeOpen({
+    required String dir,
+    KnowledgeMeaningModel? meaning,
+  });
+
+  Future<KnowledgePage> crateApiKnowledgeKnowledgePage({
+    required int file,
+    required int content,
+    required int passage,
+  });
+
+  void crateApiKnowledgeKnowledgePause({required bool paused});
+
+  Future<void> crateApiKnowledgeKnowledgeRead();
+
+  Future<void> crateApiKnowledgeKnowledgeRemoveSource({required int id});
+
+  Future<void> crateApiKnowledgeKnowledgeRenameSource({
+    required int id,
+    required String name,
+  });
+
+  Future<List<KnowledgeSource>> crateApiKnowledgeKnowledgeSources();
+
+  void crateApiKnowledgeKnowledgeStop();
+
+  Future<void> crateApiKnowledgeKnowledgeUnderstand({required bool again});
+
+  Future<List<KnowledgeUnread>> crateApiKnowledgeKnowledgeUnread({
+    required int id,
+  });
+
+  Future<List<KnowledgeFile>> crateApiKnowledgeKnowledgeUnreadFiles({
+    required int id,
+    required KnowledgeUnreadReason reason,
+    required int most,
+  });
+
+  Stream<KnowledgeJob> crateApiKnowledgeKnowledgeWatch();
 
   Future<List<CameraDesc>> crateApiWebcamListCameras();
 
@@ -1191,6 +1275,715 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
   @override
+  Future<int> crateApiKnowledgeKnowledgeAddSource({
+    required String root,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(root, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_32,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeAddSourceConstMeta,
+        argValues: [root, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeAddSourceConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_add_source",
+        argNames: ["root", "name"],
+      );
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeApprove({
+    required int id,
+    required List<String> skip,
+    required List<String> apart,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          sse_encode_list_String(skip, serializer);
+          sse_encode_list_String(apart, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 34,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeApproveConstMeta,
+        argValues: [id, skip, apart],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeApproveConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_approve",
+        argNames: ["id", "skip", "apart"],
+      );
+
+  @override
+  Stream<KnowledgeEvent> crateApiKnowledgeKnowledgeAsk({
+    required KnowledgeQuestion question,
+    required TextSource model,
+  }) {
+    final sink = RustStreamSink<KnowledgeEvent>();
+    handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_knowledge_question(question, serializer);
+          sse_encode_box_autoadd_text_source(model, serializer);
+          sse_encode_StreamSink_knowledge_event_Sse(sink, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeAskConstMeta,
+        argValues: [question, model, sink],
+        apiImpl: this,
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeAskConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_ask",
+        argNames: ["question", "model", "sink"],
+      );
+
+  @override
+  void crateApiKnowledgeKnowledgeAskStop() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeAskStopConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeAskStopConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_ask_stop", argNames: []);
+
+  @override
+  String? crateApiKnowledgeKnowledgeDefaultDir() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_String,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeDefaultDirConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeDefaultDirConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_default_dir", argNames: []);
+
+  @override
+  Future<KnowledgeFile> crateApiKnowledgeKnowledgeFile({required int id}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_file,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeFileConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeFileConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_file", argNames: ["id"]);
+
+  @override
+  Future<KnowledgeFound> crateApiKnowledgeKnowledgeFind({
+    required String question,
+    String? before,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(question, serializer);
+          sse_encode_opt_String(before, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_found,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeFindConstMeta,
+        argValues: [question, before],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeFindConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_find",
+        argNames: ["question", "before"],
+      );
+
+  @override
+  Future<List<KnowledgeFolder>> crateApiKnowledgeKnowledgeFolders({
+    required int id,
+    required String below,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          sse_encode_String(below, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 40,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_knowledge_folder,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeFoldersConstMeta,
+        argValues: [id, below],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeFoldersConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_folders",
+        argNames: ["id", "below"],
+      );
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeLook({
+    required int id,
+    required bool acceptMissing,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          sse_encode_bool(acceptMissing, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 41,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeLookConstMeta,
+        argValues: [id, acceptMissing],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeLookConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_look",
+        argNames: ["id", "acceptMissing"],
+      );
+
+  @override
+  Future<KnowledgeMeaning> crateApiKnowledgeKnowledgeMeaning() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 42,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_meaning,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeMeaningConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeMeaningConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_meaning", argNames: []);
+
+  @override
+  Future<KnowledgeModel> crateApiKnowledgeKnowledgeModel({
+    required TextSource model,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_text_source(model, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 43,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_model,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeModelConstMeta,
+        argValues: [model],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeModelConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_model", argNames: ["model"]);
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeOpen({
+    required String dir,
+    KnowledgeMeaningModel? meaning,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(dir, serializer);
+          sse_encode_opt_box_autoadd_knowledge_meaning_model(
+            meaning,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 44,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeOpenConstMeta,
+        argValues: [dir, meaning],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeOpenConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_open",
+        argNames: ["dir", "meaning"],
+      );
+
+  @override
+  Future<KnowledgePage> crateApiKnowledgeKnowledgePage({
+    required int file,
+    required int content,
+    required int passage,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(file, serializer);
+          sse_encode_u_32(content, serializer);
+          sse_encode_u_32(passage, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 45,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_page,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgePageConstMeta,
+        argValues: [file, content, passage],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgePageConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_page",
+        argNames: ["file", "content", "passage"],
+      );
+
+  @override
+  void crateApiKnowledgeKnowledgePause({required bool paused}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(paused, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgePauseConstMeta,
+        argValues: [paused],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgePauseConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_pause", argNames: ["paused"]);
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeRead() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 47,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeReadConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeReadConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_read", argNames: []);
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeRemoveSource({required int id}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 48,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeRemoveSourceConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeRemoveSourceConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_remove_source",
+        argNames: ["id"],
+      );
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeRenameSource({
+    required int id,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 49,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeRenameSourceConstMeta,
+        argValues: [id, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeRenameSourceConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_rename_source",
+        argNames: ["id", "name"],
+      );
+
+  @override
+  Future<List<KnowledgeSource>> crateApiKnowledgeKnowledgeSources() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 50,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_knowledge_source,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeSourcesConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeSourcesConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_sources", argNames: []);
+
+  @override
+  void crateApiKnowledgeKnowledgeStop() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeStopConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeStopConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_stop", argNames: []);
+
+  @override
+  Future<void> crateApiKnowledgeKnowledgeUnderstand({required bool again}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_bool(again, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 52,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeUnderstandConstMeta,
+        argValues: [again],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeUnderstandConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_understand",
+        argNames: ["again"],
+      );
+
+  @override
+  Future<List<KnowledgeUnread>> crateApiKnowledgeKnowledgeUnread({
+    required int id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 53,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_knowledge_unread,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeUnreadConstMeta,
+        argValues: [id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeUnreadConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_unread", argNames: ["id"]);
+
+  @override
+  Future<List<KnowledgeFile>> crateApiKnowledgeKnowledgeUnreadFiles({
+    required int id,
+    required KnowledgeUnreadReason reason,
+    required int most,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_32(id, serializer);
+          sse_encode_knowledge_unread_reason(reason, serializer);
+          sse_encode_u_32(most, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 54,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_knowledge_file,
+          decodeErrorData: sse_decode_knowledge_failure,
+        ),
+        constMeta: kCrateApiKnowledgeKnowledgeUnreadFilesConstMeta,
+        argValues: [id, reason, most],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeUnreadFilesConstMeta =>
+      const TaskConstMeta(
+        debugName: "knowledge_unread_files",
+        argNames: ["id", "reason", "most"],
+      );
+
+  @override
+  Stream<KnowledgeJob> crateApiKnowledgeKnowledgeWatch() {
+    final sink = RustStreamSink<KnowledgeJob>();
+    unawaited(
+      handler.executeNormal(
+        NormalTask(
+          callFfi: (port_) {
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            sse_encode_StreamSink_knowledge_job_Sse(sink, serializer);
+            pdeCallFfi(
+              generalizedFrbRustBinding,
+              serializer,
+              funcId: 55,
+              port: port_,
+            );
+          },
+          codec: SseCodec(
+            decodeSuccessData: sse_decode_unit,
+            decodeErrorData: sse_decode_String,
+          ),
+          constMeta: kCrateApiKnowledgeKnowledgeWatchConstMeta,
+          argValues: [sink],
+          apiImpl: this,
+        ),
+      ),
+    );
+    return sink.stream;
+  }
+
+  TaskConstMeta get kCrateApiKnowledgeKnowledgeWatchConstMeta =>
+      const TaskConstMeta(debugName: "knowledge_watch", argNames: ["sink"]);
+
+  @override
   Future<List<CameraDesc>> crateApiWebcamListCameras() {
     return handler.executeNormal(
       NormalTask(
@@ -1199,7 +1992,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 56,
             port: port_,
           );
         },
@@ -1232,7 +2025,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(output, serializer);
           sse_encode_String(repeatOutput, serializer);
           sse_encode_String(profile, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 34)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1262,7 +2055,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(modelPath, serializer);
           sse_encode_String(profilePrefix, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 35)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1287,7 +2080,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_f_64,
@@ -1309,7 +2102,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 37)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 60)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_stage_span,
@@ -1331,7 +2124,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 38)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 61)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_load_sample,
@@ -1353,7 +2146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 39)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 62)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1383,7 +2176,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 63,
             port: port_,
           );
         },
@@ -1411,7 +2204,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_bool(recording, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 41)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 64)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1436,7 +2229,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 42)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 65)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_thread_load,
@@ -1467,7 +2260,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 43,
+              funcId: 66,
               port: port_,
             );
           },
@@ -1496,7 +2289,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 44)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 67)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1518,7 +2311,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 45)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 68)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1540,7 +2333,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 46)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 69)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_text_options,
@@ -1570,7 +2363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 70,
             port: port_,
           );
         },
@@ -1609,7 +2402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 48,
+              funcId: 71,
               port: port_,
             );
           },
@@ -1637,7 +2430,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 49)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 72)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -1659,7 +2452,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 50)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 73)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1681,7 +2474,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 51)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 74)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_text_model_entry,
@@ -1714,7 +2507,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             pdeCallFfi(
               generalizedFrbRustBinding,
               serializer,
-              funcId: 52,
+              funcId: 75,
               port: port_,
             );
           },
@@ -1748,7 +2541,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_text_model_entry(entry, serializer);
           sse_encode_String(root, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 53)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 76)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -1779,7 +2572,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 77,
             port: port_,
           );
         },
@@ -1806,7 +2599,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 78,
             port: port_,
           );
         },
@@ -1838,7 +2631,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 79,
             port: port_,
           );
         },
@@ -1866,7 +2659,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(path, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 57)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 80)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_unit,
@@ -1888,7 +2681,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 58)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 81)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_bool,
@@ -1913,7 +2706,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 59)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 82)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_webcam_status,
@@ -1979,6 +2772,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   RustStreamSink<Esp32Event> dco_decode_StreamSink_esp_32_event_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<KnowledgeEvent> dco_decode_StreamSink_knowledge_event_Sse(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    throw UnimplementedError();
+  }
+
+  @protected
+  RustStreamSink<KnowledgeJob> dco_decode_StreamSink_knowledge_job_Sse(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -2089,9 +2898,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KnowledgeDoubt dco_decode_box_autoadd_knowledge_doubt(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_knowledge_doubt(raw);
+  }
+
+  @protected
+  KnowledgeFailure dco_decode_box_autoadd_knowledge_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_knowledge_failure(raw);
+  }
+
+  @protected
+  KnowledgeFound dco_decode_box_autoadd_knowledge_found(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_knowledge_found(raw);
+  }
+
+  @protected
+  KnowledgeMeaningModel dco_decode_box_autoadd_knowledge_meaning_model(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_knowledge_meaning_model(raw);
+  }
+
+  @protected
+  KnowledgeQuestion dco_decode_box_autoadd_knowledge_question(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_knowledge_question(raw);
+  }
+
+  @protected
+  KnowledgeTurn dco_decode_box_autoadd_knowledge_turn(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_knowledge_turn(raw);
+  }
+
+  @protected
   TextFailure dco_decode_box_autoadd_text_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_text_failure(raw);
+  }
+
+  @protected
+  TextFailureKind dco_decode_box_autoadd_text_failure_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_text_failure_kind(raw);
   }
 
   @protected
@@ -2316,6 +3169,322 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KnowledgeCount dco_decode_knowledge_count(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return KnowledgeCount(
+      kind: dco_decode_knowledge_file_kind(arr[0]),
+      state: dco_decode_knowledge_file_state(arr[1]),
+      files: dco_decode_u_32(arr[2]),
+      bytes: dco_decode_u_64(arr[3]),
+    );
+  }
+
+  @protected
+  KnowledgeDoubt dco_decode_knowledge_doubt(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return KnowledgeDoubt(
+      kind: dco_decode_knowledge_doubt_kind(arr[0]),
+      missing: dco_decode_u_32(arr[1]),
+      known: dco_decode_u_32(arr[2]),
+    );
+  }
+
+  @protected
+  KnowledgeDoubtKind dco_decode_knowledge_doubt_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeDoubtKind.values[raw as int];
+  }
+
+  @protected
+  KnowledgeEvent dco_decode_knowledge_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return KnowledgeEvent(
+      kind: dco_decode_knowledge_event_kind(arr[0]),
+      found: dco_decode_opt_box_autoadd_knowledge_found(arr[1]),
+      text: dco_decode_opt_String(arr[2]),
+      cited: dco_decode_list_prim_u_32_strict(arr[3]),
+      shown: dco_decode_u_32(arr[4]),
+      finishReason: dco_decode_opt_box_autoadd_text_finish_reason(arr[5]),
+      promptTokens: dco_decode_opt_box_autoadd_u_32(arr[6]),
+      completionTokens: dco_decode_opt_box_autoadd_u_32(arr[7]),
+      failure: dco_decode_opt_box_autoadd_knowledge_failure(arr[8]),
+    );
+  }
+
+  @protected
+  KnowledgeEventKind dco_decode_knowledge_event_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeEventKind.values[raw as int];
+  }
+
+  @protected
+  KnowledgeFailure dco_decode_knowledge_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return KnowledgeFailure(
+      kind: dco_decode_knowledge_failure_kind(arr[0]),
+      source: dco_decode_opt_box_autoadd_u_32(arr[1]),
+      text: dco_decode_opt_box_autoadd_text_failure_kind(arr[2]),
+      httpStatus: dco_decode_opt_box_autoadd_u_16(arr[3]),
+    );
+  }
+
+  @protected
+  KnowledgeFailureKind dco_decode_knowledge_failure_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeFailureKind.values[raw as int];
+  }
+
+  @protected
+  KnowledgeFile dco_decode_knowledge_file(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return KnowledgeFile(
+      id: dco_decode_u_32(arr[0]),
+      source: dco_decode_String(arr[1]),
+      path: dco_decode_String(arr[2]),
+      fullPath: dco_decode_String(arr[3]),
+      kind: dco_decode_knowledge_file_kind(arr[4]),
+      state: dco_decode_knowledge_file_state(arr[5]),
+      bytes: dco_decode_u_64(arr[6]),
+      modifiedMs: dco_decode_f_64(arr[7]),
+      mayOpen: dco_decode_bool(arr[8]),
+    );
+  }
+
+  @protected
+  KnowledgeFileKind dco_decode_knowledge_file_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeFileKind.values[raw as int];
+  }
+
+  @protected
+  KnowledgeFileState dco_decode_knowledge_file_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeFileState.values[raw as int];
+  }
+
+  @protected
+  KnowledgeFolder dco_decode_knowledge_folder(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return KnowledgeFolder(
+      path: dco_decode_String(arr[0]),
+      files: dco_decode_u_32(arr[1]),
+      documents: dco_decode_u_32(arr[2]),
+      bytes: dco_decode_u_64(arr[3]),
+    );
+  }
+
+  @protected
+  KnowledgeFound dco_decode_knowledge_found(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return KnowledgeFound(
+      places: dco_decode_list_knowledge_place(arr[0]),
+      byName: dco_decode_list_knowledge_file(arr[1]),
+      withheld: dco_decode_list_knowledge_file(arr[2]),
+      wordsOnly: dco_decode_opt_box_autoadd_knowledge_failure(arr[3]),
+      preliminary: dco_decode_bool(arr[4]),
+    );
+  }
+
+  @protected
+  KnowledgeJob dco_decode_knowledge_job(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return KnowledgeJob(
+      job: dco_decode_knowledge_job_kind(arr[0]),
+      source: dco_decode_opt_box_autoadd_u_32(arr[1]),
+      state: dco_decode_knowledge_job_state(arr[2]),
+      handled: dco_decode_u_32(arr[3]),
+      total: dco_decode_opt_box_autoadd_u_32(arr[4]),
+      secondsLeft: dco_decode_opt_box_autoadd_u_32(arr[5]),
+      missing: dco_decode_list_prim_u_32_strict(arr[6]),
+      leftWaiting: dco_decode_u_32(arr[7]),
+      unreadableFolders: dco_decode_u_32(arr[8]),
+      failure: dco_decode_opt_box_autoadd_knowledge_failure(arr[9]),
+    );
+  }
+
+  @protected
+  KnowledgeJobKind dco_decode_knowledge_job_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeJobKind.values[raw as int];
+  }
+
+  @protected
+  KnowledgeJobState dco_decode_knowledge_job_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeJobState.values[raw as int];
+  }
+
+  @protected
+  KnowledgeLanguage dco_decode_knowledge_language(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeLanguage.values[raw as int];
+  }
+
+  @protected
+  KnowledgeMeaning dco_decode_knowledge_meaning(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return KnowledgeMeaning(
+      state: dco_decode_knowledge_meaning_state(arr[0]),
+      model: dco_decode_opt_String(arr[1]),
+      passages: dco_decode_u_32(arr[2]),
+      understood: dco_decode_u_32(arr[3]),
+      failed: dco_decode_u_32(arr[4]),
+    );
+  }
+
+  @protected
+  KnowledgeMeaningModel dco_decode_knowledge_meaning_model(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return KnowledgeMeaningModel(
+      baseUrl: dco_decode_String(arr[0]),
+      model: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  KnowledgeMeaningState dco_decode_knowledge_meaning_state(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeMeaningState.values[raw as int];
+  }
+
+  @protected
+  KnowledgeModel dco_decode_knowledge_model(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return KnowledgeModel(
+      name: dco_decode_String(arr[0]),
+      inProcess: dco_decode_bool(arr[1]),
+    );
+  }
+
+  @protected
+  KnowledgePage dco_decode_knowledge_page(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return KnowledgePage(
+      page: dco_decode_opt_box_autoadd_u_32(arr[0]),
+      text: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  KnowledgePlace dco_decode_knowledge_place(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6)
+      throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return KnowledgePlace(
+      file: dco_decode_knowledge_file(arr[0]),
+      page: dco_decode_opt_box_autoadd_u_32(arr[1]),
+      content: dco_decode_u_32(arr[2]),
+      passage: dco_decode_u_32(arr[3]),
+      excerpt: dco_decode_String(arr[4]),
+      also: dco_decode_u_32(arr[5]),
+    );
+  }
+
+  @protected
+  KnowledgeQuestion dco_decode_knowledge_question(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return KnowledgeQuestion(
+      question: dco_decode_String(arr[0]),
+      before: dco_decode_opt_box_autoadd_knowledge_turn(arr[1]),
+      language: dco_decode_knowledge_language(arr[2]),
+      contextTokens: dco_decode_opt_box_autoadd_u_32(arr[3]),
+      maxNewTokens: dco_decode_opt_box_autoadd_u_32(arr[4]),
+    );
+  }
+
+  @protected
+  KnowledgeSource dco_decode_knowledge_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    return KnowledgeSource(
+      id: dco_decode_u_32(arr[0]),
+      name: dco_decode_String(arr[1]),
+      root: dco_decode_String(arr[2]),
+      skip: dco_decode_list_String(arr[3]),
+      apart: dco_decode_list_String(arr[4]),
+      approved: dco_decode_bool(arr[5]),
+      lookedAtMs: dco_decode_opt_box_autoadd_f_64(arr[6]),
+      crowded: dco_decode_list_String(arr[7]),
+      doubt: dco_decode_opt_box_autoadd_knowledge_doubt(arr[8]),
+      counts: dco_decode_list_knowledge_count(arr[9]),
+    );
+  }
+
+  @protected
+  KnowledgeTurn dco_decode_knowledge_turn(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return KnowledgeTurn(
+      question: dco_decode_String(arr[0]),
+      answer: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  KnowledgeUnread dco_decode_knowledge_unread(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return KnowledgeUnread(
+      reason: dco_decode_knowledge_unread_reason(arr[0]),
+      kind: dco_decode_knowledge_file_kind(arr[1]),
+      files: dco_decode_u_32(arr[2]),
+      bytes: dco_decode_u_64(arr[3]),
+    );
+  }
+
+  @protected
+  KnowledgeUnreadReason dco_decode_knowledge_unread_reason(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return KnowledgeUnreadReason.values[raw as int];
+  }
+
+  @protected
   List<Detection>
   dco_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     dynamic raw,
@@ -2365,6 +3534,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<KnowledgeCount> dco_decode_list_knowledge_count(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_knowledge_count).toList();
+  }
+
+  @protected
+  List<KnowledgeFile> dco_decode_list_knowledge_file(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_knowledge_file).toList();
+  }
+
+  @protected
+  List<KnowledgeFolder> dco_decode_list_knowledge_folder(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_knowledge_folder).toList();
+  }
+
+  @protected
+  List<KnowledgePlace> dco_decode_list_knowledge_place(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_knowledge_place).toList();
+  }
+
+  @protected
+  List<KnowledgeSource> dco_decode_list_knowledge_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_knowledge_source).toList();
+  }
+
+  @protected
+  List<KnowledgeUnread> dco_decode_list_knowledge_unread(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_knowledge_unread).toList();
+  }
+
+  @protected
   List<Float32List> dco_decode_list_list_prim_f_32_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>)
@@ -2400,6 +3605,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Int64List dco_decode_list_prim_i_64_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dcoDecodeInt64List(raw);
+  }
+
+  @protected
+  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as Uint32List;
   }
 
   @protected
@@ -2546,9 +3757,49 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KnowledgeDoubt? dco_decode_opt_box_autoadd_knowledge_doubt(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_knowledge_doubt(raw);
+  }
+
+  @protected
+  KnowledgeFailure? dco_decode_opt_box_autoadd_knowledge_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_knowledge_failure(raw);
+  }
+
+  @protected
+  KnowledgeFound? dco_decode_opt_box_autoadd_knowledge_found(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_knowledge_found(raw);
+  }
+
+  @protected
+  KnowledgeMeaningModel? dco_decode_opt_box_autoadd_knowledge_meaning_model(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_knowledge_meaning_model(raw);
+  }
+
+  @protected
+  KnowledgeTurn? dco_decode_opt_box_autoadd_knowledge_turn(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_knowledge_turn(raw);
+  }
+
+  @protected
   TextFailure? dco_decode_opt_box_autoadd_text_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_text_failure(raw);
+  }
+
+  @protected
+  TextFailureKind? dco_decode_opt_box_autoadd_text_failure_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_text_failure_kind(raw);
   }
 
   @protected
@@ -2949,6 +4200,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  RustStreamSink<KnowledgeEvent> sse_decode_StreamSink_knowledge_event_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
+  RustStreamSink<KnowledgeJob> sse_decode_StreamSink_knowledge_job_Sse(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    throw UnimplementedError('Unreachable ()');
+  }
+
+  @protected
   RustStreamSink<TextEvent> sse_decode_StreamSink_text_event_Sse(
     SseDeserializer deserializer,
   ) {
@@ -3073,11 +4340,67 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KnowledgeDoubt sse_decode_box_autoadd_knowledge_doubt(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_knowledge_doubt(deserializer));
+  }
+
+  @protected
+  KnowledgeFailure sse_decode_box_autoadd_knowledge_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_knowledge_failure(deserializer));
+  }
+
+  @protected
+  KnowledgeFound sse_decode_box_autoadd_knowledge_found(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_knowledge_found(deserializer));
+  }
+
+  @protected
+  KnowledgeMeaningModel sse_decode_box_autoadd_knowledge_meaning_model(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_knowledge_meaning_model(deserializer));
+  }
+
+  @protected
+  KnowledgeQuestion sse_decode_box_autoadd_knowledge_question(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_knowledge_question(deserializer));
+  }
+
+  @protected
+  KnowledgeTurn sse_decode_box_autoadd_knowledge_turn(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_knowledge_turn(deserializer));
+  }
+
+  @protected
   TextFailure sse_decode_box_autoadd_text_failure(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_text_failure(deserializer));
+  }
+
+  @protected
+  TextFailureKind sse_decode_box_autoadd_text_failure_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_text_failure_kind(deserializer));
   }
 
   @protected
@@ -3337,6 +4660,385 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KnowledgeCount sse_decode_knowledge_count(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_knowledge_file_kind(deserializer);
+    var var_state = sse_decode_knowledge_file_state(deserializer);
+    var var_files = sse_decode_u_32(deserializer);
+    var var_bytes = sse_decode_u_64(deserializer);
+    return KnowledgeCount(
+      kind: var_kind,
+      state: var_state,
+      files: var_files,
+      bytes: var_bytes,
+    );
+  }
+
+  @protected
+  KnowledgeDoubt sse_decode_knowledge_doubt(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_knowledge_doubt_kind(deserializer);
+    var var_missing = sse_decode_u_32(deserializer);
+    var var_known = sse_decode_u_32(deserializer);
+    return KnowledgeDoubt(
+      kind: var_kind,
+      missing: var_missing,
+      known: var_known,
+    );
+  }
+
+  @protected
+  KnowledgeDoubtKind sse_decode_knowledge_doubt_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeDoubtKind.values[inner];
+  }
+
+  @protected
+  KnowledgeEvent sse_decode_knowledge_event(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_knowledge_event_kind(deserializer);
+    var var_found = sse_decode_opt_box_autoadd_knowledge_found(deserializer);
+    var var_text = sse_decode_opt_String(deserializer);
+    var var_cited = sse_decode_list_prim_u_32_strict(deserializer);
+    var var_shown = sse_decode_u_32(deserializer);
+    var var_finishReason = sse_decode_opt_box_autoadd_text_finish_reason(
+      deserializer,
+    );
+    var var_promptTokens = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_completionTokens = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_knowledge_failure(
+      deserializer,
+    );
+    return KnowledgeEvent(
+      kind: var_kind,
+      found: var_found,
+      text: var_text,
+      cited: var_cited,
+      shown: var_shown,
+      finishReason: var_finishReason,
+      promptTokens: var_promptTokens,
+      completionTokens: var_completionTokens,
+      failure: var_failure,
+    );
+  }
+
+  @protected
+  KnowledgeEventKind sse_decode_knowledge_event_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeEventKind.values[inner];
+  }
+
+  @protected
+  KnowledgeFailure sse_decode_knowledge_failure(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_knowledge_failure_kind(deserializer);
+    var var_source = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_text = sse_decode_opt_box_autoadd_text_failure_kind(deserializer);
+    var var_httpStatus = sse_decode_opt_box_autoadd_u_16(deserializer);
+    return KnowledgeFailure(
+      kind: var_kind,
+      source: var_source,
+      text: var_text,
+      httpStatus: var_httpStatus,
+    );
+  }
+
+  @protected
+  KnowledgeFailureKind sse_decode_knowledge_failure_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeFailureKind.values[inner];
+  }
+
+  @protected
+  KnowledgeFile sse_decode_knowledge_file(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_u_32(deserializer);
+    var var_source = sse_decode_String(deserializer);
+    var var_path = sse_decode_String(deserializer);
+    var var_fullPath = sse_decode_String(deserializer);
+    var var_kind = sse_decode_knowledge_file_kind(deserializer);
+    var var_state = sse_decode_knowledge_file_state(deserializer);
+    var var_bytes = sse_decode_u_64(deserializer);
+    var var_modifiedMs = sse_decode_f_64(deserializer);
+    var var_mayOpen = sse_decode_bool(deserializer);
+    return KnowledgeFile(
+      id: var_id,
+      source: var_source,
+      path: var_path,
+      fullPath: var_fullPath,
+      kind: var_kind,
+      state: var_state,
+      bytes: var_bytes,
+      modifiedMs: var_modifiedMs,
+      mayOpen: var_mayOpen,
+    );
+  }
+
+  @protected
+  KnowledgeFileKind sse_decode_knowledge_file_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeFileKind.values[inner];
+  }
+
+  @protected
+  KnowledgeFileState sse_decode_knowledge_file_state(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeFileState.values[inner];
+  }
+
+  @protected
+  KnowledgeFolder sse_decode_knowledge_folder(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_path = sse_decode_String(deserializer);
+    var var_files = sse_decode_u_32(deserializer);
+    var var_documents = sse_decode_u_32(deserializer);
+    var var_bytes = sse_decode_u_64(deserializer);
+    return KnowledgeFolder(
+      path: var_path,
+      files: var_files,
+      documents: var_documents,
+      bytes: var_bytes,
+    );
+  }
+
+  @protected
+  KnowledgeFound sse_decode_knowledge_found(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_places = sse_decode_list_knowledge_place(deserializer);
+    var var_byName = sse_decode_list_knowledge_file(deserializer);
+    var var_withheld = sse_decode_list_knowledge_file(deserializer);
+    var var_wordsOnly = sse_decode_opt_box_autoadd_knowledge_failure(
+      deserializer,
+    );
+    var var_preliminary = sse_decode_bool(deserializer);
+    return KnowledgeFound(
+      places: var_places,
+      byName: var_byName,
+      withheld: var_withheld,
+      wordsOnly: var_wordsOnly,
+      preliminary: var_preliminary,
+    );
+  }
+
+  @protected
+  KnowledgeJob sse_decode_knowledge_job(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_job = sse_decode_knowledge_job_kind(deserializer);
+    var var_source = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_state = sse_decode_knowledge_job_state(deserializer);
+    var var_handled = sse_decode_u_32(deserializer);
+    var var_total = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_secondsLeft = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_missing = sse_decode_list_prim_u_32_strict(deserializer);
+    var var_leftWaiting = sse_decode_u_32(deserializer);
+    var var_unreadableFolders = sse_decode_u_32(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_knowledge_failure(
+      deserializer,
+    );
+    return KnowledgeJob(
+      job: var_job,
+      source: var_source,
+      state: var_state,
+      handled: var_handled,
+      total: var_total,
+      secondsLeft: var_secondsLeft,
+      missing: var_missing,
+      leftWaiting: var_leftWaiting,
+      unreadableFolders: var_unreadableFolders,
+      failure: var_failure,
+    );
+  }
+
+  @protected
+  KnowledgeJobKind sse_decode_knowledge_job_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeJobKind.values[inner];
+  }
+
+  @protected
+  KnowledgeJobState sse_decode_knowledge_job_state(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeJobState.values[inner];
+  }
+
+  @protected
+  KnowledgeLanguage sse_decode_knowledge_language(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeLanguage.values[inner];
+  }
+
+  @protected
+  KnowledgeMeaning sse_decode_knowledge_meaning(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_state = sse_decode_knowledge_meaning_state(deserializer);
+    var var_model = sse_decode_opt_String(deserializer);
+    var var_passages = sse_decode_u_32(deserializer);
+    var var_understood = sse_decode_u_32(deserializer);
+    var var_failed = sse_decode_u_32(deserializer);
+    return KnowledgeMeaning(
+      state: var_state,
+      model: var_model,
+      passages: var_passages,
+      understood: var_understood,
+      failed: var_failed,
+    );
+  }
+
+  @protected
+  KnowledgeMeaningModel sse_decode_knowledge_meaning_model(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_baseUrl = sse_decode_String(deserializer);
+    var var_model = sse_decode_String(deserializer);
+    return KnowledgeMeaningModel(baseUrl: var_baseUrl, model: var_model);
+  }
+
+  @protected
+  KnowledgeMeaningState sse_decode_knowledge_meaning_state(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeMeaningState.values[inner];
+  }
+
+  @protected
+  KnowledgeModel sse_decode_knowledge_model(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_String(deserializer);
+    var var_inProcess = sse_decode_bool(deserializer);
+    return KnowledgeModel(name: var_name, inProcess: var_inProcess);
+  }
+
+  @protected
+  KnowledgePage sse_decode_knowledge_page(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_page = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    return KnowledgePage(page: var_page, text: var_text);
+  }
+
+  @protected
+  KnowledgePlace sse_decode_knowledge_place(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_file = sse_decode_knowledge_file(deserializer);
+    var var_page = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_content = sse_decode_u_32(deserializer);
+    var var_passage = sse_decode_u_32(deserializer);
+    var var_excerpt = sse_decode_String(deserializer);
+    var var_also = sse_decode_u_32(deserializer);
+    return KnowledgePlace(
+      file: var_file,
+      page: var_page,
+      content: var_content,
+      passage: var_passage,
+      excerpt: var_excerpt,
+      also: var_also,
+    );
+  }
+
+  @protected
+  KnowledgeQuestion sse_decode_knowledge_question(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_question = sse_decode_String(deserializer);
+    var var_before = sse_decode_opt_box_autoadd_knowledge_turn(deserializer);
+    var var_language = sse_decode_knowledge_language(deserializer);
+    var var_contextTokens = sse_decode_opt_box_autoadd_u_32(deserializer);
+    var var_maxNewTokens = sse_decode_opt_box_autoadd_u_32(deserializer);
+    return KnowledgeQuestion(
+      question: var_question,
+      before: var_before,
+      language: var_language,
+      contextTokens: var_contextTokens,
+      maxNewTokens: var_maxNewTokens,
+    );
+  }
+
+  @protected
+  KnowledgeSource sse_decode_knowledge_source(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_u_32(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_root = sse_decode_String(deserializer);
+    var var_skip = sse_decode_list_String(deserializer);
+    var var_apart = sse_decode_list_String(deserializer);
+    var var_approved = sse_decode_bool(deserializer);
+    var var_lookedAtMs = sse_decode_opt_box_autoadd_f_64(deserializer);
+    var var_crowded = sse_decode_list_String(deserializer);
+    var var_doubt = sse_decode_opt_box_autoadd_knowledge_doubt(deserializer);
+    var var_counts = sse_decode_list_knowledge_count(deserializer);
+    return KnowledgeSource(
+      id: var_id,
+      name: var_name,
+      root: var_root,
+      skip: var_skip,
+      apart: var_apart,
+      approved: var_approved,
+      lookedAtMs: var_lookedAtMs,
+      crowded: var_crowded,
+      doubt: var_doubt,
+      counts: var_counts,
+    );
+  }
+
+  @protected
+  KnowledgeTurn sse_decode_knowledge_turn(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_question = sse_decode_String(deserializer);
+    var var_answer = sse_decode_String(deserializer);
+    return KnowledgeTurn(question: var_question, answer: var_answer);
+  }
+
+  @protected
+  KnowledgeUnread sse_decode_knowledge_unread(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_reason = sse_decode_knowledge_unread_reason(deserializer);
+    var var_kind = sse_decode_knowledge_file_kind(deserializer);
+    var var_files = sse_decode_u_32(deserializer);
+    var var_bytes = sse_decode_u_64(deserializer);
+    return KnowledgeUnread(
+      reason: var_reason,
+      kind: var_kind,
+      files: var_files,
+      bytes: var_bytes,
+    );
+  }
+
+  @protected
+  KnowledgeUnreadReason sse_decode_knowledge_unread_reason(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return KnowledgeUnreadReason.values[inner];
+  }
+
+  @protected
   List<Detection>
   sse_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     SseDeserializer deserializer,
@@ -3434,6 +5136,90 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<KnowledgeCount> sse_decode_list_knowledge_count(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <KnowledgeCount>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_knowledge_count(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<KnowledgeFile> sse_decode_list_knowledge_file(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <KnowledgeFile>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_knowledge_file(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<KnowledgeFolder> sse_decode_list_knowledge_folder(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <KnowledgeFolder>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_knowledge_folder(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<KnowledgePlace> sse_decode_list_knowledge_place(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <KnowledgePlace>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_knowledge_place(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<KnowledgeSource> sse_decode_list_knowledge_source(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <KnowledgeSource>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_knowledge_source(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<KnowledgeUnread> sse_decode_list_knowledge_unread(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <KnowledgeUnread>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_knowledge_unread(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<Float32List> sse_decode_list_list_prim_f_32_strict(
     SseDeserializer deserializer,
   ) {
@@ -3497,6 +5283,13 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getInt64List(len_);
+  }
+
+  @protected
+  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var len_ = sse_decode_i_32(deserializer);
+    return deserializer.buffer.getUint32List(len_);
   }
 
   @protected
@@ -3721,6 +5514,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KnowledgeDoubt? sse_decode_opt_box_autoadd_knowledge_doubt(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_knowledge_doubt(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  KnowledgeFailure? sse_decode_opt_box_autoadd_knowledge_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_knowledge_failure(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  KnowledgeFound? sse_decode_opt_box_autoadd_knowledge_found(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_knowledge_found(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  KnowledgeMeaningModel? sse_decode_opt_box_autoadd_knowledge_meaning_model(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_knowledge_meaning_model(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  KnowledgeTurn? sse_decode_opt_box_autoadd_knowledge_turn(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_knowledge_turn(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   TextFailure? sse_decode_opt_box_autoadd_text_failure(
     SseDeserializer deserializer,
   ) {
@@ -3728,6 +5586,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_text_failure(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  TextFailureKind? sse_decode_opt_box_autoadd_text_failure_kind(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_text_failure_kind(deserializer));
     } else {
       return null;
     }
@@ -4241,6 +6112,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_StreamSink_knowledge_event_Sse(
+    RustStreamSink<KnowledgeEvent> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_event,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
+  void sse_encode_StreamSink_knowledge_job_Sse(
+    RustStreamSink<KnowledgeJob> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(
+      self.setupAndSerialize(
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_knowledge_job,
+          decodeErrorData: sse_decode_AnyhowException,
+        ),
+      ),
+      serializer,
+    );
+  }
+
+  @protected
   void sse_encode_StreamSink_text_event_Sse(
     RustStreamSink<TextEvent> self,
     SseSerializer serializer,
@@ -4366,12 +6271,75 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_knowledge_doubt(
+    KnowledgeDoubt self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_doubt(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_failure(
+    KnowledgeFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_failure(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_found(
+    KnowledgeFound self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_found(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_meaning_model(
+    KnowledgeMeaningModel self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_meaning_model(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_question(
+    KnowledgeQuestion self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_question(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_turn(
+    KnowledgeTurn self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_turn(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_text_failure(
     TextFailure self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_text_failure(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_text_failure_kind(
+    TextFailureKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_text_failure_kind(self, serializer);
   }
 
   @protected
@@ -4581,6 +6549,309 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_knowledge_count(
+    KnowledgeCount self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_file_kind(self.kind, serializer);
+    sse_encode_knowledge_file_state(self.state, serializer);
+    sse_encode_u_32(self.files, serializer);
+    sse_encode_u_64(self.bytes, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_doubt(
+    KnowledgeDoubt self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_doubt_kind(self.kind, serializer);
+    sse_encode_u_32(self.missing, serializer);
+    sse_encode_u_32(self.known, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_doubt_kind(
+    KnowledgeDoubtKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_event(
+    KnowledgeEvent self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_event_kind(self.kind, serializer);
+    sse_encode_opt_box_autoadd_knowledge_found(self.found, serializer);
+    sse_encode_opt_String(self.text, serializer);
+    sse_encode_list_prim_u_32_strict(self.cited, serializer);
+    sse_encode_u_32(self.shown, serializer);
+    sse_encode_opt_box_autoadd_text_finish_reason(
+      self.finishReason,
+      serializer,
+    );
+    sse_encode_opt_box_autoadd_u_32(self.promptTokens, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.completionTokens, serializer);
+    sse_encode_opt_box_autoadd_knowledge_failure(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_event_kind(
+    KnowledgeEventKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_failure(
+    KnowledgeFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_failure_kind(self.kind, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.source, serializer);
+    sse_encode_opt_box_autoadd_text_failure_kind(self.text, serializer);
+    sse_encode_opt_box_autoadd_u_16(self.httpStatus, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_failure_kind(
+    KnowledgeFailureKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_file(KnowledgeFile self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.id, serializer);
+    sse_encode_String(self.source, serializer);
+    sse_encode_String(self.path, serializer);
+    sse_encode_String(self.fullPath, serializer);
+    sse_encode_knowledge_file_kind(self.kind, serializer);
+    sse_encode_knowledge_file_state(self.state, serializer);
+    sse_encode_u_64(self.bytes, serializer);
+    sse_encode_f_64(self.modifiedMs, serializer);
+    sse_encode_bool(self.mayOpen, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_file_kind(
+    KnowledgeFileKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_file_state(
+    KnowledgeFileState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_folder(
+    KnowledgeFolder self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.path, serializer);
+    sse_encode_u_32(self.files, serializer);
+    sse_encode_u_32(self.documents, serializer);
+    sse_encode_u_64(self.bytes, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_found(
+    KnowledgeFound self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_knowledge_place(self.places, serializer);
+    sse_encode_list_knowledge_file(self.byName, serializer);
+    sse_encode_list_knowledge_file(self.withheld, serializer);
+    sse_encode_opt_box_autoadd_knowledge_failure(self.wordsOnly, serializer);
+    sse_encode_bool(self.preliminary, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_job(KnowledgeJob self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_job_kind(self.job, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.source, serializer);
+    sse_encode_knowledge_job_state(self.state, serializer);
+    sse_encode_u_32(self.handled, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.total, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.secondsLeft, serializer);
+    sse_encode_list_prim_u_32_strict(self.missing, serializer);
+    sse_encode_u_32(self.leftWaiting, serializer);
+    sse_encode_u_32(self.unreadableFolders, serializer);
+    sse_encode_opt_box_autoadd_knowledge_failure(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_job_kind(
+    KnowledgeJobKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_job_state(
+    KnowledgeJobState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_language(
+    KnowledgeLanguage self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_meaning(
+    KnowledgeMeaning self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_meaning_state(self.state, serializer);
+    sse_encode_opt_String(self.model, serializer);
+    sse_encode_u_32(self.passages, serializer);
+    sse_encode_u_32(self.understood, serializer);
+    sse_encode_u_32(self.failed, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_meaning_model(
+    KnowledgeMeaningModel self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.baseUrl, serializer);
+    sse_encode_String(self.model, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_meaning_state(
+    KnowledgeMeaningState self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_model(
+    KnowledgeModel self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.name, serializer);
+    sse_encode_bool(self.inProcess, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_page(KnowledgePage self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_u_32(self.page, serializer);
+    sse_encode_String(self.text, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_place(
+    KnowledgePlace self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_file(self.file, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.page, serializer);
+    sse_encode_u_32(self.content, serializer);
+    sse_encode_u_32(self.passage, serializer);
+    sse_encode_String(self.excerpt, serializer);
+    sse_encode_u_32(self.also, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_question(
+    KnowledgeQuestion self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.question, serializer);
+    sse_encode_opt_box_autoadd_knowledge_turn(self.before, serializer);
+    sse_encode_knowledge_language(self.language, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.contextTokens, serializer);
+    sse_encode_opt_box_autoadd_u_32(self.maxNewTokens, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_source(
+    KnowledgeSource self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_String(self.root, serializer);
+    sse_encode_list_String(self.skip, serializer);
+    sse_encode_list_String(self.apart, serializer);
+    sse_encode_bool(self.approved, serializer);
+    sse_encode_opt_box_autoadd_f_64(self.lookedAtMs, serializer);
+    sse_encode_list_String(self.crowded, serializer);
+    sse_encode_opt_box_autoadd_knowledge_doubt(self.doubt, serializer);
+    sse_encode_list_knowledge_count(self.counts, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_turn(KnowledgeTurn self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.question, serializer);
+    sse_encode_String(self.answer, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_unread(
+    KnowledgeUnread self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_knowledge_unread_reason(self.reason, serializer);
+    sse_encode_knowledge_file_kind(self.kind, serializer);
+    sse_encode_u_32(self.files, serializer);
+    sse_encode_u_64(self.bytes, serializer);
+  }
+
+  @protected
+  void sse_encode_knowledge_unread_reason(
+    KnowledgeUnreadReason self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void
   sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     List<Detection> self,
@@ -4666,6 +6937,78 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_knowledge_count(
+    List<KnowledgeCount> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_knowledge_count(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_knowledge_file(
+    List<KnowledgeFile> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_knowledge_file(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_knowledge_folder(
+    List<KnowledgeFolder> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_knowledge_folder(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_knowledge_place(
+    List<KnowledgePlace> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_knowledge_place(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_knowledge_source(
+    List<KnowledgeSource> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_knowledge_source(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_knowledge_unread(
+    List<KnowledgeUnread> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_knowledge_unread(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_list_prim_f_32_strict(
     List<Float32List> self,
     SseSerializer serializer,
@@ -4731,6 +7074,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putInt64List(self);
+  }
+
+  @protected
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    serializer.buffer.putUint32List(self);
   }
 
   @protected
@@ -4932,6 +7285,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_knowledge_doubt(
+    KnowledgeDoubt? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_knowledge_doubt(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_failure(
+    KnowledgeFailure? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_knowledge_failure(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_found(
+    KnowledgeFound? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_knowledge_found(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_meaning_model(
+    KnowledgeMeaningModel? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_knowledge_meaning_model(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_turn(
+    KnowledgeTurn? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_knowledge_turn(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_text_failure(
     TextFailure? self,
     SseSerializer serializer,
@@ -4941,6 +7359,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_text_failure(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_text_failure_kind(
+    TextFailureKind? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_text_failure_kind(self, serializer);
     }
   }
 

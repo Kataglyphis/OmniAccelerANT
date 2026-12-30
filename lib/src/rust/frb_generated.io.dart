@@ -5,6 +5,7 @@
 
 import 'api/agent.dart';
 import 'api/esp32.dart';
+import 'api/knowledge.dart';
 import 'api/onnx.dart';
 import 'api/profiling.dart';
 import 'api/simple.dart';
@@ -64,6 +65,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<KnowledgeEvent> dco_decode_StreamSink_knowledge_event_Sse(
+    dynamic raw,
+  );
+
+  @protected
+  RustStreamSink<KnowledgeJob> dco_decode_StreamSink_knowledge_job_Sse(
+    dynamic raw,
+  );
+
+  @protected
   RustStreamSink<TextEvent> dco_decode_StreamSink_text_event_Sse(dynamic raw);
 
   @protected
@@ -102,7 +113,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_i_32(dynamic raw);
 
   @protected
+  KnowledgeDoubt dco_decode_box_autoadd_knowledge_doubt(dynamic raw);
+
+  @protected
+  KnowledgeFailure dco_decode_box_autoadd_knowledge_failure(dynamic raw);
+
+  @protected
+  KnowledgeFound dco_decode_box_autoadd_knowledge_found(dynamic raw);
+
+  @protected
+  KnowledgeMeaningModel dco_decode_box_autoadd_knowledge_meaning_model(
+    dynamic raw,
+  );
+
+  @protected
+  KnowledgeQuestion dco_decode_box_autoadd_knowledge_question(dynamic raw);
+
+  @protected
+  KnowledgeTurn dco_decode_box_autoadd_knowledge_turn(dynamic raw);
+
+  @protected
   TextFailure dco_decode_box_autoadd_text_failure(dynamic raw);
+
+  @protected
+  TextFailureKind dco_decode_box_autoadd_text_failure_kind(dynamic raw);
 
   @protected
   TextFinishReason dco_decode_box_autoadd_text_finish_reason(dynamic raw);
@@ -171,6 +205,87 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InferenceDevice dco_decode_inference_device(dynamic raw);
 
   @protected
+  KnowledgeCount dco_decode_knowledge_count(dynamic raw);
+
+  @protected
+  KnowledgeDoubt dco_decode_knowledge_doubt(dynamic raw);
+
+  @protected
+  KnowledgeDoubtKind dco_decode_knowledge_doubt_kind(dynamic raw);
+
+  @protected
+  KnowledgeEvent dco_decode_knowledge_event(dynamic raw);
+
+  @protected
+  KnowledgeEventKind dco_decode_knowledge_event_kind(dynamic raw);
+
+  @protected
+  KnowledgeFailure dco_decode_knowledge_failure(dynamic raw);
+
+  @protected
+  KnowledgeFailureKind dco_decode_knowledge_failure_kind(dynamic raw);
+
+  @protected
+  KnowledgeFile dco_decode_knowledge_file(dynamic raw);
+
+  @protected
+  KnowledgeFileKind dco_decode_knowledge_file_kind(dynamic raw);
+
+  @protected
+  KnowledgeFileState dco_decode_knowledge_file_state(dynamic raw);
+
+  @protected
+  KnowledgeFolder dco_decode_knowledge_folder(dynamic raw);
+
+  @protected
+  KnowledgeFound dco_decode_knowledge_found(dynamic raw);
+
+  @protected
+  KnowledgeJob dco_decode_knowledge_job(dynamic raw);
+
+  @protected
+  KnowledgeJobKind dco_decode_knowledge_job_kind(dynamic raw);
+
+  @protected
+  KnowledgeJobState dco_decode_knowledge_job_state(dynamic raw);
+
+  @protected
+  KnowledgeLanguage dco_decode_knowledge_language(dynamic raw);
+
+  @protected
+  KnowledgeMeaning dco_decode_knowledge_meaning(dynamic raw);
+
+  @protected
+  KnowledgeMeaningModel dco_decode_knowledge_meaning_model(dynamic raw);
+
+  @protected
+  KnowledgeMeaningState dco_decode_knowledge_meaning_state(dynamic raw);
+
+  @protected
+  KnowledgeModel dco_decode_knowledge_model(dynamic raw);
+
+  @protected
+  KnowledgePage dco_decode_knowledge_page(dynamic raw);
+
+  @protected
+  KnowledgePlace dco_decode_knowledge_place(dynamic raw);
+
+  @protected
+  KnowledgeQuestion dco_decode_knowledge_question(dynamic raw);
+
+  @protected
+  KnowledgeSource dco_decode_knowledge_source(dynamic raw);
+
+  @protected
+  KnowledgeTurn dco_decode_knowledge_turn(dynamic raw);
+
+  @protected
+  KnowledgeUnread dco_decode_knowledge_unread(dynamic raw);
+
+  @protected
+  KnowledgeUnreadReason dco_decode_knowledge_unread_reason(dynamic raw);
+
+  @protected
   List<Detection>
   dco_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     dynamic raw,
@@ -195,6 +310,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<InferenceDevice> dco_decode_list_inference_device(dynamic raw);
 
   @protected
+  List<KnowledgeCount> dco_decode_list_knowledge_count(dynamic raw);
+
+  @protected
+  List<KnowledgeFile> dco_decode_list_knowledge_file(dynamic raw);
+
+  @protected
+  List<KnowledgeFolder> dco_decode_list_knowledge_folder(dynamic raw);
+
+  @protected
+  List<KnowledgePlace> dco_decode_list_knowledge_place(dynamic raw);
+
+  @protected
+  List<KnowledgeSource> dco_decode_list_knowledge_source(dynamic raw);
+
+  @protected
+  List<KnowledgeUnread> dco_decode_list_knowledge_unread(dynamic raw);
+
+  @protected
   List<Float32List> dco_decode_list_list_prim_f_32_strict(dynamic raw);
 
   @protected
@@ -211,6 +344,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Int64List dco_decode_list_prim_i_64_strict(dynamic raw);
+
+  @protected
+  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -267,7 +403,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_i_32(dynamic raw);
 
   @protected
+  KnowledgeDoubt? dco_decode_opt_box_autoadd_knowledge_doubt(dynamic raw);
+
+  @protected
+  KnowledgeFailure? dco_decode_opt_box_autoadd_knowledge_failure(dynamic raw);
+
+  @protected
+  KnowledgeFound? dco_decode_opt_box_autoadd_knowledge_found(dynamic raw);
+
+  @protected
+  KnowledgeMeaningModel? dco_decode_opt_box_autoadd_knowledge_meaning_model(
+    dynamic raw,
+  );
+
+  @protected
+  KnowledgeTurn? dco_decode_opt_box_autoadd_knowledge_turn(dynamic raw);
+
+  @protected
   TextFailure? dco_decode_opt_box_autoadd_text_failure(dynamic raw);
+
+  @protected
+  TextFailureKind? dco_decode_opt_box_autoadd_text_failure_kind(dynamic raw);
 
   @protected
   TextFinishReason? dco_decode_opt_box_autoadd_text_finish_reason(dynamic raw);
@@ -399,6 +555,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  RustStreamSink<KnowledgeEvent> sse_decode_StreamSink_knowledge_event_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<KnowledgeJob> sse_decode_StreamSink_knowledge_job_Sse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   RustStreamSink<TextEvent> sse_decode_StreamSink_text_event_Sse(
     SseDeserializer deserializer,
   );
@@ -441,7 +607,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
+  KnowledgeDoubt sse_decode_box_autoadd_knowledge_doubt(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFailure sse_decode_box_autoadd_knowledge_failure(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFound sse_decode_box_autoadd_knowledge_found(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeMeaningModel sse_decode_box_autoadd_knowledge_meaning_model(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeQuestion sse_decode_box_autoadd_knowledge_question(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeTurn sse_decode_box_autoadd_knowledge_turn(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextFailure sse_decode_box_autoadd_text_failure(SseDeserializer deserializer);
+
+  @protected
+  TextFailureKind sse_decode_box_autoadd_text_failure_kind(
+    SseDeserializer deserializer,
+  );
 
   @protected
   TextFinishReason sse_decode_box_autoadd_text_finish_reason(
@@ -520,6 +721,105 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   InferenceDevice sse_decode_inference_device(SseDeserializer deserializer);
 
   @protected
+  KnowledgeCount sse_decode_knowledge_count(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeDoubt sse_decode_knowledge_doubt(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeDoubtKind sse_decode_knowledge_doubt_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeEvent sse_decode_knowledge_event(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeEventKind sse_decode_knowledge_event_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFailure sse_decode_knowledge_failure(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeFailureKind sse_decode_knowledge_failure_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFile sse_decode_knowledge_file(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeFileKind sse_decode_knowledge_file_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFileState sse_decode_knowledge_file_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFolder sse_decode_knowledge_folder(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeFound sse_decode_knowledge_found(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeJob sse_decode_knowledge_job(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeJobKind sse_decode_knowledge_job_kind(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeJobState sse_decode_knowledge_job_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeLanguage sse_decode_knowledge_language(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeMeaning sse_decode_knowledge_meaning(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeMeaningModel sse_decode_knowledge_meaning_model(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeMeaningState sse_decode_knowledge_meaning_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeModel sse_decode_knowledge_model(SseDeserializer deserializer);
+
+  @protected
+  KnowledgePage sse_decode_knowledge_page(SseDeserializer deserializer);
+
+  @protected
+  KnowledgePlace sse_decode_knowledge_place(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeQuestion sse_decode_knowledge_question(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeSource sse_decode_knowledge_source(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeTurn sse_decode_knowledge_turn(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeUnread sse_decode_knowledge_unread(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeUnreadReason sse_decode_knowledge_unread_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Detection>
   sse_decode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     SseDeserializer deserializer,
@@ -548,6 +848,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<KnowledgeCount> sse_decode_list_knowledge_count(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<KnowledgeFile> sse_decode_list_knowledge_file(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<KnowledgeFolder> sse_decode_list_knowledge_folder(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<KnowledgePlace> sse_decode_list_knowledge_place(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<KnowledgeSource> sse_decode_list_knowledge_source(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<KnowledgeUnread> sse_decode_list_knowledge_unread(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Float32List> sse_decode_list_list_prim_f_32_strict(
     SseDeserializer deserializer,
   );
@@ -568,6 +898,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Int64List sse_decode_list_prim_i_64_strict(SseDeserializer deserializer);
+
+  @protected
+  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -630,7 +963,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_i_32(SseDeserializer deserializer);
 
   @protected
+  KnowledgeDoubt? sse_decode_opt_box_autoadd_knowledge_doubt(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFailure? sse_decode_opt_box_autoadd_knowledge_failure(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeFound? sse_decode_opt_box_autoadd_knowledge_found(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeMeaningModel? sse_decode_opt_box_autoadd_knowledge_meaning_model(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeTurn? sse_decode_opt_box_autoadd_knowledge_turn(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextFailure? sse_decode_opt_box_autoadd_text_failure(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  TextFailureKind? sse_decode_opt_box_autoadd_text_failure_kind(
     SseDeserializer deserializer,
   );
 
@@ -782,6 +1145,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_StreamSink_knowledge_event_Sse(
+    RustStreamSink<KnowledgeEvent> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_knowledge_job_Sse(
+    RustStreamSink<KnowledgeJob> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_StreamSink_text_event_Sse(
     RustStreamSink<TextEvent> self,
     SseSerializer serializer,
@@ -836,8 +1211,50 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_knowledge_doubt(
+    KnowledgeDoubt self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_failure(
+    KnowledgeFailure self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_found(
+    KnowledgeFound self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_meaning_model(
+    KnowledgeMeaningModel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_question(
+    KnowledgeQuestion self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_knowledge_turn(
+    KnowledgeTurn self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_text_failure(
     TextFailure self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_text_failure_kind(
+    TextFailureKind self,
     SseSerializer serializer,
   );
 
@@ -938,6 +1355,156 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_knowledge_count(
+    KnowledgeCount self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_doubt(
+    KnowledgeDoubt self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_doubt_kind(
+    KnowledgeDoubtKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_event(
+    KnowledgeEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_event_kind(
+    KnowledgeEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_failure(
+    KnowledgeFailure self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_failure_kind(
+    KnowledgeFailureKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_file(KnowledgeFile self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_knowledge_file_kind(
+    KnowledgeFileKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_file_state(
+    KnowledgeFileState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_folder(
+    KnowledgeFolder self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_found(
+    KnowledgeFound self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_job(KnowledgeJob self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_knowledge_job_kind(
+    KnowledgeJobKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_job_state(
+    KnowledgeJobState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_language(
+    KnowledgeLanguage self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_meaning(
+    KnowledgeMeaning self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_meaning_model(
+    KnowledgeMeaningModel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_meaning_state(
+    KnowledgeMeaningState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_model(
+    KnowledgeModel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_page(KnowledgePage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_knowledge_place(
+    KnowledgePlace self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_question(
+    KnowledgeQuestion self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_source(
+    KnowledgeSource self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_turn(KnowledgeTurn self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_knowledge_unread(
+    KnowledgeUnread self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_unread_reason(
+    KnowledgeUnreadReason self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void
   sse_encode_list_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDetection(
     List<Detection> self,
@@ -978,6 +1545,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_knowledge_count(
+    List<KnowledgeCount> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_knowledge_file(
+    List<KnowledgeFile> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_knowledge_folder(
+    List<KnowledgeFolder> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_knowledge_place(
+    List<KnowledgePlace> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_knowledge_source(
+    List<KnowledgeSource> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_knowledge_unread(
+    List<KnowledgeUnread> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_list_prim_f_32_strict(
     List<Float32List> self,
     SseSerializer serializer,
@@ -1007,6 +1610,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_i_64_strict(
     Int64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
     SseSerializer serializer,
   );
 
@@ -1089,8 +1698,44 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_i_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_knowledge_doubt(
+    KnowledgeDoubt? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_failure(
+    KnowledgeFailure? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_found(
+    KnowledgeFound? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_meaning_model(
+    KnowledgeMeaningModel? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_turn(
+    KnowledgeTurn? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_text_failure(
     TextFailure? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_text_failure_kind(
+    TextFailureKind? self,
     SseSerializer serializer,
   );
 
