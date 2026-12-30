@@ -112,7 +112,7 @@ void main() {
     expect(await client.started(), isFalse);
     expect(own.listSync(), isEmpty, reason: 'asking makes nothing');
     await client.open();
-    expect(core.opened.single, '${own.path}/knowledge');
+    expect(core.opened.single, '${own.path}${Platform.pathSeparator}knowledge');
     Directory(core.opened.single).createSync();
     expect(await client.started(), isTrue);
   });
