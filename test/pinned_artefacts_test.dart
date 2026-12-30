@@ -131,6 +131,31 @@ void main() {
     });
   });
 
+  test('every page with the download names the lowest Android it runs on', () {
+    const Map<String, String> androidOf = <String, String>{
+      '34': '14',
+      '35': '15',
+      '36': '16',
+      '37': '17',
+    };
+    final String level = _extract(
+      'android/app/build.gradle.kts',
+      RegExp(r'^\s*minSdk = (\d+)$', multiLine: true),
+      'minSdk',
+    );
+    for (final String page in <String>[
+      'README.md',
+      'docs/source/install.md',
+      '.github/release-notes.md',
+    ]) {
+      expect(
+        _read(page),
+        contains('| Android ${androidOf[level]} or newer'),
+        reason: page,
+      );
+    }
+  });
+
   group('the app version is written once', () {
     test('msix_config.msix_version follows version:', () {
       final String version = _extract(

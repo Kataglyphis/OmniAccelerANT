@@ -8,7 +8,7 @@
 | Windows on ARM | [Installer (MSI)](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant-{version}-windows-arm64.msi) |
 | Debian, Ubuntu | [x64](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant_{version}_amd64.deb), [ARM](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant_{version}_arm64.deb) (`.deb`) |
 | Any other Linux | [x64](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant-{version}-x86_64.AppImage), [ARM](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant-{version}-aarch64.AppImage) (AppImage) |
-| Android | [APK](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant-{version}-android-arm64-v8a.apk) |
+| Android 14 or newer | [APK](https://github.com/Kataglyphis/OmniAccelerANT/releases/download/v{version}/omni-accelerant-{version}-android-arm64-v8a.apk) |
 
 **ObservANT**, the camera that spots cats:
 

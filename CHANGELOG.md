@@ -15,7 +15,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ### 2026-12-30 — the Android app needs Android 14
 
-- The app installs on Android 14 and newer. An older phone keeps the version it has and gets no newer one.
+- The app installs on Android 14 and newer. An older phone keeps the version it has and gets no newer one. The download page
+  says so, too.
 - The library in the app that finds things in a picture is built for Android 14. Android 12 and older cannot load it, as it
   needs a function that they lack. The app installed from Android 8 on and did not say so.
 
