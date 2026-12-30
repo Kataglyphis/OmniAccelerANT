@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 
 /// The figures of one source, or of several together.
@@ -16,9 +18,40 @@ extension KnowledgeFigures on Iterable<KnowledgeSource> {
 }
 
 /// How much room the texts of [counts] take at most, the search included. Out of a PDF or an office file comes little
-/// text for its size, out of plain text all of it. The search by [meaning] doubles it.
-int roomNeeded(Iterable<KnowledgeCount> counts, {bool meaning = false}) =>
-    _roomOfTexts(counts) * (meaning ? 2 : 1);
+/// text for its size, out of plain text all of it. The search by [meaning] doubles it, the folders [leftOut] need none.
+int roomNeeded(
+  Iterable<KnowledgeCount> counts, {
+  bool meaning = false,
+  Iterable<KnowledgeFolder> leftOut = const <KnowledgeFolder>[],
+}) =>
+    (_roomOfTexts(counts) * _shareLeft(counts, leftOut)).round() *
+    (meaning ? 2 : 1);
+
+/// The part of the documents that stays without the folders [leftOut]. A folder tells the size of all its files, so in
+/// one with photos each document counts with the usual size.
+double _shareLeft(
+  Iterable<KnowledgeCount> counts,
+  Iterable<KnowledgeFolder> leftOut,
+) {
+  final Iterable<KnowledgeCount> waiting = counts.where(
+    (KnowledgeCount count) => count.state == KnowledgeFileState.waiting,
+  );
+  double bytes = 0;
+  int files = 0;
+  for (final KnowledgeCount count in waiting) {
+    bytes += count.bytes.toDouble();
+    files += count.files;
+  }
+  if (bytes == 0 || files == 0) return 1;
+  final double less = leftOut.fold(0, (double sum, KnowledgeFolder folder) {
+    final double all = folder.bytes.toDouble();
+    return sum +
+        (folder.files == folder.documents
+            ? all
+            : min(all, bytes / files * folder.documents));
+  });
+  return (1 - less / bytes).clamp(0, 1);
+}
 
 int _roomOfTexts(Iterable<KnowledgeCount> counts) => counts
     .where((KnowledgeCount count) => count.state == KnowledgeFileState.waiting)

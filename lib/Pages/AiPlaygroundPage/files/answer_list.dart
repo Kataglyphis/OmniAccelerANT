@@ -1,7 +1,6 @@
 import 'package:anthology/Widgets/Chat/chat_message_list.dart';
 import 'package:anthology/Widgets/Chat/chat_entry.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
-import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/source_tile.dart';
@@ -19,12 +18,15 @@ final RegExp _numbers = RegExp(r'\[(\d+(?:\s*,\s*\d+)*)\](?!\()');
 /// [text] with each number of one of its [places] as a link to it; any other bracket stays as it is.
 String linkSources(String text, int places) =>
     text.replaceAllMapped(_numbers, (Match match) {
-      final List<int> numbers = <int>[
-        for (final String number in match[1]!.split(',')) int.parse(number),
+      // A figure can be too long for a number.
+      final List<int?> numbers = <int?>[
+        for (final String number in match[1]!.split(',')) int.tryParse(number),
       ];
-      return numbers.every((int number) => number >= 1 && number <= places)
+      return numbers.every(
+            (int? number) => number != null && number >= 1 && number <= places,
+          )
           ? numbers
-                .map((int number) => '[\\[$number\\]]($_sourceLink$number)')
+                .map((int? number) => '[\\[$number\\]]($_sourceLink$number)')
                 .join(' ')
           : match[0]!;
     });
@@ -50,6 +52,9 @@ class _AnswerListState extends State<AnswerList> {
   /// The source a number led to: which answer, and which of its places.
   (int, int)? _marked;
   bool _follows = true;
+
+  /// The page itself moves the list just now, not the reader.
+  bool _moving = false;
   int _seen = 0;
 
   @override
@@ -67,7 +72,9 @@ class _AnswerListState extends State<AnswerList> {
   void _showNewest() {
     final RenderObject? newest = _newest.currentContext?.findRenderObject();
     if (!mounted || !_follows || newest == null || !_scroll.hasClients) return;
+    _moving = true;
     _scroll.position.ensureVisible(newest);
+    _moving = false;
   }
 
   @override
@@ -89,9 +96,10 @@ class _AnswerListState extends State<AnswerList> {
   Widget build(BuildContext context) {
     final List<FileAnswer> answers = widget.chat.answers;
     _seen = answers.length;
-    return NotificationListener<UserScrollNotification>(
-      onNotification: (UserScrollNotification scroll) {
-        if (scroll.direction != ScrollDirection.idle) _follows = false;
+    return NotificationListener<ScrollStartNotification>(
+      onNotification: (ScrollStartNotification scroll) {
+        // The keys and the scroll bar move it without the notification of a user's scroll.
+        if (scroll.depth == 0 && !_moving) _follows = false;
         return false;
       },
       child: SingleChildScrollView(
@@ -202,6 +210,7 @@ class _Footer extends StatelessWidget {
         found == null ? l10n.filesSearching : l10n.filesWriting,
       if (answer.stopped) l10n.shared.chatStopped,
       if (finish == TextFinishReason.length) l10n.filesCut,
+      if (answer.silent) l10n.filesSilent,
       if (answer.unproven) l10n.filesUnproven,
       if (found?.wordsOnly != null) l10n.filesWordsOnly,
       if (found != null && found.withheld.isNotEmpty)

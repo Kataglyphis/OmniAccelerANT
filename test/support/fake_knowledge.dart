@@ -178,6 +178,11 @@ class FakeKnowledge implements KnowledgeClient {
   List<KnowledgeUnread> notRead = const <KnowledgeUnread>[];
   List<KnowledgeFile> notReadFiles = const <KnowledgeFile>[];
   Object? showFails;
+  Object? foldersFail;
+  Object? notReadFilesFail;
+
+  /// Holds back the answer about what is there.
+  Completer<void>? startedWaits;
 
   KnowledgeJob? _job;
   StreamController<KnowledgeJob>? _running;
@@ -265,7 +270,10 @@ class FakeKnowledge implements KnowledgeClient {
   }
 
   @override
-  Future<bool> started() async => begun;
+  Future<bool> started() async {
+    await startedWaits?.future;
+    return begun;
+  }
 
   @override
   Future<void> open({KnowledgeMeaningModel? meaning}) async {
@@ -313,8 +321,10 @@ class FakeKnowledge implements KnowledgeClient {
   }
 
   @override
-  Future<List<KnowledgeFolder>> folders(int id, {String below = ''}) async =>
-      this.below;
+  Future<List<KnowledgeFolder>> folders(int id, {String below = ''}) async {
+    if (foldersFail case final Object error) throw error;
+    return this.below;
+  }
 
   @override
   Future<void> approve(
@@ -377,7 +387,10 @@ class FakeKnowledge implements KnowledgeClient {
     int id,
     KnowledgeUnreadReason reason, {
     required int most,
-  }) async => notReadFiles;
+  }) async {
+    if (notReadFilesFail case final Object error) throw error;
+    return notReadFiles;
+  }
 
   @override
   Stream<KnowledgeEvent> ask(KnowledgeQuestion question, TextSource model) {

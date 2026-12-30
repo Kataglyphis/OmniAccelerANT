@@ -1888,6 +1888,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get filesOpening => 'L\'application reprend ce qu\'elle a lu';
+
+  @override
   String get filesReadingSoon => 'La lecture commence';
 
   @override
@@ -2126,6 +2129,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Elle n\'a pas encore tout lu ; reposez la question plus tard.';
 
   @override
+  String get filesSilent =>
+      'Le modèle n\'a pas écrit de réponse. Demandez autrement ou regardez dans les fichiers ci-dessous.';
+
+  @override
   String get filesUnproven =>
       'Le modèle ne donne pas de source. Vérifiez dans les fichiers ci-dessous.';
 
@@ -2294,7 +2301,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesFailNoMeaning =>
-      'La recherche par le sens est désactivée. Activez-la sous « Vos dossiers ».';
+      'La recherche par le sens est désactivée. Activez « Trouver aussi d\'autres mots de même sens ».';
 
   @override
   String get filesFailMeaningChanged =>

@@ -134,6 +134,26 @@ void main() {
     },
   );
 
+  test('sources without a word of an answer are told as that', () async {
+    chat.ask('a', _here);
+    await finish(<KnowledgeEvent>[
+      sourcesEvent(found(places: <KnowledgePlace>[place(1)])),
+      pieceEvent(' \n'),
+      doneEvent(cited: <int>[]),
+    ]);
+    expect(
+      (
+        chat.answers.last.silent,
+        chat.answers.last.unproven,
+        chat.answers.last.nothing,
+      ),
+      (true, false, false),
+    );
+    chat.ask('b', _here);
+    await finish(<KnowledgeEvent>[pieceEvent('In May [1].'), doneEvent()]);
+    expect(chat.answers.last.silent, isFalse);
+  });
+
   test('a page that goes away ends its answer', () async {
     final KnowledgeChat gone = KnowledgeChat(index)..ask('a', _here);
     gone.dispose();
@@ -160,6 +180,9 @@ void main() {
       r'Both [\[1\]](#source-1) [\[2\]](#source-2)',
     );
     expect(linkSources('Not [3], not [x]', 2), 'Not [3], not [x]');
+    // A small model repeats a figure without an end now and then.
+    final String endless = 'No. [${'7' * 40}]';
+    expect(linkSources(endless, 2), endless);
     expect(
       linkSources('[1](https://example.invalid)', 2),
       '[1](https://example.invalid)',

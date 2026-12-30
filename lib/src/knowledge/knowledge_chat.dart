@@ -34,9 +34,12 @@ class FileAnswer {
   /// Nothing fits, so no model was asked.
   bool get nothing => end != null && !stopped && end!.shown == 0;
 
+  /// The model saw the places and wrote nothing.
+  bool get silent => end != null && !stopped && !nothing && text.trim().isEmpty;
+
   /// The model wrote something and named no place it is from.
   bool get unproven =>
-      end != null && !stopped && text.isNotEmpty && end!.cited.isEmpty;
+      end != null && !stopped && !nothing && !silent && end!.cited.isEmpty;
 
   /// This answer after [event].
   FileAnswer after(KnowledgeEvent event) => switch (event.kind) {

@@ -27,7 +27,19 @@ class _CountedCardState extends State<CountedCard> {
     ...widget.source.crowded,
   };
 
+  /// The folders right below the source; asked for once somebody chooses among them.
+  late final Future<List<KnowledgeFolder>> _folders = _ask();
+  List<KnowledgeFolder> _below = const <KnowledgeFolder>[];
+
   KnowledgeSource get _source => widget.source;
+
+  Future<List<KnowledgeFolder>> _ask() async {
+    final List<KnowledgeFolder> below = await widget.reader.client.folders(
+      _source.id,
+    );
+    if (mounted) setState(() => _below = below);
+    return below;
+  }
 
   void _toggle(Set<String> chosen, String folder, {required bool on}) =>
       setState(() => on ? chosen.add(folder) : chosen.remove(folder));
@@ -88,8 +100,7 @@ class _CountedCardState extends State<CountedCard> {
                 children: <Widget>[
                   Text(l10n.filesLeaveOutWhat),
                   _FolderTicks(
-                    reader: widget.reader,
-                    source: _source,
+                    folders: _folders,
                     skip: _skip,
                     onChanged: (String folder, {required bool read}) =>
                         _toggle(_skip, folder, on: !read),
@@ -166,7 +177,13 @@ class _CountedCardState extends State<CountedCard> {
   );
 
   List<Widget> _room(AppLocalizations l10n, List<KnowledgeCount> readable) {
-    final int needed = roomNeeded(readable, meaning: widget.reader.meaningOn);
+    final int needed = roomNeeded(
+      readable,
+      meaning: widget.reader.meaningOn,
+      leftOut: _below.where(
+        (KnowledgeFolder folder) => _skip.contains(folder.path),
+      ),
+    );
     final int? free = widget.reader.freeBytes;
     final String needs = sizeWords(needed, l10n);
     return <Widget>[
@@ -246,55 +263,53 @@ class _CountRow extends StatelessWidget {
 }
 
 /// The folders right below the source, each with a tick that stands for reading it.
-class _FolderTicks extends StatefulWidget {
+class _FolderTicks extends StatelessWidget {
   const _FolderTicks({
-    required this.reader,
-    required this.source,
+    required this.folders,
     required this.skip,
     required this.onChanged,
   });
 
-  final KnowledgeController reader;
-  final KnowledgeSource source;
+  /// Room for about six; a list of thousands scrolls in it and is built only where it shows.
+  static const double _height = 440;
+
+  final Future<List<KnowledgeFolder>> folders;
   final Set<String> skip;
   final void Function(String folder, {required bool read}) onChanged;
-
-  @override
-  State<_FolderTicks> createState() => _FolderTicksState();
-}
-
-class _FolderTicksState extends State<_FolderTicks> {
-  late final Future<List<KnowledgeFolder>> _folders = widget.reader.client
-      .folders(widget.source.id);
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     return FutureBuilder<List<KnowledgeFolder>>(
-      future: _folders,
+      future: folders,
       builder: (context, loaded) => switch (loaded) {
-        AsyncSnapshot(:final List<KnowledgeFolder> data) => Column(
-          children: <Widget>[
-            for (final KnowledgeFolder folder in data)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                controlAffinity: ListTileControlAffinity.leading,
-                title: Text(folder.path),
-                subtitle: Text(
-                  l10n.filesFigures(
-                    folder.files,
-                    sizeWords(folder.bytes.toInt(), l10n),
-                  ),
-                ),
-                value: !widget.skip.contains(folder.path),
-                onChanged: (bool? read) =>
-                    widget.onChanged(folder.path, read: read!),
-              ),
-          ],
+        AsyncSnapshot(:final List<KnowledgeFolder> data) => ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: _height),
+          child: ListView.builder(
+            shrinkWrap: true,
+            primary: false,
+            itemCount: data.length,
+            itemBuilder: (_, int index) => _tick(l10n, data[index]),
+          ),
         ),
         AsyncSnapshot(hasError: true) => Text(l10n.filesFailInternal),
         _ => const LinearProgressIndicator(),
       },
     );
   }
+
+  Widget _tick(AppLocalizations l10n, KnowledgeFolder folder) =>
+      CheckboxListTile(
+        contentPadding: EdgeInsets.zero,
+        controlAffinity: ListTileControlAffinity.leading,
+        title: Text(folder.path),
+        subtitle: Text(
+          l10n.filesFigures(
+            folder.files,
+            sizeWords(folder.bytes.toInt(), l10n),
+          ),
+        ),
+        value: !skip.contains(folder.path),
+        onChanged: (bool? read) => onChanged(folder.path, read: read!),
+      );
 }

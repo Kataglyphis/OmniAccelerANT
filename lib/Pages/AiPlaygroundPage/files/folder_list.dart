@@ -217,6 +217,10 @@ class _FirstFilesState extends State<_FirstFiles> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 4,
         children: <Widget>[
+          if (loaded.hasError)
+            Text(AppLocalizations.of(context)!.filesFailInternal)
+          else if (!loaded.hasData)
+            const LinearProgressIndicator(),
           for (final KnowledgeFile file in shown) Text(file.path),
           if (loaded.hasData && more > 0)
             Text(AppLocalizations.of(context)!.filesUnreadMore(more)),

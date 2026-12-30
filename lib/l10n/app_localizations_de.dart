@@ -1880,6 +1880,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get filesOpening => 'Die App holt, was sie gelesen hat';
+
+  @override
   String get filesReadingSoon => 'Das Lesen beginnt';
 
   @override
@@ -2010,7 +2013,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filesStuck =>
-      'Einige Dateien halten die App auf. Schließe sie und öffne sie wieder, dann liest sie den Rest.';
+      'Einige Dateien halten die App auf. Schließe die App und öffne sie wieder, dann liest sie den Rest.';
 
   @override
   String filesUnderstanding(int done, int total) {
@@ -2116,6 +2119,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get filesStillReading =>
       'Sie hat noch nicht alles gelesen, frag also später noch einmal.';
+
+  @override
+  String get filesSilent =>
+      'Das Modell hat keine Antwort geschrieben. Frag mit anderen Worten oder sieh unten in den Dateien nach.';
 
   @override
   String get filesUnproven =>
@@ -2285,7 +2292,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filesFailNoMeaning =>
-      'Die Suche nach demselben Sinn ist aus. Schalte sie unter „Deine Ordner“ ein.';
+      'Die Suche nach demselben Sinn ist aus. Schalte „Auch andere Wörter mit demselben Sinn finden“ ein.';
 
   @override
   String get filesFailMeaningChanged =>

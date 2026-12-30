@@ -2983,6 +2983,12 @@ abstract class AppLocalizations {
   /// **'Reading: {done} of {total} files'**
   String filesReading(int done, int total);
 
+  /// No description provided for @filesOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching what the app has read'**
+  String get filesOpening;
+
   /// No description provided for @filesReadingSoon.
   ///
   /// In en, this message translates to:
@@ -3064,7 +3070,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesStuck.
   ///
   /// In en, this message translates to:
-  /// **'Some files do not let the app go on. Close it and open it again, then it reads the rest.'**
+  /// **'Some files hold the app up. Close the app and open it again, then it reads the rest.'**
   String get filesStuck;
 
   /// No description provided for @filesUnderstanding.
@@ -3192,6 +3198,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It has not read everything yet, so ask again later.'**
   String get filesStillReading;
+
+  /// No description provided for @filesSilent.
+  ///
+  /// In en, this message translates to:
+  /// **'The model wrote no answer. Ask in other words, or look in the files below.'**
+  String get filesSilent;
 
   /// No description provided for @filesUnproven.
   ///
@@ -3424,7 +3436,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesFailNoMeaning.
   ///
   /// In en, this message translates to:
-  /// **'The search for the same meaning is off. Turn it on under “Your folders”.'**
+  /// **'The search for the same meaning is off. Turn on “Also find other words with the same meaning”.'**
   String get filesFailNoMeaning;
 
   /// No description provided for @filesFailMeaningChanged.

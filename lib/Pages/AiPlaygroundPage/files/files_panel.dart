@@ -105,7 +105,14 @@ class _FilesPanelState extends State<FilesPanel> {
         children: <Widget>[
           ..._notices(l10n),
           if (!_reader.known)
-            const ConversationCard(child: SizedBox.shrink())
+            ConversationCard(
+              child: ChatStart(
+                child: StageStart(
+                  lines: <String>[l10n.filesOpening],
+                  children: const <Widget>[LinearProgressIndicator()],
+                ),
+              ),
+            )
           else if (_reader.sources.isEmpty)
             ConversationCard(child: ChatStart(child: _start(l10n)))
           else ...<Widget>[

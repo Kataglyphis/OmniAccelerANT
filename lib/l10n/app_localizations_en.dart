@@ -1871,6 +1871,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get filesOpening => 'Fetching what the app has read';
+
+  @override
   String get filesReadingSoon => 'The reading begins';
 
   @override
@@ -2000,7 +2003,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesStuck =>
-      'Some files do not let the app go on. Close it and open it again, then it reads the rest.';
+      'Some files hold the app up. Close the app and open it again, then it reads the rest.';
 
   @override
   String filesUnderstanding(int done, int total) {
@@ -2105,6 +2108,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get filesStillReading =>
       'It has not read everything yet, so ask again later.';
+
+  @override
+  String get filesSilent =>
+      'The model wrote no answer. Ask in other words, or look in the files below.';
 
   @override
   String get filesUnproven =>
@@ -2274,7 +2281,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesFailNoMeaning =>
-      'The search for the same meaning is off. Turn it on under “Your folders”.';
+      'The search for the same meaning is off. Turn on “Also find other words with the same meaning”.';
 
   @override
   String get filesFailMeaningChanged =>

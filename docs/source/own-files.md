@@ -19,7 +19,7 @@ it and answers questions from them. Everything stays on this computer. Android a
   A file that has just changed is read a few minutes later.
 - A small model such as Qwen3-0.6B makes mistakes. Look at the file for anything that matters.
 
-**Also find other words with the same meaning** appears under *Your folders* only when
+**Also find other words with the same meaning** appears above *Your folders* only when
 [Ollama](https://ollama.com) runs on this computer with a model for it, such as `bge-m3`.
 
 ## What the app keeps
@@ -39,7 +39,7 @@ The search is OxidANT's ([knowledge.md](https://github.com/Kataglyphis/OxidANT/b
 | Part | What it does |
 | --- | --- |
 | `lib/src/knowledge/knowledge_client.dart` | `KnowledgeClient`, all that the page knows of the search. The Rust bridge stands behind it |
-| `knowledge_controller.dart`, `knowledge_chat.dart` | The folders and the running job; the questions. They live as long as the app |
+| `knowledge_controller.dart`, `knowledge_chat.dart` | The folders and the running job, as long as the app runs; the questions, as long as the page |
 | `lib/Pages/AiPlaygroundPage/files/` | The page. `files_words.dart` has a sentence for each failure |
 
 - When the window closes, the app stops the reading and waits for it, 12 seconds at most.
