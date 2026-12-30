@@ -21,6 +21,7 @@ class KnowledgeController extends ChangeNotifier {
     required this.client,
     required this.memory,
     this.exitPatience = const Duration(seconds: 12),
+    this.tryAgainAfter = const Duration(minutes: 3),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
@@ -35,6 +36,9 @@ class KnowledgeController extends ChangeNotifier {
 
   /// How long an exit waits for the files that are open; one that hangs must not keep the app from closing.
   final Duration exitPatience;
+
+  /// When the files that a reading left alone get another try; the core lets one rest for two minutes after a change.
+  final Duration tryAgainAfter;
   final DateTime Function() _now;
 
   /// How old a count may be before the next start of the app looks for new files by itself.
@@ -83,6 +87,17 @@ class KnowledgeController extends ChangeNotifier {
   bool get canAsk =>
       _sources.filesIn(KnowledgeFileState.read) > 0 ||
       (_job?.job == KnowledgeJobKind.read && _job!.handled > 0);
+
+  /// How many files the last reading left alone, because they are brand new or do not open.
+  int get leftAlone => _leftAlone;
+  int _leftAlone = 0;
+
+  /// Whether those get another try by themselves.
+  bool get triesAgain => _again != null;
+  Timer? _again;
+
+  /// How many files waited when the last such try was planned.
+  int? _leftBefore;
 
   bool _opened = false;
   Future<void>? _resuming;
@@ -256,6 +271,7 @@ class KnowledgeController extends ChangeNotifier {
       client.stop();
     } else {
       client.stop();
+      _dropTry();
       await _keep(KnowledgeMemory(stopped: true, meaning: _kept.meaning));
     }
   }
@@ -263,16 +279,46 @@ class KnowledgeController extends ChangeNotifier {
   /// Goes on after a stop or a failure, that of the opening included.
   Future<KnowledgeFailure?> goOn() => _guard(() async {
     await _open();
+    if (_leftAlone > 0) _lookAtLeft();
     await _goOn();
   });
 
   Future<void> _goOn() async {
     _paused = false;
+    _dropTry();
     _meaningFailure = null;
     _read = _understand = true;
     await _keep(KnowledgeMemory(meaning: _kept.meaning));
     await _next();
   }
+
+  /// Plans another try for the files that were left alone. Each one after the first must have read something, or a file
+  /// that never opens would keep the computer busy.
+  void _planTry() {
+    final int left = _sources.toRead;
+    if (_leftAlone == 0 || left >= (_leftBefore ?? left + 1)) return;
+    _leftBefore = left;
+    _again?.cancel();
+    _again = Timer(tryAgainAfter, () {
+      _again = null;
+      _lookAtLeft();
+      _read = true;
+      unawaited(_guard(_next, keeps: true));
+    });
+  }
+
+  void _dropTry() {
+    _again?.cancel();
+    _again = null;
+    _leftBefore = null;
+  }
+
+  /// Counted again before they are read: a file that was still growing has another size now.
+  void _lookAtLeft() => _looks.addAll(
+    _sources
+        .where((KnowledgeSource source) => <KnowledgeSource>[source].toRead > 0)
+        .map(_lookAt),
+  );
 
   Future<void> _keep(KnowledgeMemory memory) {
     _kept = memory;
@@ -309,6 +355,7 @@ class KnowledgeController extends ChangeNotifier {
   /// At the end of the app: what is being read is finished, so no file counts as the one that ended the app.
   Future<void> close() async {
     _closed = true;
+    _dropTry();
     if (!_opened) return;
     client
       ..askStop()
@@ -366,6 +413,7 @@ class KnowledgeController extends ChangeNotifier {
       _looking = _looks.removeAt(0);
     } else if (_readNext) {
       _read = false;
+      _leftAlone = 0;
     } else {
       _understand = false;
     }
@@ -396,6 +444,7 @@ class KnowledgeController extends ChangeNotifier {
     if (_closed) return;
     await _guard(keeps: true, () async {
       await _refresh();
+      if (_job?.job == KnowledgeJobKind.read) _planTry();
       await _next();
     });
   }
@@ -410,6 +459,7 @@ class KnowledgeController extends ChangeNotifier {
         _settleLook(job, refusal);
       case KnowledgeJobKind.read:
         _read |= _yielding;
+        _leftAlone = job.state == KnowledgeJobState.done ? job.leftWaiting : 0;
         // The passages of what was read wait for their meaning now.
         _understand = true;
         _failure = refusal ?? _failure;

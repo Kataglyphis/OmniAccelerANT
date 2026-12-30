@@ -1950,6 +1950,38 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String filesTooNew(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Dateien sind ganz neu oder werden gerade benutzt. Die App wartet, bis sie fertig gespeichert sind, und versucht es in 3 Minuten noch einmal.',
+      one: '1 Datei ist ganz neu oder wird gerade benutzt. Die App wartet, bis sie fertig gespeichert ist, und versucht es in 3 Minuten noch einmal.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesLeftAlone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Dateien ließen sich nicht lesen. Vielleicht benutzt sie gerade ein anderes Programm.',
+      one: '1 Datei ließ sich nicht lesen. Vielleicht benutzt sie gerade ein anderes Programm.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filesReadOn => 'Weiterlesen';
 
   @override

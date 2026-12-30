@@ -1958,6 +1958,38 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String filesTooNew(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString fichiers sont tout récents ou en cours d\'utilisation. L\'application attend qu\'ils soient complets et réessaie dans 3 minutes.',
+      one: '1 fichier est tout récent ou en cours d\'utilisation. L\'application attend qu\'il soit complet et réessaie dans 3 minutes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesLeftAlone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString fichiers n\'ont pas pu être lus. Un autre programme les utilise peut-être.',
+      one: '1 fichier n\'a pas pu être lu. Un autre programme l\'utilise peut-être.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filesReadOn => 'Reprendre la lecture';
 
   @override

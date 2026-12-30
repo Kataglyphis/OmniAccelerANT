@@ -489,6 +489,8 @@
   "filesHoursLeft": "{count, plural, =1{noch etwa 1 Stunde} other{noch etwa {count} Stunden}}",
   "filesDaysLeft": "{count, plural, =1{noch etwa 1 Tag} other{noch etwa {count} Tage}}",
   "filesStopped": "{count, plural, =1{Du hast das Lesen beendet. 1 Datei ist noch ungelesen.} other{Du hast das Lesen beendet. {count} Dateien sind noch ungelesen.}}",
+  "filesTooNew": "{count, plural, =1{1 Datei ist ganz neu oder wird gerade benutzt. Die App wartet, bis sie fertig gespeichert ist, und versucht es in 3 Minuten noch einmal.} other{{count} Dateien sind ganz neu oder werden gerade benutzt. Die App wartet, bis sie fertig gespeichert sind, und versucht es in 3 Minuten noch einmal.}}",
+  "filesLeftAlone": "{count, plural, =1{1 Datei ließ sich nicht lesen. Vielleicht benutzt sie gerade ein anderes Programm.} other{{count} Dateien ließen sich nicht lesen. Vielleicht benutzt sie gerade ein anderes Programm.}}",
   "filesReadOn": "Weiterlesen",
   "filesAway": "„{name}“ ist gerade nicht erreichbar. Ist das Laufwerk angesteckt und der andere Computer an? Es geht nichts verloren, und die App macht weiter, sobald er wieder da ist.",
   "filesStuck": "Einige Dateien halten die App auf. Schließe sie und öffne sie wieder, dann liest sie den Rest.",

@@ -1940,6 +1940,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String filesTooNew(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString files are brand new or in use. The app waits until they are complete and tries again in 3 minutes.',
+      one: '1 file is brand new or in use. The app waits until it is complete and tries again in 3 minutes.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesLeftAlone(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString files could not be read. Another program may be using them.',
+      one: '1 file could not be read. Another program may be using it.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filesReadOn => 'Read on';
 
   @override

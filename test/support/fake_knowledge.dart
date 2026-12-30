@@ -247,12 +247,19 @@ class FakeKnowledge implements KnowledgeClient {
     KnowledgeJobState state = KnowledgeJobState.done,
     KnowledgeFailure? failure,
     List<KnowledgeSource>? holds,
+    int leftWaiting = 0,
   }) async {
     held = holds ?? held;
     final StreamController<KnowledgeJob> ending = _running!;
     _running = null;
     ending.add(
-      _job = _state(_job!.job, state, source: _job!.source, failure: failure),
+      _job = _state(
+        _job!.job,
+        state,
+        source: _job!.source,
+        leftWaiting: leftWaiting,
+        failure: failure,
+      ),
     );
     await ending.close();
   }

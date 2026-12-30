@@ -23,10 +23,12 @@ void main() {
 
   KnowledgeController reader({
     Duration patience = const Duration(milliseconds: 50),
+    Duration tryAgainAfter = const Duration(minutes: 3),
   }) => KnowledgeController(
     client: index,
     memory: KnowledgeMemoryStore(kept),
     exitPatience: patience,
+    tryAgainAfter: tryAgainAfter,
     now: () => DateTime(2026, 12, 30, 12),
   );
 
@@ -197,10 +199,53 @@ void main() {
         begun: true,
         holds: <KnowledgeSource>[readFolder(waiting: 3)],
       );
-      await reader().resume();
+      final KnowledgeController it = reader(tryAgainAfter: Duration.zero);
+      await it.resume();
+      await index.end(leftWaiting: 3);
+      await _settle();
+      expect(index.calls.skip(2), <String>['look 1']);
       await index.end();
       await _settle();
-      expect(index.calls, <String>['open', 'read']);
+      expect(index.calls.skip(3), <String>['read']);
+      await index.end(leftWaiting: 3);
+      await _settle();
+      expect(index.running, isNull, reason: 'the second try read nothing');
+      expect((it.leftAlone, it.triesAgain), (3, false));
+      await it.goOn();
+      expect(index.calls.skip(4), <String>['look 1']);
+    });
+
+    test('files that were too new are read a little later', () async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(waiting: 3)],
+      );
+      final KnowledgeController it = reader(tryAgainAfter: Duration.zero);
+      await it.resume();
+      await index.end(leftWaiting: 3);
+      await _settle();
+      await index.end();
+      await _settle();
+      await index.end(
+        leftWaiting: 1,
+        holds: <KnowledgeSource>[readFolder(waiting: 1)],
+      );
+      await _settle();
+      expect(index.running, KnowledgeJobKind.look, reason: 'it helped, so on');
+    });
+
+    test('nothing is tried again after a person ended the reading', () async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(waiting: 3)],
+      );
+      final KnowledgeController it = reader();
+      await it.resume();
+      await index.end(leftWaiting: 3);
+      await _settle();
+      expect(it.triesAgain, isTrue);
+      await it.stop();
+      expect(it.triesAgain, isFalse);
     });
 
     test(

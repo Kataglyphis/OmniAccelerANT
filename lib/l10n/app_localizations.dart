@@ -3013,6 +3013,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{You ended the reading. 1 file is still unread.} other{You ended the reading. {count} files are still unread.}}'**
   String filesStopped(int count);
 
+  /// No description provided for @filesTooNew.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file is brand new or in use. The app waits until it is complete and tries again in 3 minutes.} other{{count} files are brand new or in use. The app waits until they are complete and tries again in 3 minutes.}}'**
+  String filesTooNew(int count);
+
+  /// No description provided for @filesLeftAlone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file could not be read. Another program may be using it.} other{{count} files could not be read. Another program may be using them.}}'**
+  String filesLeftAlone(int count);
+
   /// No description provided for @filesReadOn.
   ///
   /// In en, this message translates to:

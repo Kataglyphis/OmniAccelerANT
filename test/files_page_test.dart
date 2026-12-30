@@ -299,6 +299,29 @@ void main() {
       expect(page.index.calls.last, 'unpause');
     });
 
+    testWidgets('files that are still being copied are read by themselves', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read(waiting: 2));
+      await page.open();
+      await tester.runAsync(() => page.index.end(leftWaiting: 2));
+      await page.settle();
+      expect(
+        find.textContaining('2 files are brand new or in use.'),
+        findsOneWidget,
+      );
+      await tester.pump(const Duration(minutes: 3));
+      expect(page.index.running, KnowledgeJobKind.look);
+      await tester.runAsync(page.index.end);
+      await page.settle();
+      expect(page.index.running, KnowledgeJobKind.read);
+      await tester.runAsync(() => page.index.end(leftWaiting: 2));
+      await page.settle();
+      expect(find.textContaining('2 files could not be read.'), findsOneWidget);
+      await page.tapText('Try again');
+      expect(page.index.running, KnowledgeJobKind.look);
+    });
+
     testWidgets('a person can end it and read on later', (tester) async {
       final FilesPage page = FilesPage(tester, _read(waiting: 20));
       await page.open();

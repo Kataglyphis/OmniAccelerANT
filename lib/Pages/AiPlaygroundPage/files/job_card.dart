@@ -33,19 +33,24 @@ class JobCard extends StatelessWidget {
       );
     }
     final int unread = reader.sources.toRead;
-    if (reader.stopped && unread > 0) {
+    if (unread == 0) return const SizedBox.shrink();
+    if (reader.stopped) {
       return _card(context, l10n.filesStopped(unread), <Widget>[
-        Align(
-          alignment: Alignment.centerLeft,
-          child: FilledButton(
-            onPressed: reader.goOn,
-            child: Text(l10n.filesReadOn),
-          ),
-        ),
+        _goOn(l10n.filesReadOn),
       ]);
     }
-    return const SizedBox.shrink();
+    if (reader.leftAlone == 0) return const SizedBox.shrink();
+    return reader.triesAgain
+        ? _card(context, l10n.filesTooNew(unread), const <Widget>[])
+        : _card(context, l10n.filesLeftAlone(unread), <Widget>[
+            _goOn(l10n.filesTryAgain),
+          ]);
   }
+
+  Widget _goOn(String words) => Align(
+    alignment: Alignment.centerLeft,
+    child: FilledButton(onPressed: reader.goOn, child: Text(words)),
+  );
 
   static bool _over(KnowledgeJob job) => switch (job.state) {
     KnowledgeJobState.running ||

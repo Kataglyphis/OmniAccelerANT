@@ -484,6 +484,8 @@
   "filesHoursLeft": "{count, plural, =1{encore 1 heure environ} other{encore {count} heures environ}}",
   "filesDaysLeft": "{count, plural, =1{encore 1 jour environ} other{encore {count} jours environ}}",
   "filesStopped": "{count, plural, =1{Vous avez arrêté la lecture. 1 fichier n'est pas encore lu.} other{Vous avez arrêté la lecture. {count} fichiers ne sont pas encore lus.}}",
+  "filesTooNew": "{count, plural, =1{1 fichier est tout récent ou en cours d'utilisation. L'application attend qu'il soit complet et réessaie dans 3 minutes.} other{{count} fichiers sont tout récents ou en cours d'utilisation. L'application attend qu'ils soient complets et réessaie dans 3 minutes.}}",
+  "filesLeftAlone": "{count, plural, =1{1 fichier n'a pas pu être lu. Un autre programme l'utilise peut-être.} other{{count} fichiers n'ont pas pu être lus. Un autre programme les utilise peut-être.}}",
   "filesReadOn": "Reprendre la lecture",
   "filesAway": "« {name} » n'est pas accessible pour l'instant. Le disque est-il branché et l'autre ordinateur allumé ? Rien n'est perdu, et l'application continue dès son retour.",
   "filesStuck": "Certains fichiers bloquent l'application. Fermez-la et rouvrez-la ; elle lira alors le reste.",
