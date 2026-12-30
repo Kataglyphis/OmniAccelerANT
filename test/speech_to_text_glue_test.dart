@@ -1,5 +1,4 @@
-// The Dart glue around the bridge's speech calls: the clip reaches the core and is removed afterwards, and the model's
-// download is the core's.
+// The Dart glue around the bridge's speech calls: the clip reaches the core and is removed, the core fetches the model.
 @TestOn('vm')
 library;
 

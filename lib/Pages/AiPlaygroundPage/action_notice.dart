@@ -28,6 +28,7 @@ class ActionNotice extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     mainAxisSize: MainAxisSize.min,
+    spacing: 8,
     children: <Widget>[
       SizedBox(
         width: double.infinity,
