@@ -45,8 +45,8 @@ jobs:
   build:
     name: build + package (${{ inputs.arch }})
     runs-on: ${{ inputs.runner }}
-    # x64 takes 15-17 min, arm64 10-12 min, image pull included.
-    timeout-minutes: 60
+    # x64 takes 28 min on a warm compiler cache; on a cold one the three builds of the core add about 40.
+    timeout-minutes: 100
     # No security-events: the native flow runs no CodeQL scan.
     permissions:
       contents: read
@@ -72,7 +72,8 @@ jobs:
         with:
           key: ${{ inputs.arch }}-native
           mounts: 'sccache:/var/cache/sccache'
-          env: 'SCCACHE_CACHE_SIZE=1500M'
+          # One lane uses 2.0 GB of entries (2026-12-30); a smaller cap evicts each build's entries before the next run.
+          env: 'SCCACHE_CACHE_SIZE=3000M'
 
       # --run-docs false: docs.yml builds the site. Invoke-LinuxLane.ps1 runs what extra-args and script say.
       - name: Run container
