@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.6.0+10 — 2026-12-30
+
+### 2026-12-30 — the GPU packages of this version were not checked on a card
+
+- The four packages for NVIDIA and AMD passed the check on a clean host only. What runs on the card is that of 2.5.0, which was
+  checked on both cards: the same ONNX Runtime and the same models. The processor does what is new, such as dropping double
+  boxes.
+
 ### 2026-12-30 — the Android app needs Android 14
 
 - The app installs on Android 14 and newer. An older phone keeps the version it has and gets no newer one.
