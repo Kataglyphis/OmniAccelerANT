@@ -40,6 +40,8 @@ package bytes or PE signature; they do not handcraft a separate valid file forma
   preserve the selected route and router; ANThology also tests retained form state, localized
   asset reloads and native file extraction through injectable system actions;
 - the modes each target offers, their rail entry and the blog's old addresses (`page_groups_test.dart`);
+- the Assistant's text field in view in each window, language and text size, also under a notice
+  (`assistant_in_view_test.dart`);
 - one heading per camera page, in Chrome (`camera_pages_web_test.dart`);
 - the camera stream's state across remounts, page changes, lost signalling and failed sessions
   (`webrtc_stream_controller_test.dart`);

@@ -247,7 +247,8 @@ class _FilesPanelState extends State<FilesPanel> {
           child: Padding(padding: const EdgeInsets.all(16), child: missing),
         ),
       ConversationCard(
-        above: JobCard.tells(_reader) ? JobCard.room : 0,
+        // Cards come and go around it in one frame; the field must not start anew for that.
+        key: const ValueKey<String>('conversation'),
         child: ChatFrame(
           onSend: (String question) => _chat.ask(
             question,

@@ -68,9 +68,9 @@ docs/source/support-matrix.md | long-share | 4.3
 docs/source/support-matrix.md | ids-per-k | 6.0
 docs/source/support-matrix.md | bold-per-k | 19.0
 docs/source/testing.md | avg-sentence | 22.9
-docs/source/testing.md | long-share | 23.5
+docs/source/testing.md | long-share | 23.3
 docs/source/testing.md | ids-per-k | 0.0
-docs/source/testing.md | bold-per-k | 4.8
+docs/source/testing.md | bold-per-k | 4.7
 docs/source/upgrade-guide.md | avg-sentence | 10.4
 docs/source/upgrade-guide.md | long-share | 0.0
 docs/source/upgrade-guide.md | ids-per-k | 0.0

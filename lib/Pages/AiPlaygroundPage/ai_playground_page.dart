@@ -397,6 +397,8 @@ class AiPlaygroundView extends StatelessWidget {
       model: model,
       named: named,
     );
+    // A notice above and a button below may change in one frame; the field must not start anew for that.
+    final Key stage = ValueKey<AiMode>(mode);
     return <Widget>[
       if (named)
         Align(
@@ -415,6 +417,7 @@ class AiPlaygroundView extends StatelessWidget {
         _failure(l10n),
       if (mode == AiMode.files)
         FilesPanel(
+          key: stage,
           files: files!,
           model: source.source,
           closed: closed,
@@ -429,6 +432,7 @@ class AiPlaygroundView extends StatelessWidget {
         )
       else if (agentMode)
         AgentPanel(
+          key: stage,
           controller: agent!,
           settings: settings,
           source: source,
@@ -438,6 +442,7 @@ class AiPlaygroundView extends StatelessWidget {
         )
       else
         ConversationCard(
+          key: stage,
           child: ChatPanel(
             messages: controller.messages,
             onSend: controller.send,

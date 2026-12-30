@@ -1,8 +1,6 @@
-import 'dart:math' show max;
-
-import 'package:anthology/Widgets/mode_header.dart' show pageStageHeight;
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
+import 'package:anthology/Widgets/page_stage.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
@@ -132,43 +130,43 @@ class AiPageFrame extends StatelessWidget {
   final Footer footer;
   final List<Widget> children;
 
+  static const double _margin = 16;
+
   @override
-  Widget build(BuildContext context) => SinglePage(
-    footer: footer,
-    appAttributes: appAttributes,
-    showMediumSizeLayout: appAttributes.showMediumSizeLayout,
-    showLargeSizeLayout: appAttributes.showLargeSizeLayout,
-    children: <Widget>[
-      Padding(
-        padding: const EdgeInsets.all(16),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: groupColumnWidth),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: 12,
-              children: children,
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (BuildContext context, BoxConstraints view) => SinglePage(
+      footer: footer,
+      appAttributes: appAttributes,
+      showMediumSizeLayout: appAttributes.showMediumSizeLayout,
+      showLargeSizeLayout: appAttributes.showLargeSizeLayout,
+      children: <Widget>[
+        StageRoom(
+          end: view.maxHeight - _margin,
+          child: Padding(
+            padding: const EdgeInsets.all(_margin),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: groupColumnWidth),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 12,
+                  children: children,
+                ),
+              ),
             ),
           ),
         ),
-      ),
-    ],
+      ],
+    ),
   );
 }
 
-/// The card a conversation or an agent's run fills; it scrolls inside while the page scrolls around it.
+/// The card a conversation or an agent's run fills down to the footer; it scrolls inside while the page scrolls around it.
 class ConversationCard extends StatelessWidget {
-  const ConversationCard({super.key, this.above = 0, required this.child});
+  const ConversationCard({super.key, required this.child});
 
-  /// The height of what stands above the card for a while; the card gives it up, so its text field stays in view.
-  final double above;
   final Widget child;
 
-  static const double _least = 320;
-
   @override
-  Widget build(BuildContext context) => SizedBox(
-    height: max(_least, pageStageHeight(context) - above),
-    child: Card(child: child),
-  );
+  Widget build(BuildContext context) => PageStage(child: Card(child: child));
 }

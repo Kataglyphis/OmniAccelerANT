@@ -10,6 +10,7 @@ import 'package:anthology/Pages/Footer/default_footer_config.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Pages/Home/default_home_config.dart';
 import 'package:anthology/Widgets/Chat/chat_entry.dart';
+import 'package:anthology/Widgets/Chat/chat_input.dart';
 import 'package:anthology/app_attributes.dart';
 import 'package:anthology/app_settings.dart';
 import 'package:anthology/constants.dart';
@@ -654,6 +655,31 @@ void main() {
       expect(find.textContaining('The model failed'), findsNothing);
     },
   );
+
+  testWidgets('a failed message does not take the field from the next one', (
+    tester,
+  ) async {
+    final client = _FakeClient();
+    final playground = AiPlaygroundController(client: client)
+      ..updateSettings(_server);
+    await tester.pumpWidget(_page(playground));
+    final Finder typed = find.descendant(
+      of: find.byType(ChatInput),
+      matching: find.byType(EditableText),
+    );
+    await tester.enterText(typed, 'half a que');
+    final EditableTextState field = tester.state(typed);
+    // The notice above and the button below come in one frame.
+    playground.send('first');
+    client.running!.addError('the endpoint is unreachable');
+    await tester.idle();
+    await tester.pump();
+    expect(find.textContaining('The model failed'), findsOneWidget);
+    expect(find.text('New conversation'), findsOneWidget);
+    expect(tester.state(typed), same(field));
+    expect(field.widget.focusNode.hasPrimaryFocus, isTrue);
+    expect(field.textEditingValue.text, 'half a que');
+  });
 
   for (final (kind, message, sentence) in <(TextFailureKind, String, String)>[
     (

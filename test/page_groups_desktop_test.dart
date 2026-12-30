@@ -15,24 +15,10 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart'
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/dictation_controls.dart';
 import 'package:omni_accelerant/Pages/StreamPage/stream_page.dart';
 import 'package:omni_accelerant/app_target.dart';
-import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
-import 'support/fake_detector_labels.dart';
+import 'support/fake_desktop_core.dart';
 import 'support/mounted_app.dart';
-
-/// A core that could run a model here, with none downloaded, and a webcam session that only ends.
-class _Core extends FakeDetectorLabelsApi {
-  @override
-  void crateApiWebcamStopWebcamInference() {}
-
-  @override
-  bool crateApiTextTextLocalAvailable() => true;
-
-  @override
-  List<TextModelEntry> crateApiTextModelsTextModelCatalog() =>
-      const <TextModelEntry>[];
-}
 
 /// The assistant's switch on each desktop, spelled out: each word and the address it leads to.
 const Map<TargetPlatform, Map<String, String>> _assistantModes =
@@ -50,7 +36,7 @@ const Map<TargetPlatform, Map<String, String>> _assistantModes =
     };
 
 void main() {
-  setUpAll(() => RustLib.initMock(api: _Core()));
+  setUpAll(() => RustLib.initMock(api: FakeDesktopCore()));
   setUp(() {
     aiModeShown.value = AiMode.chat;
     // The live page asks the runner for its texture, the agent for the folder of the downloaded models.

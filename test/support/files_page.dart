@@ -1,11 +1,17 @@
 import 'package:anthology/Media/Files/file_actions.dart';
+import 'package:anthology/Pages/Footer/default_footer_pages.dart';
+import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Testing/real_fonts.dart';
 import 'package:anthology/Theme/kataglyphis_theme.dart';
 import 'package:anthology/Widgets/Chat/chat_input.dart';
+import 'package:anthology/app_attributes.dart';
 import 'package:anthology/app_shell.dart' show kAppShellFontFamily;
 import 'package:anthology/constants.dart';
+import 'package:anthology/kataglyphis_profile.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:anthology/material_compatibility.dart';
+import 'package:anthology/settings_loader.dart';
+import 'package:anthology/user_settings.dart';
 import 'package:anthology_test_support/fake_file_actions.dart';
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
@@ -27,6 +33,7 @@ import 'package:omni_accelerant/src/speech/dictation.dart';
 
 import 'fake_knowledge.dart';
 import 'fake_speech.dart';
+import 'image_page_app.dart';
 import 'no_agent_acts.dart';
 
 class _Client implements TextClient {
@@ -80,6 +87,7 @@ class FilesPage {
     client: _Client(),
   );
 
+  /// Opens the page alone, or between the [bars] of a wide window.
   Future<void> open({
     Size size = const Size(1000, 1600),
     Locale locale = const Locale('en'),
@@ -87,6 +95,7 @@ class FilesPage {
     PlaygroundSettings settings = modelHere,
     NativeModelStore? models,
     AiMode shown = AiMode.files,
+    bool bars = false,
   }) async {
     await tester.runAsync(loadAnthologyFonts);
     tester.view
@@ -103,6 +112,18 @@ class FilesPage {
       chat.dispose();
     });
     chat.updateSettings(settings);
+    final AppAttributes attributes = pageAttributes();
+    // The owner's links share the footer's line with the legal pages.
+    final UserSettings? links = bars
+        ? await tester.runAsync(
+            () => SettingsLoader().load(profilePath, parseKataglyphisProfile),
+          )
+        : null;
+    final Footer footer = Footer(
+      footerPagesConfigs: defaultFooterPageConfigs(),
+      userSettings: links ?? attributes.userSettings,
+      footerConfig: attributes.footerConfig,
+    );
     // A page before this one in the same test would hand its state on.
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
@@ -123,20 +144,25 @@ class FilesPage {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
-              child: ValueListenableBuilder<bool>(
-                valueListenable: onScreen,
-                builder: (_, bool shown, Widget? child) =>
-                    TickerMode(enabled: shown, child: child!),
-                child: AiPlaygroundView(
-                  controller: chat,
-                  models: models,
-                  files: mode,
-                  agent: speech == null ? null : agent,
-                  draft: draft,
-                  dictation: dictation,
-                ),
+            appBar: bars ? AppBar() : null,
+            bottomNavigationBar: bars ? footer : null,
+            body: ValueListenableBuilder<bool>(
+              valueListenable: onScreen,
+              builder: (_, bool shown, Widget? child) =>
+                  TickerMode(enabled: shown, child: child!),
+              child: AiPageFrame(
+                appAttributes: attributes,
+                footer: footer,
+                children: <Widget>[
+                  AiPlaygroundView(
+                    controller: chat,
+                    models: models,
+                    files: mode,
+                    agent: speech == null ? null : agent,
+                    draft: draft,
+                    dictation: dictation,
+                  ),
+                ],
               ),
             ),
           ),

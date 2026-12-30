@@ -11,9 +11,6 @@ class JobCard extends StatelessWidget {
 
   final KnowledgeController reader;
 
-  /// Its height with the gap below it, as measured on a wide window.
-  static const double room = 166;
-
   /// Whether there is anything to tell; the page leaves the card out otherwise.
   static bool tells(KnowledgeController reader) =>
       _runs(reader) ||
