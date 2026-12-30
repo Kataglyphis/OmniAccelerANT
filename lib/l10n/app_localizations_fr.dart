@@ -1707,6 +1707,22 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il n\'y a rien que l\'application puisse lire.';
 
   @override
+  String filesShut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString dossiers qu\'il contient n\'ont pas pu être ouverts. Votre compte n\'en a peut-être pas le droit.',
+      one: '1 dossier qu\'il contient n\'a pas pu être ouvert. Votre compte n\'en a peut-être pas le droit.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filesKindPdf => 'Documents PDF';
 
   @override

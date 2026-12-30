@@ -214,6 +214,7 @@ class FakeKnowledge implements KnowledgeClient {
     int? secondsLeft,
     List<int> missing = const <int>[],
     int leftWaiting = 0,
+    int unreadableFolders = 0,
     KnowledgeFailure? failure,
   }) => KnowledgeJob(
     job: kind,
@@ -224,7 +225,7 @@ class FakeKnowledge implements KnowledgeClient {
     secondsLeft: secondsLeft,
     missing: Uint32List.fromList(missing),
     leftWaiting: leftWaiting,
-    unreadableFolders: 0,
+    unreadableFolders: unreadableFolders,
     failure: failure,
   );
 
@@ -253,6 +254,7 @@ class FakeKnowledge implements KnowledgeClient {
     KnowledgeFailure? failure,
     List<KnowledgeSource>? holds,
     int leftWaiting = 0,
+    int unreadableFolders = 0,
   }) async {
     held = holds ?? held;
     final StreamController<KnowledgeJob> ending = _running!;
@@ -263,6 +265,7 @@ class FakeKnowledge implements KnowledgeClient {
         state,
         source: _job!.source,
         leftWaiting: leftWaiting,
+        unreadableFolders: unreadableFolders,
         failure: failure,
       ),
     );

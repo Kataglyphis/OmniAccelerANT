@@ -286,6 +286,40 @@ void main() {
       expect(page.index.calls[1], 'approve 1 skip [Private] apart []');
     });
 
+    testWidgets('says how many of its folders stayed shut', (tester) async {
+      final FilesPage page = FilesPage(tester, FakeKnowledge());
+      page.actions.folder = '/home/me/Papers';
+      await page.open();
+      await page.tapText('Choose a folder');
+      await tester.runAsync(
+        () => page.index.end(
+          holds: <KnowledgeSource>[
+            folder(
+              counts: <KnowledgeCount>[
+                count(120),
+                count(2, state: KnowledgeFileState.empty),
+              ],
+            ),
+          ],
+          unreadableFolders: 3,
+        ),
+      );
+      await page.settle();
+      expect(
+        find.textContaining('3 folders in it could not be opened'),
+        findsOneWidget,
+      );
+      expect(find.text('There is no text in them'), findsOneWidget);
+      expect(find.text('2 files'), findsOneWidget);
+      // The same line stays with the folder after the card is gone.
+      await page.tapText('Read now');
+      await page.tapText('Your folders');
+      expect(
+        find.textContaining('3 folders in it could not be opened'),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('needs less room for each folder that is left out', (
       tester,
     ) async {

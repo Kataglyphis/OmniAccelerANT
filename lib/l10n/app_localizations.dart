@@ -2731,6 +2731,12 @@ abstract class AppLocalizations {
   /// **'There is nothing in it that the app can read.'**
   String get filesNothingReadable;
 
+  /// No description provided for @filesShut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 folder in it could not be opened. Your account may not be allowed to.} other{{count} folders in it could not be opened. Your account may not be allowed to.}}'**
+  String filesShut(int count);
+
   /// No description provided for @filesKindPdf.
   ///
   /// In en, this message translates to:

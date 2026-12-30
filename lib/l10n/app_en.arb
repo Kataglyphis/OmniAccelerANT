@@ -773,6 +773,8 @@
   "filesNotReadable": "The app cannot read",
   "filesByNameStill": "You still find these by their names.",
   "filesNothingReadable": "There is nothing in it that the app can read.",
+  "filesShut": "{count, plural, =1{1 folder in it could not be opened. Your account may not be allowed to.} other{{count} folders in it could not be opened. Your account may not be allowed to.}}",
+  "@filesShut": {"placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
   "filesKindPdf": "PDF documents",
   "filesKindOffice": "Word, Excel and other office files",
   "filesKindText": "Text files",

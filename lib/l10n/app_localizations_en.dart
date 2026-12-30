@@ -1690,6 +1690,22 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is nothing in it that the app can read.';
 
   @override
+  String filesShut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString folders in it could not be opened. Your account may not be allowed to.',
+      one: '1 folder in it could not be opened. Your account may not be allowed to.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filesKindPdf => 'PDF documents';
 
   @override

@@ -79,6 +79,10 @@ class KnowledgeController extends ChangeNotifier {
   Set<int> get away => <int>{..._unseen, ...?_job?.missing};
   final Set<int> _unseen = <int>{};
 
+  /// How many folders in this source the last count of this run could not open; their files are in no figure.
+  int shutIn(int id) => _shut[id] ?? 0;
+  final Map<int, int> _shut = <int, int>{};
+
   /// Whether the running reading asks for this source's folder again by itself; a count does not.
   bool waitsFor(int id) => working && (_job?.missing.contains(id) ?? false);
 
@@ -427,7 +431,8 @@ class KnowledgeController extends ChangeNotifier {
     Iterable<int> missed = const <int>[];
     _watching = client.watch().listen(
       (KnowledgeJob job) {
-        if (job.state == KnowledgeJobState.running) {
+        if (job.state
+            case KnowledgeJobState.running || KnowledgeJobState.done) {
           missed.where((int id) => !job.missing.contains(id)).forEach(_isBack);
         }
         missed = job.missing;
@@ -488,6 +493,7 @@ class KnowledgeController extends ChangeNotifier {
     final int? id = job.source;
     if (job.state == KnowledgeJobState.done) {
       _unseen.remove(id);
+      if (id != null) _shut[id] = job.unreadableFolders;
       _read = _understand = true;
       return;
     }

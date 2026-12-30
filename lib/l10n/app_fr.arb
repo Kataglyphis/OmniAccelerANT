@@ -437,6 +437,7 @@
   "filesNotReadable": "L'application ne peut pas lire",
   "filesByNameStill": "Vous les trouvez quand même par leur nom.",
   "filesNothingReadable": "Il n'y a rien que l'application puisse lire.",
+  "filesShut": "{count, plural, =1{1 dossier qu'il contient n'a pas pu être ouvert. Votre compte n'en a peut-être pas le droit.} other{{count} dossiers qu'il contient n'ont pas pu être ouverts. Votre compte n'en a peut-être pas le droit.}}",
   "filesKindPdf": "Documents PDF",
   "filesKindOffice": "Fichiers Word, Excel et autres",
   "filesKindText": "Fichiers texte",

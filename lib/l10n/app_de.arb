@@ -441,6 +441,7 @@
   "filesNotReadable": "Das kann die App nicht lesen",
   "filesByNameStill": "Du findest sie trotzdem, über ihren Namen.",
   "filesNothingReadable": "Darin ist nichts, was die App lesen kann.",
+  "filesShut": "{count, plural, =1{1 Ordner darin ließ sich nicht öffnen. Vielleicht darf dein Konto das nicht.} other{{count} Ordner darin ließen sich nicht öffnen. Vielleicht darf dein Konto das nicht.}}",
   "filesKindPdf": "PDF-Dokumente",
   "filesKindOffice": "Word, Excel und andere Office-Dateien",
   "filesKindText": "Textdateien",

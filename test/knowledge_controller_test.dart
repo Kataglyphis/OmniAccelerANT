@@ -287,32 +287,37 @@ void main() {
       expect(it.away, isEmpty);
     });
 
-    test('a folder that a count missed and the reading finds is counted '
-        'after all', () async {
-      index = FakeKnowledge(
-        begun: true,
-        holds: <KnowledgeSource>[
-          readFolder(waiting: 20, lookedAt: DateTime(2026, 12, 20)),
-        ],
-      );
-      final KnowledgeController it = reader();
-      await it.resume();
-      await index.end(
-        state: KnowledgeJobState.failed,
-        failure: refusal(KnowledgeFailureKind.folderMissing, source: 1),
-      );
-      await _settle();
-      expect(index.running, KnowledgeJobKind.read);
-      index.tell(state: KnowledgeJobState.folderMissing, missing: <int>[1]);
-      await _settle();
-      expect(it.away, <int>{1});
-      index.tell(handled: 3, total: 20);
-      await _settle();
-      expect(it.away, isEmpty);
-      await index.end();
-      await _settle();
-      expect(index.running, KnowledgeJobKind.look);
-    });
+    for (final bool atOnce in <bool>[false, true]) {
+      test('a folder that a count missed and the reading finds is counted '
+          "after all, ${atOnce ? 'at its end' : 'while it reads'}", () async {
+        index = FakeKnowledge(
+          begun: true,
+          holds: <KnowledgeSource>[
+            readFolder(waiting: 20, lookedAt: DateTime(2026, 12, 20)),
+          ],
+        );
+        final KnowledgeController it = reader();
+        await it.resume();
+        await index.end(
+          state: KnowledgeJobState.failed,
+          failure: refusal(KnowledgeFailureKind.folderMissing, source: 1),
+        );
+        await _settle();
+        expect(index.running, KnowledgeJobKind.read);
+        index.tell(state: KnowledgeJobState.folderMissing, missing: <int>[1]);
+        await _settle();
+        expect(it.away, <int>{1});
+        if (!atOnce) {
+          index.tell(handled: 3, total: 20);
+          await _settle();
+          expect(it.away, isEmpty);
+        }
+        await index.end();
+        await _settle();
+        expect(it.away, isEmpty);
+        expect(index.running, KnowledgeJobKind.look);
+      });
+    }
 
     test(
       'a folder that changed while it was counted is counted anew',

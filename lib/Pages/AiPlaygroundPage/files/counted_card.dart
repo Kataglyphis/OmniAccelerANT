@@ -91,6 +91,9 @@ class _CountedCardState extends State<CountedCard> {
             else if (all > 0)
               Text(l10n.filesNothingReadable),
             ..._unreadable(l10n),
+            if (widget.reader.shutIn(_source.id) case final int shut
+                when shut > 0)
+              Text(l10n.filesShut(shut)),
             if (readable.isNotEmpty) ...<Widget>[
               if (_source.crowded.isNotEmpty) _crowded(l10n),
               ..._room(l10n, readable),
@@ -122,6 +125,7 @@ class _CountedCardState extends State<CountedCard> {
           KnowledgeFileState.later: KnowledgeUnreadReason.later,
           KnowledgeFileState.unsupported: KnowledgeUnreadReason.unsupported,
           KnowledgeFileState.tooLarge: KnowledgeUnreadReason.tooLarge,
+          KnowledgeFileState.empty: KnowledgeUnreadReason.empty,
         };
     final List<Widget> rows = <Widget>[
       for (final MapEntry(key: state, value: reason) in reasons.entries)

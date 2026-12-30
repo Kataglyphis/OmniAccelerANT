@@ -1701,6 +1701,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Darin ist nichts, was die App lesen kann.';
 
   @override
+  String filesShut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$countString Ordner darin ließen sich nicht öffnen. Vielleicht darf dein Konto das nicht.',
+      one: '1 Ordner darin ließ sich nicht öffnen. Vielleicht darf dein Konto das nicht.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get filesKindPdf => 'PDF-Dokumente';
 
   @override

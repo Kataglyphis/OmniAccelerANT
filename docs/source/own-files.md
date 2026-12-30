@@ -39,7 +39,7 @@ The search is OxidANT's ([knowledge.md](https://github.com/Kataglyphis/OxidANT/b
 | Part | What it does |
 | --- | --- |
 | `lib/src/knowledge/knowledge_client.dart` | `KnowledgeClient`, all that the page knows of the search. The Rust bridge stands behind it |
-| `knowledge_controller.dart`, `knowledge_chat.dart` | The folders and the running job, as long as the app runs; the questions, as long as the page |
+| `knowledge_controller.dart`, `knowledge_chat.dart` | The folders and the running job; the questions. They live as long as the app |
 | `lib/Pages/AiPlaygroundPage/files/` | The page. `files_words.dart` has a sentence for each failure |
 
 - When the window closes, the app stops the reading and waits for it, 12 seconds at most.

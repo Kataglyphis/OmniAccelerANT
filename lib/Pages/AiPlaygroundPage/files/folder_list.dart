@@ -61,6 +61,8 @@ class FolderEntry extends StatelessWidget {
               ),
               style: text.bodySmall,
             ),
+          if (reader.shutIn(source.id) case final int shut when shut > 0)
+            Text(l10n.filesShut(shut)),
           Wrap(
             spacing: 8,
             children: <Widget>[
