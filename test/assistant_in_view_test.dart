@@ -26,6 +26,8 @@ import 'support/mounted_app.dart';
 const List<Size> _desktops = <Size>[
   Size(1280, 1000),
   Size(1280, 720),
+  // What Windows leaves of the 1280 x 720 that the app opens with.
+  Size(1264, 681),
   Size(1366, 768),
   Size(1920, 1080),
 ];
@@ -55,8 +57,9 @@ Future<List<String>> _tooLow(
   WidgetTester tester,
   AppTarget target,
   Locale language,
-  List<Size> windows,
-) async {
+  List<Size> windows, {
+  double keyboard = 0,
+}) async {
   await startApp(
     tester,
     target,
@@ -64,6 +67,7 @@ Future<List<String>> _tooLow(
     locale: language,
     at: aiPlaygroundRoute,
   );
+  tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
   final List<String> low = <String>[];
   for (final AiMode mode in <AiMode>[AiMode.chat, AiMode.agent]) {
     aiModeShown.value = mode;
@@ -115,6 +119,25 @@ void main() {
       );
     }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
+    testWidgets('chat and agent over a phone\'s keyboard, $language', (
+      tester,
+    ) async {
+      final List<String> low = await _tooLow(
+        tester,
+        AppTarget.mobile,
+        language,
+        _phones,
+        keyboard: 300,
+      );
+      // The French switch needs a second line there; the page then scrolls to what is typed.
+      expect(low.toSet(), <String>{
+        if (language.languageCode == 'fr') ...<String>{
+          'chat, 360 x 640, text x1.3',
+          'agent, 360 x 640, text x1.3',
+        },
+      });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
     testWidgets('the files, their reading and a notice, $language', (
       tester,
     ) async {
@@ -156,13 +179,17 @@ void main() {
         }
       }
       tester.platformDispatcher.clearAllTestValues();
-      // Nothing but a reading on a low screen leaves less than the least height.
+      // What stands above the card leaves less than its least height: in larger text, and in French two cards at once.
       expect(low, <String>{
-        if (language.languageCode == 'fr') 'reading, 1280 x 720, text x1.0',
-        'reading, 1280 x 720, text x1.3',
-        for (final double scale in _scales) ...<String>{
-          'reading, folder away, 1280 x 720, text x$scale',
-          'reading, folder away, 1366 x 768, text x$scale',
+        'reading, folder away, 1264 x 681, text x1.3',
+        'reading, folder away, 1280 x 720, text x1.3',
+        if (language.languageCode != 'en') ...<String>{
+          'reading, 1264 x 681, text x1.3',
+          'reading, folder away, 1366 x 768, text x1.3',
+        },
+        if (language.languageCode == 'fr') ...<String>{
+          'reading, folder away, 1264 x 681, text x1.0',
+          'reading, folder away, 1280 x 720, text x1.0',
         },
       });
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));

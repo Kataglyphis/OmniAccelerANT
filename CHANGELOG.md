@@ -9,8 +9,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - The text field stands above the footer in every language and text size, also under a notice. In French the footer of a
   window 1280 pixels wide has two lines, and half of the field was below it until you scrolled. A low window still scrolls while
-  the app reads your files.
-- A notice that comes while you type leaves the field its focus.
+  the app reads your files if the text is larger, or in French if a folder is away as well.
+- The card about the reading has its buttons beside its words, so the conversation has more room.
+- A notice that comes while you type leaves the field its focus. In a low window a long one scrolls above the field.
+- In a low window the agent's question no longer runs into the text field.
 
 ### 2026-12-30 — a microphone in the text field, instead of *Dictation*
 

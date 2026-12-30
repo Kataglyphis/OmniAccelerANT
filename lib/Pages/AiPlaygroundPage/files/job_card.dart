@@ -38,27 +38,31 @@ class JobCard extends StatelessWidget {
           LinearProgressIndicator(value: _share(job)),
           if (_note(l10n, job) case final String note)
             Text(note, style: Theme.of(context).textTheme.bodySmall),
-          _buttons(l10n, job),
         ],
+        _buttons(l10n, job),
       );
     }
     final int unread = reader.sources.toRead;
     if (reader.stopped) {
-      return _card(context, l10n.filesStopped(unread), <Widget>[
+      return _card(
+        context,
+        l10n.filesStopped(unread),
+        const <Widget>[],
         _goOn(l10n.filesReadOn),
-      ]);
+      );
     }
     return reader.triesAgain
-        ? _card(context, l10n.filesTooNew(unread), const <Widget>[])
-        : _card(context, l10n.filesLeftAlone(unread), <Widget>[
+        ? _card(context, l10n.filesTooNew(unread), const <Widget>[], null)
+        : _card(
+            context,
+            l10n.filesLeftAlone(unread),
+            const <Widget>[],
             _goOn(l10n.filesTryAgain),
-          ]);
+          );
   }
 
-  Widget _goOn(String words) => Align(
-    alignment: Alignment.centerLeft,
-    child: FilledButton(onPressed: reader.goOn, child: Text(words)),
-  );
+  Widget _goOn(String words) =>
+      FilledButton(onPressed: reader.goOn, child: Text(words));
 
   static bool _over(KnowledgeJob job) => switch (job.state) {
     KnowledgeJobState.running ||
@@ -67,20 +71,46 @@ class JobCard extends StatelessWidget {
     _ => true,
   };
 
-  static Widget _card(BuildContext context, String words, List<Widget> below) =>
-      Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
+  /// From this width on, for text of the usual size, the buttons stand beside the words: a lower card leaves the
+  /// conversation below it more of the window.
+  static const double _wide = 600;
+
+  static Widget _card(
+    BuildContext context,
+    String words,
+    List<Widget> below,
+    Widget? buttons,
+  ) => Card(
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (BuildContext context, BoxConstraints room) {
+          final bool wide =
+              room.maxWidth >= MediaQuery.textScalerOf(context).scale(_wide);
+          final Widget told = Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: MainAxisSize.min,
             spacing: 12,
             children: <Widget>[
               Text(words, style: Theme.of(context).textTheme.titleSmall),
               ...below,
+              if (!wide && buttons != null)
+                Align(alignment: Alignment.centerLeft, child: buttons),
             ],
-          ),
-        ),
-      );
+          );
+          return wide
+              ? Row(
+                  spacing: 24,
+                  children: <Widget>[
+                    Expanded(child: told),
+                    ?buttons,
+                  ],
+                )
+              : told;
+        },
+      ),
+    ),
+  );
 
   String _words(AppLocalizations l10n, KnowledgeJob job) {
     final int done = job.handled;

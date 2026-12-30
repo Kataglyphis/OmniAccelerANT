@@ -175,6 +175,11 @@ what the owner's goal still lacks.
   - A file whose name is not UTF-8 is in no count, and nobody is told. OxidANT counts it as `bad_names`; `KnowledgeJob` has no
     field for it.
   - A folder that is back is read on after up to a minute, OxidANT's pause for a share. The page does not say so.
+- [ ] **Two cards above the conversation still push the text field down** (S, ★). In French the field of a window of 1264 x 681
+  pixels is cut while the app reads and a folder is away. In larger text that also happens in German and English. Done when
+  the list in `test/assistant_in_view_test.dart` is empty.
+- [ ] **Nothing shows that the Assistant's page goes on below the card** (S, ★★). *New conversation* and *Model and settings*
+  stand there, and the card reaches down to the footer. Done when both are in view in the window that the app opens with.
 - [b] **FILES-1: your own files in the browser** (L, ★★). The same page asks a server at home, through a second `KnowledgeClient`. A
   phone gets it that way too. Left as well: whether ObservANT's own page ever shows it. Blocked on that server.
 - [ ] **The blog posts' files still travel in the app** (S, ★). No page of the app reads them, but every package carries
