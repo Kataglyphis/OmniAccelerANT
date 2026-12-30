@@ -23,7 +23,7 @@ answer; until then the field is shut and says why. After the first message the m
 ## The microphone
 
 On Linux the text field of every mode has a microphone. Press it, speak and press it again: the words stand in the field.
-You can change them. Nothing is sent by itself.
+You can change them. Nothing is sent by itself. After five minutes the microphone stops on its own.
 
 - The first press offers to download the speech model once, 293 MB of OxidANT's
   [`speech.lock`](https://github.com/Kataglyphis/OxidANT/blob/develop/resources/models/speech.lock). The voice never leaves the

@@ -51,6 +51,9 @@ class Dictation extends ChangeNotifier {
     _exit = AppLifecycleListener(onExitRequested: _discard);
   }
 
+  /// So long a microphone listens; one that somebody forgot must not go on for hours.
+  static const Duration longest = Duration(minutes: 5);
+
   final ChatDraft draft;
   final SpeechEngine engine;
 
@@ -75,6 +78,7 @@ class Dictation extends ChangeNotifier {
   late final AppLifecycleListener _exit;
   SpeechClipRecorder? _recorder;
   StreamSubscription<TextModelEvent>? _download;
+  Timer? _limit;
 
   /// The clip the core reads now.
   String? _clip;
@@ -212,6 +216,8 @@ class Dictation extends ChangeNotifier {
     if (_disposed) return;
     _state = next;
     detail = why;
+    _limit?.cancel();
+    _limit = next == DictationState.listening ? Timer(longest, finish) : null;
     notifyListeners();
   }
 
@@ -234,6 +240,7 @@ class Dictation extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _exit.dispose();
+    _limit?.cancel();
     draft.text.removeListener(_typed);
     if (_state == DictationState.modelComing) engine.stopDownload();
     unawaited(_download?.cancel());

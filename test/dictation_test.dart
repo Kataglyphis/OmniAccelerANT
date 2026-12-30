@@ -64,6 +64,26 @@ void main() {
     ]);
   });
 
+  testWidgets('a microphone that somebody forgot ends by itself', (
+    tester,
+  ) async {
+    await dictation.press();
+    await tester.pump(const Duration(minutes: 4, seconds: 59));
+    expect(dictation.state, DictationState.listening);
+    await tester.pump(const Duration(seconds: 2));
+    expect(dictation.state, DictationState.idle);
+    expect(draft.text.text, 'Wann endet mein Vertrag?');
+
+    // The next one has its whole time, though the one before it ended early.
+    await dictation.press();
+    await tester.pump(const Duration(minutes: 4));
+    await dictation.press();
+    await dictation.press();
+    await tester.pump(const Duration(minutes: 4));
+    expect(dictation.state, DictationState.listening);
+    close();
+  });
+
   test('a silent clip says so and leaves the field alone', () async {
     speech.words = '  ';
     draft.text.text = 'typed';
