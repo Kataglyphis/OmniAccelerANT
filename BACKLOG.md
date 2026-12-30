@@ -156,10 +156,19 @@ what the owner's goal still lacks.
 
 ## Open — navigation (owner, 2026-12-28)
 
-- [ ] **Your own files as a mode of the Assistant** (L, ★★★). The switch then has three modes: Chat, Agent and *Dateien*
-  (*Files*, *Fichiers*). Dictation is no mode any more, but a microphone in the text field. The user names a folder, the app
-  reads it and answers from it. Blocked on OxidANT's row *Your own files in the app*. Done when the app names a folder, an
-  answer shows its file, and a spoken question lands in the text field.
+- [ ] **Dictation is a microphone in the text field** (M, ★★★). *Files* is a mode since 2026-12-30: the app reads a folder, and
+  an answer shows its file ([own-files.md](docs/source/own-files.md)). Left: the switch has three modes, Chat, Agent and *Files*,
+  and dictation is no mode any more. Done when a spoken question lands in the text field of each.
+- [ ] **FILES-2: what the first trial of *Files* left** (M, ★★). On Linux x64 with eleven made-up files, Qwen3-0.6B got nine of ten questions
+  right (2026-12-30). Done when each of these is settled:
+  - Windows ran none of it yet: neither the integration test nor the app by hand. After that the matrix says `yes` there.
+  - The search by meaning ran only against a scripted server, not against Ollama.
+  - An index that cannot be opened has no way to start anew. OxidANT's bridge needs a call for it.
+  - Folders can be left out only before the first reading. Later it takes removing the folder and adding it again.
+  - A question right after an unrelated one also searches for the words of the last one. That cost one of ten answers.
+  - The question's field says *Message*; ANThology's `ChatInput` takes no text of its own.
+- [b] **FILES-1: your own files in the browser** (L, ★★). The same page asks a server at home, through a second `KnowledgeClient`. A
+  phone gets it that way too. Left as well: whether ObservANT's own page ever shows it. Blocked on that server.
 - [ ] **The blog posts' files still travel in the app** (S, ★). No page of the app reads them, but every package carries
   about 2.5 MB: ANThology's `pubspec.yaml` declares `assets/documents/blog/`, `assets/images/aiBlog/` and the posts' three
   title pictures in `assets/images/` for each app that depends on it, and the website reads them there. Done when the
@@ -170,7 +179,7 @@ what the owner's goal still lacks.
 
 ## Open — target parity (owner plan 2026-11-30)
 
-Goal: the same feature IDs (camera C1-C10, agentic LLM A1-A8, frontend F1-F8) on every target, each proven by a
+Goal: the same feature IDs (camera C1-C10, agentic LLM A1-A9, frontend F1-F8) on every target, each proven by a
 test or an approved n/a. Milestones: M0 green and honest, M1 CPU parity and a release, M2 EP choice and GPU receipts
 (the gate for v2.3), M3 agentic v1, M4 agentic on the web, M5 the rest of CV and frontend, M6 Hailo and the extra
 accelerators. The owner's decisions of 2026-11-30, which override older wording in the rows below:

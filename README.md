@@ -25,9 +25,8 @@
 
 [![The OmniAccelerANT web app in the browser, with boxes around the cats in a photo](https://raw.githubusercontent.com/Kataglyphis/OmniAccelerANT/develop/images/web-app.png)](https://kataglyphisinferenceengine.jonasheinle.de/app/)
 
-A Flutter/Dart app on a Rust/C++ inference core with GStreamer camera pipelines, for Windows,
-Linux, Android and the web. It is an end-to-end reference for inference on desktop, web
-and embedded devices. ObservANT is the same stack as an installable camera that spots cats.
+A Flutter/Dart app on a Rust/C++ inference core with GStreamer camera pipelines, for Windows, Linux, Android and the web. It is an
+end-to-end reference for inference on desktop, web and embedded devices. ObservANT is the same stack as an installable camera that spots cats.
 
 ## Highlights
 
@@ -49,7 +48,7 @@ Feature by feature: the [support matrix](https://github.com/Kataglyphis/OmniAcce
 - **ObservANT, installable**: a `.deb`, AppImage, flatpak, MSI or small-board bundle that streams a camera to a browser and spots cats.
 - **GStreamer WebRTC livestreaming** with ready pipelines for USB and Raspberry Pi cameras, and native GTK integration on Linux.
 - **ESP32-S3-EYE on-device cat detection**, its USB protocol in Rust, shown on the app's Devices page.
-- **The Assistant:** chat with any OpenAI-compatible endpoint or the chain GenAI. The hosted browser app runs DEIM and Qwen3 on the visitor's device.
+- **The Assistant:** chat with an endpoint or a model on the device. On Linux and Windows it also answers from your own files.
 - **flutter_rust_bridge** between the Dart UI and the Rust core; device sessions survive language, theme and layout changes.
 - **Containerized builds** in [ANTfrastructure](https://github.com/Kataglyphis/ANTfrastructure)'s images: a local run invokes the script CI invokes.
 
@@ -87,6 +86,7 @@ ObservANT? A release's package installs it:
 | Benchmarks, and how CI tracks them | [camera-performance.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/camera-performance.md) |
 | The SpacemiT K3's two benchmarks, with data | [k3-benchmarks.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/k3-benchmarks.md) |
 | Language models: an endpoint, or on the device | [ai-playground.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ai-playground.md) |
+| Asking your own files | [own-files.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/own-files.md) |
 | The browser app: local inference, hosting, tests | [browser-port.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/browser-port.md) |
 | ESP32-S3 companion and camera firmware | [esp32.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/esp32.md) |
 | What each test proves, and the known gaps | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |

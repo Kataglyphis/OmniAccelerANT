@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-30 — the Assistant answers from your own files
+
+- *Files* is a new mode of the Assistant on Linux and Windows. You choose a folder, the app counts what is in it, and after your
+  yes it reads the documents. Then you ask. The files that fit come first, the answer after them, and each number in the
+  answer leads to its file ([own-files.md](docs/source/own-files.md)).
+- Everything stays on this computer. A model on another one is refused, and the page offers one to download.
+- The reading can be paused or ended. It goes on after a restart of the app, and closing the window loses nothing.
+
 ## 2.6.0+10 — 2026-12-30
 
 ### 2026-12-30 — the GPU packages of this version were not checked on a card

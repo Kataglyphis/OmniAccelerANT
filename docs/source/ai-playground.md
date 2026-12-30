@@ -6,14 +6,15 @@ and shows how fast it answers. It is LAI-F1 and LAI-F2 of
 built from [ANThology's chat widgets](https://github.com/Kataglyphis/ANThology/blob/develop/docs/chat-widgets.md)
 and [OxidANT's text bridge](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md).
 
-## Chat, agent and dictation
+## Chat, agent, files and dictation
 
-`ai_page_frame.dart` gives three modes the same column, heading and switch. The switch shows only what the build runs.
+`ai_page_frame.dart` gives the modes the same column, heading and switch. The switch shows only what the build runs.
 
 | Mode | Route | Where |
 | --- | --- | --- |
 | Chat | `/aiPlayground` | everywhere but on the page ObservANT serves |
 | Agent | `/aiPlayground` | Linux, Windows, the web ([below](#agent-mode)) |
+| Files | `/aiPlayground` | Linux, Windows ([own-files.md](own-files.md)) |
 | Dictation | `/speechToText` | Linux |
 
 An empty conversation says what to do first. It offers the model to download, with its size and what it is good for.
@@ -22,7 +23,7 @@ answer; until then the field is shut and says why. After the first message the m
 
 ## Where the answers come from
 
-One choice counts for Chat and Agent (`answer_source.dart`). A model that is merely there does not take its place.
+One choice counts for Chat, Agent and Files (`answer_source.dart`); Files takes only a model on this computer. A model that is merely there does not take its place.
 Without a saved choice it is the model on this device where one runs. Elsewhere it is a server. None is preset.
 
 | Source | Platforms | How |

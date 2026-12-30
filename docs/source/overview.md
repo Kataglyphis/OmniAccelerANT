@@ -23,6 +23,7 @@ OmniAccelerANT is a Flutter frontend over native Rust/C++ inference and GStreame
 | Camera | Settings | `/cameraSettings` | the web build and the page ObservANT serves, not the public site |
 | Assistant | Chat | `/aiPlayground` | everywhere but on the page ObservANT serves |
 | Assistant | Agent | `/aiPlayground` | Linux, Windows, the web ([agent mode](ai-playground.md#agent-mode)) |
+| Assistant | Files | `/aiPlayground` | Linux, Windows ([your own files](own-files.md)) |
 | Assistant | Dictation | `/speechToText` | Linux |
 | Devices | | `/device` | Linux, Windows, the web build and the public site |
 | Profiling | | `/profiling` | debug and profile builds, but not on the page ObservANT serves |
