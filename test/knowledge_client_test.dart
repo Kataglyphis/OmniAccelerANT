@@ -10,7 +10,8 @@ import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_client.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
-import 'package:omni_accelerant/src/knowledge/knowledge_host_io.dart';
+import 'package:omni_accelerant/src/knowledge/knowledge_host_stub.dart'
+    if (dart.library.io) 'package:omni_accelerant/src/knowledge/knowledge_host_io.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_memory.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
