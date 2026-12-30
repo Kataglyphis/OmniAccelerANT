@@ -30,8 +30,8 @@ android {
         applicationId = "org.kataglyphis.omniaccelerant"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
-        // my native_code_plugin requires minSdkVersion 26.
-        minSdk = 26
+        // Android 14: the image builds ONNX Runtime and GenAI for API 34, and Android 12 and older lack its backtrace().
+        minSdk = 34
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName

@@ -37,6 +37,7 @@ Each of these holds the Android build together. Change one only with a green And
 | Never lower Kotlin for CodeQL's Java scan | The app no longer builds. The scan leaves Java out instead |
 | `android.newDsl=false` stays | Flutter's Gradle plugin needs the old types |
 | Keep the patches in `rust_builder/cargokit/gradle/plugin.gradle` | Android API 37 breaks upstream's version, and Gradle deprecates its `project.buildDir` |
+| `minSdk` is 34, Android 14, the level the image builds ONNX Runtime and GenAI for (`ANDROID_API_LEVEL`) | The app installs on Android 12 and older, which cannot load ONNX Runtime: they have no `backtrace()` |
 | The app clears Flutter's ABI list for `kataglyphisAbi` | The APK ships extra slices without the native plugin |
 
 ### Android SDK components pinned to the image

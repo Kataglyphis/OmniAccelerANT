@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-30 — the Android app needs Android 14
+
+- The app installs on Android 14 and newer. An older phone keeps the version it has and gets no newer one.
+- The library in the app that finds things in a picture is built for Android 14. Android 12 and older cannot load it, as it
+  needs a function that they lack. The app installed from Android 8 on and did not say so.
+
 ### 2026-12-30 — the licence list names the source of what ships
 
 - The list named the source of ONNX Runtime 1.32.0 and of a later GenAI commit. The packages hold 1.31.1 and 0.19.0, and the

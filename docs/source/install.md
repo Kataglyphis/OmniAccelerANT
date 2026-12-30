@@ -24,6 +24,7 @@ sha256sum --ignore-missing -c SHA256SUMS
 | Windows (x64, arm64) | `omni-accelerant-<version>-windows-x64.msi`, `-windows-arm64.msi` | `C:\Program Files\OmniAccelerANT`, per machine |
 | Windows 10 1809+ (x64, arm64) | `omni-accelerant-<version>-windows-x64.msix` + `-testcert.cer` | the Windows app store folder |
 | Windows, portable | `omni-accelerant-<version>-windows-x64.zip`, `-windows-arm64.zip` | where you unpack it |
+| Android 14 or newer (arm64) | `omni-accelerant-<version>-android-arm64-v8a.apk` | the phone's apps; it asks whether you allow the file |
 
 Every package carries its whole runtime: GStreamer, ONNX Runtime, ONNX Runtime GenAI and the detection model.
 Nothing else needs installing; the `.deb` pulls only GTK 3 and the GL libraries through apt.

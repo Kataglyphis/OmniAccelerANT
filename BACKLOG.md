@@ -402,6 +402,9 @@ Owned elsewhere:
 
 ## Open — packaging
 
+- [ ] **The APK's lowest Android follows its libraries** (S, ★★). `minSdk` is 34 by hand since 2026-12-30, as the image builds
+  ONNX Runtime for that level. An image with a newer level would again ship an app that installs where its library cannot
+  load. Done when `check-apk-abi.sh` reads the level in each library's `.note.android.ident` and fails above `minSdk`.
 - [ ] **Three more addresses in the licence list that follow no package** (S, ★★). Found on 2026-12-30 in the packages of 2.5.1.
   - Ubuntu's glibc is 2.43-2ubuntu2.8 in the CPU packages and 2.43-2ubuntu2.9 in the NVIDIA and AMD ones, whose images are
     younger. The list names 2.9 for all.
