@@ -34,6 +34,7 @@ import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:omni_accelerant/src/rust/frb_generated.dart';
 
 import 'support/no_agent_acts.dart';
+import 'support/scrolled_page.dart';
 
 const TextModelEntry _smol = TextModelEntry(
   name: 'smollm2',
@@ -275,8 +276,8 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: AiPlaygroundView(
+          body: scrolledPage(
+            AiPlaygroundView(
               controller: controller,
               models: store,
               agent: agentMode,

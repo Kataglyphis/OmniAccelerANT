@@ -21,6 +21,8 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
+import 'support/scrolled_page.dart';
+
 const String _planted = 'planted-never-on-disk';
 
 const PlaygroundSettings _custom = PlaygroundSettings(
@@ -205,9 +207,7 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: AiPlaygroundView(controller: playground),
-          ),
+          body: scrolledPage(AiPlaygroundView(controller: playground)),
         ),
       ),
     );
@@ -302,9 +302,7 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: AiPlaygroundView(controller: playground),
-          ),
+          body: scrolledPage(AiPlaygroundView(controller: playground)),
         ),
       ),
     );

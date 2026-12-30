@@ -26,6 +26,8 @@ import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
+import 'support/scrolled_page.dart';
+
 /// Records every call in order; a test feeds the loop's events.
 class _FakeBridge implements AgentBridge {
   final List<String> log = <String>[];
@@ -161,7 +163,7 @@ Widget _app(Widget child, {Locale? locale}) => MaterialApp(
     AnthologyLocalizations.delegate,
   ],
   supportedLocales: AppLocalizations.supportedLocales,
-  home: Scaffold(body: SingleChildScrollView(child: child)),
+  home: Scaffold(body: scrolledPage(child)),
 );
 
 AgentEventItem _item(
@@ -649,8 +651,8 @@ void main() {
           ],
           supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
-            body: SingleChildScrollView(
-              child: AgentPanel(
+            body: scrolledPage(
+              AgentPanel(
                 controller: agent,
                 settings: settings,
                 source: answerSource(settings),
@@ -1043,6 +1045,8 @@ void main() {
     await tester.tap(find.text('Is the camera running?'));
     await tester.pump();
     expect((agent.running, agent.question), (true, 'Is the camera running?'));
+    // It stands below the card, which fills a window this low.
+    await tester.ensureVisible(find.text('New conversation'));
     await tester.tap(find.text('New conversation'));
     await tester.pump();
     expect((agent.running, agent.session), (false, null));

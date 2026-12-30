@@ -33,6 +33,8 @@ import 'package:omni_accelerant/src/rust/frb_generated.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 
+import 'support/scrolled_page.dart';
+
 const TextEvent _done = TextEvent(
   toolCalls: <TextToolCall>[],
   kind: TextEventKind.done,
@@ -212,9 +214,7 @@ Future<void> _openSettings(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
-    _localized(
-      SingleChildScrollView(child: AiPlaygroundView(controller: controller)),
-    ),
+    _localized(scrolledPage(AiPlaygroundView(controller: controller))),
   );
   await tester.tap(find.text('Model and settings'));
   await tester.pumpAndSettle();
@@ -405,9 +405,7 @@ void main() {
         ],
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: SingleChildScrollView(
-            child: AiPlaygroundView(controller: playground),
-          ),
+          body: scrolledPage(AiPlaygroundView(controller: playground)),
         ),
       ),
     );

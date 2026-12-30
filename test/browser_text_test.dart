@@ -25,6 +25,7 @@ import 'package:omni_accelerant/src/rust/api/agent.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 import 'support/no_agent_acts.dart';
+import 'support/scrolled_page.dart';
 
 /// The worker's planText answer: 141 MB on JSPI's WebGPU, or on the CPU build.
 Map<String, Object?> _reply({
@@ -190,7 +191,7 @@ Widget _localized(Widget child) => MaterialApp(
     AnthologyLocalizations.delegate,
   ],
   supportedLocales: AppLocalizations.supportedLocales,
-  home: Scaffold(body: SingleChildScrollView(child: child)),
+  home: Scaffold(body: scrolledPage(child)),
 );
 
 Future<(AiPlaygroundController, _FakeEngine)> _open(
