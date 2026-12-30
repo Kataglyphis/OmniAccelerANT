@@ -8,8 +8,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 ### 2026-12-30 — the text field of the Assistant stays in view
 
 - The text field stands above the footer in every language and text size, also under a notice. In French the footer of a
-  window 1280 pixels wide has two lines, and half of the field was below it until you scrolled. Only a very low window still
-  scrolls.
+  window 1280 pixels wide has two lines, and half of the field was below it until you scrolled. A low window still scrolls while
+  the app reads your files.
 - A notice that comes while you type leaves the field its focus.
 
 ### 2026-12-30 — a microphone in the text field, instead of *Dictation*
