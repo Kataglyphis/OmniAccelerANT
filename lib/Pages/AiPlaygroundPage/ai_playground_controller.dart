@@ -11,12 +11,21 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/src/profiling/profiling_recorder.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
+/// What the model thought; a Qwen3 told not to think sends an empty block of white space.
+String _thought(TextEvent done) {
+  final String thinking = done.thinking ?? '';
+  return thinking.trim().isEmpty ? '' : thinking;
+}
+
 /// The figures a `done` event carries, as the chat widgets show them.
 ChatFigures figuresOf(TextEvent done) => ChatFigures(
   completionTokens: done.completionTokens ?? 0,
   timeToFirstTokenMs: done.timeToFirstTokenMs ?? 0,
   decodeTokensPerSecond: done.decodeTokensPerSecond ?? 0,
-  thinkingChars: done.thinkingChars ?? 0,
+  // A count without its text is still a count.
+  thinkingChars: done.thinking != null && _thought(done).isEmpty
+      ? 0
+      : done.thinkingChars ?? 0,
   finish: switch (done.finishReason) {
     TextFinishReason.length => ChatFinish.length,
     TextFinishReason.cancelled => ChatFinish.cancelled,
@@ -206,7 +215,7 @@ class AiPlaygroundController extends ChangeNotifier {
         _messages.last = last.copyWith(
           streaming: false,
           figures: figures,
-          thinking: event.thinking ?? '',
+          thinking: _thought(event),
         );
       case TextEventKind.failed:
         failure = event.failure;

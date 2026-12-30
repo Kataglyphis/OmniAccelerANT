@@ -791,7 +791,7 @@ void main() {
       await tester.tap(find.text('What is the capital of France?'));
       await tester.pump();
       expect(engine.asked.single.temperature, 0.7);
-      expect(engine.question, 'What is the capital of France? /no_think');
+      expect(engine.question, '/no_think What is the capital of France?');
       engine.running!.add(
         textEventOf(<String, Object?>{'done': false, 'text': 'The capital'})!,
       );

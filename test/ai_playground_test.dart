@@ -451,7 +451,7 @@ void main() {
             kind: PlaygroundSourceKind.local,
             modelDir: '/m/qwen3_0_6b-cpu',
           ),
-          'Und von Italien? /no_think',
+          '/no_think Und von Italien?',
         ),
         (
           'SmolLM2, which knows no such switch, gets the bare question',
@@ -691,6 +691,28 @@ void main() {
       },
     );
   }
+
+  testWidgets('an empty thought shows no thinking to open', (tester) async {
+    final client = _FakeClient();
+    final playground = AiPlaygroundController(client: client);
+    await tester.pumpWidget(_page(playground));
+    playground.send('hi');
+    client.answer(
+      <String>['Paris.'],
+      const TextEvent(
+        toolCalls: <TextToolCall>[],
+        kind: TextEventKind.done,
+        finishReason: TextFinishReason.stop,
+        completionTokens: 3,
+        thinkingChars: 17,
+        thinking: '\n\n',
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('3 tokens'), findsOneWidget);
+    expect(find.text("The model's thinking"), findsNothing);
+    expect(find.textContaining('17'), findsNothing);
+  });
 
   testWidgets(
     'the reasoning of a thinking model is one tap away, under its answer',

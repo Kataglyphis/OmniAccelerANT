@@ -272,6 +272,10 @@ Owned elsewhere:
   with no camera. Two system prompts that demand a tool did not change that; one of 18 questions then reached a tool. Left: OxidANT's
   loop forces a tool call in the first step (llguidance can), or the page says that nothing was looked up. Done when both sample
   questions reach their tool in all three languages, in a test with the real model.
+- [ ] **TP-W6.14: a small model that answers well in German** (M, ★★). Qwen3-0.6B is the recommended one. It answers in German,
+  but often wrongly: "Der Himmel ist blau, weil die Sonne in der Sonne blinkt" (2026-12-30). "Wie koche ich Reis?" ran into the
+  limit of 256 tokens. Left: compare the next larger models that run on the CPU, and the limit. Done when twelve everyday
+  questions in German get a right and whole answer.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.

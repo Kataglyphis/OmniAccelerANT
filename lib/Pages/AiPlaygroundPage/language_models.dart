@@ -39,9 +39,9 @@ List<T> offeredModels<T>(Iterable<T> models, String Function(T model) name) =>
     ];
 
 /// [text] as the last question to [model]. Qwen3 thinks before it answers, which took half a minute and most of the
-/// answer's tokens; its own switch turns that off, as OxidANT's agent loop does.
+/// answer's tokens. Its own switch turns that off: in front it held for 12 of 12 questions, behind them for 11.
 String questionFor(String model, String text) =>
-    LanguageModel.of(model) == LanguageModel.qwen ? '$text /no_think' : text;
+    LanguageModel.of(model) == LanguageModel.qwen ? '/no_think $text' : text;
 
 /// Whether the model [name] is the one to take first.
 bool modelRecommended(String name) =>

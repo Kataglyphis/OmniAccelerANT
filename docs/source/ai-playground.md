@@ -83,7 +83,7 @@ leaves a server's answer running.
   already. A visitor who only looks at the page does not pay for it.
 - An error is shown in the server's own words, small under the sentence of its kind.
 - Qwen3 on the device answers the chat without thinking first. Its thinking took most of the answer's 256 tokens. The app
-  adds the model's own switch `/no_think` to the question. A server's model thinks as its owner set it.
+  puts the model's own switch `/no_think` in front of the question. A server's model thinks as its owner set it.
 - Thinking is not the answer. It stands one tap away under it. When a server's chat template opens the `<think>` block
   in the prompt, a stream has shown the text before a lone `</think>` and cannot take it back. The answer follows it.
 - A reply without a word is a failure, not an empty bubble. Its message says whether the model spent its budget
