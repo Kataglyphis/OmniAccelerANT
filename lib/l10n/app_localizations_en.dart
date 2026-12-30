@@ -1838,6 +1838,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove the tick from what the app should not read.';
 
   @override
+  String get filesDoNotRead => 'Do not read';
+
+  @override
   String get filesRead => 'Read now';
 
   @override
@@ -2102,6 +2105,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get filesWordsOnly =>
       'The search by meaning does not answer just now, so the app looked for your words only.';
+
+  @override
+  String get filesModelNext =>
+      'Your files are ready. To answer, the app still needs a language model.';
 
   @override
   String get filesModelElsewhere =>

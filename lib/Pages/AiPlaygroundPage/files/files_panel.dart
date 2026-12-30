@@ -102,7 +102,7 @@ class _FilesPanelState extends State<FilesPanel> {
                   reader: _reader,
                   source: source,
                 ),
-            JobCard(reader: _reader),
+            if (JobCard.tells(_reader)) JobCard(reader: _reader),
             if (_reader.canAsk) ..._conversation(l10n),
             if (_reader.offer != null || _reader.meaningOn) _meaning(l10n),
             _folders(l10n),
@@ -209,12 +209,15 @@ class _FilesPanelState extends State<FilesPanel> {
   List<Widget> _conversation(AppLocalizations l10n) {
     final bool elsewhere = widget.closed == null && _chat.elsewhere;
     final bool asked = _chat.answers.isNotEmpty;
-    final Widget? missing = elsewhere
+    final Widget? models = elsewhere ? widget.modelsHere : widget.modelMissing;
+    final Widget? missing = elsewhere || models != null
         ? StageStart(
-            lines: <String>[l10n.filesModelElsewhere],
-            children: <Widget>[?widget.modelsHere],
+            lines: <String>[
+              elsewhere ? l10n.filesModelElsewhere : l10n.filesModelNext,
+            ],
+            children: <Widget>[?models],
           )
-        : widget.modelMissing;
+        : null;
     return <Widget>[
       if (asked && missing != null)
         Card(

@@ -5,17 +5,27 @@ import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 
-/// How far the reading is, with its pause and its end; empty while there is nothing to tell.
+/// How far the reading is, with its pause and its end.
 class JobCard extends StatelessWidget {
   const JobCard({super.key, required this.reader});
 
   final KnowledgeController reader;
 
+  /// Whether there is anything to tell; the page leaves the card out otherwise.
+  static bool tells(KnowledgeController reader) =>
+      _runs(reader) ||
+      reader.sources.toRead > 0 && (reader.stopped || reader.leftAlone > 0);
+
+  static bool _runs(KnowledgeController reader) => switch (reader.job) {
+    final KnowledgeJob job => reader.working && !_over(job),
+    null => false,
+  };
+
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    final KnowledgeJob? job = reader.job;
-    if (reader.working && job != null && !_over(job)) {
+    if (_runs(reader)) {
+      final KnowledgeJob job = reader.job!;
       final int? left = job.secondsLeft;
       return _card(
         context,
@@ -33,13 +43,11 @@ class JobCard extends StatelessWidget {
       );
     }
     final int unread = reader.sources.toRead;
-    if (unread == 0) return const SizedBox.shrink();
     if (reader.stopped) {
       return _card(context, l10n.filesStopped(unread), <Widget>[
         _goOn(l10n.filesReadOn),
       ]);
     }
-    if (reader.leftAlone == 0) return const SizedBox.shrink();
     return reader.triesAgain
         ? _card(context, l10n.filesTooNew(unread), const <Widget>[])
         : _card(context, l10n.filesLeftAlone(unread), <Widget>[

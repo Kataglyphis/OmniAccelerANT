@@ -34,7 +34,8 @@ class SourceTile extends StatefulWidget {
 
 class _SourceTileState extends State<SourceTile> {
   /// About three lines on a phone; the rest comes on request.
-  static const int _short = 160;
+  static const int _short = 120;
+  static final RegExp _gaps = RegExp(r'\s+');
 
   late bool _whole = widget.marked;
 
@@ -73,7 +74,8 @@ class _SourceTileState extends State<SourceTile> {
               _FileLine(file: place.file, number: widget.number),
               _FileFacts(file: place.file, page: place.page, also: place.also),
               Text(
-                place.excerpt,
+                // A letterhead's empty lines would fill the short form.
+                _whole ? place.excerpt : place.excerpt.replaceAll(_gaps, ' '),
                 maxLines: _whole ? null : 3,
                 overflow: _whole ? null : TextOverflow.ellipsis,
               ),

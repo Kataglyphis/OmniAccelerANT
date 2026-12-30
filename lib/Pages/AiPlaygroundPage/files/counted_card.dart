@@ -2,7 +2,6 @@ import 'package:anthology/Widgets/Scroll/details_tile.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
-import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/folder_dialogs.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
@@ -196,9 +195,10 @@ class _CountedCardState extends State<CountedCard> {
           onPressed: _read,
           child: Text(l10n.filesRead),
         ),
+      // Nothing was read yet, so nothing is lost and nobody has to be asked.
       TextButton(
-        onPressed: () => removeFolder(context, widget.reader, _source),
-        child: Text(l10n.filesRemove),
+        onPressed: () => widget.reader.remove(_source.id),
+        child: Text(readable ? l10n.filesDoNotRead : l10n.filesRemove),
       ),
       if (readable) Text(l10n.filesReadsNothingYet),
     ],

@@ -2947,6 +2947,12 @@ abstract class AppLocalizations {
   /// **'Remove the tick from what the app should not read.'**
   String get filesLeaveOutWhat;
 
+  /// No description provided for @filesDoNotRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not read'**
+  String get filesDoNotRead;
+
   /// No description provided for @filesRead.
   ///
   /// In en, this message translates to:
@@ -3192,6 +3198,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The search by meaning does not answer just now, so the app looked for your words only.'**
   String get filesWordsOnly;
+
+  /// No description provided for @filesModelNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Your files are ready. To answer, the app still needs a language model.'**
+  String get filesModelNext;
 
   /// No description provided for @filesModelElsewhere.
   ///

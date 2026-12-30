@@ -26,8 +26,10 @@ const TextModelEntry _qwen = TextModelEntry(
   url: 'https://example.invalid/qwen.tar.xz',
 );
 
-/// One model of this computer, downloaded already.
+/// One model for this computer.
 class _Models extends Fake implements RustLibApi {
+  bool downloaded = true;
+
   @override
   List<TextModelEntry> crateApiTextModelsTextModelCatalog() =>
       const <TextModelEntry>[_qwen];
@@ -36,7 +38,7 @@ class _Models extends Fake implements RustLibApi {
   String? crateApiTextModelsTextModelInstalled({
     required TextModelEntry entry,
     required String root,
-  }) => '/models/qwen3_0_6b-cpu';
+  }) => downloaded ? '/models/qwen3_0_6b-cpu' : null;
 }
 
 /// A folder with a hundred files read and [waiting] more to come.
@@ -48,7 +50,8 @@ FakeKnowledge _read({int waiting = 0}) => FakeKnowledge(
 final Finder _path = find.byKey(const ValueKey<String>('filesPath'));
 
 void main() {
-  setUpAll(() => RustLib.initMock(api: _Models()));
+  final _Models core = _Models();
+  setUpAll(() => RustLib.initMock(api: core));
 
   group('without a folder', () {
     testWidgets('the page says what this is, and one button starts it', (
@@ -194,6 +197,16 @@ void main() {
         'approve 1 skip [] apart []',
         'read',
       ]);
+    });
+
+    testWidgets('can be sent away again before anything is read', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, counted());
+      await page.open();
+      await page.tapText('Do not read');
+      expect(page.index.calls.last, 'remove 1');
+      expect(find.text('Ask your own files'), findsOneWidget);
     });
 
     testWidgets('says when the room is too little, or not known', (
@@ -511,12 +524,14 @@ void main() {
       final FilesPage page = await asked(tester);
       final String long = List<String>.filled(80, 'word').join(' ');
       await say(page, <KnowledgeEvent>[
-        sourcesEvent(found(places: <KnowledgePlace>[place(1, excerpt: long)])),
+        sourcesEvent(
+          found(places: <KnowledgePlace>[place(1, excerpt: 'Bank\n\n$long')]),
+        ),
         doneEvent(),
       ]);
-      expect(tester.widget<Text>(find.text(long)).maxLines, 3);
+      expect(tester.widget<Text>(find.text('Bank $long')).maxLines, 3);
       await page.tapText('Show more');
-      expect(tester.widget<Text>(find.text(long)).maxLines, isNull);
+      expect(tester.widget<Text>(find.text('Bank\n\n$long')).maxLines, isNull);
     });
 
     testWidgets('nothing that fits is said, and nothing made up', (
@@ -645,10 +660,19 @@ void main() {
     testWidgets('no model at all closes the field as in the chat', (
       tester,
     ) async {
+      final NativeModelStore models = NativeModelStore(
+        root: () async => '/models',
+        archiveBytes: const <String, int>{'ef': 400000000},
+      );
+      addTearDown(models.dispose);
+      core.downloaded = false;
+      addTearDown(() => core.downloaded = true);
       final FilesPage page = FilesPage(tester, _read());
       await page.open(
+        models: models,
         settings: const PlaygroundSettings(kind: PlaygroundSourceKind.local),
       );
+      expect(find.textContaining('Your files are ready.'), findsOneWidget);
       expect(tester.widget<TextField>(page.field).enabled, isFalse);
       expect(find.text('Download a model first'), findsOneWidget);
     });
