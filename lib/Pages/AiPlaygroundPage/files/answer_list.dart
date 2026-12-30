@@ -79,10 +79,10 @@ class _AnswerListState extends State<AnswerList> {
   void _followLink(int answer, String link) {
     // A model's own link, or one out of a file, leads nowhere: it could carry the question away.
     if (!link.startsWith(_sourceLink)) return;
+    final int? number = int.tryParse(link.substring(_sourceLink.length));
+    if (number == null) return;
     _follows = false;
-    setState(
-      () => _marked = (answer, int.parse(link.substring(_sourceLink.length))),
-    );
+    setState(() => _marked = (answer, number));
   }
 
   @override

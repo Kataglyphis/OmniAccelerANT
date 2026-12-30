@@ -309,6 +309,14 @@ void main() {
       },
     );
 
+    test('a fault is told without its words, which may hold a path', () async {
+      index = _Faulty();
+      final KnowledgeController it = reader();
+      await it.resume();
+      expect(it.failure?.kind, KnowledgeFailureKind.internal);
+      expect(it.known, isTrue);
+    });
+
     test('a failure of the reading is told, and going on clears it', () async {
       index = FakeKnowledge(
         begun: true,
@@ -500,6 +508,14 @@ void main() {
       expect(answered, AppExitResponse.exit);
     });
   });
+}
+
+class _Faulty extends FakeKnowledge {
+  _Faulty() : super(begun: true);
+
+  @override
+  Future<List<KnowledgeSource>> sources() =>
+      throw StateError('/home/me/Papers/flat.txt');
 }
 
 /// An index that another model understood.

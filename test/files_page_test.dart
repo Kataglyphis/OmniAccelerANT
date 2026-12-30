@@ -466,12 +466,23 @@ void main() {
       final FilesPage page = await asked(tester);
       await say(page, <KnowledgeEvent>[
         sourcesEvent(two),
-        pieceEvent('Look [there](https://example.invalid/?q=secret).'),
+        pieceEvent(
+          // As long as the page's own links before their number.
+          'Look [outside](https://2) or [nowhere](#source-x).',
+        ),
         doneEvent(cited: <int>[], shown: 2),
       ]);
-      await tester.tapOnText(find.textRange.ofSubstring('there'));
-      await page.settle();
-      expect(tester.takeException(), isNull);
+      for (final String link in <String>['outside', 'nowhere']) {
+        await tester.tapOnText(find.textRange.ofSubstring(link));
+        await page.settle();
+        expect(tester.takeException(), isNull, reason: link);
+      }
+      expect(
+        tester
+            .widgetList<SourceTile>(find.byType(SourceTile))
+            .where((SourceTile tile) => tile.marked),
+        isEmpty,
+      );
       expect(
         find.text(
           'The model names no source for this. Check it in the files below.',
