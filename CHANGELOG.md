@@ -29,6 +29,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
   answer leads to its file ([own-files.md](docs/source/own-files.md)).
 - Everything stays on this computer. A model on another one is refused, and the page offers one to download.
 - The reading can be paused or ended. It goes on after a restart of the app, and closing the window loses nothing.
+- A file whose name fits the question comes up as well, not only one whose text fits.
 
 ## 2.6.0+10 — 2026-12-30
 
