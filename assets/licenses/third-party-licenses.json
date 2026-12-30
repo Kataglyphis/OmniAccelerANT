@@ -8990,6 +8990,36 @@
   {
    "ecosystem": "cargo",
    "license": "MIT",
+   "name": "kataglyphis_ort",
+   "source": "path",
+   "targets": [
+    "aarch64-linux-android",
+    "aarch64-pc-windows-msvc",
+    "aarch64-unknown-linux-gnu",
+    "riscv64gc-unknown-linux-gnu",
+    "wasm32-unknown-unknown",
+    "x86_64-pc-windows-msvc",
+    "x86_64-unknown-linux-gnu"
+   ],
+   "texts": [
+    {
+     "name": "workspace/LICENSE",
+     "provenance": "this repository's LICENSE; the workspace crates declare license.workspace = MIT",
+     "sha256": "586ec400195558a35f3895d08f8e089f3de6206ab8512fe58d6e4b47fb342e7b"
+    }
+   ],
+   "used_by": [
+    "kataglyphis_observant",
+    "oxidant"
+   ],
+   "version": "3.0.0",
+   "wasm_roots": [
+    "kataglyphis_observant"
+   ]
+  },
+  {
+   "ecosystem": "cargo",
+   "license": "MIT",
    "name": "kataglyphis_probes",
    "source": "path",
    "targets": [
@@ -19820,8 +19850,8 @@
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",
   "scripts/licenses/vendor/llguidance/toktrie/Cargo.toml": "88f601492f4e74361bdcbf13947adeaf4cbb48d282abbfec39636488d2498137",
-  "third_party/OxidANT/Cargo.lock": "529614642720f778acd97ead79998815f93be86f17d7637804ac65dc7574343c",
-  "third_party/OxidANT/packaging/cargo-license-policy.json": "b0b86e6c0d3484156cdf12f9bc8eeef46bc58377f27983b53035b50eb5772923"
+  "third_party/OxidANT/Cargo.lock": "2c078aea66d7495a5d165e1aab4e4ef605746788ff3390f10a32705b9d9bdc59",
+  "third_party/OxidANT/packaging/cargo-license-policy.json": "5c1e84c497914194ff0e09ae4b70f30128b3e7800cfc6e63fc7d3c97a0bf2e36"
  },
  "schema": 1,
  "text_files": [

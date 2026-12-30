@@ -67,7 +67,7 @@ licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Mainten
 | Noto Color Emoji and Noto Sans Symbols 2 | OFL-1.1 | https://github.com/notofonts | web: `fallback-fonts/**` |
 | DEIM-D-FINE-N COCO detection model | Apache-2.0 | https://github.com/Kataglyphis/ModelANT | Data, not code: the model's own LICENSE and NOTICE ship in every package that bundles it, beside the .onnx file or in ObservANT's share folder. |
 
-## Rust crates (539)
+## Rust crates (540)
 
 | Crate | Version | License | Used by |
 | --- | --- | --- | --- |
@@ -295,6 +295,7 @@ licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Mainten
 | kataglyphis_inference | 3.0.0 | MIT | kataglyphis_observant, oxidant |
 | kataglyphis_media | 3.0.0 | MIT | kataglyphis_observant, oxidant |
 | kataglyphis_observant | 3.0.0 | MIT | kataglyphis_observant |
+| kataglyphis_ort | 3.0.0 | MIT | kataglyphis_observant, oxidant |
 | kataglyphis_probes | 3.0.0 | MIT | kataglyphis_observant, oxidant |
 | kataglyphis_speech | 3.0.0 | MIT | oxidant |
 | kataglyphis_telemetry | 3.0.0 | MIT | oxidant |
