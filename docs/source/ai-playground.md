@@ -47,7 +47,7 @@ GenAI never falls back.
 
 No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's
 `resources/models/llm.lock`, compiled into the core. Qwen3-0.6B comes first, marked as recommended. It also answers
-in German and French, and it can call tools. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
+in German and French, and it can call tools. It is often wrong, which its note says. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
 server before a download. A test compares them with the lock. The list leaves out the `-web`
 export, the same model at a larger size, unless it is there already. It downloads one on click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
 [OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).
@@ -168,12 +168,15 @@ without the data. The app adds its acts (`lib/Pages/AiPlaygroundPage/agent/agent
 | `set_observant_settings` | the web: `rotate`, `score`, `name` or `classes` to ObservANT's `/settings` |
 
 Every target has the same names; one that cannot run an act does not offer it. An act runs only after
-Approve in ANThology's `AgentRunView`; Deny sends the model the reason. ObservANT's refusal is a tool error.
+Approve in the run's list (`AgentRun`); Deny sends the model the reason. ObservANT's refusal is a tool error.
 An answered act runs once, however often its button is tapped.
 
 The run uses the chosen source, as the chat does. SmolLM2 cannot call tools. The page then says so and offers
 Qwen3-0.6B. Where no model runs on the device, it asks for another model of the server. `language_models.dart` holds
 what the app knows of each model. One it does not know is left to try. Under the question the page names who answers it.
+
+An answer without a tool call gets a note: the model did not look anything up. The note holds for every model.
+Qwen3-0.6B makes up the camera's state (TP-W6.13).
 
 The session keeps the run (`BridgeAgentSession.transcript`). The view only shows it. So the run goes on while the chat
 shows. A question still open waits for its answer.
@@ -198,7 +201,7 @@ the mocked support directory and the seed, schema and stop fields.
 
 `test/agent_mode_test.dart` maps every bridge event, runs an approved act once and before its result, never a denied
 one, refuses bad arguments, names what the chosen source lacks, and drives the panel to Approve, also after a look at the
-chat. It also checks the ObservANT act.
+chat. It also checks the ObservANT act. The note on an answer without a tool call is checked in each language.
 `test/browser_text_test.dart` covers the browser bridge and the picker. `test/text_engine_web_test.dart` covers the
 worker's agent steps in Chrome. browser-port.md § Tests runs the loop on the tiny model.
 `integration_test/agent_test.dart` runs OxidANT's loop in the built app (Linux under Xvfb, both Windows lanes in

@@ -269,11 +269,11 @@ Owned elsewhere:
   four packages pass a rehearsal, on an RTX 2080 and an RX 9070 XT. Left: the receipts of the next release; Linux AMD waits for TP-W1.11.
 - [ ] **TP-W6.13: the agent on Qwen3-0.6B looks before it answers** (M, ★★★). On 2026-12-29 it called no tool in 17 of 17 questions
   about the camera and the detections, in English, German and French, and made its answers up: "The camera is currently running"
-  with no camera. Two system prompts that demand a tool did not change that; one of 18 questions then reached a tool. Left: OxidANT's
-  loop forces a tool call in the first step (llguidance can), or the page says that nothing was looked up. Done when both sample
-  questions reach their tool in all three languages, in a test with the real model.
-- [ ] **TP-W6.14: a small model that answers well in German** (M, ★★). Qwen3-0.6B is the recommended one. It answers in German,
-  but often wrongly: "Der Himmel ist blau, weil die Sonne in der Sonne blinkt" (2026-12-30). "Wie koche ich Reis?" ran into the
+  with no camera. Two system prompts that demand a tool did not change that; one of 18 questions then reached a tool. Since
+  2026-12-30 the page says below such an answer that nothing was looked up. Left: OxidANT's loop forces a tool call in the
+  first step (llguidance can). Done when both sample questions reach their tool in all three languages, in a test with the real model.
+- [ ] **TP-W6.14: a small model that answers well in German** (M, ★★). Qwen3-0.6B is the recommended one, and its line says that it
+  is often wrong: "Der Himmel ist blau, weil die Sonne in der Sonne blinkt" (2026-12-30). "Wie koche ich Reis?" ran into the
   limit of 256 tokens. Left: compare the next larger models that run on the CPU, and the limit. Done when twelve everyday
   questions in German get a right and whole answer.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080

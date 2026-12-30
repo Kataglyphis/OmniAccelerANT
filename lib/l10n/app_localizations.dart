@@ -1661,7 +1661,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiModelQwen.
   ///
   /// In en, this message translates to:
-  /// **'Also answers in German and works for the agent, but is a larger download.'**
+  /// **'Also answers in German. Small, often wrong. Larger download.'**
   String get aiModelQwen;
 
   /// No description provided for @aiBrowserKept.
@@ -1861,6 +1861,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Here it can also change ObservANT\'s settings.'**
   String get aiAgentObservantNote;
+
+  /// No description provided for @aiAgentNothingLookedUp.
+  ///
+  /// In en, this message translates to:
+  /// **'The model did not look anything up. The answer may be made up.'**
+  String get aiAgentNothingLookedUp;
 
   /// No description provided for @stopButton.
   ///

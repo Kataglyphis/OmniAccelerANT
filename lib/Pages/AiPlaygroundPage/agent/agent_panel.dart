@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:anthology/Widgets/Chat/agent_run_view.dart';
 import 'package:anthology/Widgets/Chat/chat_panel.dart';
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Widgets/stage_start.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/agent/agent_acts.dart';
@@ -116,6 +117,50 @@ class AgentIntro extends StatelessWidget {
   }
 }
 
+/// Whether [run] is over with an answer and called no tool, so that nothing stands behind the answer.
+bool answeredUnchecked(AgentTranscript run) =>
+    !run.running &&
+    run.steps.any((step) => step.text.toString().trim().isNotEmpty) &&
+    run.steps.every((step) => step.calls.isEmpty);
+
+/// A run's steps, how it ended, and between the two the note on an answer that no tool stands behind.
+class AgentRun extends StatelessWidget {
+  const AgentRun({super.key, required this.session});
+
+  final AgentSession session;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: session.transcript,
+    builder: (context, _) {
+      final AgentTranscript run = session.transcript;
+      final AgentFailed? failure = run.failure;
+      final AgentFinish? finish = run.finish;
+      return ListView(
+        padding: const EdgeInsets.all(12),
+        children: <Widget>[
+          for (final step in run.steps)
+            AgentStepTile(
+              step: step,
+              onApprove: session.approve,
+              onDeny: session.deny,
+            ),
+          if (answeredUnchecked(run))
+            StatusNotice(
+              tone: StatusTone.neutral,
+              icon: Icons.info_outline,
+              lines: <String>[
+                AppLocalizations.of(context)!.aiAgentNothingLookedUp,
+              ],
+            ),
+          if (failure != null) AgentFailureLine(failure: failure),
+          if (finish != null) AgentFinishLine(finish: finish),
+        ],
+      );
+    },
+  );
+}
+
 /// The agent mode in the chat's frame: the question's field, and above it the run with Approve and Deny.
 class AgentPanel extends StatelessWidget {
   const AgentPanel({
@@ -187,7 +232,7 @@ class AgentPanel extends StatelessWidget {
             ],
           ),
         ),
-        Expanded(child: AgentRunView(session: session, stopInList: false)),
+        Expanded(child: AgentRun(session: session)),
       ],
     );
   }

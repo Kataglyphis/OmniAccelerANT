@@ -346,11 +346,29 @@ void main() {
     }, modelArchiveBytes.keys.toSet());
   });
 
-  for (final (language, mark, qwen, smol)
-      in const <(String, String, String, String)>[
-        ('de', 'Empfohlen', 'Qwen3-0.6B: 320 MB', 'SmolLM2-135M: 70 MB'),
-        ('en', 'Recommended', 'Qwen3-0.6B: 320 MB', 'SmolLM2-135M: 70 MB'),
-        ('fr', 'Recommandé', 'Qwen3-0.6B : 320 Mo', 'SmolLM2-135M : 70 Mo'),
+  for (final (language, mark, qwen, note, smol)
+      in const <(String, String, String, String, String)>[
+        (
+          'de',
+          'Empfohlen',
+          'Qwen3-0.6B: 320 MB',
+          'Antwortet auch auf Deutsch. Klein, irrt sich oft. Größerer Download.',
+          'SmolLM2-135M: 70 MB',
+        ),
+        (
+          'en',
+          'Recommended',
+          'Qwen3-0.6B: 320 MB',
+          'Also answers in German. Small, often wrong. Larger download.',
+          'SmolLM2-135M: 70 MB',
+        ),
+        (
+          'fr',
+          'Recommandé',
+          'Qwen3-0.6B : 320 Mo',
+          'Répond aussi en français. Petit, se trompe souvent. Téléchargement plus gros.',
+          'SmolLM2-135M : 70 Mo',
+        ),
       ]) {
     testWidgets(
       'a first start in $language recommends Qwen3 first, with its size and without a request',
@@ -372,7 +390,9 @@ void main() {
         final double top = tester.getTopLeft(marked).dy;
         final double first = tester.getTopLeft(find.text(qwen)).dy;
         expect(first, greaterThan(top));
-        expect(tester.getTopLeft(find.text(smol)).dy, greaterThan(first));
+        final double says = tester.getTopLeft(find.text(note).first).dy;
+        expect(says, greaterThan(first));
+        expect(tester.getTopLeft(find.text(smol)).dy, greaterThan(says));
         expect(api.sizeRequests, 0);
         final buttons = find.byIcon(Icons.download);
         await tester.tap(buttons.first);

@@ -980,7 +980,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiModelQwen =>
-      'Also answers in German and works for the agent, but is a larger download.';
+      'Also answers in German. Small, often wrong. Larger download.';
 
   @override
   String aiBrowserKept(String backend) {
@@ -1115,6 +1115,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get aiAgentObservantNote =>
       'Here it can also change ObservANT\'s settings.';
+
+  @override
+  String get aiAgentNothingLookedUp =>
+      'The model did not look anything up. The answer may be made up.';
 
   @override
   String get stopButton => 'Stop';

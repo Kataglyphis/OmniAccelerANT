@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-30 — an answer that the agent did not look up says so
+
+- When the agent answers without calling a tool, a note stands below the answer: the model did not look anything up, and the
+  answer may be made up. Qwen3-0.6B said that the camera is running where there was none. The note holds for every model.
+- The line about Qwen3-0.6B says that it is small and often wrong. It promised to work for the agent.
+
 ### 2026-12-29 — the Assistant recommends a model that speaks your language
 
 - Qwen3-0.6B stands first in the list of models and is marked as recommended, on Linux, Windows and in the browser, where it

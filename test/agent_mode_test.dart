@@ -6,6 +6,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:anthology/Widgets/Chat/agent_event.dart';
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:anthology/material_compatibility.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -152,7 +153,8 @@ AiPlaygroundController _served() {
   return playground;
 }
 
-Widget _app(Widget child) => MaterialApp(
+Widget _app(Widget child, {Locale? locale}) => MaterialApp(
+  locale: locale,
   builder: anthologyMaterialBuilder,
   localizationsDelegates: <LocalizationsDelegate<dynamic>>[
     AppLocalizations.delegate,
@@ -698,6 +700,131 @@ void main() {
       agent.clear();
       await tester.pump();
       expect(find.text('the start'), findsOneWidget);
+    },
+  );
+
+  const Map<String, String> unchecked = <String, String>{
+    'de': 'Das Modell hat nicht nachgesehen. Die Antwort kann erfunden sein.',
+    'en': 'The model did not look anything up. The answer may be made up.',
+    'fr': "Le modèle n'a rien vérifié. La réponse peut être inventée.",
+  };
+
+  /// Asks in [language], lets the loop send [events] and end, and gives the note back.
+  Future<Finder> asked(
+    WidgetTester tester,
+    String language,
+    List<AgentEventItem> events, {
+    PlaygroundSettings settings = const PlaygroundSettings(
+      baseUrl: 'http://e',
+      model: 'm',
+    ),
+  }) async {
+    final bridge = _FakeBridge();
+    final agent = AgentModeController(
+      actHost: _FakeHost(),
+      bridge: bridge,
+      defaults: () => _options,
+    );
+    addTearDown(agent.dispose);
+    final source = answerSource(settings);
+    await tester.pumpWidget(
+      _app(
+        AgentPanel(
+          controller: agent,
+          settings: settings,
+          source: source,
+          start: const Text('the start'),
+        ),
+        locale: Locale(language),
+      ),
+    );
+    agent.run('?', source, settings);
+    events.forEach(bridge.events.add);
+    await tester.pump();
+    await tester.pump();
+    final Finder note = find.text(unchecked[language]!);
+    expect(note, findsNothing, reason: 'the run goes on');
+    await tester.runAsync(bridge.events.close);
+    await tester.pump();
+    expect(agent.running, isFalse);
+    return note;
+  }
+
+  for (final String language in unchecked.keys) {
+    testWidgets(
+      'an answer no tool stands behind says so in $language, right below it',
+      (tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        final Finder note = await asked(tester, language, <AgentEventItem>[
+          _item(AgentEventKind.piece, text: 'Die Kamera läuft aktiv.'),
+        ]);
+        expect(note, findsOneWidget);
+        final Finder answer = find.textContaining(
+          'Die Kamera läuft aktiv.',
+          findRichText: true,
+        );
+        expect(
+          tester.getTopLeft(note).dy - tester.getBottomLeft(answer).dy,
+          inInclusiveRange(0, 40),
+        );
+        expect(find.bySemanticsLabel(unchecked[language]!), findsOneWidget);
+        expect(
+          tester
+              .widget<StatusNotice>(
+                find.ancestor(of: note, matching: find.byType(StatusNotice)),
+              )
+              .tone,
+          isNot(StatusTone.error),
+        );
+        semantics.dispose();
+      },
+    );
+
+    testWidgets('one tool call is enough for no such note in $language', (
+      tester,
+    ) async {
+      final Finder note = await asked(tester, language, <AgentEventItem>[
+        _item(AgentEventKind.piece, text: 'Ich sehe nach.'),
+        _item(
+          AgentEventKind.toolCall,
+          callId: 'r',
+          name: 'webcam_status',
+          arguments: '{}',
+        ),
+        _item(AgentEventKind.piece, text: 'Die Kamera ist aus.'),
+      ]);
+      expect(find.text('webcam_status'), findsOneWidget);
+      expect(note, findsNothing);
+    });
+  }
+
+  testWidgets(
+    'the note holds for a model on this device, and needs an answer',
+    (tester) async {
+      const here = PlaygroundSettings(
+        kind: PlaygroundSourceKind.local,
+        modelDir: '/m/qwen3_0_6b-cpu',
+      );
+      final AgentEventItem done = _item(
+        AgentEventKind.done,
+        finish: 'cancelled',
+      );
+      expect(
+        await asked(tester, 'en', <AgentEventItem>[
+          _item(AgentEventKind.piece, text: 'It runs'),
+        ], settings: here),
+        findsOneWidget,
+      );
+      for (final String words in <String>['', ' \n']) {
+        expect(
+          await asked(tester, 'en', <AgentEventItem>[
+            _item(AgentEventKind.piece, text: words),
+            done,
+          ], settings: here),
+          findsNothing,
+          reason: 'nothing was answered',
+        );
+      }
     },
   );
 
