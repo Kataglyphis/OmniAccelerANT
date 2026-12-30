@@ -126,6 +126,8 @@ if [[ "$BUILD_MODE" == "release" ]]; then
   # OxidANT's agent loop: a scripted endpoint's and the tiny model's calls against the Rust read tools and the app's acts.
   run_gate "agent test" omni_ci_package_smoke run_integration_test integration_test/agent_test.dart \
     --dart-define=KATAGLYPHIS_TINY_MODEL_DIR="${text_models}/tiny"
+  # OxidANT's index over a folder of the test's own, answered by a scripted model server on loopback.
+  run_gate "own files test" omni_ci_package_smoke run_integration_test integration_test/knowledge_test.dart
   # One arch is enough to track the Dart side, and a profile build costs minutes.
   if [[ "$MATRIX_ARCH" == "x64" ]]; then
     run_gate "frontend performance" omni_ci_package_smoke run_frontend_performance
