@@ -247,6 +247,7 @@ class _FilesPanelState extends State<FilesPanel> {
           child: Padding(padding: const EdgeInsets.all(16), child: missing),
         ),
       ConversationCard(
+        above: JobCard.tells(_reader) ? JobCard.room : 0,
         child: ChatFrame(
           onSend: (String question) => _chat.ask(question, widget.model),
           onStop: _chat.stop,

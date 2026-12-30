@@ -1,3 +1,5 @@
+import 'dart:math' show max;
+
 import 'package:anthology/Widgets/mode_header.dart' show pageStageHeight;
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
@@ -156,13 +158,17 @@ class AiPageFrame extends StatelessWidget {
 
 /// The card a conversation or an agent's run fills; it scrolls inside while the page scrolls around it.
 class ConversationCard extends StatelessWidget {
-  const ConversationCard({super.key, required this.child});
+  const ConversationCard({super.key, this.above = 0, required this.child});
 
+  /// The height of what stands above the card for a while; the card gives it up, so its text field stays in view.
+  final double above;
   final Widget child;
+
+  static const double _least = 320;
 
   @override
   Widget build(BuildContext context) => SizedBox(
-    height: pageStageHeight(context),
+    height: max(_least, pageStageHeight(context) - above),
     child: Card(child: child),
   );
 }

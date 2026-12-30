@@ -529,6 +529,22 @@ void main() {
       );
     });
 
+    testWidgets('the text field stands where it stands without a reading', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read(waiting: 20));
+      await page.open(size: const Size(1280, 900));
+      page.index.tell(handled: 5, total: 20);
+      await page.settle();
+      final double during = tester.getRect(page.field).bottom;
+      await tester.runAsync(
+        () => page.index.end(holds: <KnowledgeSource>[readFolder()]),
+      );
+      await page.settle();
+      expect(find.byType(JobCard), findsNothing);
+      expect(tester.getRect(page.field).bottom, closeTo(during, 4));
+    });
+
     testWidgets('questions wait for the first file, not for the last', (
       tester,
     ) async {
