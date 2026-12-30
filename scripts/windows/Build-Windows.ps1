@@ -60,6 +60,7 @@ Import-BuildModule @(
     'WindowsFormatting.Common'  # Get-ProjectDartFiles
     'WindowsPaths.Common'       # project-local: this repo's Flutter windows/x64 layout
     'WindowsOrtRunner.Common'   # project-local: stamp the G6 proof of the runner's chain ONNX Runtime
+    'WindowsThirdPartyLicense.Common' # project-local: the license list names the versions of this image
     'WindowsGpuBuild.Common'    # project-local: fail before the build when GPU requirements are absent
     'WindowsFlutterAot.Common'  # project-local: the installed AOT snapshot matches the current kernel
     'WindowsMediaRuntime.Common' # the image's GStreamer plugins by name
@@ -573,6 +574,7 @@ try {
 
         # Last: the Rust core dlopens onnxruntime.dll from the exe's folder; G6 then proves it with omni_accelerant.exe as host.
         Invoke-BuildStep -Context $context -StepName "Stage Chain ONNX Runtime$stepSuffix" -Critical -Script {
+            Assert-ImageLicenseVersion -RepoRoot $workspace | ForEach-Object { Write-BuildLog -Context $context -Message "$_" }
             $stage = @{ OnnxRoot = "$env:ONNX_ROOT"; Destination = $currentBuildDirFull }
             $proofArgs = @{ RunnerDir = $currentBuildDirFull }
             if ($OrtProvider -eq 'cuda') {

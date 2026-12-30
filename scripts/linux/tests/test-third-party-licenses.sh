@@ -29,6 +29,9 @@ check_tree() { python3 "$work/tree/scripts/licenses/generate-third-party-license
 t_case 'workspace license metadata remains truthful and parseable'
 t_assert_ok python3 "${repo}/scripts/licenses/tests/test_workspace_license.py"
 
+t_case 'the list names the source of the versions that the images hold'
+t_assert_ok python3 "${repo}/scripts/licenses/tests/test_shipped_versions.py"
+
 t_case 'the committed inventory matches its inputs'
 t_assert_ok python3 "${repo}/scripts/licenses/generate-third-party-licenses.py" --check
 fresh_tree
@@ -142,6 +145,24 @@ PY
 rm "$work/linux/unnamed-elf"
 t_assert_fails python3 "$coverage" --platform linux --table "$work/table.json" "$work/linux"
 
+t_case 'the lane compares the listed versions with its image'
+listed="$(python3 - "${repo}/scripts/licenses/native-components.json" <<'PY'
+import json, sys
+for row in json.load(open(sys.argv[1], encoding="utf-8"))["components"]:
+    if "version_var" in row:
+        print(f"{row['version_var']}={row['version']}")
+PY
+)"
+image_check() { env -u ONNXRUNTIME_VERSION -u ONNXRUNTIME_GENAI_VERSION "$@" python3 "${repo}/scripts/licenses/generate-third-party-licenses.py" --check-image; }
+mapfile -t pins <<< "$listed"
+t_assert_ok image_check "${pins[@]}"
+t_assert_contains "$(image_check "${pins[@]}")" 'ONNXRUNTIME_VERSION'
+t_assert_contains "$(image_check "${pins[@]}")" 'ONNXRUNTIME_GENAI_VERSION'
+t_assert_fails image_check "${pins[@]}" ONNXRUNTIME_VERSION=v0.0.1
+t_assert_fails image_check "${pins[@]}" ONNXRUNTIME_GENAI_VERSION=v0.0.1
+t_assert_fails image_check
+t_assert_contains "$(image_check "${pins[@]}" ONNXRUNTIME_VERSION=v0.0.1 2>&1)" 'onnxruntime: this image holds v0.0.1'
+
 t_case 'every package path runs the coverage gate and ships the inventory'
 t_assert_contains "$(cat "${repo}/scripts/linux/lib/packaging-common.sh")" 'check_native_license_coverage "$bundle" linux'
 t_assert_contains "$(cat "${repo}/scripts/linux/lib/container-steps.sh")" 'check_native_license_coverage "$apk" android || return 1'
@@ -150,6 +171,10 @@ t_assert_contains "$omni_ps" 'Assert-NativeLicenseCoverage -Path $AppDir -RepoRo
 t_assert_contains "$omni_ps" "Assert-AppFolderLicense -Path \$AppDir -RepoRoot \$repoRoot -Notice 'data/flutter_assets/NOTICES.Z'"
 observant_ps="$(cat "${repo}/scripts/windows/observant/Package-ObservANT.ps1")"
 t_assert_contains "$observant_ps" "Assert-AppFolderLicense -Path \$final -RepoRoot \$repoRoot -Notice 'web/assets/NOTICES'"
+t_assert_contains "$(cat "${repo}/scripts/linux/observant/package-observant.sh")" 'check_license_versions'
+for image_ps in "$observant_ps" "$(cat "${repo}/scripts/windows/Build-Windows.ps1")" "$(cat "${repo}/scripts/windows/Build-WindowsArm64Natives.ps1")"; do
+  t_assert_contains "$image_ps" 'Assert-ImageLicenseVersion -RepoRoot $'
+done
 for packager_ps in "$omni_ps" "$observant_ps"; do
   t_assert_contains "$packager_ps" 'Assert-AppInstallerLicense -Plan $plan -Path $plan.Msi'
   t_assert_contains "$packager_ps" 'Assert-AppInstallerLicense -Plan $plan -Path $plan.Msix'

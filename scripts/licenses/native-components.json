@@ -104,6 +104,15 @@
   },
   {
    "id": "onnxruntime",
+   "version": "v1.31.1",
+   "version_var": "ONNXRUNTIME_VERSION",
+   "shipped_sources": {
+    "v1.31.1": {
+     "android": "https://github.com/microsoft/onnxruntime/tree/v1.31.1, which holds Eigen's changed thread pool, with Eigen from https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/linux/scripts/patches/onnxruntime",
+     "linux": "https://github.com/microsoft/onnxruntime/tree/v1.31.1, which holds Eigen's changed thread pool, with Eigen from https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/linux/scripts/patches/onnxruntime",
+     "windows": "https://github.com/microsoft/onnxruntime/tree/v1.31.1, which holds Eigen's changed thread pool, with Eigen from https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/windows/scripts/patches/onnxruntime"
+    }
+   },
    "files": {
     "linux": [
      "libonnxruntime.so",
@@ -134,6 +143,15 @@
   },
   {
    "id": "onnxruntime-genai",
+   "version": "v0.19.0",
+   "version_var": "ONNXRUNTIME_GENAI_VERSION",
+   "shipped_sources": {
+    "v0.19.0": {
+     "android": "https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer",
+     "linux": "https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/linux/scripts/patches/onnxruntime-genai",
+     "windows": "https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer"
+    }
+   },
    "files": {
     "linux": [
      "libonnxruntime-genai.so",

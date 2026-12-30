@@ -125,8 +125,8 @@
    },
    "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND BSD-2-Clause AND MPL-2.0 AND BSL-1.0 AND LicenseRef-Giesen-float16 AND Apache-2.0 WITH LLVM-exception",
    "name": "ONNX Runtime",
-   "note": "Parts: MIT (ONNX Runtime); MIT (nlohmann/json, date, SafeInt, GSL, WIL and mimalloc, linked in); Apache-2.0 (Abseil, FlatBuffers, ONNX, KleidiAI and code from TensorFlow, linked in); BSD-3-Clause (Protocol Buffers, RE2, XNNPACK, Dawn and CUTLASS, linked in); BSD-2-Clause (cpuinfo, linked in); MPL-2.0 (Eigen, with the thread pool that comes from it); BSL-1.0 (Boost.MP11); BSD-2-Clause (pthreadpool, linked in); MIT (FXdiv, FP16 and utf8_range, linked in); Apache-2.0 AND MIT (cuDNN's C++ frontend, in the CUDA provider on Linux and Windows); MIT (code of ggml, in the CUDA provider on Linux and Windows); Apache-2.0 (code of TensorRT-LLM, in the CUDA provider on Linux and Windows); LicenseRef-Giesen-float16 (the conversion of 16-bit floating point numbers); Apache-2.0 WITH LLVM-exception (the size of an inlined vector, from LLVM). Eigen's source is https://github.com/eigen-mirror/eigen/tree/bc3b39870ecb690a623a3f49149a358b95c5781d, and that of its changed thread pool https://github.com/microsoft/onnxruntime/tree/v1.32.0. Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime.",
-   "source": "android, linux: https://github.com/microsoft/onnxruntime/tree/v1.32.0, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime; windows: https://github.com/microsoft/onnxruntime/tree/v1.32.0, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/windows/scripts/patches/onnxruntime",
+   "note": "Parts: MIT (ONNX Runtime); MIT (nlohmann/json, date, SafeInt, GSL, WIL and mimalloc, linked in); Apache-2.0 (Abseil, FlatBuffers, ONNX, KleidiAI and code from TensorFlow, linked in); BSD-3-Clause (Protocol Buffers, RE2, XNNPACK, Dawn and CUTLASS, linked in); BSD-2-Clause (cpuinfo, linked in); MPL-2.0 (Eigen, with the thread pool that comes from it); BSL-1.0 (Boost.MP11); BSD-2-Clause (pthreadpool, linked in); MIT (FXdiv, FP16 and utf8_range, linked in); Apache-2.0 AND MIT (cuDNN's C++ frontend, in the CUDA provider on Linux and Windows); MIT (code of ggml, in the CUDA provider on Linux and Windows); Apache-2.0 (code of TensorRT-LLM, in the CUDA provider on Linux and Windows); LicenseRef-Giesen-float16 (the conversion of 16-bit floating point numbers); Apache-2.0 WITH LLVM-exception (the size of an inlined vector, from LLVM). Desktop packages also carry the matching wheel's original LICENSE and ThirdPartyNotices.txt under licenses/onnxruntime.",
+   "source": "android, linux: https://github.com/microsoft/onnxruntime/tree/v1.31.1, which holds Eigen's changed thread pool, with Eigen from https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/linux/scripts/patches/onnxruntime; windows: https://github.com/microsoft/onnxruntime/tree/v1.31.1, which holds Eigen's changed thread pool, with Eigen from https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33, with the patches in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/windows/scripts/patches/onnxruntime",
    "texts": [
     {
      "name": "LICENSE",
@@ -244,8 +244,8 @@
    },
    "license": "MIT AND MPL-2.0 AND BSL-1.0 AND IJG AND libpng-2.0 AND Zlib AND HPND AND (Unlicense OR MIT-0)",
    "name": "ONNX Runtime GenAI, with llguidance linked in",
-   "note": "Parts: MIT (GenAI, onnxruntime-extensions and llguidance); MIT (the libraries that Microsoft's lists name); MPL-2.0 (the Unicode tables of UniLib); BSL-1.0 (dlib, linked in); IJG (libjpeg, linked in on Linux and Android); libpng-2.0 (libpng, linked in on Linux and Android); Zlib (zlib, linked in on Linux and Android); MIT (minja); HPND (the resampling of pictures, from Pillow); Unlicense OR MIT-0 (dr_libs). This software is based in part on the work of the Independent JPEG Group. UniLib's source is https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer. GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/vendor/llguidance/Cargo.lock.",
-   "source": "android, windows: https://github.com/microsoft/onnxruntime-genai/tree/68745efd083d0cb03b94e7c3f175a918abf428f6; linux: https://github.com/microsoft/onnxruntime-genai/tree/68745efd083d0cb03b94e7c3f175a918abf428f6, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/develop/linux/scripts/patches/onnxruntime-genai",
+   "note": "Parts: MIT (GenAI, onnxruntime-extensions and llguidance); MIT (the libraries that Microsoft's lists name); MPL-2.0 (the Unicode tables of UniLib); BSL-1.0 (dlib, linked in); IJG (libjpeg, linked in on Linux and Android); libpng-2.0 (libpng, linked in on Linux and Android); Zlib (zlib, linked in on Linux and Android); MIT (minja); HPND (the resampling of pictures, from Pillow); Unlicense OR MIT-0 (dr_libs). This software is based in part on the work of the Independent JPEG Group. GenAI links llguidance 94fa39128ef184ffeda33845f6d333f332a34b4d statically; llguidance and the crates it takes in are the Rust crates used by llguidance, generated from scripts/licenses/vendor/llguidance/Cargo.lock.",
+   "source": "android, windows: https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer; linux: https://github.com/microsoft/onnxruntime-genai/tree/v0.19.0, with UniLib from https://github.com/microsoft/onnxruntime-extensions/tree/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer, with the riscv64 patch in https://github.com/Kataglyphis/ANTfrastructure/tree/920d0fd371d41317923e91721f4090410b5f09ac/linux/scripts/patches/onnxruntime-genai",
    "texts": [
     {
      "name": "LICENSE",
@@ -259,12 +259,12 @@
     },
     {
      "name": "onnxruntime-extensions/ThirdPartyNotices.txt",
-     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/ThirdPartyNotices.txt (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e/ThirdPartyNotices.txt (ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e)",
      "sha256": "8acbb75de906a9ea985bcde1abe94753833b904b56a0aaf2bc8aba84a6d5ce74"
     },
     {
      "name": "MPL-2.0.txt",
-     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/operators/tokenizer/unicode.cc (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e/operators/tokenizer/unicode.cc (ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e)",
      "sha256": "fab3dd6bdab226f1c08630b1dd917e11fcb4ec5e1e020e2c16f83a0a13863e85"
     },
     {
@@ -289,7 +289,7 @@
     },
     {
      "name": "minja.hpp.txt",
-     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/shared/api/minja.hpp (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e/shared/api/minja.hpp (ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e)",
      "sha256": "1b7083aa2f431c94379dc63cf03c961b0886a901ef9132c8ddd4c1fadbd8af85"
     },
     {
@@ -299,7 +299,7 @@
     },
     {
      "name": "image_resample.c.txt",
-     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/e2e119c08b4379d038bcb5c75d9111328a9b86c1/shared/api/image_resample.c (e2e119c08b4379d038bcb5c75d9111328a9b86c1)",
+     "provenance": "https://raw.githubusercontent.com/microsoft/onnxruntime-extensions/ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e/shared/api/image_resample.c (ff54fe1746ae8ce29f5f1ff3fe94cce9d452d88e)",
      "sha256": "f0ca6c6c9a25af3e094f76e4e2f9ffa8853f0865b7ea5808075f1cc836ace51b"
     }
    ]
@@ -19815,7 +19815,7 @@
  "inputs": {
   "pubspec.lock": "1c6281e176fa41f717f02fdeaddb5aea5a17e2af914abb39fc658d534efb5c97",
   "scripts/licenses/cargo-policy.json": "60a3bc46eca55d01c1cdbb22e81f3710c02a432830dff1b5db6aa791290e4d85",
-  "scripts/licenses/native-components.json": "5142eebb0d4bd942354f7b56be094ea561ed2a27b315fcc5d0c8a83e47531094",
+  "scripts/licenses/native-components.json": "c12e81399f4019fb1a7dca1efb571d88aaed7edc25963a67402bd01c267dafbb",
   "scripts/licenses/vendor/llguidance/Cargo.lock": "aa0674550c5158e94da196fe35b4a62f665cfeeab18ac4777ffd8b3eb1d2cf0d",
   "scripts/licenses/vendor/llguidance/Cargo.toml": "136a54aa244753c842180720f9a2d6c4836ba9040aede103b4c40908682e115a",
   "scripts/licenses/vendor/llguidance/parser/Cargo.toml": "512f3f7854123808a22bee6c71c60d2e5236fc11560584d39dda11537a41e701",

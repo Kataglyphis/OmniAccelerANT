@@ -16,6 +16,16 @@ printf 'ORT license\n' > "$APP_PACKAGING_BUNDLE_DIR/licenses/onnxruntime/LICENSE
 printf 'ORT notices\n' > "$APP_PACKAGING_BUNDLE_DIR/licenses/onnxruntime/ThirdPartyNotices.txt"
 mkdir -p "$APP_PACKAGING_BUNDLE_DIR/lib"
 t_fake_elf "$APP_PACKAGING_BUNDLE_DIR/lib/libflutter_linux_gtk.so" 62
+# As the image states them; the packaging refuses a list that names other versions.
+while IFS= read -r pin; do export "${pin?}"; done < <(python3 - "$KATAGLYPHIS_REPO_ROOT/scripts/licenses/native-components.json" <<'PY'
+import json
+import sys
+
+for row in json.load(open(sys.argv[1], encoding="utf-8"))["components"]:
+    if "version_var" in row:
+        print(f"{row['version_var']}={row['version']}")
+PY
+)
 mapfile -t inventory < <(python3 "$KATAGLYPHIS_REPO_ROOT/scripts/licenses/generate-third-party-licenses.py" --list-assets)
 
 # copy_inventory <flutter_assets dir>: the third-party license assets, as a Flutter build bundles them.
@@ -92,6 +102,8 @@ copy_inventory "$work/deb/opt/omni-accelerant/data/flutter_assets"
 dpkg-deb --root-owner-group --build "$work/deb" "$work/omni-accelerant_1.2.3_amd64.deb" >/dev/null
 app_packaging_package_linux_bundle_deb() { APP_PACKAGING_ARTIFACT="$work/omni-accelerant_1.2.3_amd64.deb" APP_PACKAGING_PREFIX=opt/omni-accelerant; }
 t_assert_ok package_deb_with_project_license x64 Omni-AccelerANT
+ONNXRUNTIME_VERSION=v0.0.1 t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT
+ONNXRUNTIME_GENAI_VERSION='' t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT
 printf wrong > "$work/deb/opt/omni-accelerant/licenses/onnxruntime/ThirdPartyNotices.txt"
 dpkg-deb --root-owner-group --build "$work/deb" "$work/omni-accelerant_1.2.3_amd64.deb" >/dev/null
 t_assert_fails package_deb_with_project_license x64 Omni-AccelerANT

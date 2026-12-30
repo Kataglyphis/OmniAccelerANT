@@ -5,6 +5,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-30 — the licence list names the source of what ships
+
+- The list named the source of ONNX Runtime 1.32.0 and of a later GenAI commit. The packages hold 1.31.1 and 0.19.0, and the
+  list says so now, with the versions of Eigen and UniLib in them. Both are under the Mozilla licence.
+- The lane that builds a package compares these two versions with its image. A newer image stops it until the list follows.
+
 ### 2026-12-30 — an answer that the agent did not look up says so
 
 - When the agent answers without calling a tool, a note stands below the answer: the model did not look anything up, and the

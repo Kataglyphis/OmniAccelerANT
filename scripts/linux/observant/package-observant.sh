@@ -80,6 +80,7 @@ if [ -z "${version}" ]; then
   version="$(sed -n 's/^version:[[:space:]]*\([0-9][0-9.]*\).*/\1/p' "${repo_root}/pubspec.yaml" | head -1)"
   [ -n "${version}" ] || { printf 'no version in pubspec.yaml\n' >&2; exit 1; }
 fi
+check_license_versions
 
 if [ -z "${producer}" ]; then
   printf 'building kataglyphis_observant (profile observant)\n'

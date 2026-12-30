@@ -58,6 +58,10 @@ catalogue's address, for a crate its archive on crates.io. `--write` and `--chec
 so the packages carry no source archive. In the browser app a row of `web-components.json` for such code needs
 `source_version`, the release that its `source` names.
 
+**The version that ships** stands in the row: `version`, and in `version_var` the image's variable that holds it. While
+the images hold an older version than the hub's recipe, `shipped_sources` gives the address of that version. Every lane
+that builds a package runs `--check-image` in its image, which fails on another version and says what to change.
+
 **Not covered:** code linked statically or header-only is listed by hand. The Visual C++ runtime is listed with its terms' URL only. ObservANT's native files have no coverage gate
 yet.
 

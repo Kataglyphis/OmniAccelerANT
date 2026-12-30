@@ -24,8 +24,14 @@ verify_flutter_package_license() {
   bash "$verifier" "$package" "${rules[@]}"
 }
 
+# Only in the image that builds the package: the list names the source of the versions that this image holds.
+check_license_versions() {
+  python3 "${KATAGLYPHIS_REPO_ROOT}/scripts/licenses/generate-third-party-licenses.py" --check-image
+}
+
 # <payload> <linux|windows|android>: every shipped native binary needs an entry in the inventory's native table.
 check_native_license_coverage() {
   local payload="${1:?payload required}" platform="${2:?platform required}"
+  check_license_versions || return $?
   python3 "${KATAGLYPHIS_REPO_ROOT}/scripts/licenses/check-native-coverage.py" --platform "$platform" "$payload"
 }

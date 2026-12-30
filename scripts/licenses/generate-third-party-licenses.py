@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 import tomllib
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -27,6 +28,7 @@ from third_party_notices_catalogue import (
     is_catalogue_row,
     names_version,
     packaged_name,
+    shipped_source,
 )
 from third_party_notices_core import SOURCE_LICENSE, NoticeError
 from third_party_notices_tree import crate_source
@@ -119,14 +121,27 @@ def own_component(row: dict[str, Any]) -> dict[str, Any]:
     return {key: row[key] for key in answers if key in row} | {"texts": texts}
 
 
-def shipped_source(ident: str, platforms: list[str], catalogue: Catalogue) -> str:
+def platform_source(row: dict[str, Any], platform: str, catalogue: Catalogue) -> str:
+    """The catalogue's address, or the row's own while our images hold another version than the hub's recipe."""
+    proofs = catalogue.evidence(row["id"], [platform])
+    named = proofs[0]["version"] if proofs else ""
+    version = row.get("version", named)
+    if version == named:
+        return catalogue.source(row["id"], platform)
+    return shipped_source(row, version, named, platform)
+
+
+def component_source(row: dict[str, Any], platforms: list[str], catalogue: Catalogue) -> str:
     """Where the source lies; for a GNU or Mozilla license that of the shipped version, per platform where they differ."""
-    known = catalogue.component(ident)
+    own = {"version", "version_var", "shipped_sources"} & set(row)
+    if own and not {"version", "version_var"} <= own:
+        raise ValueError(f"{row['id']}: version needs version_var, the image's variable that the lane compares it with")
+    known = catalogue.component(row["id"])
     if not SOURCE_LICENSE.search(known["spdx"]):
         return known.get("source", known["url"])
     found: dict[str, list[str]] = {}
     for platform in sorted(platforms):
-        found.setdefault(catalogue.source(ident, platform), []).append(platform)
+        found.setdefault(platform_source(row, platform, catalogue), []).append(platform)
     if len(found) == 1:
         return next(iter(found))
     return "; ".join(f"{', '.join(names)}: {url}" for url, names in found.items())
@@ -147,7 +162,7 @@ def shared_component(row: dict[str, Any], catalogue: Catalogue) -> dict[str, Any
     entry = {
         "name": known["name"],
         "license": known["spdx"],
-        "source": shipped_source(row["id"], [*row["files"], *linked], catalogue),
+        "source": component_source(row, [*row["files"], *linked], catalogue),
         "files": row["files"],
         "texts": texts,
     }
@@ -559,6 +574,27 @@ def check() -> list[str]:
     return errors
 
 
+def check_image(environment: Mapping[str, str]) -> list[str]:
+    """The versions whose source the list names, against those that the image of this lane states."""
+    rows = [row for row in load_json(NATIVE)["components"] if "version_var" in row]
+    if not rows:
+        return [f"{NATIVE.name} states no version, so there is nothing to compare with the image"]
+    errors = []
+    for row in rows:
+        holds = environment.get(row["version_var"])
+        if not holds:
+            errors.append(
+                f"{row['id']}: {row['version_var']} is not set, so this is no image that builds our packages; run the check in one"
+            )
+        elif holds != row["version"]:
+            errors.append(
+                f"{row['id']}: this image holds {holds}, but the list names the source of {row['version']}; set the row's "
+                f"version to {holds} in scripts/licenses/native-components.json and run "
+                "scripts/licenses/generate-third-party-licenses.py --write"
+            )
+    return errors
+
+
 def parse_cargo_homes(values: list[str]) -> dict[str, Path]:
     """Map known workspace paths to existing absolute Cargo home directories."""
     allowed = {spec["path"] for spec in WORKSPACES}
@@ -593,6 +629,11 @@ def main() -> int:
     )
     mode.add_argument("--check", action="store_true", help="offline drift check")
     mode.add_argument(
+        "--check-image",
+        action="store_true",
+        help="inside the image that builds a package: does the list name the versions it holds?",
+    )
+    mode.add_argument(
         "--list-assets",
         action="store_true",
         help="print the shipped asset paths, repo-relative",
@@ -625,6 +666,8 @@ def main() -> int:
                 "".join(f"{name}\n" for name in names).encode("utf-8")
             )
             return 0
+        elif args.check_image:
+            errors = check_image(os.environ)
         else:
             errors = check()
     except (
@@ -640,6 +683,11 @@ def main() -> int:
         return 1
     for error in errors:
         print(f"FAIL: {error}", file=sys.stderr)
+    if args.check_image:
+        if not errors:
+            pins = [f"{row['version_var']}={row['version']}" for row in load_json(NATIVE)["components"] if "version_var" in row]
+            print(f"PASS: the license list names the versions that this image holds ({', '.join(pins)})")
+        return int(bool(errors))
     if errors:
         print(
             "Regenerate with: python3 scripts/licenses/generate-third-party-licenses.py --write",

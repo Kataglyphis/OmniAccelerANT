@@ -15,6 +15,17 @@ function Get-ThirdPartyLicenseAsset {
     return $assets
 }
 
+function Assert-ImageLicenseVersion {
+    <#
+    .SYNOPSIS
+        Fails unless the license list names the source of the versions that this image holds; only for the image that builds the package.
+    #>
+    param([Parameter(Mandatory)][string] $RepoRoot, [string] $PythonPath = 'python')
+    $said = @(& $PythonPath (Join-Path $RepoRoot 'scripts/licenses/generate-third-party-licenses.py') --check-image 2>&1 | ForEach-Object { "$_" })
+    if ($LASTEXITCODE -ne 0) { throw "the third-party license list does not fit this image: $($said -join '; ')" }
+    return $said
+}
+
 function Assert-NativeLicenseCoverage {
     <#
     .SYNOPSIS
@@ -39,4 +50,4 @@ function Assert-AppFolderLicense {
     Assert-PackageLicenses -Path $Path -Text $texts
 }
 
-Export-ModuleMember -Function Get-ThirdPartyLicenseAsset, Assert-NativeLicenseCoverage, Assert-AppFolderLicense
+Export-ModuleMember -Function Get-ThirdPartyLicenseAsset, Assert-ImageLicenseVersion, Assert-NativeLicenseCoverage, Assert-AppFolderLicense

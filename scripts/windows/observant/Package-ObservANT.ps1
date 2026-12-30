@@ -52,6 +52,7 @@ if (-not $OutDir) { $OutDir = Join-Path $repoRoot 'out' }
 if (-not (Test-Path -LiteralPath (Join-Path $WebRoot 'index.html'))) { throw "no index.html in $WebRoot" }
 if ($Model -and -not (Test-Path -LiteralPath $Model)) { throw "model not found: $Model" }
 if (-not $Version) { $Version = Get-PackageVersion -WorkspacePath $repoRoot -VersionFile 'pubspec.yaml' -Components 3 -Required }
+Assert-ImageLicenseVersion -RepoRoot $repoRoot
 $runtime = 'C:\runtime'
 $arch = Get-WindowsTargetArch -Arch $Arch
 $packageArch = Get-WindowsPackageArch -Arch $arch

@@ -41,6 +41,26 @@ Describe 'WindowsThirdPartyLicense.Common' {
         Get-ThrowMessage { Assert-NativeLicenseCoverage -Path $payload -RepoRoot $script:repoRoot } | Should -Match 'no third-party license entry'
     }
 
+    It 'accepts an image with the listed versions, and refuses another version or none (mutation)' {
+        $rows = @((Get-Content -LiteralPath (Join-Path $script:repoRoot 'scripts/licenses/native-components.json') -Raw | ConvertFrom-Json).components |
+                Where-Object { $_.PSObject.Properties['version_var'] })
+        $rows.Count | Should -Be 2
+        $check = { Assert-ImageLicenseVersion -RepoRoot $script:repoRoot }
+        $saved = @{}
+        foreach ($row in $rows) { $saved[$row.version_var] = [Environment]::GetEnvironmentVariable($row.version_var) }
+        try {
+            foreach ($row in $rows) { [Environment]::SetEnvironmentVariable($row.version_var, $row.version) }
+            Get-ThrowMessage $check | Should -Be ''
+            foreach ($row in $rows) {
+                foreach ($case in @('v0.0.1', 'version to v0\.0\.1 in scripts/licenses/native-components\.json'), @($null, "$($row.version_var) is not set")) {
+                    [Environment]::SetEnvironmentVariable($row.version_var, $case[0])
+                    Get-ThrowMessage $check | Should -Match $case[1]
+                }
+                [Environment]::SetEnvironmentVariable($row.version_var, $row.version)
+            }
+        } finally { foreach ($name in $saved.Keys) { [Environment]::SetEnvironmentVariable($name, $saved[$name]) } }
+    }
+
     It 'covers the DLL of every Flutter plugin the Windows runner builds (mutation)' {
         $cmake = Get-Content -LiteralPath (Join-Path $script:repoRoot 'windows\flutter\generated_plugins.cmake') -Raw
         if ($cmake -notmatch '(?s)list\(APPEND FLUTTER_PLUGIN_LIST\s+(.*?)\)') { throw 'generated_plugins.cmake has no FLUTTER_PLUGIN_LIST' }

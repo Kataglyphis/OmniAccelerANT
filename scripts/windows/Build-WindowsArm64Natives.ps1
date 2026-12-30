@@ -18,7 +18,8 @@ $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'Resolve-BuildModule.ps1')
 Import-BuildModule @('WindowsCrossBundle.Common', 'WindowsMsvcRuntimeNotice.Common', 'WindowsMediaRuntime.Common', 'WindowsCapturePlugins.Common')
 # G6 and its stamp, as the x64 runner gets them; the app job re-proves the stamp on the device.
-Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtRunner.Common')
+Import-BuildModule @('WindowsOrtProvenance.Common', 'WindowsOrtPayload.Common', 'WindowsOrtLicense.Common', 'WindowsOrtRunner.Common', 'WindowsThirdPartyLicense.Common')
+Assert-ImageLicenseVersion -RepoRoot $WorkspaceDir
 
 $out = Join-Path $WorkspaceDir $OutDir
 $runtime = Join-Path $out 'runtime'
