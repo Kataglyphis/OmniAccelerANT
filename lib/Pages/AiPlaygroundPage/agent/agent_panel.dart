@@ -210,34 +210,39 @@ class AgentPanel extends StatelessWidget {
   Widget _run(BuildContext context, BridgeAgentSession session) {
     final l10n = AppLocalizations.of(context)!;
     final AnswerSource? answered = controller.answeredBy;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 4,
-            children: <Widget>[
-              Text(
-                controller.question,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
-              if (answered != null)
-                Text(
-                  l10n.shared.aiAgentAnsweredBy(
-                    answerSourceLabel(l10n, answered),
-                  ),
-                  key: const ValueKey<String>('agentAnsweredBy'),
-                  style: Theme.of(context).textTheme.bodySmall,
-                ),
-            ],
+    final Widget asked = Padding(
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 4,
+        children: <Widget>[
+          Text(
+            controller.question,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleMedium,
           ),
-        ),
-        Expanded(child: AgentRun(session: session)),
-      ],
+          if (answered != null)
+            Text(
+              l10n.shared.aiAgentAnsweredBy(answerSourceLabel(l10n, answered)),
+              key: const ValueKey<String>('agentAnsweredBy'),
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+        ],
+      ),
+    );
+    return LayoutBuilder(
+      builder: (BuildContext context, BoxConstraints room) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: <Widget>[
+          // In a low card the question scrolls by itself, so the run keeps the other half.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: room.maxHeight / 2),
+            child: SingleChildScrollView(primary: false, child: asked),
+          ),
+          Expanded(child: AgentRun(session: session)),
+        ],
+      ),
     );
   }
 }

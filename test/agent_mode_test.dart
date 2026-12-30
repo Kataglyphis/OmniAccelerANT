@@ -7,6 +7,7 @@ import 'dart:convert';
 
 import 'package:anthology/Widgets/Chat/agent_event.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
+import 'package:anthology/Widgets/page_stage.dart';
 import 'package:anthology/l10n/anthology_localizations.dart';
 import 'package:anthology/material_compatibility.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -628,6 +629,51 @@ void main() {
       (picked.localModel, picked.source.modelDir, picked.source.provider),
       ('qwen3_0_6b-dml', '/m/qwen3_0_6b-dml', 'dml'),
     );
+  });
+
+  testWidgets('in a low card a long question scrolls above its run', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    const settings = PlaygroundSettings(baseUrl: 'http://e', model: 'm');
+    for (final double width in const <double>[360, 900]) {
+      for (final double scale in const <double>[1, 1.3, 2]) {
+        tester.view.physicalSize = Size(width, PageStage.least);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        final agent = AgentModeController(
+          actHost: _FakeHost(),
+          bridge: _FakeBridge(),
+          defaults: () => _options,
+        );
+        addTearDown(agent.dispose);
+        final source = answerSource(settings);
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(
+          _app(
+            AgentPanel(
+              controller: agent,
+              settings: settings,
+              source: source,
+              start: const SizedBox(),
+            ),
+            locale: const Locale('fr'),
+          ),
+        );
+        agent.run('Is the camera running? ' * 9, source, settings);
+        await tester.pump();
+        for (final int lines in const <int>[0, 9]) {
+          await tester.enterText(find.byType(TextField), 'line\n' * lines);
+          await tester.pump();
+          expect(
+            tester.takeException(),
+            isNull,
+            reason: '$width wide, text x$scale, $lines lines',
+          );
+        }
+      }
+    }
   });
 
   testWidgets(
