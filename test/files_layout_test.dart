@@ -1,5 +1,4 @@
-// Every state of the Files mode fits, reads and has names for a screen reader: phone and desktop, light and dark, in all
-// three languages.
+// Each state of the Files mode fits, reads and is named for a screen reader, in each width, theme and language.
 @TestOn('vm')
 library;
 

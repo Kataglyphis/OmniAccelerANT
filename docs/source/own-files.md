@@ -15,8 +15,8 @@ it and answers questions from them. Everything stays on this computer. Android a
 - Questions work as soon as the first file is read.
 - Your next question goes along with the last one. **New conversation** starts anew.
 - Photos, sound, videos and scanned pages are found by their names only.
-- The app looks for new files once a day, and when you choose **Look for new files**. A file that changed in the last two
-  minutes waits for three.
+- The app looks for new files when it starts and the last count is older than a day, or when you choose **Look for new files**.
+  A file that has just changed is read a few minutes later.
 - A small model such as Qwen3-0.6B makes mistakes. Look at the file for anything that matters.
 
 **Also find other words with the same meaning** appears under *Your folders* only when

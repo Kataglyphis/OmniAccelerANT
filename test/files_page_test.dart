@@ -368,7 +368,34 @@ void main() {
         find.textContaining('“Papers” cannot be reached right now.'),
         findsOneWidget,
       );
+      expect(
+        find.textContaining('the app goes on when the folder'),
+        findsOneWidget,
+      );
+      expect(find.text('Try again'), findsNothing);
       expect(find.byIcon(Icons.error_outline), findsNothing);
+    });
+
+    testWidgets('a folder that a count does not find asks for another try', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read());
+      await page.open();
+      await page.tapText('Your folders');
+      await page.tapText('Look for new files');
+      await tester.runAsync(
+        () => page.index.end(
+          state: KnowledgeJobState.failed,
+          failure: refusal(KnowledgeFailureKind.folderMissing, source: 1),
+        ),
+      );
+      await page.settle();
+      expect(
+        find.textContaining('try again when the folder is back'),
+        findsOneWidget,
+      );
+      await page.tapText('Try again');
+      expect(page.index.calls.last, 'look 1');
     });
 
     testWidgets('files that hang ask for a new start of the app', (

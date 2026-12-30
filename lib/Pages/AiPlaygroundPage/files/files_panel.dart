@@ -167,11 +167,13 @@ class _FilesPanelState extends State<FilesPanel> {
     for (final KnowledgeSource source in _reader.sources)
       if (_reader.away.contains(source.id))
         _Notice(
-          words: l10n.filesAway(source.name),
+          words: _reader.waitsFor(source.id)
+              ? l10n.filesAway(source.name)
+              : l10n.filesAwayIdle(source.name),
           tone: StatusTone.neutral,
           icon: Icons.cloud_off_outlined,
           actions: <Widget>[
-            if (!_reader.working)
+            if (!_reader.waitsFor(source.id))
               TextButton(
                 onPressed: () => _reader.lookAgain(source.id),
                 child: Text(l10n.filesTryAgain),

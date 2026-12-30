@@ -1997,7 +1997,12 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String filesAway(String name) {
-    return '« $name » n\'est pas accessible pour l\'instant. Le disque est-il branché et l\'autre ordinateur allumé ? Rien n\'est perdu, et l\'application continue dès son retour.';
+    return '« $name » n\'est pas accessible pour l\'instant. Le disque est-il branché et l\'autre ordinateur allumé ? Rien n\'est perdu, et l\'application continue dès que le dossier est de retour.';
+  }
+
+  @override
+  String filesAwayIdle(String name) {
+    return '« $name » n\'est pas accessible pour l\'instant. Le disque est-il branché et l\'autre ordinateur allumé ? Rien n\'est perdu ; réessayez quand le dossier sera de retour.';
   }
 
   @override

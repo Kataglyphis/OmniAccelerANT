@@ -3040,8 +3040,14 @@ abstract class AppLocalizations {
   /// No description provided for @filesAway.
   ///
   /// In en, this message translates to:
-  /// **'“{name}” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost, and the app goes on when it is back.'**
+  /// **'“{name}” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost, and the app goes on when the folder is back.'**
   String filesAway(String name);
+
+  /// No description provided for @filesAwayIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost; try again when the folder is back.'**
+  String filesAwayIdle(String name);
 
   /// No description provided for @filesStuck.
   ///

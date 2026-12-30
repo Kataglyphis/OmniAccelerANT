@@ -122,6 +122,7 @@ class JobCard extends StatelessWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
         if (job.job case KnowledgeJobKind.read || KnowledgeJobKind.understand)
           OutlinedButton.icon(

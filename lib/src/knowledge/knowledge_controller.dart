@@ -79,6 +79,9 @@ class KnowledgeController extends ChangeNotifier {
   Set<int> get away => <int>{..._unseen, ...?_job?.missing};
   final Set<int> _unseen = <int>{};
 
+  /// Whether the running reading asks for this source's folder again by itself; a count does not.
+  bool waitsFor(int id) => working && (_job?.missing.contains(id) ?? false);
+
   /// Whether the person ended the reading and has not asked for it again.
   bool get stopped => _kept.stopped;
   KnowledgeMemory _kept = const KnowledgeMemory();

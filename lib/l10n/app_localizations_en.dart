@@ -1979,7 +1979,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String filesAway(String name) {
-    return '“$name” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost, and the app goes on when it is back.';
+    return '“$name” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost, and the app goes on when the folder is back.';
+  }
+
+  @override
+  String filesAwayIdle(String name) {
+    return '“$name” cannot be reached right now. Is the drive plugged in and the other computer on? Nothing is lost; try again when the folder is back.';
   }
 
   @override

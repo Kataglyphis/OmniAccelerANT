@@ -1989,7 +1989,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String filesAway(String name) {
-    return '„$name“ ist gerade nicht erreichbar. Ist das Laufwerk angesteckt und der andere Computer an? Es geht nichts verloren, und die App macht weiter, sobald er wieder da ist.';
+    return '„$name“ ist gerade nicht erreichbar. Ist das Laufwerk angesteckt und der andere Computer an? Es geht nichts verloren, und die App macht weiter, sobald der Ordner wieder da ist.';
+  }
+
+  @override
+  String filesAwayIdle(String name) {
+    return '„$name“ ist gerade nicht erreichbar. Ist das Laufwerk angesteckt und der andere Computer an? Es geht nichts verloren. Versuch es noch einmal, sobald der Ordner wieder da ist.';
   }
 
   @override
