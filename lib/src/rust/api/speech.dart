@@ -7,6 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+import 'text_models.dart';
+
 // These functions are ignored because they are not marked as `pub`: `transcribe_desktop`
 
 /// Transcribes the 16-bit PCM mono WAV file at `path` (any sample rate) with Whisper base on the CPU.
@@ -16,3 +18,18 @@ Future<String> transcribeWav({required String path, String? language}) =>
       path: path,
       language: language,
     );
+
+/// Whether the speech model is on this computer; nothing is fetched.
+bool speechModelInstalled() =>
+    RustLib.instance.api.crateApiSpeechSpeechModelInstalled();
+
+/// What the download of the speech model takes in bytes.
+int speechModelBytes() => RustLib.instance.api.crateApiSpeechSpeechModelBytes();
+
+/// Streams progress, then `done` with the directory or `failed`; each file is checked before it gets its name.
+Stream<TextModelEvent> speechModelDownload() =>
+    RustLib.instance.api.crateApiSpeechSpeechModelDownload();
+
+/// Ends the running download before its next chunk; what was checked before stays.
+void speechModelCancel() =>
+    RustLib.instance.api.crateApiSpeechSpeechModelCancel();
