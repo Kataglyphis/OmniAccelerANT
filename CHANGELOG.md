@@ -5,6 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-31 — sqlite3 3.9.5
+
+- `sqlite3` 3.9.5 with the hub's web build, and the hub at its develop of 31 December.
+
 ### 2026-12-30 — the text field of the Assistant stays in view
 
 - The text field stands above the footer in every language and text size, also under a notice. In French the footer of a
