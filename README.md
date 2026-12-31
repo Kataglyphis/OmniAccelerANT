@@ -36,7 +36,7 @@ end-to-end reference for inference on desktop, web and embedded devices. ObservA
 | NVIDIA GPU, x64 | App | CUDA | ✅ Released, run on an RTX 2080 |
 | AMD GPU, x64 | App | MIGraphX (Linux), DirectML (Windows) | ✅ Released, run on an RX 9070 XT |
 | Snapdragon X, arm64 (Windows) | App, ObservANT | NPU (QNN), DirectML | 🟡 Runs, comes with 2.5.0 |
-| Browser | App | WebGPU, WASM | ✅ Live |
+| Browser, Safari on macOS and iOS too | App | WebGPU, WASM | ✅ Live, in Safari only the CPU is tested |
 | Android 14 or newer, arm64 | App | CPU | 🟡 Released, some features missing |
 | Raspberry Pi 3, 4, 5 | ObservANT | CPU | ✅ Released |
 | SpacemiT K3 (riscv64) | ObservANT | CPU | 🟡 Runs, package built on the board |
@@ -60,10 +60,9 @@ cd OmniAccelerANT
 pwsh -File scripts/windows/Invoke-LinuxLane.ps1   # the native Linux lane, in the family image
 ```
 
-It needs `pwsh` 7 and `nerdctl` (Rancher Desktop on Windows). The other lanes, the Windows
-build and the host prerequisites: [Getting Started](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md). Only want
-ObservANT? A release's package installs it:
+It needs `pwsh` 7 and `nerdctl` (Rancher Desktop on Windows). Only want ObservANT? A release's package installs it:
 [a new camera in four steps](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/observant-install.md#a-new-camera-in-four-steps).
+The other lanes, the Windows build: [Getting Started](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/getting-started.md).
 
 ## Documentation
 
@@ -87,6 +86,7 @@ ObservANT? A release's package installs it:
 | The SpacemiT K3's two benchmarks, with data | [k3-benchmarks.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/k3-benchmarks.md) |
 | Language models: an endpoint, or on the device | [ai-playground.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/ai-playground.md) |
 | Asking your own files | [own-files.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/own-files.md) |
+| The web app in Safari: what runs, what was tested | [safari.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/safari.md) |
 | The browser app: local inference, hosting, tests | [browser-port.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/browser-port.md) |
 | ESP32-S3 companion and camera firmware | [esp32.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/esp32.md) |
 | What each test proves, and the known gaps | [testing.md](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/source/testing.md) |
