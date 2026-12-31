@@ -5,6 +5,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2026-12-31 — the web app in Safari
+
+- A page says [what runs in Safari](docs/source/safari.md) on a Mac, an iPhone or an iPad, what was tested, and how to check
+  the rest. The README links it.
+
 ### 2026-12-31 — sqlite3 3.9.5
 
 - `sqlite3` 3.9.5 with the hub's web build, and the hub at its develop of 31 December.

@@ -386,7 +386,7 @@ After one visit the hosted app starts without a connection. A browser can instal
 - A page that ObservANT serves has none of this: without its board it has nothing to show.
 
 `scripts/linux/tests/test-web-offline.sh` runs it all in Chrome and Firefox: a cut connection, two cats offline, a
-half-uploaded build and a full one. Safari needs a check by hand.
+half-uploaded build and a full one. Safari needs [a check by hand](safari.md#check-it-on-a-mac).
 
 ## Tests
 
@@ -437,7 +437,7 @@ half-uploaded build and a full one. Safari needs a check by hand.
 - **GPU proof**: a hand protocol on the owner's Windows or Intel Linux machine. It reads the adapter
   info and runs repeatedly.
 - **Browsers**: Chromium on desktop and Android with WebGPU. Firefox runs every page, the detector and the text model
-  in the web lane, on the CPU build. Safari and WebGPU outside Chromium need a check by hand. JSPI needs Chrome 137,
+  in the web lane, on the CPU build. [Safari](safari.md) and WebGPU outside Chromium need a check by hand. JSPI needs Chrome 137,
   Firefox 153 or Safari 27.
 - **Native regression**: the existing lanes stay unchanged.
 
