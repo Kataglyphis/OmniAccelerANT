@@ -771,7 +771,7 @@ licenses page lists them; Dart package texts are in Flutter's `NOTICES`. Mainten
 | scroll_to_index | 3.0.1 | https://pub.dev |
 | sky_engine | 0.0.0 | sdk |
 | source_span | 1.10.2 | https://pub.dev |
-| sqlite3 | 3.9.4 | https://pub.dev |
+| sqlite3 | 3.9.5 | https://pub.dev |
 | stack_trace | 1.12.2 | https://pub.dev |
 | stream_channel | 2.1.4 | https://pub.dev |
 | string_scanner | 1.4.1 | https://pub.dev |
