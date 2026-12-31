@@ -18,9 +18,12 @@ export const REASONS = Object.freeze({
   'adapter-error': 'the WebGPU adapter request failed',
   'adapter-timeout': 'the WebGPU adapter request did not answer in time',
   requested: 'the caller asked for this build',
+  webnn: 'the caller asked for WebNN and the browser gave a context for it',
 });
 // The provider name ORT's placement log uses for each execution provider.
-export const PLACEMENT_NAMES = Object.freeze({ webgpu: 'WebGpuExecutionProvider', wasm: 'CPUExecutionProvider' });
+export const PLACEMENT_NAMES = Object.freeze({ webgpu: 'WebGpuExecutionProvider', wasm: 'CPUExecutionProvider', webnn: 'WebNNExecutionProvider' });
+// What an app may ask WebNN for. Never chosen unasked: browsers keep WebNN behind a flag. See the hub's web-ai-runtimes.md § WebNN and the NPU
+export const WEBNN_DEVICES = Object.freeze(['npu', 'gpu', 'cpu']);
 const PLACEMENT = /(?:All nodes|Node\(s\)) placed on \[([A-Za-z0-9_]+)\]\. Number of nodes: (\d+)/g;
 const BUILD_PATH = /^ort\/\d+\.\d+\.\d+-[0-9a-f]{16}\/$/;
 const PLAIN_FILE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -42,17 +45,19 @@ function adapterInfo(adapter) {
     description: info.description || '', is_fallback: info.isFallbackAdapter === true };
 }
 
-async function requestAdapter(gpu, scope, timeoutMs) {
+async function inTime(answer, scope, timeoutMs) {
   let timer;
   const late = new Promise((resolve) => { timer = scope.setTimeout(() => resolve('timeout'), timeoutMs); });
+  try { return await Promise.race([answer, late]); } finally { scope.clearTimeout(timer); }
+}
+
+async function requestAdapter(gpu, scope, timeoutMs) {
   try {
-    const adapter = await Promise.race([gpu.requestAdapter(), late]);
+    const adapter = await inTime(gpu.requestAdapter(), scope, timeoutMs);
     if (adapter === 'timeout') return { adapter: null, adapter_error: 'timeout' };
     return { adapter: adapter ? adapterInfo(adapter) : null, adapter_error: null };
   } catch (error) {
     return { adapter: null, adapter_error: String((error && error.message) || error) };
-  } finally {
-    scope.clearTimeout(timer);
   }
 }
 
@@ -80,16 +85,35 @@ export async function probeCapabilities({ scope = globalThis, adapterTimeoutMs =
   return caps;
 }
 
-function choice(build, reason) {
-  return { build, provider: BUILDS[build].provider, reason, reason_text: REASONS[reason] };
+/** Whether the browser gives a WebNN context for the device. The device is a wish: `accelerated` is all the browser tells about the chip. */
+export async function probeWebnn(device, { scope = globalThis, timeoutMs = 5000 } = {}) {
+  if (!WEBNN_DEVICES.includes(device)) throw new OrtWebLoadError('unknown-device', `no WebNN device ${device}: one of ${WEBNN_DEVICES.join(', ')}`);
+  const answer = (note, more = {}) => ({ device, ready: note === null, note, error: null, accelerated: null, ...more });
+  const ml = scope.isSecureContext === true && scope.navigator && scope.navigator.ml;
+  if (!ml) return answer('no-webnn');
+  try {
+    const context = await inTime(ml.createContext({ deviceType: device }), scope, timeoutMs);
+    if (context === 'timeout') return answer('webnn-timeout');
+    const accelerated = typeof context.accelerated === 'boolean' ? context.accelerated : null;
+    if (typeof context.destroy === 'function') context.destroy();
+    return answer(null, { accelerated });
+  } catch (error) {
+    return answer('webnn-error', { error: String((error && error.message) || error) });
+  }
 }
 
-/** JSPI when JSPI exists and an adapter answers; Asyncify when only the adapter answers; CPU otherwise, with why. */
-export function chooseBuild(caps, { build = null } = {}) {
+function choice(build, reason, provider = BUILDS[build].provider) {
+  return { build, provider, reason, reason_text: REASONS[reason] };
+}
+
+/** JSPI when JSPI exists and an adapter answers; Asyncify when only the adapter answers; CPU otherwise, with why. A ready `webnn` probe goes first. */
+export function chooseBuild(caps, { build = null, webnn = null } = {}) {
+  if (webnn && build === 'cpu') throw new OrtWebLoadError('webnn-build', 'the cpu build has no WebNN: ask for jspi, asyncify or no build');
   if (build !== null) {
     if (!BUILD_ORDER.includes(build)) throw new OrtWebLoadError('unknown-build', `no build ${build}: one of ${BUILD_ORDER.join(', ')}`);
-    return choice(build, 'requested');
+    return webnn && webnn.ready ? choice(build, 'webnn', 'webnn') : choice(build, 'requested');
   }
+  if (webnn && webnn.ready) return choice(caps.jspi ? 'jspi' : 'asyncify', 'webnn', 'webnn');
   if (!caps.secure_context) return choice('cpu', 'no-secure-context');
   if (!caps.webgpu) return choice('cpu', 'no-webgpu');
   if (caps.adapter_error === 'timeout') return choice('cpu', 'adapter-timeout');
@@ -158,18 +182,19 @@ function fileRecord(item) {
 }
 
 /** The build this browser gets and why, from the manifest alone: nothing of the build is fetched yet. */
-export async function planOrtWeb({ base = null, manifest = null, build = null, threads = null, capabilities = null,
+export async function planOrtWeb({ base = null, manifest = null, build = null, webnn = null, threads = null, capabilities = null,
   scope = globalThis, fetch: fetchFn = (...a) => scope.fetch(...a) } = {}) {
   const root = new URL(base ?? './', scope.location && scope.location.href);
   const manifestUrl = new URL('ort/manifest.json', root).href;
   const caps = capabilities ?? await probeCapabilities({ scope });
-  const chosen = chooseBuild(caps, { build });
+  const asked = webnn === null ? null : await probeWebnn(webnn, { scope });
+  const chosen = chooseBuild(caps, { build, webnn: asked });
   const staged = manifest ?? await readManifest(fetchFn, manifestUrl);
   const entry = buildEntry(staged, chosen.build);
   const provenance = { schema_version: SCHEMA_VERSION, ...chosen, build_hash: entry.build_hash, path: entry.path,
     ort_version: staged.ort && staged.ort.version, ort_revision: staged.ort && staged.ort.revision, ort_web: null,
     files: { bundle: fileRecord(entry.bundle), loader: fileRecord(entry.loader), wasm: fileRecord(entry.wasm) },
-    verified: false, ...threadCount(caps, threads), capabilities: caps,
+    verified: false, ...threadCount(caps, threads), capabilities: caps, ...(asked ? { webnn: asked } : {}),
     manifest: { url: manifestUrl, image_receipt_sha256: (staged.image_receipt && staged.image_receipt.sha256) || null } };
   return { provenance, entry, root };
 }
@@ -193,7 +218,7 @@ export async function loadOrtWeb({ verify = true, scope = globalThis, fetch: fet
   // The checked bytes go to ORT, and both paths name this build, so no other build's loader or wasm can load.
   Object.assign(ort.env.wasm, { wasmPaths: { mjs: at(entry.loader), wasm: at(entry.wasm) }, wasmBinary: new Uint8Array(wasmBytes),
     numThreads: provenance.threads, proxy: false });
-  return { ort, provenance, executionProviders: [provenance.provider] };
+  return { ort, provenance, executionProviders: [provenance.provider === 'webnn' ? { name: 'webnn', deviceType: provenance.webnn.device } : provenance.provider] };
 }
 
 /** Nodes per provider from ORT's verbose placement lines of one session. */
