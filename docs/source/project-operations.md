@@ -6,6 +6,7 @@ The gates, the docs site, releases and the git hooks. The parts with their own p
 | --- | --- |
 | Linux, web and Android lanes on your machine | [linux-lanes.md](linux-lanes.md) |
 | Serving the web build, fonts, the browser check | [web-build.md](web-build.md) |
+| The web app in Safari | [safari.md](safari.md) |
 | Licence texts, inventories, launcher icons | [licences.md](licences.md) |
 | GPU packages and their receipts | [gpu-packages.md](gpu-packages.md) |
 | Dependency and bridge updates | [upgrade-guide.md](upgrade-guide.md) |
