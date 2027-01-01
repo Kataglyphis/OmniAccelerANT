@@ -25,11 +25,11 @@ class CandidatePreflightTests(unittest.TestCase):
             '[package.metadata.kataglyphis]\nort-devices = ["cuda", "migraphx"]\n',
         )
         self.write(
-            "third_party/OxidANT/crates/inference/src/ort_plugin_eps.rs",
+            "third_party/OxidANT/crates/ort/src/ort_plugin_eps.rs",
             'root_variable: "ORT_AMDGPU_EP_ROOT",',
         )
         self.write(
-            "third_party/OxidANT/crates/inference/src/ort_plugin.rs",
+            "third_party/OxidANT/crates/ort/src/ort_plugin.rs",
             "const PLUGINS: &[&PluginLibrary] = &[&CUDA, &MIGRAPHX];",
         )
         self.write(
@@ -75,20 +75,20 @@ class CandidatePreflightTests(unittest.TestCase):
             VALIDATE_PROFILE(self.root)
 
     def test_old_or_partial_pins_fail_closed(self):
-        inference = "third_party/OxidANT/crates/inference/"
+        crates = "third_party/OxidANT/crates/"
         for relative, contents, message in (
-            ("Cargo.toml", '[package]\nname="old"\n', "strict CUDA and MIGraphX"),
-            ("src/ort_plugin_eps.rs", "no plugin row", "ORT_AMDGPU_EP_ROOT"),
-            ("src/ort_plugin.rs", "const PLUGINS: &[&PluginLibrary] = &[&MIGRAPHX];", "lacks PLUGINS.*&CUDA,"),
+            ("inference/Cargo.toml", '[package]\nname="old"\n', "strict CUDA and MIGraphX"),
+            ("ort/src/ort_plugin_eps.rs", "no plugin row", "ORT_AMDGPU_EP_ROOT"),
+            ("ort/src/ort_plugin.rs", "const PLUGINS: &[&PluginLibrary] = &[&MIGRAPHX];", "lacks PLUGINS.*&CUDA,"),
         ):
             with self.subTest(relative=relative):
-                path = self.root / inference / relative
+                path = self.root / crates / relative
                 original = path.read_text(encoding="utf-8")
-                self.write(inference + relative, contents)
+                self.write(crates + relative, contents)
                 with self.assertRaisesRegex(ValueError, message):
                     VALIDATE(self.root)
-                self.write(inference + relative, original)
-        (self.root / inference / "src/ort_plugin_eps.rs").unlink()
+                self.write(crates + relative, original)
+        (self.root / crates / "ort/src/ort_plugin_eps.rs").unlink()
         with self.assertRaisesRegex(ValueError, "missing pinned GPU source"):
             VALIDATE(self.root)
 
