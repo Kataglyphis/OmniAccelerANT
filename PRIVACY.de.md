@@ -1,6 +1,6 @@
 # Datenschutzerklärung für OmniAccelerANT und ObservANT
 
-Für die installierten Apps unter Windows, Linux und Android. Stand: 1. Januar 2027. [English](PRIVACY.md)
+Für die installierten Apps unter Windows, Linux und Android. Stand: 2. Januar 2027. [English](PRIVACY.md)
 
 **Kurz gesagt:** Die Apps arbeiten auf deinen eigenen Geräten. Es gibt kein Konto und keine Werbung, und die Apps senden
 mir nichts. Ein Baustein von Microsoft in den Windows-Apps kann
@@ -17,11 +17,13 @@ Verantwortlich: Jonas Heinle, [contact@jonasheinle.de](mailto:contact@jonasheinl
 | Was sie gefunden hat | Bleibt höchstens eine Stunde im Arbeitsspeicher, damit der Assistent Fragen dazu beantworten kann. Beim Schließen der App ist es weg. |
 | Chats mit einem Modell auf deinem Gerät | Bleiben auf deinem Gerät und werden nicht gespeichert. |
 | Chats mit einem Server | Trägst du die Adresse eines Servers ein, gehen deine Nachrichten und das bisherige Gespräch dorthin. Was damit geschieht, bestimmt der Betreiber. Deinen API-Schlüssel speichert die App nicht. |
+| Deine eigenen Dokumente (ab Version 2.7.0, Windows und Linux) | Wählst du unter *Dateien* einen Ordner, liest die App die Dokumente darin und behält ihren Text in einem Suchverzeichnis auf deinem Gerät. Nur ein Modell auf demselben Gerät darf daraus antworten. Deine Fragen und die Antworten werden nicht gespeichert. **Entfernen** an einem Ordner löscht, was dort gelesen wurde. |
 | Sprache (nur Linux) | Wird auf deinem Gerät in Text umgewandelt. Die Aufnahme ist eine vorübergehende Datei und wird gelöscht, sobald der Text da ist. |
 | Einstellungen | Sprache, Farben, Einstellungen der Erkennung und des Assistenten, in einer Datei auf deinem Gerät. |
 | Fehler (ab Version 2.6.0) | Uhrzeit, Version der App, dein System und die Stelle im Programm, in einer Datei auf deinem Gerät. Auf der Seite über die App kannst du sie lesen und löschen. Sie wird nie gesendet. |
 
-Unter Windows liegen die Dateien in `%APPDATA%\com.example\omni_accelerant`.
+Unter Windows liegen die Dateien in `%APPDATA%\com.example\omni_accelerant`, das Suchverzeichnis deiner Dokumente in
+`%LOCALAPPDATA%\com.example\omni_accelerant`.
 
 ## ObservANT, der Kameradienst
 
@@ -60,7 +62,7 @@ Installationsprogramm für Windows öffnet die Firewall nur für das lokale Netz
 | --- | --- | --- |
 | GitHub | Du lädst in der App ein Modell herunter. Du öffnest in der App die Seite über die App, die nach einer neuen Version sieht (ab Version 2.4.0, dort abschaltbar). ObservANT unter Linux sucht jede Nacht nach Updates. | Deine IP-Adresse und was abgerufen wurde |
 | Microsoft | Unter Windows nutzen die Apps DirectML von Microsoft, um die Erkennung auf der Grafikkarte auszuführen. Microsoft hat darin einen Nutzungsbericht eingebaut. | Technische Daten zur Nutzung, zum Beispiel Grafikkarte und Fehler. Namen geben die Apps nicht weiter. Laut Lizenz von Microsoft können sie an Microsoft gesendet werden, und du kannst vieles davon abschalten, aber nicht alles. Die Windows-Einstellungen für Diagnosedaten stehen unter *Einstellungen → Datenschutz und Sicherheit → Diagnose und Feedback*. Ich bekomme sie nicht. |
-| Google | Ein Browser spielt das Livebild von ObservANT ab, in den Versionen 2.3.0 bis 2.6.0. Der Browser fragt einen Server von Google (`stun.l.google.com`) nach seiner eigenen öffentlichen Adresse, was beim Aufbau der Verbindung hilft. | Die IP-Adresse. Keine Bilder. |
+| Google | Ein Browser spielt das Livebild von ObservANT ab, in den Versionen 2.3.0 bis 2.7.0. Der Browser fragt einen Server von Google (`stun.l.google.com`) nach seiner eigenen öffentlichen Adresse, was beim Aufbau der Verbindung hilft. | Die IP-Adresse. Keine Bilder. |
 
 Um die Anfrage an Google abzuschalten, schreibe `"stunServers": []` in die Datei
 `web\assets\assets\settings\webrtc_settings.json` von ObservANT.

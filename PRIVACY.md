@@ -1,6 +1,6 @@
 # Privacy policy for OmniAccelerANT and ObservANT
 
-For the installed apps on Windows, Linux and Android. Last changed: 1 January 2027. [Deutsch](PRIVACY.de.md)
+For the installed apps on Windows, Linux and Android. Last changed: 2 January 2027. [Deutsch](PRIVACY.de.md)
 
 **In short:** the apps work on your own devices. They have no account and no advertising, and they send nothing to me.
 One Microsoft component in the Windows apps can [report to Microsoft](#connections-to-other-companies). Camera pictures
@@ -17,11 +17,13 @@ Responsible: Jonas Heinle, [contact@jonasheinle.de](mailto:contact@jonasheinle.d
 | What it found | Kept in memory for an hour at most, so that the assistant can answer questions about it. Gone when you close the app. |
 | Chats with a model on your device | They stay on your device and are not saved. |
 | Chats with a server | If you enter a server's address, your messages and the conversation before them go to that server. Its operator decides what happens to them. The app does not save your API key. |
+| Your own documents (from version 2.7.0, Windows and Linux) | If you choose a folder in *Files*, the app reads the documents in it and keeps their text in an index on your device. Only a model on the same device may answer from them. Your questions and the answers are not saved. **Remove** on a folder erases what was read there. |
 | Speech (Linux only) | Turned into text on your device. The recording is a temporary file, deleted once the text is there. |
 | Settings | Language, colours, detection and assistant settings, in a file on your device. |
 | Errors (from version 2.6.0) | The time, the app's version, your system and the place in the program, in a file on your device. You can read and delete it on the About page. It is never sent. |
 
-On Windows the files are in `%APPDATA%\com.example\omni_accelerant`.
+On Windows the files are in `%APPDATA%\com.example\omni_accelerant`, and the index of your documents is in
+`%LOCALAPPDATA%\com.example\omni_accelerant`.
 
 ## ObservANT, the camera service
 
@@ -58,7 +60,7 @@ certificate. So use it only in a network you trust. The Windows installer opens 
 | --- | --- | --- |
 | GitHub | You download a model in the app. You open the app's About page, which looks for a new version (from version 2.4.0; you can switch that off there). ObservANT on Linux looks for updates every night. | Your IP address and what was requested |
 | Microsoft | On Windows, the apps use Microsoft's DirectML to run detection on the graphics card. Microsoft built a usage report into it. | Technical data about its use, such as the graphics card and errors. The apps give it no names. Microsoft's licence says this can be sent to Microsoft and that you can turn off much of it, but not all. The Windows settings for diagnostic data are under *Settings → Privacy & security → Diagnostics & feedback*. I do not receive it. |
-| Google | A browser plays ObservANT's live picture, in versions 2.3.0 to 2.6.0. The browser asks a Google server (`stun.l.google.com`) for its own public address, which helps to set up the connection. | The IP address. No pictures. |
+| Google | A browser plays ObservANT's live picture, in versions 2.3.0 to 2.7.0. The browser asks a Google server (`stun.l.google.com`) for its own public address, which helps to set up the connection. | The IP address. No pictures. |
 
 To switch off the request to Google, write `"stunServers": []` in ObservANT's
 `web\assets\assets\settings\webrtc_settings.json`.
