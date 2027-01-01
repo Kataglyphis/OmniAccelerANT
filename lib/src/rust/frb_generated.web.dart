@@ -135,6 +135,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KnowledgeTurn dco_decode_box_autoadd_knowledge_turn(dynamic raw);
 
   @protected
+  KnowledgeUnsure dco_decode_box_autoadd_knowledge_unsure(dynamic raw);
+
+  @protected
   TextFailure dco_decode_box_autoadd_text_failure(dynamic raw);
 
   @protected
@@ -222,6 +225,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KnowledgeEventKind dco_decode_knowledge_event_kind(dynamic raw);
 
   @protected
+  KnowledgeEvidence dco_decode_knowledge_evidence(dynamic raw);
+
+  @protected
   KnowledgeFailure dco_decode_knowledge_failure(dynamic raw);
 
   @protected
@@ -255,6 +261,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KnowledgeLanguage dco_decode_knowledge_language(dynamic raw);
 
   @protected
+  KnowledgeMark dco_decode_knowledge_mark(dynamic raw);
+
+  @protected
   KnowledgeMeaning dco_decode_knowledge_meaning(dynamic raw);
 
   @protected
@@ -279,6 +288,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KnowledgeSource dco_decode_knowledge_source(dynamic raw);
 
   @protected
+  KnowledgeStep dco_decode_knowledge_step(dynamic raw);
+
+  @protected
+  KnowledgeStepKind dco_decode_knowledge_step_kind(dynamic raw);
+
+  @protected
   KnowledgeTurn dco_decode_knowledge_turn(dynamic raw);
 
   @protected
@@ -286,6 +301,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   KnowledgeUnreadReason dco_decode_knowledge_unread_reason(dynamic raw);
+
+  @protected
+  KnowledgeUnsure dco_decode_knowledge_unsure(dynamic raw);
+
+  @protected
+  KnowledgeUnsureReason dco_decode_knowledge_unsure_reason(dynamic raw);
 
   @protected
   List<Detection>
@@ -315,16 +336,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<KnowledgeCount> dco_decode_list_knowledge_count(dynamic raw);
 
   @protected
+  List<KnowledgeEvidence> dco_decode_list_knowledge_evidence(dynamic raw);
+
+  @protected
   List<KnowledgeFile> dco_decode_list_knowledge_file(dynamic raw);
 
   @protected
   List<KnowledgeFolder> dco_decode_list_knowledge_folder(dynamic raw);
 
   @protected
+  List<KnowledgeMark> dco_decode_list_knowledge_mark(dynamic raw);
+
+  @protected
   List<KnowledgePlace> dco_decode_list_knowledge_place(dynamic raw);
 
   @protected
   List<KnowledgeSource> dco_decode_list_knowledge_source(dynamic raw);
+
+  @protected
+  List<KnowledgeStep> dco_decode_list_knowledge_step(dynamic raw);
 
   @protected
   List<KnowledgeUnread> dco_decode_list_knowledge_unread(dynamic raw);
@@ -420,6 +450,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   KnowledgeTurn? dco_decode_opt_box_autoadd_knowledge_turn(dynamic raw);
+
+  @protected
+  KnowledgeUnsure? dco_decode_opt_box_autoadd_knowledge_unsure(dynamic raw);
 
   @protected
   TextFailure? dco_decode_opt_box_autoadd_text_failure(dynamic raw);
@@ -639,6 +672,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  KnowledgeUnsure sse_decode_box_autoadd_knowledge_unsure(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   TextFailure sse_decode_box_autoadd_text_failure(SseDeserializer deserializer);
 
   @protected
@@ -742,6 +780,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  KnowledgeEvidence sse_decode_knowledge_evidence(SseDeserializer deserializer);
+
+  @protected
   KnowledgeFailure sse_decode_knowledge_failure(SseDeserializer deserializer);
 
   @protected
@@ -783,6 +824,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KnowledgeLanguage sse_decode_knowledge_language(SseDeserializer deserializer);
 
   @protected
+  KnowledgeMark sse_decode_knowledge_mark(SseDeserializer deserializer);
+
+  @protected
   KnowledgeMeaning sse_decode_knowledge_meaning(SseDeserializer deserializer);
 
   @protected
@@ -811,6 +855,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   KnowledgeSource sse_decode_knowledge_source(SseDeserializer deserializer);
 
   @protected
+  KnowledgeStep sse_decode_knowledge_step(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeStepKind sse_decode_knowledge_step_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   KnowledgeTurn sse_decode_knowledge_turn(SseDeserializer deserializer);
 
   @protected
@@ -818,6 +870,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   KnowledgeUnreadReason sse_decode_knowledge_unread_reason(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeUnsure sse_decode_knowledge_unsure(SseDeserializer deserializer);
+
+  @protected
+  KnowledgeUnsureReason sse_decode_knowledge_unsure_reason(
     SseDeserializer deserializer,
   );
 
@@ -855,6 +915,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<KnowledgeEvidence> sse_decode_list_knowledge_evidence(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<KnowledgeFile> sse_decode_list_knowledge_file(
     SseDeserializer deserializer,
   );
@@ -865,12 +930,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<KnowledgeMark> sse_decode_list_knowledge_mark(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<KnowledgePlace> sse_decode_list_knowledge_place(
     SseDeserializer deserializer,
   );
 
   @protected
   List<KnowledgeSource> sse_decode_list_knowledge_source(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<KnowledgeStep> sse_decode_list_knowledge_step(
     SseDeserializer deserializer,
   );
 
@@ -986,6 +1061,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   KnowledgeTurn? sse_decode_opt_box_autoadd_knowledge_turn(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  KnowledgeUnsure? sse_decode_opt_box_autoadd_knowledge_unsure(
     SseDeserializer deserializer,
   );
 
@@ -1249,6 +1329,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_knowledge_unsure(
+    KnowledgeUnsure self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_text_failure(
     TextFailure self,
     SseSerializer serializer,
@@ -1387,6 +1473,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_knowledge_evidence(
+    KnowledgeEvidence self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_knowledge_failure(
     KnowledgeFailure self,
     SseSerializer serializer,
@@ -1447,6 +1539,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_knowledge_mark(KnowledgeMark self, SseSerializer serializer);
+
+  @protected
   void sse_encode_knowledge_meaning(
     KnowledgeMeaning self,
     SseSerializer serializer,
@@ -1492,6 +1587,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_knowledge_step(KnowledgeStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_knowledge_step_kind(
+    KnowledgeStepKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_knowledge_turn(KnowledgeTurn self, SseSerializer serializer);
 
   @protected
@@ -1503,6 +1607,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_knowledge_unread_reason(
     KnowledgeUnreadReason self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_unsure(
+    KnowledgeUnsure self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_knowledge_unsure_reason(
+    KnowledgeUnsureReason self,
     SseSerializer serializer,
   );
 
@@ -1553,6 +1669,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_knowledge_evidence(
+    List<KnowledgeEvidence> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_knowledge_file(
     List<KnowledgeFile> self,
     SseSerializer serializer,
@@ -1565,6 +1687,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_knowledge_mark(
+    List<KnowledgeMark> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_knowledge_place(
     List<KnowledgePlace> self,
     SseSerializer serializer,
@@ -1573,6 +1701,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_knowledge_source(
     List<KnowledgeSource> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_knowledge_step(
+    List<KnowledgeStep> self,
     SseSerializer serializer,
   );
 
@@ -1726,6 +1860,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_knowledge_turn(
     KnowledgeTurn? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_knowledge_unsure(
+    KnowledgeUnsure? self,
     SseSerializer serializer,
   );
 

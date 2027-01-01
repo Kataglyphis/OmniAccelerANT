@@ -913,6 +913,31 @@ void main() {
   });
 
   testWidgets(
+    'the panel says that it unpacks, for which the core has no figures',
+    (tester) async {
+      await pumpView(tester);
+      await tester.tap(find.text('Download'));
+      await tester.pump();
+      api.running!.add(_progress(1999999, 2000000));
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(find.text('Unpacking the model'), findsNothing);
+      api.running!.add(_progress(2000000, 2000000));
+      await tester.pump(const Duration(milliseconds: 1));
+      expect(find.text('Unpacking the model'), findsOneWidget);
+      expect(find.textContaining('Downloading'), findsNothing);
+      expect(
+        tester
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        isNull,
+        reason: 'a full bar looks as if nothing happened any more',
+      );
+    },
+  );
+
+  testWidgets(
     'an unpacked model is used on load, and a running download can be cancelled',
     (tester) async {
       api
@@ -925,6 +950,8 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('Cancel download'));
       expect(api.cancels, 1);
+      await tester.pump();
+      expect(find.text('Ending the download'), findsOneWidget);
       api.running!.add(_failed(TextModelFailureKind.cancelled, 'cancelled'));
       await tester.pumpAndSettle();
       expect(
@@ -964,6 +991,26 @@ void main() {
     expect(await again, isNull);
   });
 
+  testWidgets('a download that waits for another one says so', (tester) async {
+    final other = NativeModelStore(root: () async => '/other');
+    await other.load();
+    final first = other.download(_smol);
+    final (_, store) = await pumpView(tester);
+    final second = store.download(_smol);
+    await tester.pump();
+    const words =
+        'The app finishes the download of the other model first, then this one.';
+    expect(find.text(words), findsOneWidget);
+    api.running!.add(_done('/other/smollm2'));
+    await first;
+    await tester.pump();
+    expect(find.text(words), findsNothing);
+    api.running!.add(_done('/m/smollm2'));
+    expect(await second, '/m/smollm2');
+    await tester.pumpAndSettle();
+    other.dispose();
+  });
+
   test('every failure kind has its sentence', () {
     final l10n = AppLocalizationsEn();
     String said(TextModelFailureKind kind) => describeModelFailure(kind, l10n);
@@ -979,11 +1026,11 @@ void main() {
     }
     expect(
       said(TextModelFailureKind.archive),
-      'The downloaded model could not be unpacked.',
+      'The downloaded model could not be unpacked. Perhaps too little space is free. Make room and try again.',
     );
     expect(
       said(TextModelFailureKind.storage),
-      'The model could not be saved. There may be too little free space.',
+      'The model could not be saved. Perhaps too little space is free. Make room and try again.',
     );
     for (final kind in <TextModelFailureKind>[
       TextModelFailureKind.unsupported,

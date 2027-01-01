@@ -165,7 +165,7 @@ what the owner's goal still lacks.
 - [ ] **FILES-2: what the first trial of *Files* left** (M, ★★). On Linux x64 with eleven made-up files, Qwen3-0.6B got nine of ten questions
   right (2026-12-30). Done when each of these is settled:
   - Windows ran none of it yet: neither the integration test nor the app by hand. After that the matrix says `yes` there.
-  - The search by meaning ran only against a scripted server, not against Ollama.
+  - The search by meaning with a model of Ollama ran only against a scripted server.
   - An index that cannot be opened has no way to start anew. OxidANT's bridge needs a call for it.
   - Folders can be left out only before the first reading. Later it takes removing the folder and adding it again.
   - An eleventh question asked for the end of a lease that names none. The model took the file's own date for it and named the file
@@ -175,6 +175,49 @@ what the owner's goal still lacks.
   - A file whose name is not UTF-8 is in no count, and nobody is told. OxidANT counts it as `bad_names`; `KnowledgeJob` has no
     field for it.
   - A folder that is back is read on after up to a minute, OxidANT's pause for a share. The page does not say so.
+  - Under an answer a file that could not be read is named without the cause, such as too slow, not allowed or damaged.
+    `KnowledgeFile` says only `error`; *Your folders* knows the cause.
+- [ ] **FILES-3: what the marked line and the doubt left** (S, ★★). Done when each of these is settled:
+  - The bridge files come from OxidANT's `answer-line` (3deca30e), the gitlink does not name it yet. Both have to move together.
+  - The page ran only over a fake client. The core's program gave the values that `integration_test/knowledge_test.dart` now asks
+    for; the test itself has not run since.
+  - `answer-line` of OxidANT has newer rules than 3deca30e and says *vos fichiers* now. Its bridge is the same.
+  - The words of a model stand there until its last word and are then taken back. Nobody has watched a person read that.
+- [ ] **FILES-4: what the model for the same meaning left** (M, ★★). Done when each of these is settled:
+  - The gitlink of OxidANT has no `meaning.lock`, no `model_dir` and no `knowledge_meaning_catalog` yet. The bridge files were
+    written by hand. Generate them in the image in the commit that moves the gitlink.
+  - `meaningArchiveBytes` holds the archive that was built on 2026-12-31. If the published one has another hash, change the hash
+    and the size; the test in `test/native_model_store_test.dart` is skipped until the lock is there.
+  - The page ran only over a fake core. Download, preparing, a cut download and **Delete the model** need a run on Linux x64,
+    Windows x64 and Windows arm64.
+  - The time that the page names comes from one fast computer. Measure a slow one and the Windows arm64 one, and correct
+    `preparingSeconds`.
+  - The core does not look at a cancel while it unpacks (10 seconds on a fast computer), and forgets one that comes before its
+    download began. The app works around both. OxidANT should heed a cancel in both places and clear away its own half unpacked
+    folders; then `clearLeftovers` and the second `textModelCancel` in `native_model_store.dart` can go.
+  - Who has Ollama do it and turns the switch off cannot go back to it in a build with a model of its own. Decide whether that is
+    wanted.
+  - Google's page asks everybody to follow its Gemma Prohibited Use Policy, beside the Apache licence. The page and the list of
+    licences say so. A person has to decide whether that is enough.
+  - The language models and the speech model that the app downloads have no row in the list of licences.
+  - A model that a new version of the app replaces stays on the disk; this is true for the language models too.
+- [ ] **The model settings overflow on a narrow screen with large text** (S, ★). At 360 pixels and text twice as large the row of
+  `ExecutionProviderPicker` in `lib/src/inference/execution_providers.dart` is 107 pixels too wide in German, once *Model and
+  settings* is open. Done when `test/files_layout_test.dart` or the page's own test opens the form at that size without an overflow.
+- [ ] **The room named for a folder of PDFs is a guess** (S, ★). `roomNeeded` in `lib/src/knowledge/knowledge_figures.dart` counts
+  15 % of a PDF's size. Made-up PDFs that are nearly all text took seven to eleven times that (Windows arm64, 2026-12-31:
+  425 MB instead of 60, 62 instead of 5.6). Nobody has measured real papers, which hold fonts and pictures too. Done when the
+  estimate and the size of `index.sqlite` are compared for a folder of real papers, the shares follow from that, and a case
+  with the measured sizes in `test/knowledge_client_test.dart` sets how far the estimate may be off.
+- [ ] **On Windows a screen reader keeps the old page after a way back to *Camera*** (S, ★★). The program prints `Failed to
+  update ui::AXTree` for every later change, until a restart. Very likely Flutter's fault: a `Slider` always has an open
+  `OverlayPortal`, and when its page comes back in an `IndexedStack`, Flutter 3.50.2 sends that node without a parent
+  (flutter issues 190357 and 193410, cured by PR 193372, which 3.50.3 and 3.50.4 have). The Camera page has such a slider in
+  `detection_controls.dart`. No code of the app changes; the Windows image needs the Flutter of the hub's `versions.env`. Done
+  when these two hold:
+  - A widget test over the mounted app goes Camera, Assistant, Camera with semantics on. Its binding overrides
+    `createSemanticsUpdateBuilder` and checks that a parent lists every node that is sent.
+  - The same way on Windows with a UI Automation client connected leaves no such line in the program's output.
 - [ ] **Two cards above the conversation still push the text field down** (S, ★). In French the field of a window of 1264 x 681
   pixels is cut while the app reads and a folder is away. In larger text that also happens in German and English. Done when
   the list in `test/assistant_in_view_test.dart` is empty.
@@ -461,12 +504,12 @@ CON294.
   and OxidANT's length check before `knt_push_frame` (OxidANT 7a97c60, here with the next OxidANT pin). Owner 2026-12-08: later, because the sanitizer adds CI time.
 - [b] **Smaller native steps** (S each, ★). CET on the Windows runner only after a launch
   smoke on CET-capable hardware (D8), then without the `REMOVE_ITEM` in `windows/runner/CMakeLists.txt`; `--privileged` dropped from `web.yml:56` and
-  `linux-gpu-candidates.yml:119` if the lanes stay green; the Windows compiler cache fixed (0.94 % hits, save skipped,
-  job 133499378065) before the hub hands its key to the other repos; D3's size change, read from the release
+  `linux-gpu-candidates.yml:119` if the lanes stay green; D3's size change, read from the release
   artifacts before and after 9236da02, and a panic provoked in a profile build. D3 itself is in since 2026-11-21
   (`liboxidant.so` unwinds on Linux x64 and arm64, runs 44911736528 and 44911736662), and D12 too (CodeQL default
   setup for c-cpp and actions, the 96 alerts of three deleted workflows dismissed), and googletest's `URL_HASH` since
-  2026-11-28. `--privileged` comes off the web lane and the GPU candidates (PR #97, its runs pending); the flatpak steps keep it. CET needs CET hardware; the compiler cache needs a Windows CI run.
+  2026-11-28. The Windows compiler cache works since run 52845787664: 810 of 824 requests hit (99 %), saved at the end.
+  `--privileged` comes off the web lane and the GPU candidates (PR #97, its runs pending); the flatpak steps keep it. CET needs CET hardware.
 
 ## Open — waiting on the owner
 

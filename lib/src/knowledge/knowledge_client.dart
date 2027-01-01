@@ -72,7 +72,7 @@ abstract interface class KnowledgeClient {
   /// The room left on the disk of the index; null when nobody knows.
   Future<int?> freeBytes();
 
-  /// A model for the search by meaning that a server on this computer offers; null without one.
+  /// A model for the search by meaning that Ollama on this computer offers; null without one.
   Future<KnowledgeMeaningModel?> meaningOffer();
 }
 
@@ -193,9 +193,19 @@ class BridgeKnowledgeClient implements KnowledgeClient {
   Future<void> show(int file) async {
     // Asked again: the file may have become another one since the answer.
     final KnowledgeFile now = await knowledgeFile(id: file);
-    await (_files ?? defaultFileActions).openPath(
-      now.mayOpen ? now.fullPath : folderOf(now.fullPath),
-    );
+    final String folder = folderOf(now.fullPath);
+    final String path = now.mayOpen ? now.fullPath : folder;
+    try {
+      await (_files ?? defaultFileActions).openPath(path);
+    } on Object {
+      if (!await host.isThere(folder)) {
+        throw const KnowledgeFailure(kind: KnowledgeFailureKind.folderMissing);
+      }
+      if (!await host.isThere(path)) {
+        throw const KnowledgeFailure(kind: KnowledgeFailureKind.noSuchFile);
+      }
+      rethrow;
+    }
   }
 
   @override

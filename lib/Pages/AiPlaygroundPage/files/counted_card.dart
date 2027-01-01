@@ -7,7 +7,7 @@ import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 
-/// What a counted folder holds, before anything of it is read: the choice what to read, and the button that begins.
+/// What a counted folder holds, before any of it is read. The buttons stand above the figures, which fill a low window.
 class CountedCard extends StatefulWidget {
   const CountedCard({super.key, required this.reader, required this.source});
 
@@ -74,29 +74,11 @@ class _CountedCardState extends State<CountedCard> {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             if (readable.isNotEmpty)
-              _Counts(
-                title: l10n.filesReadable,
-                rows: <Widget>[
-                  for (final KnowledgeCount count in readable)
-                    _CountRow(
-                      icon: fileKindIcon(count.kind),
-                      words: fileKindWords(count.kind, l10n),
-                      figures: l10n.filesFigures(
-                        count.files,
-                        sizeWords(count.bytes.toInt(), l10n),
-                      ),
-                    ),
-                ],
-              )
+              ..._room(l10n, readable)
             else if (all > 0)
               Text(l10n.filesNothingReadable),
-            ..._unreadable(l10n),
-            if (widget.reader.shutIn(_source.id) case final int shut
-                when shut > 0)
-              Text(l10n.filesShut(shut)),
+            _buttons(l10n, readable.isNotEmpty),
             if (readable.isNotEmpty) ...<Widget>[
-              if (_source.crowded.isNotEmpty) _crowded(l10n),
-              ..._room(l10n, readable),
               DetailsTile(
                 title: l10n.filesLeaveOut,
                 childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
@@ -110,8 +92,26 @@ class _CountedCardState extends State<CountedCard> {
                   ),
                 ],
               ),
+              if (_source.crowded.isNotEmpty) _crowded(l10n),
+              _Counts(
+                title: l10n.filesReadable,
+                rows: <Widget>[
+                  for (final KnowledgeCount count in readable)
+                    _CountRow(
+                      icon: fileKindIcon(count.kind),
+                      words: fileKindWords(count.kind, l10n),
+                      figures: l10n.filesFigures(
+                        count.files,
+                        sizeWords(count.bytes.toInt(), l10n),
+                      ),
+                    ),
+                ],
+              ),
             ],
-            _buttons(l10n, readable.isNotEmpty),
+            ..._unreadable(l10n),
+            if (widget.reader.shutIn(_source.id) case final int shut
+                when shut > 0)
+              Text(l10n.filesShut(shut)),
           ],
         ),
       ),

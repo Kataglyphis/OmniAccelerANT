@@ -1,4 +1,4 @@
-import 'package:intl/intl.dart' show NumberFormat;
+import 'package:intl/intl.dart' show Bidi, NumberFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_failure.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -89,6 +89,66 @@ String unreadWords(KnowledgeUnreadReason reason, AppLocalizations l10n) =>
       KnowledgeUnreadReason.broken => l10n.filesWhyBroken,
     };
 
+/// Why a file in this state is not known by its text; what stands behind an error only the list of a folder knows.
+String unreadStateWords(KnowledgeFileState state, AppLocalizations l10n) =>
+    switch (state) {
+      KnowledgeFileState.waiting => l10n.filesWhyWaiting,
+      KnowledgeFileState.empty => l10n.filesWhyEmpty,
+      KnowledgeFileState.scan => l10n.filesWhyScan,
+      KnowledgeFileState.later => l10n.filesWhyLater,
+      KnowledgeFileState.unsupported => l10n.filesWhyUnsupported,
+      KnowledgeFileState.tooLarge => l10n.filesWhyTooLarge,
+      KnowledgeFileState.locked => l10n.filesWhyLocked,
+      KnowledgeFileState.read ||
+      KnowledgeFileState.error => l10n.filesWhyFailed,
+    };
+
+/// Signs that turn the writing around, and line ends.
+final RegExp _turns = RegExp('[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]+');
+final RegExp _lineEnds = RegExp(r'[\r\n]+');
+
+/// The [name] of a file or a folder as a line can hold it. A hidden sign in it would turn the words after it around, and
+/// makes `exe.pdf` of a program; letters from right to left stay together, away from the figures beside them.
+String nameWords(String name) {
+  final String plain = name.replaceAll(_turns, '').replaceAll(_lineEnds, ' ');
+  return Bidi.hasAnyRtl(plain) ? '\u2068$plain\u2069' : plain;
+}
+
+/// All that was done after the first search, in one line. A number without a word that was looked for is left to the answer.
+String stepsWords(Iterable<KnowledgeStep> steps, AppLocalizations l10n) => steps
+    .where(
+      (KnowledgeStep step) =>
+          step.kind != KnowledgeStepKind.count || step.about.isNotEmpty,
+    )
+    .map((KnowledgeStep step) => stepWords(step, l10n))
+    .join(' · ');
+
+/// What a step after the first search did, and what it looked for.
+String stepWords(KnowledgeStep step, AppLocalizations l10n) {
+  final String did = switch (step.kind) {
+    KnowledgeStepKind.search => l10n.filesStepSearch,
+    // The answer begins with the number.
+    KnowledgeStepKind.count => l10n.filesStepCount,
+    KnowledgeStepKind.list => l10n.filesStepList(step.files),
+    KnowledgeStepKind.newest => l10n.filesStepNewest(step.files),
+    KnowledgeStepKind.oldest => l10n.filesStepOldest(step.files),
+    // The number says where; what was looked for stands in the step before or in the question.
+    KnowledgeStepKind.readOn => l10n.filesStepReadOn(step.place ?? 1),
+  };
+  return step.kind == KnowledgeStepKind.readOn || step.about.isEmpty
+      ? did
+      : l10n.filesStepAbout(did, nameWords(step.about));
+}
+
+/// Why the words of the model are gone from the page; null where the answer keeps them.
+String? doubtWords(KnowledgeUnsureReason reason, AppLocalizations l10n) =>
+    switch (reason) {
+      KnowledgeUnsureReason.saysSo => null,
+      KnowledgeUnsureReason.notInSources => l10n.filesNotInSources,
+      KnowledgeUnsureReason.fromOrders => l10n.filesFromOrders,
+      KnowledgeUnsureReason.otherFits => l10n.filesOtherFits,
+    };
+
 /// [bytes] as a person reads a size: megabytes at least, and one decimal only where it says something.
 String sizeWords(int bytes, AppLocalizations l10n) {
   if (bytes < 1000000) return l10n.filesUnderMb;
@@ -97,10 +157,21 @@ String sizeWords(int bytes, AppLocalizations l10n) {
     < 1000000000000 => (bytes / 1e9, l10n.filesGb),
     _ => (bytes / 1e12, l10n.filesTb),
   };
-  return unit(
-    NumberFormat(size < 10 ? '#,##0.#' : '#,##0', l10n.localeName).format(size),
-  );
+  final String figure = NumberFormat(
+    size < 10 ? '#,##0.#' : '#,##0',
+    l10n.localeName,
+  ).format(size);
+  // No line ends between a figure and its unit.
+  return unit(figure).replaceAll(' ', '\u00A0');
 }
+
+/// How long something of [seconds] takes, as roughly as a guess is: to five minutes, or to the hour.
+String takesWords(int seconds, AppLocalizations l10n) => switch (seconds) {
+  < 300 => l10n.filesTakesLittle,
+  < 5400 => l10n.filesTakesMinutes((seconds / 300).round() * 5),
+  < 172800 => l10n.filesTakesHours((seconds / 3600).round()),
+  _ => l10n.filesTakesDays((seconds / 86400).round()),
+};
 
 /// How long a job still takes, as roughly as it is known.
 String timeLeftWords(int seconds, AppLocalizations l10n) => switch (seconds) {

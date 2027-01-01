@@ -15,10 +15,19 @@ extension KnowledgeFigures on Iterable<KnowledgeSource> {
   int get toRead =>
       where((KnowledgeSource source) => source.approved)
           .filesIn(KnowledgeFileState.waiting);
+
+  /// What a reading of those folders left out, each file for a reason of its own.
+  int get leftOut =>
+      where((KnowledgeSource source) => source.approved)._counts
+          .where(
+            (KnowledgeCount count) =>
+                count.state != KnowledgeFileState.read &&
+                count.state != KnowledgeFileState.waiting,
+          )
+          .fold(0, (int sum, KnowledgeCount count) => sum + count.files);
 }
 
-/// How much room the texts of [counts] take at most, the search included. Out of a PDF or an office file comes little
-/// text for its size, out of plain text all of it. The search by [meaning] doubles it, the folders [leftOut] need none.
+/// How much room the texts of [counts] usually take, the search included; a PDF that is nearly all text takes far more.
 int roomNeeded(
   Iterable<KnowledgeCount> counts, {
   bool meaning = false,

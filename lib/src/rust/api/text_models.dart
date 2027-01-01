@@ -10,7 +10,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 // These functions are ignored because they are not marked as `pub`: `event`, `failed`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
-/// The models this build can download: the archive rows of OxidANT's `llm.lock`.
+/// The models that talk which this build can download: the archive rows of OxidANT's `llm.lock`.
 List<TextModelEntry> textModelCatalog() =>
     RustLib.instance.api.crateApiTextModelsTextModelCatalog();
 
@@ -40,7 +40,7 @@ Stream<TextModelEvent> textModelDownload({
 void textModelCancel() =>
     RustLib.instance.api.crateApiTextModelsTextModelCancel();
 
-/// One model of the compiled `llm.lock`; `name` is the directory its archive unpacks to.
+/// One model of the compiled `llm.lock` or `meaning.lock`; `name` is the directory its archive unpacks to.
 class TextModelEntry {
   final String name;
   final String file;

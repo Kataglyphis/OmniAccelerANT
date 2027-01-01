@@ -5,6 +5,68 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2027-01-01 — finding other words with the same meaning, without Ollama
+
+- *Files* has the switch **Also find other words with the same meaning** on every Linux and Windows computer now. Turned on, it
+  offers a download of 283 MB and says how long the preparing takes. You can cancel it, and it goes on when you change the page.
+  On a disk with too little room it does not begin.
+- Then the app prepares your files in the background and says how far it is. Questions work meanwhile.
+- Turned off, the switch stops at once and keeps the download. **Delete the model** frees the room again.
+- A lost connection, a full disk, a damaged download and a model that does not start each have a sentence and a way on.
+- If Ollama does this for you, it stays that way until you turn the switch off and on again. Then the app prepares all files anew.
+- Preparing that you ended can go on: the page has a button for it now.
+- An answer that comes before the preparing began says so. It said that the search by meaning did not answer.
+- A second download waits for the first one and says so. Its cancel no longer ends the other one.
+- **Cancel download** shows at once that it works, also without a connection. An app that was closed in the middle of a download
+  deletes at a later start what was left of it.
+
+### 2026-12-31 — the line behind an answer in *Files*, and an honest "not certain"
+
+- When an answer ends, the lines it comes from are marked in its sources. You see them at once, also if they stand far down in a
+  long text, and **Show more** opens the text at the marked line. A screen reader says where a mark begins and ends.
+- If the app is not certain, it takes the answer back. It says that it did not find it for certain, why, and shows the files that
+  fit best. It does not notice every wrong answer, so compare it with the marked line.
+- The marks move nothing: what you read or opened stays in its place. If you read the end of a long answer that the app takes
+  back, the page returns to its beginning, where the reason stands. A screen reader reads that reason out.
+- The reasons say no more than the app knows: it checked the passages the model read, not the whole files.
+- A marked line stays in view in bold letters too.
+- With large text a short source has **Show more** too. Its end was cut off without a way to read it.
+
+### 2026-12-31 — names, numbers and the last folder in *Files*
+
+- An answer shows the name of a file as it is. `1. Reminder.pdf` became a numbered list, and `_old_.pdf` lost its signs. A name
+  in Arabic or Hebrew letters no longer mixes with the figures beside it, and a hidden sign in a name cannot make a program
+  look like a document.
+- A number in an answer leads to its file as often as you press it. The mark stays with that file when better sources come.
+- With the last folder its conversation goes too, and an answer that the app is still writing ends.
+- Once you have chosen a language model, an answer that needed one tells you to ask again, and no longer to choose one.
+- **Look for new files** says so if there is nothing new to read.
+
+### 2026-12-31 — *Files* goes on after its first search
+
+- *How many invoices are from 2024?* and *Which invoices do we have?* get a number or a list with the names. That works before you
+  have a language model.
+- If a question names a folder or a year, or asks for the last bill, the app looks there or puts the newest first. A small line
+  under the answer says what it did.
+- *And in 2023?* and *And before that?* follow up to four questions back. An answer that you stopped, or that failed, does not
+  confuse the next question.
+- Files that fit by their name but were not read are named with the reason.
+- Text that you opened under a source stays open, and in its place, when the app finds better sources.
+
+### 2026-12-31 — what the first trial of *Files* on Windows found
+
+- **Read now** stands right below the name of the folder. With many kinds of files it was below the window that the app opens
+  with. The warning that the room is too small comes before it, and the folders to leave out come right after it.
+- **Open** works on Windows for a file in a folder with a # in its name. If the folder is away, the page says that, and not only
+  that the file did not open.
+- After a reading one line says how many files the app left out. It opens to the reasons.
+- When you remove a folder, the page says that the app is erasing what it read there. **Read now** on another one does not wait
+  for that to end.
+- A folder that is still being added shows so when you close and open *Your folders*, and so does the reason if it is refused.
+- **Look for new files** takes you to the top of the page, where the app says what came of it.
+- Choosing a folder twice says that it is one of yours already.
+- The download of a language model says when it unpacks the model. The full bar stood still for 10 to 15 seconds.
+
 ### 2026-12-31 — the web app in Safari
 
 - A page says [what runs in Safari](docs/source/safari.md) on a Mac, an iPhone or an iPad, what was tested, and how to check

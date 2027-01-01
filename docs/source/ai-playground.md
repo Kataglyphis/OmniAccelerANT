@@ -69,7 +69,10 @@ server before a download. A test compares them with the lock. The list leaves ou
 export, the same model at a larger size, unless it is there already. It downloads one on click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
 [OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).
 
-- Progress streams per MiB; *Cancel download* ends it, and nothing is kept.
+- Progress streams per MiB; *Cancel download* ends it, and nothing is kept. Over a dead connection the core needs up to a minute for
+  that, and the page says *Ending the download* until then.
+- The core loads one model at a time. While the one for [*Files*](own-files.md#finding-other-words-with-the-same-meaning) comes,
+  another waits and says so.
 - The archive is checked against the lock's SHA-256 before it is unpacked. A changed byte deletes it and the page
   says *The download arrived damaged and was deleted*. Every `TextModelFailureKind` has its sentence in
   `describeModelFailure`.

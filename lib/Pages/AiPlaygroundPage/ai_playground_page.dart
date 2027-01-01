@@ -420,7 +420,6 @@ class AiPlaygroundView extends StatelessWidget {
           key: stage,
           files: files!,
           model: source.source,
-          closed: closed,
           modelMissing: gap == null ? null : model,
           modelsHere: switch (models) {
             final NativeModelStore store

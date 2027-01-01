@@ -1054,6 +1054,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiModelComing => 'The model is still loading';
 
   @override
+  String get aiModelUnpacking => 'Unpacking the model';
+
+  @override
+  String get aiModelEnds => 'Ending the download';
+
+  @override
+  String get aiModelWaits =>
+      'The app finishes the download of the other model first, then this one.';
+
+  @override
   String get aiModelFailedHash =>
       'The download arrived damaged and was deleted. Try again.';
 
@@ -1063,11 +1073,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiModelFailedArchive =>
-      'The downloaded model could not be unpacked.';
+      'The downloaded model could not be unpacked. Perhaps too little space is free. Make room and try again.';
 
   @override
   String get aiModelFailedStorage =>
-      'The model could not be saved. There may be too little free space.';
+      'The model could not be saved. Perhaps too little space is free. Make room and try again.';
 
   @override
   String get aiModelFailedUnsupported =>
@@ -1778,6 +1788,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesWhyBroken => 'Damaged';
 
   @override
+  String get filesWhyFailed => 'The app could not read them';
+
+  @override
   String filesFigures(int count, String size) {
     final intl.NumberFormat countNumberFormat =
         intl.NumberFormat.decimalPattern(localeName);
@@ -2035,7 +2048,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get filesErasing => 'Erasing what you removed';
+  String filesUnderstandingRests(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Preparing is paused after $doneString of $totalString pieces of text';
+  }
+
+  @override
+  String get filesErasing => 'Erasing what the app read in the removed folder';
 
   @override
   String filesEmptyNow(String name) {
@@ -2073,6 +2099,69 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesWriting => 'The answer is being written';
+
+  @override
+  String get filesStepSearch => 'Searched again';
+
+  @override
+  String get filesStepCount => 'Counted';
+
+  @override
+  String filesStepList(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString files listed, the oldest first',
+      one: '1 file listed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesStepNewest(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The newest of $countString files first',
+      one: 'The newest file first',
+      zero: 'The newest file first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesStepOldest(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'The oldest of $countString files first',
+      one: 'The oldest file first',
+      zero: 'The oldest file first',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesStepReadOn(int number) {
+    return 'Read on in source $number';
+  }
+
+  @override
+  String filesStepAbout(String step, String about) {
+    return '$step: $about';
+  }
 
   @override
   String get filesSources => 'Found in these files';
@@ -2118,6 +2207,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesNameFits => 'Only the name of these files fits';
 
   @override
+  String get filesFitUnread => 'These files fit, but they are not read';
+
+  @override
   String get filesNothing =>
       'The app found nothing in your files that fits. Try other words, or a shorter question.';
 
@@ -2141,6 +2233,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesCut => 'The answer is cut off here.';
 
   @override
+  String filesMarked(String text) {
+    return 'Marked: $text – end of the mark.';
+  }
+
+  @override
+  String get filesCompare => 'Compare the answer with what is marked below.';
+
+  @override
+  String get filesBest => 'Check these files yourself';
+
+  @override
+  String get filesOthers => 'Other places found';
+
+  @override
+  String get filesNotInSources =>
+      'The model had named something that is in none of the passages it read.';
+
+  @override
+  String get filesFromOrders =>
+      'The model\'s answer came from a line that looks like an order to a language model.';
+
+  @override
+  String get filesOtherFits =>
+      'Another place may fit your question better than the one the model used.';
+
+  @override
   String filesWithheld(String names) {
     return 'Left out because they hold commands for a language model: $names';
   }
@@ -2148,6 +2266,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get filesWordsOnly =>
       'The search by meaning does not answer just now, so the app looked for your words only.';
+
+  @override
+  String get filesWordsOnlyYet =>
+      'The search by meaning is not prepared yet. Until then the app looks for your words.';
 
   @override
   String get filesModelNext =>
@@ -2158,7 +2280,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'The chosen model runs on another computer. Your files are only for a model on this one, so choose one here.';
 
   @override
-  String get filesModelFirst => 'Choose a model on this computer first';
+  String get filesCountsAlone =>
+      'The app counts and lists your files without a model, for example: How many invoices are from 2024?';
+
+  @override
+  String get filesNeedsModel =>
+      'To answer this, the app needs a language model on this computer. Choose one under the conversation.';
+
+  @override
+  String get filesModelThere =>
+      'Now there is a language model. Ask the question again.';
 
   @override
   String get filesFolders => 'Your folders';
@@ -2185,6 +2316,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filesAddAnother => 'Add a folder';
 
   @override
+  String filesNothingNew(String name) {
+    return 'There is nothing new to read in “$name”.';
+  }
+
+  @override
   String get filesRename => 'Rename';
 
   @override
@@ -2205,6 +2341,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get filesRemoveWhat =>
       'The app forgets what it read there. The files themselves stay untouched.';
+
+  @override
+  String filesLeftOut(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString files were not read. See why.',
+      one: '1 file was not read. See why.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get filesUnread => 'What is not read, and why';
@@ -2232,7 +2383,129 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesMeaningWhat =>
-      'Finds clearly more when you ask in other words than the file uses. It runs on this computer and needs some time to prepare once.';
+      'Often finds the right place even when you ask in other words than the file uses. It runs on this computer. The app prepares your files once before that, and with many files that takes hours.';
+
+  @override
+  String filesMeaningNeeds(String size) {
+    return 'For this the app downloads a model once: $size. After that it needs no internet, and your files stay on this computer.';
+  }
+
+  @override
+  String filesMeaningAgain(String size) {
+    return 'The model for this is not complete on this computer. Download it again: $size. Until then the app looks for your words.';
+  }
+
+  @override
+  String filesMeaningTime(String time) {
+    return 'Then the app prepares your files. On a fast computer that takes $time, on an older one several times as long. Meanwhile you can ask as before.';
+  }
+
+  @override
+  String get filesMeaningTimeLong =>
+      'Then the app prepares your files. With thousands of documents that takes hours. Meanwhile you can ask as before.';
+
+  @override
+  String get filesTakesLittle => 'a few minutes';
+
+  @override
+  String filesTakesMinutes(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'about $countString minutes';
+  }
+
+  @override
+  String filesTakesHours(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $countString hours',
+      one: 'about 1 hour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String filesTakesDays(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    return 'about $countString days';
+  }
+
+  @override
+  String get filesMeaningFrom =>
+      'The model comes from Google under the Apache 2.0 licence. Google also requires that you follow its rules of use.';
+
+  @override
+  String get filesMeaningLicence => 'Licence';
+
+  @override
+  String get filesMeaningRules => 'Rules of use';
+
+  @override
+  String filesMeaningRoom(String needed, String free) {
+    return 'The download needs $needed, and only $free are free. Free some space first.';
+  }
+
+  @override
+  String get filesMeaningComing =>
+      'You can go on asking and change the page. Only leave the app open, or the download starts from the beginning.';
+
+  @override
+  String filesMeaningKept(String size) {
+    return 'The downloaded model is still on this computer and takes $size.';
+  }
+
+  @override
+  String get filesMeaningErase => 'Delete the model';
+
+  @override
+  String get filesMeaningInUse =>
+      'The model is still in use and could not be deleted. Close the app, open it again and try once more.';
+
+  @override
+  String get filesMeaningMaking =>
+      'Your files are being prepared. The card above says how far that is. You can go on asking as before.';
+
+  @override
+  String get filesMeaningAfterReading =>
+      'Preparing begins as soon as your files are read.';
+
+  @override
+  String filesMeaningHeld(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Preparing has stopped. $doneString of $totalString pieces of text are done.';
+  }
+
+  @override
+  String get filesMeaningReady =>
+      'Everything is prepared. Questions now also find other words with the same meaning.';
+
+  @override
+  String get filesMeaningOllama =>
+      'At the moment Ollama helps with this. The app can do it alone, too: turn this off and on again. It then downloads its own model and prepares your files anew. There is no way back to Ollama after that.';
+
+  @override
+  String get filesMeaningBroken =>
+      'The model that finds other words with the same meaning does not run. Try again, or download it again. Until then the app looks for your words.';
+
+  @override
+  String get filesMeaningRenew => 'Download again';
 
   @override
   String get filesFailDialog =>
@@ -2272,7 +2545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String filesFailOverlap(String name) {
-    return 'This folder and “$name” lie one inside the other. Remove “$name” first, or choose another folder.';
+    return '“$name” is one of your folders already. This one is the same, lies in it or holds it. Choose another folder, or remove “$name” first.';
   }
 
   @override

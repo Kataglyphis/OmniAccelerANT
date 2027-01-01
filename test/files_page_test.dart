@@ -4,10 +4,15 @@ library;
 
 import 'dart:async';
 
+import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology_test_support/fake_file_actions.dart';
+import 'package:flutter/semantics.dart' show SemanticsNode;
 import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/action_notice.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/add_folder.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/job_card.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/source_tile.dart';
@@ -127,6 +132,29 @@ void main() {
       await page.tapText('Choose a folder');
       expect(find.textContaining('Type the path instead.'), findsOneWidget);
     });
+
+    testWidgets('what was removed is erased beside a path that is typed', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read());
+      await page.open();
+      await page.tapText('Your folders');
+      await page.tapText('Remove');
+      await page.tap(find.widgetWithText(FilledButton, 'Remove'));
+      expect(find.text('Ask your own files'), findsOneWidget);
+      expect(
+        find.text('Erasing what the app read in the removed folder'),
+        findsOneWidget,
+      );
+      await tester.enterText(_path, '/home/me/Pap');
+      await tester.runAsync(page.index.end);
+      await page.settle();
+      expect(
+        find.text('Erasing what the app read in the removed folder'),
+        findsNothing,
+      );
+      expect(find.text('/home/me/Pap'), findsOneWidget);
+    });
   });
 
   testWidgets('while it counts, the page says so and can stop it', (
@@ -198,12 +226,12 @@ void main() {
       for (final String words in <String>[
         '“Papers” holds 1,277 files.',
         'PDF documents',
-        '1,200 files, 34 MB',
+        '1,200 files, 34\u00A0MB',
         'Saved e-mails',
         'Photos, sound and videos: the app reads only text',
         '42 files',
         'The app does not know this kind of file',
-        'For the search the app keeps about 9.1 MB on this computer; 300 GB are free.',
+        'For the search the app keeps about 9.1\u00A0MB on this computer; 300\u00A0GB are free.',
       ]) {
         expect(find.text(words), findsOneWidget, reason: words);
       }
@@ -280,7 +308,7 @@ void main() {
       );
       await page.open();
       await page.tapText('Leave folders out');
-      expect(find.text('7 files, 3 MB'), findsOneWidget);
+      expect(find.text('7 files, 3\u00A0MB'), findsOneWidget);
       await page.tapText('Private');
       await page.tapText('Read now');
       expect(page.index.calls[1], 'approve 1 skip [Private] apart []');
@@ -345,11 +373,11 @@ void main() {
           ],
       );
       await page.open();
-      expect(find.textContaining('about 80 GB'), findsOneWidget);
+      expect(find.textContaining('about 80\u00A0GB'), findsOneWidget);
       expect(find.textContaining('not enough room'), findsOneWidget);
       await page.tapText('Leave folders out');
       await page.tapText('Backups');
-      expect(find.textContaining('about 20 GB'), findsOneWidget);
+      expect(find.textContaining('about 20\u00A0GB'), findsOneWidget);
       expect(find.textContaining('not enough room'), findsNothing);
     });
 
@@ -405,6 +433,52 @@ void main() {
       expect(find.text('“Papers” holds no files.'), findsOneWidget);
       expect(find.text('Read now'), findsNothing);
     });
+  });
+
+  testWidgets('a folder that is removed leaves the choice in another alone', (
+    tester,
+  ) async {
+    final FilesPage page = FilesPage(
+      tester,
+      FakeKnowledge(
+          begun: true,
+          holds: <KnowledgeSource>[
+            folder(name: 'Letters'),
+            folder(id: 2, looked: false),
+          ],
+        )
+        ..below = <KnowledgeFolder>[
+          KnowledgeFolder(
+            path: 'Private',
+            files: 7,
+            documents: 7,
+            bytes: BigInt.from(3000000),
+          ),
+        ],
+    );
+    await page.open();
+    await tester.runAsync(
+      () => page.index.end(
+        holds: <KnowledgeSource>[
+          folder(name: 'Letters'),
+          folder(id: 2),
+        ],
+      ),
+    );
+    await page.settle();
+    await page.tap(find.text('Leave folders out').last);
+    await page.tapText('Private');
+    page.index.watchWaits = Completer<void>();
+    await page.tap(find.text('Do not read').first);
+    expect(page.index.running, KnowledgeJobKind.tidy);
+    page.index.watchWaits!.complete();
+    await page.settle();
+    await page.tapText('Read now');
+    expect(page.index.calls.skip(2), <String>[
+      'remove 1',
+      'approve 2 skip [Private] apart []',
+      'stop',
+    ]);
   });
 
   group('while it reads', () {
@@ -545,6 +619,66 @@ void main() {
       expect(tester.getRect(page.field).bottom, closeTo(during, 4));
     });
 
+    testWidgets(
+      'at its end one line names what it left out, and leads to why',
+      (tester) async {
+        final FilesPage page = FilesPage(
+          tester,
+          FakeKnowledge(
+              begun: true,
+              holds: <KnowledgeSource>[
+                readFolder(waiting: 20),
+                readFolder(id: 2, name: 'Letters'),
+              ],
+            )
+            ..notRead = <KnowledgeUnread>[
+              KnowledgeUnread(
+                reason: KnowledgeUnreadReason.locked,
+                kind: KnowledgeFileKind.pdf,
+                files: 3,
+                bytes: BigInt.one,
+              ),
+            ],
+        );
+        await page.open();
+        page.index.tell(handled: 5, total: 20);
+        await page.settle();
+        expect(find.textContaining('not read. See why.'), findsNothing);
+        await tester.runAsync(
+          () => page.index.end(
+            holds: <KnowledgeSource>[
+              folder(
+                approved: true,
+                counts: <KnowledgeCount>[
+                  count(117, state: KnowledgeFileState.read),
+                  count(2, state: KnowledgeFileState.locked),
+                  count(1, state: KnowledgeFileState.scan),
+                ],
+              ),
+              readFolder(id: 2, name: 'Letters'),
+            ],
+          ),
+        );
+        await page.settle();
+        await page.tapText('3 files were not read. See why.');
+        expect(find.text('Papers'), findsOneWidget);
+        expect(find.text('Letters'), findsNothing, reason: 'it was read whole');
+        expect(find.textContaining('Locked with a password.'), findsOneWidget);
+      },
+    );
+
+    testWidgets('at its end nothing is said where all was read', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read(waiting: 20));
+      await page.open();
+      await tester.runAsync(
+        () => page.index.end(holds: <KnowledgeSource>[readFolder()]),
+      );
+      await page.settle();
+      expect(find.textContaining('not read. See why.'), findsNothing);
+    });
+
     testWidgets('questions wait for the first file, not for the last', (
       tester,
     ) async {
@@ -579,21 +713,16 @@ void main() {
       WidgetTester tester, {
       String question = 'When does the contract end?',
       int waiting = 0,
+      Size size = const Size(1000, 1600),
     }) async {
       final FilesPage page = FilesPage(tester, _read(waiting: waiting));
-      await page.open();
+      await page.open(size: size);
       await page.ask(question);
       return page;
     }
 
-    Future<void> say(FilesPage page, List<KnowledgeEvent> events) async {
-      events.forEach(page.index.answer!.add);
-      if (events.last.kind != KnowledgeEventKind.piece &&
-          events.last.kind != KnowledgeEventKind.sources) {
-        await page.tester.runAsync(() => page.index.answer!.close());
-      }
-      await page.settle();
-    }
+    Future<void> say(FilesPage page, List<KnowledgeEvent> events) =>
+        page.say(events);
 
     testWidgets('shows its sources first, then the words', (tester) async {
       final FilesPage page = await asked(tester);
@@ -636,6 +765,40 @@ void main() {
       await tester.tapOnText(find.textRange.ofSubstring('[2]').first);
       await page.settle();
       expect((tile(1).marked, tile(2).marked), (false, true));
+    });
+
+    testWidgets('a number leads to its source as often as it is pressed', (
+      tester,
+    ) async {
+      final FilesPage page = await asked(tester, size: const Size(1000, 500));
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(
+          found(
+            places: <KnowledgePlace>[
+              for (int id = 1; id < 12; id++) place(id, path: '$id.pdf'),
+            ],
+          ),
+        ),
+        pieceEvent('In the last one [11].'),
+        doneEvent(cited: <int>[11], shown: 11),
+      ]);
+      final Finder last = find.text('11.pdf');
+      final ScrollPosition list = Scrollable.of(tester.element(last)).position;
+      final ScrollPosition outer = Scrollable.of(
+        tester.element(find.byType(ConversationCard)),
+      ).position;
+      expect(outer.maxScrollExtent, greaterThan(20));
+      for (final String time in <String>['first', 'second']) {
+        list.jumpTo(0);
+        outer.jumpTo(outer.maxScrollExtent - 10);
+        await page.settle();
+        expect(last.hitTestable(), findsNothing, reason: time);
+        final double still = outer.pixels;
+        await tester.tapOnText(find.textRange.ofSubstring('[11]').first);
+        await page.settle();
+        expect(last.hitTestable(), findsOneWidget, reason: time);
+        expect(outer.pixels, still, reason: 'only the list moves');
+      }
     });
 
     testWidgets("a link of the model's own leads nowhere", (tester) async {
@@ -681,6 +844,289 @@ void main() {
         find.text('This file has changed since the answer. Ask again.'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('says what was done for it, quietly and only then', (
+      tester,
+    ) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final FilesPage page = await asked(tester);
+      await say(page, <KnowledgeEvent>[sourcesEvent(two)]);
+      expect(find.textContaining('earched again'), findsNothing);
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(
+          found(
+            places: two.places,
+            steps: <KnowledgeStep>[
+              step(KnowledgeStepKind.search, about: 'contract 2024'),
+              step(KnowledgeStepKind.readOn, about: 'contract', place: 1),
+            ],
+          ),
+        ),
+        pieceEvent('On 31 May [1].'),
+        doneEvent(shown: 2),
+      ]);
+      const String line = 'Searched again: contract 2024 · Read on in source 1';
+      expect(find.text(line), findsOneWidget);
+      final double said = tester.getTopLeft(find.text(line)).dy;
+      final Finder words = find.textContaining('On 31 May', findRichText: true);
+      expect(
+        said,
+        greaterThan(tester.getBottomLeft(words).dy),
+        reason: 'the answer comes first',
+      );
+      expect(
+        said,
+        lessThan(tester.getTopLeft(find.byType(SourceTile).first).dy),
+      );
+      final SemanticsNode heard = tester.getSemantics(find.text(line));
+      expect(heard.label, contains(line));
+      expect(heard.flagsCollection.isLiveRegion, isFalse);
+      semantics.dispose();
+    });
+
+    group('gets another list of its files', () {
+      final String long = List<String>.filled(80, 'word').join(' ');
+      KnowledgePlace at(int id) =>
+          place(id, path: 'papers/$id.pdf', excerpt: '$id $long');
+      KnowledgeFound list(Iterable<int> ids) =>
+          found(places: <KnowledgePlace>[...ids.map(at)]);
+      Finder within(int id, String words) => find.descendant(
+        of: find.byWidgetPredicate(
+          (Widget w) => w is SourceTile && w.place.file.id == id,
+        ),
+        matching: find.text(words),
+      );
+      Future<FilesPage> sees(WidgetTester tester, List<int> ids) async {
+        final FilesPage page = await asked(tester);
+        await say(page, <KnowledgeEvent>[sourcesEvent(list(ids))]);
+        return page;
+      }
+
+      testWidgets('and what the reader opened stays open', (tester) async {
+        final FilesPage page = await sees(tester, <int>[1, 2, 3]);
+        await page.tap(within(2, 'Show more'));
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[3, 1, 2])),
+        ]);
+        expect(within(2, '[3]'), findsOneWidget);
+        expect(within(2, 'Show less'), findsOneWidget);
+        expect(find.text('Show less'), findsOneWidget);
+        // The same page twice would be a fault of the core, and no reason to break.
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[2, 2])),
+        ]);
+        expect(tester.takeException(), isNull);
+        expect(find.text('Show less'), findsOneWidget);
+      });
+
+      testWidgets('and what a number led to stays marked', (tester) async {
+        final FilesPage page = await sees(tester, <int>[1, 2, 3]);
+        await say(page, <KnowledgeEvent>[pieceEvent('In May [2].')]);
+        await tester.tapOnText(find.textRange.ofSubstring('[2]').first);
+        await page.settle();
+        List<int> marked() => <int>[
+          for (final SourceTile tile in tester.widgetList<SourceTile>(
+            find.byType(SourceTile),
+          ))
+            if (tile.marked) tile.place.file.id,
+        ];
+        expect(marked(), <int>[2]);
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[2, 3, 1])),
+        ]);
+        expect(marked(), <int>[2]);
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[3, 1])),
+        ]);
+        expect(marked(), isEmpty);
+      });
+
+      testWidgets('and the keyboard stays where it was', (tester) async {
+        final FilesPage page = await sees(tester, <int>[1, 2, 3]);
+        bool focused() =>
+            Focus.of(tester.element(within(2, 'Show more'))).hasPrimaryFocus;
+        for (int i = 0; i < 30 && !focused(); i++) {
+          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+          await tester.pump();
+        }
+        expect(focused(), isTrue);
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[2, 3, 1])),
+        ]);
+        expect(focused(), isTrue);
+      });
+
+      testWidgets('and what the reader opened without scrolling stays there', (
+        tester,
+      ) async {
+        final FilesPage page = await sees(tester, <int>[
+          for (int id = 1; id < 13; id++) id,
+        ]);
+        await tester.tap(within(2, 'Show more'));
+        await page.settle();
+        expect(within(2, 'Show less'), findsOneWidget);
+        double top() => tester.getTopLeft(within(2, '2.pdf')).dy;
+        final double opened = top();
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(
+            list(<int>[1, 20, 21, for (int id = 2; id < 13; id++) id]),
+          ),
+        ]);
+        expect(top(), moreOrLessEquals(opened, epsilon: 1));
+      });
+
+      testWidgets('and what the reader looks at stays in its place', (
+        tester,
+      ) async {
+        double top(int id) => tester.getTopLeft(within(id, '$id.pdf')).dy;
+        final List<int> ids = <int>[for (int id = 1; id < 13; id++) id];
+        final FilesPage page = await sees(tester, ids);
+        await page.tap(within(5, 'Show more'));
+        final double opened = top(5);
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[20, 21, ...ids])),
+        ]);
+        expect(top(5), moreOrLessEquals(opened, epsilon: 1));
+
+        // The next list is without the opened one: the first in view that it still has takes its part.
+        ids.remove(5);
+        final double edge = tester
+            .getTopLeft(
+              find.byWidget(
+                Scrollable.of(tester.element(within(4, '4.pdf'))).widget,
+              ),
+            )
+            .dy;
+        final int first = ids.firstWhere(
+          (int id) => tester.getBottomLeft(within(id, 'Open')).dy > edge + 20,
+        );
+        expect(first, greaterThan(1), reason: 'the list was moved');
+        final double before = top(first);
+        await say(page, <KnowledgeEvent>[
+          sourcesEvent(list(<int>[22, 23, 20, 21, ...ids])),
+        ]);
+        expect(top(first), moreOrLessEquals(before, epsilon: 1));
+      });
+    });
+
+    testWidgets('names what fits and is not read, with the reason', (
+      tester,
+    ) async {
+      final FilesPage page = await asked(tester);
+      final List<KnowledgeFile> scans = <KnowledgeFile>[
+        for (int id = 10; id < 22; id++)
+          file(id, path: 'post/$id.pdf', state: KnowledgeFileState.scan),
+      ];
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(
+          found(
+            places: <KnowledgePlace>[place(1)],
+            byName: <KnowledgeFile>[
+              file(4, path: 'tax.pdf'),
+              scans.first,
+            ],
+            unread: <KnowledgeFile>[
+              ...scans,
+              file(30, path: 'locked.pdf', state: KnowledgeFileState.locked),
+            ],
+          ),
+        ),
+        pieceEvent(
+          'In May [1].\nNot read yet: post/10.pdf (a scan) and 12 more',
+        ),
+        doneEvent(),
+      ]);
+      expect(find.text('Only the name of these files fits'), findsOneWidget);
+      expect(find.text('10.pdf'), findsOneWidget);
+      expect(
+        find.text('These files fit, but they are not read'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Scanned pages: they are pictures, and the app reads only text',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('20.pdf'), findsOneWidget);
+      expect(find.text('21.pdf'), findsNothing);
+      expect(find.text('and 2 more'), findsOneWidget);
+    });
+
+    testWidgets('says nothing again of a file that it named as not read', (
+      tester,
+    ) async {
+      final FilesPage page = await asked(tester);
+      final KnowledgeFile scan = file(
+        5,
+        path: 'post/will.pdf',
+        state: KnowledgeFileState.scan,
+      );
+      const String said =
+          'Files that fit but are not read yet: post/will.pdf (a scan)';
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(found(unread: <KnowledgeFile>[scan])),
+        pieceEvent(said),
+        doneEvent(cited: <int>[], shown: 0),
+      ]);
+      expect(find.textContaining(said, findRichText: true), findsOneWidget);
+      expect(
+        find.textContaining('found nothing', findRichText: true),
+        findsNothing,
+      );
+      expect(find.text('These files fit, but they are not read'), findsNothing);
+      expect(find.textContaining('Scanned pages'), findsNothing);
+      await page.tapText('Open');
+      expect(page.index.calls.last, 'show 5');
+    });
+
+    testWidgets('has the names of the files as they are', (tester) async {
+      final FilesPage page = await asked(tester);
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(
+          found(
+            places: <KnowledgePlace>[
+              place(1, path: 'post/2. Reminder.pdf'),
+              place(2, path: 'post/_old_ #1 50%.pdf'),
+            ],
+            counted: 2,
+          ),
+        ),
+        pieceEvent(
+          '2 files fit:\n- 2. Reminder.pdf [1]\n- _old_ #1 50%.pdf [2]',
+        ),
+        doneEvent(cited: <int>[1, 2], shown: 2),
+      ]);
+      for (final String line in <String>[
+        '2. Reminder.pdf [1]',
+        '_old_ #1 50%.pdf [2]',
+      ]) {
+        expect(find.text(line, findRichText: true), findsOneWidget);
+      }
+    });
+
+    testWidgets('goes with the last folder, and its model is stopped', (
+      tester,
+    ) async {
+      final FilesPage page = await asked(tester);
+      await say(page, <KnowledgeEvent>[
+        sourcesEvent(two),
+        pieceEvent('On 31 May'),
+      ]);
+      await tester.runAsync(() => page.reader.remove(1));
+      await page.settle();
+      expect(page.index.calls.last, 'askStop');
+      expect(find.text('Ask your own files'), findsOneWidget);
+      await tester.runAsync(
+        () => page.index.end(holds: <KnowledgeSource>[readFolder(id: 2)]),
+      );
+      await tester.runAsync(page.reader.show);
+      await page.settle();
+      expect(find.text('What do you want to know?'), findsOneWidget);
+      expect(find.textContaining('31 May', findRichText: true), findsNothing);
+      await page.ask('And now?');
+      expect(page.index.questions.last.before, isNull);
     });
 
     testWidgets('a long excerpt opens on request', (tester) async {
@@ -745,10 +1191,15 @@ void main() {
         sourcesEvent(
           found(
             places: <KnowledgePlace>[place(1)],
-            withheld: <KnowledgeFile>[file(9, path: 'mails/spam.eml')],
+            withheld: <KnowledgeFile>[
+              file(9, path: 'mails/spam.eml'),
+              file(8, path: 'mails/offer.eml'),
+            ],
             wordsOnly: refusal(KnowledgeFailureKind.meaningFails),
           ),
         ),
+        // One that the answer names itself is not named twice.
+        pieceEvent('In May [1].\nLeft out: mails/offer.eml'),
         doneEvent(),
       ]);
       expect(
@@ -869,6 +1320,12 @@ void main() {
   });
 
   group('a model elsewhere', () {
+    Future<void> answer(FilesPage page, List<KnowledgeEvent> events) async {
+      events.forEach(page.index.answer!.add);
+      await page.tester.runAsync(() => page.index.answer!.close());
+      await page.settle();
+    }
+
     testWidgets('is refused with the reason and a model of this computer', (
       tester,
     ) async {
@@ -891,20 +1348,32 @@ void main() {
         find.textContaining('The chosen model runs on another computer.'),
         findsOneWidget,
       );
-      expect(tester.widget<TextField>(page.field).enabled, isFalse);
+      expect(find.textContaining('without a model'), findsOneWidget);
+      await page.ask('When?');
+      await answer(page, <KnowledgeEvent>[
+        sourcesEvent(found(places: <KnowledgePlace>[place(1)])),
+        failedEvent(refusal(KnowledgeFailureKind.notThisComputer)),
+      ]);
+      expect(find.text('car.pdf'), findsOneWidget);
+      expect(find.textContaining('To answer this'), findsOneWidget);
       expect(
-        find.text('Choose a model on this computer first'),
+        find.textContaining('The chosen model runs on another computer.'),
         findsOneWidget,
+        reason: 'once, under the conversation',
       );
       index.modelRefusal = null;
       await page.tapText('Use');
       expect(page.chat.settings.kind, PlaygroundSourceKind.local);
-      expect(tester.widget<TextField>(page.field).enabled, isTrue);
+      expect(find.textContaining('To answer this'), findsNothing);
+      expect(
+        find.text('Now there is a language model. Ask the question again.'),
+        findsOneWidget,
+      );
       await page.ask('When?');
-      expect(index.asked.single.modelDir, '/models/qwen3_0_6b-cpu');
+      expect(index.asked.last.modelDir, '/models/qwen3_0_6b-cpu');
     });
 
-    testWidgets('no model at all closes the field as in the chat', (
+    testWidgets('no model at all still counts, and is said to be missing', (
       tester,
     ) async {
       final NativeModelStore models = NativeModelStore(
@@ -920,8 +1389,65 @@ void main() {
         settings: const PlaygroundSettings(kind: PlaygroundSourceKind.local),
       );
       expect(find.textContaining('Your files are ready.'), findsOneWidget);
-      expect(tester.widget<TextField>(page.field).enabled, isFalse);
-      expect(find.text('Download a model first'), findsOneWidget);
+      final Finder offered = find.text('Language models on this device');
+      expect(
+        tester.getTopLeft(find.textContaining('without a model')).dy,
+        greaterThan(tester.getBottomLeft(offered).dy),
+        reason: 'it parts no sentence about the models',
+      );
+      await page.ask('How many contracts?');
+      expect(page.index.asked.single.modelDir, isEmpty);
+      await answer(page, <KnowledgeEvent>[
+        sourcesEvent(
+          found(
+            places: <KnowledgePlace>[
+              place(1),
+              place(2, excerpt: ''),
+            ],
+            steps: <KnowledgeStep>[
+              step(KnowledgeStepKind.count, about: 'contracts', files: 2),
+            ],
+            counted: 2,
+          ),
+        ),
+        pieceEvent('2 files fit: car.pdf [1], car.pdf [2].'),
+        doneEvent(cited: <int>[1, 2], shown: 2),
+      ]);
+      expect(
+        find.textContaining('2 files fit', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Counted: contracts'), findsOneWidget);
+      expect(find.byType(SourceTile), findsNWidgets(2));
+      expect(
+        find.descendant(of: find.byType(SourceTile), matching: find.text('')),
+        findsNothing,
+        reason: 'one has no text to show',
+      );
+      expect(find.textContaining('names no source'), findsNothing);
+      expect(
+        tester.getTopLeft(offered).dy,
+        greaterThan(tester.getBottomLeft(page.field).dy),
+        reason: 'the answer keeps the place it had',
+      );
+      expect(
+        find.textContaining('Your files are ready.'),
+        findsNothing,
+        reason: 'the app has just answered without a model',
+      );
+      expect(find.textContaining('To answer this'), findsNothing);
+      await page.ask('When does the first one end?');
+      expect(page.index.questions.last.before?.question, 'How many contracts?');
+      await answer(page, <KnowledgeEvent>[
+        failedEvent(
+          const KnowledgeFailure(
+            kind: KnowledgeFailureKind.model,
+            text: TextFailureKind.modelLoadFailed,
+          ),
+        ),
+      ]);
+      expect(find.textContaining('To answer this'), findsOneWidget);
+      expect(find.byIcon(Icons.error_outline), findsNothing);
     });
   });
 
@@ -1034,6 +1560,22 @@ void main() {
       expect(page.index.calls, contains('add /mnt/usb/Photos'));
     });
 
+    testWidgets('without a new file say so, until the next question', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read());
+      await page.open(size: const Size(1000, 700));
+      await page.tapText('Your folders');
+      await page.tapText('Look for new files');
+      const String nothing = 'There is nothing new to read in “Papers”.';
+      expect(find.text(nothing), findsNothing);
+      await tester.runAsync(page.index.end);
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(nothing).hitTestable(), findsOneWidget);
+      await page.ask('When?');
+      expect(find.text(nothing), findsNothing);
+    });
+
     testWidgets('a further one is counted before the eyes of the person', (
       tester,
     ) async {
@@ -1055,6 +1597,126 @@ void main() {
       );
     });
 
+    for (final (String what, bool away) in <(String, bool)>[
+      ('is away', true),
+      ('holds a file in use', false),
+    ]) {
+      testWidgets('one that $what is told where the person looks', (
+        tester,
+      ) async {
+        final FilesPage page = FilesPage(tester, _read());
+        await page.open(size: const Size(1264, 681), bars: true);
+        await page.tapText('Your folders');
+        await page.tapText('Look for new files');
+        if (away) {
+          await tester.runAsync(
+            () => page.index.end(
+              state: KnowledgeJobState.failed,
+              failure: refusal(KnowledgeFailureKind.folderMissing, source: 1),
+            ),
+          );
+        } else {
+          await tester.runAsync(
+            () => page.index.end(
+              holds: <KnowledgeSource>[readFolder(waiting: 1)],
+            ),
+          );
+          await page.settle();
+          await tester.runAsync(() => page.index.end(leftWaiting: 1));
+        }
+        await page.settle();
+        final Rect told = tester.getRect(
+          away ? find.byType(ActionNotice) : find.byType(JobCard),
+        );
+        final Rect view = tester.getRect(find.byType(SinglePage));
+        expect(view.top <= told.top && told.bottom <= view.bottom, isTrue);
+        // Without its next try in three minutes, or the test ends with a timer.
+        await page.reader.stop();
+      });
+    }
+
+    testWidgets('one that is still being added stays so in a new list', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(tester, _read());
+      final Finder choose = find.widgetWithText(
+        FilledButton,
+        'Choose a folder',
+      );
+      Future<void> openAnew() async {
+        await page.tapText('Your folders');
+        expect(choose, findsNothing);
+        await page.tapText('Your folders');
+      }
+
+      await page.open();
+      await page.tapText('Your folders');
+      page.index.addWaits = Completer<void>();
+      page.actions.folder = '/mnt/usb/Photos';
+      await page.tapText('Choose a folder');
+      await openAnew();
+      expect(tester.widget<FilledButton>(choose).enabled, isFalse);
+      expect(tester.widget<TextField>(_path).enabled, isFalse);
+      expect(find.text('/mnt/usb/Photos'), findsOneWidget);
+      expect(find.byType(LinearProgressIndicator), findsOneWidget);
+
+      page.index.refuses['add'] = refusal(KnowledgeFailureKind.folderMissing);
+      await page.tapText('Your folders');
+      page.index.addWaits!.complete();
+      await page.settle();
+      await page.tapText('Your folders');
+      expect(tester.widget<FilledButton>(choose).enabled, isTrue);
+      expect(
+        find.descendant(
+          of: _path,
+          matching: find.textContaining('cannot find this folder'),
+        ),
+        findsOneWidget,
+      );
+
+      page.index.addWaits = Completer<void>();
+      await page.tap(find.byTooltip('Take this folder'));
+      await openAnew();
+      page.index.addWaits!.complete();
+      await page.settle();
+      expect(page.index.calls.last, 'look 2');
+      expect(find.text('/mnt/usb/Photos'), findsNothing);
+    });
+
+    testWidgets('one that waits for the erasing says so at its field', (
+      tester,
+    ) async {
+      final FilesPage page = FilesPage(
+        tester,
+        FakeKnowledge(
+          begun: true,
+          holds: <KnowledgeSource>[
+            readFolder(),
+            readFolder(id: 2, name: 'Letters'),
+          ],
+        ),
+      );
+      await page.open();
+      await page.tapText('Your folders');
+      await page.tap(find.text('Remove').last);
+      await page.tap(find.widgetWithText(FilledButton, 'Remove'));
+      page.index.addWaits = Completer<void>();
+      page.actions.folder = '/mnt/usb/Photos';
+      await page.tapText('Choose a folder');
+      expect(
+        find.descendant(
+          of: find.byType(AddFolder),
+          matching: find.text(
+            'Erasing what the app read in the removed folder',
+          ),
+        ),
+        findsOneWidget,
+      );
+      page.index.addWaits!.complete();
+      await page.settle();
+      expect(page.index.calls.last, 'stop', reason: 'the count comes first');
+    });
+
     testWidgets('a folder that others lie in names the other one', (
       tester,
     ) async {
@@ -1067,7 +1729,7 @@ void main() {
       );
       page.actions.folder = '/home/me';
       await page.tapText('Choose a folder');
-      expect(find.textContaining('Remove “Papers” first'), findsOneWidget);
+      expect(find.textContaining('remove “Papers” first'), findsOneWidget);
     });
 
     testWidgets('files that vanished are forgotten only on request', (

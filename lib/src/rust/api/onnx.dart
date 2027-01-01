@@ -164,8 +164,8 @@ class ImageDetectionRun {
 
 /// An ORT device as [`inference_devices`] found it in this package on this host.
 class InferenceDevice {
-  /// What `WebcamStreamConfig.device` takes: `cpu`, `cuda`, `migraphx`, `directml`, `xnnpack` or `dnnl`, the plain
-  /// name for the default card, and `cuda:1` or `directml:1` for each further one.
+  /// What `WebcamStreamConfig.device` takes: `cpu`, `cuda`, `tensorrt`, `migraphx`, `directml`, `xnnpack` or `dnnl`, the
+  /// plain name for the default card, and `cuda:1`, `tensorrt:1` or `directml:1` for each further one.
   final String name;
 
   /// `cpu` or `gpu`; `npu` is reserved, since nothing here runs on one yet.
