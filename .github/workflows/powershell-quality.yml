@@ -1,16 +1,15 @@
 name: Windows x64 · PowerShell quality
 
+# cargokit's one script, strict; lint-gates.yml checks scripts/, and its input takes one path.
+
 on:
   push:
     branches: [main, develop]
+    paths: ['rust_builder/cargokit/**', '.github/workflows/powershell-quality.yml']
   pull_request:
     branches: [main, develop]
+    paths: ['rust_builder/cargokit/**', '.github/workflows/powershell-quality.yml']
   workflow_dispatch:
-    inputs:
-      strict:
-        description: Fail on analyzer and complexity findings
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -21,12 +20,6 @@ concurrency:
   cancel-in-progress: ${{ github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
 
 jobs:
-  report:
-    uses: Kataglyphis/ANTfrastructure/.github/workflows/powershell-quality.yml@develop
-    with:
-      lint-path: scripts
-      strict: ${{ inputs.strict == true }}
-      analyzer-strict: ${{ inputs.strict == true }}
   cargokit-helper:
     uses: Kataglyphis/ANTfrastructure/.github/workflows/powershell-quality.yml@develop
     with:
