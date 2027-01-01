@@ -220,6 +220,15 @@ void main() {
     expect(resource, contains(r'VALUE "ProductName", "omni_accelerant" "\0"'));
   });
 
+  test('the shipped stream settings name no outside server', () {
+    final Map<String, dynamic> settings = jsonDecode(
+      _read('assets/settings/webrtc_settings.json'),
+    ) as Map<String, dynamic>;
+    // A STUN or TURN server sees the address of everyone who watches, and PRIVACY.md says that none does.
+    expect(settings['stunServers'], isEmpty);
+    expect(settings['turnServers'], isEmpty);
+  });
+
   test('the browser database keeps its name and path', () {
     // Renaming either opens an empty database in every visitor's browser and orphans the old one.
     expect(omniIndexedDbName, 'kataglyphis_inference_engine');

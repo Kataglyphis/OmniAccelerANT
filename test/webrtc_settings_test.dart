@@ -12,7 +12,7 @@ const String _validJson = '''
 {
   "signalingServerUrl": "/webrtc-ws",
   "reconnectionTimeoutMs": 5000,
-  "stunServers": ["stun:stun.l.google.com:19302"],
+  "stunServers": [],
   "turnServers": [],
   "texture": { "width": 640, "height": 480 },
   "android": { "width": 320, "height": 240, "fps": 15 }
@@ -34,7 +34,7 @@ void main() {
 
     test('reads every top-level field', () {
       expect(settings.reconnectionTimeoutMs, 5000);
-      expect(settings.stunServers, <String>['stun:stun.l.google.com:19302']);
+      expect(settings.stunServers, isEmpty);
       expect(settings.turnServers, isEmpty);
     });
 

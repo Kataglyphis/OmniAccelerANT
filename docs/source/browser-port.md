@@ -245,7 +245,7 @@ length and the backend sit under a collapsed *Advanced*.
 - Under COEP `require-corp`, snapshots from peers need CORS or a CORP header.
 - ObservANT serves its page over plain HTTP in the LAN. There the browser has no WebGPU, no camera and no
   isolation, so the app offers no local inference there and says why.
-- The public site sets no STUN server by default; the bundled settings name Google's.
+- The public site and the packages set no STUN server, so no outside server learns a viewer's address.
 
 The web build's Live page has an **ObservANT address** field (`lib/Pages/StreamPage/remote/`). Empty, the
 page asks the ObservANT that served it, as before. Filled, `observant_api_web.dart` sends every request,

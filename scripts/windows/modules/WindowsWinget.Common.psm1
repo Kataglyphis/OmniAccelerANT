@@ -45,6 +45,8 @@ function ConvertTo-WingetManifest {
     param([Parameter(Mandatory)]$Program, [Parameter(Mandatory)][string]$Version, [Parameter(Mandatory)][object[]]$Installers)
     $id = "Kataglyphis.$($Program.Name)"
     $repository = 'https://github.com/Kataglyphis/OmniAccelerANT'
+    # winget-pkgs refuses a program with a camera without it (policy 1.5.1).
+    $privacy = "PrivacyUrl: $repository/blob/develop/PRIVACY"
     $head = { param($Kind) "# yaml-language-server: `$schema=https://aka.ms/winget-manifest.$Kind.$($script:Schema).schema.json`n`nPackageIdentifier: $id`nPackageVersion: $Version" }
     $tail = { param($Kind) "ManifestType: $Kind`nManifestVersion: $($script:Schema)`n" }
     $rows = foreach ($installer in $Installers) {
@@ -59,12 +61,12 @@ function ConvertTo-WingetManifest {
         "$id.installer.yaml" = (& $head 'installer'), "Platform:`n- Windows.Desktop", 'InstallerType: wix', 'Scope: machine', 'UpgradeBehavior: install', "Installers:`n$($rows -join "`n")", (& $tail 'installer') -join "`n"
         "$id.locale.en-US.yaml" = @(
             (& $head 'defaultLocale'), 'PackageLocale: en-US', 'Publisher: Kataglyphis', 'PublisherUrl: https://github.com/Kataglyphis'
-            "PublisherSupportUrl: $repository/issues", "PackageName: $($Program.Name)", "PackageUrl: $repository", 'License: MIT'
+            "PublisherSupportUrl: $repository/issues", "$privacy.md", "PackageName: $($Program.Name)", "PackageUrl: $repository", 'License: MIT'
             "LicenseUrl: $repository/blob/v$Version/LICENSE", "ShortDescription: $($Program.Short)", "Description: $($Program.Long)"
             "Moniker: $($Program.Moniker)", "Tags:`n$(($Program.Tags | ForEach-Object { "- $_" }) -join "`n")"
             "ReleaseNotesUrl: $repository/releases/tag/v$Version", (& $tail 'defaultLocale')
         ) -join "`n"
-        "$id.locale.de-DE.yaml" = (& $head 'locale'), 'PackageLocale: de-DE', "ShortDescription: $($Program.ShortDe)", (& $tail 'locale') -join "`n"
+        "$id.locale.de-DE.yaml" = (& $head 'locale'), 'PackageLocale: de-DE', "$privacy.de.md", "ShortDescription: $($Program.ShortDe)", (& $tail 'locale') -join "`n"
     }
 }
 

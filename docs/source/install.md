@@ -3,7 +3,7 @@
 How to install the OmniAccelerANT app from a [release](https://github.com/Kataglyphis/OmniAccelerANT/releases),
 start it the first time, and get the camera and the Assistant going. Only want the camera server?
 That is ObservANT: [a new camera in four steps](observant-install.md#a-new-camera-in-four-steps). Building the app
-yourself: [Getting Started](getting-started.md).
+yourself: [Getting Started](getting-started.md). What the apps do with your data: [the privacy policy](../../PRIVACY.md).
 
 Every release carries a `SHA256SUMS`. Check a download before installing it:
 
