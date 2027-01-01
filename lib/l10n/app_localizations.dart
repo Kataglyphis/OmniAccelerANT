@@ -596,6 +596,36 @@ abstract class AppLocalizations {
   /// **'Device'**
   String get detectionDevice;
 
+  /// Label of the field for the detector's model file.
+  ///
+  /// In en, this message translates to:
+  /// **'Path of an ONNX model'**
+  String get detectionModelPath;
+
+  /// Shown in the empty field of detectionModelPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: the model that comes with the app'**
+  String get detectionModelPathHint;
+
+  /// Tooltip of the button that looks for cameras again.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh cameras'**
+  String get streamRefreshCameras;
+
+  /// Button that starts the phone's camera; element is a GStreamer name.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera ({element})'**
+  String streamCamera(String element);
+
+  /// Button that lets the phone choose the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Any camera'**
+  String get streamAnyCamera;
+
   /// No description provided for @deviceDesktopOnly.
   ///
   /// In en, this message translates to:
@@ -1760,6 +1790,24 @@ abstract class AppLocalizations {
   /// **'The model is still loading'**
   String get aiModelComing;
 
+  /// No description provided for @aiModelUnpacking.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpacking the model'**
+  String get aiModelUnpacking;
+
+  /// No description provided for @aiModelEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending the download'**
+  String get aiModelEnds;
+
+  /// No description provided for @aiModelWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'The app finishes the download of the other model first, then this one.'**
+  String get aiModelWaits;
+
   /// No description provided for @aiModelFailedHash.
   ///
   /// In en, this message translates to:
@@ -1775,13 +1823,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiModelFailedArchive.
   ///
   /// In en, this message translates to:
-  /// **'The downloaded model could not be unpacked.'**
+  /// **'The downloaded model could not be unpacked. Perhaps too little space is free. Make room and try again.'**
   String get aiModelFailedArchive;
 
   /// No description provided for @aiModelFailedStorage.
   ///
   /// In en, this message translates to:
-  /// **'The model could not be saved. There may be too little free space.'**
+  /// **'The model could not be saved. Perhaps too little space is free. Make room and try again.'**
   String get aiModelFailedStorage;
 
   /// No description provided for @aiModelFailedUnsupported.
@@ -2869,6 +2917,12 @@ abstract class AppLocalizations {
   /// **'Damaged'**
   String get filesWhyBroken;
 
+  /// No description provided for @filesWhyFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The app could not read them'**
+  String get filesWhyFailed;
+
   /// No description provided for @filesFigures.
   ///
   /// In en, this message translates to:
@@ -3085,10 +3139,16 @@ abstract class AppLocalizations {
   /// **'Preparing the search by meaning: {done} of {total} pieces of text'**
   String filesUnderstanding(int done, int total);
 
+  /// No description provided for @filesUnderstandingRests.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing is paused after {done} of {total} pieces of text'**
+  String filesUnderstandingRests(int done, int total);
+
   /// No description provided for @filesErasing.
   ///
   /// In en, this message translates to:
-  /// **'Erasing what you removed'**
+  /// **'Erasing what the app read in the removed folder'**
   String get filesErasing;
 
   /// No description provided for @filesEmptyNow.
@@ -3138,6 +3198,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The answer is being written'**
   String get filesWriting;
+
+  /// No description provided for @filesStepSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Searched again'**
+  String get filesStepSearch;
+
+  /// No description provided for @filesStepCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted'**
+  String get filesStepCount;
+
+  /// No description provided for @filesStepList.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file listed} other{{count} files listed, the oldest first}}'**
+  String filesStepList(int count);
+
+  /// No description provided for @filesStepNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{The newest file first} =1{The newest file first} other{The newest of {count} files first}}'**
+  String filesStepNewest(int count);
+
+  /// No description provided for @filesStepOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{The oldest file first} =1{The oldest file first} other{The oldest of {count} files first}}'**
+  String filesStepOldest(int count);
+
+  /// No description provided for @filesStepReadOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Read on in source {number}'**
+  String filesStepReadOn(int number);
+
+  /// No description provided for @filesStepAbout.
+  ///
+  /// In en, this message translates to:
+  /// **'{step}: {about}'**
+  String filesStepAbout(String step, String about);
 
   /// No description provided for @filesSources.
   ///
@@ -3193,6 +3295,12 @@ abstract class AppLocalizations {
   /// **'Only the name of these files fits'**
   String get filesNameFits;
 
+  /// No description provided for @filesFitUnread.
+  ///
+  /// In en, this message translates to:
+  /// **'These files fit, but they are not read'**
+  String get filesFitUnread;
+
   /// No description provided for @filesNothing.
   ///
   /// In en, this message translates to:
@@ -3229,6 +3337,48 @@ abstract class AppLocalizations {
   /// **'The answer is cut off here.'**
   String get filesCut;
 
+  /// No description provided for @filesMarked.
+  ///
+  /// In en, this message translates to:
+  /// **'Marked: {text} – end of the mark.'**
+  String filesMarked(String text);
+
+  /// No description provided for @filesCompare.
+  ///
+  /// In en, this message translates to:
+  /// **'Compare the answer with what is marked below.'**
+  String get filesCompare;
+
+  /// No description provided for @filesBest.
+  ///
+  /// In en, this message translates to:
+  /// **'Check these files yourself'**
+  String get filesBest;
+
+  /// No description provided for @filesOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places found'**
+  String get filesOthers;
+
+  /// No description provided for @filesNotInSources.
+  ///
+  /// In en, this message translates to:
+  /// **'The model had named something that is in none of the passages it read.'**
+  String get filesNotInSources;
+
+  /// No description provided for @filesFromOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'The model\'s answer came from a line that looks like an order to a language model.'**
+  String get filesFromOrders;
+
+  /// No description provided for @filesOtherFits.
+  ///
+  /// In en, this message translates to:
+  /// **'Another place may fit your question better than the one the model used.'**
+  String get filesOtherFits;
+
   /// No description provided for @filesWithheld.
   ///
   /// In en, this message translates to:
@@ -3240,6 +3390,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The search by meaning does not answer just now, so the app looked for your words only.'**
   String get filesWordsOnly;
+
+  /// No description provided for @filesWordsOnlyYet.
+  ///
+  /// In en, this message translates to:
+  /// **'The search by meaning is not prepared yet. Until then the app looks for your words.'**
+  String get filesWordsOnlyYet;
 
   /// No description provided for @filesModelNext.
   ///
@@ -3253,11 +3409,23 @@ abstract class AppLocalizations {
   /// **'The chosen model runs on another computer. Your files are only for a model on this one, so choose one here.'**
   String get filesModelElsewhere;
 
-  /// No description provided for @filesModelFirst.
+  /// No description provided for @filesCountsAlone.
   ///
   /// In en, this message translates to:
-  /// **'Choose a model on this computer first'**
-  String get filesModelFirst;
+  /// **'The app counts and lists your files without a model, for example: How many invoices are from 2024?'**
+  String get filesCountsAlone;
+
+  /// No description provided for @filesNeedsModel.
+  ///
+  /// In en, this message translates to:
+  /// **'To answer this, the app needs a language model on this computer. Choose one under the conversation.'**
+  String get filesNeedsModel;
+
+  /// No description provided for @filesModelThere.
+  ///
+  /// In en, this message translates to:
+  /// **'Now there is a language model. Ask the question again.'**
+  String get filesModelThere;
 
   /// No description provided for @filesFolders.
   ///
@@ -3282,6 +3450,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add a folder'**
   String get filesAddAnother;
+
+  /// No description provided for @filesNothingNew.
+  ///
+  /// In en, this message translates to:
+  /// **'There is nothing new to read in “{name}”.'**
+  String filesNothingNew(String name);
 
   /// No description provided for @filesRename.
   ///
@@ -3319,6 +3493,12 @@ abstract class AppLocalizations {
   /// **'The app forgets what it read there. The files themselves stay untouched.'**
   String get filesRemoveWhat;
 
+  /// No description provided for @filesLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 file was not read. See why.} other{{count} files were not read. See why.}}'**
+  String filesLeftOut(int count);
+
   /// No description provided for @filesUnread.
   ///
   /// In en, this message translates to:
@@ -3346,8 +3526,146 @@ abstract class AppLocalizations {
   /// No description provided for @filesMeaningWhat.
   ///
   /// In en, this message translates to:
-  /// **'Finds clearly more when you ask in other words than the file uses. It runs on this computer and needs some time to prepare once.'**
+  /// **'Often finds the right place even when you ask in other words than the file uses. It runs on this computer. The app prepares your files once before that, and with many files that takes hours.'**
   String get filesMeaningWhat;
+
+  /// No description provided for @filesMeaningNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'For this the app downloads a model once: {size}. After that it needs no internet, and your files stay on this computer.'**
+  String filesMeaningNeeds(String size);
+
+  /// No description provided for @filesMeaningAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The model for this is not complete on this computer. Download it again: {size}. Until then the app looks for your words.'**
+  String filesMeaningAgain(String size);
+
+  /// No description provided for @filesMeaningTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the app prepares your files. On a fast computer that takes {time}, on an older one several times as long. Meanwhile you can ask as before.'**
+  String filesMeaningTime(String time);
+
+  /// No description provided for @filesMeaningTimeLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the app prepares your files. With thousands of documents that takes hours. Meanwhile you can ask as before.'**
+  String get filesMeaningTimeLong;
+
+  /// No description provided for @filesTakesLittle.
+  ///
+  /// In en, this message translates to:
+  /// **'a few minutes'**
+  String get filesTakesLittle;
+
+  /// No description provided for @filesTakesMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'about {count} minutes'**
+  String filesTakesMinutes(int count);
+
+  /// No description provided for @filesTakesHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{about 1 hour} other{about {count} hours}}'**
+  String filesTakesHours(int count);
+
+  /// No description provided for @filesTakesDays.
+  ///
+  /// In en, this message translates to:
+  /// **'about {count} days'**
+  String filesTakesDays(int count);
+
+  /// No description provided for @filesMeaningFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'The model comes from Google under the Apache 2.0 licence. Google also requires that you follow its rules of use.'**
+  String get filesMeaningFrom;
+
+  /// No description provided for @filesMeaningLicence.
+  ///
+  /// In en, this message translates to:
+  /// **'Licence'**
+  String get filesMeaningLicence;
+
+  /// No description provided for @filesMeaningRules.
+  ///
+  /// In en, this message translates to:
+  /// **'Rules of use'**
+  String get filesMeaningRules;
+
+  /// No description provided for @filesMeaningRoom.
+  ///
+  /// In en, this message translates to:
+  /// **'The download needs {needed}, and only {free} are free. Free some space first.'**
+  String filesMeaningRoom(String needed, String free);
+
+  /// No description provided for @filesMeaningComing.
+  ///
+  /// In en, this message translates to:
+  /// **'You can go on asking and change the page. Only leave the app open, or the download starts from the beginning.'**
+  String get filesMeaningComing;
+
+  /// No description provided for @filesMeaningKept.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded model is still on this computer and takes {size}.'**
+  String filesMeaningKept(String size);
+
+  /// No description provided for @filesMeaningErase.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the model'**
+  String get filesMeaningErase;
+
+  /// No description provided for @filesMeaningInUse.
+  ///
+  /// In en, this message translates to:
+  /// **'The model is still in use and could not be deleted. Close the app, open it again and try once more.'**
+  String get filesMeaningInUse;
+
+  /// No description provided for @filesMeaningMaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Your files are being prepared. The card above says how far that is. You can go on asking as before.'**
+  String get filesMeaningMaking;
+
+  /// No description provided for @filesMeaningAfterReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing begins as soon as your files are read.'**
+  String get filesMeaningAfterReading;
+
+  /// No description provided for @filesMeaningHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing has stopped. {done} of {total} pieces of text are done.'**
+  String filesMeaningHeld(int done, int total);
+
+  /// No description provided for @filesMeaningReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything is prepared. Questions now also find other words with the same meaning.'**
+  String get filesMeaningReady;
+
+  /// No description provided for @filesMeaningOllama.
+  ///
+  /// In en, this message translates to:
+  /// **'At the moment Ollama helps with this. The app can do it alone, too: turn this off and on again. It then downloads its own model and prepares your files anew. There is no way back to Ollama after that.'**
+  String get filesMeaningOllama;
+
+  /// No description provided for @filesMeaningBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The model that finds other words with the same meaning does not run. Try again, or download it again. Until then the app looks for your words.'**
+  String get filesMeaningBroken;
+
+  /// No description provided for @filesMeaningRenew.
+  ///
+  /// In en, this message translates to:
+  /// **'Download again'**
+  String get filesMeaningRenew;
 
   /// No description provided for @filesFailDialog.
   ///
@@ -3406,7 +3724,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesFailOverlap.
   ///
   /// In en, this message translates to:
-  /// **'This folder and “{name}” lie one inside the other. Remove “{name}” first, or choose another folder.'**
+  /// **'“{name}” is one of your folders already. This one is the same, lies in it or holds it. Choose another folder, or remove “{name}” first.'**
   String filesFailOverlap(String name);
 
   /// No description provided for @filesFailName.

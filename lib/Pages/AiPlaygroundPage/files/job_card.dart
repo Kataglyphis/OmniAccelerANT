@@ -13,19 +13,13 @@ class JobCard extends StatelessWidget {
 
   /// Whether there is anything to tell; the page leaves the card out otherwise.
   static bool tells(KnowledgeController reader) =>
-      _runs(reader) ||
+      reader.running != null ||
       reader.sources.toRead > 0 && (reader.stopped || reader.leftAlone > 0);
-
-  static bool _runs(KnowledgeController reader) => switch (reader.job) {
-    final KnowledgeJob job => reader.working && !_over(job),
-    null => false,
-  };
 
   @override
   Widget build(BuildContext context) {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
-    if (_runs(reader)) {
-      final KnowledgeJob job = reader.job!;
+    if (reader.running case final KnowledgeJob job) {
       final int? left = job.secondsLeft;
       return _card(
         context,
@@ -63,13 +57,6 @@ class JobCard extends StatelessWidget {
 
   Widget _goOn(String words) =>
       FilledButton(onPressed: reader.goOn, child: Text(words));
-
-  static bool _over(KnowledgeJob job) => switch (job.state) {
-    KnowledgeJobState.running ||
-    KnowledgeJobState.paused ||
-    KnowledgeJobState.folderMissing => false,
-    _ => true,
-  };
 
   /// From this width on, for text of the usual size, the buttons stand beside the words: a lower card leaves the
   /// conversation below it more of the window.
@@ -117,15 +104,19 @@ class JobCard extends StatelessWidget {
     final int? total = job.total;
     return switch (job.job) {
       KnowledgeJobKind.look => l10n.filesCounting(
-        reader.sources
-                .where((KnowledgeSource source) => source.id == job.source)
-                .firstOrNull
-                ?.name ??
-            '',
+        nameWords(
+          reader.sources
+                  .where((KnowledgeSource source) => source.id == job.source)
+                  .firstOrNull
+                  ?.name ??
+              '',
+        ),
         done,
       ),
       KnowledgeJobKind.tidy => l10n.filesErasing,
       _ when total == null => l10n.filesReadingSoon,
+      KnowledgeJobKind.understand when job.state == KnowledgeJobState.paused =>
+        l10n.filesUnderstandingRests(done, total),
       KnowledgeJobKind.understand => l10n.filesUnderstanding(done, total),
       KnowledgeJobKind.read when job.state == KnowledgeJobState.paused =>
         l10n.filesResting(done, total),

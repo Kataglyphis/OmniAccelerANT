@@ -13,23 +13,37 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/counted_card.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/folder_list.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/job_card.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/meaning_section.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_chat.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
+import 'package:omni_accelerant/src/knowledge/meaning_model.dart'
+    show MeaningStep;
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
 /// The user's own files in the assistant: which folders it reads, how far it is, and the questions about them.
 class FilesMode {
-  FilesMode(this.reader) : chat = KnowledgeChat(reader.client);
+  FilesMode(this.reader)
+    : chat = KnowledgeChat(reader.client, searched: reader.searched) {
+    reader.addListener(_forget);
+  }
 
   final KnowledgeController reader;
   final KnowledgeChat chat;
 
+  /// The conversation quotes the files, so it goes with the last folder.
+  void _forget() {
+    if (reader.sources.isEmpty && chat.answers.isNotEmpty) chat.clear();
+  }
+
   /// The reader goes on; only the conversation ends with its page.
-  void dispose() => chat.dispose();
+  void dispose() {
+    reader.removeListener(_forget);
+    chat.dispose();
+  }
 }
 
 class FilesPanel extends StatefulWidget {
@@ -37,7 +51,6 @@ class FilesPanel extends StatefulWidget {
     super.key,
     required this.files,
     required this.model,
-    required this.closed,
     required this.modelMissing,
     required this.modelsHere,
     this.extras,
@@ -48,8 +61,7 @@ class FilesPanel extends StatefulWidget {
   /// Who answers; the same choice as in the chat.
   final TextSource model;
 
-  /// Why nobody can answer yet, and what fills that gap.
-  final String? closed;
+  /// What fills the gap while nobody can answer yet; null once somebody can.
   final Widget? modelMissing;
 
   /// The models of this computer, for the time when the chosen one runs on another.
@@ -77,13 +89,13 @@ class _FilesPanelState extends State<FilesPanel> {
   /// Asks about the chosen model once a question is possible. The core refuses one elsewhere anyhow; known now, the page
   /// says it before somebody types.
   void _check() {
-    if (widget.closed != null || !_reader.canAsk) return;
+    if (widget.modelMissing != null || !_reader.canAsk) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_chat.check(widget.model));
     });
   }
 
-  /// The count of a further folder stands at the top, far above the list it was added in.
+  /// What becomes of a folder stands at the top, far above the list of them.
   void _showTop() => unawaited(
     Scrollable.ensureVisible(
       context,
@@ -113,9 +125,14 @@ class _FilesPanelState extends State<FilesPanel> {
                 ),
               ),
             )
-          else if (_reader.sources.isEmpty)
-            ConversationCard(child: ChatStart(child: _start(l10n)))
-          else ...<Widget>[
+          else if (_reader.sources.isEmpty) ...<Widget>[
+            if (JobCard.tells(_reader)) JobCard(reader: _reader),
+            ConversationCard(child: ChatStart(child: _start(l10n))),
+            // Without a folder the model still comes or takes room, and only here can somebody end that.
+            if (_reader.meaningStep == MeaningStep.fetching ||
+                _reader.ownModelHere)
+              MeaningSection(reader: _reader),
+          ] else ...<Widget>[
             for (final KnowledgeSource source in _reader.sources)
               if (_undecided(source))
                 CountedCard(
@@ -123,9 +140,12 @@ class _FilesPanelState extends State<FilesPanel> {
                   reader: _reader,
                   source: source,
                 ),
-            if (JobCard.tells(_reader)) JobCard(reader: _reader),
+            if (JobCard.tells(_reader))
+              JobCard(reader: _reader)
+            else if (LeftOutTile.tells(_reader))
+              LeftOutTile(reader: _reader),
             if (_reader.canAsk) ..._conversation(l10n),
-            if (_reader.offer != null || _reader.meaningOn) _meaning(l10n),
+            if (_reader.meaningPossible) MeaningSection(reader: _reader),
             _folders(l10n),
           ],
         ],
@@ -134,12 +154,9 @@ class _FilesPanelState extends State<FilesPanel> {
   );
 
   bool _undecided(KnowledgeSource source) =>
-      !source.approved && source.lookedAtMs != null && !_isLookedAt(source);
-
-  bool _isLookedAt(KnowledgeSource source) =>
-      _reader.working &&
-      _reader.job?.job == KnowledgeJobKind.look &&
-      _reader.job?.source == source.id;
+      !source.approved &&
+      source.lookedAtMs != null &&
+      !_reader.counts(source.id);
 
   Widget _start(AppLocalizations l10n) => StageStart(
     icon: Icons.folder_open,
@@ -191,8 +208,14 @@ class _FilesPanelState extends State<FilesPanel> {
               ),
           ],
         )
+      else if (_reader.unchanged == source.id)
+        ActionNotice(
+          words: l10n.filesNothingNew(nameWords(source.name)),
+          tone: StatusTone.neutral,
+          icon: Icons.check,
+        )
       else if (source.doubt case final KnowledgeDoubt doubt
-          when !_isLookedAt(source) && _tells(source, doubt))
+          when !_reader.counts(source.id) && _tells(source, doubt))
         _doubt(l10n, source, doubt),
   ];
 
@@ -230,37 +253,45 @@ class _FilesPanelState extends State<FilesPanel> {
   );
 
   List<Widget> _conversation(AppLocalizations l10n) {
-    final bool elsewhere = widget.closed == null && _chat.elsewhere;
+    final bool elsewhere = widget.modelMissing == null && _chat.elsewhere;
     final bool asked = _chat.answers.isNotEmpty;
     final Widget? models = elsewhere ? widget.modelsHere : widget.modelMissing;
     final Widget? missing = elsewhere || models != null
         ? StageStart(
             lines: <String>[
-              elsewhere ? l10n.filesModelElsewhere : l10n.filesModelNext,
+              if (elsewhere)
+                l10n.filesModelElsewhere
+              else if (!asked)
+                l10n.filesModelNext,
             ],
-            children: <Widget>[?models],
+            children: <Widget>[
+              ?models,
+              if (!asked) StageStartNote(l10n.filesCountsAlone),
+            ],
           )
         : null;
     return <Widget>[
-      if (asked && missing != null)
-        Card(
-          child: Padding(padding: const EdgeInsets.all(16), child: missing),
-        ),
       ConversationCard(
         // Cards come and go around it in one frame; the field must not start anew for that.
         key: const ValueKey<String>('conversation'),
         child: ChatFrame(
-          onSend: (String question) => _chat.ask(
-            question,
-            widget.model,
-            early: _reader.sources.toRead > 0,
-          ),
+          onSend: (String question) {
+            _chat.ask(
+              question,
+              widget.modelMissing == null ? widget.model : null,
+              early: _reader.sources.toRead > 0,
+            );
+            _reader.forgetUnchanged();
+          },
           onStop: _chat.stop,
           busy: _chat.busy,
-          closed: elsewhere ? l10n.filesModelFirst : widget.closed,
           extras: widget.extras,
           child: asked
-              ? AnswerList(chat: _chat, reading: _reader.sources.toRead > 0)
+              ? AnswerList(
+                  chat: _chat,
+                  reading: _reader.sources.toRead > 0,
+                  modelMissing: missing != null,
+                )
               : ChatStart(
                   child:
                       missing ??
@@ -280,31 +311,13 @@ class _FilesPanelState extends State<FilesPanel> {
             label: Text(l10n.shared.aiClear),
           ),
         ),
+      // Below, so that the first question moves nothing: what the app counts needs none of it.
+      if (asked && missing != null)
+        Card(
+          child: Padding(padding: const EdgeInsets.all(16), child: missing),
+        ),
     ];
   }
-
-  Widget _meaning(AppLocalizations l10n) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: <Widget>[
-      _MeaningSwitch(reader: _reader),
-      if (_reader.meaningFailure case final KnowledgeFailure failure)
-        ActionNotice(
-          // Whatever its server said, the person can only start it again.
-          words: failure.kind == KnowledgeFailureKind.model
-              ? l10n.filesFailMeaning
-              : describeKnowledgeFailure(failure, l10n),
-          tone: StatusTone.warning,
-          icon: Icons.help_outline,
-          actions: <Widget>[
-            TextButton(
-              onPressed: _reader.goOn,
-              child: Text(l10n.filesTryAgain),
-            ),
-          ],
-        ),
-    ],
-  );
 
   Widget _folders(AppLocalizations l10n) => DetailsTile(
     title: l10n.filesFolders,
@@ -315,6 +328,7 @@ class _FilesPanelState extends State<FilesPanel> {
           key: ValueKey<int>(source.id),
           reader: _reader,
           source: source,
+          onLook: _showTop,
         ),
         const Divider(),
       ],
@@ -328,36 +342,4 @@ class _FilesPanelState extends State<FilesPanel> {
       AddFolder(reader: _reader, onTaken: _showTop),
     ],
   );
-}
-
-/// The one switch of the search by meaning; it waits while the index is opened anew.
-class _MeaningSwitch extends StatefulWidget {
-  const _MeaningSwitch({required this.reader});
-
-  final KnowledgeController reader;
-
-  @override
-  State<_MeaningSwitch> createState() => _MeaningSwitchState();
-}
-
-class _MeaningSwitchState extends State<_MeaningSwitch> {
-  bool _turning = false;
-
-  Future<void> _turn(bool on) async {
-    setState(() => _turning = true);
-    await widget.reader.setMeaning(on: on);
-    if (mounted) setState(() => _turning = false);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final AppLocalizations l10n = AppLocalizations.of(context)!;
-    return SwitchListTile(
-      key: const ValueKey<String>('filesMeaning'),
-      title: Text(l10n.filesMeaning),
-      subtitle: Text(l10n.filesMeaningWhat),
-      value: widget.reader.meaningOn,
-      onChanged: _turning ? null : _turn,
-    );
-  }
 }

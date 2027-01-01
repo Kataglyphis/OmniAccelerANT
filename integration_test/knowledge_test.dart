@@ -28,8 +28,12 @@ class _Kept implements TextStore {
 
 const String _answer = 'It ends on 31 May 2027 [1].';
 
-/// A model server on this computer that knows one answer; [asked] keeps the chats, not the questions about the model.
-Future<HttpServer> _model(List<String> asked) async {
+/// It stands in no file.
+const String _guess = 'It ends on 30 June 2028 [1].';
+
+/// A model server on this computer that gives one of its [answers] after the other; [asked] keeps the chats, not the
+/// questions about the model.
+Future<HttpServer> _model(List<String> asked, List<String> answers) async {
   final HttpServer server = await HttpServer.bind(
     InternetAddress.loopbackIPv4,
     0,
@@ -39,14 +43,15 @@ Future<HttpServer> _model(List<String> asked) async {
     if (request.uri.path.startsWith('/api/')) {
       request.response.statusCode = HttpStatus.notFound;
     } else {
+      final String answer = answers[asked.length];
       asked.add(body);
       request.response.headers.contentType = ContentType(
         'text',
         'event-stream',
       );
       for (final (String piece, String? finish) in <(String, String?)>[
-        (_answer.substring(0, 11), null),
-        (_answer.substring(11), 'stop'),
+        (answer.substring(0, 11), null),
+        (answer.substring(11), 'stop'),
       ]) {
         request.response.write(
           'data: ${jsonEncode(<String, Object?>{
@@ -115,7 +120,7 @@ void main() {
       await File('${own.path}/Papers/garden.jpg').writeAsBytes(<int>[1, 2, 3]);
 
       final List<String> asked = <String>[];
-      final HttpServer server = await _model(asked);
+      final HttpServer server = await _model(asked, <String>[_answer, _guess]);
       addTearDown(() => server.close(force: true));
       final TextSource model = TextSource(
         provider: 'cpu',
@@ -193,6 +198,24 @@ void main() {
       expect(answer.found!.places.first.file.path, 'flat.txt');
       expect(answer.found!.places.first.excerpt, contains('31 May 2027'));
       expect(asked.single, contains('31 May 2027'));
+      expect(answer.unsure, isNull);
+      final KnowledgeEvidence line = answer.end!.evidence.single;
+      expect((line.place, answer.evidenceAt(0)), (1, line));
+      expect(
+        line.excerpt.substring(line.marks.single.start, line.marks.single.end),
+        'The rental contract ends on 31 May 2027.',
+      );
+
+      chat
+        ..clear()
+        ..ask('When does the rental contract end?', model);
+      await _until(chat, () => !chat.busy);
+      final FileAnswer doubted = chat.answers.single;
+      expect(doubted.unsure?.reason, KnowledgeUnsureReason.notInSources);
+      expect(doubted.best, <int>{0});
+      expect(doubted.end!.evidence, isEmpty);
+      expect(doubted.text, contains('flat.txt [1]'));
+      expect(doubted.text, isNot(contains('2028')));
 
       // Without the clearing it would be a follow-up, which searches with the words before it too.
       chat
@@ -200,7 +223,18 @@ void main() {
         ..ask('hamster?', model);
       await _until(chat, () => !chat.busy);
       expect(chat.answers.last.nothing, isTrue);
-      expect(asked, hasLength(1), reason: 'without a place no model is asked');
+      expect(asked, hasLength(2), reason: 'without a place no model is asked');
+
+      chat
+        ..clear()
+        ..ask('How many mails do I have?', null);
+      await _until(chat, () => !chat.busy);
+      final FileAnswer number = chat.answers.single;
+      expect(number.failure, isNull);
+      expect(number.text, contains('heating.eml [1]'));
+      expect(number.found!.steps.single.kind, KnowledgeStepKind.count);
+      expect((number.found!.counted, number.end!.shown), (1, 1));
+      expect(asked, hasLength(2), reason: 'the core counts without a model');
 
       await chat.check(
         const TextSource(

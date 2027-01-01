@@ -19,6 +19,30 @@ KnowledgeCount count(
   bytes: BigInt.from(bytes),
 );
 
+/// Files of every kind and for every reason to leave one out, as a count finds them or, once [read], as a reading does.
+List<KnowledgeCount> everyCount({
+  bool read = false,
+  int files = 12,
+  int bytes = 34000000,
+}) => <KnowledgeCount>[
+  for (final KnowledgeFileKind kind in KnowledgeFileKind.values)
+    count(
+      files,
+      kind: kind,
+      bytes: bytes,
+      state: switch (kind) {
+        KnowledgeFileKind.photo ||
+        KnowledgeFileKind.sound ||
+        KnowledgeFileKind.film => KnowledgeFileState.later,
+        KnowledgeFileKind.other => KnowledgeFileState.unsupported,
+        _ when read => KnowledgeFileState.read,
+        _ => KnowledgeFileState.waiting,
+      },
+    ),
+  count(files, state: KnowledgeFileState.tooLarge, bytes: bytes),
+  count(files, state: KnowledgeFileState.empty, bytes: 0),
+];
+
 /// The user's folder `Papers`, counted and not read yet unless a test says more.
 KnowledgeSource folder({
   int id = 1,
@@ -107,13 +131,26 @@ KnowledgeFound found({
   List<KnowledgeFile> withheld = const <KnowledgeFile>[],
   KnowledgeFailure? wordsOnly,
   bool preliminary = false,
+  List<KnowledgeStep> steps = const <KnowledgeStep>[],
+  List<KnowledgeFile> unread = const <KnowledgeFile>[],
+  int? counted,
 }) => KnowledgeFound(
   places: places,
   byName: byName,
   withheld: withheld,
   wordsOnly: wordsOnly,
   preliminary: preliminary,
+  steps: steps,
+  unread: unread,
+  counted: counted,
 );
+
+KnowledgeStep step(
+  KnowledgeStepKind kind, {
+  String about = '',
+  int files = 0,
+  int? place,
+}) => KnowledgeStep(kind: kind, about: about, files: files, place: place);
 
 KnowledgeEvent sourcesEvent(KnowledgeFound found) => KnowledgeEvent(
   kind: KnowledgeEventKind.sources,
@@ -133,11 +170,40 @@ KnowledgeEvent doneEvent({
   List<int> cited = const <int>[1],
   int shown = 1,
   TextFinishReason finish = TextFinishReason.stop,
+  List<KnowledgeEvidence> evidence = const <KnowledgeEvidence>[],
+  KnowledgeUnsure? unsure,
 }) => KnowledgeEvent(
   kind: KnowledgeEventKind.done,
   cited: Uint32List.fromList(cited),
   shown: shown,
   finishReason: finish,
+  evidence: evidence,
+  unsure: unsure,
+);
+
+/// The [lines] of [excerpt] that an answer comes from, in the place with this [number].
+KnowledgeEvidence evidence(int number, String excerpt, List<String> lines) =>
+    KnowledgeEvidence(
+      place: number,
+      excerpt: excerpt,
+      marks: <KnowledgeMark>[
+        for (final String line in lines)
+          KnowledgeMark(
+            start: excerpt.indexOf(line),
+            end: excerpt.indexOf(line) + line.length,
+          ),
+      ],
+    );
+
+KnowledgeUnsure unsure({
+  KnowledgeUnsureReason reason = KnowledgeUnsureReason.notInSources,
+  List<int> places = const <int>[1],
+  String text = 'I did not find this for certain in your files.',
+}) => KnowledgeUnsure(
+  reason: reason,
+  missing: const <String>[],
+  places: Uint32List.fromList(places),
+  text: text,
 );
 
 KnowledgeEvent failedEvent(KnowledgeFailure failure) => KnowledgeEvent(
@@ -183,6 +249,12 @@ class FakeKnowledge implements KnowledgeClient {
 
   /// Holds back the answer about what is there.
   Completer<void>? startedWaits;
+
+  /// Holds back the end of an adding, as a folder in the network does that has to wake up.
+  Completer<void>? addWaits;
+
+  /// Holds back the first word of a job, which reaches the page some time after its start.
+  Completer<void>? watchWaits;
 
   KnowledgeJob? _job;
   StreamController<KnowledgeJob>? _running;
@@ -299,6 +371,7 @@ class FakeKnowledge implements KnowledgeClient {
 
   @override
   Future<int> addSource(String root, {String name = ''}) async {
+    await addWaits?.future;
     _call(name.isEmpty ? 'add $root' : 'add $root as $name');
     final int id = held.length + 1;
     held = <KnowledgeSource>[
@@ -321,6 +394,8 @@ class FakeKnowledge implements KnowledgeClient {
   Future<void> removeSource(int id) async {
     _call('remove $id');
     held = <KnowledgeSource>[...held.where((s) => s.id != id)];
+    // The core erases what it read there: at the end of the job that runs, or as one of its own.
+    if (_running == null) _start(KnowledgeJobKind.tidy);
   }
 
   @override
@@ -372,6 +447,7 @@ class FakeKnowledge implements KnowledgeClient {
   @override
   Stream<KnowledgeJob> watch() async* {
     final StreamController<KnowledgeJob>? job = _running;
+    await watchWaits?.future;
     if (_job case final KnowledgeJob now) yield now;
     if (job != null) yield* job.stream;
   }

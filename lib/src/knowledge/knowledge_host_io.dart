@@ -6,15 +6,23 @@ import 'dart:io';
 import 'package:ffi/ffi.dart';
 import 'package:path_provider/path_provider.dart';
 
-/// The app's own folder for the index. On Windows the support folder travels with the account, which gigabytes must not.
-Future<String> knowledgeDir() async {
-  final Directory own = Platform.isWindows
-      ? await getApplicationCacheDirectory()
-      : await getApplicationSupportDirectory();
-  return '${own.path}${Platform.pathSeparator}knowledge';
-}
+/// The app's own folder on this computer. On Windows the support folder travels with the account, which gigabytes must not.
+Future<String> _own() async => Platform.isWindows
+    ? (await getApplicationCacheDirectory()).path
+    : (await getApplicationSupportDirectory()).path;
+
+/// The app's own folder for the index.
+Future<String> knowledgeDir() async =>
+    '${await _own()}${Platform.pathSeparator}knowledge';
+
+/// Where the app's own model for the search by meaning is unpacked: on the disk of the index, which [freeBytes] knows.
+Future<String> meaningModelDir() async => '${await _own()}/models/meaning';
 
 bool folderExists(String path) => Directory(path).existsSync();
+
+/// Whether anything stands at [path]. A computer in the network that sleeps lets this wait, but not the page.
+Future<bool> isThere(String path) async =>
+    await FileSystemEntity.type(path) != FileSystemEntityType.notFound;
 
 /// What an ordinary user may still write on the disk of the folder [path]; null when the system does not say.
 int? freeBytes(String path) => using(

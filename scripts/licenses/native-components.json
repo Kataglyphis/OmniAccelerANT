@@ -687,6 +687,26 @@
    "files": {},
    "texts": [],
    "note": "Data, not code: the model's own LICENSE and NOTICE ship in every package that bundles it, beside the .onnx file or in ObservANT's share folder."
+  },
+  {
+   "id": "embeddinggemma_2",
+   "name": "EmbeddingGemma 2 by Google, the model for the search by meaning",
+   "license": "Apache-2.0",
+   "source": "https://github.com/Kataglyphis/ModelANT",
+   "files": {},
+   "texts": [
+    {
+     "path": "third_party/ANTfrastructure/shared/licenses/texts/standard/Apache-2.0.txt",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "provenance": "ModelANT's models/embeddinggemma_2/LICENSE, which lies in the archive too"
+    },
+    {
+     "path": "scripts/licenses/texts/embeddinggemma_2/NOTICE",
+     "sha256": "fcdc773b1b6c97486e0f0caf5e434b05e4a2166ec866138a717999c0c7b769db",
+     "provenance": "ModelANT's models/embeddinggemma_2/NOTICE, which lies in the archive too"
+    }
+   ],
+   "note": "Data, not code, and in no package: the app downloads it when a person asks for it. Google asks everybody who uses it to follow the Gemma Prohibited Use Policy (https://ai.google.dev/gemma/prohibited_use_policy)."
   }
  ]
 }

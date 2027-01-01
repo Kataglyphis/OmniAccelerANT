@@ -45,6 +45,12 @@ class _Core extends Fake implements RustLibApi {
   }) async => opened.add(dir);
 }
 
+class _NoProgram extends FakeFileActions {
+  @override
+  Future<void> openPath(String path) async =>
+      throw StateError('No application opened the path');
+}
+
 class _Broken implements TextStore {
   @override
   Future<String?> read() async => throw const FileSystemException('gone');
@@ -87,6 +93,52 @@ void main() {
       '/home/me/Papers/a/letter.pdf',
       '/home/me/Papers/a/',
     ]);
+  });
+
+  group('a file that does not open', () {
+    late Directory papers;
+    final BridgeKnowledgeClient client = BridgeKnowledgeClient(
+      files: _NoProgram(),
+    );
+
+    setUp(() async {
+      papers = await Directory.systemTemp.createTemp('papers');
+      final String slash = Platform.pathSeparator;
+      core.file = KnowledgeFile(
+        id: 7,
+        source: 'Papers',
+        path: 'letter.pdf',
+        fullPath: '${papers.path}${slash}letter.pdf',
+        kind: KnowledgeFileKind.pdf,
+        state: KnowledgeFileState.read,
+        bytes: BigInt.one,
+        modifiedMs: 0,
+        mayOpen: true,
+      );
+    });
+    tearDown(() async {
+      if (papers.existsSync()) await papers.delete(recursive: true);
+    });
+
+    test('is told to be in a folder that is away', () async {
+      await papers.delete();
+      await expectLater(
+        client.show(7),
+        throwsA(refusal(KnowledgeFailureKind.folderMissing)),
+      );
+    });
+
+    test('is told to be gone from a folder that is there', () async {
+      await expectLater(
+        client.show(7),
+        throwsA(refusal(KnowledgeFailureKind.noSuchFile)),
+      );
+    });
+
+    test('is a fault of its program where it is there', () async {
+      await File(core.file.fullPath).writeAsString('letter');
+      await expectLater(client.show(7), throwsStateError);
+    });
   });
 
   test('a path is cut at either slash', () {

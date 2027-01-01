@@ -48,6 +48,13 @@ target's `strip`. That wheel's licence and notices go into the package. No match
 - **A new library** needs a row before it ships, and first an entry in the catalogue if that lacks it.
   `scripts/licenses/check-native-coverage.py` fails packaging on a `.so`, ELF, `.dll`, `.exe` or `.lib` without a row.
 
+**A model that the app downloads** is in no package, but the app offers it, so it gets a row too:
+
+- Its row has no `files`, its LICENSE and NOTICE as pinned `texts` in `scripts/licenses/texts/<model>/`, and a `note` that says
+  it is downloaded and what its publisher asks for. The same texts lie in the archive.
+- Where the app offers it, the page names the publisher and the licence, and links the licences page and the publisher's rules.
+- `embeddinggemma_2` is the first. The language models and the speech model have no row yet (`BACKLOG.md`, FILES-4).
+
 **llguidance's crates** come from `scripts/licenses/vendor/llguidance/`, a copy of the manifests and lock that GenAI
 builds with, including the hub's security bumps. After a GenAI pin or one of those bumps moves, copy the files again
 and apply both bumps. The `lib.rs` files there are stubs.

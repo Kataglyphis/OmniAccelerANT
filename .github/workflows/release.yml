@@ -155,8 +155,9 @@ jobs:
       actions: read
     uses: Kataglyphis/ANTfrastructure/.github/workflows/gpu-promote.yml@develop
     with:
-      # The owner's exception for this one version; it says nothing for any other.
-      untested-version: '2.6.0'
+      # The owner's exception for this one version, whose AMD packages are checked; it says nothing for any other.
+      untested-version: '2.7.0'
+      untested-packages: nvidia
 
   # The release page is the apt repository, so its lists name every .deb of this run (docs/source/install.md#with-apt).
   apt-lists:

@@ -162,6 +162,7 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
     final size = store.bytesOf(model);
     final dir = store.installed[model.file];
     final running = store.downloading == model.file;
+    final all = store.total ?? 0;
     final label = modelLabel(model.name);
     final name = model.name.endsWith('-dml')
         ? l10n.aiModelOnGraphics(label)
@@ -215,13 +216,21 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
           Text(note, style: Theme.of(context).textTheme.bodySmall),
         if (running) ...<Widget>[
           LinearProgressIndicator(
-            value: (store.total ?? 0) > 0 ? store.bytes / store.total! : null,
+            value: all > 0 && !store.ends && !store.unpacks && !store.waits
+                ? store.bytes / all
+                : null,
           ),
           Text(
-            l10n.shared.aiModelDownloading(
-              (store.bytes / 1000000).round(),
-              store.total == null ? '?' : '${(store.total! / 1000000).round()}',
-            ),
+            store.ends
+                ? l10n.aiModelEnds
+                : store.waits
+                ? l10n.aiModelWaits
+                : store.unpacks
+                ? l10n.aiModelUnpacking
+                : l10n.shared.aiModelDownloading(
+                    (store.bytes / 1000000).round(),
+                    store.total == null ? '?' : '${(all / 1000000).round()}',
+                  ),
             textAlign: TextAlign.center,
           ),
         ],

@@ -5,6 +5,7 @@ library;
 import 'package:anthology/Layout/ResponsiveDesign/single_page.dart';
 import 'package:anthology/Pages/Footer/footer.dart';
 import 'package:anthology/Widgets/Chat/chat_input.dart';
+import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:anthology/Widgets/page_stage.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/action_notice.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/ai_page_frame.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/answer_source.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/folder_list.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/job_card.dart';
 import 'package:omni_accelerant/app_target.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -170,11 +172,22 @@ void main() {
               () => page.index.end(
                 state: KnowledgeJobState.failed,
                 failure: refusal(KnowledgeFailureKind.diskFull),
-                holds: <KnowledgeSource>[readFolder()],
+                holds: <KnowledgeSource>[readFolder(waiting: 1)],
               ),
             );
             await page.settle();
             look('disk full', 1, 0);
+            await page.reader.goOn();
+            await tester.runAsync(
+              () => page.index.end(
+                holds: <KnowledgeSource>[
+                  folder(approved: true, counts: everyCount(read: true)),
+                ],
+              ),
+            );
+            await page.settle();
+            expect(find.byType(LeftOutTile), findsOneWidget);
+            look('read, but for some files', 0, 0);
           }
         }
       }
@@ -192,6 +205,37 @@ void main() {
           'reading, folder away, 1280 x 720, text x1.0',
         },
       });
+    }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+  }
+
+  for (final Locale language in AppLocalizations.supportedLocales) {
+    testWidgets('a counted folder shows its buttons, $language', (
+      tester,
+    ) async {
+      for (final Size size in _desktops) {
+        for (final double scale in _scales) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          final FilesPage page = FilesPage(
+            tester,
+            FakeKnowledge(
+              begun: true,
+              holds: <KnowledgeSource>[
+                folder(crowded: <String>['Manuals'], counts: everyCount()),
+              ],
+            )..free = 2000000,
+          );
+          await page.open(size: size, locale: language, bars: true);
+          final String here = _name(size, scale);
+          final Rect view = tester.getRect(find.byType(SinglePage));
+          final Rect button = tester.getRect(
+            find.byKey(const ValueKey<String>('filesRead')),
+          );
+          final Rect warning = tester.getRect(find.byType(StatusNotice));
+          expect(button.bottom, lessThanOrEqualTo(view.bottom), reason: here);
+          expect(warning.bottom, lessThan(button.top), reason: here);
+        }
+      }
+      tester.platformDispatcher.clearAllTestValues();
     }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
   }
 

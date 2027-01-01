@@ -28,6 +28,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/text_client.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_memory.dart';
+import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 import 'package:omni_accelerant/src/speech/dictation.dart';
 
@@ -59,14 +60,24 @@ const PlaygroundSettings modelHere = PlaygroundSettings(
   modelDir: '/models/qwen3_0_6b-cpu',
 );
 
-/// The assistant with its Files mode open, over [index], and with a microphone where there is a [speech].
+/// The assistant with its Files mode open, over [index], with a microphone where there is a [speech], and with a model of
+/// the app's own for the search by meaning where there is a [meaning]; a [reader] is one from a page before.
 class FilesPage {
-  FilesPage(this.tester, this.index, {FakeTextStore? kept, this.speech})
-    : reader = KnowledgeController(
-        client: index,
-        memory: KnowledgeMemoryStore(kept ?? FakeTextStore()),
-        now: () => DateTime(2026, 12, 30, 12),
-      );
+  FilesPage(
+    this.tester,
+    this.index, {
+    FakeTextStore? kept,
+    this.speech,
+    NativeModelStore? meaning,
+    KnowledgeController? reader,
+  }) : reader =
+           reader ??
+           KnowledgeController(
+             client: index,
+             memory: KnowledgeMemoryStore(kept ?? FakeTextStore()),
+             models: meaning,
+             now: () => DateTime(2026, 12, 30, 12),
+           );
 
   final WidgetTester tester;
   final FakeKnowledge index;
@@ -143,26 +154,29 @@ class FilesPage {
             AnthologyLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            appBar: bars ? AppBar() : null,
-            bottomNavigationBar: bars ? footer : null,
-            body: ValueListenableBuilder<bool>(
-              valueListenable: onScreen,
-              builder: (_, bool shown, Widget? child) =>
-                  TickerMode(enabled: shown, child: child!),
-              child: AiPageFrame(
-                appAttributes: attributes,
-                footer: footer,
-                children: <Widget>[
-                  AiPlaygroundView(
-                    controller: chat,
-                    models: models,
-                    files: mode,
-                    agent: speech == null ? null : agent,
-                    draft: draft,
-                    dictation: dictation,
-                  ),
-                ],
+          // ANThology's Home puts every page into one, which gives each text another box around it.
+          home: SelectionArea(
+            child: Scaffold(
+              appBar: bars ? AppBar() : null,
+              bottomNavigationBar: bars ? footer : null,
+              body: ValueListenableBuilder<bool>(
+                valueListenable: onScreen,
+                builder: (_, bool shown, Widget? child) =>
+                    TickerMode(enabled: shown, child: child!),
+                child: AiPageFrame(
+                  appAttributes: attributes,
+                  footer: footer,
+                  children: <Widget>[
+                    AiPlaygroundView(
+                      controller: chat,
+                      models: models,
+                      files: mode,
+                      agent: speech == null ? null : agent,
+                      draft: draft,
+                      dictation: dictation,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -193,6 +207,16 @@ class FilesPage {
     of: find.byType(ChatInput),
     matching: find.byType(TextField),
   );
+
+  /// The core says [events] about the last question; the last one of an answer ends it.
+  Future<void> say(List<KnowledgeEvent> events) async {
+    events.forEach(index.answer!.add);
+    if (events.last.kind != KnowledgeEventKind.piece &&
+        events.last.kind != KnowledgeEventKind.sources) {
+      await tester.runAsync(() => index.answer!.close());
+    }
+    await settle();
+  }
 
   /// Types [question] into the message field and sends it with Enter.
   Future<void> ask(String question) async {

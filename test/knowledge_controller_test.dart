@@ -171,11 +171,127 @@ void main() {
       index.refuses['add'] = refusal(KnowledgeFailureKind.folderMissing);
       final KnowledgeFailure? why = await it.add('/nowhere');
       expect(why?.kind, KnowledgeFailureKind.folderMissing);
+      expect(it.adding, (root: '/nowhere', refusal: why));
       expect(it.failure, isNull);
+    });
+
+    test(
+      'that lies in another one is no riddle once that one is gone',
+      () async {
+        index = FakeKnowledge(
+          begun: true,
+          holds: <KnowledgeSource>[readFolder()],
+        );
+        final KnowledgeController it = reader();
+        await it.resume();
+        index.refuses['add'] = refusal(
+          KnowledgeFailureKind.sourceOverlaps,
+          source: 1,
+        );
+        await it.add('/home/me/Papers/old');
+        expect(it.adding?.refusal?.source, 1);
+        await it.remove(1);
+        expect(it.adding, isNull, reason: 'the sentence would name nobody');
+      },
+    );
+  });
+
+  group('a folder that is removed', () {
+    test('is erased before the eyes of the person', () async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder()],
+      );
+      final KnowledgeController it = reader();
+      await it.resume();
+      await it.remove(1);
+      await _settle();
+      expect(it.running?.job, KnowledgeJobKind.tidy);
+      await index.end();
+      await _settle();
+      expect((it.running, it.working, it.failure), (null, false, null));
+    });
+
+    test('lets no reading wait until it is erased', () async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(), folder(id: 2)],
+      );
+      final KnowledgeController it = reader();
+      await it.resume();
+      await it.remove(1);
+      await it.approve(2, skip: <String>[], apart: <String>[]);
+      await _settle();
+      expect(index.calls.last, 'stop');
+      await index.end(state: KnowledgeJobState.stopped);
+      await _settle();
+      expect(index.running, KnowledgeJobKind.read);
+      expect(it.stopped, isFalse, reason: 'the person ended nothing');
+    });
+  });
+
+  group('the preparing for the search by meaning, which takes hours', () {
+    late KnowledgeController it;
+    setUp(() async {
+      kept.saved = const KnowledgeMemory(meaning: _bge).encode();
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(), folder(id: 2)],
+      );
+      it = reader();
+      await it.resume();
+      await _settle();
+      expect(it.running?.job, KnowledgeJobKind.understand);
+    });
+
+    test('makes room for a folder that is approved, and goes on', () async {
+      await it.approve(2, skip: <String>[], apart: <String>[]);
+      await _settle();
+      expect(index.calls.where((String call) => call == 'stop'), hasLength(1));
+      await index.end(state: KnowledgeJobState.stopped);
+      await _settle();
+      expect(index.running, KnowledgeJobKind.read);
+      expect(it.stopped, isFalse, reason: 'the person ended nothing');
+      await index.end(
+        holds: <KnowledgeSource>[readFolder(), readFolder(id: 2)],
+      );
+      await _settle();
+      expect(index.running, KnowledgeJobKind.understand);
+    });
+
+    test('begins anew without a folder that is removed', () async {
+      await it.remove(1);
+      expect(index.calls.last, 'stop', reason: 'the core erases first');
+      await index.end(state: KnowledgeJobState.stopped);
+      await _settle();
+      expect(index.running, KnowledgeJobKind.understand);
+      expect((it.stopped, it.failure, it.meaningFailure), (false, null, null));
     });
   });
 
   group('a job that ends', () {
+    test('a reading is told to be over until the next one begins', () async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(waiting: 20)],
+      );
+      final KnowledgeController it = reader();
+      await it.resume();
+      expect(it.readDone, isFalse);
+      await index.end(state: KnowledgeJobState.stopped);
+      await _settle();
+      expect(it.readDone, isFalse, reason: 'it did not come to its end');
+      await it.goOn();
+      await index.end(leftWaiting: 20);
+      await _settle();
+      expect(it.readDone, isTrue);
+      await it.goOn();
+      await index.end();
+      await _settle();
+      expect(index.running, KnowledgeJobKind.read);
+      expect(it.readDone, isFalse);
+    });
+
     test('what is approved during a reading is read after it', () async {
       index = FakeKnowledge(
         begun: true,
@@ -381,6 +497,79 @@ void main() {
       await index.end();
       await _settle();
       expect(index.running, KnowledgeJobKind.read);
+    });
+  });
+
+  group('a person who asks for new files', () {
+    late KnowledgeController it;
+    setUp(() async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[
+          readFolder(),
+          readFolder(id: 2, name: 'Bills'),
+        ],
+      );
+      it = reader();
+      await it.resume();
+    });
+
+    Future<int?> finds(
+      KnowledgeSource source, {
+      KnowledgeJobState state = KnowledgeJobState.done,
+      bool acceptMissing = false,
+    }) async {
+      await it.lookAgain(1, acceptMissing: acceptMissing);
+      expect(
+        it.unchanged,
+        isNull,
+        reason: 'the last word is no answer to this',
+      );
+      await index.end(
+        state: state,
+        holds: <KnowledgeSource>[
+          source,
+          readFolder(id: 2, name: 'Bills'),
+        ],
+      );
+      await _settle();
+      return it.unchanged;
+    }
+
+    test('hears that there are none, until the next wish', () async {
+      expect(await finds(readFolder()), 1);
+      it.forgetUnchanged();
+      expect(it.unchanged, isNull);
+      expect(await finds(readFolder()), 1);
+      await it.rename(2, 'Old bills');
+      expect(it.unchanged, isNull);
+    });
+
+    test('hears nothing of it where something else is told', () async {
+      expect(await finds(readFolder(), state: KnowledgeJobState.stopped), null);
+      expect(await finds(readFolder(), acceptMissing: true), null);
+      const KnowledgeDoubt gone = KnowledgeDoubt(
+        kind: KnowledgeDoubtKind.manyMissing,
+        missing: 8,
+        known: 10,
+      );
+      expect(await finds(readFolder(doubt: gone)), null);
+      expect(await finds(folder()), null, reason: 'its count asks for more');
+      expect(await finds(readFolder(waiting: 3)), null);
+      expect(index.running, KnowledgeJobKind.read);
+    });
+
+    test('is told nothing by a count of the app itself', () async {
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(lookedAt: DateTime(2026, 12, 1))],
+      );
+      it = reader();
+      await it.resume();
+      expect(index.running, KnowledgeJobKind.look);
+      await index.end();
+      await _settle();
+      expect(it.unchanged, isNull);
     });
   });
 

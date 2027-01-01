@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:omni_accelerant/src/knowledge/meaning_model.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 
@@ -10,13 +11,14 @@ class KnowledgeMemory {
   /// The person ended the reading, so no start of the app begins it again.
   final bool stopped;
 
-  /// The model for the search by meaning; null while it is off.
+  /// The model for the search by meaning; null while it is off. The folder of the app's own one is not kept: it holds the
+  /// name of the account, and the model may be gone from it.
   final KnowledgeMeaningModel? meaning;
 
   String encode() => jsonEncode(<String, Object?>{
     'stopped': stopped,
     if (meaning case final KnowledgeMeaningModel model) ...<String, Object?>{
-      'meaningServer': model.baseUrl,
+      if (!model.isInside) 'meaningServer': model.baseUrl,
       'meaningModel': model.model,
     },
   });
@@ -25,8 +27,8 @@ class KnowledgeMemory {
     final Map<String, Object?> json => KnowledgeMemory(
       stopped: json['stopped'] == true,
       meaning: switch ((json['meaningServer'], json['meaningModel'])) {
-        (final String server, final String model) => KnowledgeMeaningModel(
-          baseUrl: server,
+        (final String? server, final String model) => KnowledgeMeaningModel(
+          baseUrl: server ?? '',
           model: model,
         ),
         _ => null,

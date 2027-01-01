@@ -8,8 +8,9 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 import 'text.dart';
+import 'text_models.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`
 
 /// Where the index lies unless the app wants it elsewhere: the folder the program `knowledge` uses too.
 String? knowledgeDefaultDir() =>
@@ -149,6 +150,11 @@ Future<KnowledgePage> knowledgePage({
 Future<KnowledgeFile> knowledgeFile({required int id}) =>
     RustLib.instance.api.crateApiKnowledgeKnowledgeFile(id: id);
 
+/// The models for the search by meaning this build can fetch and run, none where it can run none. The calls for a
+/// language model take such an entry too: `text_model_download`, `_cancel`, `_installed` and `_size`.
+List<TextModelEntry> knowledgeMeaningCatalog() =>
+    RustLib.instance.api.crateApiKnowledgeKnowledgeMeaningCatalog();
+
 Future<KnowledgeMeaning> knowledgeMeaning() =>
     RustLib.instance.api.crateApiKnowledgeKnowledgeMeaning();
 
@@ -229,12 +235,19 @@ class KnowledgeEvent {
   /// The numbers the answer names, in its order; 1 is the first of the places.
   final Uint32List cited;
 
-  /// So many of the places the model saw; 0 when nothing was found, and then no model was asked.
+  /// So many of the places the answer is made from; 0 when nothing was found, and then no model was asked.
   final int shown;
   final TextFinishReason? finishReason;
   final int? promptTokens;
   final int? completionTokens;
   final KnowledgeFailure? failure;
+
+  /// Of `Done`: the lines the answer comes from, also in places it does not name. A place that is not in it has none
+  /// that is sure, and nothing is marked there.
+  final List<KnowledgeEvidence> evidence;
+
+  /// Of `Done`: set when the answer is not certain; `evidence` is empty then.
+  final KnowledgeUnsure? unsure;
 
   const KnowledgeEvent({
     required this.kind,
@@ -246,6 +259,8 @@ class KnowledgeEvent {
     this.promptTokens,
     this.completionTokens,
     this.failure,
+    this.evidence = const [],
+    this.unsure,
   });
 
   @override
@@ -258,7 +273,9 @@ class KnowledgeEvent {
       finishReason.hashCode ^
       promptTokens.hashCode ^
       completionTokens.hashCode ^
-      failure.hashCode;
+      failure.hashCode ^
+      evidence.hashCode ^
+      unsure.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -273,11 +290,44 @@ class KnowledgeEvent {
           finishReason == other.finishReason &&
           promptTokens == other.promptTokens &&
           completionTokens == other.completionTokens &&
-          failure == other.failure;
+          failure == other.failure &&
+          evidence == other.evidence &&
+          unsure == other.unsure;
 }
 
-/// `Sources` comes first, a second one replaces it, then the answer comes in `Piece`s; `Done` or `Failed` is the last.
+/// `Sources` comes first, and each later one replaces it: `[1]` is the first place of the last. Then the answer comes in
+/// `Piece`s; `Done` or `Failed` is the last.
 enum KnowledgeEventKind { sources, piece, done, failed }
+
+/// Where in a place an answer stands.
+class KnowledgeEvidence {
+  /// The number of the place, as an answer names it: 1 is the first.
+  final int place;
+
+  /// What to show in place of the excerpt of the place: the same text, unless the lines stand outside it.
+  final String excerpt;
+
+  /// Whole rows, lines or sentences of `excerpt`, in its order: one to three.
+  final List<KnowledgeMark> marks;
+
+  const KnowledgeEvidence({
+    required this.place,
+    required this.excerpt,
+    required this.marks,
+  });
+
+  @override
+  int get hashCode => place.hashCode ^ excerpt.hashCode ^ marks.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KnowledgeEvidence &&
+          runtimeType == other.runtimeType &&
+          place == other.place &&
+          excerpt == other.excerpt &&
+          marks == other.marks;
+}
 
 class KnowledgeFailure implements FrbException {
   final KnowledgeFailureKind kind;
@@ -511,12 +561,24 @@ class KnowledgeFound {
   /// The search by meaning still runs; its `Sources` event will replace this one.
   final bool preliminary;
 
+  /// The steps that led to these places, at most two, the last one last; empty after the first search.
+  final List<KnowledgeStep> steps;
+
+  /// Files whose name fits and whose text is not known, the best first; the answer names them too.
+  final List<KnowledgeFile> unread;
+
+  /// So many files fit a question for a number or a list; the places may hold only the first of them.
+  final int? counted;
+
   const KnowledgeFound({
     required this.places,
     required this.byName,
     required this.withheld,
     this.wordsOnly,
     required this.preliminary,
+    this.steps = const [],
+    this.unread = const [],
+    this.counted,
   });
 
   @override
@@ -525,7 +587,10 @@ class KnowledgeFound {
       byName.hashCode ^
       withheld.hashCode ^
       wordsOnly.hashCode ^
-      preliminary.hashCode;
+      preliminary.hashCode ^
+      steps.hashCode ^
+      unread.hashCode ^
+      counted.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -536,7 +601,10 @@ class KnowledgeFound {
           byName == other.byName &&
           withheld == other.withheld &&
           wordsOnly == other.wordsOnly &&
-          preliminary == other.preliminary;
+          preliminary == other.preliminary &&
+          steps == other.steps &&
+          unread == other.unread &&
+          counted == other.counted;
 }
 
 /// How far a job is.
@@ -643,12 +711,33 @@ enum KnowledgeLanguage {
   english,
 }
 
+/// A stretch of a text as Dart counts it, in UTF-16 units: `excerpt.substring(start, end)`.
+class KnowledgeMark {
+  final int start;
+  final int end;
+
+  const KnowledgeMark({required this.start, required this.end});
+
+  @override
+  int get hashCode => start.hashCode ^ end.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KnowledgeMark &&
+          runtimeType == other.runtimeType &&
+          start == other.start &&
+          end == other.end;
+}
+
 class KnowledgeMeaning {
   final KnowledgeMeaningState state;
 
   /// The model that understood the index, empty before the first passage.
   final String? model;
   final int passages;
+
+  /// After a renaming a file's passages wait again; the search uses their old points until then.
   final int understood;
 
   /// Passages the model gave no point for; the words still find them.
@@ -682,15 +771,25 @@ class KnowledgeMeaning {
           failed == other.failed;
 }
 
-/// A model on this computer that turns text into points, for the search by meaning.
+/// A model on this computer that turns text into points, for the search by meaning: one in this app, or one in a server.
 class KnowledgeMeaningModel {
+  /// The server's address, empty for a model in this app.
   final String baseUrl;
+
+  /// The name its server knows it by, or that of its entry in `knowledge_meaning_catalog`.
   final String model;
 
-  const KnowledgeMeaningModel({required this.baseUrl, required this.model});
+  /// The folder a download of that entry gave: with it the model runs in this app.
+  final String? modelDir;
+
+  const KnowledgeMeaningModel({
+    required this.baseUrl,
+    required this.model,
+    this.modelDir,
+  });
 
   @override
-  int get hashCode => baseUrl.hashCode ^ model.hashCode;
+  int get hashCode => baseUrl.hashCode ^ model.hashCode ^ modelDir.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -698,7 +797,8 @@ class KnowledgeMeaningModel {
       other is KnowledgeMeaningModel &&
           runtimeType == other.runtimeType &&
           baseUrl == other.baseUrl &&
-          model == other.model;
+          model == other.model &&
+          modelDir == other.modelDir;
 }
 
 enum KnowledgeMeaningState {
@@ -709,7 +809,8 @@ enum KnowledgeMeaningState {
   making,
   ready,
 
-  /// The index was understood by the model `model`, not by the one that is set.
+  /// The index was understood by the model `model`, not by the one that is set, or by the same one in an older way:
+  /// `knowledge_understand(again: true)` starts over.
   otherModel,
 }
 
@@ -811,7 +912,7 @@ class KnowledgeQuestion {
   final KnowledgeTurn? before;
   final KnowledgeLanguage language;
 
-  /// What the model can hold, the answer included; 4096 when empty.
+  /// What the model can hold, the answer included. When empty: 2048 for a model in the app on the processor, else 4096.
   final int? contextTokens;
 
   /// 300 when empty.
@@ -909,15 +1010,78 @@ class KnowledgeSource {
           counts == other.counts;
 }
 
+/// One step after the first search, for a line that says what happens. The app words it.
+class KnowledgeStep {
+  final KnowledgeStepKind kind;
+
+  /// What it looked for: a folder, words and years out of the question.
+  final String about;
+
+  /// The files it went through; 0 where that says nothing.
+  final int files;
+
+  /// `ReadOn`: the number of the place it read on in.
+  final int? place;
+
+  const KnowledgeStep({
+    required this.kind,
+    required this.about,
+    required this.files,
+    this.place,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ about.hashCode ^ files.hashCode ^ place.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KnowledgeStep &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          about == other.about &&
+          files == other.files &&
+          place == other.place;
+}
+
+/// What a step after the first search did.
+enum KnowledgeStepKind {
+  /// Searched again, with other words or only in a folder or a time.
+  search,
+
+  /// Counted the files that fit; the program writes the answer.
+  count,
+
+  /// Listed the files that fit, the oldest first.
+  list,
+
+  /// Put the newest file first.
+  newest,
+
+  /// Put the oldest file first.
+  oldest,
+
+  /// Gives the model more of a file than its excerpt.
+  readOn,
+}
+
 /// The question before and its answer.
 class KnowledgeTurn {
   final String question;
   final String answer;
 
-  const KnowledgeTurn({required this.question, required this.answer});
+  /// The questions before it, the oldest first, for a chain of them: "And before that?". Three are plenty.
+  final List<String> earlier;
+
+  const KnowledgeTurn({
+    required this.question,
+    required this.answer,
+    this.earlier = const [],
+  });
 
   @override
-  int get hashCode => question.hashCode ^ answer.hashCode;
+  int get hashCode => question.hashCode ^ answer.hashCode ^ earlier.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -925,7 +1089,8 @@ class KnowledgeTurn {
       other is KnowledgeTurn &&
           runtimeType == other.runtimeType &&
           question == other.question &&
-          answer == other.answer;
+          answer == other.answer &&
+          earlier == other.earlier;
 }
 
 class KnowledgeUnread {
@@ -976,4 +1141,53 @@ enum KnowledgeUnreadReason {
   /// The app ended over it three times.
   crashed,
   broken,
+}
+
+/// The answer was not found for certain.
+class KnowledgeUnsure {
+  final KnowledgeUnsureReason reason;
+  final List<String> missing;
+
+  /// The numbers of the places that fit best, the best first, each of another file; at most three.
+  final Uint32List places;
+
+  /// Shown in place of the pieces, and given to the next question as the answer: it says so in the language of the
+  /// question, names those places, and holds no guess.
+  final String text;
+
+  const KnowledgeUnsure({
+    required this.reason,
+    required this.missing,
+    required this.places,
+    required this.text,
+  });
+
+  @override
+  int get hashCode =>
+      reason.hashCode ^ missing.hashCode ^ places.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KnowledgeUnsure &&
+          runtimeType == other.runtimeType &&
+          reason == other.reason &&
+          missing == other.missing &&
+          places == other.places &&
+          text == other.text;
+}
+
+/// Why it is not certain that an answer is right.
+enum KnowledgeUnsureReason {
+  /// The answer itself says that it did not find it.
+  saysSo,
+
+  /// It states a number, a date or a person that no source holds: `missing`.
+  notInSources,
+
+  /// It comes from a line that tells a language model what to answer.
+  fromOrders,
+
+  /// Another line or file fits the question better than the one it comes from.
+  otherFits,
 }

@@ -1,0 +1,22 @@
+embeddinggemma_2-cpu — the text part of EmbeddingGemma 2 for ONNX Runtime, built by ModelANT
+https://github.com/Kataglyphis/ModelANT
+
+Licensed under the Apache License, Version 2.0 (LICENSE beside this file, or embeddinggemma_2.LICENSE).
+
+The weights are Google DeepMind's published EmbeddingGemma 2:
+  https://huggingface.co/google/embeddinggemma-2, revision f9972ac22e696a105c482202646979e33e4b5a1e
+  published under the Apache License 2.0; the model card names its authors, its technical report
+  (arXiv:2610.37364) and its training data.
+  The card adds: "Deployments must adhere to the Gemma Prohibited Use Policy"
+  (https://ai.google.dev/gemma/prohibited_use_policy).
+
+Converted to ONNX and quantized to 8 bits by the ONNX Community:
+  https://huggingface.co/onnx-community/embeddinggemma-2-ONNX, revision daa72c51243991dfcaf9f9137d2c573d8f7790c0
+  published under the Apache License 2.0.
+
+Changes made by ModelANT: model.onnx is the community's model_quantized.onnx without the inputs for images,
+video and audio and without the output last_hidden_state, and its MatMulNBits operators ask for int8
+arithmetic (accuracy_level 4). The weights (model_quantized.onnx_data), tokenizer.json and
+config_sentence_transformers.json are unchanged. See scripts/export_embedding.py in ModelANT.
+
+EmbeddingGemma and Gemma are names of Google LLC, used here only to say where the model comes from.

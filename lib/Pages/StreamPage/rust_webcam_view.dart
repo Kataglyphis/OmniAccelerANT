@@ -389,13 +389,14 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
               offered: (p) => p.detectorDevices,
               value: _control.device,
               label: AppLocalizations.of(context)!.detectionDevice,
-              probeTooltip: 'Find the devices this package loads',
+              probeTooltip: AppLocalizations.of(context)!.epProbe,
+              autoLabel: AppLocalizations.of(context)!.cameraDeviceAutomatic,
               enabled: !_running,
               onChanged: (String device) =>
                   setState(() => _control.remember(device: device)),
             ),
             IconButton(
-              tooltip: 'Refresh cameras',
+              tooltip: AppLocalizations.of(context)!.streamRefreshCameras,
               icon: const Icon(Icons.refresh),
               // One device monitor at a time; a listing takes about a second.
               onPressed: _listing ? null : _refreshCameras,
@@ -408,11 +409,11 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
           child: TextField(
             controller: _modelPathController,
             onChanged: (String path) => _control.modelPath = path.trim(),
-            decoration: const InputDecoration(
-              labelText: 'ONNX model path',
-              hintText: 'empty = default model resolution',
+            decoration: InputDecoration(
+              labelText: AppLocalizations.of(context)!.detectionModelPath,
+              hintText: AppLocalizations.of(context)!.detectionModelPathHint,
               isDense: true,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
           ),
         ),

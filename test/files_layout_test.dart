@@ -2,13 +2,15 @@
 @TestOn('vm')
 library;
 
-import 'package:anthology_test_support/app_contracts.dart' show appGuidelines;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/source_tile.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/playground_settings.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
+import 'package:omni_accelerant/src/rust/api/text.dart' show TextFinishReason;
 
 import 'support/fake_knowledge.dart';
+import 'support/files_layout.dart';
 import 'support/files_page.dart';
 
 const String _longName = 'Insurance, contracts and everything of the flat';
@@ -33,6 +35,77 @@ final KnowledgeFound _much = found(
   wordsOnly: refusal(KnowledgeFailureKind.meaningFails),
 );
 
+/// The steps before an answer, and a file for each reason to know no text of it.
+final KnowledgeFound _goneOn = found(
+  places: <KnowledgePlace>[
+    place(1),
+    place(2, path: 'post/scan.pdf', excerpt: ''),
+  ],
+  steps: <KnowledgeStep>[
+    step(
+      KnowledgeStepKind.newest,
+      about: '$_longName Electricity bill 2024',
+      files: 12345,
+    ),
+    step(KnowledgeStepKind.readOn, place: 1),
+  ],
+  unread: <KnowledgeFile>[
+    for (final KnowledgeFileState state in KnowledgeFileState.values)
+      file(
+        10 + state.index,
+        path: 'post/a_very_long_name_of_a_file_nobody_read_${state.name}.pdf',
+        state: state,
+      ),
+  ],
+);
+
+const String _bill =
+    '🛢️ Heating oil for the house\nDelivered on 12 November 2025, 1,200 litres, with a hose of 40 metres\n'
+    'Travel to the house: free of charge\nTotal: 1,176.00 euros\nPayable within 14 days';
+
+/// The same bill six times, two of them with the lines that an answer comes from; [open] shows all of the first.
+Future<void> _answeredWithMarks(FilesPage page, {required bool open}) async {
+  await page.ask('When did the heating oil come, and what did it cost?');
+  <KnowledgeEvent>[
+    sourcesEvent(
+      found(
+        places: <KnowledgePlace>[
+          for (int id = 1; id < 7; id++) place(id, excerpt: _bill),
+        ],
+      ),
+    ),
+    pieceEvent('On 12 November 2025, for 1,176 euros [1].'),
+    doneEvent(
+      shown: 6,
+      evidence: <KnowledgeEvidence>[
+        for (int number = 1; number < 3; number++)
+          evidence(number, _bill, <String>[
+            'Delivered on 12 November 2025, 1,200 litres, with a hose of 40 metres',
+            'Total: 1,176.00 euros',
+          ]),
+      ],
+    ),
+  ].forEach(page.index.answer!.add);
+  await page.settle();
+  final Finder first = find.byType(SourceTile).first;
+  final AppLocalizations l10n = AppLocalizations.of(
+    page.tester.element(first),
+  )!;
+  if (open) {
+    await page.tap(
+      find.descendant(of: first, matching: find.text(l10n.filesMore)),
+    );
+  }
+  await page.tester.ensureVisible(first);
+}
+
+/// In these the person has chosen no model.
+const Set<String> _modelless = <String>{
+  'counted without a model',
+  'found without a model',
+  'no model yet',
+};
+
 /// Each state: the index it starts from, and what happens once the page is open.
 final Map<String, (FakeKnowledge Function(), Future<void> Function(FilesPage)?)>
 _states =
@@ -47,24 +120,45 @@ _states =
           folder(
             name: _longName,
             crowded: <String>['Manuals of all machines/older ones'],
-            counts: <KnowledgeCount>[
-              for (final KnowledgeFileKind kind in KnowledgeFileKind.values)
-                count(
-                  12345,
-                  kind: kind,
-                  bytes: 45600000000,
-                  state: switch (kind) {
-                    KnowledgeFileKind.photo ||
-                    KnowledgeFileKind.sound ||
-                    KnowledgeFileKind.film => KnowledgeFileState.later,
-                    KnowledgeFileKind.other => KnowledgeFileState.unsupported,
-                    _ => KnowledgeFileState.waiting,
-                  },
-                ),
-            ],
+            counts: everyCount(files: 12345, bytes: 45600000000),
           ),
         )..free = 3000000000,
         null,
+      ),
+      'read, but for some files': (
+        () => FakeKnowledge(
+          begun: true,
+          holds: <KnowledgeSource>[
+            readFolder(name: _longName, waiting: 20),
+            readFolder(id: 2),
+          ],
+        ),
+        (FilesPage page) async {
+          await page.tester.runAsync(
+            () => page.index.end(
+              holds: <KnowledgeSource>[
+                folder(
+                  name: _longName,
+                  approved: true,
+                  counts: <KnowledgeCount>[
+                    count(1, state: KnowledgeFileState.read),
+                    count(12345, state: KnowledgeFileState.locked),
+                  ],
+                ),
+                readFolder(id: 2),
+              ],
+            ),
+          );
+          await page.settle();
+          final AppLocalizations l10n = AppLocalizations.of(
+            page.tester.element(page.field),
+          )!;
+          await page.tapText(l10n.filesLeftOut(12345));
+        },
+      ),
+      'erasing what was removed': (
+        () => _holding(folder(name: _longName)),
+        (FilesPage page) async => page.reader.remove(1),
       ),
       'reading': (
         () => _holding(readFolder(name: _longName, waiting: 20)),
@@ -92,6 +186,88 @@ _states =
           ].forEach(page.index.answer!.add);
         },
       ),
+      'answered after two steps': (
+        () => _holding(readFolder()),
+        (FilesPage page) async {
+          await page.ask('How much was the last electricity bill?');
+          <KnowledgeEvent>[
+            sourcesEvent(_goneOn),
+            pieceEvent('It was 80 euros [1].'),
+          ].forEach(page.index.answer!.add);
+        },
+      ),
+      'stopped, with files that are not read': (
+        () => _holding(readFolder()),
+        (FilesPage page) async {
+          await page.ask('How much was the last electricity bill?');
+          <KnowledgeEvent>[
+            sourcesEvent(_goneOn),
+            doneEvent(shown: 0, finish: TextFinishReason.cancelled),
+          ].forEach(page.index.answer!.add);
+          await page.settle();
+          await page.tester.ensureVisible(find.byType(NamedFile).last);
+        },
+      ),
+      'answered with marked lines': (
+        () => _holding(readFolder()),
+        (FilesPage page) => _answeredWithMarks(page, open: false),
+      ),
+      'answered with marked lines, and a source opened': (
+        () => _holding(readFolder()),
+        (FilesPage page) => _answeredWithMarks(page, open: true),
+      ),
+      'not certain': (
+        () => _holding(readFolder()),
+        (FilesPage page) async {
+          await page.ask('How much was the last electricity bill?');
+          <KnowledgeEvent>[
+            sourcesEvent(_much),
+            pieceEvent('It was 80 euros [1].'),
+            doneEvent(
+              shown: 5,
+              unsure: unsure(
+                reason: KnowledgeUnsureReason.otherFits,
+                places: <int>[5],
+              ),
+            ),
+          ].forEach(page.index.answer!.add);
+          await page.settle();
+          final AppLocalizations l10n = AppLocalizations.of(
+            page.tester.element(page.field),
+          )!;
+          await page.tester.ensureVisible(find.text(l10n.filesOthers));
+        },
+      ),
+      'counted without a model': (
+        () => _holding(readFolder()),
+        (FilesPage page) async {
+          await page.ask('How many bills do we have?');
+          <KnowledgeEvent>[
+            sourcesEvent(
+              found(
+                places: _much.places,
+                steps: <KnowledgeStep>[
+                  step(KnowledgeStepKind.count, about: 'bills', files: 5),
+                ],
+                counted: 5,
+              ),
+            ),
+            pieceEvent('5 files fit: a.pdf [1], b.pdf [2] and 3 more.'),
+            doneEvent(cited: <int>[1, 2], shown: 5),
+          ].forEach(page.index.answer!.add);
+        },
+      ),
+      'found without a model': (
+        () => _holding(readFolder()),
+        (FilesPage page) async {
+          await page.ask('How much was the last electricity bill?');
+          <KnowledgeEvent>[
+            sourcesEvent(_goneOn),
+            failedEvent(refusal(KnowledgeFailureKind.notThisComputer)),
+          ].forEach(page.index.answer!.add);
+        },
+      ),
+      'no model yet': (() => _holding(readFolder()), null),
       'failed, with a doubt and a switch': (
         () =>
             _holding(
@@ -137,38 +313,13 @@ _states =
 
 void main() {
   for (final MapEntry(key: state, value: (index, happens)) in _states.entries) {
-    for (final (Size size, double scale) in const <(Size, double)>[
-      (Size(360, 5000), 1),
-      (Size(360, 12000), 2),
-      (Size(1280, 5000), 1),
-      (Size(1280, 9000), 2),
-    ]) {
-      testWidgets('$state at ${size.width.toInt()} px, text x$scale', (
-        tester,
-      ) async {
-        final SemanticsHandle semantics = tester.ensureSemantics();
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.platformDispatcher.clearAllTestValues);
-        for (final Brightness brightness in Brightness.values) {
-          for (final Locale language in AppLocalizations.supportedLocales) {
-            final String here = '$language, ${brightness.name}';
-            final FilesPage page = FilesPage(tester, index());
-            await page.open(
-              size: size,
-              locale: language,
-              brightness: brightness,
-            );
-            await happens?.call(page);
-            await page.settle();
-            expect(tester.takeException(), isNull, reason: here);
-            for (final AccessibilityGuideline rule in appGuidelines) {
-              await expectLater(tester, meetsGuideline(rule), reason: here);
-            }
-            await tester.pumpWidget(const SizedBox());
-          }
-        }
-        semantics.dispose();
-      });
-    }
+    checkLayout(
+      state,
+      (WidgetTester tester) => FilesPage(tester, index()),
+      happens: happens,
+      settings: _modelless.contains(state)
+          ? const PlaygroundSettings(kind: PlaygroundSourceKind.local)
+          : modelHere,
+    );
   }
 }

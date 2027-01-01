@@ -2,6 +2,7 @@ import 'package:anthology/Theme/kataglyphis_brand.dart' show kataglyphisCorners;
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/marked_text.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_client.dart';
@@ -10,14 +11,17 @@ import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 /// How the answer writes a source's number; the tile shows the same.
 String sourceMark(int number) => '[$number]';
 
-/// One place an answer is from: the file, its page and date, and what stands there, as plain text.
+/// One place an answer is from: the file, its page and date, and what stands there, as plain text with the lines marked
+/// that the answer comes from.
 class SourceTile extends StatefulWidget {
   const SourceTile({
     super.key,
     required this.number,
     required this.place,
     required this.client,
+    this.evidence,
     this.marked = false,
+    this.onOpened,
   });
 
   /// The number the answer names it by.
@@ -25,28 +29,69 @@ class SourceTile extends StatefulWidget {
   final KnowledgePlace place;
   final KnowledgeClient client;
 
+  /// The lines here that the answer comes from; known once it has ended.
+  final KnowledgeEvidence? evidence;
+
   /// The reader tapped this number in the answer.
   final bool marked;
 
+  /// The reader wants to see all of the excerpt.
+  final VoidCallback? onOpened;
+
   @override
-  State<SourceTile> createState() => _SourceTileState();
+  State<SourceTile> createState() => SourceTileState();
 }
 
-class _SourceTileState extends State<SourceTile> {
+/// Public for the list around it, which brings [markInView] into view.
+class SourceTileState extends State<SourceTile> {
   /// About three lines on a phone; the rest comes on request.
   static const int _short = 120;
-  static final RegExp _gaps = RegExp(r'\s+');
 
+  final GlobalKey _text = GlobalKey();
   late bool _whole = widget.marked;
 
+  /// What the reader had open when the answer brought another part of the text. It stays, with that part below it.
+  String? _read;
+
+  MarkedText get _excerpt {
+    final KnowledgeEvidence? evidence = widget.evidence;
+    if (evidence == null) return MarkedText(widget.place.excerpt);
+    final MarkedText shown = MarkedText(evidence.excerpt, evidence.marks);
+    return switch (_read) {
+      final String read => shown.below(read),
+      null => shown,
+    };
+  }
+
+  /// The opened text and where its first marked line is in it; null without one.
+  (RenderBox, Rect)? get markInView {
+    final RenderObject? text = _text.currentContext?.findRenderObject();
+    // The short form has another box around its text, and shows its marks anyway.
+    if (text is! RenderMarker) return null;
+    return switch (text.firstMark) {
+      final Rect mark => (text, mark),
+      null => null,
+    };
+  }
+
   @override
-  void didUpdateWidget(SourceTile old) {
-    super.didUpdateWidget(old);
-    if (!widget.marked || old.marked) return;
-    _whole = true;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Scrollable.ensureVisible(context, alignment: 0.5);
+  void didUpdateWidget(SourceTile oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final String read = oldWidget.place.excerpt;
+    if (_whole &&
+        oldWidget.evidence == null &&
+        (widget.evidence?.excerpt ?? read) != read) {
+      _read = read;
+    }
+    if (widget.marked && !oldWidget.marked) _whole = true;
+  }
+
+  void _turn() {
+    setState(() {
+      _whole = !_whole;
+      _read = null;
     });
+    if (_whole) widget.onOpened?.call();
   }
 
   @override
@@ -54,6 +99,9 @@ class _SourceTileState extends State<SourceTile> {
     final AppLocalizations l10n = AppLocalizations.of(context)!;
     final ColorScheme scheme = Theme.of(context).colorScheme;
     final KnowledgePlace place = widget.place;
+    final MarkedText excerpt = _excerpt;
+    // Larger letters fill the few lines sooner.
+    final double size = MediaQuery.textScalerOf(context).scale(14) / 14;
     return Semantics(
       container: true,
       label: l10n.filesSource(widget.number),
@@ -73,18 +121,15 @@ class _SourceTileState extends State<SourceTile> {
             children: <Widget>[
               _FileLine(file: place.file, number: widget.number),
               _FileFacts(file: place.file, page: place.page, also: place.also),
-              Text(
-                // A letterhead's empty lines would fill the short form.
-                _whole ? place.excerpt : place.excerpt.replaceAll(_gaps, ' '),
-                maxLines: _whole ? null : 3,
-                overflow: _whole ? null : TextOverflow.ellipsis,
-              ),
+              // A list names files too whose text nobody knows.
+              if (excerpt.text.isNotEmpty)
+                MarkedExcerpt(excerpt, key: _text, whole: _whole),
               Wrap(
                 children: <Widget>[
                   _ShowFile(file: place.file, client: widget.client),
-                  if (place.excerpt.length > _short)
+                  if (excerpt.text.length * size > _short)
                     TextButton(
-                      onPressed: () => setState(() => _whole = !_whole),
+                      onPressed: _turn,
                       child: Text(_whole ? l10n.filesLess : l10n.filesMore),
                     ),
                 ],
@@ -135,7 +180,7 @@ class _FileLine extends StatelessWidget {
           ExcludeSemantics(child: Text(sourceMark(number), style: style))
         else
           ExcludeSemantics(child: Icon(fileKindIcon(file.kind), size: 20)),
-        Expanded(child: Text(nameOf(file.path), style: style)),
+        Expanded(child: Text(nameWords(nameOf(file.path)), style: style)),
       ],
     );
   }
@@ -158,7 +203,7 @@ class _FileFacts extends StatelessWidget {
         DateFormat.yMMMd(
           l10n.localeName,
         ).format(DateTime.fromMillisecondsSinceEpoch(file.modifiedMs.round())),
-        file.source,
+        nameWords(file.source),
         if (also > 0) l10n.filesAlso(also),
       ].join(' · '),
       style: theme.textTheme.bodySmall?.copyWith(
