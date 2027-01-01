@@ -43,7 +43,8 @@ each topic to its owning page. When this file contradicts the hub, the hub wins.
   restores them. A wanted drift moves the gitlink and fixes the fallout in the same change.
 - For the newest code, run the hub's `git-sync-branches.sh`, then commit the gitlinks innermost repo first
   ([adopting § every checkout on its branch](third_party/ANTfrastructure/docs/adopting-in-a-new-project.md#putting-every-checkout-on-its-branch)).
-- `submodule-pins.yml` checks each checkout against its gitlink and each gitlink against its remote.
+- `lint-gates.yml` checks each checkout against its gitlink and each gitlink against its remote.
+- A change adds a file to `changelog.d/` and leaves `CHANGELOG.md` alone ([how](third_party/ANTfrastructure/docs/changelog-entries.md)).
 - Keep submodule URLs `https://`, never `git@`.
 - OxidANT pins its own ANTfrastructure; a hub bump here does not move it.
 - Composite actions resolve at `@develop`: push a hub change before the consumer change that needs it.
@@ -161,9 +162,9 @@ Run every check locally first, in the family image
 - Workflows, described in [ci-lanes.md](docs/source/ci-lanes.md#workflows): `linux-x64.yml`,
   `linux-arm64.yml`, `reusable-linux.yml`, `windows-x64.yml`, `windows-arm64.yml`, `android.yml`, `web.yml`,
   `on-request.yml`, `release.yml`, `linux-gpu-candidates.yml`, `windows-gpu-candidates.yml`,
-  `gpu-receipt.yml`, `docs.yml`, `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`,
-  `code-quality-report.yml`, `ort-license-mutations.yml`, `python-refactor.yml`, `renovate-entrypoint.yml`,
-  `licences-follow-renovate.yml`, `submodule-pins.yml`, `retry-disk-refusal.yml`, `firmware.yml`,
+  `gpu-receipt.yml`, `docs.yml`, `security-audit.yml`, `powershell-quality.yml`,
+  `code-quality-report.yml`, `ort-license-mutations.yml`, `python-refactor.yml`,
+  `licences-follow-renovate.yml`, `retry-disk-refusal.yml`, `firmware.yml`,
   `android-kotlin.yml`. Plus `winget.yml`, `nightly.yml`, `codeql.yml`. Also `lint-gates.yml`.
 
 ## 6. Docs owned by this repo

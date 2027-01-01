@@ -10,9 +10,8 @@ Which lane runs which test: [§ What each lane tests](#what-each-lane-tests).
 CI runs in the family's three tiers
 ([nightly](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/branch-and-release-strategy.md#nightly)):
 
-- **Tier 1**, every pull request into `develop` or `main` and every push to `develop`: the cheap gates
-  (`python-static.yml`, `powershell-quality.yml`, `security-audit.yml`, `renovate-entrypoint.yml`,
-  `submodule-pins.yml`) and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
+- **Tier 1**, every pull request into `develop` or `main` and every push to `develop`: the cheap gates,
+  all in the one job of `lint-gates.yml`, and `linux-x64.yml`. Its one build is x64 release, the configuration that runs
   every app test. A newer push to a branch or pull request cancels the older run; `develop`'s runs
   are never cancelled.
 - **Tier 2**, `nightly.yml` at 01:41 UTC when `develop` moved: `linux-x64.yml` with its clean-host
@@ -51,13 +50,12 @@ debugger.
 | `nightly.yml` | Tier 2: the heavy lanes when `develop` moved, then `Nightly verdict` |
 | `codeql.yml` | CodeQL for `actions` and `c-cpp` through the hub's reusable workflow, weekly and on `main` |
 | `docs.yml` | Builds and checks the docs site nightly, which only `release.yml` publishes; publishes the develop demo on every push to `develop` ([Documentation Workflow](project-operations.md#documentation-workflow)) |
-| `lint-gates.yml` | The hub's lint gates on every push and pull request; nightly and release runs have them inside `linux-x64.yml` |
-| `security-audit.yml`, `python-static.yml`, `powershell-quality.yml`, `code-quality-report.yml` | The quality lanes below |
+| `lint-gates.yml` | The hub's lint gates on every push and pull request, and [in the same job](https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/one-lint-job.md) Ruff and ty, PowerShell, the lockfile audit, the Renovate wrapper and the submodule pins; nightly and release runs have the lint gates inside `linux-x64.yml` |
+| `security-audit.yml`, `code-quality-report.yml` | The quality lanes below |
+| `powershell-quality.yml` | The strict PowerShell check of cargokit's `resolve_symlinks.ps1`, when `rust_builder/cargokit/` changes |
 | `ort-license-mutations.yml` | Proves the licence and ORT recipes by mutation |
 | `python-refactor.yml` | An on-demand preview that publishes nothing |
-| `renovate-entrypoint.yml` | Checks the Renovate wrapper and its config; it never applies an upgrade |
 | `licences-follow-renovate.yml` | Commits the regenerated [licence list](licences.md#the-third-party-inventory) to a Renovate branch that made it stale |
-| `submodule-pins.yml` | Runs the hub's pin suite when a gitlink moves |
 | `retry-disk-refusal.yml` | Re-runs a job that was refused for runner disk |
 
 No job profiles on a GPU: there are no self-hosted runners. A GPU package reaches a release only
@@ -108,8 +106,8 @@ Every test runs on every lane that can host it; a blank cell cannot. Why:
 
 ## Security audit
 
-`security-audit.yml` calls the hub's reusable `security-audit.yml` in tier 1, on Mondays
-and dispatch. It scans with the hub-pinned osv-scanner:
+The lint job audits the lockfiles in tier 1, and `security-audit.yml` on Mondays and by hand. Both
+scan with the hub-pinned osv-scanner:
 
 - both `pubspec.lock` files and `rust_builder/cargokit/build_tool/pubspec.lock`;
 - the three firmware `Cargo.lock` files;
@@ -126,8 +124,8 @@ The lint gates enforce the hub's `sha-pin` workflow convention: every third-part
 
 ## Python static analysis
 
-`python-static.yml` calls the hub's reusable `python-static.yml` with `strict: true` in tier 1 and on
-dispatch. One Ruff finding or ty diagnostic in a tracked `.py` file fails the lane.
+The lint job runs Ruff and ty with `python-static: strict`. One finding in a tracked `.py` file fails
+it.
 
 Locally: `bash third_party/ANTfrastructure/linux/scripts/python-static.sh --root "$PWD" --strict`.
 
@@ -137,10 +135,10 @@ files, so they never enter the scope.
 
 ## PowerShell complexity
 
-`powershell-quality.yml` reports every unit under `scripts/` over 15 cyclomatic, 5 nesting or 80
+The lint job reports every unit under `scripts/` over 15 cyclomatic, 5 nesting or 80
 function lines. The remaining offenders are listed in its JSON artifact. Fix one by extracting a
-named function, never by an exception or a higher limit. `strict: true` follows when the count
-reaches 0.
+named function, never by an exception or a higher limit. `powershell-strict: true` follows when
+the count reaches 0.
 
 ## Code quality report
 
