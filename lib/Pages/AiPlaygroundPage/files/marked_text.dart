@@ -221,8 +221,17 @@ class RenderMarker extends RenderProxyBox {
     markNeedsPaint();
   }
 
+  /// The text itself: where a person can select it, a box for the mouse lies around it.
+  RenderParagraph? get paragraph {
+    RenderBox? box = child;
+    while (box is RenderProxyBox) {
+      box = box.child;
+    }
+    return box is RenderParagraph ? box : null;
+  }
+
   List<Rect> _boxes(KnowledgeMark mark) => <Rect>[
-    if (child case final RenderParagraph text)
+    if (paragraph case final RenderParagraph text)
       for (final TextBox box in text.getBoxesForSelection(
         TextSelection(baseOffset: mark.start, extentOffset: mark.end),
         boxHeightStyle: BoxHeightStyle.max,

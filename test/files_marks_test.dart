@@ -57,7 +57,7 @@ Rect _mark(WidgetTester tester, int id) {
 
 /// The words that the first mark of file [id] covers on the screen.
 String _covered(WidgetTester tester, int id) {
-  final RenderParagraph text = _marker(tester, id).child! as RenderParagraph;
+  final RenderParagraph text = _marker(tester, id).paragraph!;
   final Rect mark = _marker(tester, id).firstMark!;
   return text.text
       .toPlainText(includeSemanticsLabels: false)
@@ -503,8 +503,10 @@ void main() {
       await page.say(<KnowledgeEvent>[
         _marked(1, other, <String>[_sum]),
       ]);
-      String shown() => (_marker(tester, 1).child! as RenderParagraph).text
-          .toPlainText(includeSemanticsLabels: false);
+      String shown() => _marker(
+        tester,
+        1,
+      ).paragraph!.text.toPlainText(includeSemanticsLabels: false);
       expect(shown(), '$first\n$_rows\n\n$other');
       expect(_covered(tester, 1), _sum);
       // Opened anew, it is the part with the line alone.

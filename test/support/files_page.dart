@@ -154,26 +154,29 @@ class FilesPage {
             AnthologyLocalizations.delegate,
           ],
           supportedLocales: AppLocalizations.supportedLocales,
-          home: Scaffold(
-            appBar: bars ? AppBar() : null,
-            bottomNavigationBar: bars ? footer : null,
-            body: ValueListenableBuilder<bool>(
-              valueListenable: onScreen,
-              builder: (_, bool shown, Widget? child) =>
-                  TickerMode(enabled: shown, child: child!),
-              child: AiPageFrame(
-                appAttributes: attributes,
-                footer: footer,
-                children: <Widget>[
-                  AiPlaygroundView(
-                    controller: chat,
-                    models: models,
-                    files: mode,
-                    agent: speech == null ? null : agent,
-                    draft: draft,
-                    dictation: dictation,
-                  ),
-                ],
+          // ANThology's Home puts every page into one, which gives each text another box around it.
+          home: SelectionArea(
+            child: Scaffold(
+              appBar: bars ? AppBar() : null,
+              bottomNavigationBar: bars ? footer : null,
+              body: ValueListenableBuilder<bool>(
+                valueListenable: onScreen,
+                builder: (_, bool shown, Widget? child) =>
+                    TickerMode(enabled: shown, child: child!),
+                child: AiPageFrame(
+                  appAttributes: attributes,
+                  footer: footer,
+                  children: <Widget>[
+                    AiPlaygroundView(
+                      controller: chat,
+                      models: models,
+                      files: mode,
+                      agent: speech == null ? null : agent,
+                      draft: draft,
+                      dictation: dictation,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
