@@ -24,6 +24,11 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - **Cancel download** shows at once that it works, also without a connection. An app that was closed in the middle of a download
   deletes at a later start what was left of it.
 
+### 2027-01-02 — the packages for NVIDIA were not checked on a card
+
+- The two packages for AMD are checked on a card before this version goes out. The two for NVIDIA passed the check on a clean host
+  only.
+
 ### 2027-01-02 — the Camera page in your language
 
 - The model's path, the choice *Automatic*, the button that looks for cameras, and the three sources on Android are in German and
