@@ -7,7 +7,7 @@ import 'package:omni_accelerant/src/rust/api/text_models.dart';
 
 /// The downloads of OxidANT's `meaning.lock` in bytes, by their SHA-256.
 const Map<String, int> meaningArchiveBytes = <String, int>{
-  'c3cddda788f50d807e1b7fc6d4f9eabecade54823edaef660ba3580d0743a81e': 283108656,
+  'e5946212a2a40777041a30bc56476fb4c79c4b3721e5a041e364382d702b997a': 283093044,
 };
 
 /// The app's own model for the search by meaning. It has a catalog and a folder of its own, so nothing offers it as one

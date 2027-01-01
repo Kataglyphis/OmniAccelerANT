@@ -671,7 +671,7 @@ void main() {
   test('how long and how much is guessed from what was measured', () {
     expect(preparingSeconds(37000), 3700);
     // The archive, and 346 MB that come out of it.
-    expect(roomToUnpack(283108656), greaterThan(283108656 + 346387102));
+    expect(roomToUnpack(283093044), greaterThan(283093044 + 346387102));
   });
 }
 
