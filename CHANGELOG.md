@@ -5,6 +5,8 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+## 2.7.0+11 — 2027-01-02
+
 ### 2027-01-01 — finding other words with the same meaning, without Ollama
 
 - *Files* has the switch **Also find other words with the same meaning** on every Linux and Windows computer now. Turned on, it
