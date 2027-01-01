@@ -754,7 +754,7 @@
  {
   "id": "consumer.omni-amd-preflight-oxidant-registers",
   "target": "scripts/linux/preflight-gpu-candidate.py",
-  "find": "    require_text(oxidant / \"crates/inference/src/ort_plugin_eps.rs\", 'root_variable: \"ORT_AMDGPU_EP_ROOT\"')\n",
+  "find": "    require_text(oxidant / \"crates/ort/src/ort_plugin_eps.rs\", 'root_variable: \"ORT_AMDGPU_EP_ROOT\"')\n",
   "replace": "",
   "test": "python3 -I scripts/linux/tests/test-gpu-candidate-preflight.py",
   "why": "No image is pulled for an OxidANT pin that cannot register the plugin module."
