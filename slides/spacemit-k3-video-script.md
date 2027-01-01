@@ -24,7 +24,7 @@ next.
 
 *Play the video, 36 seconds. It starts with the whole page of the app.*
 
-Before I talk about chips, look at what I built. This is the page of my cat camera at the feeding trough. This is my home, so everything except the cat is blurred. When the model
+Before I talk about chips, look at what I built. This is the page of my cat camera at the feeding through. This is my home, so everything except the cat is blurred. When the model
 finds a cat twice in a row, and something moves, that counts as one visit. What you see is a replay. The camera keeps a
 diary: when the cat came, and how long it stayed. And it keeps the last five arrivals as videos. The visit is real, but
 the times are invented. This camera runs on a Raspberry Pi, with the same software as my K3.

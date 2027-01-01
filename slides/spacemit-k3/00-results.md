@@ -7,7 +7,7 @@
 :::
 
 ::: notes
-The film shows my camera at the feeding trough, and then its page. It is a replay of a real visit. The cat is enlarged and brighter, some parts are slower, and the times on the page are invented. This camera runs on a Raspberry Pi, with the same software as the K3. A filter blurs everything except the cat, because this is my home.
+The film shows my camera at the feeding through, and then its page. It is a replay of a real visit. The cat is enlarged and brighter, some parts are slower, and the times on the page are invented. This camera runs on a Raspberry Pi, with the same software as the K3. A filter blurs everything except the cat, because this is my home.
 :::
 
 ## The K3 counts, stays honest and asks me first {tone=night}

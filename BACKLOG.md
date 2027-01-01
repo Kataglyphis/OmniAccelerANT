@@ -38,7 +38,7 @@ what the owner's goal still lacks.
   finished without an error, and a test departure set the stay. Blocked on a cat. Done
   when one's arrival lands on the phone with its picture, a tap plays its video, and its
   departure adds the stay.
-  - 2026-10-14: real cats at the feeding trough and in the living room, 58 arrivals at 0.45
+  - 2026-10-14: real cats at the feeding through and in the living room, 58 arrivals at 0.45
     or more counted by 12:26. Home Assistant's side ran, but many pushes failed with `not
     connected to local push notifications` (the minimal app was not connected; its
     *Persistent connection* wants *Always*), and 30 events were dropped at the
@@ -515,7 +515,7 @@ The owner picked these on 2026-12-24.
 - **A language model on the NPU without GenieX** (L, ★★): today it needs that server beside the app
   ([ai-playground.md](docs/source/ai-playground.md#a-language-model-on-a-snapdragons-npu)). It takes an export for ONNX Runtime GenAI
   on QNN.
-- **Two cameras in one ObservANT** (L, ★★): the feeding trough and the living room on one computer, sharing one model.
+- **Two cameras in one ObservANT** (L, ★★): the feeding through and the living room on one computer, sharing one model.
 
 ## Later, parked by the owner on 2026-12-24
 
