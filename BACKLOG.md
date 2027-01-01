@@ -178,20 +178,13 @@ what the owner's goal still lacks.
   - Under an answer a file that could not be read is named without the cause, such as too slow, not allowed or damaged.
     `KnowledgeFile` says only `error`; *Your folders* knows the cause.
 - [ ] **FILES-3: what the marked line and the doubt left** (S, ★★). Done when each of these is settled:
-  - The bridge files come from OxidANT's `answer-line` (3deca30e), the gitlink does not name it yet. Both have to move together.
-  - The page ran only over a fake client. The core's program gave the values that `integration_test/knowledge_test.dart` now asks
-    for; the test itself has not run since.
-  - `answer-line` of OxidANT has newer rules than 3deca30e and says *vos fichiers* now. Its bridge is the same.
   - The words of a model stand there until its last word and are then taken back. Nobody has watched a person read that.
+  - Of 11 questions whose answer stands in no file Qwen3-0.6B guessed at 8 (Windows arm64, 2027-01-01). OxidANT's backlog has the
+    row for a note beside such an answer; the page then needs a place for it.
 - [ ] **FILES-4: what the model for the same meaning left** (M, ★★). Done when each of these is settled:
-  - The gitlink of OxidANT has no `meaning.lock`, no `model_dir` and no `knowledge_meaning_catalog` yet. The bridge files were
-    written by hand. Generate them in the image in the commit that moves the gitlink.
-  - `meaningArchiveBytes` holds the archive that was built on 2026-12-31. If the published one has another hash, change the hash
-    and the size; the test in `test/native_model_store_test.dart` is skipped until the lock is there.
-  - The page ran only over a fake core. Download, preparing, a cut download and **Delete the model** need a run on Linux x64,
-    Windows x64 and Windows arm64.
-  - The time that the page names comes from one fast computer. Measure a slow one and the Windows arm64 one, and correct
-    `preparingSeconds`.
+  - After preparing went on, the page counts from 0 to what is left, and not to all.
+  - At the opening size the offer to download, and the text of a source, lie below the edge of the window. Nothing points there.
+  - Once another folder is added, nothing says that the app still erases the one that was removed.
   - The core does not look at a cancel while it unpacks (10 seconds on a fast computer), and forgets one that comes before its
     download began. The app works around both. OxidANT should heed a cancel in both places and clear away its own half unpacked
     folders; then `clearLeftovers` and the second `textModelCancel` in `native_model_store.dart` can go.
