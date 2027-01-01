@@ -116,6 +116,18 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The reading can be paused or ended. It goes on after a restart of the app, and closing the window loses nothing.
 - A file whose name fits the question comes up as well, not only one whose text fits.
 
+### 2027-01-01 — one job for the small checks
+
+- Python, PowerShell, the lockfile audit, the Renovate entry point and the submodule pins run in the lint job. Each had
+  a runner of its own for a check of seconds. `powershell-quality.yml` keeps cargokit's one script and runs only when it changes. `security-audit.yml` keeps its weekly report.
+- A pull request of the owner skips the x64 build when a signed local run proved the same files.
+- Each change writes its changelog entry as a file in `changelog.d/`, so pull requests no longer conflict in this file.
+
+### 2027-01-01 — the GPU packages build again
+
+- The GPU packages' first check looked for OxidANT's plugin table in its old folder, so no GPU package was built. It now
+  reads `crates/ort`. Every script suite run repeats the check on the pinned submodules, so the next move fails at once.
+
 ## 2.6.0+10 — 2026-12-30
 
 ### 2026-12-30 — the GPU packages of this version were not checked on a card
