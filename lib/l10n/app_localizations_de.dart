@@ -317,6 +317,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get detectionDevice => 'Gerät';
 
   @override
+  String get detectionModelPath => 'Pfad eines ONNX-Modells';
+
+  @override
+  String get detectionModelPathHint =>
+      'Leer: das Modell, das die App mitbringt';
+
+  @override
+  String get streamRefreshCameras => 'Kameras neu suchen';
+
+  @override
+  String streamCamera(String element) {
+    return 'Kamera ($element)';
+  }
+
+  @override
+  String get streamAnyCamera => 'Irgendeine Kamera';
+
+  @override
   String get deviceDesktopOnly =>
       'Die Verbindung zur Platine gibt es in der Desktop-App für Linux und Windows. Dieser Build hat keinen seriellen Anschluss.';
 

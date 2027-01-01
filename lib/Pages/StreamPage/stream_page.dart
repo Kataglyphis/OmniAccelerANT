@@ -437,6 +437,7 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
       value: WebcamControl.instance.device,
       label: l10n.detectionDevice,
       probeTooltip: l10n.epProbe,
+      autoLabel: l10n.cameraDeviceAutomatic,
       onChanged: (String device) =>
           setState(() => WebcamControl.instance.remember(device: device)),
     );
@@ -529,20 +530,21 @@ class StreamPageState extends State<StreamPage> with WidgetsBindingObserver {
   }
 
   List<Widget> _buildAndroidSourceButtons() {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     return [
       _buildSourceButton(
         icon: Icons.sports_soccer,
-        label: 'Test Pattern',
+        label: l10n.testPatternSource,
         source: 'videotestsrc',
       ),
       _buildSourceButton(
         icon: Icons.videocam,
-        label: 'Camera (ahc2src)',
+        label: l10n.streamCamera('ahc2src'),
         source: 'ahc2src',
       ),
       _buildSourceButton(
         icon: Icons.auto_awesome,
-        label: 'Auto Camera',
+        label: l10n.streamAnyCamera,
         source: 'autovideosrc',
       ),
     ];

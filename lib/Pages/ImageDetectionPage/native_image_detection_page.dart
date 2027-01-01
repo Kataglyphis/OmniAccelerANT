@@ -162,6 +162,7 @@ class _NativeImageDetectionPageState extends State<NativeImageDetectionPage> {
                   setState(() => _control.remember(device: value)),
               label: l10n.detectionDevice,
               probeTooltip: l10n.epProbe,
+              autoLabel: l10n.cameraDeviceAutomatic,
               enabled: !_busy,
             ),
           ],

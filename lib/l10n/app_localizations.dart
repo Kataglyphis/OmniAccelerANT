@@ -596,6 +596,36 @@ abstract class AppLocalizations {
   /// **'Device'**
   String get detectionDevice;
 
+  /// Label of the field for the detector's model file.
+  ///
+  /// In en, this message translates to:
+  /// **'Path of an ONNX model'**
+  String get detectionModelPath;
+
+  /// Shown in the empty field of detectionModelPath.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty: the model that comes with the app'**
+  String get detectionModelPathHint;
+
+  /// Tooltip of the button that looks for cameras again.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh cameras'**
+  String get streamRefreshCameras;
+
+  /// Button that starts the phone's camera; element is a GStreamer name.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera ({element})'**
+  String streamCamera(String element);
+
+  /// Button that lets the phone choose the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Any camera'**
+  String get streamAnyCamera;
+
   /// No description provided for @deviceDesktopOnly.
   ///
   /// In en, this message translates to:

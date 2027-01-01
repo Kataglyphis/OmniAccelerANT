@@ -230,6 +230,45 @@ void main() {
     });
   });
 
+  group('the preparing for the search by meaning, which takes hours', () {
+    late KnowledgeController it;
+    setUp(() async {
+      kept.saved = const KnowledgeMemory(meaning: _bge).encode();
+      index = FakeKnowledge(
+        begun: true,
+        holds: <KnowledgeSource>[readFolder(), folder(id: 2)],
+      );
+      it = reader();
+      await it.resume();
+      await _settle();
+      expect(it.running?.job, KnowledgeJobKind.understand);
+    });
+
+    test('makes room for a folder that is approved, and goes on', () async {
+      await it.approve(2, skip: <String>[], apart: <String>[]);
+      await _settle();
+      expect(index.calls.where((String call) => call == 'stop'), hasLength(1));
+      await index.end(state: KnowledgeJobState.stopped);
+      await _settle();
+      expect(index.running, KnowledgeJobKind.read);
+      expect(it.stopped, isFalse, reason: 'the person ended nothing');
+      await index.end(
+        holds: <KnowledgeSource>[readFolder(), readFolder(id: 2)],
+      );
+      await _settle();
+      expect(index.running, KnowledgeJobKind.understand);
+    });
+
+    test('begins anew without a folder that is removed', () async {
+      await it.remove(1);
+      expect(index.calls.last, 'stop', reason: 'the core erases first');
+      await index.end(state: KnowledgeJobState.stopped);
+      await _settle();
+      expect(index.running, KnowledgeJobKind.understand);
+      expect((it.stopped, it.failure, it.meaningFailure), (false, null, null));
+    });
+  });
+
   group('a job that ends', () {
     test('a reading is told to be over until the next one begins', () async {
       index = FakeKnowledge(

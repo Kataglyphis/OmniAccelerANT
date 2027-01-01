@@ -63,6 +63,7 @@ Future<List<String>> _picked(
             value: current,
             label: 'Device',
             probeTooltip: 'Find devices',
+            autoLabel: 'Automatic',
             probeOnShow: probeOnShow,
             onChanged: (name) => setState(() {
               picked.add(name);
@@ -223,6 +224,7 @@ void main() {
             value: 'directml',
             label: 'Device',
             probeTooltip: 'Find devices',
+            autoLabel: 'Automatic',
             enabled: false,
             onChanged: (_) => fail('a running session cannot change device'),
           ),

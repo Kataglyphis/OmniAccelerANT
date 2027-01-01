@@ -316,6 +316,24 @@ class AppLocalizationsFr extends AppLocalizations {
   String get detectionDevice => 'Appareil';
 
   @override
+  String get detectionModelPath => 'Chemin d\'un modèle ONNX';
+
+  @override
+  String get detectionModelPathHint =>
+      'Vide : le modèle fourni avec l\'application';
+
+  @override
+  String get streamRefreshCameras => 'Rechercher les caméras';
+
+  @override
+  String streamCamera(String element) {
+    return 'Caméra ($element)';
+  }
+
+  @override
+  String get streamAnyCamera => 'N\'importe quelle caméra';
+
+  @override
   String get deviceDesktopOnly =>
       'La liaison avec la carte existe dans l\'application de bureau pour Linux et Windows. Cette version n\'a pas de port série.';
 

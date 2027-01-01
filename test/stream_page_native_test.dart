@@ -424,8 +424,8 @@ void main() {
       await pumpGranted(tester, plugin);
       plugin.calls.clear();
 
-      await tester.ensureVisible(find.text('Test Pattern'));
-      await tester.tap(find.text('Test Pattern'));
+      await tester.ensureVisible(find.text('Test pattern'));
+      await tester.tap(find.text('Test pattern'));
       await tester.pump();
       expect(plugin.methods, <String>['stop', 'setPipeline', 'play']);
       expect(plugin.pipelines.single, contains('pattern=ball'));

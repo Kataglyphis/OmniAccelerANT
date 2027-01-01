@@ -547,6 +547,7 @@ class PlaygroundSettingsForm extends StatelessWidget {
             value: s.provider,
             label: l10n.shared.aiProvider,
             probeTooltip: l10n.epProbe,
+            autoLabel: l10n.cameraDeviceAutomatic,
             probeOnShow: true,
             onChanged: (v) => _set(controller.settings.copyWith(provider: v)),
           ),

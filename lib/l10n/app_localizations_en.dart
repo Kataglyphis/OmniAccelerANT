@@ -312,6 +312,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get detectionDevice => 'Device';
 
   @override
+  String get detectionModelPath => 'Path of an ONNX model';
+
+  @override
+  String get detectionModelPathHint =>
+      'Empty: the model that comes with the app';
+
+  @override
+  String get streamRefreshCameras => 'Refresh cameras';
+
+  @override
+  String streamCamera(String element) {
+    return 'Camera ($element)';
+  }
+
+  @override
+  String get streamAnyCamera => 'Any camera';
+
+  @override
   String get deviceDesktopOnly =>
       'The link to the board is built for the desktop app on Linux and Windows. This build has no serial port.';
 

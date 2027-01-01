@@ -408,7 +408,8 @@ class KnowledgeController extends ChangeNotifier {
     // The refusal says to remove this one first.
     if (_adding?.refusal?.source == id) _adding = null;
     await client.removeSource(id);
-    // The core erases what it read there: as a job of its own, or at the end of the one that runs.
+    // The core erases it in a job of its own or after the running one; the preparing takes hours, so it begins anew.
+    if (running?.job == KnowledgeJobKind.understand) _yield();
     _watch();
     await _refresh();
   });
@@ -660,15 +661,28 @@ class KnowledgeController extends ChangeNotifier {
     return _coming?.timeout(const Duration(seconds: 1), onTimeout: () => null);
   }
 
-  /// Erasing may take minutes and keeps nobody waiting: the core lets the next job go on with it.
-  void _endErasing() {
-    if (running?.job == KnowledgeJobKind.tidy && _pick() != null) client.stop();
+  /// Nobody waits for the erasing, which takes minutes, or for the preparing, which takes hours. The core goes on with
+  /// the first one by itself, and the second one comes again after the rest.
+  void _makeRoom() {
+    switch (running?.job) {
+      case KnowledgeJobKind.tidy when _pick() != null:
+        client.stop();
+      case KnowledgeJobKind.understand when _looks.isNotEmpty || _readNext:
+        _yield();
+      case _:
+    }
+  }
+
+  void _yield() {
+    if (_yielding) return;
+    _yielding = true;
+    client.stop();
   }
 
   Future<void> _next() async {
     if (_closed || _held) return;
     if (working) {
-      _endErasing();
+      _makeRoom();
       return;
     }
     final Future<void> Function()? start = _pick();
@@ -731,7 +745,7 @@ class KnowledgeController extends ChangeNotifier {
         }
         missed = job.missing;
         _job = job;
-        _endErasing();
+        _makeRoom();
         _tell();
       },
       onError: (Object _) {},

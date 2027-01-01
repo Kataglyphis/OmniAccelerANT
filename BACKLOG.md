@@ -182,7 +182,6 @@ what the owner's goal still lacks.
   - Of 11 questions whose answer stands in no file Qwen3-0.6B guessed at 8 (Windows arm64, 2027-01-01). OxidANT's backlog has the
     row for a note beside such an answer; the page then needs a place for it.
 - [ ] **FILES-4: what the model for the same meaning left** (M, ★★). Done when each of these is settled:
-  - After preparing went on, the page counts from 0 to what is left, and not to all.
   - At the opening size the offer to download, and the text of a source, lie below the edge of the window. Nothing points there.
   - Once another folder is added, nothing says that the app still erases the one that was removed.
   - The core does not look at a cancel while it unpacks (10 seconds on a fast computer), and forgets one that comes before its

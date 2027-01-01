@@ -19,8 +19,15 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - Preparing that you ended can go on: the page has a button for it now.
 - An answer that comes before the preparing began says so. It said that the search by meaning did not answer.
 - A second download waits for the first one and says so. Its cancel no longer ends the other one.
+- A folder that you add while the app prepares is read at once, and one that you remove is erased at once. Then the preparing goes
+  on and counts from where it was. Until now both waited for its end, which may take hours.
 - **Cancel download** shows at once that it works, also without a connection. An app that was closed in the middle of a download
   deletes at a later start what was left of it.
+
+### 2027-01-02 — the Camera page in your language
+
+- The model's path, the choice *Automatic*, the button that looks for cameras, and the three sources on Android are in German and
+  French too.
 
 ### 2026-12-31 — the line behind an answer in *Files*, and an honest "not certain"
 

@@ -120,7 +120,7 @@ class ExecutionProviderPicker extends StatefulWidget {
     required this.onChanged,
     required this.label,
     required this.probeTooltip,
-    this.autoLabel = 'Automatic',
+    required this.autoLabel,
     this.probeOnShow = false,
     this.enabled = true,
   });
