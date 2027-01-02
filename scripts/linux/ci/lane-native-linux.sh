@@ -10,7 +10,7 @@ source "$SCRIPT_DIR/../lib/gpu-ci-smoke.sh"
 source "$SCRIPT_DIR/../lib/cpu-floor.sh"
 
 usage() {
-  omni_ci_usage lane-native-linux arch-auto build-mode-linux app-name-default package-formats-all no-package strict-checks run-docs flutter-dir-optional help
+  omni_ci_usage lane-native-linux arch-auto build-mode-linux app-name-default package-formats-all no-package strict-checks run-docs part flutter-dir-optional help
   omni_ci_lane_notes "The native lane's body: ci-container-run-native-linux.sh runs it inside the CI image, agentic-build.sh too. It starts no container."
 }
 
@@ -22,10 +22,12 @@ PACKAGE_FORMATS="tar,appimage,flatpak,deb"
 RUN_PACKAGING=1
 RUN_DOCS="0"
 STRICT_CHECKS=""
+LANE_PART="all"
 
 parse_omni_ci_options lane-native-linux "$@"
 
 omni_ci_validate_lane_args "$APP_NAME" "$MATRIX_ARCH" "$BUILD_MODE" || exit 2
+omni_ci_validate_part "$LANE_PART" || exit 2
 
 STRICT_CHECKS="$(resolve_strict_checks "$STRICT_CHECKS")"
 
@@ -36,30 +38,36 @@ cd "$REPO_ROOT"
 require_cmd flutter
 require_cmd dart
 
-# One batch: every gate runs and assert_gates fails once; --strict-checks governs only the Dart half.
-gate_reset "code quality (${MATRIX_ARCH})"
-# One file for the lane and the push hook, so a suite that fails here has failed before the push on a clone with the hook.
-run_gate "script suites" bash scripts/linux/pre-push-checks.sh --lane
-# The checks' one test run writes the coverage the floor below reads; a second run cost 55 s.
-dart_lcov="build/coverage/lcov.info"
-rm -f "$dart_lcov"
-run_gate "flutter checks" run_flutter_common_checks "$STRICT_CHECKS" --coverage "$dart_lcov"
-run_gate "gersemi --check" run_cmake_format_check
-# The plugin's C++ against its .clang-format, graded only by LLVM_RELEASE's clang-format; its suite plants a deviation.
-run_gate "plugin clang-format --check" bash scripts/linux/check-plugin-cpp-format.sh
-# lib/ was 97.2 % covered on 2026-10-16 (87.4 % on 2026-10-12); raise the floor as it climbs.
-run_gate "dart coverage" bash "$(antfrastructure_path linux/scripts/05-frameworks/flutter/check-dart-coverage.sh)" \
-  --min 96 --lcov "$dart_lcov" --exclude lib/src/rust/
-# The fetch gives the check its file; without one the lock-against-pin half would pass unread.
-run_gate "sqlite3.wasm" bash "$(antfrastructure_path linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh)" "$PWD"
-# Title vs manifest, sqlite3 lock vs the hub's pin, 8-bit icons: what no build step checks.
-run_gate "web artefacts" check_flutter_launcher_artifacts
-# flutter clean below deletes build/; reusable-linux.yml uploads this copy for quality-report.toml's coverage row.
-if [[ -f "$dart_lcov" ]]; then
-  mkdir -p logs/coverage
-  cp "$dart_lcov" logs/coverage/lcov.info
-fi
-assert_gates
+# What the sources alone show. The build below reads nothing it makes, so CI runs the two side by side.
+run_source_checks() {
+  # One batch: every gate runs and assert_gates fails once; --strict-checks governs only the Dart half.
+  gate_reset "code quality (${MATRIX_ARCH})"
+  # One file for the lane and the push hook, so a suite that fails here has failed before the push on a clone with the hook.
+  run_gate "script suites" bash scripts/linux/pre-push-checks.sh --lane
+  # The checks' one test run writes the coverage the floor below reads; a second run cost 55 s.
+  dart_lcov="build/coverage/lcov.info"
+  rm -f "$dart_lcov"
+  run_gate "flutter checks" run_flutter_common_checks "$STRICT_CHECKS" --coverage "$dart_lcov"
+  run_gate "gersemi --check" run_cmake_format_check
+  # The plugin's C++ against its .clang-format, graded only by LLVM_RELEASE's clang-format; its suite plants a deviation.
+  run_gate "plugin clang-format --check" bash scripts/linux/check-plugin-cpp-format.sh
+  # lib/ was 97.2 % covered on 2026-10-16 (87.4 % on 2026-10-12); raise the floor as it climbs.
+  run_gate "dart coverage" bash "$(antfrastructure_path linux/scripts/05-frameworks/flutter/check-dart-coverage.sh)" \
+    --min 96 --lcov "$dart_lcov" --exclude lib/src/rust/
+  # The fetch gives the check its file; without one the lock-against-pin half would pass unread.
+  run_gate "sqlite3.wasm" bash "$(antfrastructure_path linux/scripts/05-frameworks/flutter/setup-sqlite3-wasm.sh)" "$PWD"
+  # Title vs manifest, sqlite3 lock vs the hub's pin, 8-bit icons: what no build step checks.
+  run_gate "web artefacts" check_flutter_launcher_artifacts
+  # A local run's flutter clean deletes build/; reusable-linux.yml uploads this copy for quality-report.toml's coverage row.
+  if [[ -f "$dart_lcov" ]]; then
+    mkdir -p logs/coverage
+    cp "$dart_lcov" logs/coverage/lcov.info
+  fi
+  assert_gates
+}
+
+if [[ "$LANE_PART" != build ]]; then run_source_checks; fi
+if [[ "$LANE_PART" == checks ]]; then exit 0; fi
 
 flutter config --enable-linux-desktop
 

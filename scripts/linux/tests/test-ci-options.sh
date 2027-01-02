@@ -14,10 +14,11 @@ probe() {
       usage() { printf "Usage: probe\n"; }
       MATRIX_ARCH=arch0 BUILD_MODE=mode0 FLUTTER_DIR=flutter0 APP_NAME=app0
       RUN_CODEQL=codeql0 EMULATOR_SMOKE=smoke0 PACKAGE_FORMATS=formats0
-      INSTALL_PACKAGING_DEPS=deps0 STRICT_CHECKS=strict0 RUN_DOCS=docs0 RUN_PACKAGING=1
+      INSTALL_PACKAGING_DEPS=deps0 STRICT_CHECKS=strict0 RUN_DOCS=docs0 RUN_PACKAGING=1 LANE_PART=part0
       flavor="$2"
       shift 2
       parse_omni_ci_options "$flavor" "$@"
+      if [[ "${PROBE_PART:-}" == 1 ]]; then printf "%s\n" "$LANE_PART"; exit; fi
       printf "%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s\n" \
         "$MATRIX_ARCH" "$BUILD_MODE" "$FLUTTER_DIR" "$APP_NAME" "$RUN_CODEQL" \
         "$EMULATOR_SMOKE" "$PACKAGE_FORMATS" "$INSTALL_PACKAGING_DEPS" \
@@ -75,7 +76,19 @@ t_assert_rc 2 probe ci-container-run-android --unknown
 
 t_case 'the native lane runs every script suite, those that need the image among them'
 t_assert_grep "${repo}/scripts/linux/ci/lane-native-linux.sh" \
-  '^run_gate "script suites" bash scripts/linux/pre-push-checks\.sh --lane$'
+  '^ *run_gate "script suites" bash scripts/linux/pre-push-checks\.sh --lane$'
+
+t_case 'the source checks and the build can run as two jobs, and no other lane has parts'
+for flavor in ci-container-run-native-linux lane-native-linux; do
+  t_assert_eq 'checks' "$(PROBE_PART=1 probe "$flavor" --part checks)"
+  t_assert_rc 2 env KATAGLYPHIS_IN_CONTAINER=1 bash "${repo}/scripts/linux/ci/${flavor}.sh" --arch x64 --app-name demo --part tests
+done
+t_assert_rc 2 probe ci-container-run-web-linux --part checks
+t_assert_rc 2 probe lane-android --part checks
+
+t_case 'CI runs both parts: a part that no job asks for would drop its checks in silence'
+workflow="${CI_PARTS_WORKFLOW:-${repo}/.github/workflows/reusable-linux.yml}"
+t_assert_eq 'build checks' "$(sed -n 's/^ *--part \([a-z]*\)$/\1/p' "$workflow" | LC_ALL=C sort | paste -sd' ')"
 
 for flavor in ci-container-run-android ci-container-run-native-linux ci-container-run-web-linux \
               lane-android lane-native-linux; do

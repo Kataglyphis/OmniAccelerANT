@@ -768,6 +768,14 @@
   "why": "The lane must ask for every suite: without the flag the suites that need the image are skipped."
  },
  {
+  "id": "consumer.omni-source-checks-have-a-job",
+  "target": ".github/workflows/reusable-linux.yml",
+  "find": "            --part checks\n",
+  "replace": "            --part build\n",
+  "test": "bash scripts/linux/tests/test-ci-options.sh",
+  "why": "The build job runs no source check, so without a job of their own CI would drop them in silence."
+ },
+ {
   "id": "playground.endpoint-failure-unnamed",
   "target": "lib/src/inference/text_engine.dart",
   "find": "    _kindsByName[code] ?? _workerKindOf(code);",

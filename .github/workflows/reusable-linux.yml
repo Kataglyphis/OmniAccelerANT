@@ -42,10 +42,48 @@ permissions:
   contents: read
 
 jobs:
+  # Its own runner: these 11 minutes read only the sources, and the build waited for them.
+  checks:
+    name: script suites + Dart checks (${{ inputs.arch }})
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      # No `image:` here or below: the actions default it from the hub's versions.env; the pull needs a multi-arch tag.
+      - name: Prepare CI host
+        uses: Kataglyphis/ANTfrastructure/.github/actions/prepare-linux-ci-host@develop
+        with:
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GHCR_PAT }}
+          fetch-depth: '1'
+          submodules: recursive
+          # A measurement: the 28 GiB pull took 318-325 s on x64 at docker's default of 3 (2026-10-16/17).
+          max-concurrent-downloads: '10'
+
+      - name: Run container
+        uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
+        with:
+          extra-args: --privileged --platform "${{ inputs.platform }}" -e CI=true
+          script: >-
+            bash /workspace/scripts/linux/ci/ci-container-run-native-linux.sh
+            --arch "${{ inputs.arch }}"
+            --flutter-dir "${{ inputs.flutter-dir }}"
+            --app-name "${{ inputs.app-name }}"
+            --strict-checks true
+            --part checks
+
+      # Same-SHA input of quality-report.toml's coverage row.
+      - name: Upload Dart coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.app-name }}-linux-${{ inputs.arch }}-coverage
+          path: logs/coverage/lcov.info
+          if-no-files-found: error
+
   build:
     name: build + package (${{ inputs.arch }})
     runs-on: ${{ inputs.runner }}
-    # x64 takes 28 min on a warm compiler cache; on a cold one the three builds of the core add about 40.
+    # On a cold compiler cache the three builds of the core add about 40 minutes.
     timeout-minutes: 100
     # No security-events: the native flow runs no CodeQL scan.
     permissions:
@@ -91,6 +129,7 @@ jobs:
             --strict-checks true
             --run-codeql false
             --run-docs false
+            --part build
 
       # Against the median of the default branch's last 20 runs on this arch; a passing default-branch run joins them.
       - name: Frontend performance report
@@ -117,16 +156,7 @@ jobs:
 
       # No SARIF upload: the native flow runs no CodeQL scan, and an always-skipped upload reads as coverage.
 
-      # Same-SHA input of quality-report.toml's coverage row; the lane copies it out of build/ before flutter clean.
-      - name: Upload Dart coverage
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ inputs.app-name }}-linux-${{ inputs.arch }}-coverage
-          path: logs/coverage/lcov.info
-          if-no-files-found: error
-
-      # Like the coverage and the packages, after a failed gate too: a red lane still leaves what it built.
+      # Like the packages, after a failed gate too: a red lane still leaves what it built.
       - name: Upload artifact
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

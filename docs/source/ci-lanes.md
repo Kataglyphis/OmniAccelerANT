@@ -39,7 +39,7 @@ debugger.
 
 | Workflow | What it does |
 | --- | --- |
-| `linux-x64.yml`, `linux-arm64.yml` | The native Linux lane per architecture; both call `reusable-linux.yml`. `linux-x64.yml` also runs the `frb-bindings` job and the agents-drift gate |
+| `linux-x64.yml`, `linux-arm64.yml` | The native Linux lane per architecture; both call `reusable-linux.yml`, whose two jobs run the source checks and the app build side by side (`--part`). `linux-x64.yml` also runs the `frb-bindings` job and the agents-drift gate |
 | `windows-x64.yml`, `windows-arm64.yml` | The Windows lanes ([below](#the-windows-x64-lane)) |
 | `android.yml`, `web.yml` | The Android and web lanes; `web.yml` also runs the ObservANT package jobs |
 | `on-request.yml` | Starts what a commit message's `[ci <lane>]` token asks for; every lane on Saturdays |
@@ -164,7 +164,7 @@ median of earlier default-branch runs.
 
 The five Linux CI entry points parse value flags through `scripts/linux/lib/ci-options.sh` and the
 hub's `parse_cli_value_options`. Keep each lane's accepted options, defaults and validation in that
-contract. `--no-package` belongs only to the native lane. Web and native Linux reject
+contract. `--no-package` and `--part` belong only to the native lane. Web and native Linux reject
 `--run-codeql true`, because neither implements a scan.
 
 ## The Windows x64 lane
