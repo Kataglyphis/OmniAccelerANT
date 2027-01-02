@@ -29,6 +29,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The two packages for AMD are checked on a card before this version goes out. The two for NVIDIA passed the check on a clean host
   only.
 
+### 2027-01-02 — the Camera page shows your camera after one press
+
+- **Webcam** is chosen from the start, and **Start** looks for your camera and shows it. Until now *Test pattern* was chosen, and
+  *Start* and *Stop* stood below the picture, out of sight in a window of the usual size.
+- The picture fits the window. Before the first one the field says what to do.
+- A camera that only a driver made up, such as AMD's *Privacy View*, is no longer the first choice.
+- What the model finds has its name in German and French too, and so has every notice of the page.
+
 ### 2027-01-02 — the Camera page in your language
 
 - The model's path, the choice *Automatic*, the button that looks for cameras, and the three sources on Android are in German and

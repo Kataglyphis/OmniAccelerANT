@@ -124,10 +124,10 @@ Something fails while it runs: open *About me* → *Error report*. You can copy 
 
 ## The camera
 
-Open **Camera** (Linux and Windows). Pick **Webcam**, press the refresh button to list the cameras,
-choose one and press **Start**; **Test pattern** runs the same detector without a camera. Boxes come
-from the bundled model; the class picker starts on *person*, and **ONNX model path** stays empty for the
-bundled model.
+Open **Camera** (Linux and Windows) and press **Start**: the app looks for cameras and shows the first
+one, with boxes from the bundled model. With several cameras, choose one in the list beside **Webcam**.
+**Test pattern** runs the same detector without a camera. The class picker starts on *person*, and
+**Path of an ONNX model** stays empty for the bundled model.
 
 - **Linux:** a V4L2 camera at `/dev/video*` that your user may open. The desktop session normally may;
   otherwise add the user to the `video` group.

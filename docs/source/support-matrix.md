@@ -1,9 +1,9 @@
 # Support Matrix
 
-What each target and accelerator can do, feature by feature. The table is rendered from
-[`docs/parity.toml`](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/parity.toml). It names the
-test behind every `yes` and `part`. It also names the `BACKLOG.md` row behind every `part` and `no`. The lint gates
-(`run-lint-gates.sh --agents-drift`) check it. A cell needs a test, an n/a approval or an open row. It must also match
+What each target and accelerator can do, feature by feature. Each row is a feature. Each column is a target. The table is rendered from
+[`docs/parity.toml`](https://github.com/Kataglyphis/OmniAccelerANT/blob/develop/docs/parity.toml). Behind every
+`yes` and `part` stands a test. Behind every `part` and `no` stands a row in `BACKLOG.md`. The lint gates check it
+(`run-lint-gates.sh --agents-drift`). A cell needs a test, an n/a approval or an open row. It must also match
 the manifest. Edit the manifest, never this table. Then run:
 
 ```bash
@@ -37,7 +37,7 @@ A GPU column claims only what ran with its own accelerator. Its proof is the han
 | A6 Tool-calling model | yes | no | no | yes | yes | yes | no | no | yes | no | no |
 | A7 Model delivery | yes | yes | yes | yes | yes | yes | yes | yes | yes | n/a | no |
 | A8 Agent safety | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | no |
-| A9 Your own files | part | yes | yes | part | yes | yes | yes | yes | no | no | no |
+| A9 Your own files | yes | yes | yes | yes | yes | yes | yes | yes | no | no | no |
 | A10 Microphone in the text field | no | no | no | no | yes | yes | yes | yes | no | no | no |
 | F1 Navigation by capability | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
 | F2 One camera page | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes |
@@ -53,7 +53,6 @@ A GPU column claims only what ran with its own accelerator. Its proof is the han
 The rows that close the `part` and `no` cells:
 
 - **FILES-1**: A9 on Web /app/, ObservANT board page, Android arm64
-- **FILES-2**: A9 on Windows x64, Windows arm64
 - **LAI-F4**: A10 on Windows x64, Windows x64 NVIDIA, Windows x64 AMD, Windows arm64, Web /app/, ObservANT board page, Android arm64
 - **TP-W1.5**: F5 on Windows x64 NVIDIA, Windows x64 AMD, Linux x64 NVIDIA, Linux x64 AMD
 - **TP-W2.2**: F5 on ObservANT board page

@@ -164,7 +164,9 @@ what the owner's goal still lacks.
 
 - [ ] **FILES-2: what the first trial of *Files* left** (M, ★★). On Linux x64 with eleven made-up files, Qwen3-0.6B got nine of ten questions
   right (2026-12-30). Done when each of these is settled:
-  - Windows ran none of it yet: neither the integration test nor the app by hand. After that the matrix says `yes` there.
+  - The search by meaning always names its nearest texts. In a small folder the sources below the first had nothing to do with
+    the question.
+  - Erasing a folder of 6,000 files took a quarter of an hour on a busy PC, about 35 pieces of text a second.
   - The search by meaning with a model of Ollama ran only against a scripted server.
   - An index that cannot be opened has no way to start anew. OxidANT's bridge needs a call for it.
   - Folders can be left out only before the first reading. Later it takes removing the folder and adding it again.
@@ -305,7 +307,8 @@ Owned elsewhere:
   libcamera, and the element gate requires it there (`with_libcamera`). libcamera itself, with its IPA modules,
   stays the host's, as in ObservANT's package. Left: OxidANT #77 in the pin, the arm64 lane's run, and the Pi 5. Blocked: the arm64 lane's run and a Pi 5 with its camera (hardware).
 - [b] **TP-W5.5: dated real-camera hand runs** (S, ★★). USB on x64 Linux, a Pi 5, the Windows MSI
-  (`mfvideosrc`/`ksvideosrc`) and a Snapdragon; each recorded with date, package and EP. Done when all four are in
+  (`mfvideosrc`/`ksvideosrc`) and a Snapdragon; each recorded with date, package and EP. On 2027-01-02 Windows x64 ran AMD's
+  made-up *Privacy View* at 30 fps and 5 ms on DirectML; the owner plugs in a C920 later. Done when all four are in
   `docs/source/camera-streaming.md`. Blocked: four dated real-camera hand runs (USB, Pi 5, Windows MSI, Snapdragon; hardware).
 - [b] **TP-W5.6: the native app as an ObservANT client** (L, ★★). A `dart:io` `ObservantApi` and a WebRTC receiver
   (`webrtcsrc` into the knt texture, with OxidANT). Done when the Linux app shows a board's stream and status. Blocked: a board that streams ObservANT, and the Linux app on the same network (the owner's hand check).

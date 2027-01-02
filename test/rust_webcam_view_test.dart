@@ -117,12 +117,16 @@ DetectionEvent _event({
 /// Class ids as plain ints; the bridge's Int64List holds BigInt on every platform.
 List<int> _ids(Int64List classes) => <int>[for (final c in classes) c.toInt()];
 
-/// Mounts the view at 640x480; `create` answers [textureId], or fails when it is null.
+/// Mounts the view at 640x480 in [window]; `create` answers [textureId], or fails when it is null. Without [webcam] it
+/// shows the test pattern, which needs no list of cameras.
 Future<List<MethodCall>> _pump(
   WidgetTester tester, {
   int? textureId = 9,
   WebcamControl? control,
   ExecutionProviders? providers,
+  bool webcam = false,
+  Size window = const Size(1280, 1600),
+  Locale locale = const Locale('en'),
 }) async {
   final List<MethodCall> calls = <MethodCall>[];
   tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(_plugin, (
@@ -140,13 +144,14 @@ Future<List<MethodCall>> _pump(
       null,
     ),
   );
-  tester.view.physicalSize = const Size(1280, 1600);
+  tester.view.physicalSize = window;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
+      locale: locale,
       home: Scaffold(
         body: SingleChildScrollView(
           child: RustWebcamView(
@@ -160,6 +165,10 @@ Future<List<MethodCall>> _pump(
     ),
   );
   await tester.pump();
+  if (!webcam) {
+    await tester.tap(find.byType(ChoiceChip).last);
+    await tester.pump();
+  }
   return calls;
 }
 
@@ -335,23 +344,103 @@ void main() {
     },
   );
 
-  testWidgets('Webcam asks the core for cameras and streams the first one', (
+  testWidgets('Start alone asks the core for cameras and streams the first', (
     WidgetTester tester,
   ) async {
     rust.cameras = const <CameraDesc>[
       CameraDesc(index: 2, name: 'C270'),
       CameraDesc(index: 5, name: 'Pi camera'),
     ];
-    await _pump(tester);
-
-    await tester.tap(find.text('Webcam'));
-    await tester.pump();
-    expect(find.text('2: C270'), findsOneWidget);
+    await _pump(tester, webcam: true);
+    expect(find.text('2: C270'), findsNothing, reason: 'listed on a tap only');
 
     await tester.tap(find.text('Start'));
     await tester.pump();
+    expect(find.text('2: C270'), findsOneWidget);
     expect(rust.started.single.useTestSource, isFalse);
     expect(rust.started.single.deviceIndex, 2);
+  });
+
+  testWidgets('Start without a camera says so and offers the test pattern', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, webcam: true);
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(find.textContaining('No camera found'), findsOneWidget);
+    expect(rust.started, isEmpty);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(rust.started.single.useTestSource, isTrue);
+    expect(find.textContaining('No camera found'), findsNothing);
+  });
+
+  testWidgets('a start while it looks for cameras begins one session', (
+    WidgetTester tester,
+  ) async {
+    rust.cameras = const <CameraDesc>[CameraDesc(index: 0, name: 'C270')];
+    rust.listingGate = Completer<void>();
+    final WebcamControl control = WebcamControl();
+    await _pump(tester, webcam: true, control: control);
+    control
+      ..start()
+      ..start();
+    await tester.pump();
+    expect(rust.started, isEmpty);
+
+    rust.listingGate!.complete();
+    await tester.pump();
+    expect(rust.started, hasLength(1));
+  });
+
+  testWidgets('an ordinary window shows Start and the whole picture', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, webcam: true, window: const Size(1280, 720));
+    final Rect picture = tester.getRect(find.byType(DetectionFrame));
+    expect(tester.getRect(find.text('Start')).bottom, lessThan(picture.top));
+    expect(picture.bottom, lessThan(720));
+    expect(picture.width / picture.height, moreOrLessEquals(4 / 3));
+  });
+
+  testWidgets('the field says what to do until the first picture is there', (
+    WidgetTester tester,
+  ) async {
+    final Finder hint = find.textContaining('Press Start. The picture');
+    await _pump(tester);
+    expect(hint, findsOneWidget);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    expect(hint, findsNothing);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+    rust.session!.add(_event(boxes: 1, fps: 30, ms: 10));
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+
+    await tester.tap(find.text('Stop'));
+    await tester.pump();
+    expect(hint, findsNothing, reason: 'the last picture stays');
+  });
+
+  testWidgets('classes and boxes carry the name in the language of the app', (
+    WidgetTester tester,
+  ) async {
+    final WebcamControl control = WebcamControl()..remember(classes: <int>[15]);
+    await _pump(tester, control: control, locale: const Locale('de'));
+    expect(find.text('Katze'), findsOneWidget);
+
+    await tester.tap(find.text('Start'));
+    await tester.pump();
+    rust.session!.add(_event(boxes: 1, fps: 30, ms: 10));
+    await tester.pump();
+    final LiveDetectionOverlay overlay = tester.widget(
+      find.byType(LiveDetectionOverlay),
+    );
+    expect(overlay.frame.value.boxes.single.label, 'Katze');
   });
 
   testWidgets('a listing in progress keeps the refresh button off', (
@@ -383,7 +472,7 @@ void main() {
     await tester.tap(find.byTooltip('Refresh cameras'));
     await tester.pump();
     expect(
-      find.text('Camera enumeration failed: no V4L2 devices'),
+      find.text('Looking for cameras failed: no V4L2 devices'),
       findsOneWidget,
     );
 
@@ -406,7 +495,10 @@ void main() {
     // What a refused start looks like from Dart: the stream just ends.
     await rust.session!.close();
     await tester.pump();
-    expect(find.textContaining('ended before its first frame'), findsOneWidget);
+    expect(
+      find.textContaining('ended before the first picture'),
+      findsOneWidget,
+    );
     expect(find.textContaining('Stopped'), findsOneWidget);
   });
 
@@ -423,7 +515,7 @@ void main() {
     await rust.session!.close();
     await tester.pump();
     expect(find.text('camera unplugged'), findsOneWidget);
-    expect(find.textContaining('first frame'), findsNothing);
+    expect(find.textContaining('first picture'), findsNothing);
   });
 
   testWidgets('a stopped session leaves no boxes or rates behind', (
@@ -470,7 +562,7 @@ void main() {
     rust.session!.add(_event(boxes: 1, fps: 30, ms: 10));
     await tester.pump();
     expect(
-      find.text('Camera enumeration failed: no V4L2 devices'),
+      find.text('Looking for cameras failed: no V4L2 devices'),
       findsOneWidget,
     );
     expect(find.textContaining('30.0 fps'), findsOneWidget);
@@ -539,7 +631,7 @@ void main() {
       rust.cameras = const <CameraDesc>[];
       await tester.tap(find.byTooltip('Refresh cameras'));
       await tester.pump();
-      expect(find.text('No camera found'), findsOneWidget);
+      expect(find.textContaining('No camera found'), findsOneWidget);
       await tester.tap(find.text('Start'));
       await tester.pump();
       expect(rust.started.last.useTestSource, isTrue);
@@ -551,12 +643,12 @@ void main() {
     WidgetTester tester,
   ) async {
     await _pump(tester, textureId: null);
-    expect(find.text('Texture creation failed: no registrar'), findsOneWidget);
+    expect(find.textContaining('no registrar'), findsOneWidget);
     expect(find.byType(Texture), findsNothing);
 
     await tester.tap(find.text('Start'));
     await tester.pump();
-    expect(find.text('No texture yet — cannot start'), findsOneWidget);
+    expect(find.textContaining('not ready yet'), findsOneWidget);
     expect(rust.started, isEmpty);
   });
 

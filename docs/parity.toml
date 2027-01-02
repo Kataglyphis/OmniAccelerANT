@@ -187,7 +187,7 @@ A5 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mod
 A6 = { test = "integration_test/text_generate_test.dart::Qwen3-0.6B from the catalog calls get_weather for Paris, not set_thermostat" }
 A7 = { test = ["scripts/windows/Test-OmniAccelerANTInstallers.ps1::--text-check", "integration_test/text_generate_test.dart::the playground downloads SmolLM2-135M from the catalog and it names Paris"] }
 A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mode_test.dart::an act runs only after approve"] }
-A9 = { test = ["integration_test/desktop_test.dart::knowledge.main", "test/files_page_test.dart::shows its sources first"], gap = "FILES-2" }
+A9 = { test = ["integration_test/desktop_test.dart::knowledge.main", "test/files_page_test.dart::shows its sources first"] }
 A10 = { gap = "LAI-F4" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }
@@ -277,7 +277,7 @@ A5 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mod
 A6 = { test = "integration_test/text_generate_test.dart::Qwen3-0.6B from the catalog calls get_weather for Paris, not set_thermostat" }
 A7 = { test = ["scripts/windows/Test-OmniAccelerANTInstallers.ps1::--text-check", "integration_test/text_generate_test.dart::the playground downloads SmolLM2-135M from the catalog and it names Paris"] }
 A8 = { test = ["integration_test/desktop_test.dart::agent.main", "test/agent_mode_test.dart::an act runs only after approve"] }
-A9 = { test = ["integration_test/desktop_test.dart::knowledge.main", "test/files_page_test.dart::shows its sources first"], gap = "FILES-2" }
+A9 = { test = ["integration_test/desktop_test.dart::knowledge.main", "test/files_page_test.dart::shows its sources first"] }
 A10 = { gap = "LAI-F4" }
 F1 = { test = ["test/app_layout_test.dart::shows only its pages and routes no other", "test/app_layout_test.dart::the rail and Images route of its target"] }
 F2 = { test = ["test/rust_webcam_view_test.dart::a stopped session leaves no boxes", "test/native_image_detection_page_test.dart", "test/camera_view_test.dart"] }

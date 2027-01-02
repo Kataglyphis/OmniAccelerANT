@@ -114,6 +114,8 @@ class JobCard extends StatelessWidget {
         done,
       ),
       KnowledgeJobKind.tidy => l10n.filesErasing,
+      KnowledgeJobKind.understand when total == null =>
+        l10n.filesUnderstandingSoon,
       _ when total == null => l10n.filesReadingSoon,
       KnowledgeJobKind.understand when job.state == KnowledgeJobState.paused =>
         l10n.filesUnderstandingRests(done, total),

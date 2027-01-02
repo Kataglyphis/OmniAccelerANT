@@ -2042,6 +2042,48 @@ abstract class AppLocalizations {
   /// **'Stopped'**
   String get cameraStopped;
 
+  /// No description provided for @cameraNoClassNames.
+  ///
+  /// In en, this message translates to:
+  /// **'The names of what the model finds are missing: {reason}'**
+  String cameraNoClassNames(String reason);
+
+  /// No description provided for @cameraEndedEarly.
+  ///
+  /// In en, this message translates to:
+  /// **'It ended before the first picture. Check the camera and the path of the model.'**
+  String get cameraEndedEarly;
+
+  /// No description provided for @cameraNotReady.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture is not ready yet. Press Start again in a moment.'**
+  String get cameraNotReady;
+
+  /// No description provided for @cameraNoTexture.
+  ///
+  /// In en, this message translates to:
+  /// **'The app cannot show a picture on this computer: {reason}'**
+  String cameraNoTexture(String reason);
+
+  /// No description provided for @cameraListFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for cameras failed: {reason}'**
+  String cameraListFailed(String reason);
+
+  /// No description provided for @cameraNoneFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found. Plug one in and choose Webcam again, or press Start for the test pattern.'**
+  String get cameraNoneFound;
+
+  /// No description provided for @cameraStartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Press Start. The picture appears here, with a box around everything the model finds.'**
+  String get cameraStartHint;
+
   /// No description provided for @detectionFound.
   ///
   /// In en, this message translates to:
@@ -3054,6 +3096,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The reading begins'**
   String get filesReadingSoon;
+
+  /// No description provided for @filesUnderstandingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Tidying up first, then preparing the search by meaning'**
+  String get filesUnderstandingSoon;
 
   /// No description provided for @filesResting.
   ///

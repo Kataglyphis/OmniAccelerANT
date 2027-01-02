@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:anthology/Widgets/Detection/class_names.dart';
 import 'package:anthology/Widgets/Status/status_widgets.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -39,6 +40,9 @@ class _Live {
   _Live cleared() => _Live(provider: provider);
 }
 
+/// What went wrong, in the language the page has when it is drawn.
+typedef _Fault = String Function(AppLocalizations l10n);
+
 /// Rust-driven webcam inference view; frames reach the [Texture] natively, only detections cross the bridge.
 class RustWebcamView extends StatefulWidget {
   /// Capture/texture size.
@@ -72,7 +76,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       widget.providers ?? ExecutionProviders.instance;
 
   int? _textureId;
-  String? _error;
+  _Fault? _error;
   bool _running = false;
 
   StreamSubscription<DetectionEvent>? _subscription;
@@ -87,7 +91,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
 
   List<String> _labels = const [];
 
-  bool _useTestSource = true;
+  bool _useTestSource = false;
   List<CameraDesc> _cameras = const [];
   int? _selectedCameraIndex;
   bool _listing = false;
@@ -125,7 +129,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     try {
       _labels = detectorLabels();
     } catch (e) {
-      _error = 'Class names unavailable: $e';
+      _error = (l10n) => l10n.cameraNoClassNames('$e');
     }
   }
 
@@ -139,7 +143,9 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       setState(() => _textureId = id);
     } on PlatformException catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Texture creation failed: ${e.message}');
+      setState(
+        () => _error = (l10n) => l10n.cameraNoTexture(e.message ?? e.code),
+      );
     }
   }
 
@@ -150,7 +156,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       if (!mounted) return;
       setState(() {
         _cameras = cameras;
-        _error = cameras.isEmpty ? 'No camera found' : null;
+        _error = cameras.isEmpty ? (l10n) => l10n.cameraNoneFound : null;
         // A camera unplugged since the last listing is no selection any more.
         if (!cameras.any((c) => c.index == _selectedCameraIndex)) {
           _selectedCameraIndex = cameras.isEmpty ? null : cameras.first.index;
@@ -159,17 +165,22 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _error = 'Camera enumeration failed: $e');
+      setState(() => _error = (l10n) => l10n.cameraListFailed('$e'));
     } finally {
       if (mounted) setState(() => _listing = false);
     }
   }
 
-  void _start() {
+  Future<void> _start() async {
     final int? textureId = _textureId;
     if (textureId == null) {
-      setState(() => _error = 'No texture yet — cannot start');
+      setState(() => _error = (l10n) => l10n.cameraNotReady);
       return;
+    }
+    if (!_useTestSource && _cameras.isEmpty) {
+      if (_listing) return;
+      await _refreshCameras();
+      if (!mounted || _cameras.isEmpty) return;
     }
     _stop();
 
@@ -191,7 +202,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     _subscription = stream.listen(
       (event) {
         if (!mounted) return;
-        _events++;
+        if (_events++ == 0) setState(() {});
         if (profilingAvailable) {
           ProfilingRecorder.instance.addDetection(
             event.inferenceMs,
@@ -214,14 +225,14 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
       },
       onError: (Object e) {
         if (!mounted) return;
-        _ended(error: '$e');
+        _ended(error: (_) => '$e');
       },
       onDone: () {
         if (!mounted) return;
         // A start the core refused closes the stream without an event; its reason is in the log.
         _ended(
           error: _events == 0 && _error == null
-              ? 'The session ended before its first frame; check the model and the camera'
+              ? (l10n) => l10n.cameraEndedEarly
               : _error,
         );
       },
@@ -245,7 +256,7 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
   }
 
   /// The session is over: no boxes or rates of it stay on screen beside "Stopped".
-  void _ended({String? error}) {
+  void _ended({_Fault? error}) {
     _stallTimer?.cancel();
     _live.value = _live.value.cleared();
     _boxes.value = OverlayFrame.empty(_source);
@@ -282,15 +293,17 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
 
   @override
   Widget build(BuildContext context) {
+    final AppLocalizations l10n = AppLocalizations.of(context)!;
     return Column(
       mainAxisSize: MainAxisSize.min,
+      spacing: 8,
       children: [
-        if (_error != null) StatusNotice.error(_error!),
-        _buildVideoArea(),
-        const SizedBox(height: 8),
+        if (_error case final _Fault error) StatusNotice.error(error(l10n)),
+        // Under the picture a window of the usual height hid them, and the page was an empty field.
+        _buildSource(l10n),
+        _buildVideoArea(l10n),
         _buildStats(),
-        const SizedBox(height: 8),
-        _buildControls(),
+        _buildSettings(l10n),
       ],
     );
   }
@@ -309,12 +322,17 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     ],
   );
 
-  String _label(int id) => id >= 0 && id < _labels.length ? _labels[id] : '$id';
+  String _label(int id) => id >= 0 && id < _labels.length
+      ? className(_labels[id], Localizations.localeOf(context).languageCode)
+      : '$id';
 
-  Widget _buildVideoArea() {
+  Widget _buildVideoArea(AppLocalizations l10n) {
     final int? textureId = _textureId;
     return Container(
-      constraints: const BoxConstraints(maxWidth: 960),
+      constraints: BoxConstraints(
+        maxWidth: 960,
+        maxHeight: MediaQuery.sizeOf(context).height * 0.6,
+      ),
       decoration: BoxDecoration(border: Border.all(color: Colors.grey)),
       child: textureId == null
           ? AspectRatio(
@@ -323,9 +341,35 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
             )
           : DetectionFrame(
               aspectRatio: DetectionFrame.aspectOf(widget.width, widget.height),
-              picture: Texture(textureId: textureId),
+              picture: Stack(
+                fit: StackFit.expand,
+                children: <Widget>[
+                  Texture(textureId: textureId),
+                  // A texture without a frame is a plain coloured field.
+                  if (_events == 0) _buildNoPicture(l10n),
+                ],
+              ),
               overlay: LiveDetectionOverlay(frame: _boxes),
             ),
+    );
+  }
+
+  Widget _buildNoPicture(AppLocalizations l10n) {
+    final ThemeData theme = Theme.of(context);
+    return ColoredBox(
+      color: theme.colorScheme.surfaceContainerHighest,
+      child: Center(
+        child: _running
+            ? const CircularProgressIndicator()
+            : Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(
+                  l10n.cameraStartHint,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
+      ),
     );
   }
 
@@ -346,101 +390,91 @@ class _RustWebcamViewState extends State<RustWebcamView> implements WebcamHost {
     ),
   );
 
-  Widget _buildControls() {
-    return Column(
-      children: [
-        Wrap(
-          spacing: 10,
-          runSpacing: 10,
-          alignment: WrapAlignment.center,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            ChoiceChip(
-              label: Text(AppLocalizations.of(context)!.testPatternSource),
-              selected: _useTestSource,
-              onSelected: (v) => setState(() => _useTestSource = true),
-            ),
-            ChoiceChip(
-              label: Text(AppLocalizations.of(context)!.webcamSource),
-              selected: !_useTestSource,
-              onSelected: (v) {
-                if (_cameras.isEmpty) {
-                  if (!_listing) unawaited(_refreshCameras());
-                } else {
-                  setState(() => _useTestSource = false);
-                }
-              },
-            ),
-            if (!_useTestSource && _cameras.isNotEmpty)
-              DropdownButton<int>(
-                value: _selectedCameraIndex,
-                items: _cameras
-                    .map(
-                      (c) => DropdownMenuItem<int>(
-                        value: c.index,
-                        child: Text('${c.index}: ${c.name}'),
-                      ),
-                    )
-                    .toList(),
-                onChanged: (v) => setState(() => _selectedCameraIndex = v),
-              ),
-            ExecutionProviderPicker(
-              providers: _providers,
-              offered: (p) => p.detectorDevices,
-              value: _control.device,
-              label: AppLocalizations.of(context)!.detectionDevice,
-              probeTooltip: AppLocalizations.of(context)!.epProbe,
-              autoLabel: AppLocalizations.of(context)!.cameraDeviceAutomatic,
-              enabled: !_running,
-              onChanged: (String device) =>
-                  setState(() => _control.remember(device: device)),
-            ),
-            IconButton(
-              tooltip: AppLocalizations.of(context)!.streamRefreshCameras,
-              icon: const Icon(Icons.refresh),
-              // One device monitor at a time; a listing takes about a second.
-              onPressed: _listing ? null : _refreshCameras,
-            ),
-          ],
+  /// What the picture comes from, and its start and stop.
+  Widget _buildSource(AppLocalizations l10n) => Wrap(
+    spacing: 10,
+    runSpacing: 10,
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    children: [
+      ChoiceChip(
+        label: Text(l10n.webcamSource),
+        selected: !_useTestSource,
+        onSelected: (v) {
+          setState(() => _useTestSource = false);
+          if (_cameras.isEmpty && !_listing) unawaited(_refreshCameras());
+        },
+      ),
+      ChoiceChip(
+        label: Text(l10n.testPatternSource),
+        selected: _useTestSource,
+        onSelected: (v) => setState(() => _useTestSource = true),
+      ),
+      if (!_useTestSource && _cameras.isNotEmpty)
+        DropdownButton<int>(
+          value: _selectedCameraIndex,
+          items: _cameras
+              .map(
+                (c) => DropdownMenuItem<int>(
+                  value: c.index,
+                  child: Text('${c.index}: ${c.name}'),
+                ),
+              )
+              .toList(),
+          onChanged: (v) => setState(() => _selectedCameraIndex = v),
         ),
-        const SizedBox(height: 8),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
-          child: TextField(
-            controller: _modelPathController,
-            onChanged: (String path) => _control.modelPath = path.trim(),
-            decoration: InputDecoration(
-              labelText: AppLocalizations.of(context)!.detectionModelPath,
-              hintText: AppLocalizations.of(context)!.detectionModelPathHint,
-              isDense: true,
-              border: const OutlineInputBorder(),
-            ),
+      IconButton(
+        tooltip: l10n.streamRefreshCameras,
+        icon: const Icon(Icons.refresh),
+        // One device monitor at a time; a listing takes about a second.
+        onPressed: _listing ? null : _refreshCameras,
+      ),
+      FilledButton.icon(
+        icon: const Icon(Icons.play_arrow),
+        label: Text(l10n.startButton),
+        onPressed: _running || _listing ? null : _start,
+      ),
+      OutlinedButton.icon(
+        icon: const Icon(Icons.stop),
+        label: Text(l10n.stopButton),
+        onPressed: _running ? _stop : null,
+      ),
+    ],
+  );
+
+  /// The model, where it runs and what it looks for.
+  Widget _buildSettings(AppLocalizations l10n) => Column(
+    spacing: 8,
+    children: [
+      DetectionControls(
+        settings: _control,
+        labels: _labels,
+        classesEnabled: !_running,
+      ),
+      ExecutionProviderPicker(
+        providers: _providers,
+        offered: (p) => p.detectorDevices,
+        value: _control.device,
+        label: l10n.detectionDevice,
+        probeTooltip: l10n.epProbe,
+        autoLabel: l10n.cameraDeviceAutomatic,
+        enabled: !_running,
+        onChanged: (String device) =>
+            setState(() => _control.remember(device: device)),
+      ),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 480),
+        child: TextField(
+          controller: _modelPathController,
+          onChanged: (String path) => _control.modelPath = path.trim(),
+          decoration: InputDecoration(
+            labelText: l10n.detectionModelPath,
+            hintText: l10n.detectionModelPathHint,
+            isDense: true,
+            border: const OutlineInputBorder(),
           ),
         ),
-        const SizedBox(height: 8),
-        DetectionControls(
-          settings: _control,
-          labels: _labels,
-          classesEnabled: !_running,
-        ),
-        const SizedBox(height: 8),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: 10,
-          children: [
-            ElevatedButton.icon(
-              icon: const Icon(Icons.play_arrow),
-              label: Text(AppLocalizations.of(context)!.startButton),
-              onPressed: _running ? null : _start,
-            ),
-            ElevatedButton.icon(
-              icon: const Icon(Icons.stop),
-              label: Text(AppLocalizations.of(context)!.stopButton),
-              onPressed: _running ? _stop : null,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+      ),
+    ],
+  );
 }

@@ -43,6 +43,8 @@ void main() {
       ),
     );
     await _pumpUntil(tester, () => find.byType(Texture).evaluate().isNotEmpty);
+    await tester.tap(find.text('Test pattern'));
+    await tester.pump();
 
     // What the profiling page records: the core's probes and the view's own hook.
     final ProfilingRecorder recorder = ProfilingRecorder.instance..start();

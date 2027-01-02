@@ -1251,6 +1251,37 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cameraStopped => 'Arrêtée';
 
   @override
+  String cameraNoClassNames(String reason) {
+    return 'Les noms de ce que le modèle reconnaît manquent : $reason';
+  }
+
+  @override
+  String get cameraEndedEarly =>
+      'Arrêt avant la première image. Vérifiez la caméra et le chemin du modèle.';
+
+  @override
+  String get cameraNotReady =>
+      'L\'image n\'est pas encore prête. Appuyez de nouveau sur Démarrer dans un instant.';
+
+  @override
+  String cameraNoTexture(String reason) {
+    return 'L\'application ne peut pas afficher d\'image sur cet ordinateur : $reason';
+  }
+
+  @override
+  String cameraListFailed(String reason) {
+    return 'La recherche de caméras a échoué : $reason';
+  }
+
+  @override
+  String get cameraNoneFound =>
+      'Aucune caméra trouvée. Branchez-en une et choisissez de nouveau Webcam, ou appuyez sur Démarrer pour la mire de test.';
+
+  @override
+  String get cameraStartHint =>
+      'Appuyez sur Démarrer. L\'image apparaît ici, avec un cadre autour de tout ce que le modèle reconnaît.';
+
+  @override
   String detectionFound(int count) {
     return '$count trouvés';
   }
@@ -1939,6 +1970,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesReadingSoon => 'La lecture commence';
+
+  @override
+  String get filesUnderstandingSoon =>
+      'D\'abord un peu de rangement, puis la préparation de la recherche par le sens';
 
   @override
   String filesResting(int done, int total) {

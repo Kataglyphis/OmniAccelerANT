@@ -1238,6 +1238,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraStopped => 'Stopped';
 
   @override
+  String cameraNoClassNames(String reason) {
+    return 'The names of what the model finds are missing: $reason';
+  }
+
+  @override
+  String get cameraEndedEarly =>
+      'It ended before the first picture. Check the camera and the path of the model.';
+
+  @override
+  String get cameraNotReady =>
+      'The picture is not ready yet. Press Start again in a moment.';
+
+  @override
+  String cameraNoTexture(String reason) {
+    return 'The app cannot show a picture on this computer: $reason';
+  }
+
+  @override
+  String cameraListFailed(String reason) {
+    return 'Looking for cameras failed: $reason';
+  }
+
+  @override
+  String get cameraNoneFound =>
+      'No camera found. Plug one in and choose Webcam again, or press Start for the test pattern.';
+
+  @override
+  String get cameraStartHint =>
+      'Press Start. The picture appears here, with a box around everything the model finds.';
+
+  @override
   String detectionFound(int count) {
     return '$count found';
   }
@@ -1922,6 +1953,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesReadingSoon => 'The reading begins';
+
+  @override
+  String get filesUnderstandingSoon =>
+      'Tidying up first, then preparing the search by meaning';
 
   @override
   String filesResting(int done, int total) {

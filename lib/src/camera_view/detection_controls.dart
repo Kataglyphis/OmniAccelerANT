@@ -1,3 +1,4 @@
+import 'package:anthology/Widgets/Detection/class_names.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:omni_accelerant/l10n/app_localizations.dart';
@@ -100,7 +101,7 @@ class _DetectionControlsState extends State<DetectionControls> {
                 closeOnActivate: false,
                 value: classes.contains(id),
                 onChanged: (bool? keep) => _toggle(id, keep ?? false),
-                child: Text(name),
+                child: Text(_named(name)),
               ),
           ],
           builder: (context, menu, _) => OutlinedButton.icon(
@@ -136,12 +137,16 @@ class _DetectionControlsState extends State<DetectionControls> {
     );
   }
 
+  String _named(String label) =>
+      className(label, Localizations.localeOf(context).languageCode);
+
   // One class reads as its name, several as their count, none as every class.
   String _classLabel(AppLocalizations l10n, List<int> classes) =>
       switch (classes) {
         [] => l10n.classesAll,
-        [final id] when id >= 0 && id < widget.labels.length =>
+        [final id] when id >= 0 && id < widget.labels.length => _named(
           widget.labels[id],
+        ),
         _ => l10n.classCount(classes.length),
       };
 }
