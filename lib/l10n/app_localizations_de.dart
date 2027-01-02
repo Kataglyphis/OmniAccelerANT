@@ -1025,6 +1025,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Antwortet auch auf Deutsch. Klein, irrt sich oft. Größerer Download.';
 
   @override
+  String get aiModelLargerQwen =>
+      'Antwortet besser, auch auf Deutsch. Irrt sich seltener, ist aber langsamer. Braucht 2,2 GB Arbeitsspeicher.';
+
+  @override
   String aiBrowserKept(String backend) {
     return 'Einmal geladen, danach im Cache des Browsers. Läuft auf $backend.';
   }

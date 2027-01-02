@@ -347,13 +347,14 @@ void main() {
     }, modelArchiveBytes.keys.toSet());
   });
 
-  for (final (language, mark, qwen, note, smol)
-      in const <(String, String, String, String, String)>[
+  for (final (language, mark, qwen, note, larger, smol)
+      in const <(String, String, String, String, String, String)>[
         (
           'de',
           'Empfohlen',
           'Qwen3-0.6B: 320 MB',
           'Antwortet auch auf Deutsch. Klein, irrt sich oft. Größerer Download.',
+          'Qwen3.5-2B: 1004 MB',
           'SmolLM2-135M: 70 MB',
         ),
         (
@@ -361,6 +362,7 @@ void main() {
           'Recommended',
           'Qwen3-0.6B: 320 MB',
           'Also answers in German. Small, often wrong. Larger download.',
+          'Qwen3.5-2B: 1004 MB',
           'SmolLM2-135M: 70 MB',
         ),
         (
@@ -368,6 +370,7 @@ void main() {
           'Recommandé',
           'Qwen3-0.6B : 320 Mo',
           'Répond aussi en français. Petit, se trompe souvent. Téléchargement plus gros.',
+          'Qwen3.5-2B : 1004 Mo',
           'SmolLM2-135M : 70 Mo',
         ),
       ]) {
@@ -393,7 +396,9 @@ void main() {
         expect(first, greaterThan(top));
         final double says = tester.getTopLeft(find.text(note).first).dy;
         expect(says, greaterThan(first));
-        expect(tester.getTopLeft(find.text(smol)).dy, greaterThan(says));
+        final double second = tester.getTopLeft(find.text(larger)).dy;
+        expect(second, greaterThan(says));
+        expect(tester.getTopLeft(find.text(smol)).dy, greaterThan(second));
         expect(api.sizeRequests, 0);
         final buttons = find.byIcon(Icons.download);
         await tester.tap(buttons.first);

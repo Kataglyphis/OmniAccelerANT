@@ -64,7 +64,9 @@ GenAI never falls back.
 
 No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's
 `resources/models/llm.lock`, compiled into the core. Qwen3-0.6B comes first, marked as recommended. It also answers
-in German and French, and it can call tools. It is often wrong, which its note says. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
+in German and French, and it can call tools. It is often wrong, which its note says. Qwen3.5-2B is offered beside it.
+It had 103 of 125 questions about a household right, the smaller one 77. It needs a download of 1 GB and 2.2 GB of
+memory. An answer takes about three times as long. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
 server before a download. A test compares them with the lock. The list leaves out the `-web`
 export, the same model at a larger size, unless it is there already. It downloads one on click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
 [OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).

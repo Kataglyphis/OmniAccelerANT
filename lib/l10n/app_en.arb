@@ -569,6 +569,7 @@
   "aiBrowserPrivate": "Nothing you type leaves this device.",
   "aiModelSmolLm": "Small and fast, answers in English only.",
   "aiModelQwen": "Also answers in German. Small, often wrong. Larger download.",
+  "aiModelLargerQwen": "Better answers, also in German. Wrong less often, but slower. Needs 2.2 GB of memory.",
   "aiBrowserKept": "Downloaded once, then kept in the browser's cache. Runs on {backend}.",
   "@aiBrowserKept": {"placeholders": {"backend": {"type": "String"}}},
   "aiBrowserLoad": "Load model ({megabytes} MB)",

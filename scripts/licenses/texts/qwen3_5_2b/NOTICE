@@ -1,0 +1,14 @@
+qwen3_5_2b-cpu — Qwen3.5-2B for ONNX Runtime GenAI, built by ModelANT
+https://github.com/Kataglyphis/ModelANT
+
+Licensed under the Apache License, Version 2.0 (qwen3_5_2b.LICENSE).
+
+The weights are the Qwen team's published Qwen3.5-2B:
+  https://huggingface.co/Qwen/Qwen3.5-2B, revision 15852e8c16360a2fea060d615a32b45270f8a8fc
+  published by Alibaba Cloud's Qwen team under the Apache License 2.0; the model card names its
+  authors and describes its training.
+
+Changes made by ModelANT: onnxruntime_genai.models.builder exports the text part of the model to ONNX
+for the CPU execution provider and quantizes its weights to int4, and re-saves the tokenizer and its
+chat template through transformers for GenAI. The part that reads pictures and the draft head are left
+out. See scripts/export_genai.py in ModelANT.

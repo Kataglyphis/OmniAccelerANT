@@ -1015,6 +1015,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Also answers in German. Small, often wrong. Larger download.';
 
   @override
+  String get aiModelLargerQwen =>
+      'Better answers, also in German. Wrong less often, but slower. Needs 2.2 GB of memory.';
+
+  @override
   String aiBrowserKept(String backend) {
     return 'Downloaded once, then kept in the browser\'s cache. Runs on $backend.';
   }

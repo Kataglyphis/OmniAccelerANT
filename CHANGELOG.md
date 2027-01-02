@@ -5,6 +5,14 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2027-01-02 — scanned pages are read, and a better language model to choose
+
+- *Files* has the switch **Also read scanned pages** on every Linux and Windows computer. It says how many of your pages are only
+  pictures and how long the reading takes, and it offers a download of 73 MB. After that, questions find what stands on them.
+- **Qwen3.5-2B** stands beside Qwen3-0.6B in the list of models. It gave 103 of 125 right answers about a made-up household, the
+  smaller one 77. It needs 1 GB to download and 2.2 GB of memory, and an answer takes about three times as long. The smaller one
+  stays the recommended one.
+
 ## 2.7.0+11 — 2027-01-02
 
 ### 2027-01-01 — finding other words with the same meaning, without Ollama

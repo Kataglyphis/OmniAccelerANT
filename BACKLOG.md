@@ -193,7 +193,7 @@ what the owner's goal still lacks.
     wanted.
   - Google's page asks everybody to follow its Gemma Prohibited Use Policy, beside the Apache licence. The page and the list of
     licences say so. A person has to decide whether that is enough.
-  - The language models and the speech model that the app downloads have no row in the list of licences.
+  - The speech model that the app downloads, and the exports for the browser, have no row in the list of licences.
   - A model that a new version of the app replaces stays on the disk; this is true for the language models too.
 - [ ] **The model settings overflow on a narrow screen with large text** (S, ★). At 360 pixels and text twice as large the row of
   `ExecutionProviderPicker` in `lib/src/inference/execution_providers.dart` is 107 pixels too wide in German, once *Model and
@@ -334,8 +334,9 @@ Owned elsewhere:
   first step (llguidance can). Done when both sample questions reach their tool in all three languages, in a test with the real model.
 - [ ] **TP-W6.14: a small model that answers well in German** (M, ★★). Qwen3-0.6B is the recommended one, and its line says that it
   is often wrong: "Der Himmel ist blau, weil die Sonne in der Sonne blinkt" (2026-12-30). "Wie koche ich Reis?" ran into the
-  limit of 256 tokens. Left: compare the next larger models that run on the CPU, and the limit. Done when twelve everyday
-  questions in German get a right and whole answer.
+  limit of 256 tokens. Since 2027-01-02 Qwen3.5-2B is there to choose: about 6 of twelve everyday questions in German right, where
+  Qwen3-0.6B had 1. Qwen3.5-4B had about 10; ModelANT has no export of it. Left: the limit. Done when twelve
+  everyday questions in German get a whole answer, and the page says which model to take for them.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.

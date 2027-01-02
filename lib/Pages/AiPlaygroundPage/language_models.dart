@@ -1,9 +1,10 @@
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 
 /// What the app knows of the language models it offers, by the start of their names in OxidANT's `llm.lock` and on the
-/// site, in the order it offers them: the first is recommended, since it answers in the page's language.
+/// site, in the order it offers them: the first is recommended, since it is small and answers in the page's language.
 enum LanguageModel {
   qwen('qwen3_0_6b', 'Qwen3-0.6B', callsTools: true),
+  largerQwen('qwen3_5_2b', 'Qwen3.5-2B', callsTools: true),
   smolLm('smollm2_135m_instruct', 'SmolLM2-135M', callsTools: false);
 
   const LanguageModel(this.prefix, this.label, {required this.callsTools});
@@ -24,6 +25,7 @@ enum LanguageModel {
 const Map<String, int> modelArchiveBytes = <String, int>{
   '3ac33417031e5fdd629f71d24d6ac1e75abb6fe9716191c7b680062bb2027d69': 320407584,
   '74cd3ee7aa3c5293c613a8edeff2bb29476b27037e25de3d520acc5014129dc4': 526058748,
+  '43925543e6bff4cc0990ab2ab63fbf1c0e24cb087e6ab4b36efeb92cb5cad666': 1004297288,
   'b3853a1cd5c0af0d604fdae0b3d495a2f3d4ec7ab0653704b4e6b896d5a27f8f': 70149824,
   'ea4d8b6816a7326d4f2147fc1f89edec2f548de9ddbfd41e21ff1534e87cc81a': 88879712,
 };
@@ -58,5 +60,6 @@ String? modelNote(String name, AppLocalizations l10n) =>
     switch (LanguageModel.of(name)) {
       LanguageModel.smolLm => l10n.aiModelSmolLm,
       LanguageModel.qwen => l10n.aiModelQwen,
+      LanguageModel.largerQwen => l10n.aiModelLargerQwen,
       null => null,
     };

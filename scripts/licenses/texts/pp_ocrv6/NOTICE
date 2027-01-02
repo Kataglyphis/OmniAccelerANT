@@ -1,0 +1,16 @@
+pp_ocrv6-onnx — two models of PP-OCRv6 for ONNX Runtime, packed by ModelANT
+https://github.com/Kataglyphis/ModelANT
+
+Licensed under the Apache License, Version 2.0 (LICENSE beside this file, or pp_ocrv6.LICENSE).
+
+Both models are the PaddlePaddle authors' own ONNX files, published under the Apache License 2.0:
+  spell.onnx: https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec_onnx,
+    revision 50c7eacafc52fa7bcf4194e8cd08e46f8558504b, its inference.onnx
+  find.onnx: https://huggingface.co/PaddlePaddle/PP-OCRv6_small_det_onnx,
+    revision 28fe5895c24fd108c19eb3e8479f4ab385fbfc62, its inference.onnx
+Their source is PaddleOCR, https://github.com/PaddlePaddle/PaddleOCR.
+
+Changes made by ModelANT: the files have new names, and letters.txt is the list character_dict of the speller's
+inference.yml, one letter a line. Both models are unchanged. See scripts/export_recognition.py in ModelANT.
+
+PaddlePaddle and PaddleOCR are names of their owners, used here only to say where the models come from.

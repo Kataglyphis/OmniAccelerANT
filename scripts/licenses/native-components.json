@@ -707,6 +707,91 @@
     }
    ],
    "note": "Data, not code, and in no package: the app downloads it when a person asks for it. Google asks everybody who uses it to follow the Gemma Prohibited Use Policy (https://ai.google.dev/gemma/prohibited_use_policy)."
+  },
+  {
+   "id": "pp_ocrv6",
+   "name": "PP-OCRv6 by PaddlePaddle, the model that reads scanned pages",
+   "license": "Apache-2.0",
+   "source": "https://github.com/Kataglyphis/ModelANT",
+   "files": {},
+   "texts": [
+    {
+     "path": "third_party/ANTfrastructure/shared/licenses/texts/standard/Apache-2.0.txt",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "provenance": "ModelANT's models/pp_ocrv6/LICENSE, which lies in the archive too"
+    },
+    {
+     "path": "scripts/licenses/texts/pp_ocrv6/NOTICE",
+     "sha256": "a51158c32468861dabd52aeb9ab68e6a3dd6957a898893aa20415f754ef4e188",
+     "provenance": "ModelANT's models/pp_ocrv6/NOTICE, which lies in the archive too"
+    }
+   ],
+   "note": "Data, not code, and in no package: the app downloads it when a person asks for it."
+  },
+  {
+   "id": "qwen3_0_6b",
+   "name": "Qwen3-0.6B by the Qwen team, a language model",
+   "license": "Apache-2.0",
+   "source": "https://github.com/Kataglyphis/ModelANT",
+   "files": {},
+   "texts": [
+    {
+     "path": "scripts/licenses/texts/qwen3_0_6b/LICENSE",
+     "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e",
+     "provenance": "ModelANT's models/qwen3_0_6b/LICENSE, which lies in the archive too"
+    },
+    {
+     "path": "scripts/licenses/texts/qwen3_0_6b/NOTICE",
+     "sha256": "9f3e15935994ba4ba24957ae50684826990fbdc1d0b9c349f3125d002d01b23c",
+     "provenance": "ModelANT's models/qwen3_0_6b/NOTICE, which lies in the archive too"
+    },
+    {
+     "path": "scripts/licenses/texts/qwen3_0_6b_dml/NOTICE",
+     "sha256": "55b6bbeb26d3c1d06637beecd730d3eb0dffe791a93b828c26a8f63c3da513c3",
+     "provenance": "ModelANT's models/qwen3_0_6b_dml/NOTICE, which lies in the archive too"
+    }
+   ],
+   "note": "Data, not code, and in no package: the app downloads it when a person asks for it."
+  },
+  {
+   "id": "qwen3_5_2b",
+   "name": "Qwen3.5-2B by the Qwen team, a language model",
+   "license": "Apache-2.0",
+   "source": "https://github.com/Kataglyphis/ModelANT",
+   "files": {},
+   "texts": [
+    {
+     "path": "scripts/licenses/texts/qwen3_5_2b/LICENSE",
+     "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32",
+     "provenance": "ModelANT's models/qwen3_5_2b/LICENSE, which lies in the archive too"
+    },
+    {
+     "path": "scripts/licenses/texts/qwen3_5_2b/NOTICE",
+     "sha256": "1a12c0c2428ddf6c8e04cf466142e48afec46198fad51a3344f50226e1540515",
+     "provenance": "ModelANT's models/qwen3_5_2b/NOTICE, which lies in the archive too"
+    }
+   ],
+   "note": "Data, not code, and in no package: the app downloads it when a person asks for it."
+  },
+  {
+   "id": "smollm2_135m_instruct",
+   "name": "SmolLM2-135M-Instruct by Hugging Face, a language model",
+   "license": "Apache-2.0",
+   "source": "https://github.com/Kataglyphis/ModelANT",
+   "files": {},
+   "texts": [
+    {
+     "path": "third_party/ANTfrastructure/shared/licenses/texts/standard/Apache-2.0.txt",
+     "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+     "provenance": "ModelANT's models/smollm2_135m_instruct/LICENSE, which lies in the archive too"
+    },
+    {
+     "path": "scripts/licenses/texts/smollm2_135m_instruct/NOTICE",
+     "sha256": "0aa5fd1b3dec306055befd69db1700de16dfef2874f2a2a642abc02c31917d48",
+     "provenance": "ModelANT's models/smollm2_135m_instruct/NOTICE, which lies in the archive too"
+    }
+   ],
+   "note": "Data, not code, and in no package: the app downloads it when a person asks for it."
   }
  ]
 }

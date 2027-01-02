@@ -7,8 +7,8 @@ README.md | avg-sentence | 11.9
 README.md | long-share | 0.0
 README.md | ids-per-k | 0.0
 README.md | bold-per-k | 6.0
-docs/source/ai-playground.md | avg-sentence | 14.2
-docs/source/ai-playground.md | long-share | 5.3
+docs/source/ai-playground.md | avg-sentence | 14.1
+docs/source/ai-playground.md | long-share | 5.2
 docs/source/ai-playground.md | ids-per-k | 0.0
 docs/source/ai-playground.md | bold-per-k | 0.4
 docs/source/browser-port.md | avg-sentence | 14.8

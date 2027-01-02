@@ -268,6 +268,7 @@
   "aiBrowserPrivate": "Keine Eingabe verlässt dieses Gerät.",
   "aiModelSmolLm": "Klein und schnell, antwortet nur auf Englisch.",
   "aiModelQwen": "Antwortet auch auf Deutsch. Klein, irrt sich oft. Größerer Download.",
+  "aiModelLargerQwen": "Antwortet besser, auch auf Deutsch. Irrt sich seltener, ist aber langsamer. Braucht 2,2 GB Arbeitsspeicher.",
   "aiBrowserKept": "Einmal geladen, danach im Cache des Browsers. Läuft auf {backend}.",
   "aiBrowserLoad": "Modell laden ({megabytes} MB)",
   "aiBrowserLoading": "Laden und prüfen: {done} von {total} MB",
