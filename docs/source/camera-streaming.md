@@ -63,7 +63,7 @@ and OxidANT's git trees. It is DEIM's COCO checkpoint: 80 classes, 4 M parameter
   model files, the fixture MSI and MSIX, and running that model are not covered.
 - **What it changed on the boards** (2026-10-14, against YOLO26n, ONNX Runtime on 2
   threads on a Pi 5, 12 arrival pictures from the three ObservANT cameras and one cat
-  photo): it found the cats more often and more surely. A cat at the feeding trough went from
+  photo): it found the cats more often and more surely. A cat at the feeding through went from
   0.42 to 0.63; a cat lying on the sofa, which YOLO26n missed, scored 0.64. No new false
   cats. A run costs about 260 ms instead of 190 ms.
 - **Another model.** Put it into ModelANT and move the lock's lines. For a one-off,
@@ -99,7 +99,7 @@ Either way it proxies `/webrtc-ws` to the producer's plain `ws://` server (port 
   button. Since 2026-10-14 only a detection where something moved starts a visit, so a still
   object rarely does. For a false cat that moves, the line under the detection slider names the
   last detection's score: move the slider above it. Too high and a cat in poor light is missed
-  too: a real cat at the feeding trough scored 0.72, the drying rack 0.26 to 0.65.
+  too: a real cat at the feeding through scored 0.72, the drying rack 0.26 to 0.65.
 - **The picture is sideways after the board was moved.** ⟲ and ⟳ on the same page turn it a
   quarter at a time; detection, the arrival picture and the clips turn with it.
 - `GST_DEBUG=2` or `GST_DEBUG=3` shows pipeline performance and caps negotiation.
