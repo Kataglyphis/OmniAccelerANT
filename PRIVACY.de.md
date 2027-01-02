@@ -1,4 +1,6 @@
-# Datenschutzerklärung für OmniAccelerANT und ObservANT
+<!-- Aus privacy.toml gebaut. Dort ändern, dann privacy_facts.py --write aus ANTfrastructure starten. -->
+
+# Datenschutzerklärung für OmniAccelerANT & ObservANT
 
 Für die installierten Apps unter Windows, Linux und Android. Stand: 2. Januar 2027. [English](PRIVACY.md)
 
@@ -58,18 +60,34 @@ Installationsprogramm für Windows öffnet die Firewall nur für das lokale Netz
 
 ## Verbindungen zu anderen Firmen
 
-| Wer | Wann | Was sie bekommen |
-| --- | --- | --- |
-| GitHub | Du lädst in der App ein Modell herunter. Du öffnest in der App die Seite über die App, die nach einer neuen Version sieht (ab Version 2.4.0, dort abschaltbar). ObservANT unter Linux sucht jede Nacht nach Updates. | Deine IP-Adresse und was abgerufen wurde |
-| Microsoft | Unter Windows nutzen die Apps DirectML von Microsoft, um die Erkennung auf der Grafikkarte auszuführen. Microsoft hat darin einen Nutzungsbericht eingebaut. | Technische Daten zur Nutzung, zum Beispiel Grafikkarte und Fehler. Namen geben die Apps nicht weiter. Laut Lizenz von Microsoft können sie an Microsoft gesendet werden, und du kannst vieles davon abschalten, aber nicht alles. Die Windows-Einstellungen für Diagnosedaten stehen unter *Einstellungen → Datenschutz und Sicherheit → Diagnose und Feedback*. Ich bekomme sie nicht. |
-| Google | Ein Browser spielt das Livebild von ObservANT ab, in den Versionen 2.3.0 bis 2.7.0. Der Browser fragt einen Server von Google (`stun.l.google.com`) nach seiner eigenen öffentlichen Adresse, was beim Aufbau der Verbindung hilft. | Die IP-Adresse. Keine Bilder. |
+### GitHub
+
+- Wann: Du lädst in der App ein Modell herunter. Du öffnest in der App die Seite über die App, die nach einer neuen Version sieht (ab Version 2.4.0, dort abschaltbar). ObservANT unter Linux sucht jede Nacht nach Updates.
+- Sie bekommt: Deine IP-Adresse und was abgerufen wurde
+- [Ihre Datenschutzerklärung](https://docs.github.com/privacy)
+
+### Hugging Face
+
+- Wann: Du drückst auf das Mikrofon und lädst das Sprachmodell herunter (ab Version 2.7.0, nur Linux).
+- Sie bekommt: Deine IP-Adresse und was abgerufen wurde. Nicht deine Stimme.
+- [Ihre Datenschutzerklärung](https://huggingface.co/privacy)
+
+### Microsoft
+
+- Wann: Unter Windows nutzen die Apps DirectML von Microsoft, um die Erkennung auf der Grafikkarte auszuführen. Microsoft hat darin einen Nutzungsbericht eingebaut.
+- Sie bekommt: Technische Daten zur Nutzung, zum Beispiel Grafikkarte und Fehler. Namen geben die Apps nicht weiter. Laut Lizenz von Microsoft können sie an Microsoft gesendet werden, und du kannst vieles davon abschalten, aber nicht alles. Die Windows-Einstellungen für Diagnosedaten stehen unter *Einstellungen → Datenschutz und Sicherheit → Diagnose und Feedback*. Ich bekomme sie nicht.
+- [Ihre Datenschutzerklärung](https://aka.ms/privacy)
+
+### Google
+
+- Wann: Ein Browser spielt das Livebild von ObservANT ab, in den Versionen 2.3.0 bis 2.7.0. Der Browser fragt einen Server von Google (`stun.l.google.com`) nach seiner eigenen öffentlichen Adresse, was beim Aufbau der Verbindung hilft.
+- Sie bekommt: Die IP-Adresse. Keine Bilder.
+- [Ihre Datenschutzerklärung](https://policies.google.com/privacy)
+
+Jede Firma behandelt diese Daten nach ihrer eigenen Datenschutzerklärung.
 
 Um die Anfrage an Google abzuschalten, schreibe `"stunServers": []` in die Datei
 `web\assets\assets\settings\webrtc_settings.json` von ObservANT.
-
-GitHub, Microsoft und Google behandeln diese Daten nach ihren eigenen Datenschutzerklärungen:
-[GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement),
-[Microsoft](https://aka.ms/privacy), [Google](https://policies.google.com/privacy).
 
 ## Deine Daten löschen
 
@@ -83,5 +101,5 @@ oben. Du kannst dich auch bei einer Datenschutzbehörde beschweren.
 
 ## Änderungen
 
-Eine neue Fassung dieser Seite ersetzt diese. Jede Änderung steht in ihrem
-[Verlauf](https://github.com/Kataglyphis/OmniAccelerANT/commits/develop/PRIVACY.de.md).
+Eine neue Fassung dieser Seite ersetzt diese. Der
+[Verlauf](https://github.com/Kataglyphis/OmniAccelerANT/commits/develop/PRIVACY.de.md) zeigt jede Änderung.

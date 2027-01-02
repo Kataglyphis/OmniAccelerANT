@@ -1,0 +1,211 @@
+# The facts behind PRIVACY.md and PRIVACY.de.md: https://github.com/Kataglyphis/ANTfrastructure/blob/develop/docs/privacy-facts.md
+name = "OmniAccelerANT & ObservANT"
+url = "https://github.com/Kataglyphis/OmniAccelerANT"
+changed = 2027-01-02
+scope.en = 'For the installed apps on Windows, Linux and Android.'
+scope.de = 'Für die installierten Apps unter Windows, Linux und Android.'
+summary.en = '''
+the apps work on your own devices. They have no account and no advertising, and they send nothing to me.
+One Microsoft component in the Windows apps can [report to Microsoft](#connections-to-other-companies). Camera pictures
+leave the device only when you open ObservANT's page from another device, or when you connect ObservANT to another
+program yourself.'''
+summary.de = '''
+Die Apps arbeiten auf deinen eigenen Geräten. Es gibt kein Konto und keine Werbung, und die Apps senden
+mir nichts. Ein Baustein von Microsoft in den Windows-Apps kann
+[an Microsoft berichten](#verbindungen-zu-anderen-firmen). Kamerabilder verlassen das Gerät nur, wenn du die Seite von
+ObservANT auf einem anderen Gerät öffnest oder ObservANT selbst mit einem anderen Programm verbindest.'''
+contacts-after.en = '''
+To switch off the request to Google, write `"stunServers": []` in ObservANT's
+`web\assets\assets\settings\webrtc_settings.json`.'''
+contacts-after.de = '''
+Um die Anfrage an Google abzuschalten, schreibe `"stunServers": []` in die Datei
+`web\assets\assets\settings\webrtc_settings.json` von ObservANT.'''
+deleting.en = 'Uninstalling the apps on Windows leaves the folders named above. Delete them to remove everything.'
+deleting.de = 'Beim Deinstallieren unter Windows bleiben die oben genannten Ordner liegen. Lösche sie, um alles zu entfernen.'
+rights.en = '''
+I receive no data from the apps, so I have none that I could show, correct or delete. If you write to me, I use your
+message only to answer you. For questions, or if you think something here is wrong, write to the address above. You can also
+complain to a data protection authority.'''
+rights.de = '''
+Ich bekomme keine Daten aus den Apps, habe also keine, die ich zeigen, berichtigen oder löschen könnte. Schreibst du mir,
+nutze ich deine Nachricht nur, um dir zu antworten. Bei Fragen, oder wenn hier etwas nicht stimmt, schreib an die Adresse
+oben. Du kannst dich auch bei einer Datenschutzbehörde beschweren.'''
+
+[[section]]
+title.en = 'OmniAccelerANT, the app'
+title.de = 'OmniAccelerANT, die App'
+head.en = 'What happens with it'
+head.de = 'Was damit geschieht'
+after.en = '''
+On Windows the files are in `%APPDATA%\com.example\omni_accelerant`, and the index of your documents is in
+`%LOCALAPPDATA%\com.example\omni_accelerant`.'''
+after.de = '''
+Unter Windows liegen die Dateien in `%APPDATA%\com.example\omni_accelerant`, das Suchverzeichnis deiner Dokumente in
+`%LOCALAPPDATA%\com.example\omni_accelerant`.'''
+
+[[section.row]]
+data.en = 'Camera pictures and photos'
+data.de = 'Kamerabilder und Fotos'
+what.en = 'The app looks for people, animals and things in them, on your device. It does not save or send them.'
+what.de = 'Die App sucht darin Menschen, Tiere und Dinge, auf deinem Gerät. Sie speichert und sendet die Bilder nicht.'
+
+[[section.row]]
+data.en = 'What it found'
+data.de = 'Was sie gefunden hat'
+what.en = 'Kept in memory for an hour at most, so that the assistant can answer questions about it. Gone when you close the app.'
+what.de = 'Bleibt höchstens eine Stunde im Arbeitsspeicher, damit der Assistent Fragen dazu beantworten kann. Beim Schließen der App ist es weg.'
+
+[[section.row]]
+data.en = 'Chats with a model on your device'
+data.de = 'Chats mit einem Modell auf deinem Gerät'
+what.en = 'They stay on your device and are not saved.'
+what.de = 'Bleiben auf deinem Gerät und werden nicht gespeichert.'
+
+[[section.row]]
+data.en = 'Chats with a server'
+data.de = 'Chats mit einem Server'
+what.en = '''If you enter a server's address, your messages and the conversation before them go to that server. Its operator decides what happens to them. The app does not save your API key.'''
+what.de = 'Trägst du die Adresse eines Servers ein, gehen deine Nachrichten und das bisherige Gespräch dorthin. Was damit geschieht, bestimmt der Betreiber. Deinen API-Schlüssel speichert die App nicht.'
+
+[[section.row]]
+data.en = 'Your own documents (from version 2.7.0, Windows and Linux)'
+data.de = 'Deine eigenen Dokumente (ab Version 2.7.0, Windows und Linux)'
+what.en = 'If you choose a folder in *Files*, the app reads the documents in it and keeps their text in an index on your device. Only a model on the same device may answer from them. Your questions and the answers are not saved. **Remove** on a folder erases what was read there.'
+what.de = 'Wählst du unter *Dateien* einen Ordner, liest die App die Dokumente darin und behält ihren Text in einem Suchverzeichnis auf deinem Gerät. Nur ein Modell auf demselben Gerät darf daraus antworten. Deine Fragen und die Antworten werden nicht gespeichert. **Entfernen** an einem Ordner löscht, was dort gelesen wurde.'
+
+[[section.row]]
+data.en = 'Speech (Linux only)'
+data.de = 'Sprache (nur Linux)'
+what.en = 'Turned into text on your device. The recording is a temporary file, deleted once the text is there.'
+what.de = 'Wird auf deinem Gerät in Text umgewandelt. Die Aufnahme ist eine vorübergehende Datei und wird gelöscht, sobald der Text da ist.'
+
+[[section.row]]
+data.en = 'Settings'
+data.de = 'Einstellungen'
+what.en = 'Language, colours, detection and assistant settings, in a file on your device.'
+what.de = 'Sprache, Farben, Einstellungen der Erkennung und des Assistenten, in einer Datei auf deinem Gerät.'
+
+[[section.row]]
+data.en = 'Errors (from version 2.6.0)'
+data.de = 'Fehler (ab Version 2.6.0)'
+what.en = '''The time, the app's version, your system and the place in the program, in a file on your device. You can read and delete it on the About page. It is never sent.'''
+what.de = 'Uhrzeit, Version der App, dein System und die Stelle im Programm, in einer Datei auf deinem Gerät. Auf der Seite über die App kannst du sie lesen und löschen. Sie wird nie gesendet.'
+
+[[section]]
+title.en = 'ObservANT, the camera service'
+title.de = 'ObservANT, der Kameradienst'
+head.en = 'How long it is kept'
+head.de = 'Wie lange sie bleiben'
+text.en = 'ObservANT watches a camera for as long as it runs. On Windows it starts when you sign in, unless you switch that off.'
+text.de = '''
+ObservANT beobachtet eine Kamera, solange es läuft. Unter Windows startet es, wenn du dich anmeldest, außer du schaltest
+das ab.'''
+after.en = '''
+It reacts to cats unless you choose something else, such as dogs or people. **Pictures and videos show everything in view,
+including people.** If others can come into view, tell them, and follow the law where you live.
+
+On Windows the files are in `%LOCALAPPDATA%\omni-observant`, on Linux in `/var/lib/omni-observant` or
+`~/.local/state/omni-observant`.
+
+**Who can see the camera.** Anyone on your local network who opens ObservANT's page can see the live picture, the saved
+pictures and the visits, and can change settings. There is no password, and the page is not encrypted unless you set up a
+certificate. So use it only in a network you trust. The Windows installer opens the firewall for the local network only.
+
+**What you can connect.** All of this is off until you set it up:
+
+- **Messages** (`notify_url`): the time, length and kind of each visit, how sure the detection was and the camera's name go to the address you enter. The picture does
+  not go along, only its address on your camera.
+- **Questions about visits** (`llm_base_url`): your question and figures about the visits go to the server you enter. Pictures do not.
+- **Other cameras** (`peers`): the cameras you list can read each other's status, visits and pictures.'''
+after.de = '''
+Es reagiert auf Katzen, außer du wählst etwas anderes, zum Beispiel Hunde oder Menschen. **Bilder und Videos zeigen
+alles, was zu sehen ist, auch Menschen.** Können andere ins Bild kommen, sag es ihnen und halte dich an das Recht an deinem Ort.
+
+Unter Windows liegen die Dateien in `%LOCALAPPDATA%\omni-observant`, unter Linux in `/var/lib/omni-observant` oder
+`~/.local/state/omni-observant`.
+
+**Wer die Kamera sehen kann.** Jeder in deinem lokalen Netzwerk, der die Seite von ObservANT öffnet, sieht das Livebild, die
+gespeicherten Bilder und die Besuche und kann Einstellungen ändern. Es gibt kein Passwort, und die Seite ist nicht
+verschlüsselt, außer du richtest ein Zertifikat ein. Nutze es also nur in einem Netzwerk, dem du vertraust. Das
+Installationsprogramm für Windows öffnet die Firewall nur für das lokale Netzwerk.
+
+**Was du verbinden kannst.** All das ist aus, bis du es einrichtest:
+
+- **Nachrichten** (`notify_url`): Zeit, Dauer und Art jedes Besuchs, wie sicher die Erkennung war und der Name der Kamera
+  gehen an die Adresse, die du einträgst. Das Bild geht nicht mit, nur seine Adresse auf deiner Kamera.
+- **Fragen zu den Besuchen** (`llm_base_url`): Deine Frage und Zahlen zu den Besuchen gehen an den Server, den du einträgst. Bilder nicht.
+- **Andere Kameras** (`peers`): Die Kameras, die du einträgst, können Zustand, Besuche und Bilder voneinander lesen.'''
+
+[[section.row]]
+data.en = 'The live picture'
+data.de = 'Das Livebild'
+what.en = 'Not saved'
+what.de = 'Wird nicht gespeichert'
+
+[[section.row]]
+data.en = 'A picture and a short video of each visit'
+data.de = 'Ein Bild und ein kurzes Video von jedem Besuch'
+what.en = 'The last five visits'
+what.de = 'Die letzten fünf Besuche'
+
+[[section.row]]
+data.en = 'When each visit began and how long it lasted'
+data.de = 'Wann jeder Besuch begann und wie lange er dauerte'
+what.en = '30 days. Older ones are deleted at the next visit or restart.'
+what.de = '30 Tage. Ältere werden beim nächsten Besuch oder Neustart gelöscht.'
+
+[[section.row]]
+data.en = 'The latest 20 visits with the kind of animal or thing, and its place in the picture'
+data.de = 'Die letzten 20 Besuche mit der Art des Tiers oder Dings und seiner Stelle im Bild'
+what.en = 'Until newer visits replace them'
+what.de = 'Bis neuere Besuche sie ersetzen'
+
+[[section.row]]
+data.en = '''Settings, such as the camera's name'''
+data.de = 'Einstellungen, zum Beispiel der Name der Kamera'
+what.en = 'Until you change them'
+what.de = 'Bis du sie änderst'
+
+[[contact]]
+who = "GitHub"
+hosts = ["github.com", "api.github.com"]
+when.en = '''You download a model in the app. You open the app's About page, which looks for a new version (from version 2.4.0; you can switch that off there). ObservANT on Linux looks for updates every night.'''
+when.de = 'Du lädst in der App ein Modell herunter. Du öffnest in der App die Seite über die App, die nach einer neuen Version sieht (ab Version 2.4.0, dort abschaltbar). ObservANT unter Linux sucht jede Nacht nach Updates.'
+receives.en = 'Your IP address and what was requested'
+receives.de = 'Deine IP-Adresse und was abgerufen wurde'
+policy = "https://docs.github.com/privacy"
+
+[[contact]]
+who = "Hugging Face"
+hosts = ["huggingface.co"]
+when.en = 'You press the microphone and download the speech model (from version 2.7.0, Linux only).'
+when.de = 'Du drückst auf das Mikrofon und lädst das Sprachmodell herunter (ab Version 2.7.0, nur Linux).'
+receives.en = 'Your IP address and what was requested. Not your voice.'
+receives.de = 'Deine IP-Adresse und was abgerufen wurde. Nicht deine Stimme.'
+policy = "https://huggingface.co/privacy"
+
+[[contact]]
+who = "Microsoft"
+reporters = ["Microsoft telemetry"]
+when.en = '''On Windows, the apps use Microsoft's DirectML to run detection on the graphics card. Microsoft built a usage report into it.'''
+when.de = 'Unter Windows nutzen die Apps DirectML von Microsoft, um die Erkennung auf der Grafikkarte auszuführen. Microsoft hat darin einen Nutzungsbericht eingebaut.'
+receives.en = '''Technical data about its use, such as the graphics card and errors. The apps give it no names. Microsoft's licence says this can be sent to Microsoft and that you can turn off much of it, but not all. The Windows settings for diagnostic data are under *Settings → Privacy & security → Diagnostics & feedback*. I do not receive it.'''
+receives.de = 'Technische Daten zur Nutzung, zum Beispiel Grafikkarte und Fehler. Namen geben die Apps nicht weiter. Laut Lizenz von Microsoft können sie an Microsoft gesendet werden, und du kannst vieles davon abschalten, aber nicht alles. Die Windows-Einstellungen für Diagnosedaten stehen unter *Einstellungen → Datenschutz und Sicherheit → Diagnose und Feedback*. Ich bekomme sie nicht.'
+policy = "https://aka.ms/privacy"
+
+[[contact]]
+who = "Google"
+hosts = ["stun.l.google.com"]
+when.en = '''A browser plays ObservANT's live picture, in versions 2.3.0 to 2.7.0. The browser asks a Google server (`stun.l.google.com`) for its own public address, which helps to set up the connection.'''
+when.de = 'Ein Browser spielt das Livebild von ObservANT ab, in den Versionen 2.3.0 bis 2.7.0. Der Browser fragt einen Server von Google (`stun.l.google.com`) nach seiner eigenen öffentlichen Adresse, was beim Aufbau der Verbindung hilft.'
+receives.en = 'The IP address. No pictures.'
+receives.de = 'Die IP-Adresse. Keine Bilder.'
+policy = "https://policies.google.com/privacy"
+
+[[quiet]]
+hosts = ["ai.google.dev", "jonasheinle.de", "kataglyphisinferenceengine.jonasheinle.de", "developer.android.com", "developer.mozilla.org", "docs.microsoft.com", "fzyzcjy.github.io", "gitlab.freedesktop.org", "sh.rustup.rs", "www.rust-lang.org"]
+why = "links that open only on a click, and sources and advice in the code and the build"
+
+[[quiet]]
+hosts = ["stun1.l.google.com"]
+why = "a default of the bundled gstwebrtc-api; the app always passes its own list, which is empty"

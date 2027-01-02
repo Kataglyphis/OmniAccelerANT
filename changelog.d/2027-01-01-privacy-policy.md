@@ -4,4 +4,4 @@
   `webrtc_settings.json` now names no STUN server, as the hosted app's never did. To view a camera across networks, name
   one yourself ([how](../docs/source/observant.md#the-live-page)).
 - [PRIVACY.md](../PRIVACY.md), in German [PRIVACY.de.md](../PRIVACY.de.md), says what OmniAccelerANT and ObservANT store
-  and send, and the winget manifests link it.
+  and send, and the winget manifests link it. Both pages are built from `privacy.toml`.

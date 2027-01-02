@@ -1,4 +1,6 @@
-# Privacy policy for OmniAccelerANT and ObservANT
+<!-- Built from privacy.toml. Change that file, then run ANTfrastructure's privacy_facts.py --write. -->
+
+# Privacy policy for OmniAccelerANT & ObservANT
 
 For the installed apps on Windows, Linux and Android. Last changed: 2 January 2027. [Deutsch](PRIVACY.de.md)
 
@@ -56,18 +58,34 @@ certificate. So use it only in a network you trust. The Windows installer opens 
 
 ## Connections to other companies
 
-| Who | When | What they receive |
-| --- | --- | --- |
-| GitHub | You download a model in the app. You open the app's About page, which looks for a new version (from version 2.4.0; you can switch that off there). ObservANT on Linux looks for updates every night. | Your IP address and what was requested |
-| Microsoft | On Windows, the apps use Microsoft's DirectML to run detection on the graphics card. Microsoft built a usage report into it. | Technical data about its use, such as the graphics card and errors. The apps give it no names. Microsoft's licence says this can be sent to Microsoft and that you can turn off much of it, but not all. The Windows settings for diagnostic data are under *Settings → Privacy & security → Diagnostics & feedback*. I do not receive it. |
-| Google | A browser plays ObservANT's live picture, in versions 2.3.0 to 2.7.0. The browser asks a Google server (`stun.l.google.com`) for its own public address, which helps to set up the connection. | The IP address. No pictures. |
+### GitHub
+
+- When: You download a model in the app. You open the app's About page, which looks for a new version (from version 2.4.0; you can switch that off there). ObservANT on Linux looks for updates every night.
+- It receives: Your IP address and what was requested
+- [Its privacy policy](https://docs.github.com/privacy)
+
+### Hugging Face
+
+- When: You press the microphone and download the speech model (from version 2.7.0, Linux only).
+- It receives: Your IP address and what was requested. Not your voice.
+- [Its privacy policy](https://huggingface.co/privacy)
+
+### Microsoft
+
+- When: On Windows, the apps use Microsoft's DirectML to run detection on the graphics card. Microsoft built a usage report into it.
+- It receives: Technical data about its use, such as the graphics card and errors. The apps give it no names. Microsoft's licence says this can be sent to Microsoft and that you can turn off much of it, but not all. The Windows settings for diagnostic data are under *Settings → Privacy & security → Diagnostics & feedback*. I do not receive it.
+- [Its privacy policy](https://aka.ms/privacy)
+
+### Google
+
+- When: A browser plays ObservANT's live picture, in versions 2.3.0 to 2.7.0. The browser asks a Google server (`stun.l.google.com`) for its own public address, which helps to set up the connection.
+- It receives: The IP address. No pictures.
+- [Its privacy policy](https://policies.google.com/privacy)
+
+Each company handles this data under its own privacy policy.
 
 To switch off the request to Google, write `"stunServers": []` in ObservANT's
 `web\assets\assets\settings\webrtc_settings.json`.
-
-GitHub, Microsoft and Google handle this data under their own privacy policies:
-[GitHub](https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement),
-[Microsoft](https://aka.ms/privacy), [Google](https://policies.google.com/privacy).
 
 ## Deleting your data
 
