@@ -53,6 +53,7 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 - The reasons say no more than the app knows: it checked the passages the model read, not the whole files.
 - A marked line stays in view in bold letters too.
 - With large text a short source has **Show more** too. Its end was cut off without a way to read it.
+- If the model says nothing at all, the page says that. With one short source it blamed the length of your question.
 
 ### 2026-12-31 — names, numbers and the last folder in *Files*
 
