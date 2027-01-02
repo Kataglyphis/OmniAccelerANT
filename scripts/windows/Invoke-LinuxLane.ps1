@@ -74,6 +74,8 @@ $given = [ordered]@{
 	'--install-packaging-deps' = $InstallPackagingDeps
 	'--strict-checks'          = $StrictChecks
 	'--emulator-smoke'         = $EmulatorSmoke
+	# CI runs the source checks in a job beside the build; here one container does both.
+	'--part'                   = if ($Lane -eq 'native') { 'all' } else { '' }
 	'--run-codeql'             = if ($RunCodeQL) { 'true' } else { '' }
 	'--run-docs'               = if ($Docs -and ($Arch -eq 'x64' -or $Lane -ne 'native')) { 'true' } else { '' }
 }
