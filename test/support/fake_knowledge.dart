@@ -247,6 +247,9 @@ class FakeKnowledge implements KnowledgeClient {
   Object? foldersFail;
   Object? notReadFilesFail;
 
+  /// How many pages are only pictures.
+  int scans = 0;
+
   /// Holds back the answer about what is there.
   Completer<void>? startedWaits;
 
@@ -442,6 +445,15 @@ class FakeKnowledge implements KnowledgeClient {
   Future<void> understand({bool again = false}) async {
     _call(again ? 'understand again' : 'understand');
     _start(KnowledgeJobKind.understand);
+  }
+
+  @override
+  Future<int> scansWaiting() async => scans;
+
+  @override
+  Future<void> readScans(String modelDir) async {
+    _call('scans $modelDir');
+    _start(KnowledgeJobKind.scans);
   }
 
   @override

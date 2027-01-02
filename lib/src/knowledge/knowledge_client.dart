@@ -40,6 +40,12 @@ abstract interface class KnowledgeClient {
 
   Future<void> understand({bool again = false});
 
+  /// How many pages are only pictures, and wait for [readScans].
+  Future<int> scansWaiting();
+
+  /// Reads them with the model in [modelDir].
+  Future<void> readScans(String modelDir);
+
   /// The running job from its present state to its end; without one only how the last one ended.
   Stream<KnowledgeJob> watch();
 
@@ -162,6 +168,13 @@ class BridgeKnowledgeClient implements KnowledgeClient {
   @override
   Future<void> understand({bool again = false}) =>
       knowledgeUnderstand(again: again);
+
+  @override
+  Future<int> scansWaiting() => knowledgeScansWaiting();
+
+  @override
+  Future<void> readScans(String modelDir) =>
+      knowledgeReadScans(modelDir: modelDir);
 
   @override
   Stream<KnowledgeJob> watch() => knowledgeWatch();

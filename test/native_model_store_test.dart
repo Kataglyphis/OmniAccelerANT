@@ -43,7 +43,7 @@ void main() {
     },
   );
 
-  test('its size is known for the model of the lock', () {
+  test('their sizes are known for the models of the lock', () {
     final File lock = File('third_party/OxidANT/resources/models/meaning.lock');
     if (!lock.existsSync()) {
       return markTestSkipped("OxidANT's pin has no meaning.lock yet");
@@ -51,7 +51,7 @@ void main() {
     expect(<String>[
       for (final String line in lock.readAsLinesSync())
         if (line.isNotEmpty && !line.startsWith('#')) line.split(' ').first,
-    ], meaningArchiveBytes.keys);
+    ], <String>[...meaningArchiveBytes.keys, ...scanArchiveBytes.keys]);
   });
 
   test('a second download waits for the first, and says so', () async {

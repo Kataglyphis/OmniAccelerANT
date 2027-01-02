@@ -61,7 +61,8 @@ const PlaygroundSettings modelHere = PlaygroundSettings(
 );
 
 /// The assistant with its Files mode open, over [index], with a microphone where there is a [speech], and with a model of
-/// the app's own for the search by meaning where there is a [meaning]; a [reader] is one from a page before.
+/// the app's own for the search by meaning and for scanned pages where there is a [meaning] and a [scans]; a [reader] is one
+/// from a page before.
 class FilesPage {
   FilesPage(
     this.tester,
@@ -69,13 +70,15 @@ class FilesPage {
     FakeTextStore? kept,
     this.speech,
     NativeModelStore? meaning,
+    NativeModelStore? scans,
     KnowledgeController? reader,
   }) : reader =
            reader ??
            KnowledgeController(
              client: index,
              memory: KnowledgeMemoryStore(kept ?? FakeTextStore()),
-             models: meaning,
+             meaningStore: meaning,
+             scanStore: scans,
              now: () => DateTime(2026, 12, 30, 12),
            );
 

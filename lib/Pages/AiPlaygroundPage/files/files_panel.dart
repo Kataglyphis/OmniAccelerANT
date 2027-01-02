@@ -14,13 +14,13 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/files_words.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/folder_list.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/job_card.dart';
 import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/meaning_section.dart';
+import 'package:omni_accelerant/Pages/AiPlaygroundPage/files/scans_section.dart';
 import 'package:omni_accelerant/l10n/app_localizations.dart';
 import 'package:omni_accelerant/l10n/shared_words.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_chat.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
-import 'package:omni_accelerant/src/knowledge/meaning_model.dart'
-    show MeaningStep;
+import 'package:omni_accelerant/src/knowledge/model_switch.dart' show ModelStep;
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart';
 
@@ -129,9 +129,12 @@ class _FilesPanelState extends State<FilesPanel> {
             if (JobCard.tells(_reader)) JobCard(reader: _reader),
             ConversationCard(child: ChatStart(child: _start(l10n))),
             // Without a folder the model still comes or takes room, and only here can somebody end that.
-            if (_reader.meaningStep == MeaningStep.fetching ||
-                _reader.ownModelHere)
+            if (_reader.meaningStep == ModelStep.fetching ||
+                _reader.meaningModel.isHere)
               MeaningSection(reader: _reader),
+            if (_reader.scanModel.step == ModelStep.fetching ||
+                _reader.scanModel.isHere)
+              ScansSection(reader: _reader),
           ] else ...<Widget>[
             for (final KnowledgeSource source in _reader.sources)
               if (_undecided(source))
@@ -145,6 +148,7 @@ class _FilesPanelState extends State<FilesPanel> {
             else if (LeftOutTile.tells(_reader))
               LeftOutTile(reader: _reader),
             if (_reader.canAsk) ..._conversation(l10n),
+            if (ScansSection.tells(_reader)) ScansSection(reader: _reader),
             if (_reader.meaningPossible) MeaningSection(reader: _reader),
             _folders(l10n),
           ],

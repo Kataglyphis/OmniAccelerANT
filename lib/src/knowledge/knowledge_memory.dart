@@ -6,7 +6,11 @@ import 'package:omni_accelerant/src/storage/text_store.dart';
 
 /// What the app keeps about the user's files between two starts; everything with a name in it stays in the index.
 class KnowledgeMemory {
-  const KnowledgeMemory({this.stopped = false, this.meaning});
+  const KnowledgeMemory({
+    this.stopped = false,
+    this.meaning,
+    this.scans = false,
+  });
 
   /// The person ended the reading, so no start of the app begins it again.
   final bool stopped;
@@ -15,8 +19,21 @@ class KnowledgeMemory {
   /// name of the account, and the model may be gone from it.
   final KnowledgeMeaningModel? meaning;
 
+  /// Whether a model reads the scanned pages.
+  final bool scans;
+
+  KnowledgeMemory withStopped(bool stopped) =>
+      KnowledgeMemory(stopped: stopped, meaning: meaning, scans: scans);
+
+  KnowledgeMemory withMeaning(KnowledgeMeaningModel? meaning) =>
+      KnowledgeMemory(stopped: stopped, meaning: meaning, scans: scans);
+
+  KnowledgeMemory withScans({required bool on}) =>
+      KnowledgeMemory(stopped: stopped, meaning: meaning, scans: on);
+
   String encode() => jsonEncode(<String, Object?>{
     'stopped': stopped,
+    if (scans) 'scans': true,
     if (meaning case final KnowledgeMeaningModel model) ...<String, Object?>{
       if (!model.isInside) 'meaningServer': model.baseUrl,
       'meaningModel': model.model,
@@ -26,6 +43,7 @@ class KnowledgeMemory {
   static KnowledgeMemory decode(String text) => switch (jsonDecode(text)) {
     final Map<String, Object?> json => KnowledgeMemory(
       stopped: json['stopped'] == true,
+      scans: json['scans'] == true,
       meaning: switch ((json['meaningServer'], json['meaningModel'])) {
         (final String? server, final String model) => KnowledgeMeaningModel(
           baseUrl: server ?? '',

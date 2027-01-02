@@ -18,6 +18,9 @@ Future<String> knowledgeDir() async =>
 /// Where the app's own model for the search by meaning is unpacked: on the disk of the index, which [freeBytes] knows.
 Future<String> meaningModelDir() async => '${await _own()}/models/meaning';
 
+/// The same for the model that reads scanned pages.
+Future<String> scanModelDir() async => '${await _own()}/models/scans';
+
 bool folderExists(String path) => Directory(path).existsSync();
 
 /// Whether anything stands at [path]. A computer in the network that sleeps lets this wait, but not the page.

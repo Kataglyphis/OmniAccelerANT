@@ -2902,7 +2902,7 @@ abstract class AppLocalizations {
   /// No description provided for @filesWhyScan.
   ///
   /// In en, this message translates to:
-  /// **'Scanned pages: they are pictures, and the app reads only text'**
+  /// **'Scanned pages, not read yet: they are only pictures'**
   String get filesWhyScan;
 
   /// No description provided for @filesWhySomePages.
@@ -3714,6 +3714,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Download again'**
   String get filesMeaningRenew;
+
+  /// No description provided for @filesScans.
+  ///
+  /// In en, this message translates to:
+  /// **'Also read scanned pages'**
+  String get filesScans;
+
+  /// No description provided for @filesScansWhat.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Scanned pages are only pictures.} =1{1 page in your folders is only a picture.} other{{count} pages in your folders are only pictures.}} A model can read the text on them. It runs on this computer.'**
+  String filesScansWhat(int count);
+
+  /// No description provided for @filesScansAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'The model for this is not complete on this computer. Download it again: {size}.'**
+  String filesScansAgain(String size);
+
+  /// No description provided for @filesScansTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the app reads the scanned pages. On a fast computer that takes {time}, on an older one several times as long. Meanwhile you can ask as before.'**
+  String filesScansTime(String time);
+
+  /// No description provided for @filesScansTimeLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Then the app reads the scanned pages. With thousands of them that takes hours. Meanwhile you can ask as before.'**
+  String get filesScansTimeLong;
+
+  /// No description provided for @filesScansFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'The model comes from Baidu under the Apache 2.0 licence.'**
+  String get filesScansFrom;
+
+  /// No description provided for @filesScansReading.
+  ///
+  /// In en, this message translates to:
+  /// **'The scanned pages are being read. The card above says how far that is. You can go on asking as before.'**
+  String get filesScansReading;
+
+  /// No description provided for @filesScansAfterReading.
+  ///
+  /// In en, this message translates to:
+  /// **'The scanned pages come as soon as your other files are read.'**
+  String get filesScansAfterReading;
+
+  /// No description provided for @filesScansHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 scanned page is still waiting.} other{{count} scanned pages are still waiting.}}'**
+  String filesScansHeld(int count);
+
+  /// No description provided for @filesScansReady.
+  ///
+  /// In en, this message translates to:
+  /// **'All scanned pages are read. The model can misread something: check important details in the file itself.'**
+  String get filesScansReady;
+
+  /// No description provided for @filesScansBroken.
+  ///
+  /// In en, this message translates to:
+  /// **'The model that reads scanned pages does not run. Try again, or download it again.'**
+  String get filesScansBroken;
+
+  /// No description provided for @filesScansDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanned pages read: {done} of {total}'**
+  String filesScansDone(int done, int total);
+
+  /// No description provided for @filesScansRests.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused after {done} of {total} scanned pages'**
+  String filesScansRests(int done, int total);
 
   /// No description provided for @filesFailDialog.
   ///

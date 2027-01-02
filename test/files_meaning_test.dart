@@ -262,7 +262,7 @@ void main() {
     );
     await page.open();
     await page.tapText(_en.filesMeaningErase);
-    expect(page.reader.ownModelHere, isFalse);
+    expect(page.reader.meaningModel.isHere, isFalse);
     expect(_toggle, findsNothing);
   });
 

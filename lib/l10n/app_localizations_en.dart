@@ -1802,7 +1802,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesWhyScan =>
-      'Scanned pages: they are pictures, and the app reads only text';
+      'Scanned pages, not read yet: they are only pictures';
 
   @override
   String get filesWhySomePages =>
@@ -2559,6 +2559,100 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get filesMeaningRenew => 'Download again';
+
+  @override
+  String get filesScans => 'Also read scanned pages';
+
+  @override
+  String filesScansWhat(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pages in your folders are only pictures.',
+      one: '1 page in your folders is only a picture.',
+      zero: 'Scanned pages are only pictures.',
+    );
+    return '$_temp0 A model can read the text on them. It runs on this computer.';
+  }
+
+  @override
+  String filesScansAgain(String size) {
+    return 'The model for this is not complete on this computer. Download it again: $size.';
+  }
+
+  @override
+  String filesScansTime(String time) {
+    return 'Then the app reads the scanned pages. On a fast computer that takes $time, on an older one several times as long. Meanwhile you can ask as before.';
+  }
+
+  @override
+  String get filesScansTimeLong =>
+      'Then the app reads the scanned pages. With thousands of them that takes hours. Meanwhile you can ask as before.';
+
+  @override
+  String get filesScansFrom =>
+      'The model comes from Baidu under the Apache 2.0 licence.';
+
+  @override
+  String get filesScansReading =>
+      'The scanned pages are being read. The card above says how far that is. You can go on asking as before.';
+
+  @override
+  String get filesScansAfterReading =>
+      'The scanned pages come as soon as your other files are read.';
+
+  @override
+  String filesScansHeld(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString scanned pages are still waiting.',
+      one: '1 scanned page is still waiting.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesScansReady =>
+      'All scanned pages are read. The model can misread something: check important details in the file itself.';
+
+  @override
+  String get filesScansBroken =>
+      'The model that reads scanned pages does not run. Try again, or download it again.';
+
+  @override
+  String filesScansDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Scanned pages read: $doneString of $totalString';
+  }
+
+  @override
+  String filesScansRests(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Paused after $doneString of $totalString scanned pages';
+  }
 
   @override
   String get filesFailDialog =>

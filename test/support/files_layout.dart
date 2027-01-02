@@ -46,7 +46,8 @@ void checkLayout(
           }
           await tester.pumpWidget(const SizedBox());
           // One that runs on would keep the next page's waiting.
-          page.reader.models?.cancel();
+          page.reader.meaningModel.store?.cancel();
+          page.reader.scanModel.store?.cancel();
           await tester.pump();
         }
       }

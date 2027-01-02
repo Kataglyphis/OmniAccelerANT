@@ -120,6 +120,9 @@ class JobCard extends StatelessWidget {
       KnowledgeJobKind.understand when job.state == KnowledgeJobState.paused =>
         l10n.filesUnderstandingRests(done, total),
       KnowledgeJobKind.understand => l10n.filesUnderstanding(done, total),
+      KnowledgeJobKind.scans when job.state == KnowledgeJobState.paused =>
+        l10n.filesScansRests(done, total),
+      KnowledgeJobKind.scans => l10n.filesScansDone(done, total),
       KnowledgeJobKind.read when job.state == KnowledgeJobState.paused =>
         l10n.filesResting(done, total),
       KnowledgeJobKind.read => l10n.filesReading(done, total),
@@ -147,7 +150,8 @@ class JobCard extends StatelessWidget {
       runSpacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        if (job.job case KnowledgeJobKind.read || KnowledgeJobKind.understand)
+        if (job.job != KnowledgeJobKind.look &&
+            job.job != KnowledgeJobKind.tidy)
           OutlinedButton.icon(
             onPressed: () => reader.pause(paused: !rests),
             icon: Icon(rests ? Icons.play_arrow : Icons.pause),

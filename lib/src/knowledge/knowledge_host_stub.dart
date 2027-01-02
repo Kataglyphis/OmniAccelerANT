@@ -5,6 +5,8 @@ Future<String> knowledgeDir() => Future<String>.error(
 
 Future<String> meaningModelDir() => knowledgeDir();
 
+Future<String> scanModelDir() => knowledgeDir();
+
 bool folderExists(String path) => false;
 
 Future<bool> isThere(String path) async => false;

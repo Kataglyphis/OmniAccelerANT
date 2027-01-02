@@ -11,6 +11,7 @@ import 'package:omni_accelerant/Pages/AiPlaygroundPage/native_model_store.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_controller.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_memory.dart';
 import 'package:omni_accelerant/src/knowledge/meaning_model.dart';
+import 'package:omni_accelerant/src/knowledge/model_switch.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart' show TextFailureKind;
 import 'package:omni_accelerant/src/rust/api/text_models.dart';
@@ -66,7 +67,7 @@ void main() {
     final KnowledgeController it = KnowledgeController(
       client: index,
       memory: KnowledgeMemoryStore(kept),
-      models: models ?? meaningStore(),
+      meaningStore: models ?? meaningStore(),
       exitPatience: patience,
       now: () => DateTime(2026, 12, 30, 12),
     );
@@ -84,15 +85,15 @@ void main() {
     test('only offers the download, and changes nothing by itself', () async {
       final KnowledgeController it = await reader();
       expect(it.meaningPossible, isTrue);
-      expect(it.meaningStep, MeaningStep.off);
+      expect(it.meaningStep, ModelStep.off);
       await it.setMeaning(on: true);
-      expect(it.meaningStep, MeaningStep.offered);
-      expect(it.modelMissing, isFalse);
+      expect(it.meaningStep, ModelStep.offered);
+      expect(it.meaningModel.isMissing, isFalse);
       expect(core.log, isEmpty);
       expect(kept.saved, isNull);
       expect(index.calls, <String>['open'], reason: 'the questions go on');
       await it.setMeaning(on: false);
-      expect(it.meaningStep, MeaningStep.off);
+      expect(it.meaningStep, ModelStep.off);
       expect(index.calls, <String>['open'], reason: 'nothing has changed');
     });
 
@@ -116,7 +117,7 @@ void main() {
       core.installed[meaningEntry.file] = _dir;
       final KnowledgeController it = await reader();
       await it.setMeaning(on: true);
-      expect(it.meaningStep, MeaningStep.used);
+      expect(it.meaningStep, ModelStep.used);
       expect(core.log, isEmpty);
       expect(index.calls, <String>['open', _openOwn, 'understand']);
       expect(index.from.last, _dir);
@@ -127,9 +128,9 @@ void main() {
     test('leads to the preparing, and keeps no folder in mind', () async {
       final KnowledgeController it = await reader();
       await it.setMeaning(on: true);
-      final Future<void> fetched = it.fetchMeaning();
+      final Future<void> fetched = it.meaningModel.fetch();
       await _settle();
-      expect(it.meaningStep, MeaningStep.fetching);
+      expect(it.meaningStep, ModelStep.fetching);
       expect(remembered(), insideModel(meaningEntry));
       expect((jsonDecode(kept.saved!) as Map<String, Object?>).keys, <String>{
         'stopped',
@@ -138,7 +139,7 @@ void main() {
       expect(index.calls, <String>['open']);
       core.done(_dir);
       await fetched;
-      expect(it.meaningStep, MeaningStep.used);
+      expect(it.meaningStep, ModelStep.used);
       expect(index.calls.skip(1), <String>[_openOwn, 'understand']);
       expect(index.from.last, _dir);
     });
@@ -146,7 +147,7 @@ void main() {
     test('waits for the file that is being read, and then reads on', () async {
       index = _Index(waiting: 20);
       final KnowledgeController it = await reader();
-      final Future<void> fetched = it.fetchMeaning();
+      final Future<void> fetched = it.meaningModel.fetch();
       core.done(_dir);
       await _settle();
       expect(index.calls, <String>['open', 'read', 'stop']);
@@ -157,8 +158,8 @@ void main() {
 
     test('begins once, however often somebody presses', () async {
       final KnowledgeController it = await reader();
-      unawaited(it.fetchMeaning());
-      await it.fetchMeaning();
+      unawaited(it.meaningModel.fetch());
+      await it.meaningModel.fetch();
       expect(core.log, <String>['download ${meaningEntry.name}']);
       core.done(_dir);
       await _settle();
@@ -166,26 +167,26 @@ void main() {
 
     test('that was cancelled is offered again, and forgotten', () async {
       final KnowledgeController it = await reader();
-      final Future<void> fetched = it.fetchMeaning();
-      it.models!.cancel();
+      final Future<void> fetched = it.meaningModel.fetch();
+      it.meaningModel.store!.cancel();
       await fetched;
-      expect(it.meaningStep, MeaningStep.offered);
-      expect((it.modelMissing, remembered()), (false, null));
+      expect(it.meaningStep, ModelStep.offered);
+      expect((it.meaningModel.isMissing, remembered()), (false, null));
     });
 
     test('that failed stays wished for, and says how much is free', () async {
       final KnowledgeController it = await reader();
-      final Future<void> fetched = it.fetchMeaning();
+      final Future<void> fetched = it.meaningModel.fetch();
       index.free = 1000;
       core.fail(TextModelFailureKind.archive);
       await fetched;
-      expect(it.meaningStep, MeaningStep.offered);
-      expect(it.models!.failure?.kind, TextModelFailureKind.archive);
+      expect(it.meaningStep, ModelStep.offered);
+      expect(it.meaningModel.store!.failure?.kind, TextModelFailureKind.archive);
       expect(it.freeBytes, 1000);
       expect(remembered(), insideModel(meaningEntry));
       await it.setMeaning(on: false);
       await it.setMeaning(on: true);
-      expect(it.models!.failure, isNull, reason: 'that is long read');
+      expect(it.meaningModel.store!.failure, isNull, reason: 'that is long read');
     });
 
     test(
@@ -193,18 +194,14 @@ void main() {
       () async {
         final KnowledgeController it = await reader();
         await it.setMeaning(on: true);
-        unawaited(it.fetchMeaning());
+        unawaited(it.meaningModel.fetch());
         await _settle();
         final Future<Object?> off = it.setMeaning(on: false);
-        expect(
-          it.meaningStep,
-          MeaningStep.off,
-          reason: 'before the core ended',
-        );
+        expect(it.meaningStep, ModelStep.off, reason: 'before the core ended');
         await off;
         await _settle();
         expect(core.log.last, 'cancel');
-        expect((it.meaningStep, remembered()), (MeaningStep.off, null));
+        expect((it.meaningStep, remembered()), (ModelStep.off, null));
         expect(index.calls, <String>['open']);
       },
     );
@@ -215,13 +212,13 @@ void main() {
         core.lingers = true;
         final KnowledgeController it = await reader();
         await it.setMeaning(on: true);
-        unawaited(it.fetchMeaning());
+        unawaited(it.meaningModel.fetch());
         await _settle();
         await it.setMeaning(on: false);
         await it.setMeaning(on: true);
         core.done(_dir);
         await _settle();
-        expect(it.meaningStep, MeaningStep.used);
+        expect(it.meaningStep, ModelStep.used);
         expect(remembered(), insideModel(meaningEntry));
         expect(index.calls.skip(1), <String>[_openOwn, 'understand']);
       },
@@ -230,13 +227,13 @@ void main() {
     test('that was cancelled and comes all the same stays unused', () async {
       core.lingers = true;
       final KnowledgeController it = await reader();
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       core.progress(meaningBytes);
       await _settle();
-      it.cancelFetch();
+      it.meaningModel.cancel();
       core.done(_dir);
       await _settle();
-      expect((it.meaningStep, it.ownModelHere), (MeaningStep.off, true));
+      expect((it.meaningStep, it.meaningModel.isHere), (ModelStep.off, true));
       expect(remembered(), isNull);
       expect(index.calls, <String>['open']);
     });
@@ -245,29 +242,29 @@ void main() {
         'again', () async {
       core.lingers = true;
       final KnowledgeController it = await reader();
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
-      it.cancelFetch();
+      it.meaningModel.cancel();
       core.fail(TextModelFailureKind.cancelled);
       await _settle();
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
       core.done(_dir);
       await _settle();
-      expect(it.meaningStep, MeaningStep.used);
+      expect(it.meaningStep, ModelStep.used);
 
       core.installed.clear();
       index = _Index();
       kept = FakeTextStore();
       final KnowledgeController other = await reader();
-      unawaited(other.fetchMeaning());
+      unawaited(other.meaningModel.fetch());
       await _settle();
-      other.cancelFetch();
+      other.meaningModel.cancel();
       await other.setMeaning(on: false);
       await other.setMeaning(on: true);
       core.done(_dir);
       await _settle();
-      expect(other.meaningStep, MeaningStep.used);
+      expect(other.meaningStep, ModelStep.used);
     });
 
     test('does not begin into a full disk, and looks again', () async {
@@ -275,15 +272,15 @@ void main() {
       index.free = 500000000;
       final KnowledgeController it = await reader();
       await it.setMeaning(on: true);
-      expect(it.isTooFull, isTrue);
-      await it.fetchMeaning();
+      expect(it.meaningModel.isTooFull, isTrue);
+      await it.meaningModel.fetch();
       expect(core.log, isEmpty);
-      expect(it.meaningStep, MeaningStep.offered);
+      expect(it.meaningStep, ModelStep.offered);
       index.free = 5000000000;
-      unawaited(it.fetchMeaning());
-      await it.fetchMeaning();
+      unawaited(it.meaningModel.fetch());
+      await it.meaningModel.fetch();
       await _settle();
-      expect(it.isTooFull, isFalse);
+      expect(it.meaningModel.isTooFull, isFalse);
       expect(core.log, <String>['download ${meaningEntry.name}']);
       bool closed = false;
       unawaited(it.close().then((_) => closed = true));
@@ -298,11 +295,11 @@ void main() {
         final KnowledgeController it = await reader();
         await it.setMeaning(on: true);
         index.free = 5000000000;
-        final Future<void> pressed = it.fetchMeaning();
+        final Future<void> pressed = it.meaningModel.fetch();
         unawaited(it.setMeaning(on: false));
         await pressed;
         expect(core.log, isEmpty);
-        expect(it.meaningStep, MeaningStep.off);
+        expect(it.meaningStep, ModelStep.off);
       },
     );
 
@@ -313,13 +310,13 @@ void main() {
       await it.setMeaning(on: false);
       index.free = 5000000000;
       await it.setMeaning(on: true);
-      expect(it.isTooFull, isFalse);
+      expect(it.meaningModel.isTooFull, isFalse);
     });
 
     group('that ends while a folder is counted', () {
       Future<KnowledgeController> counting() async {
         final KnowledgeController it = await reader();
-        unawaited(it.fetchMeaning());
+        unawaited(it.meaningModel.fetch());
         await _settle();
         unawaited(it.add('/mnt/photos'));
         await _settle();
@@ -351,7 +348,7 @@ void main() {
 
     test('that ends while new files are looked for keeps the answer', () async {
       final KnowledgeController it = await reader();
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
       unawaited(it.lookAgain(1));
       await _settle();
@@ -367,12 +364,12 @@ void main() {
 
     test('that comes to its end in that moment is kept, unused', () async {
       final KnowledgeController it = await reader();
-      final Future<void> fetched = it.fetchMeaning();
+      final Future<void> fetched = it.meaningModel.fetch();
       core.done(_dir);
       await it.setMeaning(on: false);
       await fetched;
-      expect(it.meaningStep, MeaningStep.off);
-      expect(it.ownModelHere, isTrue);
+      expect(it.meaningStep, ModelStep.off);
+      expect(it.meaningModel.isHere, isTrue);
       expect(index.calls, <String>['open']);
     });
 
@@ -380,7 +377,7 @@ void main() {
       final KnowledgeController it = await reader(
         patience: const Duration(minutes: 1),
       );
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
       await it.close();
       expect(core.log.last, 'cancel');
@@ -388,8 +385,8 @@ void main() {
 
       index = _Index();
       final KnowledgeController next = await reader();
-      expect(next.meaningStep, MeaningStep.offered);
-      expect(next.modelMissing, isTrue);
+      expect(next.meaningStep, ModelStep.offered);
+      expect(next.meaningModel.isMissing, isTrue);
       expect(index.calls, <String>['open'], reason: 'the questions go on');
     });
 
@@ -398,7 +395,7 @@ void main() {
       final KnowledgeController it = await reader(
         patience: const Duration(minutes: 1),
       );
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
       bool closed = false;
       unawaited(it.close().then((_) => closed = true));
@@ -414,7 +411,7 @@ void main() {
       final KnowledgeController it = await reader(
         patience: const Duration(minutes: 1),
       );
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
       await it.close().timeout(const Duration(seconds: 5));
       expect(core.log.last, 'cancel');
@@ -426,7 +423,7 @@ void main() {
       final KnowledgeController it = await reader(
         patience: const Duration(minutes: 1),
       );
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       await _settle();
       bool closed = false;
       unawaited(it.close().then((_) => closed = true));
@@ -442,7 +439,7 @@ void main() {
       final KnowledgeController it = await reader(
         patience: const Duration(seconds: 12),
       );
-      unawaited(it.fetchMeaning());
+      unawaited(it.meaningModel.fetch());
       core.progress(meaningBytes);
       await _settle();
       bool closed = false;
@@ -484,7 +481,7 @@ void main() {
       expect(index.calls, <String>[_openOwn, 'open']);
       expect((it.failure, it.canAsk), (null, true));
       expect(it.meaningFailure?.kind, KnowledgeFailureKind.model);
-      expect((it.withoutModel, it.meaningStep), (true, MeaningStep.used));
+      expect((it.withoutModel, it.meaningStep), (true, ModelStep.used));
     });
 
     test('is tried again on request', () async {
@@ -507,7 +504,7 @@ void main() {
       core.done(_dir);
       await _settle();
       expect(index.calls.skip(2), <String>['open', _openOwn, 'understand']);
-      expect((it.meaningFailure, it.meaningStep), (null, MeaningStep.used));
+      expect((it.meaningFailure, it.meaningStep), (null, ModelStep.used));
     });
 
     test('is not blamed for an index that does not open at all', () async {
@@ -596,11 +593,11 @@ void main() {
       final Future<Object?> off = it.setMeaning(on: false);
       await _settle();
       expect(index.calls.last, 'stop');
-      expect(it.meaningStep, MeaningStep.off);
+      expect(it.meaningStep, ModelStep.off);
       await index.end(state: KnowledgeJobState.stopped);
       await off;
       expect(index.calls.last, 'open');
-      expect(it.ownModelHere, isTrue);
+      expect(it.meaningModel.isHere, isTrue);
     });
 
     test('lets the model be deleted, and says when it stays', () async {
@@ -610,12 +607,12 @@ void main() {
       final File inTheWay = File('${model.path}.old')..createSync();
       core.installed[meaningEntry.file] = model.path;
       final KnowledgeController it = await reader();
-      expect(await it.eraseModel(), isFalse);
-      expect((it.modelStays, it.ownModelHere), (true, true));
+      expect(await it.meaningModel.erase(), isFalse);
+      expect((it.meaningModel.stays, it.meaningModel.isHere), (true, true));
       // The core lets go of its files a moment after the index is closed.
       Timer(const Duration(milliseconds: 100), inTheWay.deleteSync);
-      expect(await it.eraseModel(), isTrue);
-      expect((it.modelStays, it.ownModelHere), (false, false));
+      expect(await it.meaningModel.erase(), isTrue);
+      expect((it.meaningModel.stays, it.meaningModel.isHere), (false, false));
       expect(own.listSync(), isEmpty);
     });
   });
@@ -627,11 +624,11 @@ void main() {
     final File inTheWay = File('${model.path}.old')..createSync();
     core.installed[meaningEntry.file] = model.path;
     final KnowledgeController it = await reader();
-    final Future<bool> erased = it.eraseModel();
+    final Future<bool> erased = it.meaningModel.erase();
     await it.setMeaning(on: true);
     inTheWay.deleteSync();
     expect(await erased, isFalse);
-    expect((it.ownModelHere, it.modelStays), (true, false));
+    expect((it.meaningModel.isHere, it.meaningModel.stays), (true, false));
     expect(model.existsSync(), isTrue);
   });
 
@@ -640,7 +637,7 @@ void main() {
 
     test('keeps it until the switch goes off and on', () async {
       final KnowledgeController it = await reader();
-      expect((it.meaningByOllama, it.meaningStep), (true, MeaningStep.used));
+      expect((it.meaningByOllama, it.meaningStep), (true, ModelStep.used));
       expect(index.calls, <String>['open bge-m3:latest', 'understand']);
       expect(core.log, isEmpty);
       final Future<Object?> off = it.setMeaning(on: false);
@@ -649,7 +646,7 @@ void main() {
       await off;
       await it.setMeaning(on: true);
       expect(it.meaningByOllama, isFalse);
-      expect(it.meaningStep, MeaningStep.offered);
+      expect(it.meaningStep, ModelStep.offered);
     });
 
     test('keeps it also in a build without a model', () async {
@@ -664,14 +661,18 @@ void main() {
     wished();
     core.meaning = const <TextModelEntry>[];
     final KnowledgeController it = await reader();
-    expect((it.meaningStep, it.meaningPossible), (MeaningStep.off, false));
+    expect((it.meaningStep, it.meaningPossible), (ModelStep.off, false));
     expect(index.calls, <String>['open']);
   });
 
-  test('how long and how much is guessed from what was measured', () {
+  test('how long and how much is guessed from what was measured', () async {
     expect(preparingSeconds(37000), 3700);
+    expect(scanSeconds(1000), 1300);
     // The archive, and 346 MB that come out of it.
-    expect(roomToUnpack(283093044), greaterThan(283093044 + 346387102));
+    expect(
+      (await reader()).meaningModel.roomNeeded,
+      greaterThan(meaningBytes + 346387102),
+    );
   });
 }
 

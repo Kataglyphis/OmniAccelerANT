@@ -15,6 +15,15 @@ const TextModelEntry meaningEntry = TextModelEntry(
 );
 const int meaningBytes = 283000000;
 
+/// The app's own model that reads scanned pages.
+const TextModelEntry scanEntry = TextModelEntry(
+  name: 'scans-onnx',
+  file: 'scans-onnx.tar.xz',
+  sha256: 'cc',
+  url: 'https://example.invalid/scans-onnx.tar.xz',
+);
+const int scanBytes = 73000000;
+
 /// A model that talks.
 const TextModelEntry talkingEntry = TextModelEntry(
   name: 'smollm2_135m_instruct-cpu',
@@ -48,6 +57,10 @@ class FakeModels extends Fake implements RustLibApi {
   List<TextModelEntry> crateApiKnowledgeKnowledgeMeaningCatalog() => meaning;
 
   @override
+  List<TextModelEntry> crateApiKnowledgeKnowledgeScanCatalog() =>
+      const <TextModelEntry>[scanEntry];
+
+  @override
   List<TextModelEntry> crateApiTextModelsTextModelCatalog() =>
       const <TextModelEntry>[talkingEntry];
 
@@ -73,11 +86,11 @@ class FakeModels extends Fake implements RustLibApi {
     if (_running != null && !lingers) fail(TextModelFailureKind.cancelled);
   }
 
-  void progress(int bytes) => _running!.add(
+  void progress(int bytes, {int of = meaningBytes}) => _running!.add(
     TextModelEvent(
       kind: TextModelEventKind.progress,
       bytes: BigInt.from(bytes),
-      total: BigInt.from(meaningBytes),
+      total: BigInt.from(of),
     ),
   );
 
@@ -119,6 +132,17 @@ NativeModelStore meaningStore() {
     root: () async => '/models/meaning',
     offers: knowledgeMeaningCatalog,
     archiveBytes: const <String, int>{'aa': meaningBytes},
+  );
+  addTearDown(store.dispose);
+  return store;
+}
+
+/// The same for the model that reads scanned pages.
+NativeModelStore scanStore() {
+  final NativeModelStore store = NativeModelStore(
+    root: () async => '/models/scans',
+    offers: knowledgeScanCatalog,
+    archiveBytes: const <String, int>{'cc': scanBytes},
   );
   addTearDown(store.dispose);
   return store;

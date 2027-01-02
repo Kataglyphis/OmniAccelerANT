@@ -1819,7 +1819,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesWhyScan =>
-      'Pages scannées : ce sont des images, et l\'application ne lit que du texte';
+      'Pages numérisées, pas encore lues : ce ne sont que des images';
 
   @override
   String get filesWhySomePages =>
@@ -2582,6 +2582,100 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get filesMeaningRenew => 'Télécharger de nouveau';
+
+  @override
+  String get filesScans => 'Lire aussi les pages numérisées';
+
+  @override
+  String filesScansWhat(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pages de vos dossiers ne sont que des images.',
+      one: '1 page de vos dossiers n\'est qu\'une image.',
+      zero: 'Les pages numérisées ne sont que des images.',
+    );
+    return '$_temp0 Un modèle peut en lire le texte. Cela tourne sur cet ordinateur.';
+  }
+
+  @override
+  String filesScansAgain(String size) {
+    return 'Le modèle nécessaire n\'est pas complet sur cet ordinateur. Téléchargez-le de nouveau : $size.';
+  }
+
+  @override
+  String filesScansTime(String time) {
+    return 'Ensuite, l\'application lit les pages numérisées. Sur un ordinateur rapide, cela prend $time, sur un plus ancien plusieurs fois plus. Pendant ce temps, vous pouvez poser vos questions comme avant.';
+  }
+
+  @override
+  String get filesScansTimeLong =>
+      'Ensuite, l\'application lit les pages numérisées. S\'il y en a des milliers, cela prend des heures. Pendant ce temps, vous pouvez poser vos questions comme avant.';
+
+  @override
+  String get filesScansFrom =>
+      'Le modèle vient de Baidu, sous licence Apache 2.0.';
+
+  @override
+  String get filesScansReading =>
+      'Les pages numérisées sont en cours de lecture. L\'avancement est indiqué plus haut. Vous pouvez continuer à poser vos questions comme avant.';
+
+  @override
+  String get filesScansAfterReading =>
+      'Les pages numérisées suivent dès que vos autres fichiers sont lus.';
+
+  @override
+  String filesScansHeld(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString pages numérisées attendent encore.',
+      one: '1 page numérisée attend encore.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesScansReady =>
+      'Toutes les pages numérisées sont lues. Le modèle peut mal lire un passage : vérifiez les détails importants dans le fichier lui-même.';
+
+  @override
+  String get filesScansBroken =>
+      'Le modèle qui lit les pages numérisées ne fonctionne pas. Réessayez ou téléchargez-le de nouveau.';
+
+  @override
+  String filesScansDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Pages numérisées lues : $doneString sur $totalString';
+  }
+
+  @override
+  String filesScansRests(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'En pause après $doneString pages numérisées sur $totalString';
+  }
 
   @override
   String get filesFailDialog =>

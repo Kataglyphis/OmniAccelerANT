@@ -18,6 +18,18 @@ NativeModelStore meaningModelStore() => NativeModelStore(
   archiveBytes: meaningArchiveBytes,
 );
 
+/// The same for the scanned pages; their model stands in the same lock.
+const Map<String, int> scanArchiveBytes = <String, int>{
+  '8dd5f3798b8843c60690a8ff9ef9e022ec85136fda9b8014de1f7636ad5db440': 73276116,
+};
+
+/// The app's own model that reads scanned pages.
+NativeModelStore scanModelStore() => NativeModelStore(
+  root: host.scanModelDir,
+  offers: knowledgeScanCatalog,
+  archiveBytes: scanArchiveBytes,
+);
+
 /// How the app names its own [entry] to the core; without a [dir] it is chosen, but not on this computer.
 KnowledgeMeaningModel insideModel(TextModelEntry entry, [String? dir]) =>
     KnowledgeMeaningModel(baseUrl: '', model: entry.name, modelDir: dir);
@@ -27,21 +39,10 @@ extension InsideModel on KnowledgeMeaningModel {
   bool get isInside => baseUrl.isEmpty;
 }
 
-/// How far the one switch of the search by meaning is.
-enum MeaningStep {
-  off,
-
-  /// The person wants it, and the app's own model is not on this computer.
-  offered,
-  fetching,
-
-  /// The index is prepared with a model, or done.
-  used,
-}
+/// About how many seconds a fast computer takes to read [pages] that are only pictures: 1.3 each on a Ryzen 9 9950X
+/// (2027-01-02). A graphics card takes a fifth of that.
+int scanSeconds(int pages) => (pages * 1.3).round();
 
 /// About how many seconds a fast computer takes to prepare [passages]. Four threads, the most that the core takes, did 10
 /// of them a second on a Ryzen 9 9950X (2027-01-01), and few computers are faster.
 int preparingSeconds(int passages) => (passages / 10).round();
-
-/// The room that the download of [bytes] takes until it is unpacked: the archive, and its content of 1.23 times that.
-int roomToUnpack(int bytes) => (bytes * 2.3).round();

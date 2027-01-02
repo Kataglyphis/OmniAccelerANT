@@ -1813,7 +1813,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filesWhyScan =>
-      'Eingescannte Seiten: Das sind Bilder, und die App liest nur Text';
+      'Eingescannte Seiten, noch nicht gelesen: Das sind nur Bilder';
 
   @override
   String get filesWhySomePages =>
@@ -2572,6 +2572,100 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filesMeaningRenew => 'Neu herunterladen';
+
+  @override
+  String get filesScans => 'Auch eingescannte Seiten lesen';
+
+  @override
+  String filesScansWhat(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString Seiten in deinen Ordnern sind nur Bilder.',
+      one: '1 Seite in deinen Ordnern ist nur ein Bild.',
+      zero: 'Eingescannte Seiten sind nur Bilder.',
+    );
+    return '$_temp0 Ein Modell kann den Text darauf lesen. Das läuft auf diesem Computer.';
+  }
+
+  @override
+  String filesScansAgain(String size) {
+    return 'Das Modell dafür ist nicht vollständig auf diesem Computer. Lade es noch einmal herunter: $size.';
+  }
+
+  @override
+  String filesScansTime(String time) {
+    return 'Danach liest die App die eingescannten Seiten. Auf einem schnellen Computer dauert das $time, auf einem älteren mehrmals so lange. Du kannst dabei wie gewohnt fragen.';
+  }
+
+  @override
+  String get filesScansTimeLong =>
+      'Danach liest die App die eingescannten Seiten. Bei Tausenden Seiten dauert das Stunden. Du kannst dabei wie gewohnt fragen.';
+
+  @override
+  String get filesScansFrom =>
+      'Das Modell stammt von Baidu und hat die Lizenz Apache 2.0.';
+
+  @override
+  String get filesScansReading =>
+      'Die eingescannten Seiten werden gelesen. Wie weit das ist, steht oben. Du kannst weiter wie gewohnt fragen.';
+
+  @override
+  String get filesScansAfterReading =>
+      'Die eingescannten Seiten kommen dran, sobald deine anderen Dateien gelesen sind.';
+
+  @override
+  String filesScansHeld(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString eingescannte Seiten warten noch.',
+      one: '1 eingescannte Seite wartet noch.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get filesScansReady =>
+      'Alle eingescannten Seiten sind gelesen. Dabei kann sich das Modell verlesen: Prüfe wichtige Angaben in der Datei selbst.';
+
+  @override
+  String get filesScansBroken =>
+      'Das Modell, das eingescannte Seiten liest, läuft nicht. Versuch es noch einmal oder lade es neu herunter.';
+
+  @override
+  String filesScansDone(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Eingescannte Seiten gelesen: $doneString von $totalString';
+  }
+
+  @override
+  String filesScansRests(int done, int total) {
+    final intl.NumberFormat doneNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String doneString = doneNumberFormat.format(done);
+    final intl.NumberFormat totalNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String totalString = totalNumberFormat.format(total);
+
+    return 'Pause nach $doneString von $totalString eingescannten Seiten';
+  }
 
   @override
   String get filesFailDialog =>

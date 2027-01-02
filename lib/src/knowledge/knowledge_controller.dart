@@ -7,9 +7,9 @@ import 'package:omni_accelerant/src/knowledge/knowledge_client.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_figures.dart';
 import 'package:omni_accelerant/src/knowledge/knowledge_memory.dart';
 import 'package:omni_accelerant/src/knowledge/meaning_model.dart';
+import 'package:omni_accelerant/src/knowledge/model_switch.dart';
 import 'package:omni_accelerant/src/rust/api/knowledge.dart';
 import 'package:omni_accelerant/src/rust/api/text.dart' show TextFailureKind;
-import 'package:omni_accelerant/src/rust/api/text_models.dart';
 import 'package:omni_accelerant/src/storage/text_store.dart';
 
 /// A source to count; [acceptMissing] believes that what is not found any more is really gone.
@@ -23,30 +23,50 @@ const KnowledgeFailure _internal = KnowledgeFailure(
 );
 
 /// Reads the user's folders in the background, one job after the other, whichever page is open.
-class KnowledgeController extends ChangeNotifier {
+class KnowledgeController extends ChangeNotifier implements ModelSwitchOwner {
   KnowledgeController({
     required this.client,
     required this.memory,
-    this.models,
+    NativeModelStore? meaningStore,
+    NativeModelStore? scanStore,
     this.exitPatience = const Duration(seconds: 12),
     this.tryAgainAfter = const Duration(minutes: 3),
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now {
-    models?.addListener(_tell);
+    meaningStore?.addListener(tell);
+    scanStore?.addListener(tell);
+    meaningModel = ModelSwitch(
+      this,
+      meaningStore,
+      wished: () => _kept.meaning?.isInside ?? false,
+      keep: ({required bool on}) => _keep(
+        _kept.withMeaning(on ? insideModel(meaningModel.entry!) : null),
+      ),
+      use: _reopen,
+    );
+    scanModel = ModelSwitch(
+      this,
+      scanStore,
+      wished: () => _kept.scans,
+      keep: ({required bool on}) => _keep(_kept.withScans(on: on)),
+      use: _readScansNow,
+    );
   }
 
   /// The app's one reader, so a job outlives the page that began it.
   static final KnowledgeController instance = KnowledgeController(
     client: BridgeKnowledgeClient(),
     memory: KnowledgeMemoryStore(appTextStore('own_files')),
-    models: meaningModelStore(),
+    meaningStore: meaningModelStore(),
+    scanStore: scanModelStore(),
   );
 
   final KnowledgeClient client;
   final KnowledgeMemoryStore memory;
 
-  /// The app's own model for the search by meaning. It stands here and not on the page, so a download outlives the page.
-  final NativeModelStore? models;
+  /// The app's own model for the search by meaning, and the one that reads scanned pages.
+  late final ModelSwitch meaningModel;
+  late final ModelSwitch scanModel;
 
   /// How long an exit waits for the files that are open; one that hangs must not keep the app from closing.
   final Duration exitPatience;
@@ -104,7 +124,7 @@ class KnowledgeController extends ChangeNotifier {
   void forgetUnchanged() {
     if (_unchanged == null) return;
     _unchanged = null;
-    _tell();
+    tell();
   }
 
   /// Why the last thing the person wanted, or the reading itself, did not work.
@@ -117,55 +137,31 @@ class KnowledgeController extends ChangeNotifier {
 
   KnowledgeMeaning? get meaning => _meaning;
   KnowledgeMeaning? _meaning;
-  bool get meaningOn => meaningStep != MeaningStep.off;
-
-  /// The app's own model for the search by meaning; null where this build runs none.
-  TextModelEntry? get ownModel => models?.catalog.firstOrNull;
-
-  /// Its folder; null while it is not on this computer, or not whole.
-  String? get _ownDir => models?.installed[ownModel?.file];
-  bool get ownModelHere => _ownDir != null;
+  bool get meaningOn => meaningStep != ModelStep.off;
 
   /// Whether the switch can do anything on this computer.
   bool get meaningPossible =>
-      ownModel != null || _offer != null || _kept.meaning != null;
+      meaningModel.entry != null || _offer != null || _kept.meaning != null;
 
   /// Whether Ollama does the search by meaning. Who has it so keeps it until the switch goes off.
   bool get meaningByOllama => !(_kept.meaning?.isInside ?? true);
 
-  MeaningStep get meaningStep => switch (_kept.meaning) {
-    _ when meaningByOllama => MeaningStep.used,
-    // Off at once, also while the core still ends the download.
-    null when !_asksForModel => MeaningStep.off,
-    _ when models?.downloading != null => MeaningStep.fetching,
-    null => MeaningStep.offered,
-    _ => ownModelHere ? MeaningStep.used : MeaningStep.offered,
-  };
+  ModelStep get meaningStep =>
+      meaningByOllama ? ModelStep.used : meaningModel.step;
 
-  /// The switch is on, and the person has not decided about the download yet.
-  bool _asksForModel = false;
+  /// How many pages are only pictures and wait for the model that reads them.
+  int get scansWaiting => _scansWaiting;
+  int _scansWaiting = 0;
 
-  /// The person ended the download, and has not touched the switch since.
-  bool _unwanted = false;
-
-  /// The room that the download takes until the model is unpacked.
-  int get roomNeeded => roomToUnpack(models!.bytesOf(ownModel!) ?? 0);
-
-  /// Whether the disk has less than that, as far as anybody knows.
-  bool get isTooFull => (_freeBytes ?? roomNeeded) < roomNeeded;
-
-  /// Whether the model was wanted before and is not here: the app ended during the download, or a file of it is gone.
-  bool get modelMissing =>
-      meaningStep == MeaningStep.offered && _kept.meaning != null;
-
-  /// Whether the last wish to delete the model failed, because something still holds it.
-  bool get modelStays => _modelStays;
-  bool _modelStays = false;
+  /// Why the scanned pages cannot be read; the other files still can.
+  KnowledgeFailure? get scanFailure => _scanFailure;
+  KnowledgeFailure? _scanFailure;
 
   /// The model of Ollama for the search by meaning; only asked for where the app has none of its own.
   KnowledgeMeaningModel? get offer => _offer;
   KnowledgeMeaningModel? _offer;
 
+  @override
   int? get freeBytes => _freeBytes;
   int? _freeBytes;
 
@@ -217,6 +213,7 @@ class KnowledgeController extends ChangeNotifier {
   /// What is still to do: the looks first, for a person waits for their count.
   final List<_Look> _looks = <_Look>[];
   bool _read = false;
+  bool _readScans = false;
   bool _understand = false;
 
   /// The look that runs, for one that has to be done again.
@@ -238,11 +235,11 @@ class KnowledgeController extends ChangeNotifier {
       if (!await client.started()) return;
       await _open();
       if (!stopped) _looks.addAll(_sources.where(_isDue).map(_lookAt));
-      _read = _understand = true;
+      _read = _readScans = _understand = true;
       await _next();
     });
     _known = true;
-    _tell();
+    tell();
   }
 
   bool _isDue(KnowledgeSource source) {
@@ -259,26 +256,33 @@ class KnowledgeController extends ChangeNotifier {
   Future<void> show() async {
     await resume();
     if (_opened) await _guard(_refresh, keeps: true);
-    await models?.load();
-    if (ownModel == null) _offer = await client.meaningOffer();
-    _tell();
+    await _loadModels();
+    if (meaningModel.entry == null) _offer = await client.meaningOffer();
+    tell();
   }
 
   Future<void> _open() async {
     if (_opened || _held) return;
     _kept = await memory.load();
-    await models?.load();
-    if (ownModel == null && !meaningByOllama) {
+    await _loadModels();
+    if (meaningModel.entry == null && !meaningByOllama) {
       // Another build of the app ran the model that was chosen; this one runs none.
-      _kept = KnowledgeMemory(stopped: stopped);
+      _kept = _kept.withMeaning(null);
     }
     await _openIndex();
+  }
+
+  Future<void> _loadModels() async {
+    await meaningModel.store?.load();
+    await scanModel.store?.load();
   }
 
   /// The model for meaning that the person wants, as far as it is on this computer.
   KnowledgeMeaningModel? get _chosen => switch (_kept.meaning) {
     KnowledgeMeaningModel(isInside: true) =>
-      ownModelHere ? insideModel(ownModel!, _ownDir) : null,
+      meaningModel.isHere
+          ? insideModel(meaningModel.entry!, meaningModel.dir)
+          : null,
     final KnowledgeMeaningModel? chosen => chosen,
   };
 
@@ -305,11 +309,23 @@ class KnowledgeController extends ChangeNotifier {
   Future<void> _refresh() async {
     _sources = await client.sources();
     _meaning = await client.meaning();
+    _scansWaiting = await client.scansWaiting();
     _freeBytes = await client.freeBytes();
-    _tell();
+    tell();
   }
 
-  void _tell() {
+  @override
+  Future<void> measure() async => _freeBytes = await client.freeBytes();
+
+  @override
+  bool get isClosed => _closed;
+
+  @override
+  Future<void> guarded(Future<void> Function() action) =>
+      _guard(action, keeps: true);
+
+  @override
+  void tell() {
     if (!_closed) notifyListeners();
   }
 
@@ -331,14 +347,14 @@ class KnowledgeController extends ChangeNotifier {
       refusal = _internal;
     }
     if (!quiet && refusal != null) _failure = refusal;
-    _tell();
+    tell();
     return refusal;
   }
 
   /// Adds the folder [root] and counts what is in it. A refusal stays in [adding], for the field to show.
   Future<KnowledgeFailure?> add(String root) async {
     _adding = (root: root, refusal: null);
-    _tell();
+    tell();
     final KnowledgeFailure? refusal = await _guard(quiet: true, () async {
       await _open();
       final int id = await _addSource(root);
@@ -346,7 +362,7 @@ class KnowledgeController extends ChangeNotifier {
       await _look((id: id, acceptMissing: false));
     });
     _adding = refusal == null ? null : (root: root, refusal: refusal);
-    _tell();
+    tell();
     return refusal;
   }
 
@@ -428,7 +444,7 @@ class KnowledgeController extends ChangeNotifier {
     } else {
       client.stop();
       _dropTry();
-      await _keep(KnowledgeMemory(stopped: true, meaning: _kept.meaning));
+      await _keep(_kept.withStopped(true));
     }
   }
 
@@ -443,8 +459,9 @@ class KnowledgeController extends ChangeNotifier {
     _paused = false;
     _dropTry();
     if (!_withoutModel) _meaningFailure = null;
-    _read = _understand = true;
-    await _keep(KnowledgeMemory(meaning: _kept.meaning));
+    _scanFailure = null;
+    _read = _readScans = _understand = true;
+    await _keep(_kept.withStopped(false));
     await _next();
   }
 
@@ -478,132 +495,56 @@ class KnowledgeController extends ChangeNotifier {
 
   Future<void> _keep(KnowledgeMemory memory) {
     _kept = memory;
-    _tell();
+    tell();
     return this.memory.save(memory);
   }
 
-  /// The one switch. On takes the app's own model wherever this build runs it, and Ollama's only where it does not; one
-  /// that is not here yet is only offered. Off ends a download and the preparing at once, and keeps what is done.
+  /// The switch of the search by meaning. On takes the app's own model wherever this build runs it, and Ollama's only where
+  /// it does not. Off ends a download and the preparing at once, and keeps what is done.
   Future<KnowledgeFailure?> setMeaning({required bool on}) => _guard(() async {
-    _modelStays = _unwanted = false;
-    final TextModelEntry? own = ownModel;
-    if (on && own != null && !ownModelHere) {
-      _asksForModel = true;
-      _tell();
-      // The person may have made room since the last look.
-      _freeBytes = await client.freeBytes();
-      return;
+    if (meaningModel.entry != null) {
+      if (await meaningModel.turn(on: on)) await _reopen();
+    } else if (!on || _offer != null) {
+      await _keep(_kept.withMeaning(on ? _offer : null));
+      await _reopen();
     }
-    if (on && own == null && _offer == null) return;
-    _asksForModel = false;
-    final Future<void> kept = _keep(
-      KnowledgeMemory(
-        stopped: stopped,
-        meaning: !on
-            ? null
-            : own == null
-            ? _offer
-            : insideModel(own),
-      ),
-    );
-    if (!on) {
-      models
-        ?..forget()
-        ..cancel();
-    }
-    await kept;
-    await _reopen();
   });
 
-  /// Downloads the app's own model and uses it once it is here, whichever page is open then. The wish is kept, so an end
-  /// of the app in between is told at the next start.
-  Future<void> fetchMeaning() async {
-    final TextModelEntry? own = ownModel;
-    if (own == null || models!.downloading != null) return;
-    _asksForModel = true;
-    if (isTooFull && !await _hasRoomNow()) return;
-    _unwanted = false;
-    final Future<String?> coming = models!.download(own);
-    _coming = coming;
-    await _keep(KnowledgeMemory(stopped: stopped, meaning: insideModel(own)));
-    final String? dir = await coming;
-    // Whoever turned the switch off meanwhile, or closed the app, wants nothing more of it.
-    if (_closed || !meaningOn) return;
-    await _guard(keeps: true, () => _came(own, dir));
-  }
+  /// The switch of the scanned pages. Off keeps the pages that are read.
+  Future<KnowledgeFailure?> setScans({required bool on}) => _guard(() async {
+    if (!await scanModel.turn(on: on)) return;
+    if (on) return _readScansNow();
+    _scanFailure = null;
+    if (running?.job == KnowledgeJobKind.scans) _yield();
+  });
 
-  Future<String?>? _coming;
-
-  /// A download into a full disk would take minutes, fill it up and fail. False also for whoever changed the mind or
-  /// pressed twice.
-  Future<bool> _hasRoomNow() async {
-    await _guard(
-      keeps: true,
-      () async => _freeBytes = await client.freeBytes(),
-    );
-    return !isTooFull && meaningOn && models!.downloading == null;
-  }
-
-  /// What the end of a download leads to; [dir] is null without a model.
-  Future<void> _came(TextModelEntry own, String? dir) async {
-    if (dir != null) {
-      _asksForModel = false;
-      // The switch may have gone off and on while the core ended the download. It is on, so the model is used.
-      final KnowledgeMeaningModel? wish = _unwanted ? null : insideModel(own);
-      if (wish != _kept.meaning) {
-        await _keep(KnowledgeMemory(stopped: stopped, meaning: wish));
-      }
-      return _reopen();
-    }
-    if (models!.failure?.kind == TextModelFailureKind.cancelled) {
-      _asksForModel = true;
-      await _keep(KnowledgeMemory(stopped: stopped));
-    }
-    _freeBytes = await client.freeBytes();
-  }
-
-  /// Ends the download. A model that is only being unpacked comes all the same; it stays then, and nothing uses it.
-  void cancelFetch() {
-    _unwanted = true;
-    models!.cancel();
+  Future<void> _readScansNow() {
+    _scanFailure = null;
+    _readScans = true;
+    return _next();
   }
 
   /// What the search for an answer met. A model that is damaged shows only there once all files are prepared, and one
   /// that had too little memory works again with a later question.
   void searched(KnowledgeFailure? wordsOnly) {
-    if (meaningByOllama || meaningStep != MeaningStep.used) return;
+    if (meaningByOllama || meaningStep != ModelStep.used) return;
     final bool isLost = wordsOnly?.text == TextFailureKind.modelLoadFailed;
     final bool isBack =
         wordsOnly == null && _meaning?.state == KnowledgeMeaningState.ready;
     if (!isLost && !isBack) return;
     _meaningFailure = wordsOnly;
-    _tell();
-  }
-
-  /// Deletes the downloaded model; the search by meaning is off by then. True once it is gone.
-  Future<bool> eraseModel() async {
-    final TextModelEntry own = ownModel!;
-    _modelStays = false;
-    // The core closes an index a moment after it is left, and Windows deletes no file that is still open.
-    for (int tries = 0; ; tries++) {
-      // Whoever turned the switch on meanwhile wants it.
-      if (meaningOn) return false;
-      if (models!.remove(own)) break;
-      if (tries == 10) {
-        _modelStays = true;
-        _tell();
-        return false;
-      }
-      await Future<void>.delayed(const Duration(milliseconds: 300));
-    }
-    await _guard(_refresh, keeps: true);
-    return true;
+    tell();
   }
 
   /// For a model that is here and does not run: the same download once more. Done as soon as that runs.
   Future<void> renewMeaning() async {
     await setMeaning(on: false);
-    if (await eraseModel()) unawaited(fetchMeaning());
+    if (await meaningModel.erase()) unawaited(meaningModel.fetch());
+  }
+
+  Future<void> renewScans() async {
+    await setScans(on: false);
+    if (await scanModel.erase()) unawaited(scanModel.fetch());
   }
 
   /// Opens the index anew with what is chosen now, once the running job made room; without a change nothing has to.
@@ -636,7 +577,10 @@ class KnowledgeController extends ChangeNotifier {
   Future<void> close() async {
     _closed = true;
     _dropTry();
-    final Future<void>? cut = _cut();
+    final List<Future<void>> cut = <Future<void>>[
+      ?meaningModel.cut(),
+      ?scanModel.cut(),
+    ];
     if (_opened) {
       client
         ..askStop()
@@ -646,28 +590,22 @@ class KnowledgeController extends ChangeNotifier {
       await Future.wait<void>(<Future<void>>[
         // Erasing what was taken out is a job too, and nobody here started that one.
         if (_opened) _idle?.future ?? client.watch().drain<void>(),
-        ?cut,
+        ...cut,
       ]).timeout(exitPatience);
     } on Object {
       // A file that hangs, or a job that failed: the app ends all the same.
     }
   }
 
-  /// A download that is cut deletes what it had, which takes a moment; one over a dead connection holds no window open.
-  /// One that is all here is unpacked first, or the next start would fetch it again.
-  Future<void>? _cut() {
-    if (models?.unpacks ?? false) return _coming;
-    models?.cancel();
-    return _coming?.timeout(const Duration(seconds: 1), onTimeout: () => null);
-  }
-
-  /// Nobody waits for the erasing, which takes minutes, or for the preparing, which takes hours. The core goes on with
-  /// the first one by itself, and the second one comes again after the rest.
+  /// Nobody waits for the erasing, which takes minutes, or for the scanned pages and the preparing, which take hours. The
+  /// core goes on with the first one by itself, and the others come again after the rest.
   void _makeRoom() {
     switch (running?.job) {
       case KnowledgeJobKind.tidy when _pick() != null:
         client.stop();
-      case KnowledgeJobKind.understand when _looks.isNotEmpty || _readNext:
+      case KnowledgeJobKind.understand || KnowledgeJobKind.scans
+          when _looks.isNotEmpty || _readNext:
+      case KnowledgeJobKind.understand when _scansNext:
         _yield();
       case _:
     }
@@ -706,6 +644,7 @@ class KnowledgeController extends ChangeNotifier {
     }
     if (stopped) return null;
     if (_readNext) return client.read;
+    if (_scansNext) return () => client.readScans(scanModel.dir!);
     if (_understand && _waitsForMeaning) {
       return () => client.understand(
         again: _meaning!.state == KnowledgeMeaningState.otherModel,
@@ -715,6 +654,9 @@ class KnowledgeController extends ChangeNotifier {
   }
 
   bool get _readNext => _read && _sources.toRead > 0;
+
+  bool get _scansNext =>
+      _readScans && _scansWaiting > 0 && scanModel.step == ModelStep.used;
 
   bool get _waitsForMeaning => switch (_meaning?.state) {
     KnowledgeMeaningState.making || KnowledgeMeaningState.otherModel => true,
@@ -728,6 +670,8 @@ class KnowledgeController extends ChangeNotifier {
     } else if (_readNext) {
       _read = _readDone = false;
       _leftAlone = 0;
+    } else if (_scansNext) {
+      _readScans = false;
     } else {
       _understand = false;
     }
@@ -746,14 +690,14 @@ class KnowledgeController extends ChangeNotifier {
         missed = job.missing;
         _job = job;
         _makeRoom();
-        _tell();
+        tell();
       },
       onError: (Object _) {},
       onDone: () => unawaited(_ended()),
     );
     // A paused reading that made room for a count goes on paused.
     if (_paused) client.pause(paused: true);
-    _tell();
+    tell();
   }
 
   /// The reading found the folder of [id] again, so a count that missed it gets its turn after all.
@@ -809,8 +753,12 @@ class KnowledgeController extends ChangeNotifier {
         _readDone = job.state == KnowledgeJobState.done;
         _leftAlone = _readDone ? job.leftWaiting : 0;
         // The passages of what was read wait for their meaning now.
-        _understand = true;
+        _readScans = _understand = true;
         _failure = refusal ?? _failure;
+      case KnowledgeJobKind.scans:
+        _readScans |= _yielding;
+        _understand = true;
+        _scanFailure = refusal;
       case KnowledgeJobKind.understand:
         _understand |= _yielding;
         _meaningFailure = refusal;
@@ -829,7 +777,7 @@ class KnowledgeController extends ChangeNotifier {
     if (job.state == KnowledgeJobState.done) {
       _unseen.remove(id);
       if (id != null) _shut[id] = job.unreadableFolders;
-      _read = _understand = true;
+      _read = _readScans = _understand = true;
       return;
     }
     switch (refusal?.kind) {

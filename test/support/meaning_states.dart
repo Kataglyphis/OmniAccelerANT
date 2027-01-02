@@ -75,7 +75,7 @@ void _endOther() {
 
 Future<void> _fetch(FilesPage page) async {
   await page.reader.setMeaning(on: true);
-  page.reader.fetchMeaning().ignore();
+  page.reader.meaningModel.fetch().ignore();
   await page.settle();
 }
 
@@ -125,7 +125,7 @@ final Map<String, MeaningState> meaningStates = <String, MeaningState>{
     happens: (FilesPage page, FakeModels core) async {
       core.lingers = true;
       await _fetch(page);
-      page.reader.cancelFetch();
+      page.reader.meaningModel.cancel();
     },
   ),
   'meaning not downloaded': (

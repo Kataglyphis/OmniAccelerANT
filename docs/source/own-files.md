@@ -26,7 +26,8 @@ it and answers questions from them. Everything stays on this computer. Android a
   shows the text around them. A source without a mark has no line that is sure.
 - If the app is not certain, it takes the answer back, says so and shows up to three files that fit best. It notices only the
   smaller part of all wrong answers, so compare what matters with the marked line.
-- Photos, sound, videos and scanned pages are found by their names only.
+- Photos, sound and videos are found by their names only, and so are [scanned pages](#reading-scanned-pages) until a model reads
+  them.
 - The app looks for new files when it starts and the last count is older than a day, or when you choose **Look for new files**.
   A file that has just changed is read a few minutes later.
 - A small model such as Qwen3-0.6B makes mistakes. Look at the file for anything that matters, also if no line is marked.
@@ -54,13 +55,29 @@ appears among those that answer.
   and on again, it takes the app's own model and prepares all files anew, and nothing leads back to Ollama. A build that runs no
   model of its own offers the one of Ollama, such as `bge-m3`.
 
+### Reading scanned pages
+
+A scanned page is a picture without text. If your folders hold such pages, the switch **Also read scanned pages** stands above the
+one for the same meaning and says how many they are.
+
+1. Turn it on. The page says how big the download is (73 MB), about how long the reading takes, and whose model it is.
+2. The pages come after your other files. The card at the top counts them, and a pause or a restart loses none.
+3. Questions find each page as soon as it is read.
+
+- The reading takes about 1.3 seconds a page on a fast processor (Ryzen 9 9950X) and a fifth of that on a graphics card (RX 9070 XT,
+  DirectML). The app takes the card by itself once the card has read a known line without a mistake.
+- Of 30 test pages the model read 96.5 % of the words right. Faint pages are the worst, and it does not know handwriting. So compare
+  numbers and names with the page.
+- Turning the switch off keeps what is read. The model stays until you choose **Delete the model**.
+
 ## What the app keeps
 
 | What | Where |
 | --- | --- |
 | Your folders and the text it read, about twice the size of the plain text | `knowledge/` in the app's support folder; on Windows in its folder under `%LOCALAPPDATA%` |
 | The model for *the same meaning*, about 350 MB | `models/meaning/` beside `knowledge/` |
-| Whether you ended the reading, and the name of that model | `own_files.json` in the app's support folder |
+| The model for scanned pages, about 80 MB | `models/scans/` beside `knowledge/` |
+| Whether you ended the reading, the name of the model for meaning, and whether scanned pages are read | `own_files.json` in the app's support folder |
 
 No log, saved setting or error report holds a text or the name of a file. **Remove** on a folder erases what was read there,
 which the page says while it lasts; with the last folder the conversation goes too. The files themselves are only ever read.
@@ -74,7 +91,8 @@ OxidANT's ([knowledge.md](https://github.com/Kataglyphis/OxidANT/blob/develop/do
 | --- | --- |
 | `lib/src/knowledge/knowledge_client.dart` | `KnowledgeClient`, all that the page knows of the search. The Rust bridge stands behind it |
 | `knowledge_controller.dart`, `knowledge_chat.dart` | The folders and the running job; the questions. They live as long as the app |
-| `meaning_model.dart` | The app's own model for the same meaning: its folder, its size, and how it is named to the core |
+| `model_switch.dart` | What both switches share: the app's own model behind them is offered, fetched, used and deleted |
+| `meaning_model.dart` | The app's own models for the same meaning and for scanned pages: their folders, their sizes, and how the core calls them |
 | `lib/Pages/AiPlaygroundPage/files/` | The page. `files_words.dart` has a sentence for each failure and words for each step |
 
 - Each `Sources` event replaces the list of files. A file's tile goes with its passage, so it stays open, and what the reader looks
@@ -94,11 +112,12 @@ OxidANT's ([knowledge.md](https://github.com/Kataglyphis/OxidANT/blob/develop/do
 - A cancel shows at once. Over a dead connection the core needs up to a minute to end, and what it meets then is no failure.
 - When the window closes, a download is cut after a second at most. One that is all here is unpacked first, in the 12 seconds that a
   reading has too. What a cut one left is deleted at a later start, once it is an hour old.
-- The controller holds that store, not the page. A wish for the model is kept without its folder, which would hold the name of the
+- `ModelSwitch` holds that store, not the page. A wish for the model is kept without its folder, which would hold the name of the
   account. If the model is gone at the next start, the page offers it again.
 - If the index opens only without the model, the page works with words and says that the model does not run. The core loads the
   model only when it needs it, so a damaged one of prepared files shows with the first question (`KnowledgeController.searched`).
-- A model from a new `meaning.lock` needs its size in `meaningArchiveBytes`; `test/native_model_store_test.dart` compares them.
+- A model from a new `meaning.lock` needs its size in `meaningArchiveBytes` or `scanArchiveBytes`; `test/native_model_store_test.dart` compares
+  them.
 - Tests: `test/files_*_test.dart`, `test/marked_text_test.dart` and `test/knowledge_*_test.dart` use a fake client, and
   `test/support/fake_models.dart` stands for the core's downloads.
   `integration_test/knowledge_test.dart` reads a small folder through the real bridge, with a scripted model server.

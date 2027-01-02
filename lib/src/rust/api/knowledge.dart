@@ -84,12 +84,23 @@ Future<void> knowledgeRead() =>
 Future<void> knowledgeUnderstand({required bool again}) =>
     RustLib.instance.api.crateApiKnowledgeKnowledgeUnderstand(again: again);
 
+/// Starts reading the pages that are only pictures and returns. `model_dir` is the folder of the entry of
+/// `knowledge_scan_catalog`. A graphics card computes, if one proves it reads well, else the processor.
+Future<void> knowledgeReadScans({required String modelDir}) => RustLib
+    .instance
+    .api
+    .crateApiKnowledgeKnowledgeReadScans(modelDir: modelDir);
+
+/// The pages a `knowledge_read_scans` would read.
+Future<int> knowledgeScansWaiting() =>
+    RustLib.instance.api.crateApiKnowledgeKnowledgeScansWaiting();
+
 /// Streams how far the running job is, from its present state to its end; without one only how the last job ended.
 /// A job goes on when nobody watches.
 Stream<KnowledgeJob> knowledgeWatch() =>
     RustLib.instance.api.crateApiKnowledgeKnowledgeWatch();
 
-/// Lets a reading or an understanding rest, or go on. Files already open are finished.
+/// Lets any job but a look rest, or go on. Files already open are finished.
 void knowledgePause({required bool paused}) =>
     RustLib.instance.api.crateApiKnowledgeKnowledgePause(paused: paused);
 
@@ -154,6 +165,10 @@ Future<KnowledgeFile> knowledgeFile({required int id}) =>
 /// language model take such an entry too: `text_model_download`, `_cancel`, `_installed` and `_size`.
 List<TextModelEntry> knowledgeMeaningCatalog() =>
     RustLib.instance.api.crateApiKnowledgeKnowledgeMeaningCatalog();
+
+/// The models that read scans this build can fetch and run, as in `knowledge_meaning_catalog`.
+List<TextModelEntry> knowledgeScanCatalog() =>
+    RustLib.instance.api.crateApiKnowledgeKnowledgeScanCatalog();
 
 Future<KnowledgeMeaning> knowledgeMeaning() =>
     RustLib.instance.api.crateApiKnowledgeKnowledgeMeaning();
@@ -615,7 +630,7 @@ class KnowledgeJob {
   final int? source;
   final KnowledgeJobState state;
 
-  /// Files, or passages for an `Understand`.
+  /// Files, or passages for an `Understand` and pages for `Scans`.
   final int handled;
 
   /// Empty for a `Look`, which cannot know it.
@@ -684,6 +699,9 @@ enum KnowledgeJobKind {
 
   /// Gives each passage its point for the search by meaning.
   understand,
+
+  /// A model reads the pages that are only pictures.
+  scans,
 
   /// Erases the text of what was taken out; any other job may start and end it.
   tidy,
