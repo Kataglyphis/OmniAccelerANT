@@ -22,6 +22,17 @@ Describe 'winget manifests' {
         @($names | Sort-Object -Unique).Count | Should -Be 8
     }
 
+    It 'links each language of each program to its own privacy policy' {
+        foreach ($program in Get-WingetProgram) {
+            $files = ConvertTo-WingetManifest -Program $program -Version '1.2.3' -Installers $script:installers
+            foreach ($page in @{ 'en-US' = 'PRIVACY.md'; 'de-DE' = 'PRIVACY.de.md' }.GetEnumerator()) {
+                Join-Path $PSScriptRoot '..\..\..' $page.Value | Should -Exist
+                $files["Kataglyphis.$($program.Name).locale.$($page.Key).yaml"] |
+                    Should -Match "(?m)^PrivacyUrl: https://github\.com/Kataglyphis/OmniAccelerANT/blob/develop/$([regex]::Escape($page.Value))$"
+            }
+        }
+    }
+
     It 'keeps each architecture with its own file and product code' {
         $files = ConvertTo-WingetManifest -Program (Get-WingetProgram)[0] -Version '1.2.3' -Installers $script:installers
         $text = $files['Kataglyphis.OmniAccelerANT.installer.yaml']

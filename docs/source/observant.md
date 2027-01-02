@@ -111,7 +111,8 @@ what the camera delivers and costs. When the camera stops answering, the page sa
   a reload: a tab shown again, 15 s without a first frame and 10 s without a new one each open a new connection.
 - A hidden tab stops after a minute, because every viewer costs the board a share of a core.
 - A language or theme change keeps the picture. One `WebRTCStreamController` per page load owns the stream.
-- The stream stays on the local network unless `stun_server` is set. Signalling runs over the same port.
+- The stream stays on the local network. Only a STUN server that you name changes that: `stun_server` for the camera,
+  `stunServers` in the page's `webrtc_settings.json` for its viewers. Signalling runs over the same port.
 - The first visit loads about 4.5 MB, a later one 0.1 MB. Half of it is Flutter's larger renderer, which browsers
   take over plain HTTP.
 
