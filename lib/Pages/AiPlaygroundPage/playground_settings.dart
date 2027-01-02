@@ -33,7 +33,7 @@ class PlaygroundSettings {
     this.model = '',
     this.apiKey = '',
     this.systemPrompt = '',
-    this.maxNewTokens = 256,
+    this.maxNewTokens = 1024,
     this.temperature = 0.0,
     this.topP = 1.0,
     this.topK = 50,
@@ -46,7 +46,13 @@ class PlaygroundSettings {
 
   /// The web build's start: the mirrored model in the browser, sampled as a chat model likes it.
   const PlaygroundSettings.browser()
-    : this(kind: PlaygroundSourceKind.local, temperature: 0.7, topP: 0.9);
+    : this(
+        kind: PlaygroundSourceKind.local,
+        // The browser's models are small and slow: one that repeats itself stops sooner.
+        maxNewTokens: 256,
+        temperature: 0.7,
+        topP: 0.9,
+      );
 
   /// What a field takes on this platform when nobody chose it.
   static PlaygroundSettings get platformDefault =>

@@ -1012,11 +1012,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiModelQwen =>
-      'Also answers in German. Small, often wrong. Larger download.';
+      'Also answers in German. Small and faster, but often wrong.';
 
   @override
   String get aiModelLargerQwen =>
-      'Better answers, also in German. Wrong less often, but slower. Needs 2.2 GB of memory.';
+      'The best answers, also in German. Slower. Needs 2.2 GB of memory.';
 
   @override
   String aiBrowserKept(String backend) {

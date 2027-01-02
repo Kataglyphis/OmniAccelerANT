@@ -1709,13 +1709,13 @@ abstract class AppLocalizations {
   /// No description provided for @aiModelQwen.
   ///
   /// In en, this message translates to:
-  /// **'Also answers in German. Small, often wrong. Larger download.'**
+  /// **'Also answers in German. Small and faster, but often wrong.'**
   String get aiModelQwen;
 
   /// No description provided for @aiModelLargerQwen.
   ///
   /// In en, this message translates to:
-  /// **'Better answers, also in German. Wrong less often, but slower. Needs 2.2 GB of memory.'**
+  /// **'The best answers, also in German. Slower. Needs 2.2 GB of memory.'**
   String get aiModelLargerQwen;
 
   /// No description provided for @aiBrowserKept.

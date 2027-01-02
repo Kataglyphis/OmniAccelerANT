@@ -113,10 +113,10 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
                     ButtonSegment<String>(
                       value: name,
                       label: Text(modelLabel(name)),
-                      icon: modelRecommended(name)
+                      icon: modelRecommended(name, widget.names)
                           ? const Icon(Icons.star, size: 16)
                           : null,
-                      tooltip: modelRecommended(name)
+                      tooltip: modelRecommended(name, widget.names)
                           ? l10n.aiModelRecommended
                           : null,
                     ),
@@ -129,7 +129,8 @@ class _BrowserModelPanelState extends State<BrowserModelPanel> {
               )
             else
               Text(modelLabel(widget.modelName)),
-            if (widget.names.length > 1 && modelRecommended(widget.modelName))
+            if (widget.names.length > 1 &&
+                modelRecommended(widget.modelName, widget.names))
               const RecommendedMark(),
             if (modelNote(model.model, l10n) case final String note)
               Text(note, textAlign: TextAlign.center),

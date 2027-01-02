@@ -63,10 +63,10 @@ GenAI never falls back.
 ## Downloading a model
 
 No path is typed (backlog F5). With the local source on Linux and Windows the page lists the models of OxidANT's
-`resources/models/llm.lock`, compiled into the core. Qwen3-0.6B comes first, marked as recommended. It also answers
-in German and French, and it can call tools. It is often wrong, which its note says. Qwen3.5-2B is offered beside it.
-It had 103 of 125 questions about a household right, the smaller one 77. It needs a download of 1 GB and 2.2 GB of
-memory. An answer takes about three times as long. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
+`resources/models/llm.lock`, compiled into the core. Qwen3.5-2B comes first, marked as recommended. It
+had 103 of 125 questions about a household right, Qwen3-0.6B 77. It needs a download of 1 GB and 2.2 GB of memory.
+An answer takes about three times as long. Better answers go before speed here. Qwen3-0.6B stands below it for a small
+computer. Both answer in German and French and can call tools. The sizes stand in the app (`modelArchiveBytes`). So the page asks no
 server before a download. A test compares them with the lock. The list leaves out the `-web`
 export, the same model at a larger size, unless it is there already. It downloads one on click into `<support directory>/models/llm/` (`native_model_store.dart`, `native_model_panel.dart`; the Rust side is
 [OxidANT's text.md § *Downloading a model*](https://github.com/Kataglyphis/OxidANT/blob/develop/docs/text.md#downloading-a-model)).
@@ -104,7 +104,7 @@ leaves a server's answer running.
 - The loop comes with the first answer: about 1.5 MB of compressed wasm, which a loaded browser model has fetched
   already. A visitor who only looks at the page does not pay for it.
 - An error is shown in the server's own words, small under the sentence of its kind.
-- Qwen3 on the device answers the chat without thinking first. Its thinking took most of the answer's 256 tokens. The app
+- Qwen3 on the device answers the chat without thinking first. Its thinking took half a minute. The app
   puts the model's own switch `/no_think` in front of the question. A server's model thinks as its owner set it.
 - Thinking is not the answer. It stands one tap away under it. When a server's chat template opens the `<think>` block
   in the prompt, a stream has shown the text before a lone `</think>` and cannot take it back. The answer follows it.
@@ -194,11 +194,12 @@ Approve in the run's list (`AgentRun`); Deny sends the model the reason. ObservA
 An answered act runs once, however often its button is tapped.
 
 The run uses the chosen source, as the chat does. SmolLM2 cannot call tools. The page then says so and offers
-Qwen3-0.6B. Where no model runs on the device, it asks for another model of the server. `language_models.dart` holds
+the others. Where no model runs on the device, it asks for another model of the server. `language_models.dart` holds
 what the app knows of each model. One it does not know is left to try. Under the question the page names who answers it.
 
 An answer without a tool call gets a note: the model did not look anything up. The note holds for every model.
-Qwen3-0.6B makes up the camera's state (TP-W6.13).
+Qwen3-0.6B makes up the camera's state (TP-W6.13). Qwen3.5-2B looks. In English, German and
+French it took the right tool for 12 of 12 questions and orders. For 3 that need none it took none.
 
 The session keeps the run (`BridgeAgentSession.transcript`). The view only shows it. So the run goes on while the chat
 shows. A question still open waits for its answer.

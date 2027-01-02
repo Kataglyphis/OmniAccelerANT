@@ -213,7 +213,7 @@ with the APK's own model and offers no device choice.
 ### Text AI
 
 The Assistant's *Local* source runs Qwen3-0.6B or SmolLM2-135M-Instruct in the browser on the web build. It is the
-web's default source: temperature 0.7, top-p 0.9, top-k 50 and 256 new tokens. Temperature, top-k, top-p, the seed, the
+web's default source: temperature 0.7, top-p 0.9, top-k 50 and 1024 new tokens. Temperature, top-k, top-p, the seed, the
 length and the backend sit under a collapsed *Advanced*.
 
 - A picker offers Qwen3-0.6B (the default, marked as recommended) and SmolLM2, and the agent only Qwen3-0.6B. The choice

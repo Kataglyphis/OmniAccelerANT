@@ -347,35 +347,35 @@ void main() {
     }, modelArchiveBytes.keys.toSet());
   });
 
-  for (final (language, mark, qwen, note, larger, smol)
+  for (final (language, mark, best, note, qwen, smol)
       in const <(String, String, String, String, String, String)>[
         (
           'de',
           'Empfohlen',
-          'Qwen3-0.6B: 320 MB',
-          'Antwortet auch auf Deutsch. Klein, irrt sich oft. Größerer Download.',
           'Qwen3.5-2B: 1004 MB',
+          'Die besten Antworten, auch auf Deutsch. Langsamer. Braucht 2,2 GB Arbeitsspeicher.',
+          'Qwen3-0.6B: 320 MB',
           'SmolLM2-135M: 70 MB',
         ),
         (
           'en',
           'Recommended',
-          'Qwen3-0.6B: 320 MB',
-          'Also answers in German. Small, often wrong. Larger download.',
           'Qwen3.5-2B: 1004 MB',
+          'The best answers, also in German. Slower. Needs 2.2 GB of memory.',
+          'Qwen3-0.6B: 320 MB',
           'SmolLM2-135M: 70 MB',
         ),
         (
           'fr',
           'Recommandé',
-          'Qwen3-0.6B : 320 Mo',
-          'Répond aussi en français. Petit, se trompe souvent. Téléchargement plus gros.',
           'Qwen3.5-2B : 1004 Mo',
+          'Les meilleures réponses, aussi en français. Plus lent. Demande 2,2 Go de mémoire.',
+          'Qwen3-0.6B : 320 Mo',
           'SmolLM2-135M : 70 Mo',
         ),
       ]) {
     testWidgets(
-      'a first start in $language recommends Qwen3 first, with its size and without a request',
+      'a first start in $language recommends the best model first, with its size and without a request',
       (tester) async {
         expect(
           locked.first.name,
@@ -392,11 +392,11 @@ void main() {
         final marked = find.text(mark);
         expect(marked, findsOneWidget);
         final double top = tester.getTopLeft(marked).dy;
-        final double first = tester.getTopLeft(find.text(qwen)).dy;
+        final double first = tester.getTopLeft(find.text(best)).dy;
         expect(first, greaterThan(top));
         final double says = tester.getTopLeft(find.text(note).first).dy;
         expect(says, greaterThan(first));
-        final double second = tester.getTopLeft(find.text(larger)).dy;
+        final double second = tester.getTopLeft(find.text(qwen)).dy;
         expect(second, greaterThan(says));
         expect(tester.getTopLeft(find.text(smol)).dy, greaterThan(second));
         expect(api.sizeRequests, 0);
@@ -405,12 +405,27 @@ void main() {
         await tester.pump();
         expect(
           api.requested,
-          locked.singleWhere((model) => model.name == 'qwen3_0_6b-cpu').file,
+          locked.singleWhere((model) => model.name == 'qwen3_5_2b-cpu').file,
         );
         expect(api.sizeRequests, 0);
       },
     );
   }
+
+  testWidgets(
+    'of two models that are there the one with the better answers is used',
+    (tester) async {
+      api
+        ..catalog = locked
+        ..installed = const <String, String>{
+          'qwen3_0_6b-cpu.tar.xz': '/m/qwen3_0_6b-cpu',
+          'qwen3_5_2b-cpu.tar.xz': '/m/qwen3_5_2b-cpu',
+        };
+      final (controller, _) = await pumpView(tester, settings: null);
+      await tester.pumpAndSettle();
+      expect(controller.settings.modelDir, '/m/qwen3_5_2b-cpu');
+    },
+  );
 
   testWidgets('a single model is not marked: there is nothing to choose', (
     tester,

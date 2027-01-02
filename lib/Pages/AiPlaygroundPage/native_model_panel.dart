@@ -82,10 +82,12 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
     final selected = widget.selected;
     if (selected == null) return;
     final installed = widget.store.installed;
-    final ready = <TextModelEntry>[
-      for (final model in widget.store.catalog)
-        if (installed.containsKey(model.file)) model,
-    ];
+    final ready = offeredModels(
+      widget.store.catalog.where(
+        (TextModelEntry model) => installed.containsKey(model.file),
+      ),
+      (TextModelEntry model) => model.name,
+    );
     final model =
         ready.where((m) => installed[m.file] == selected).firstOrNull ??
         ready.where((m) => modelCallsTools(m.name)).firstOrNull ??
@@ -145,7 +147,10 @@ class _NativeModelPanelState extends State<NativeModelPanel> {
                 recommended:
                     listed.length > 1 &&
                     model == listed.first &&
-                    modelRecommended(model.name),
+                    modelRecommended(
+                      model.name,
+                      listed.map((model) => model.name),
+                    ),
               ),
           ],
         );

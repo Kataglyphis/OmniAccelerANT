@@ -9,9 +9,12 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 - *Files* has the switch **Also read scanned pages** on every Linux and Windows computer. It says how many of your pages are only
   pictures and how long the reading takes, and it offers a download of 73 MB. After that, questions find what stands on them.
-- **Qwen3.5-2B** stands beside Qwen3-0.6B in the list of models. It gave 103 of 125 right answers about a made-up household, the
-  smaller one 77. It needs 1 GB to download and 2.2 GB of memory, and an answer takes about three times as long. The smaller one
-  stays the recommended one.
+- **Qwen3.5-2B** is the recommended language model on Linux and Windows now. It gave 103 of 125 right answers about a made-up
+  household, Qwen3-0.6B 77. It needs 1 GB to download and 2.2 GB of memory, and an answer takes about three times as long. The
+  smaller one stays in the list, and a model that you use already stays in use.
+- An answer may be four times as long now before the app cuts it off, except in the browser. If you saved your settings,
+  *Model and settings* keeps your limit.
+- The agent looks things up with it: it took the right tool for 12 of 12 questions and orders in English, German and French.
 
 ## 2.7.0+11 — 2027-01-02
 

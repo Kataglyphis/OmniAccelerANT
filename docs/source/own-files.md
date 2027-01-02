@@ -30,8 +30,8 @@ it and answers questions from them. Everything stays on this computer. Android a
   them.
 - The app looks for new files when it starts and the last count is older than a day, or when you choose **Look for new files**.
   A file that has just changed is read a few minutes later.
-- A small model such as Qwen3-0.6B makes mistakes. Qwen3.5-2B makes fewer and is slower. Look at the file for anything that matters,
-  also if no line is marked.
+- Every model makes mistakes: Qwen3.5-2B some, the faster Qwen3-0.6B many. Look at the file for anything that matters, also if no
+  line is marked.
 - A sum that the model reckoned itself stands in no file, so the app is not certain about it, even if it is right.
 
 ### Finding other words with the same meaning

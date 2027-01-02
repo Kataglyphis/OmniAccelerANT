@@ -1044,9 +1044,7 @@ void main() {
         findsOneWidget,
       );
       expect(
-        find.text(
-          'Scanned pages: they are pictures, and the app reads only text',
-        ),
+        find.text('Scanned pages, not read yet: they are only pictures'),
         findsOneWidget,
       );
       expect(find.text('20.pdf'), findsOneWidget);

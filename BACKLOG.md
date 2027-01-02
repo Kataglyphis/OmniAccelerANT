@@ -330,13 +330,14 @@ Owned elsewhere:
 - [ ] **TP-W6.13: the agent on Qwen3-0.6B looks before it answers** (M, ★★★). On 2026-12-29 it called no tool in 17 of 17 questions
   about the camera and the detections, in English, German and French, and made its answers up: "The camera is currently running"
   with no camera. Two system prompts that demand a tool did not change that; one of 18 questions then reached a tool. Since
-  2026-12-30 the page says below such an answer that nothing was looked up. Left: OxidANT's loop forces a tool call in the
+  2026-12-30 the page says below such an answer that nothing was looked up. Qwen3.5-2B, the recommended one since 2027-01-02, reached its
+  tool for 12 of 12. Left: OxidANT's loop forces a tool call in the
   first step (llguidance can). Done when both sample questions reach their tool in all three languages, in a test with the real model.
-- [ ] **TP-W6.14: a small model that answers well in German** (M, ★★). Qwen3-0.6B is the recommended one, and its line says that it
+- [ ] **TP-W6.14: a small model that answers well in German** (M, ★★). Qwen3-0.6B was the recommended one, and its line says that it
   is often wrong: "Der Himmel ist blau, weil die Sonne in der Sonne blinkt" (2026-12-30). "Wie koche ich Reis?" ran into the
-  limit of 256 tokens. Since 2027-01-02 Qwen3.5-2B is there to choose: about 6 of twelve everyday questions in German right, where
-  Qwen3-0.6B had 1. Qwen3.5-4B had about 10; ModelANT has no export of it. Left: the limit. Done when twelve
-  everyday questions in German get a whole answer, and the page says which model to take for them.
+  limit of 256 tokens. Since 2027-01-02 Qwen3.5-2B is the recommended one and the limit is 1024. It had about 6 of twelve everyday
+  questions in German right, where Qwen3-0.6B had 1. Left: Qwen3.5-4B had about 10; ModelANT has no export of it. Done when the
+  twelve get a right and whole answer.
 - [b] **TP-W8.1: WebGPU on a real GPU, by hand** (M, ★★). NVIDIA is done: on 2026-12-24 Chrome on Windows with an RTX 2080
   ran the hosted app. The detector took 37 to 43 ms on WebGPU against 83 ms on the CPU and drew the same boxes. Qwen3 0.6B
   wrote 128 tokens in 5.7 s against 118 in 87 s. SmolLM2 was slower on WebGPU: 4.5 s against 0.2 s for 8 tokens.

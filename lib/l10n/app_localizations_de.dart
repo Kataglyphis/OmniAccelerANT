@@ -1022,11 +1022,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get aiModelQwen =>
-      'Antwortet auch auf Deutsch. Klein, irrt sich oft. Größerer Download.';
+      'Antwortet auch auf Deutsch. Klein und schneller, irrt sich aber oft.';
 
   @override
   String get aiModelLargerQwen =>
-      'Antwortet besser, auch auf Deutsch. Irrt sich seltener, ist aber langsamer. Braucht 2,2 GB Arbeitsspeicher.';
+      'Die besten Antworten, auch auf Deutsch. Langsamer. Braucht 2,2 GB Arbeitsspeicher.';
 
   @override
   String aiBrowserKept(String backend) {
