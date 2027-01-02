@@ -54,8 +54,9 @@ detect_check() {
   local photo="/data/local/tmp/${detect_photo##*/}" uid="" cats="" needed=""
   "$adb" -s "$serial" shell am force-stop "$package"
   # .SelfCheck is not exported: only root may start it, and for the same reason Flutter takes its arguments in a release.
-  "$adb" -s "$serial" root
   for _ in $(seq 1 30); do
+    # A busy adbd closes the connection and adb exits 1, so the uid decides.
+    "$adb" -s "$serial" root || true
     "$adb" -s "$serial" wait-for-device
     uid="$("$adb" -s "$serial" shell id -u 2>/dev/null | tr -d '\r' || true)"
     [ "$uid" != 0 ] || break

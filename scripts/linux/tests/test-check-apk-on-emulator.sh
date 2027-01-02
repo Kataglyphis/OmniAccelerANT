@@ -16,14 +16,16 @@ cat > "${work}/bin/adb" <<'EOF'
 #!/usr/bin/env bash
 printf 'adb %s\n' "$*" >> "${STUB_CALLS}"
 [ "$1" = -s ] && shift 2
+# The first STUB_ROOT_FAILS calls of adb root end as on a busy adbd.
+rooted() { [ "$(grep -c ' root$' "${STUB_CALLS}")" -gt "${STUB_ROOT_FAILS:-0}" ]; }
 case "$1 ${2:-}" in
   "install "*) exit 0 ;;
   "logcat -c") exit 0 ;;
-  "root "*) exit 0 ;;
+  "root "*) rooted || { printf 'adb: unable to connect for root: closed\n' >&2; exit 1; } ;;
   "wait-for-device "*) exit 0 ;;
   "push "*) exit "${STUB_PUSH_RC:-0}" ;;
   "shell chmod") exit 0 ;;
-  "shell id") printf '%s\n' "${STUB_UID:-0}" ;;
+  "shell id") if rooted; then printf '%s\n' "${STUB_UID:-0}"; else printf '2000\n'; fi ;;
   "logcat -v") if grep -q ' root$' "${STUB_CALLS}"; then printf '%b' "${STUB_CHECK:-}"; exit 0; fi
     printf '%b' "${STUB_LOGCAT:-}"; [ -z "${STUB_FILLER:-}" ] || seq "${STUB_FILLER}" | sed 's/^/I chatty  : line /'
     [ -z "${STUB_LATE:-}" ] || { sleep 2; printf '%b' "${STUB_LATE}"; } ;;
@@ -150,6 +152,8 @@ t_assert_rc 1 checked STUB_CHECK='I flutter : Detect check failed: this APK ship
 t_assert_contains "$(checked STUB_CHECK='I flutter : Detect check failed: this APK ships no detector\n' 2>&1)" 'ships no detector'
 t_case "a check that never answers is a failure"
 t_assert_rc 1 checked STUB_CHECK='I ActivityTaskManager: START u0\n'
+t_case "a busy adbd that closes the first root call is asked again"
+t_assert_rc 0 checked STUB_ROOT_FAILS=1 STUB_CHECK="${found}"
 t_case "no root on the device, or a photo that does not arrive, is a failure"
 t_assert_rc 1 checked STUB_UID=2000 STUB_CHECK="${found}"
 t_assert_rc 1 checked STUB_PUSH_RC=1 STUB_CHECK="${found}"

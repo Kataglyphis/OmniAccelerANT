@@ -5,6 +5,10 @@ the same three numbers with a fourth field of 0 (AGENTS.md § 4).
 
 ## Unreleased
 
+### 2027-01-02 — the Android check asks for root again
+
+- The check of the finished app on the emulator stopped when the emulator refused its first request for root. It asks again now.
+
 ## 2.7.0+11 — 2027-01-02
 
 ### 2027-01-01 — finding other words with the same meaning, without Ollama

@@ -832,6 +832,14 @@
   "why": "With more cores than an arm64 app reads in /proc/cpuinfo, the image's ONNX Runtime kills the app as it loads."
  },
  {
+  "id": "consumer.omni-emulator-root-retried",
+  "target": "scripts/linux/check-apk-on-emulator.sh",
+  "find": "    \"$adb\" -s \"$serial\" root || true\n",
+  "replace": "    \"$adb\" -s \"$serial\" root\n",
+  "test": "bash scripts/linux/tests/test-check-apk-on-emulator.sh",
+  "why": "A busy adbd closes one connection, and the whole Android lane was red for it."
+ },
+ {
   "id": "consumer.omni-lane-grades-the-program",
   "target": "scripts/linux/ci/lane-native-linux.sh",
   "find": "    \"${build_dir}/bundle/$(linux_binary_name).bin:executable:no-fortify\" \\\n",
