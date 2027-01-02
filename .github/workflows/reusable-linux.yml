@@ -45,7 +45,7 @@ jobs:
   build:
     name: build + package (${{ inputs.arch }})
     runs-on: ${{ inputs.runner }}
-    # x64 takes 28 min on a warm compiler cache; on a cold one the three builds of the core add about 40.
+    # On a cold compiler cache the three builds of the core add about 40 minutes.
     timeout-minutes: 100
     # No security-events: the native flow runs no CodeQL scan.
     permissions:
@@ -75,7 +75,7 @@ jobs:
           # One lane uses 2.0 GB of entries (2026-12-30); a smaller cap evicts each build's entries before the next run.
           env: 'SCCACHE_CACHE_SIZE=3000M'
 
-      # --run-docs false: docs.yml builds the site. Invoke-LinuxLane.ps1 runs what extra-args and script say.
+      # --run-docs false: docs.yml builds the site. Invoke-LinuxLane.ps1 runs this first container step, with both parts.
       - name: Run container
         uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
         with:
@@ -89,6 +89,7 @@ jobs:
             --package-formats "${{ inputs.package-formats }}"
             --install-packaging-deps "${{ inputs.install-packaging-deps }}"
             --strict-checks true
+            --part build
             --run-codeql false
             --run-docs false
 
@@ -117,16 +118,7 @@ jobs:
 
       # No SARIF upload: the native flow runs no CodeQL scan, and an always-skipped upload reads as coverage.
 
-      # Same-SHA input of quality-report.toml's coverage row; the lane copies it out of build/ before flutter clean.
-      - name: Upload Dart coverage
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: ${{ inputs.app-name }}-linux-${{ inputs.arch }}-coverage
-          path: logs/coverage/lcov.info
-          if-no-files-found: error
-
-      # Like the coverage and the packages, after a failed gate too: a red lane still leaves what it built.
+      # Like the packages, after a failed gate too: a red lane still leaves what it built.
       - name: Upload artifact
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -155,4 +147,40 @@ jobs:
         with:
           name: ${{ inputs.app-name }}-linux-${{ inputs.arch }}-clean-host-fixtures
           path: out/clean-host-fixtures/
+          if-no-files-found: error
+
+  # Its own runner: these 11 minutes read only the sources, and the build waited for them.
+  checks:
+    name: script suites + Dart checks (${{ inputs.arch }})
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 60
+    steps:
+      - name: Prepare CI host
+        uses: Kataglyphis/ANTfrastructure/.github/actions/prepare-linux-ci-host@develop
+        with:
+          registry-username: ${{ github.actor }}
+          registry-password: ${{ secrets.GHCR_PAT }}
+          fetch-depth: '1'
+          submodules: recursive
+          max-concurrent-downloads: '10'
+
+      - name: Run container
+        uses: Kataglyphis/ANTfrastructure/.github/actions/run-in-linux-container@develop
+        with:
+          extra-args: --privileged --platform "${{ inputs.platform }}" -e CI=true
+          script: >-
+            bash /workspace/scripts/linux/ci/ci-container-run-native-linux.sh
+            --arch "${{ inputs.arch }}"
+            --flutter-dir "${{ inputs.flutter-dir }}"
+            --app-name "${{ inputs.app-name }}"
+            --strict-checks true
+            --part checks
+
+      # Same-SHA input of quality-report.toml's coverage row.
+      - name: Upload Dart coverage
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ inputs.app-name }}-linux-${{ inputs.arch }}-coverage
+          path: logs/coverage/lcov.info
           if-no-files-found: error

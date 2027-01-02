@@ -29,6 +29,7 @@ declare -A _OMNI_CI_OPTION_HELP=(
   [app-name-default]=$'  -n, --app-name <name>         Artifact base name (default: pubspec name)'
   [package-formats-all]=$'      --package-formats <csv>   Packaging formats (default: tar,appimage,flatpak,deb)'
   [no-package]=$'      --no-package              Build only (skip packaging)'
+  [part]=$'      --part <all|checks|build> Only the source checks, only the app with its tests and packages, or both (default: all)'
 )
 
 # omni_ci_usage <lane> <option-key>...
@@ -67,6 +68,16 @@ omni_ci_validate_build_mode() {
     debug|profile|release) ;;
     *)
       echo "Error: --build-mode must be one of: debug, profile, release (got: ${1:-<empty>})" >&2
+      return 2
+      ;;
+  esac
+}
+
+omni_ci_validate_part() {
+  case "$1" in
+    all|checks|build) ;;
+    *)
+      echo "Error: --part must be one of: all, checks, build (got: ${1:-<empty>})" >&2
       return 2
       ;;
   esac
@@ -133,6 +144,7 @@ parse_omni_ci_options() {
       _omni_ci_values[--package-formats]=PACKAGE_FORMATS
       _omni_ci_values[--strict-checks]=STRICT_CHECKS
       _omni_ci_values[--run-docs]=RUN_DOCS
+      _omni_ci_values[--part]=LANE_PART
       if [[ "${_omni_ci_flavor}" == ci-container-run-native-linux ]]; then
         _omni_ci_values[--install-packaging-deps]=INSTALL_PACKAGING_DEPS
         _omni_ci_values[--run-codeql]=RUN_CODEQL

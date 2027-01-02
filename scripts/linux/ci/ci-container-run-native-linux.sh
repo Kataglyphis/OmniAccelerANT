@@ -7,7 +7,7 @@ source "$SCRIPT_DIR/../lib/ci-lane-libs.sh"
 source "$SCRIPT_DIR/../lib/packaging-common.sh"
 
 usage() {
-  omni_ci_usage ci-container-run-native-linux arch-required build-mode-linux flutter-dir-image app-name-required package-formats-tar install-packaging-deps strict-checks run-codeql-refused run-docs help
+  omni_ci_usage ci-container-run-native-linux arch-required build-mode-linux flutter-dir-image app-name-required package-formats-tar install-packaging-deps strict-checks run-codeql-refused run-docs part help
 }
 
 MATRIX_ARCH=""
@@ -19,6 +19,7 @@ INSTALL_PACKAGING_DEPS="0"
 RUN_DOCS="0"
 RUN_CODEQL="0"
 STRICT_CHECKS=""
+LANE_PART="all"
 
 parse_omni_ci_options ci-container-run-native-linux "$@"
 
@@ -27,6 +28,8 @@ require_container_run
 omni_ci_require validate_arch "$MATRIX_ARCH"
 
 omni_ci_require validate_non_empty "--app-name" "$APP_NAME"
+
+omni_ci_require omni_ci_validate_part "$LANE_PART"
 
 STRICT_CHECKS="$(resolve_strict_checks "$STRICT_CHECKS")"
 
@@ -61,7 +64,8 @@ app_packaging_run_command_with_runtime "$PACKAGE_FORMATS" \
   bash scripts/linux/ci/lane-native-linux.sh "${lane_args[@]}" \
     --package-formats "$PACKAGE_FORMATS" \
     --strict-checks "$STRICT_CHECKS" \
-    --run-docs "$RUN_DOCS"
+    --run-docs "$RUN_DOCS" \
+    --part "$LANE_PART"
 
 # What the persisted cache bought this run (reusable-linux.yml restores it).
 dump_compiler_cache_stats || true

@@ -88,7 +88,7 @@ localizations) and fails below a floor of 96 % (`--min` in `lane-native-linux.sh
 and moved up as tests are added; the hub's `check-dart-coverage.sh`). A file no test imports is not in the report at all. The web-only files are tested in
 Chrome and stay outside the figure (*Known gaps* below).
 
-The lane copies the report to `logs/coverage/lcov.info` before `flutter clean` deletes `build/`,
+The lane copies the report to `logs/coverage/lcov.info`, since a local run's `flutter clean` deletes `build/`,
 and `reusable-linux.yml` uploads it as `omni-accelerant-linux-<arch>-coverage`: the x64 one is
 `quality-report.toml`'s coverage row, read from the same-SHA `linux-x64.yml` run.
 

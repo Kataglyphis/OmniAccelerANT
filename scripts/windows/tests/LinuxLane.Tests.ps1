@@ -43,7 +43,9 @@ Describe 'The local Linux lanes' {
         $run = Invoke-Lane @{ Lane = $Lane }
         # The workflow's text itself, where an expression may be any value.
         $block = ((Get-Content -LiteralPath (Join-Path $script:workflows $File) -Raw) -split 'script: >-\r?\n')[1] -split '\r?\n\s*\r?\n'
-        $run.Program | Should -BeLike (($block[0].Trim() -replace '"\$\{\{[^"]+"', '*' -replace '"', '') -replace '\s+', '|')
+        # CI gives each part of the native lane a job; a local run does both in one.
+        $local = $block[0].Trim() -replace '--part build', '--part all'
+        $run.Program | Should -BeLike (($local -replace '"\$\{\{[^"]+"', '*' -replace '"', '') -replace '\s+', '|')
         $run.Program | Should -Match '^bash\|/workspace/scripts/linux/ci/ci-container-run-[a-z-]+\.sh\|--arch\|x64\|[^${}"]+$'
         $run.Options | Should -BeLike '*|--platform|linux/amd64|*'
         $run.Options | Should -BeLike $Image
@@ -51,6 +53,10 @@ Describe 'The local Linux lanes' {
         $run.Options.Contains('|-e|CI=true|') | Should -Be $Privileged
         $run.Options.Contains('|--device|/dev/kvm|') | Should -Be $Kvm
         $run.Code | Should -Be 7
+    }
+
+    It 'runs both parts of the native lane' {
+        (Invoke-Lane).Program | Should -BeLike '*|--part|all|*'
     }
 
     It 'moves the <_> lane to arm64' -ForEach 'native', 'web' {
